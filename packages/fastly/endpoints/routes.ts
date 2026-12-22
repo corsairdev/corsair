@@ -10,7 +10,8 @@ export const routes = {
 	'service.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}',
-		description: 'Delete a service.',
+		description:
+			'Permanently delete this service. Deactivate its active versions first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -52,7 +53,8 @@ export const routes = {
 	'version.activate': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/activate',
-		description: 'Activate a service version.',
+		description:
+			'Publish a draft version to live traffic. Validate the version before activation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -574,14 +576,16 @@ export const routes = {
 	'purge.clearAll': {
 		method: 'POST',
 		path: '/service/{service_id}/purge_all',
-		description: 'Purge everything from a service.',
+		description:
+			'Immediately invalidate every cached object for this service. Soft purge is unavailable for this operation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'purge.clearTag': {
 		method: 'POST',
 		path: '/service/{service_id}/purge/{surrogate_key}',
-		description: 'Purge by surrogate key tag.',
+		description:
+			'Invalidate cached objects associated with a surrogate key. A soft purge marks them stale and can reduce origin load.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -617,7 +621,7 @@ export const routes = {
 		method: 'POST',
 		path: '/resources/stores/config',
 		description: 'Create a config store.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'configStore.delete': {
@@ -652,7 +656,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/resources/stores/config/{config_store_id}',
 		description: 'Update a config store.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'configStoreItem.create': {
@@ -1303,6 +1307,51 @@ export const routes = {
 		method: 'PUT',
 		path: '/service/{service_id}',
 		description: 'Change the customer associated with a service.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'aclEntry.create': {
+		method: 'POST',
+		path: '/service/{service_id}/acl/{acl_id}/entry',
+		description: 'Add a live ACL entry. This immediately changes access.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'responseObject.create': {
+		method: 'POST',
+		path: '/service/{service_id}/version/{version_id}/response_object',
+		description: 'Create a synthetic response on an editable service version.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'aclEntry.update': {
+		method: 'PATCH',
+		path: '/service/{service_id}/acl/{acl_id}/entry/{acl_entry_id}',
+		description: 'Change a live ACL entry without cloning the service version.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'responseObject.update': {
+		method: 'PUT',
+		path: '/service/{service_id}/version/{version_id}/response_object/{response_object_name}',
+		description:
+			'Edit a synthetic response on a draft service version. Activate the version separately.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'purge.clearUrl': {
+		method: 'POST',
+		path: '/purge/{cached_url}',
+		description:
+			'Invalidate one cached URL. Set fastly_soft_purge to mark the object stale and protect the origin.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'purge.clearTags': {
+		method: 'POST',
+		path: '/service/{service_id}/purge',
+		description:
+			'Purge up to 256 surrogate keys. Use fastly_soft_purge to mark objects stale.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

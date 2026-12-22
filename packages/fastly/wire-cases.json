@@ -1370,7 +1370,7 @@
     "method": "POST",
     "path": "/resources/stores/config",
     "status": 200,
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "configStore.delete",
@@ -1438,7 +1438,7 @@
     "method": "PUT",
     "path": "/resources/stores/config/example",
     "status": 200,
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "configStoreItem.create",
@@ -2826,6 +2826,127 @@
     },
     "method": "PUT",
     "path": "/service/example",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "aclEntry.create",
+    "args": {
+      "service_id": "example",
+      "acl_id": "acl",
+      "body": {
+        "ip": "192.0.2.7",
+        "subnet": 32
+      }
+    },
+    "response": {
+      "id": "rule",
+      "ip": "192.0.2.7",
+      "subnet": 32
+    },
+    "method": "POST",
+    "path": "/service/example/acl/acl/entry",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "responseObject.create",
+    "args": {
+      "service_id": "example",
+      "version_id": "1",
+      "body": {
+        "name": "maintenance",
+        "status": "503",
+        "content": "Unavailable"
+      }
+    },
+    "response": {
+      "name": "maintenance",
+      "status": "503",
+      "content": "Unavailable"
+    },
+    "method": "POST",
+    "path": "/service/example/version/1/response_object",
+    "status": 200,
+    "risk": "write"
+  },
+  {
+    "id": "aclEntry.update",
+    "args": {
+      "service_id": "example",
+      "acl_id": "acl",
+      "acl_entry_id": "rule",
+      "body": {
+        "ip": "192.0.2.7",
+        "subnet": 32
+      }
+    },
+    "response": {
+      "id": "rule",
+      "ip": "192.0.2.7",
+      "subnet": 32
+    },
+    "method": "PATCH",
+    "path": "/service/example/acl/acl/entry/rule",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "responseObject.update",
+    "args": {
+      "service_id": "example",
+      "version_id": "1",
+      "response_object_name": "maintenance",
+      "body": {
+        "name": "maintenance",
+        "status": "503",
+        "content": "Unavailable"
+      }
+    },
+    "response": {
+      "name": "maintenance",
+      "status": "503",
+      "content": "Unavailable"
+    },
+    "method": "PUT",
+    "path": "/service/example/version/1/response_object/maintenance",
+    "status": 200,
+    "risk": "write"
+  },
+  {
+    "id": "purge.clearUrl",
+    "args": {
+      "cached_url": "www.example.org/path/to/object",
+      "fastly_soft_purge": true
+    },
+    "response": {
+      "status": "ok",
+      "id": "a"
+    },
+    "method": "POST",
+    "path": "/purge/www.example.org/path/to/object",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "purge.clearTags",
+    "args": {
+      "service_id": "example",
+      "fastly_soft_purge": 1,
+      "body": {
+        "surrogate_keys": ["news", "/posts"]
+      }
+    },
+    "response": {
+      "news": {
+        "status": "ok"
+      },
+      "/posts": {
+        "status": "ok"
+      }
+    },
+    "method": "POST",
+    "path": "/service/example/purge",
     "status": 200,
     "risk": "destructive"
   }

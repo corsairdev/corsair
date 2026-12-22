@@ -1,13 +1,65 @@
 ---
 title: "Fastly API: Acl Entry"
 sidebarTitle: "Acl Entry"
-description: "Fastly API reference for Acl Entry: 3 `fastly.api.*` operations with input and output types."
+description: "Fastly API reference for Acl Entry: 5 `fastly.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Fastly API reference](/plugins/fastly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## create
+
+`aclEntry.create`
+
+Add a live ACL entry. This immediately changes access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fastly.api.aclEntry.create({
+	service_id: 'example',
+	acl_id: 'acl',
+	body: { ip: '192.0.2.7', subnet: 32 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
+| `acl_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ip: string,
+  subnet?: number,
+  negated?: 0 | 1,
+  comment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ip` | `string` | No | — |
+| `subnet` | `number \| string \| null` | No | — |
+
+
+
+---
 
 ## delete
 
@@ -133,6 +185,60 @@ await corsair.fastly.api.aclEntry.list({
 ```
 </Accordion>
 </AccordionGroup>
+
+
+---
+
+## update
+
+`aclEntry.update`
+
+Change a live ACL entry without cloning the service version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fastly.api.aclEntry.update({
+	service_id: 'example',
+	acl_id: 'acl',
+	acl_entry_id: 'rule',
+	body: { ip: '192.0.2.7', subnet: 32 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
+| `acl_id` | `string \| number` | Yes | — |
+| `acl_entry_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ip?: string,
+  subnet?: number,
+  negated?: 0 | 1,
+  comment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ip` | `string` | No | — |
+| `subnet` | `number \| string \| null` | No | — |
+
 
 
 ---

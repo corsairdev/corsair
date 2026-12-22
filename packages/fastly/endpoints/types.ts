@@ -40,6 +40,7 @@ function hasResult(value: unknown) {
 		Object.keys(value).length > 0
 	);
 }
+const softPurge = z.union([z.boolean(), z.literal(1), z.literal(0)]);
 export const fastlyEndpointInputSchemas = {
 	'service.create': z.strictObject({
 		body: z.strictObject({
@@ -62,8 +63,8 @@ export const fastlyEndpointInputSchemas = {
 	'service.update': z.strictObject({
 		service_id: pathId,
 		body: z.strictObject({
-			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			comment: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'version.activate': z.strictObject({
@@ -134,8 +135,8 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		domain_name: resourceName,
 		body: z.strictObject({
-			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			comment: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'backend.create': z.strictObject({
@@ -236,79 +237,69 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		backend_name: resourceName,
 		body: z.strictObject({
-			address: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			address: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			auto_loadbalance: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			between_bytes_timeout: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			client_cert: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			connect_timeout: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
+			client_cert: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			comment: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			connect_timeout: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			first_byte_timeout: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			fetch_timeout: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			healthcheck: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			hostname: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			iam_external_id: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			iam_product: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			iam_region: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			iam_role: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			iam_vendor: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			ipv4: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			ipv6: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			keepalive_time: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			max_conn: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			max_lifetime: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			max_tls_version: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			min_tls_version: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			max_use: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			override_host: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			port: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			prefer_ipv6: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			fetch_timeout: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			healthcheck: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			hostname: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			iam_external_id: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			iam_product: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			iam_region: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			iam_role: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			iam_vendor: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			ipv4: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			ipv6: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			keepalive_time: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			max_conn: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			max_lifetime: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			max_tls_version: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			min_tls_version: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			max_use: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			override_host: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			port: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			prefer_ipv6: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			request_condition: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			share_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			shield: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			ssl_ca_cert: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			share_key: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			shield: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			ssl_ca_cert: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			ssl_cert_hostname: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			ssl_check_cert: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			ssl_ciphers: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			ssl_client_cert: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			ssl_hostname: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			ssl_check_cert: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			ssl_ciphers: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			ssl_client_cert: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			ssl_hostname: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			ssl_sni_hostname: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			tcp_keepalive_enable: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			tcp_keepalive_interval: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			tcp_keepalive_probes: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			tcp_keepalive_time: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			use_ssl: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			weight: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			use_ssl: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			weight: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'healthcheck.create': z.strictObject({
@@ -351,21 +342,21 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		healthcheck_name: resourceName,
 		body: z.strictObject({
-			check_interval: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			check_interval: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			comment: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			expected_response: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			headers: z.array(z.string()).optional(),
-			host: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			http_version: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			initial: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			method: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			path: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			threshold: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			timeout: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			window: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			headers: z.array(z.string()).nullish(),
+			host: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			http_version: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			initial: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			method: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			path: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			threshold: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			timeout: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			window: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'cacheSettings.create': z.strictObject({
@@ -400,13 +391,11 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		cache_settings_name: resourceName,
 		body: z.strictObject({
-			action: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			cache_condition: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			stale_ttl: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			ttl: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			action: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			cache_condition: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			stale_ttl: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			ttl: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'gzip.create': z.strictObject({
@@ -440,12 +429,10 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		gzip_name: resourceName,
 		body: z.strictObject({
-			cache_condition: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			content_types: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			extensions: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			cache_condition: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			content_types: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			extensions: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'requestSettings.create': z.strictObject({
@@ -484,22 +471,22 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		request_settings_name: resourceName,
 		body: z.strictObject({
-			action: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			default_host: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			hash_keys: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			action: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			default_host: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			hash_keys: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			request_condition: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			xff: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			xff: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			bypass_busy_wait: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			force_miss: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			force_ssl: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			geo_headers: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			max_stale_age: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			timer_support: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			force_miss: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			force_ssl: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			geo_headers: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			max_stale_age: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			timer_support: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'settings.get': z.strictObject({
@@ -512,16 +499,16 @@ export const fastlyEndpointInputSchemas = {
 		body: z.strictObject({
 			'general.default_host': z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			'general.default_ttl': z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			'general.stale_if_error': z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			'general.stale_if_error_ttl': z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 		}),
 	}),
 	'pool.create': z.strictObject({
@@ -596,53 +583,45 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		pool_name: resourceName,
 		body: z.strictObject({
-			tls_ca_cert: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			tls_client_cert: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			tls_client_key: z.string().optional(),
+			tls_ca_cert: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			tls_client_cert: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			tls_client_key: z.string().nullish(),
 			tls_cert_hostname: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			use_tls: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			created_at: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			deleted_at: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			updated_at: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			service_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			version: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			shield: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			use_tls: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			created_at: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			deleted_at: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			updated_at: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			service_id: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			version: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			shield: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			request_condition: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			tls_ciphers: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			tls_ciphers: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			tls_sni_hostname: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			min_tls_version: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			max_tls_version: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			healthcheck: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			type: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			override_host: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			min_tls_version: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			max_tls_version: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			healthcheck: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			comment: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			type: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			override_host: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			between_bytes_timeout: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			connect_timeout: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
+			connect_timeout: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			first_byte_timeout: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			max_conn_default: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			quorum: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			tls_check_cert: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			quorum: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			tls_check_cert: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'director.create': z.strictObject({
@@ -678,14 +657,14 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		director_name: resourceName,
 		body: z.strictObject({
-			name: z.string().optional(),
-			quorum: z.number().optional(),
-			capacity: z.number().optional(),
-			comment: z.string().optional(),
-			retries: z.number().optional(),
-			shield: z.string().optional(),
-			type: z.string().optional(),
-			backends: z.array(z.object({ name: z.string().min(1) })).optional(),
+			name: z.string().nullish(),
+			quorum: z.number().nullish(),
+			capacity: z.number().nullish(),
+			comment: z.string().nullish(),
+			retries: z.number().nullish(),
+			shield: z.string().nullish(),
+			type: z.string().nullish(),
+			backends: z.array(z.object({ name: z.string().min(1) })).nullish(),
 		}),
 	}),
 	'condition.create': z.strictObject({
@@ -720,13 +699,13 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		condition_name: resourceName,
 		body: z.strictObject({
-			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			priority: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			statement: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			service_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			version: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			type: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			comment: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			priority: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			statement: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			service_id: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			version: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			type: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'dictionary.create': z.strictObject({
@@ -756,8 +735,8 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		dictionary_name: resourceName,
 		body: z.strictObject({
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			write_only: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			write_only: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'acl.create': z.strictObject({
@@ -783,7 +762,7 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		acl_name: resourceName,
 		body: z.strictObject({
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'aclEntry.delete': z.strictObject({
@@ -807,7 +786,8 @@ export const fastlyEndpointInputSchemas = {
 	'purge.clearAll': z.strictObject({ service_id: pathId }),
 	'purge.clearTag': z.strictObject({
 		service_id: pathId,
-		surrogate_key: pathId,
+		surrogate_key: resourceName,
+		fastly_soft_purge: softPurge.optional(),
 	}),
 	'contact.create': z.strictObject({
 		customer_id: pathId,
@@ -840,7 +820,7 @@ export const fastlyEndpointInputSchemas = {
 	'configStore.update': z.strictObject({
 		config_store_id: pathId,
 		body: z.strictObject({
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'configStoreItem.create': z.strictObject({
@@ -852,26 +832,26 @@ export const fastlyEndpointInputSchemas = {
 	}),
 	'configStoreItem.delete': z.strictObject({
 		config_store_id: pathId,
-		config_store_item_key: pathId,
+		config_store_item_key: resourceName,
 	}),
 	'configStoreItem.get': z.strictObject({
 		config_store_id: pathId,
-		config_store_item_key: pathId,
+		config_store_item_key: resourceName,
 	}),
 	'configStoreItem.list': z.strictObject({
 		config_store_id: pathId,
 	}),
 	'configStoreItem.update': z.strictObject({
 		config_store_id: pathId,
-		config_store_item_key: pathId,
+		config_store_item_key: resourceName,
 		body: z.strictObject({
-			item_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			item_key: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			item_value: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'configStoreItem.upsert': z.strictObject({
 		config_store_id: pathId,
-		config_store_item_key: pathId,
+		config_store_item_key: resourceName,
 		body: z.strictObject({
 			item_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
@@ -888,12 +868,12 @@ export const fastlyEndpointInputSchemas = {
 	'dictionaryItem.delete': z.strictObject({
 		service_id: pathId,
 		dictionary_id: pathId,
-		dictionary_item_key: pathId,
+		dictionary_item_key: resourceName,
 	}),
 	'dictionaryItem.get': z.strictObject({
 		service_id: pathId,
 		dictionary_id: pathId,
-		dictionary_item_key: pathId,
+		dictionary_item_key: resourceName,
 	}),
 	'dictionaryItem.list': z.strictObject({
 		service_id: pathId,
@@ -906,16 +886,16 @@ export const fastlyEndpointInputSchemas = {
 	'dictionaryItem.update': z.strictObject({
 		service_id: pathId,
 		dictionary_id: pathId,
-		dictionary_item_key: pathId,
+		dictionary_item_key: resourceName,
 		body: z.strictObject({
-			item_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			item_key: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			item_value: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'dictionaryItem.upsert': z.strictObject({
 		service_id: pathId,
 		dictionary_id: pathId,
-		dictionary_item_key: pathId,
+		dictionary_item_key: resourceName,
 		body: z.strictObject({
 			item_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
@@ -987,24 +967,22 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		header_name: resourceName,
 		body: z.strictObject({
-			action: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			cache_condition: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			dst: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			regex: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			action: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			cache_condition: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			dst: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			regex: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			request_condition: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			response_condition: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			src: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			substitution: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			type: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			ignore_if_set: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			priority: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			src: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			substitution: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			type: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			ignore_if_set: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			priority: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'http3.create': z.strictObject({
@@ -1065,25 +1043,25 @@ export const fastlyEndpointInputSchemas = {
 	'rateLimiter.update': z.strictObject({
 		rate_limiter_id: pathId,
 		body: z.strictObject({
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			uri_dictionary_name: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			http_methods: z.union([z.array(z.string()), z.string()]).optional(),
-			rps_limit: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			window_size: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			client_key: z.union([z.array(z.string()), z.string()]).optional(),
+				.nullish(),
+			http_methods: z.union([z.array(z.string()), z.string()]).nullish(),
+			rps_limit: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			window_size: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			client_key: z.union([z.array(z.string()), z.string()]).nullish(),
 			penalty_box_duration: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			action: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			action: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			response_object_name: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			logger_type: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			logger_type: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			feature_revision: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 		}),
 	}),
 	'resource.create': z.strictObject({
@@ -1113,8 +1091,8 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		id: pathId,
 		body: z.strictObject({
-			resource_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			resource_id: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'responseObject.delete': z.strictObject({
@@ -1163,13 +1141,13 @@ export const fastlyEndpointInputSchemas = {
 		pool_id: pathId,
 		server_id: pathId,
 		body: z.strictObject({
-			weight: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			max_conn: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			port: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			address: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			disabled: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			override_host: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			weight: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			max_conn: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			port: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			address: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			comment: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			disabled: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			override_host: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'snippet.create': z.strictObject({
@@ -1240,7 +1218,7 @@ export const fastlyEndpointInputSchemas = {
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
 			role: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			roles: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			roles: z.union([z.string(), z.array(z.string())]).optional(),
 			two_factor_auth_enabled: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
@@ -1255,21 +1233,21 @@ export const fastlyEndpointInputSchemas = {
 	'user.update': z.strictObject({
 		user_id: pathId,
 		body: z.strictObject({
-			login: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			limit_services: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			locked: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			login: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			limit_services: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			locked: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			require_new_password: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			role: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			roles: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			role: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			roles: z.union([z.string(), z.array(z.string())]).nullish(),
 			two_factor_auth_enabled: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			two_factor_setup_required: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 		}),
 	}),
 	'vcl.create': z.strictObject({
@@ -1319,9 +1297,9 @@ export const fastlyEndpointInputSchemas = {
 		version_id: pathId,
 		vcl_name: resourceName,
 		body: z.strictObject({
-			content: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			main: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			content: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			main: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 		}),
 	}),
 	'vclDiff.compareVersions': z.strictObject({
@@ -1339,54 +1317,52 @@ export const fastlyEndpointInputSchemas = {
 		body: z.strictObject({
 			billing_contact_id: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			billing_network_type: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			billing_ref: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			billing_ref: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			can_configure_wordpress: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			can_reset_passwords: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			can_upload_vcl: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			force_2fa: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			force_sso: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			can_upload_vcl: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			force_2fa: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			force_sso: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			has_account_panel: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			has_improved_events: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			has_improved_ssl_config: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			has_openstack_logging: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			has_pci: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			has_pci: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			has_pci_passwords: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			ip_whitelist: z.union([z.string(), z.number(), z.boolean()]).optional(),
+				.nullish(),
+			ip_whitelist: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			legal_contact_id: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			owner_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			phone_number: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			postal_address: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			pricing_plan: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			pricing_plan_id: z
-				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
+			name: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			owner_id: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			phone_number: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			postal_address: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			pricing_plan: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			pricing_plan_id: z.union([z.string(), z.number(), z.boolean()]).nullish(),
 			security_contact_id: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 			technical_contact_id: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 		}),
 	}),
 	'billingInvoices.get': z.strictObject({
@@ -1403,7 +1379,7 @@ export const fastlyEndpointInputSchemas = {
 			deleted_at: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			updated_at: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			status_code: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			domains: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			domains: z.union([z.string(), z.array(z.string())]).optional(),
 			feature_revision: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
@@ -1420,16 +1396,16 @@ export const fastlyEndpointInputSchemas = {
 	'apexRedirect.update': z.strictObject({
 		apex_redirect_id: pathId,
 		body: z.strictObject({
-			service_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			version: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			created_at: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			deleted_at: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			updated_at: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			status_code: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			domains: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			service_id: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			version: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			created_at: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			deleted_at: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			updated_at: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			status_code: z.union([z.string(), z.number(), z.boolean()]).nullish(),
+			domains: z.union([z.string(), z.array(z.string())]).nullish(),
 			feature_revision: z
 				.union([z.string(), z.number(), z.boolean()])
-				.optional(),
+				.nullish(),
 		}),
 	}),
 	'managedDomains.get': z.strictObject({ domain_id: pathId }),
@@ -1490,6 +1466,65 @@ export const fastlyEndpointInputSchemas = {
 			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			customer_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
+		}),
+	}),
+	'aclEntry.create': z.strictObject({
+		service_id: pathId,
+		acl_id: pathId,
+		body: z.strictObject({
+			ip: z.string(),
+			subnet: z.number().int().min(0).max(128).optional(),
+			negated: z.union([z.literal(0), z.literal(1)]).optional(),
+			comment: z.string().nullish(),
+		}),
+	}),
+	'responseObject.create': z.strictObject({
+		service_id: pathId,
+		version_id: pathId,
+		body: z.strictObject({
+			name: z.string(),
+			content: z.string().nullish(),
+			content_type: z.string().nullish(),
+			status: z.string().optional(),
+			response: z.string().optional(),
+			cache_condition: z.string().nullish(),
+			request_condition: z.string().nullish(),
+		}),
+	}),
+	'aclEntry.update': z.strictObject({
+		service_id: pathId,
+		acl_id: pathId,
+		acl_entry_id: pathId,
+		body: z.strictObject({
+			ip: z.string().optional(),
+			subnet: z.number().int().min(0).max(128).optional(),
+			negated: z.union([z.literal(0), z.literal(1)]).optional(),
+			comment: z.string().nullish(),
+		}),
+	}),
+	'responseObject.update': z.strictObject({
+		service_id: pathId,
+		version_id: pathId,
+		response_object_name: resourceName,
+		body: z.strictObject({
+			name: z.string().optional(),
+			content: z.string().nullish(),
+			content_type: z.string().nullish(),
+			status: z.string().optional(),
+			response: z.string().optional(),
+			cache_condition: z.string().nullish(),
+			request_condition: z.string().nullish(),
+		}),
+	}),
+	'purge.clearUrl': z.strictObject({
+		cached_url: z.string().min(1),
+		fastly_soft_purge: softPurge.optional(),
+	}),
+	'purge.clearTags': z.strictObject({
+		service_id: pathId,
+		fastly_soft_purge: softPurge.optional(),
+		body: z.strictObject({
+			surrogate_keys: z.array(z.string().min(1)).min(1).max(256),
 		}),
 	}),
 };
@@ -3817,4 +3852,29 @@ export const fastlyEndpointOutputSchemas = {
 			paused: z.union([z.boolean(), numeric]).nullish(),
 		})
 		.refine(hasResult, 'Missing response fields'),
+	'aclEntry.create': z.looseObject({
+		id: pathId,
+		ip: z.string().optional(),
+		subnet: numeric.nullish(),
+	}),
+	'responseObject.create': z.looseObject({
+		name: z.string(),
+		status: z.string().nullish(),
+		content: z.string().nullish(),
+	}),
+	'aclEntry.update': z.looseObject({
+		id: pathId,
+		ip: z.string().optional(),
+		subnet: numeric.nullish(),
+	}),
+	'responseObject.update': z.looseObject({
+		name: z.string(),
+		status: z.string().nullish(),
+		content: z.string().nullish(),
+	}),
+	'purge.clearUrl': z.looseObject({
+		status: z.string(),
+		id: z.string().optional(),
+	}),
+	'purge.clearTags': z.record(z.string(), z.json()).refine(hasResult),
 };

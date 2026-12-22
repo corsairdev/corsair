@@ -159,11 +159,15 @@ export const endpoints = {
 		update: operation('acl.update'),
 	},
 	aclEntry: {
+		update: operation('aclEntry.update'),
+		create: operation('aclEntry.create'),
 		delete: operation('aclEntry.delete'),
 		get: operation('aclEntry.get'),
 		list: operation('aclEntry.list'),
 	},
 	purge: {
+		clearTags: operation('purge.clearTags'),
+		clearUrl: operation('purge.clearUrl'),
 		clearAll: operation('purge.clearAll'),
 		clearTag: operation('purge.clearTag'),
 	},
@@ -240,6 +244,8 @@ export const endpoints = {
 		update: operation('resource.update'),
 	},
 	responseObject: {
+		update: operation('responseObject.update'),
+		create: operation('responseObject.create'),
 		delete: operation('responseObject.delete'),
 		get: operation('responseObject.get'),
 		list: operation('responseObject.list'),

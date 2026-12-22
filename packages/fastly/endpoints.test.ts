@@ -81,7 +81,13 @@ it.each(cases)(
 		);
 		const expected = new URLSearchParams();
 		for (const [name, value] of Object.entries(c.args)) {
-			if (name === 'body' || value == null || pathNames.has(name)) continue;
+			if (
+				name === 'fastly_soft_purge' ||
+				name === 'body' ||
+				value == null ||
+				pathNames.has(name)
+			)
+				continue;
 			for (const item of Array.isArray(value) ? value : [value])
 				expected.append(
 					name,
@@ -96,32 +102,48 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		expect(
-			init?.body
-				? Object.fromEntries(new URLSearchParams(String(init.body)))
-				: undefined,
-		).toEqual(
-			c.args.body
-				? Object.fromEntries(
-						Object.entries(c.args.body as object).map(([k, v]) => [
-							k,
-							k === 'http_methods'
-								? 'GET,POST'
-								: k === 'client_key'
-									? 'ip,user_agent'
-									: k === 'backends'
-										? 'one,two'
-										: k === 'headers'
-											? 'A: one,B: two'
-											: String(v),
-						]),
-					)
-				: undefined,
-		);
+		const jsonBody = [
+			'aclEntry.create',
+			'aclEntry.update',
+			'responseObject.create',
+			'responseObject.update',
+			'purge.clearTags',
+		].includes(c.id);
+		if (jsonBody) expect(JSON.parse(String(init?.body))).toEqual(c.args.body);
+		else
+			expect(
+				init?.body
+					? Object.fromEntries(new URLSearchParams(String(init.body)))
+					: undefined,
+			).toEqual(
+				c.args.body
+					? Object.fromEntries(
+							Object.entries(c.args.body as object).map(([k, v]) => [
+								k,
+								k === 'http_methods'
+									? 'GET,POST'
+									: k === 'client_key'
+										? 'ip,user_agent'
+										: k === 'backends'
+											? 'one,two'
+											: k === 'headers'
+												? 'A: one,B: two'
+												: String(v),
+							]),
+						)
+					: undefined,
+			);
 		const h = new Headers(init?.headers);
 		expect(h.get('Accept')).toBe(rawVcl ? 'text/plain' : 'application/json');
 		expect(h.get('Content-Type')).toBe(
-			c.args.body === undefined ? null : 'application/x-www-form-urlencoded',
+			c.args.body === undefined
+				? null
+				: jsonBody
+					? 'application/json'
+					: 'application/x-www-form-urlencoded',
+		);
+		expect(h.get('Fastly-Soft-Purge')).toBe(
+			c.args.fastly_soft_purge ? '1' : null,
 		);
 		expect(h.get('Fastly-Key')).toBe('' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
@@ -221,7 +243,7 @@ it('rejects a malformed token without exposing its contents', async () => {
 it('accepts encoded punctuation in identifiers and rejects traversal', async () => {
 	for (const c of cases) {
 		const id = routes[c.id].path.match(/\{([\w-]+)\}/)?.[1];
-		if (!id || typeof c.args[id] !== 'string') continue;
+		if (!id || id === 'cached_url' || typeof c.args[id] !== 'string') continue;
 		const args = { ...c.args, [id]: 'ref%?#' };
 		if (!endpointSchemas[c.id].input.safeParse(args).success) continue;
 		mock.mockResolvedValueOnce(reply(c.response, c.status));
@@ -393,4 +415,48 @@ it('omits backend TLS keys but keeps a custom object with the same field', async
 		custom: { ssl_client_key: 'customer value' },
 	});
 	expect(JSON.stringify(received)).not.toContain(key);
+});
+
+it.each(['pool.get', 'pool.list', 'pool.create', 'pool.update'] as const)(
+	'removes only the TLS key from %s',
+	async (id) => {
+		const c = cases.find((x) => x.id === id)!;
+		const pool = {
+			id: 'id',
+			service_id: 'service',
+			name: 'origin',
+			created_at: '2025-03-02',
+			tls_client_key: key,
+			tls_client_cert: 'public',
+			tls_ca_cert: 'ca',
+			use_tls: '1',
+			version: '1',
+			shield: 'ams',
+			metadata: { tls_client_key: 'customer' },
+		};
+		mock.mockResolvedValueOnce(
+			Response.json(id === 'pool.list' ? [pool] : pool),
+		);
+		const value = await call(id, c.args);
+		expect(JSON.stringify(value)).not.toContain(key);
+		expect(JSON.stringify(value)).toContain('customer');
+	},
+);
+it.each([
+	['dictionaryItem.upsert', 'dictionary_item_key'],
+	['purge.clearTag', 'surrogate_key'],
+	['configStoreItem.get', 'config_store_item_key'],
+] as const)('encodes path-like keys on %s', async (id, field) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, [field]: '/old/path' });
+	expect(String(mock.mock.calls[0]![0])).toContain('%2Fold%2Fpath');
+});
+it('omits null form fields and gives a clone hint on locked versions', async () => {
+	const c = cases.find((x) => x.id === 'backend.update')!;
+	mock.mockResolvedValueOnce(new Response('locked', { status: 422 }));
+	await expect(
+		call(c.id, { ...c.args, body: { ssl_ca_cert: null, name: 'example' } }),
+	).rejects.toThrow('version.clone');
+	expect(String(mock.mock.calls[0]![1]?.body)).toBe('name=example');
 });

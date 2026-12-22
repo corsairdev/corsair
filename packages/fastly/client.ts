@@ -59,6 +59,10 @@ async function read(response: Response) {
 // same contract. Do not search customer-defined maps, headers or text for secrets.
 const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 	{
+		'pool.get': ['tls_client_key'],
+		'pool.list': ['tls_client_key'],
+		'pool.create': ['tls_client_key'],
+		'pool.update': ['tls_client_key'],
 		'backend.create': ['ssl_client_key'],
 		'backend.get': ['ssl_client_key'],
 		'backend.list': ['ssl_client_key'],
@@ -114,11 +118,32 @@ export async function send(
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			(!name.endsWith('name') && String(value).includes('/')) ||
+			(!name.endsWith('name') &&
+				![
+					'config_store_item_key',
+					'dictionary_item_key',
+					'surrogate_key',
+					'cached_url',
+				].includes(name) &&
+				String(value).includes('/')) ||
 			/^(?:\.|\.\.)$|[\\\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Fastly path');
 		delete fields[name];
+		if (name === 'cached_url') {
+			const address = String(value);
+			const cached = new URL(
+				/^https?:\/\//i.test(address) ? address : 'https://' + address,
+			);
+			if (
+				!['http:', 'https:'].includes(cached.protocol) ||
+				cached.username ||
+				cached.password ||
+				cached.hash
+			)
+				throw new Error('Invalid cached URL');
+			return cached.host + cached.pathname + cached.search;
+		}
 		return encodeURIComponent(String(value));
 	});
 	const url = new URL('https://api.fastly.com' + target);
@@ -129,10 +154,22 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('fastly', 'api_key');
 	headers.set('Fastly-Key', '' + key);
+	if (fields.fastly_soft_purge) headers.set('Fastly-Soft-Purge', '1');
+	fields.fastly_soft_purge = undefined;
+	const jsonBody = [
+		'aclEntry.create',
+		'aclEntry.update',
+		'responseObject.create',
+		'responseObject.update',
+		'purge.clearTags',
+	].includes(id);
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined)
-		headers.set('Content-Type', 'application/x-www-form-urlencoded');
+		headers.set(
+			'Content-Type',
+			jsonBody ? 'application/json' : 'application/x-www-form-urlencoded',
+		);
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
 		for (const item of Array.isArray(value) ? value : [value])
@@ -149,20 +186,22 @@ export async function send(
 			body:
 				body === undefined
 					? undefined
-					: new URLSearchParams(
-							Object.entries(body as Record<string, unknown>)
-								.filter(([, v]) => v !== undefined)
-								.map(([k, v]): [string, string] => [
-									k,
-									Array.isArray(v)
-										? v
-												.map((item) =>
-													typeof item === 'string' ? item : item.name,
-												)
-												.join(',')
-										: String(v),
-								]),
-						).toString(),
+					: jsonBody
+						? JSON.stringify(body)
+						: new URLSearchParams(
+								Object.entries(body as Record<string, unknown>)
+									.filter(([, v]) => v != null)
+									.map(([k, v]): [string, string] => [
+										k,
+										Array.isArray(v)
+											? v
+													.map((item) =>
+														typeof item === 'string' ? item : item.name,
+													)
+													.join(',')
+											: String(v),
+									]),
+							).toString(),
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(60000),
@@ -192,6 +231,11 @@ export async function send(
 				response.status +
 				')' +
 				code +
+				(path.includes('{version_id}') &&
+				route.riskLevel !== 'read' &&
+				[400, 409, 422].includes(response.status)
+					? '. The version may be active or locked. Use version.clone first.'
+					: '') +
 				(response.status < 500 || route.riskLevel === 'read'
 					? ''
 					: '. Check the outcome before retrying.'),
