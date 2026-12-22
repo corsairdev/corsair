@@ -14,7 +14,7 @@ description: "API reference for the LiveKit plugin in Corsair: every `livekit.ap
 
 `agents.createDispatch`
 
-Create dispatch.
+Start a named agent in a room. This can run a paid worker.
 
 **Risk:** `destructive`
 
@@ -48,7 +48,7 @@ await corsair.livekit.api.agents.createDispatch({ room: 'standup', agentName: 'a
 
 `agents.deleteDispatch`
 
-Delete dispatch.
+Stop an agent dispatch by room and dispatch ID.
 
 **Risk:** `destructive`
 
@@ -81,7 +81,7 @@ await corsair.livekit.api.agents.deleteDispatch({ room: 'standup', dispatchId: '
 
 `agents.listDispatch`
 
-List dispatch.
+Find the agents dispatched to a room or look up one dispatch ID.
 
 **Risk:** `read`
 
@@ -144,20 +144,30 @@ await corsair.livekit.api.egress.downloadRecording({ egressId: 'EG_1' });
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
-| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
-| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+} | {
+  location: string,
+  size?: number,
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -166,7 +176,7 @@ await corsair.livekit.api.egress.downloadRecording({ egressId: 'EG_1' });
 
 `egress.list`
 
-List egress.
+Find current or completed recordings and their storage locations by room or egress ID.
 
 **Risk:** `read`
 
@@ -234,7 +244,7 @@ await corsair.livekit.api.egress.list({ roomName: 'standup' });
 
 `egress.startEgress`
 
-Start egress.
+Start recording or streaming selected media to one or more outputs. Media processing can incur charges.
 
 **Risk:** `destructive`
 
@@ -280,7 +290,7 @@ await corsair.livekit.api.egress.startEgress({
 
 `egress.startParticipantEgress`
 
-Start participant egress.
+Start participant recording or streaming. Media processing can incur charges.
 
 **Risk:** `destructive`
 
@@ -324,7 +334,7 @@ await corsair.livekit.api.egress.startParticipantEgress({
 
 `egress.startRoomCompositeEgress`
 
-Start room composite egress.
+Start room composite recording or streaming. Media processing can incur charges.
 
 **Risk:** `destructive`
 
@@ -370,7 +380,7 @@ await corsair.livekit.api.egress.startRoomCompositeEgress({
 
 `egress.startTrackCompositeEgress`
 
-Start track composite egress.
+Start track composite recording or streaming. Media processing can incur charges.
 
 **Risk:** `destructive`
 
@@ -415,7 +425,7 @@ await corsair.livekit.api.egress.startTrackCompositeEgress({
 
 `egress.startTrackEgress`
 
-Start track egress.
+Start track recording or streaming. Media processing can incur charges.
 
 **Risk:** `destructive`
 
@@ -455,7 +465,7 @@ await corsair.livekit.api.egress.startTrackEgress({
 
 `egress.startWebEgress`
 
-Start web egress.
+Start web recording or streaming. Media processing can incur charges.
 
 **Risk:** `destructive`
 
@@ -500,7 +510,7 @@ await corsair.livekit.api.egress.startWebEgress({
 
 `egress.stopEgress`
 
-Stop egress.
+End a recording or stop streaming to all destinations.
 
 **Risk:** `destructive`
 
@@ -533,7 +543,7 @@ await corsair.livekit.api.egress.stopEgress({ egressId: 'EG_1' });
 
 `egress.updateLayout`
 
-Update layout.
+Change the layout of a running room recording.
 
 **Risk:** `write`
 
@@ -567,7 +577,7 @@ await corsair.livekit.api.egress.updateLayout({ layout: 'grid', egressId: 'EG_1'
 
 `egress.updateStream`
 
-Update stream.
+Add or remove destinations while a stream is running.
 
 **Risk:** `destructive`
 
@@ -607,7 +617,7 @@ await corsair.livekit.api.egress.updateStream({
 
 `ingress.create`
 
-Create ingress.
+Publish RTMP, WHIP or URL media into a room. Save the stream key returned for a push input.
 
 **Risk:** `destructive`
 
@@ -648,7 +658,7 @@ await corsair.livekit.api.ingress.create({ inputType: 'WHIP_INPUT', roomName: 's
 
 `ingress.delete`
 
-Delete ingress.
+Remove an input and stop its media stream.
 
 **Risk:** `destructive`
 
@@ -680,7 +690,7 @@ await corsair.livekit.api.ingress.delete({ ingressId: 'IN_1' });
 
 `ingress.list`
 
-List ingress.
+Find media inputs by room or ingress ID. Stream keys are available only at creation.
 
 **Risk:** `read`
 
@@ -747,7 +757,7 @@ await corsair.livekit.api.ingress.list({ roomName: 'standup' });
 
 `ingress.update`
 
-Update ingress.
+Change an input’s room, participant identity or transcoding settings.
 
 **Risk:** `destructive`
 
@@ -961,7 +971,7 @@ await corsair.livekit.api.participants.remove({ room: 'standup', identity: 'spea
 
 `participants.update`
 
-Change a participant’s name, permissions or metadata.
+Change a participant’s name, permissions or metadata. A permission object replaces every permission, including omitted fields.
 
 **Risk:** `destructive`
 
@@ -985,6 +995,8 @@ await corsair.livekit.api.participants.update({ room: 'standup', identity: 'spea
 
 ```text
 {
+  canPublishSources?: (CAMERA | MICROPHONE | SCREEN_SHARE | SCREEN_SHARE_AUDIO)[],
+  canUpdateMetadata?: boolean,
   canPublish?: boolean,
   canSubscribe?: boolean,
   canPublishData?: boolean,
@@ -1044,7 +1056,6 @@ await corsair.livekit.api.rooms.create({ name: 'standup', maxParticipants: 10 })
 | `departureTimeout` | `number` | No | — |
 | `maxParticipants` | `number` | No | — |
 | `metadata` | `string` | No | — |
-| `roomPreset` | `string` | No | — |
 | `tags` | `Record<string, string>` | No | — |
 
 
@@ -1079,6 +1090,8 @@ await corsair.livekit.api.rooms.createWithPreset({ name: 'standup', maxParticipa
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `egress` | `Record<string, JsonValue>` | No | — |
+| `agents` | `object[]` | No | — |
 | `name` | `string` | Yes | — |
 | `emptyTimeout` | `number` | No | — |
 | `departureTimeout` | `number` | No | — |
@@ -1086,6 +1099,17 @@ await corsair.livekit.api.rooms.createWithPreset({ name: 'standup', maxParticipa
 | `metadata` | `string` | No | — |
 | `roomPreset` | `string` | No | — |
 | `tags` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agentName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1288,7 +1312,7 @@ await corsair.livekit.api.rooms.updateMetadata({ room: 'standup', metadata: 'rea
 
 `sip.createDispatchRule`
 
-Create SIP dispatch rule.
+Choose which room should receive calls from an inbound trunk.
 
 **Risk:** `destructive`
 
@@ -1327,7 +1351,7 @@ await corsair.livekit.api.sip.createDispatchRule({
 
 `sip.createInboundTrunk`
 
-Create SIP inbound trunk.
+Configure phone numbers and authentication for incoming SIP calls.
 
 **Risk:** `destructive`
 
@@ -1364,7 +1388,7 @@ await corsair.livekit.api.sip.createInboundTrunk({
 
 `sip.createOutboundTrunk`
 
-Create SIP outbound trunk.
+Configure a SIP gateway and caller numbers for outbound calls.
 
 **Risk:** `destructive`
 
@@ -1402,7 +1426,7 @@ await corsair.livekit.api.sip.createOutboundTrunk({
 
 `sip.createParticipant`
 
-Create SIP participant.
+Dial a SIP number into a room. Charges apply. With waitUntilAnswered the call may still be ringing after a timeout. Check participants.list before trying again.
 
 **Risk:** `destructive`
 
@@ -1414,6 +1438,15 @@ await corsair.livekit.api.sip.createParticipant({ sipTrunkId: 'ST_1', sipCallTo:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `sipNumber` | `string` | No | — |
+| `dtmf` | `string` | No | — |
+| `participantMetadata` | `string` | No | — |
+| `participantAttributes` | `Record<string, string>` | No | — |
+| `headers` | `Record<string, string>` | No | — |
+| `ringingTimeout` | `string` | No | — |
+| `maxCallDuration` | `string` | No | — |
+| `hidePhoneNumber` | `boolean` | No | — |
+| `displayName` | `string` | No | — |
 | `sipTrunkId` | `string \| number` | Yes | — |
 | `sipCallTo` | `string` | Yes | — |
 | `roomName` | `string` | Yes | — |
@@ -1441,7 +1474,7 @@ await corsair.livekit.api.sip.createParticipant({ sipTrunkId: 'ST_1', sipCallTo:
 
 `sip.deleteDispatchRule`
 
-Delete SIP dispatch rule.
+Remove an incoming call routing rule by ID.
 
 **Risk:** `destructive`
 
@@ -1473,7 +1506,7 @@ await corsair.livekit.api.sip.deleteDispatchRule({ sipDispatchRuleId: 'SDR_1' })
 
 `sip.deleteTrunk`
 
-Delete SIP trunk.
+Remove a SIP gateway or inbound trunk by ID.
 
 **Risk:** `destructive`
 
@@ -1503,7 +1536,7 @@ await corsair.livekit.api.sip.deleteTrunk({ sipTrunkId: 'ST_1' });
 
 `sip.getInboundTrunk`
 
-Get SIP inbound trunk.
+Read inbound SIP routing and allowed callers without the trunk password.
 
 **Risk:** `read`
 
@@ -1546,7 +1579,7 @@ await corsair.livekit.api.sip.getInboundTrunk({ sipTrunkId: 'ST_1' });
 
 `sip.getOutboundTrunk`
 
-Get SIP outbound trunk.
+Read SIP gateway and caller settings without the trunk password.
 
 **Risk:** `read`
 
@@ -1589,7 +1622,7 @@ await corsair.livekit.api.sip.getOutboundTrunk({ sipTrunkId: 'ST_1' });
 
 `sip.listDispatchRule`
 
-List SIP dispatch rule.
+List configured dispatch rules. Pass page.afterId to continue.
 
 **Risk:** `read`
 
@@ -1648,7 +1681,7 @@ await corsair.livekit.api.sip.listDispatchRule({
 
 `sip.listInboundTrunk`
 
-List SIP inbound trunk.
+List configured inbound trunks. Pass page.afterId to continue.
 
 **Risk:** `read`
 
@@ -1707,7 +1740,7 @@ await corsair.livekit.api.sip.listInboundTrunk({
 
 `sip.listOutboundTrunk`
 
-List SIP outbound trunk.
+List configured outbound trunks. Pass page.afterId to continue.
 
 **Risk:** `read`
 
@@ -1766,7 +1799,7 @@ await corsair.livekit.api.sip.listOutboundTrunk({
 
 `sip.transferParticipant`
 
-Transfer SIP participant.
+Transfer a connected SIP participant to a phone number or SIP address.
 
 **Risk:** `destructive`
 
@@ -1793,7 +1826,7 @@ await corsair.livekit.api.sip.transferParticipant({ participantIdentity: 'speake
 
 `sip.updateDispatchRule`
 
-Update SIP dispatch rule.
+Change how incoming calls are assigned to rooms.
 
 **Risk:** `destructive`
 
@@ -1830,7 +1863,7 @@ await corsair.livekit.api.sip.updateDispatchRule({
 
 `sip.updateInboundTrunk`
 
-Update SIP inbound trunk.
+Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again.
 
 **Risk:** `destructive`
 
@@ -1867,7 +1900,7 @@ await corsair.livekit.api.sip.updateInboundTrunk({
 
 `sip.updateOutboundTrunk`
 
-Update SIP outbound trunk.
+Change SIP routing. Use update for partial edits. Replacing a trunk clears authPassword unless supplied again.
 
 **Risk:** `destructive`
 
