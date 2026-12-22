@@ -65,9 +65,11 @@ export {
 
 async function storedValue(
 	get: () => Promise<string | null | undefined> | undefined,
+	trim = true,
 ) {
 	try {
-		return (await get())?.trim() || undefined;
+		const value = await get();
+		return (trim ? value?.trim() : value) || undefined;
 	} catch (error) {
 		if (error instanceof Error && /no dek found/i.test(error.message))
 			return undefined;
@@ -125,8 +127,10 @@ export function heroku<const T extends HerokuPluginOptions>(
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source === 'webhook') {
 				const secret =
-					(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ??
-					(fallback ? options.webhookSecret?.trim() : undefined);
+					(await storedValue(
+						() => ctx.keys?.get_webhook_signature?.(),
+						false,
+					)) ?? (fallback ? options.webhookSecret : undefined);
 				if (!secret) throw new AuthMissingError('heroku', 'webhook_signature');
 				return secret;
 			}

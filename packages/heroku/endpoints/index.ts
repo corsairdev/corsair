@@ -21,6 +21,7 @@ function callbackAddress(data: unknown, path: string, writing = false): void {
 	if (!data || typeof data !== 'object') return;
 	const [key, ...rest] = path.split('.');
 	if (!key || !Object.hasOwn(data, key)) return;
+	// Only string leaves at the configured path are callback URLs.
 	const field: unknown = Reflect.get(data, key);
 	if (rest.length) {
 		callbackAddress(field, rest.join('.'), writing);
@@ -53,6 +54,7 @@ function operation<K extends Id>(
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		if (id.startsWith('appWebhook.'))
 			callbackAddress(input.data, 'body.url', true);
+		// The transport enumerates the validated fields of different operation inputs.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		if (id.startsWith('appWebhook.'))
 			for (const path of ['url', 'items.url']) callbackAddress(raw, path);

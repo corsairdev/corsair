@@ -15,6 +15,7 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+// A successful response may have different fields depending on the operation.
 function hasResult(value: unknown) {
 	return (
 		value === null ||
@@ -68,7 +69,10 @@ export const herokuEndpointInputSchemas = {
 	'addOn.update': z.strictObject({
 		app_id_or_name: pathId,
 		add_on_id_or_name: pathId,
-		body: z.strictObject({ plan: z.string().min(1) }),
+		body: z.strictObject({
+			plan: z.string().min(1),
+			name: z.string().min(1).optional(),
+		}),
 	}),
 	'addOn.listByUser': z.strictObject({
 		account_email_or_id_or_self: pathId,
@@ -628,7 +632,7 @@ export const herokuEndpointInputSchemas = {
 			url: z.string().url(),
 			include: z.array(z.string().min(1)).min(1),
 			level: z.enum(['notify', 'sync']),
-			secret: z.string().min(1).optional(),
+			secret: z.string().min(1),
 			authorization: z.string().nullish(),
 		}),
 	}),
@@ -2064,7 +2068,14 @@ export const herokuEndpointOutputSchemas = {
 					.nullish(),
 				created_at: z.string().nullish(),
 				id: z.union([z.string(), z.number()]),
-				permissions: z.array(z.looseObject({})).nullish(),
+				permissions: z
+					.array(
+						z.looseObject({
+							name: z.string().nullish(),
+							description: z.string().nullish(),
+						}),
+					)
+					.nullish(),
 				role: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				user: z
@@ -3444,7 +3455,14 @@ export const herokuEndpointOutputSchemas = {
 					.nullish(),
 				created_at: z.string().nullish(),
 				id: z.union([z.string(), z.number()]),
-				permissions: z.array(z.looseObject({})).nullish(),
+				permissions: z
+					.array(
+						z.looseObject({
+							name: z.string().nullish(),
+							description: z.string().nullish(),
+						}),
+					)
+					.nullish(),
 				role: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				user: z
@@ -3635,7 +3653,10 @@ export const herokuEndpointOutputSchemas = {
 	}),
 	'configVar.listNames': z.object({ names: z.array(z.string()) }),
 	'configVar.update': z.object({ names: z.array(z.string()) }),
-	'build.getLog': z.string(),
-	'release.getOutput': z.string(),
+	'build.getLog': z.object({ output: z.string(), incomplete: z.boolean() }),
+	'release.getOutput': z.object({
+		output: z.string(),
+		incomplete: z.boolean(),
+	}),
 	'app.getLogs': z.string(),
 };

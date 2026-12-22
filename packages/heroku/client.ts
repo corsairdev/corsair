@@ -6,12 +6,8 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
-			code?: unknown;
+			// Some error responses use an id instead of a code. Check its type before display.
 			id?: unknown;
-			status?: unknown;
-			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
 		} = JSON.parse(text);
 		const code = data.id;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -33,7 +29,7 @@ function retryAfter(response: Response) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
-async function read(response: Response) {
+async function read(response: Response, partial?: { incomplete: boolean }) {
 	if (!response.body) return '';
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
@@ -49,10 +45,21 @@ async function read(response: Response) {
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+	} catch (error) {
+		if (
+			!partial ||
+			!error ||
+			typeof error !== 'object' ||
+			!('name' in error) ||
+			typeof error.name !== 'string' ||
+			!['TimeoutError', 'AbortError'].includes(error.name)
+		)
+			throw error;
+		partial.incomplete = true;
 	} finally {
 		reader.releaseLock();
 	}
+	return Buffer.concat(parts).toString('utf8');
 }
 
 // Only these response paths contain provider credentials. Array entries follow the
@@ -89,8 +96,10 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'release.get': ['output_stream_url'],
 		'release.list': ['output_stream_url'],
 	};
+// Remove credentials before parsing the different response shapes with the selected schema.
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
+		// A response path can traverse an array, an object or a scalar.
 		node: unknown,
 		parts: string[],
 		index: number,
@@ -120,6 +129,7 @@ export async function send(
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
+	// The caller selects the response schema using the operation ID.
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
@@ -208,6 +218,7 @@ export async function send(
 			return null;
 		}
 		const text = await read(response);
+		// The provider JSON has not been checked against its schema yet.
 		const decoded: unknown = JSON.parse(text);
 		if (
 			id === 'build.getLog' ||
@@ -250,14 +261,15 @@ export async function send(
 // Signed addresses are specific to the requested stream. Never send the Platform API token to them.
 async function readLog(
 	id: 'build.getLog' | 'release.getOutput' | 'app.getLogs',
+	// The session, build and release APIs return different unvalidated envelopes.
 	data: unknown,
 ) {
 	const runtime = id === 'app.getLogs';
-	const host = runtime
-		? 'logplex.heroku.com'
-		: id === 'build.getLog'
+	const host =
+		id === 'build.getLog'
 			? 'build-output.heroku.com'
 			: 'release-output.heroku.com';
+	// Check the provider URL type and origin before fetching any stream.
 	const link: unknown =
 		data && typeof data === 'object'
 			? Reflect.get(data, runtime ? 'logplex_url' : 'output_stream_url')
@@ -267,10 +279,16 @@ async function readLog(
 	try {
 		const url = new URL(link);
 		if (
-			url.origin !== 'https://' + host ||
+			url.protocol !== 'https:' ||
+			url.port ||
 			url.username ||
 			url.password ||
-			!url.pathname.startsWith(runtime ? '/sessions/' : '/streams/')
+			/[\\\x00-\x20]/.test(link) ||
+			(runtime
+				? !url.hostname.endsWith('.logs.heroku.com') ||
+					url.hostname.startsWith('.') ||
+					!url.pathname.startsWith('/stream')
+				: url.hostname !== host || !url.pathname.startsWith('/streams/'))
 		)
 			throw new Error();
 		const response = await fetch(url.href, {
@@ -281,7 +299,10 @@ async function readLog(
 			signal: AbortSignal.timeout(60000),
 		});
 		if (!response.ok) throw new Error();
-		return await read(response);
+		if (runtime) return await read(response);
+		const state = { incomplete: false };
+		const output = await read(response, state);
+		return { output, incomplete: state.incomplete };
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
 		throw new Error('Unable to retrieve Heroku log output');

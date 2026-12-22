@@ -12,7 +12,9 @@ import { heroku } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>;
+	// Fixtures span multiple response shapes and are validated by operation ID.
 	response: unknown;
 	path: string;
 	method: string;
@@ -35,6 +37,7 @@ function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
+	// The fixture chooses the group at runtime, so check it before looking up a method.
 	const resource: unknown = Reflect.get(api, group);
 	if (
 		!resource ||
@@ -42,6 +45,7 @@ function call(id: Id, args: object): Promise<unknown> {
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
+	// The method name comes from a fixture and must resolve to a callable.
 	const method: unknown = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
@@ -51,6 +55,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
+// The session, build and release APIs return different unvalidated envelopes.
 function reply(data: unknown, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
@@ -69,7 +74,8 @@ it.each(cases)(
 		if (log) mock.mockResolvedValueOnce(new Response('output'));
 		const result = await call(c.id, c.args);
 		if (log) {
-			expect(result).toBe('output');
+			if (c.id === 'app.getLogs') expect(result).toBe('output');
+			else expect(result).toEqual({ output: 'output', incomplete: false });
 			const request = mock.mock.calls[1]![1];
 			expect(request?.redirect).toBe('error');
 			expect(new Headers(request?.headers).get('Authorization')).toBeNull();
@@ -160,6 +166,7 @@ it.each([301, 401, 403, 429, 500])(
 		mock.mockResolvedValueOnce(
 			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
+		// A promise can reject with a non-Error value.
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status, retryAfter: 120000 });
@@ -167,6 +174,7 @@ it.each([301, 401, 403, 429, 500])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
+// Fixtures span multiple response shapes and are validated by operation ID.
 const examples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
@@ -208,6 +216,7 @@ it('rejects a malformed token without exposing its contents', async () => {
 			} as never,
 			'endpoint',
 		),
+		// A promise can reject with a non-Error value.
 	).catch((error: unknown) => error);
 	expect(e).toBeInstanceOf(Error);
 	expect(String(e)).not.toContain(key);
@@ -262,6 +271,7 @@ it('passes through the machine code without echoing the error message', async ()
 		Response.json({ id: 'NOT_ALLOWED', message: key }, { status: 400 }),
 	);
 	const failure = await call(change.id, change.args).catch(
+		// A promise can reject with a non-Error value.
 		(error: unknown) => error,
 	);
 	expect(failure).toBeInstanceOf(ApiError);
@@ -362,4 +372,77 @@ it('only returns variable names after reads and partial edits', async () => {
 	expect(
 		await api.configVar.update({ app_id_or_name: 'app', body: { OLD: null } }),
 	).toEqual({ names: ['OLD'] });
+});
+
+// Regional hosts from the Heroku SDK log-session client and heroku/cli issues 718 and 1454.
+it.each([
+	'https://virginia.sessions.logs.heroku.com/stream?session=example',
+	'https://dublin.sessions.logs.heroku.com/stream?session=example',
+	'https://va.logs.heroku.com/stream/example',
+])('reads %s without forwarding credentials', async (logplex_url) => {
+	mock
+		.mockResolvedValueOnce(Response.json({ logplex_url }, { status: 201 }))
+		.mockResolvedValueOnce(new Response('runtime'));
+	expect(
+		await api.app.getLogs({ app_id_or_name: 'app', body: { lines: 10 } }),
+	).toBe('runtime');
+	const [url, init] = mock.mock.calls[1]!;
+	expect(String(url)).toBe(logplex_url);
+	expect(init).toMatchObject({ redirect: 'error', credentials: 'omit' });
+	expect(new Headers(init?.headers).has('authorization')).toBe(false);
+});
+it.each([
+	'https://x.logs.heroku.com.evil.com/stream',
+	'https://evillogs.heroku.com/stream',
+	'http://x.logs.heroku.com/stream',
+	'https://user@x.logs.heroku.com/stream',
+	'https://x.logs.heroku.com:8443/stream',
+	'https://x.logs.heroku.com/other',
+])('rejects %s without a second request', async (logplex_url) => {
+	mock.mockResolvedValueOnce(Response.json({ logplex_url }, { status: 201 }));
+	await expect(
+		api.app.getLogs({ app_id_or_name: 'app', body: { lines: 10 } }),
+	).rejects.toThrow('log output');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it.each(['release.getOutput', 'build.getLog'] as const)(
+	'keeps partial %s output after timeout',
+	async (id) => {
+		const fixture = cases.find((x) => x.id === id)!;
+		let sent = false;
+		const stream = new ReadableStream<Uint8Array>({
+			pull(controller) {
+				if (sent)
+					controller.error(new DOMException('Timed out', 'TimeoutError'));
+				else {
+					controller.enqueue(new TextEncoder().encode('starting'));
+					sent = true;
+				}
+			},
+		});
+		mock
+			.mockResolvedValueOnce(Response.json(fixture.response))
+			.mockResolvedValueOnce(new Response(stream));
+		expect(await call(id, fixture.args)).toEqual({
+			output: 'starting',
+			incomplete: true,
+		});
+	},
+);
+it('requires an explicit signing secret and keeps its whitespace', async () => {
+	const fixture = cases.find((x) => x.id === 'appWebhook.create')!;
+	await expect(
+		call(fixture.id, {
+			...fixture.args,
+			body: { ...(fixture.args.body as object), secret: undefined },
+		}),
+	).rejects.toThrow('secret');
+	expect(mock).not.toHaveBeenCalled();
+	const secret = ' ' + key + ' ';
+	expect(
+		await plugin.keyBuilder!(
+			{ keys: { get_webhook_signature: async () => secret } } as never,
+			'webhook',
+		),
+	).toBe(secret);
 });

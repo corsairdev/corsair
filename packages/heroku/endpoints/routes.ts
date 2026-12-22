@@ -76,7 +76,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/apps/{app_id_or_name}/addons/{add_on_id_or_name}',
 		description:
-			'Change the add-on plan or name. A plan change can alter billing and restart the app.',
+			'Change the required plan and optionally rename the add-on. For a rename alone, pass the current plan. A plan change can alter billing and restart the app.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -945,7 +945,8 @@ export const routes = {
 	'build.getLog': {
 		method: 'GET',
 		path: '/apps/{app_id_or_name}/builds/{build_id}',
-		description: 'Read plain-text build output using the build ID.',
+		description:
+			'Read build output by build ID. If incomplete is true, the stream timed out. Check build.get and fetch the output again after completion.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -953,7 +954,7 @@ export const routes = {
 		method: 'GET',
 		path: '/apps/{app_id_or_name}/releases/{release_id_or_version}',
 		description:
-			'Read release phase output when available. Use release.get to check the status.',
+			'Read release phase output. If incomplete is true, the stream timed out. Check release.get and fetch the output again after completion.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -961,7 +962,7 @@ export const routes = {
 		method: 'POST',
 		path: '/apps/{app_id_or_name}/log-sessions',
 		description:
-			'Read up to 1,500 recent runtime log lines from Logplex without tailing.',
+			'Read up to 1,500 recent Logplex lines without tailing. Fir apps require streaming and are unsupported.',
 		riskLevel: 'read',
 		empty: false,
 	},
