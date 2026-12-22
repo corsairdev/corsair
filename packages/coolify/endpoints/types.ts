@@ -1,7 +1,7 @@
 // https://github.com/coollabsio/coolify/blob/v4.x/openapi.json
 import { z } from 'zod';
 
-const pathId = z
+const segment = z
 	.string()
 	.trim()
 	.min(1)
@@ -14,6 +14,7 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
+const pathId = z.union([segment, z.number().int()]);
 export const coolifyEndpointInputSchemas = {
 	'applications.listPreviews': z.strictObject({
 		uuid: pathId,
@@ -21,36 +22,53 @@ export const coolifyEndpointInputSchemas = {
 	'applications.createPreview': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
-			pull_request_id: z.number().int(),
-			pull_request_html_url: z.string().optional(),
-			git_type: z.enum(['github', 'gitlab', 'gitea', 'bitbucket']).optional(),
-			commit: z.string().optional(),
-			docker_tag: z.string().optional(),
+			pull_request_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
+			pull_request_html_url: z.string().nullish(),
+			git_type: z.enum(['github', 'gitlab', 'gitea', 'bitbucket']).nullish(),
+			commit: z.string().nullish(),
+			docker_tag: z.string().nullish(),
 			force: z.boolean().optional(),
 			instant_deploy: z.boolean().optional(),
 		}),
 	}),
 	'applications.getPreview': z.strictObject({
 		uuid: pathId,
-		pull_request_id: z.number().int().positive(),
+		pull_request_id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'applications.deletePreview': z.strictObject({
 		uuid: pathId,
-		pull_request_id: z.number().int().positive(),
+		pull_request_id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'applications.list': z.strictObject({
 		tag: z.string().optional(),
 	}),
 	'applications.createPublic': z.strictObject({
 		body: z.strictObject({
-			project_uuid: z.string(),
-			server_uuid: z.string(),
+			project_uuid: z.union([z.string(), z.number().int()]),
+			server_uuid: z.union([z.string(), z.number().int()]),
 			environment_name: z.string().optional(),
-			environment_uuid: z.string().optional(),
+			environment_uuid: z.union([z.string(), z.number().int()]).optional(),
 			git_repository: z.string(),
 			git_branch: z.string(),
-			git_https_username: z.string().optional(),
-			git_https_password: z.string().optional(),
+			git_https_username: z.string().nullish(),
+			git_https_password: z.string().nullish(),
 			build_pack: z.enum([
 				'nixpacks',
 				'railpack',
@@ -59,7 +77,7 @@ export const coolifyEndpointInputSchemas = {
 				'dockercompose',
 			]),
 			ports_exposes: z.string().optional(),
-			destination_uuid: z.string().optional(),
+			destination_uuid: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
 			description: z.string().optional(),
 			domains: z.string().optional(),
@@ -81,12 +99,12 @@ export const coolifyEndpointInputSchemas = {
 			publish_directory: z.string().optional(),
 			health_check_enabled: z.boolean().optional(),
 			health_check_path: z.string().optional(),
-			health_check_port: z.string().optional(),
-			health_check_host: z.string().optional(),
+			health_check_port: z.string().nullish(),
+			health_check_host: z.string().nullish(),
 			health_check_method: z.string().optional(),
 			health_check_return_code: z.number().int().optional(),
 			health_check_scheme: z.string().optional(),
-			health_check_response_text: z.string().optional(),
+			health_check_response_text: z.string().nullish(),
 			health_check_interval: z.number().int().optional(),
 			health_check_timeout: z.number().int().optional(),
 			health_check_retries: z.number().int().optional(),
@@ -96,7 +114,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_memory_swappiness: z.number().int().optional(),
 			limits_memory_reservation: z.string().optional(),
 			limits_cpus: z.string().optional(),
-			limits_cpuset: z.string().optional(),
+			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
 			custom_docker_run_options: z.string().optional(),
@@ -108,11 +126,11 @@ export const coolifyEndpointInputSchemas = {
 			manual_webhook_secret_gitlab: z.string().optional(),
 			manual_webhook_secret_bitbucket: z.string().optional(),
 			manual_webhook_secret_gitea: z.string().optional(),
-			redirect: z.enum(['www', 'non-www', 'both']).optional(),
+			redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 			instant_deploy: z.boolean().optional(),
 			dockerfile: z.string().optional(),
 			dockerfile_location: z.string().optional(),
-			dockerfile_target_build: z.string().optional(),
+			dockerfile_target_build: z.string().nullish(),
 			docker_compose_location: z.string().optional(),
 			docker_compose_custom_start_command: z.string().optional(),
 			docker_compose_custom_build_command: z.string().optional(),
@@ -121,12 +139,12 @@ export const coolifyEndpointInputSchemas = {
 					z.strictObject({
 						name: z.string().optional(),
 						domain: z.string().optional(),
-						redirect: z.enum(['www', 'non-www', 'both']).optional(),
+						redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 					}),
 				)
 				.optional(),
 			watch_paths: z.string().optional(),
-			use_build_server: z.boolean().optional(),
+			use_build_server: z.boolean().nullish(),
 			use_build_secrets: z.boolean().optional(),
 			is_git_submodules_enabled: z.boolean().optional(),
 			is_git_lfs_enabled: z.boolean().optional(),
@@ -141,7 +159,7 @@ export const coolifyEndpointInputSchemas = {
 			redact_all_env_values_in_logs: z.boolean().optional(),
 			include_coolify_default_variables: z.boolean().optional(),
 			is_pr_deployments_public_enabled: z.boolean().optional(),
-			stop_grace_period: z.number().int().optional(),
+			stop_grace_period: z.number().int().nullish(),
 			rolling_update_drain_seconds: z.number().int().optional(),
 			docker_images_to_keep: z.number().int().optional(),
 			is_gzip_enabled: z.boolean().optional(),
@@ -153,18 +171,18 @@ export const coolifyEndpointInputSchemas = {
 			is_log_drain_enabled: z.boolean().optional(),
 			is_gpu_enabled: z.boolean().optional(),
 			gpu_driver: z.string().optional(),
-			gpu_count: z.string().optional(),
-			gpu_device_ids: z.string().optional(),
-			gpu_options: z.string().optional(),
+			gpu_count: z.string().nullish(),
+			gpu_device_ids: z.union([z.string(), z.number().int()]).optional(),
+			gpu_options: z.string().nullish(),
 			is_consistent_container_name_enabled: z.boolean().optional(),
 			is_image_scan_enabled: z.boolean().optional(),
-			custom_internal_name: z.string().optional(),
-			custom_container_name_prefix: z.string().optional(),
+			custom_internal_name: z.string().nullish(),
+			custom_container_name_prefix: z.string().nullish(),
 			preview_url_template: z.string().optional(),
 			max_restart_count: z.number().int().optional(),
 			is_http_basic_auth_enabled: z.boolean().optional(),
-			http_basic_auth_username: z.string().optional(),
-			http_basic_auth_password: z.string().optional(),
+			http_basic_auth_username: z.string().nullish(),
+			http_basic_auth_password: z.string().nullish(),
 			http_basic_auth_hash_algorithm: z.enum(['bcrypt', 'argon2id']).optional(),
 			http_basic_auth_bcrypt_cost: z.number().int().optional(),
 			http_basic_auth_argon2id_memory_cost: z.number().int().optional(),
@@ -179,15 +197,15 @@ export const coolifyEndpointInputSchemas = {
 	}),
 	'applications.createFromGitHub': z.strictObject({
 		body: z.strictObject({
-			project_uuid: z.string(),
-			server_uuid: z.string(),
+			project_uuid: z.union([z.string(), z.number().int()]),
+			server_uuid: z.union([z.string(), z.number().int()]),
 			environment_name: z.string().optional(),
-			environment_uuid: z.string().optional(),
-			github_app_uuid: z.string(),
+			environment_uuid: z.union([z.string(), z.number().int()]).optional(),
+			github_app_uuid: z.union([z.string(), z.number().int()]),
 			git_repository: z.string(),
 			git_branch: z.string(),
 			ports_exposes: z.string().optional(),
-			destination_uuid: z.string().optional(),
+			destination_uuid: z.union([z.string(), z.number().int()]).optional(),
 			build_pack: z.enum([
 				'nixpacks',
 				'railpack',
@@ -216,12 +234,12 @@ export const coolifyEndpointInputSchemas = {
 			publish_directory: z.string().optional(),
 			health_check_enabled: z.boolean().optional(),
 			health_check_path: z.string().optional(),
-			health_check_port: z.string().optional(),
-			health_check_host: z.string().optional(),
+			health_check_port: z.string().nullish(),
+			health_check_host: z.string().nullish(),
 			health_check_method: z.string().optional(),
 			health_check_return_code: z.number().int().optional(),
 			health_check_scheme: z.string().optional(),
-			health_check_response_text: z.string().optional(),
+			health_check_response_text: z.string().nullish(),
 			health_check_interval: z.number().int().optional(),
 			health_check_timeout: z.number().int().optional(),
 			health_check_retries: z.number().int().optional(),
@@ -231,7 +249,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_memory_swappiness: z.number().int().optional(),
 			limits_memory_reservation: z.string().optional(),
 			limits_cpus: z.string().optional(),
-			limits_cpuset: z.string().optional(),
+			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
 			custom_docker_run_options: z.string().optional(),
@@ -243,11 +261,11 @@ export const coolifyEndpointInputSchemas = {
 			manual_webhook_secret_gitlab: z.string().optional(),
 			manual_webhook_secret_bitbucket: z.string().optional(),
 			manual_webhook_secret_gitea: z.string().optional(),
-			redirect: z.enum(['www', 'non-www', 'both']).optional(),
+			redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 			instant_deploy: z.boolean().optional(),
 			dockerfile: z.string().optional(),
 			dockerfile_location: z.string().optional(),
-			dockerfile_target_build: z.string().optional(),
+			dockerfile_target_build: z.string().nullish(),
 			docker_compose_location: z.string().optional(),
 			docker_compose_custom_start_command: z.string().optional(),
 			docker_compose_custom_build_command: z.string().optional(),
@@ -256,12 +274,12 @@ export const coolifyEndpointInputSchemas = {
 					z.strictObject({
 						name: z.string().optional(),
 						domain: z.string().optional(),
-						redirect: z.enum(['www', 'non-www', 'both']).optional(),
+						redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 					}),
 				)
 				.optional(),
 			watch_paths: z.string().optional(),
-			use_build_server: z.boolean().optional(),
+			use_build_server: z.boolean().nullish(),
 			use_build_secrets: z.boolean().optional(),
 			is_git_submodules_enabled: z.boolean().optional(),
 			is_git_lfs_enabled: z.boolean().optional(),
@@ -276,7 +294,7 @@ export const coolifyEndpointInputSchemas = {
 			redact_all_env_values_in_logs: z.boolean().optional(),
 			include_coolify_default_variables: z.boolean().optional(),
 			is_pr_deployments_public_enabled: z.boolean().optional(),
-			stop_grace_period: z.number().int().optional(),
+			stop_grace_period: z.number().int().nullish(),
 			rolling_update_drain_seconds: z.number().int().optional(),
 			docker_images_to_keep: z.number().int().optional(),
 			is_gzip_enabled: z.boolean().optional(),
@@ -288,18 +306,18 @@ export const coolifyEndpointInputSchemas = {
 			is_log_drain_enabled: z.boolean().optional(),
 			is_gpu_enabled: z.boolean().optional(),
 			gpu_driver: z.string().optional(),
-			gpu_count: z.string().optional(),
-			gpu_device_ids: z.string().optional(),
-			gpu_options: z.string().optional(),
+			gpu_count: z.string().nullish(),
+			gpu_device_ids: z.union([z.string(), z.number().int()]).optional(),
+			gpu_options: z.string().nullish(),
 			is_consistent_container_name_enabled: z.boolean().optional(),
 			is_image_scan_enabled: z.boolean().optional(),
-			custom_internal_name: z.string().optional(),
-			custom_container_name_prefix: z.string().optional(),
+			custom_internal_name: z.string().nullish(),
+			custom_container_name_prefix: z.string().nullish(),
 			preview_url_template: z.string().optional(),
 			max_restart_count: z.number().int().optional(),
 			is_http_basic_auth_enabled: z.boolean().optional(),
-			http_basic_auth_username: z.string().optional(),
-			http_basic_auth_password: z.string().optional(),
+			http_basic_auth_username: z.string().nullish(),
+			http_basic_auth_password: z.string().nullish(),
 			http_basic_auth_hash_algorithm: z.enum(['bcrypt', 'argon2id']).optional(),
 			http_basic_auth_bcrypt_cost: z.number().int().optional(),
 			http_basic_auth_argon2id_memory_cost: z.number().int().optional(),
@@ -314,15 +332,15 @@ export const coolifyEndpointInputSchemas = {
 	}),
 	'applications.createFromGitea': z.strictObject({
 		body: z.strictObject({
-			project_uuid: z.string(),
-			server_uuid: z.string(),
+			project_uuid: z.union([z.string(), z.number().int()]),
+			server_uuid: z.union([z.string(), z.number().int()]),
 			environment_name: z.string().optional(),
-			environment_uuid: z.string().optional(),
-			gitea_app_uuid: z.string(),
+			environment_uuid: z.union([z.string(), z.number().int()]).optional(),
+			gitea_app_uuid: z.union([z.string(), z.number().int()]),
 			git_repository: z.string(),
 			git_branch: z.string(),
 			ports_exposes: z.string().optional(),
-			destination_uuid: z.string().optional(),
+			destination_uuid: z.union([z.string(), z.number().int()]).optional(),
 			build_pack: z.enum([
 				'nixpacks',
 				'railpack',
@@ -351,12 +369,12 @@ export const coolifyEndpointInputSchemas = {
 			publish_directory: z.string().optional(),
 			health_check_enabled: z.boolean().optional(),
 			health_check_path: z.string().optional(),
-			health_check_port: z.string().optional(),
-			health_check_host: z.string().optional(),
+			health_check_port: z.string().nullish(),
+			health_check_host: z.string().nullish(),
 			health_check_method: z.string().optional(),
 			health_check_return_code: z.number().int().optional(),
 			health_check_scheme: z.string().optional(),
-			health_check_response_text: z.string().optional(),
+			health_check_response_text: z.string().nullish(),
 			health_check_interval: z.number().int().optional(),
 			health_check_timeout: z.number().int().optional(),
 			health_check_retries: z.number().int().optional(),
@@ -366,7 +384,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_memory_swappiness: z.number().int().optional(),
 			limits_memory_reservation: z.string().optional(),
 			limits_cpus: z.string().optional(),
-			limits_cpuset: z.string().optional(),
+			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
 			custom_docker_run_options: z.string().optional(),
@@ -378,11 +396,11 @@ export const coolifyEndpointInputSchemas = {
 			manual_webhook_secret_gitlab: z.string().optional(),
 			manual_webhook_secret_bitbucket: z.string().optional(),
 			manual_webhook_secret_gitea: z.string().optional(),
-			redirect: z.enum(['www', 'non-www', 'both']).optional(),
+			redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 			instant_deploy: z.boolean().optional(),
 			dockerfile: z.string().optional(),
 			dockerfile_location: z.string().optional(),
-			dockerfile_target_build: z.string().optional(),
+			dockerfile_target_build: z.string().nullish(),
 			docker_compose_location: z.string().optional(),
 			docker_compose_custom_start_command: z.string().optional(),
 			docker_compose_custom_build_command: z.string().optional(),
@@ -391,12 +409,12 @@ export const coolifyEndpointInputSchemas = {
 					z.strictObject({
 						name: z.string().optional(),
 						domain: z.string().optional(),
-						redirect: z.enum(['www', 'non-www', 'both']).optional(),
+						redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 					}),
 				)
 				.optional(),
 			watch_paths: z.string().optional(),
-			use_build_server: z.boolean().optional(),
+			use_build_server: z.boolean().nullish(),
 			use_build_secrets: z.boolean().optional(),
 			is_git_submodules_enabled: z.boolean().optional(),
 			is_git_lfs_enabled: z.boolean().optional(),
@@ -411,7 +429,7 @@ export const coolifyEndpointInputSchemas = {
 			redact_all_env_values_in_logs: z.boolean().optional(),
 			include_coolify_default_variables: z.boolean().optional(),
 			is_pr_deployments_public_enabled: z.boolean().optional(),
-			stop_grace_period: z.number().int().optional(),
+			stop_grace_period: z.number().int().nullish(),
 			rolling_update_drain_seconds: z.number().int().optional(),
 			docker_images_to_keep: z.number().int().optional(),
 			is_gzip_enabled: z.boolean().optional(),
@@ -423,18 +441,18 @@ export const coolifyEndpointInputSchemas = {
 			is_log_drain_enabled: z.boolean().optional(),
 			is_gpu_enabled: z.boolean().optional(),
 			gpu_driver: z.string().optional(),
-			gpu_count: z.string().optional(),
-			gpu_device_ids: z.string().optional(),
-			gpu_options: z.string().optional(),
+			gpu_count: z.string().nullish(),
+			gpu_device_ids: z.union([z.string(), z.number().int()]).optional(),
+			gpu_options: z.string().nullish(),
 			is_consistent_container_name_enabled: z.boolean().optional(),
 			is_image_scan_enabled: z.boolean().optional(),
-			custom_internal_name: z.string().optional(),
-			custom_container_name_prefix: z.string().optional(),
+			custom_internal_name: z.string().nullish(),
+			custom_container_name_prefix: z.string().nullish(),
 			preview_url_template: z.string().optional(),
 			max_restart_count: z.number().int().optional(),
 			is_http_basic_auth_enabled: z.boolean().optional(),
-			http_basic_auth_username: z.string().optional(),
-			http_basic_auth_password: z.string().optional(),
+			http_basic_auth_username: z.string().nullish(),
+			http_basic_auth_password: z.string().nullish(),
 			http_basic_auth_hash_algorithm: z.enum(['bcrypt', 'argon2id']).optional(),
 			http_basic_auth_bcrypt_cost: z.number().int().optional(),
 			http_basic_auth_argon2id_memory_cost: z.number().int().optional(),
@@ -449,15 +467,15 @@ export const coolifyEndpointInputSchemas = {
 	}),
 	'applications.createWithDeployKey': z.strictObject({
 		body: z.strictObject({
-			project_uuid: z.string(),
-			server_uuid: z.string(),
+			project_uuid: z.union([z.string(), z.number().int()]),
+			server_uuid: z.union([z.string(), z.number().int()]),
 			environment_name: z.string().optional(),
-			environment_uuid: z.string().optional(),
-			private_key_uuid: z.string(),
+			environment_uuid: z.union([z.string(), z.number().int()]).optional(),
+			private_key_uuid: z.union([z.string(), z.number().int()]),
 			git_repository: z.string(),
 			git_branch: z.string(),
 			ports_exposes: z.string().optional(),
-			destination_uuid: z.string().optional(),
+			destination_uuid: z.union([z.string(), z.number().int()]).optional(),
 			build_pack: z.enum([
 				'nixpacks',
 				'railpack',
@@ -486,12 +504,12 @@ export const coolifyEndpointInputSchemas = {
 			publish_directory: z.string().optional(),
 			health_check_enabled: z.boolean().optional(),
 			health_check_path: z.string().optional(),
-			health_check_port: z.string().optional(),
-			health_check_host: z.string().optional(),
+			health_check_port: z.string().nullish(),
+			health_check_host: z.string().nullish(),
 			health_check_method: z.string().optional(),
 			health_check_return_code: z.number().int().optional(),
 			health_check_scheme: z.string().optional(),
-			health_check_response_text: z.string().optional(),
+			health_check_response_text: z.string().nullish(),
 			health_check_interval: z.number().int().optional(),
 			health_check_timeout: z.number().int().optional(),
 			health_check_retries: z.number().int().optional(),
@@ -501,7 +519,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_memory_swappiness: z.number().int().optional(),
 			limits_memory_reservation: z.string().optional(),
 			limits_cpus: z.string().optional(),
-			limits_cpuset: z.string().optional(),
+			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
 			custom_docker_run_options: z.string().optional(),
@@ -513,11 +531,11 @@ export const coolifyEndpointInputSchemas = {
 			manual_webhook_secret_gitlab: z.string().optional(),
 			manual_webhook_secret_bitbucket: z.string().optional(),
 			manual_webhook_secret_gitea: z.string().optional(),
-			redirect: z.enum(['www', 'non-www', 'both']).optional(),
+			redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 			instant_deploy: z.boolean().optional(),
 			dockerfile: z.string().optional(),
 			dockerfile_location: z.string().optional(),
-			dockerfile_target_build: z.string().optional(),
+			dockerfile_target_build: z.string().nullish(),
 			docker_compose_location: z.string().optional(),
 			docker_compose_custom_start_command: z.string().optional(),
 			docker_compose_custom_build_command: z.string().optional(),
@@ -526,12 +544,12 @@ export const coolifyEndpointInputSchemas = {
 					z.strictObject({
 						name: z.string().optional(),
 						domain: z.string().optional(),
-						redirect: z.enum(['www', 'non-www', 'both']).optional(),
+						redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 					}),
 				)
 				.optional(),
 			watch_paths: z.string().optional(),
-			use_build_server: z.boolean().optional(),
+			use_build_server: z.boolean().nullish(),
 			use_build_secrets: z.boolean().optional(),
 			is_git_submodules_enabled: z.boolean().optional(),
 			is_git_lfs_enabled: z.boolean().optional(),
@@ -546,7 +564,7 @@ export const coolifyEndpointInputSchemas = {
 			redact_all_env_values_in_logs: z.boolean().optional(),
 			include_coolify_default_variables: z.boolean().optional(),
 			is_pr_deployments_public_enabled: z.boolean().optional(),
-			stop_grace_period: z.number().int().optional(),
+			stop_grace_period: z.number().int().nullish(),
 			rolling_update_drain_seconds: z.number().int().optional(),
 			docker_images_to_keep: z.number().int().optional(),
 			is_gzip_enabled: z.boolean().optional(),
@@ -558,18 +576,18 @@ export const coolifyEndpointInputSchemas = {
 			is_log_drain_enabled: z.boolean().optional(),
 			is_gpu_enabled: z.boolean().optional(),
 			gpu_driver: z.string().optional(),
-			gpu_count: z.string().optional(),
-			gpu_device_ids: z.string().optional(),
-			gpu_options: z.string().optional(),
+			gpu_count: z.string().nullish(),
+			gpu_device_ids: z.union([z.string(), z.number().int()]).optional(),
+			gpu_options: z.string().nullish(),
 			is_consistent_container_name_enabled: z.boolean().optional(),
 			is_image_scan_enabled: z.boolean().optional(),
-			custom_internal_name: z.string().optional(),
-			custom_container_name_prefix: z.string().optional(),
+			custom_internal_name: z.string().nullish(),
+			custom_container_name_prefix: z.string().nullish(),
 			preview_url_template: z.string().optional(),
 			max_restart_count: z.number().int().optional(),
 			is_http_basic_auth_enabled: z.boolean().optional(),
-			http_basic_auth_username: z.string().optional(),
-			http_basic_auth_password: z.string().optional(),
+			http_basic_auth_username: z.string().nullish(),
+			http_basic_auth_password: z.string().nullish(),
 			http_basic_auth_hash_algorithm: z.enum(['bcrypt', 'argon2id']).optional(),
 			http_basic_auth_bcrypt_cost: z.number().int().optional(),
 			http_basic_auth_argon2id_memory_cost: z.number().int().optional(),
@@ -584,14 +602,14 @@ export const coolifyEndpointInputSchemas = {
 	}),
 	'applications.createFromDockerfile': z.strictObject({
 		body: z.strictObject({
-			project_uuid: z.string(),
-			server_uuid: z.string(),
+			project_uuid: z.union([z.string(), z.number().int()]),
+			server_uuid: z.union([z.string(), z.number().int()]),
 			environment_name: z.string().optional(),
-			environment_uuid: z.string().optional(),
+			environment_uuid: z.union([z.string(), z.number().int()]).optional(),
 			dockerfile: z.string(),
 			build_pack: z.enum(['dockerfile']).optional(),
 			ports_exposes: z.string().optional(),
-			destination_uuid: z.string().optional(),
+			destination_uuid: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
 			description: z.string().optional(),
 			domains: z.string().optional(),
@@ -602,12 +620,12 @@ export const coolifyEndpointInputSchemas = {
 			base_directory: z.string().optional(),
 			health_check_enabled: z.boolean().optional(),
 			health_check_path: z.string().optional(),
-			health_check_port: z.string().optional(),
-			health_check_host: z.string().optional(),
+			health_check_port: z.string().nullish(),
+			health_check_host: z.string().nullish(),
 			health_check_method: z.string().optional(),
 			health_check_return_code: z.number().int().optional(),
 			health_check_scheme: z.string().optional(),
-			health_check_response_text: z.string().optional(),
+			health_check_response_text: z.string().nullish(),
 			health_check_interval: z.number().int().optional(),
 			health_check_timeout: z.number().int().optional(),
 			health_check_retries: z.number().int().optional(),
@@ -617,7 +635,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_memory_swappiness: z.number().int().optional(),
 			limits_memory_reservation: z.string().optional(),
 			limits_cpus: z.string().optional(),
-			limits_cpuset: z.string().optional(),
+			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
 			custom_docker_run_options: z.string().optional(),
@@ -629,11 +647,11 @@ export const coolifyEndpointInputSchemas = {
 			manual_webhook_secret_gitlab: z.string().optional(),
 			manual_webhook_secret_bitbucket: z.string().optional(),
 			manual_webhook_secret_gitea: z.string().optional(),
-			redirect: z.enum(['www', 'non-www', 'both']).optional(),
+			redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 			instant_deploy: z.boolean().optional(),
 			is_force_https_enabled: z.boolean().optional(),
 			is_preview_deployments_enabled: z.boolean().optional(),
-			use_build_server: z.boolean().optional(),
+			use_build_server: z.boolean().nullish(),
 			use_build_secrets: z.boolean().optional(),
 			is_git_submodules_enabled: z.boolean().optional(),
 			is_git_lfs_enabled: z.boolean().optional(),
@@ -648,7 +666,7 @@ export const coolifyEndpointInputSchemas = {
 			redact_all_env_values_in_logs: z.boolean().optional(),
 			include_coolify_default_variables: z.boolean().optional(),
 			is_pr_deployments_public_enabled: z.boolean().optional(),
-			stop_grace_period: z.number().int().optional(),
+			stop_grace_period: z.number().int().nullish(),
 			rolling_update_drain_seconds: z.number().int().optional(),
 			docker_images_to_keep: z.number().int().optional(),
 			is_gzip_enabled: z.boolean().optional(),
@@ -660,18 +678,18 @@ export const coolifyEndpointInputSchemas = {
 			is_log_drain_enabled: z.boolean().optional(),
 			is_gpu_enabled: z.boolean().optional(),
 			gpu_driver: z.string().optional(),
-			gpu_count: z.string().optional(),
-			gpu_device_ids: z.string().optional(),
-			gpu_options: z.string().optional(),
+			gpu_count: z.string().nullish(),
+			gpu_device_ids: z.union([z.string(), z.number().int()]).optional(),
+			gpu_options: z.string().nullish(),
 			is_consistent_container_name_enabled: z.boolean().optional(),
 			is_image_scan_enabled: z.boolean().optional(),
-			custom_internal_name: z.string().optional(),
-			custom_container_name_prefix: z.string().optional(),
+			custom_internal_name: z.string().nullish(),
+			custom_container_name_prefix: z.string().nullish(),
 			preview_url_template: z.string().optional(),
 			max_restart_count: z.number().int().optional(),
 			is_http_basic_auth_enabled: z.boolean().optional(),
-			http_basic_auth_username: z.string().optional(),
-			http_basic_auth_password: z.string().optional(),
+			http_basic_auth_username: z.string().nullish(),
+			http_basic_auth_password: z.string().nullish(),
 			http_basic_auth_hash_algorithm: z.enum(['bcrypt', 'argon2id']).optional(),
 			http_basic_auth_bcrypt_cost: z.number().int().optional(),
 			http_basic_auth_argon2id_memory_cost: z.number().int().optional(),
@@ -685,14 +703,14 @@ export const coolifyEndpointInputSchemas = {
 	}),
 	'applications.createFromDockerImage': z.strictObject({
 		body: z.strictObject({
-			project_uuid: z.string(),
-			server_uuid: z.string(),
+			project_uuid: z.union([z.string(), z.number().int()]),
+			server_uuid: z.union([z.string(), z.number().int()]),
 			environment_name: z.string().optional(),
-			environment_uuid: z.string().optional(),
+			environment_uuid: z.union([z.string(), z.number().int()]).optional(),
 			docker_registry_image_name: z.string(),
 			docker_registry_image_tag: z.string().optional(),
 			ports_exposes: z.string().optional(),
-			destination_uuid: z.string().optional(),
+			destination_uuid: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
 			description: z.string().optional(),
 			domains: z.string().optional(),
@@ -700,12 +718,12 @@ export const coolifyEndpointInputSchemas = {
 			ports_mappings: z.string().optional(),
 			health_check_enabled: z.boolean().optional(),
 			health_check_path: z.string().optional(),
-			health_check_port: z.string().optional(),
-			health_check_host: z.string().optional(),
+			health_check_port: z.string().nullish(),
+			health_check_host: z.string().nullish(),
 			health_check_method: z.string().optional(),
 			health_check_return_code: z.number().int().optional(),
 			health_check_scheme: z.string().optional(),
-			health_check_response_text: z.string().optional(),
+			health_check_response_text: z.string().nullish(),
 			health_check_interval: z.number().int().optional(),
 			health_check_timeout: z.number().int().optional(),
 			health_check_retries: z.number().int().optional(),
@@ -715,7 +733,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_memory_swappiness: z.number().int().optional(),
 			limits_memory_reservation: z.string().optional(),
 			limits_cpus: z.string().optional(),
-			limits_cpuset: z.string().optional(),
+			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
 			custom_docker_run_options: z.string().optional(),
@@ -727,11 +745,11 @@ export const coolifyEndpointInputSchemas = {
 			manual_webhook_secret_gitlab: z.string().optional(),
 			manual_webhook_secret_bitbucket: z.string().optional(),
 			manual_webhook_secret_gitea: z.string().optional(),
-			redirect: z.enum(['www', 'non-www', 'both']).optional(),
+			redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 			instant_deploy: z.boolean().optional(),
 			is_force_https_enabled: z.boolean().optional(),
 			is_preview_deployments_enabled: z.boolean().optional(),
-			use_build_server: z.boolean().optional(),
+			use_build_server: z.boolean().nullish(),
 			use_build_secrets: z.boolean().optional(),
 			is_git_submodules_enabled: z.boolean().optional(),
 			is_git_lfs_enabled: z.boolean().optional(),
@@ -746,7 +764,7 @@ export const coolifyEndpointInputSchemas = {
 			redact_all_env_values_in_logs: z.boolean().optional(),
 			include_coolify_default_variables: z.boolean().optional(),
 			is_pr_deployments_public_enabled: z.boolean().optional(),
-			stop_grace_period: z.number().int().optional(),
+			stop_grace_period: z.number().int().nullish(),
 			rolling_update_drain_seconds: z.number().int().optional(),
 			docker_images_to_keep: z.number().int().optional(),
 			is_gzip_enabled: z.boolean().optional(),
@@ -758,18 +776,18 @@ export const coolifyEndpointInputSchemas = {
 			is_log_drain_enabled: z.boolean().optional(),
 			is_gpu_enabled: z.boolean().optional(),
 			gpu_driver: z.string().optional(),
-			gpu_count: z.string().optional(),
-			gpu_device_ids: z.string().optional(),
-			gpu_options: z.string().optional(),
+			gpu_count: z.string().nullish(),
+			gpu_device_ids: z.union([z.string(), z.number().int()]).optional(),
+			gpu_options: z.string().nullish(),
 			is_consistent_container_name_enabled: z.boolean().optional(),
 			is_image_scan_enabled: z.boolean().optional(),
-			custom_internal_name: z.string().optional(),
-			custom_container_name_prefix: z.string().optional(),
+			custom_internal_name: z.string().nullish(),
+			custom_container_name_prefix: z.string().nullish(),
 			preview_url_template: z.string().optional(),
 			max_restart_count: z.number().int().optional(),
 			is_http_basic_auth_enabled: z.boolean().optional(),
-			http_basic_auth_username: z.string().optional(),
-			http_basic_auth_password: z.string().optional(),
+			http_basic_auth_username: z.string().nullish(),
+			http_basic_auth_password: z.string().nullish(),
 			http_basic_auth_hash_algorithm: z.enum(['bcrypt', 'argon2id']).optional(),
 			http_basic_auth_bcrypt_cost: z.number().int().optional(),
 			http_basic_auth_argon2id_memory_cost: z.number().int().optional(),
@@ -793,12 +811,12 @@ export const coolifyEndpointInputSchemas = {
 	'applications.update': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
-			github_app_uuid: z.string().optional(),
-			gitea_app_uuid: z.string().optional(),
+			github_app_uuid: z.union([z.string(), z.number().int()]).optional(),
+			gitea_app_uuid: z.union([z.string(), z.number().int()]).optional(),
 			git_repository: z.string().optional(),
 			git_branch: z.string().optional(),
-			git_https_username: z.string().optional(),
-			git_https_password: z.string().optional(),
+			git_https_username: z.string().nullish(),
+			git_https_password: z.string().nullish(),
 			ports_exposes: z.string().optional(),
 			build_pack: z
 				.enum(['nixpacks', 'railpack', 'static', 'dockerfile', 'dockercompose'])
@@ -823,12 +841,12 @@ export const coolifyEndpointInputSchemas = {
 			publish_directory: z.string().optional(),
 			health_check_enabled: z.boolean().optional(),
 			health_check_path: z.string().optional(),
-			health_check_port: z.string().optional(),
-			health_check_host: z.string().optional(),
+			health_check_port: z.string().nullish(),
+			health_check_host: z.string().nullish(),
 			health_check_method: z.string().optional(),
 			health_check_return_code: z.number().int().optional(),
 			health_check_scheme: z.string().optional(),
-			health_check_response_text: z.string().optional(),
+			health_check_response_text: z.string().nullish(),
 			health_check_interval: z.number().int().optional(),
 			health_check_timeout: z.number().int().optional(),
 			health_check_retries: z.number().int().optional(),
@@ -838,7 +856,7 @@ export const coolifyEndpointInputSchemas = {
 			limits_memory_swappiness: z.number().int().optional(),
 			limits_memory_reservation: z.string().optional(),
 			limits_cpus: z.string().optional(),
-			limits_cpuset: z.string().optional(),
+			limits_cpuset: z.string().nullish(),
 			limits_cpu_shares: z.number().int().optional(),
 			custom_labels: z.string().optional(),
 			custom_docker_run_options: z.string().optional(),
@@ -850,11 +868,11 @@ export const coolifyEndpointInputSchemas = {
 			manual_webhook_secret_gitlab: z.string().optional(),
 			manual_webhook_secret_bitbucket: z.string().optional(),
 			manual_webhook_secret_gitea: z.string().optional(),
-			redirect: z.enum(['www', 'non-www', 'both']).optional(),
+			redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 			instant_deploy: z.boolean().optional(),
 			dockerfile: z.string().optional(),
 			dockerfile_location: z.string().optional(),
-			dockerfile_target_build: z.string().optional(),
+			dockerfile_target_build: z.string().nullish(),
 			docker_compose_location: z.string().optional(),
 			docker_compose_custom_start_command: z.string().optional(),
 			docker_compose_custom_build_command: z.string().optional(),
@@ -863,12 +881,12 @@ export const coolifyEndpointInputSchemas = {
 					z.strictObject({
 						name: z.string().optional(),
 						domain: z.string().optional(),
-						redirect: z.enum(['www', 'non-www', 'both']).optional(),
+						redirect: z.enum(['www', 'non-www', 'both']).nullish(),
 					}),
 				)
 				.optional(),
 			watch_paths: z.string().optional(),
-			use_build_server: z.boolean().optional(),
+			use_build_server: z.boolean().nullish(),
 			use_build_secrets: z.boolean().optional(),
 			http_basic_auth_hash_algorithm: z.enum(['bcrypt', 'argon2id']).optional(),
 			http_basic_auth_bcrypt_cost: z.number().int().optional(),
@@ -887,7 +905,7 @@ export const coolifyEndpointInputSchemas = {
 			redact_all_env_values_in_logs: z.boolean().optional(),
 			include_coolify_default_variables: z.boolean().optional(),
 			is_pr_deployments_public_enabled: z.boolean().optional(),
-			stop_grace_period: z.number().int().optional(),
+			stop_grace_period: z.number().int().nullish(),
 			rolling_update_drain_seconds: z.number().int().optional(),
 			docker_images_to_keep: z.number().int().optional(),
 			is_gzip_enabled: z.boolean().optional(),
@@ -899,13 +917,13 @@ export const coolifyEndpointInputSchemas = {
 			is_log_drain_enabled: z.boolean().optional(),
 			is_gpu_enabled: z.boolean().optional(),
 			gpu_driver: z.string().optional(),
-			gpu_count: z.string().optional(),
-			gpu_device_ids: z.string().optional(),
-			gpu_options: z.string().optional(),
+			gpu_count: z.string().nullish(),
+			gpu_device_ids: z.union([z.string(), z.number().int()]).optional(),
+			gpu_options: z.string().nullish(),
 			is_consistent_container_name_enabled: z.boolean().optional(),
 			is_image_scan_enabled: z.boolean().optional(),
-			custom_internal_name: z.string().optional(),
-			custom_container_name_prefix: z.string().optional(),
+			custom_internal_name: z.string().nullish(),
+			custom_container_name_prefix: z.string().nullish(),
 			preview_url_template: z.string().optional(),
 			max_restart_count: z.number().int().optional(),
 			connect_to_docker_network: z.boolean().optional(),
@@ -924,7 +942,14 @@ export const coolifyEndpointInputSchemas = {
 	}),
 	'applications.getPreviewLogs': z.strictObject({
 		uuid: pathId,
-		pull_request_id: z.number().int().positive(),
+		pull_request_id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		since: z.string().optional(),
 		until: z.string().optional(),
 		lines: z.union([z.number().int(), z.enum(['all'])]).optional(),
@@ -943,7 +968,9 @@ export const coolifyEndpointInputSchemas = {
 	'applications.restart': z.strictObject({ uuid: pathId }),
 	'applications.move': z.strictObject({
 		uuid: pathId,
-		body: z.strictObject({ environment_uuid: z.string() }),
+		body: z.strictObject({
+			environment_uuid: z.union([z.string(), z.number().int()]),
+		}),
 	}),
 	'applications.listStorage': z.strictObject({
 		uuid: pathId,
@@ -954,7 +981,7 @@ export const coolifyEndpointInputSchemas = {
 			type: z.enum(['persistent', 'file']),
 			name: z.string().optional(),
 			mount_path: z.string(),
-			content: z.string().optional(),
+			content: z.string().nullish(),
 			is_directory: z.boolean().optional(),
 			fs_path: z.string().optional(),
 		}),
@@ -962,13 +989,18 @@ export const coolifyEndpointInputSchemas = {
 	'applications.updateStorage': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
-			uuid: z.string().optional(),
-			id: z.number().int().optional(),
+			uuid: z.union([z.string(), z.number().int()]).optional(),
+			id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			type: z.enum(['persistent', 'file']),
 			is_preview_suffix_enabled: z.boolean().optional(),
 			name: z.string().optional(),
 			mount_path: z.string().optional(),
-			content: z.string().optional(),
+			content: z.string().nullish(),
 		}),
 	}),
 	'applications.deleteStorage': z.strictObject({
@@ -986,8 +1018,8 @@ export const coolifyEndpointInputSchemas = {
 	'applications.clone': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
-			destination_uuid: z.string(),
-			name: z.string().optional(),
+			destination_uuid: z.union([z.string(), z.number().int()]),
+			name: z.string().nullish(),
 			clone_volumes: z.boolean().optional(),
 		}),
 	}),
@@ -1007,7 +1039,7 @@ export const coolifyEndpointInputSchemas = {
 			enabled: z.boolean().optional(),
 			save_s3: z.boolean().optional(),
 			disable_local_backup: z.boolean().optional(),
-			s3_storage_uuid: z.string().optional(),
+			s3_storage_uuid: z.union([z.string(), z.number().int()]).optional(),
 			s3_storage_uuids: z.array(z.string()).optional(),
 			databases_to_backup: z.string().optional(),
 			dump_all: z.boolean().optional(),
@@ -1055,7 +1087,9 @@ export const coolifyEndpointInputSchemas = {
 	}),
 	'databases.move': z.strictObject({
 		uuid: pathId,
-		body: z.strictObject({ environment_uuid: z.string() }),
+		body: z.strictObject({
+			environment_uuid: z.union([z.string(), z.number().int()]),
+		}),
 	}),
 	'databases.start': z.strictObject({ uuid: pathId }),
 	'databases.stop': z.strictObject({
@@ -1070,7 +1104,7 @@ export const coolifyEndpointInputSchemas = {
 			type: z.enum(['persistent', 'file']),
 			name: z.string().optional(),
 			mount_path: z.string(),
-			content: z.string().optional(),
+			content: z.string().nullish(),
 			is_directory: z.boolean().optional(),
 			fs_path: z.string().optional(),
 		}),
@@ -1078,13 +1112,18 @@ export const coolifyEndpointInputSchemas = {
 	'databases.updateStorage': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
-			uuid: z.string().optional(),
-			id: z.number().int().optional(),
+			uuid: z.union([z.string(), z.number().int()]).optional(),
+			id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			type: z.enum(['persistent', 'file']),
 			is_preview_suffix_enabled: z.boolean().optional(),
 			name: z.string().optional(),
 			mount_path: z.string().optional(),
-			content: z.string().optional(),
+			content: z.string().nullish(),
 		}),
 	}),
 	'databases.deleteStorage': z.strictObject({
@@ -1104,10 +1143,15 @@ export const coolifyEndpointInputSchemas = {
 	'deployments.cancel': z.strictObject({ uuid: pathId }),
 	'deployments.trigger': z.strictObject({
 		tag: z.string().optional(),
-		uuid: z.string().optional(),
+		uuid: z.union([z.string(), z.number().int()]).optional(),
 		force: z.boolean().optional(),
 		pr: z.number().int().optional(),
-		pull_request_id: z.number().int().optional(),
+		pull_request_id: z
+			.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			])
+			.optional(),
 		docker_tag: z.string().optional(),
 		cancel_previous: z.enum(['none', 'queued', 'building']).optional(),
 	}),
@@ -1138,7 +1182,9 @@ export const coolifyEndpointInputSchemas = {
 		uuid: pathId,
 		body: z.strictObject({
 			hostname: z.string(),
-			integration_token_uuid: z.string().optional(),
+			integration_token_uuid: z
+				.union([z.string(), z.number().int()])
+				.optional(),
 			address: z.string().optional(),
 		}),
 	}),
@@ -1147,7 +1193,9 @@ export const coolifyEndpointInputSchemas = {
 		uuid: pathId,
 		body: z.strictObject({
 			hostname: z.string(),
-			integration_token_uuid: z.string().optional(),
+			integration_token_uuid: z
+				.union([z.string(), z.number().int()])
+				.optional(),
 			address: z.string().optional(),
 		}),
 	}),
@@ -1155,8 +1203,10 @@ export const coolifyEndpointInputSchemas = {
 		uuid: pathId,
 		body: z.strictObject({
 			hostname: z.string(),
-			integration_token_uuid: z.string().optional(),
-			record_id: z.string(),
+			integration_token_uuid: z
+				.union([z.string(), z.number().int()])
+				.optional(),
+			record_id: z.union([z.string(), z.number().int()]),
 			current: z.string(),
 			address: z.string().optional(),
 		}),
@@ -1165,8 +1215,10 @@ export const coolifyEndpointInputSchemas = {
 		uuid: pathId,
 		body: z.strictObject({
 			hostname: z.string(),
-			integration_token_uuid: z.string().optional(),
-			record_id: z.string(),
+			integration_token_uuid: z
+				.union([z.string(), z.number().int()])
+				.optional(),
+			record_id: z.union([z.string(), z.number().int()]),
 			current: z.string(),
 			address: z.string().optional(),
 		}),
@@ -1182,39 +1234,55 @@ export const coolifyEndpointInputSchemas = {
 		delete_record: z.boolean().optional(),
 	}),
 	'hetzner.listLocations': z.strictObject({
-		cloud_provider_token_uuid: z.string().optional(),
-		cloud_provider_token_id: z.string().optional(),
+		cloud_provider_token_uuid: z
+			.union([z.string(), z.number().int()])
+			.optional(),
+		cloud_provider_token_id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'hetzner.listServerTypes': z.strictObject({
 		location: z.string().optional(),
-		cloud_provider_token_uuid: z.string().optional(),
-		cloud_provider_token_id: z.string().optional(),
+		cloud_provider_token_uuid: z
+			.union([z.string(), z.number().int()])
+			.optional(),
+		cloud_provider_token_id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'hetzner.listImages': z.strictObject({
-		cloud_provider_token_uuid: z.string().optional(),
-		cloud_provider_token_id: z.string().optional(),
+		cloud_provider_token_uuid: z
+			.union([z.string(), z.number().int()])
+			.optional(),
+		cloud_provider_token_id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'hetzner.listSshKeys': z.strictObject({
-		cloud_provider_token_uuid: z.string().optional(),
-		cloud_provider_token_id: z.string().optional(),
+		cloud_provider_token_uuid: z
+			.union([z.string(), z.number().int()])
+			.optional(),
+		cloud_provider_token_id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'hetzner.listFirewalls': z.strictObject({
-		cloud_provider_token_uuid: z.string().optional(),
-		cloud_provider_token_id: z.string().optional(),
+		cloud_provider_token_uuid: z
+			.union([z.string(), z.number().int()])
+			.optional(),
+		cloud_provider_token_id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'hetzner.listNetworks': z.strictObject({
-		cloud_provider_token_uuid: z.string().optional(),
-		cloud_provider_token_id: z.string().optional(),
+		cloud_provider_token_uuid: z
+			.union([z.string(), z.number().int()])
+			.optional(),
+		cloud_provider_token_id: z.union([z.string(), z.number().int()]).optional(),
 	}),
 	'servers.createHetzner': z.strictObject({
 		body: z.strictObject({
-			cloud_provider_token_uuid: z.string().optional(),
-			cloud_provider_token_id: z.string().optional(),
+			cloud_provider_token_uuid: z
+				.union([z.string(), z.number().int()])
+				.optional(),
+			cloud_provider_token_id: z
+				.union([z.string(), z.number().int()])
+				.optional(),
 			location: z.string(),
 			server_type: z.string(),
 			image: z.number().int(),
 			name: z.string().optional(),
-			private_key_uuid: z.string(),
+			private_key_uuid: z.union([z.string(), z.number().int()]),
 			enable_ipv4: z.boolean().optional(),
 			enable_ipv6: z.boolean().optional(),
 			enable_backups: z.boolean().optional(),
@@ -1275,7 +1343,7 @@ export const coolifyEndpointInputSchemas = {
 			name: z.string(),
 			command: z.string(),
 			frequency: z.string(),
-			container: z.string().optional(),
+			container: z.string().nullish(),
 			timeout: z.number().int().optional(),
 			use_shell: z.boolean().optional(),
 			enabled: z.boolean().optional(),
@@ -1292,7 +1360,7 @@ export const coolifyEndpointInputSchemas = {
 			name: z.string().optional(),
 			command: z.string().optional(),
 			frequency: z.string().optional(),
-			container: z.string().optional(),
+			container: z.string().nullish(),
 			timeout: z.number().int().optional(),
 			use_shell: z.boolean().optional(),
 			enabled: z.boolean().optional(),
@@ -1309,7 +1377,7 @@ export const coolifyEndpointInputSchemas = {
 			name: z.string(),
 			command: z.string(),
 			frequency: z.string(),
-			container: z.string().optional(),
+			container: z.string().nullish(),
 			timeout: z.number().int().optional(),
 			use_shell: z.boolean().optional(),
 			enabled: z.boolean().optional(),
@@ -1326,7 +1394,7 @@ export const coolifyEndpointInputSchemas = {
 			name: z.string().optional(),
 			command: z.string().optional(),
 			frequency: z.string().optional(),
-			container: z.string().optional(),
+			container: z.string().nullish(),
 			timeout: z.number().int().optional(),
 			use_shell: z.boolean().optional(),
 			enabled: z.boolean().optional(),
@@ -1388,7 +1456,7 @@ export const coolifyEndpointInputSchemas = {
 			ip: z.string().optional(),
 			port: z.number().int().optional(),
 			user: z.string().optional(),
-			private_key_uuid: z.string().optional(),
+			private_key_uuid: z.union([z.string(), z.number().int()]).optional(),
 			server_role: z.enum(['deployment', 'build', 'both']).optional(),
 			is_build_server: z.boolean().optional(),
 			instant_validate: z.boolean().optional(),
@@ -1412,7 +1480,7 @@ export const coolifyEndpointInputSchemas = {
 			ip: z.string().optional(),
 			port: z.number().int().optional(),
 			user: z.string().optional(),
-			private_key_uuid: z.string().optional(),
+			private_key_uuid: z.union([z.string(), z.number().int()]).optional(),
 			server_role: z.enum(['deployment', 'build', 'both']).optional(),
 			is_build_server: z.boolean().optional(),
 			instant_validate: z.boolean().optional(),
@@ -1427,9 +1495,9 @@ export const coolifyEndpointInputSchemas = {
 				.int()
 				.optional(),
 			connection_timeout: z.number().int().optional(),
-			wildcard_domain: z.string().optional(),
-			public_ipv4: z.string().optional(),
-			public_ipv6: z.string().optional(),
+			wildcard_domain: z.string().nullish(),
+			public_ipv4: z.string().nullish(),
+			public_ipv6: z.string().nullish(),
 			server_timezone: z.string().optional(),
 			backup_compression_cpu_percentage: z.number().int().optional(),
 		}),
@@ -1457,20 +1525,20 @@ export const coolifyEndpointInputSchemas = {
 		force_domain_override: z.boolean().optional(),
 		body: z
 			.strictObject({
-				url: z.string().optional(),
-				noindex_domains: z.array(z.string()).optional(),
-				human_name: z.string().optional(),
-				description: z.string().optional(),
-				image: z.string().optional(),
-				exclude_from_status: z.boolean().optional(),
-				is_log_drain_enabled: z.boolean().optional(),
-				is_gzip_enabled: z.boolean().optional(),
+				url: z.string().nullish(),
+				noindex_domains: z.array(z.string()).nullish(),
+				human_name: z.string().nullish(),
+				description: z.string().nullish(),
+				image: z.string().nullish(),
+				exclude_from_status: z.boolean().nullish(),
+				is_log_drain_enabled: z.boolean().nullish(),
+				is_gzip_enabled: z.boolean().nullish(),
 				traefik_certificate_resolver: z.string().nullish(),
-				is_stripprefix_enabled: z.boolean().optional(),
-				is_force_https_enabled: z.boolean().optional(),
-				is_permanent_redirect_enabled: z.boolean().optional(),
+				is_stripprefix_enabled: z.boolean().nullish(),
+				is_force_https_enabled: z.boolean().nullish(),
+				is_permanent_redirect_enabled: z.boolean().nullish(),
 				redirect: z.enum(['both', 'www', 'non-www']).optional(),
-				max_restart_count: z.number().int().optional(),
+				max_restart_count: z.number().int().nullish(),
 			})
 			.optional(),
 	}),
@@ -1507,14 +1575,14 @@ export const coolifyEndpointInputSchemas = {
 		database_uuid: pathId,
 		body: z
 			.strictObject({
-				human_name: z.string().optional(),
-				description: z.string().optional(),
+				human_name: z.string().nullish(),
+				description: z.string().nullish(),
 				image: z.string().optional(),
 				exclude_from_status: z.boolean().optional(),
 				is_log_drain_enabled: z.boolean().optional(),
 				is_public: z.boolean().optional(),
-				public_port: z.number().int().optional(),
-				public_port_timeout: z.number().int().optional(),
+				public_port: z.number().int().nullish(),
+				public_port_timeout: z.number().int().nullish(),
 			})
 			.optional(),
 	}),
@@ -1544,12 +1612,12 @@ export const coolifyEndpointInputSchemas = {
 		body: z.strictObject({
 			type: z.string().optional(),
 			name: z.string().optional(),
-			description: z.string().optional(),
-			project_uuid: z.string(),
+			description: z.string().nullish(),
+			project_uuid: z.union([z.string(), z.number().int()]),
 			environment_name: z.string().optional(),
-			environment_uuid: z.string().optional(),
-			server_uuid: z.string(),
-			destination_uuid: z.string().optional(),
+			environment_uuid: z.union([z.string(), z.number().int()]).optional(),
+			server_uuid: z.union([z.string(), z.number().int()]),
+			destination_uuid: z.union([z.string(), z.number().int()]).optional(),
 			instant_deploy: z.boolean().optional(),
 			docker_compose_raw: z.string().optional(),
 			connect_to_docker_network: z.boolean().optional(),
@@ -1608,7 +1676,9 @@ export const coolifyEndpointInputSchemas = {
 	}),
 	'services.move': z.strictObject({
 		uuid: pathId,
-		body: z.strictObject({ environment_uuid: z.string() }),
+		body: z.strictObject({
+			environment_uuid: z.union([z.string(), z.number().int()]),
+		}),
 	}),
 	'services.start': z.strictObject({ uuid: pathId }),
 	'services.stop': z.strictObject({
@@ -1624,10 +1694,10 @@ export const coolifyEndpointInputSchemas = {
 		uuid: pathId,
 		body: z.strictObject({
 			type: z.enum(['persistent', 'file']),
-			resource_uuid: z.string(),
+			resource_uuid: z.union([z.string(), z.number().int()]),
 			name: z.string().optional(),
 			mount_path: z.string(),
-			content: z.string().optional(),
+			content: z.string().nullish(),
 			is_directory: z.boolean().optional(),
 			fs_path: z.string().optional(),
 		}),
@@ -1635,13 +1705,18 @@ export const coolifyEndpointInputSchemas = {
 	'services.updateStorage': z.strictObject({
 		uuid: pathId,
 		body: z.strictObject({
-			uuid: z.string().optional(),
-			id: z.number().int().optional(),
+			uuid: z.union([z.string(), z.number().int()]).optional(),
+			id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			type: z.enum(['persistent', 'file']),
 			is_preview_suffix_enabled: z.boolean().optional(),
 			name: z.string().optional(),
 			mount_path: z.string().optional(),
-			content: z.string().optional(),
+			content: z.string().nullish(),
 		}),
 	}),
 	'services.deleteStorage': z.strictObject({
@@ -1666,9 +1741,25 @@ export const coolifyEndpointInputSchemas = {
 		body: z.strictObject({ name: z.string() }),
 	}),
 	'teams.list': z.strictObject({}),
-	'teams.get': z.strictObject({ id: z.number().int().positive() }),
+	'teams.get': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+	}),
 	'teams.listMembers': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'teams.getCurrent': z.strictObject({}),
 	'teams.updateCurrent': z.strictObject({
@@ -1687,7 +1778,7 @@ export const coolifyEndpointInputSchemas = {
 			save_s3: z.boolean().optional(),
 			disable_local_backup: z.boolean().optional(),
 			stop_during_backup: z.boolean().optional(),
-			s3_storage_uuid: z.string().optional(),
+			s3_storage_uuid: z.union([z.string(), z.number().int()]).optional(),
 			s3_storage_uuids: z.array(z.string()).optional(),
 			retention_amount_locally: z.number().int().optional(),
 			retention_days_locally: z.number().int().optional(),
@@ -1708,7 +1799,7 @@ export const coolifyEndpointInputSchemas = {
 			save_s3: z.boolean().optional(),
 			disable_local_backup: z.boolean().optional(),
 			stop_during_backup: z.boolean().optional(),
-			s3_storage_uuid: z.string().optional(),
+			s3_storage_uuid: z.union([z.string(), z.number().int()]).optional(),
 			s3_storage_uuids: z.array(z.string()).optional(),
 			retention_amount_locally: z.number().int().optional(),
 			retention_days_locally: z.number().int().optional(),
@@ -1729,7 +1820,7 @@ export const coolifyEndpointInputSchemas = {
 			save_s3: z.boolean().optional(),
 			disable_local_backup: z.boolean().optional(),
 			stop_during_backup: z.boolean().optional(),
-			s3_storage_uuid: z.string().optional(),
+			s3_storage_uuid: z.union([z.string(), z.number().int()]).optional(),
 			s3_storage_uuids: z.array(z.string()).optional(),
 			retention_amount_locally: z.number().int().optional(),
 			retention_days_locally: z.number().int().optional(),
@@ -1805,8 +1896,8 @@ export const coolifyEndpointInputSchemas = {
 export const coolifyEndpointOutputSchemas = {
 	'applications.listPreviews': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
-			pull_request_id: numeric.nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
+			pull_request_id: z.union([z.string(), z.number()]).nullish(),
 			pull_request_html_url: z.string().nullish(),
 			git_type: z.string().nullish(),
 			status: z.string().nullish(),
@@ -1819,12 +1910,12 @@ export const coolifyEndpointOutputSchemas = {
 		}),
 	),
 	'applications.createPreview': z.looseObject({
-		message: z.string(),
-		deployment_uuid: z.string().nullish(),
+		message: z.string().nullish(),
+		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
 		preview: z
 			.looseObject({
-				uuid: z.string().nullish(),
-				pull_request_id: numeric.nullish(),
+				uuid: z.union([z.string(), z.number()]).nullish(),
+				pull_request_id: z.union([z.string(), z.number()]).nullish(),
 				pull_request_html_url: z.string().nullish(),
 				git_type: z.string().nullish(),
 				status: z.string().nullish(),
@@ -1838,8 +1929,8 @@ export const coolifyEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'applications.getPreview': z.looseObject({
-		uuid: z.string().nullish(),
-		pull_request_id: numeric.nullish(),
+		uuid: z.union([z.string(), z.number()]).nullish(),
+		pull_request_id: z.union([z.string(), z.number()]).nullish(),
 		pull_request_html_url: z.string().nullish(),
 		git_type: z.string().nullish(),
 		status: z.string(),
@@ -1851,14 +1942,14 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'applications.deletePreview': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'applications.list': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			description: z.string().nullish(),
-			repository_project_id: numeric.nullish(),
-			uuid: z.string().nullish(),
+			repository_project_id: z.union([z.string(), z.number()]).nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			fqdn: z.string().nullish(),
 			noindex_domains: z.array(z.string()).nullish(),
@@ -1904,9 +1995,9 @@ export const coolifyEndpointOutputSchemas = {
 			preview_url_template: z.string().nullish(),
 			max_restart_count: numeric.nullish(),
 			destination_type: z.string().nullish(),
-			destination_id: numeric.nullish(),
-			source_id: numeric.nullish(),
-			environment_id: numeric.nullish(),
+			destination_id: z.union([z.string(), z.number()]).nullish(),
+			source_id: z.union([z.string(), z.number()]).nullish(),
+			environment_id: z.union([z.string(), z.number()]).nullish(),
 			dockerfile_location: z.string().nullish(),
 			custom_labels: z.string().nullish(),
 			dockerfile_target_build: z.string().nullish(),
@@ -1934,27 +2025,29 @@ export const coolifyEndpointOutputSchemas = {
 			settings: z.looseObject({}).nullish(),
 		}),
 	),
-	'applications.createPublic': z.looseObject({ uuid: z.string() }),
+	'applications.createPublic': z.looseObject({
+		uuid: z.union([z.string(), z.number()]),
+	}),
 	'applications.createFromGitHub': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 	}),
 	'applications.createFromGitea': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 	}),
 	'applications.createWithDeployKey': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 	}),
 	'applications.createFromDockerfile': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 	}),
 	'applications.createFromDockerImage': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 	}),
 	'applications.get': z.looseObject({
-		id: numeric.nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		description: z.string().nullish(),
-		repository_project_id: numeric.nullish(),
-		uuid: z.string().nullish(),
+		repository_project_id: z.union([z.string(), z.number()]).nullish(),
+		uuid: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		fqdn: z.string().nullish(),
 		noindex_domains: z.array(z.string()).nullish(),
@@ -2000,9 +2093,9 @@ export const coolifyEndpointOutputSchemas = {
 		preview_url_template: z.string().nullish(),
 		max_restart_count: numeric.nullish(),
 		destination_type: z.string().nullish(),
-		destination_id: numeric.nullish(),
-		source_id: numeric.nullish(),
-		environment_id: numeric.nullish(),
+		destination_id: z.union([z.string(), z.number()]).nullish(),
+		source_id: z.union([z.string(), z.number()]).nullish(),
+		environment_id: z.union([z.string(), z.number()]).nullish(),
 		dockerfile_location: z.string().nullish(),
 		custom_labels: z.string().nullish(),
 		dockerfile_target_build: z.string().nullish(),
@@ -2074,9 +2167,11 @@ export const coolifyEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'applications.delete': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
-	'applications.update': z.looseObject({ uuid: z.string() }),
+	'applications.update': z.looseObject({
+		uuid: z.union([z.string(), z.number()]),
+	}),
 	'applications.getLogs': z.looseObject({
 		logs: z.string().nullish(),
 	}),
@@ -2084,19 +2179,19 @@ export const coolifyEndpointOutputSchemas = {
 		logs: z.string().nullish(),
 	}),
 	'applications.start': z.looseObject({
-		message: z.string(),
-		deployment_uuid: z.string().nullish(),
+		message: z.string().nullish(),
+		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'applications.stop': z.looseObject({ message: z.string() }),
+	'applications.stop': z.looseObject({ message: z.string().nullish() }),
 	'applications.restart': z.looseObject({
-		message: z.string(),
-		deployment_uuid: z.string().nullish(),
+		message: z.string().nullish(),
+		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'applications.move': z.looseObject({
 		message: z.string().nullish(),
-		uuid: z.string(),
-		project_uuid: z.string().nullish(),
-		environment_uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		project_uuid: z.union([z.string(), z.number()]).nullish(),
+		environment_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'applications.listStorage': z.looseObject({
 		persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
@@ -2105,11 +2200,11 @@ export const coolifyEndpointOutputSchemas = {
 	'applications.createStorage': z.record(z.string(), z.json()),
 	'applications.updateStorage': z.record(z.string(), z.json()),
 	'applications.deleteStorage': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'applications.listTags': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2117,14 +2212,14 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'applications.addTag': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'applications.clone': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		message: z.string().nullish(),
 	}),
 	'applications.listRollbackImages': z.looseObject({
@@ -2134,31 +2229,31 @@ export const coolifyEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'applications.rollBack': z.looseObject({
-		message: z.string(),
-		deployment_uuid: z.string().nullish(),
+		message: z.string().nullish(),
+		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'databases.list': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			database_type: z.string().nullish(),
 			image: z.string().nullish(),
 			status: z.string().nullish(),
 			server_status: z.boolean().nullish(),
-			environment_id: numeric.nullish(),
+			environment_id: z.union([z.string(), z.number()]).nullish(),
 			environment: z
 				.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 				})
 				.nullish(),
-			destination_id: numeric.nullish(),
+			destination_id: z.union([z.string(), z.number()]).nullish(),
 			destination_type: z.string().nullish(),
 			destination: z
 				.looseObject({
-					uuid: z.string().nullish(),
+					uuid: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 				})
@@ -2220,40 +2315,40 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'databases.listBackups': z.string(),
 	'databases.scheduleBackup': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		message: z.string().nullish(),
 	}),
 	'databases.get': z.looseObject({
-		uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		database_type: z.string().nullish(),
 		image: z.string().nullish(),
 		status: z.string(),
 		server_status: z.boolean().nullish(),
-		environment_id: numeric.nullish(),
+		environment_id: z.union([z.string(), z.number()]).nullish(),
 		environment: z
 			.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
-				project_id: numeric.nullish(),
+				project_id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
 				description: z.string().nullish(),
 			})
 			.nullish(),
-		destination_id: numeric.nullish(),
+		destination_id: z.union([z.string(), z.number()]).nullish(),
 		destination_type: z.string().nullish(),
 		destination: z
 			.looseObject({
-				uuid: z.string().nullish(),
+				uuid: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				network: z.string().nullish(),
-				server_id: numeric.nullish(),
+				server_id: z.union([z.string(), z.number()]).nullish(),
 				server: z
 					.looseObject({
-						id: numeric.nullish(),
-						uuid: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
+						uuid: z.union([z.string(), z.number()]).nullish(),
 						name: z.string().nullish(),
 						ip: z.string().nullish(),
 					})
@@ -2316,21 +2411,21 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 	}),
-	'databases.delete': z.looseObject({ message: z.string() }),
+	'databases.delete': z.looseObject({ message: z.string().nullish() }),
 	'databases.deleteBackupSchedule': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'databases.getLogs': z.looseObject({
 		logs: z.string().nullish(),
 	}),
 	'databases.deleteBackupExecution': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'databases.listBackupExecutions': z.looseObject({
 		executions: z
 			.array(
 				z.looseObject({
-					uuid: z.string().nullish(),
+					uuid: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 					status: z.string().nullish(),
 				}),
@@ -2339,13 +2434,13 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'databases.move': z.looseObject({
 		message: z.string().nullish(),
-		uuid: z.string(),
-		project_uuid: z.string().nullish(),
-		environment_uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		project_uuid: z.union([z.string(), z.number()]).nullish(),
+		environment_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'databases.start': z.looseObject({ message: z.string() }),
-	'databases.stop': z.looseObject({ message: z.string() }),
-	'databases.restart': z.looseObject({ message: z.string() }),
+	'databases.start': z.looseObject({ message: z.string().nullish() }),
+	'databases.stop': z.looseObject({ message: z.string().nullish() }),
+	'databases.restart': z.looseObject({ message: z.string().nullish() }),
 	'databases.listStorage': z.looseObject({
 		persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
 		file_storages: z.array(z.record(z.string(), z.json())).nullish(),
@@ -2353,11 +2448,11 @@ export const coolifyEndpointOutputSchemas = {
 	'databases.createStorage': z.record(z.string(), z.json()),
 	'databases.updateStorage': z.record(z.string(), z.json()),
 	'databases.deleteStorage': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'databases.listTags': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2365,7 +2460,7 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'databases.addTag': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -2373,10 +2468,10 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'deployments.list': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
-			application_id: z.string().nullish(),
-			deployment_uuid: z.string().nullish(),
-			pull_request_id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			application_id: z.union([z.string(), z.number()]).nullish(),
+			deployment_uuid: z.union([z.string(), z.number()]).nullish(),
+			pull_request_id: z.union([z.string(), z.number()]).nullish(),
 			docker_registry_image_tag: z.string().nullish(),
 			configuration_hash: z.string().nullish(),
 			configuration_snapshot: z.record(z.string(), z.json()).nullish(),
@@ -2390,25 +2485,25 @@ export const coolifyEndpointOutputSchemas = {
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			logs: z.string().nullish(),
-			current_process_id: z.string().nullish(),
+			current_process_id: z.union([z.string(), z.number()]).nullish(),
 			restart_only: z.boolean().nullish(),
 			git_type: z.string().nullish(),
-			server_id: numeric.nullish(),
+			server_id: z.union([z.string(), z.number()]).nullish(),
 			application_name: z.string().nullish(),
 			server_name: z.string().nullish(),
 			deployment_url: z.string().nullish(),
-			destination_id: z.string().nullish(),
+			destination_id: z.union([z.string(), z.number()]).nullish(),
 			only_this_server: z.boolean().nullish(),
-			parent_deployment_uuid: z.string().nullish(),
+			parent_deployment_uuid: z.union([z.string(), z.number()]).nullish(),
 			rollback: z.boolean().nullish(),
 			commit_message: z.string().nullish(),
 		}),
 	),
 	'deployments.get': z.looseObject({
-		id: numeric.nullish(),
-		application_id: z.string().nullish(),
-		deployment_uuid: z.string().nullish(),
-		pull_request_id: numeric.nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		application_id: z.union([z.string(), z.number()]).nullish(),
+		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
+		pull_request_id: z.union([z.string(), z.number()]).nullish(),
 		docker_registry_image_tag: z.string().nullish(),
 		configuration_hash: z.string().nullish(),
 		configuration_snapshot: z.record(z.string(), z.json()).nullish(),
@@ -2422,22 +2517,22 @@ export const coolifyEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		logs: z.string().nullish(),
-		current_process_id: z.string().nullish(),
+		current_process_id: z.union([z.string(), z.number()]).nullish(),
 		restart_only: z.boolean().nullish(),
 		git_type: z.string().nullish(),
-		server_id: numeric.nullish(),
+		server_id: z.union([z.string(), z.number()]).nullish(),
 		application_name: z.string().nullish(),
 		server_name: z.string().nullish(),
 		deployment_url: z.string().nullish(),
-		destination_id: z.string().nullish(),
+		destination_id: z.union([z.string(), z.number()]).nullish(),
 		only_this_server: z.boolean().nullish(),
-		parent_deployment_uuid: z.string().nullish(),
+		parent_deployment_uuid: z.union([z.string(), z.number()]).nullish(),
 		rollback: z.boolean().nullish(),
 		commit_message: z.string().nullish(),
 	}),
 	'deployments.cancel': z.looseObject({
 		message: z.string().nullish(),
-		deployment_uuid: z.string().nullish(),
+		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
 		status: z.string(),
 	}),
 	'deployments.trigger': z.looseObject({
@@ -2448,7 +2543,7 @@ export const coolifyEndpointOutputSchemas = {
 		deployments: z
 			.array(
 				z.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
 					created_at: z.string().nullish(),
 				}),
@@ -2457,53 +2552,53 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'destinations.list': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			network: z.string().nullish(),
 			type: z.string().nullish(),
-			server_uuid: z.string().nullish(),
+			server_uuid: z.union([z.string(), z.number()]).nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'servers.listDestinations': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			network: z.string().nullish(),
 			type: z.string().nullish(),
-			server_uuid: z.string().nullish(),
+			server_uuid: z.union([z.string(), z.number()]).nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'servers.createDestination': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		network: z.string().nullish(),
 		type: z.string().nullish(),
-		server_uuid: z.string().nullish(),
+		server_uuid: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'destinations.get': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		network: z.string().nullish(),
 		type: z.string().nullish(),
-		server_uuid: z.string().nullish(),
+		server_uuid: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'destinations.delete': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'destinations.update': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		network: z.string().nullish(),
 		type: z.string().nullish(),
-		server_uuid: z.string().nullish(),
+		server_uuid: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
@@ -2522,7 +2617,7 @@ export const coolifyEndpointOutputSchemas = {
 	'applications.createDnsRecord': z.looseObject({
 		record: z
 			.looseObject({
-				uuid: z.string().nullish(),
+				uuid: z.union([z.string(), z.number()]).nullish(),
 				hostname: z.string().nullish(),
 				type: z.string().nullish(),
 				address: z.string().nullish(),
@@ -2538,7 +2633,7 @@ export const coolifyEndpointOutputSchemas = {
 	'services.createDnsRecord': z.looseObject({
 		record: z
 			.looseObject({
-				uuid: z.string().nullish(),
+				uuid: z.union([z.string(), z.number()]).nullish(),
 				hostname: z.string().nullish(),
 				type: z.string().nullish(),
 				address: z.string().nullish(),
@@ -2549,7 +2644,7 @@ export const coolifyEndpointOutputSchemas = {
 	'applications.replaceDnsRecord': z.looseObject({
 		record: z
 			.looseObject({
-				uuid: z.string().nullish(),
+				uuid: z.union([z.string(), z.number()]).nullish(),
 				hostname: z.string().nullish(),
 				type: z.string().nullish(),
 				address: z.string().nullish(),
@@ -2560,7 +2655,7 @@ export const coolifyEndpointOutputSchemas = {
 	'services.replaceDnsRecord': z.looseObject({
 		record: z
 			.looseObject({
-				uuid: z.string().nullish(),
+				uuid: z.union([z.string(), z.number()]).nullish(),
 				hostname: z.string().nullish(),
 				type: z.string().nullish(),
 				address: z.string().nullish(),
@@ -2570,15 +2665,15 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'applications.releaseDnsRecord': z.looseObject({
 		result: z.string().nullish(),
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'services.releaseDnsRecord': z.looseObject({
 		result: z.string().nullish(),
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hetzner.listLocations': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			country: z.string().nullish(),
@@ -2589,7 +2684,7 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'hetzner.listServerTypes': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			cores: numeric.nullish(),
@@ -2600,7 +2695,7 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'hetzner.listImages': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			type: z.string().nullish(),
@@ -2611,91 +2706,98 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'hetzner.listSshKeys': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			fingerprint: z.string().nullish(),
 		}),
 	),
 	'hetzner.listFirewalls': z.array(
-		z.looseObject({ id: numeric.nullish(), name: z.string().nullish() }),
+		z.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+		}),
 	),
 	'hetzner.listNetworks': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			ip_range: z.string().nullish(),
 		}),
 	),
 	'servers.createHetzner': z.looseObject({
-		uuid: z.string(),
-		hetzner_server_id: numeric.nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		hetzner_server_id: z.union([z.string(), z.number()]).nullish(),
 		ip: z.string().nullish(),
 	}),
-	'api.disable': z.looseObject({ message: z.string() }),
-	'mcp.enable': z.looseObject({ message: z.string() }),
-	'mcp.disable': z.looseObject({ message: z.string() }),
+	'api.disable': z.looseObject({ message: z.string().nullish() }),
+	'mcp.enable': z.looseObject({ message: z.string().nullish() }),
+	'mcp.disable': z.looseObject({ message: z.string().nullish() }),
 	'projects.list': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
-			uuid: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 		}),
 	),
-	'projects.create': z.looseObject({ uuid: z.string() }),
+	'projects.create': z.looseObject({ uuid: z.union([z.string(), z.number()]) }),
 	'projects.get': z.looseObject({
-		id: numeric,
-		uuid: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		uuid: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
-	'projects.delete': z.looseObject({ message: z.string() }),
+	'projects.delete': z.looseObject({ message: z.string().nullish() }),
 	'projects.update': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
 	'projects.getEnvironment': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
-		project_id: numeric.nullish(),
+		project_id: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
 	'projects.listEnvironments': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
-			project_id: numeric.nullish(),
+			project_id: z.union([z.string(), z.number()]).nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			description: z.string().nullish(),
 		}),
 	),
-	'projects.createEnvironment': z.looseObject({ uuid: z.string() }),
-	'projects.deleteEnvironment': z.looseObject({ message: z.string() }),
+	'projects.createEnvironment': z.looseObject({
+		uuid: z.union([z.string(), z.number()]),
+	}),
+	'projects.deleteEnvironment': z.looseObject({
+		message: z.string().nullish(),
+	}),
 	'projects.updateEnvironment': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
 	'resources.list': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			type: z.string().nullish(),
 			status: z.string().nullish(),
-			environment_id: numeric.nullish(),
+			environment_id: z.union([z.string(), z.number()]).nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'applications.listScheduledTasks': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
-			uuid: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			enabled: z.boolean().nullish(),
 			name: z.string().nullish(),
 			command: z.string().nullish(),
@@ -2711,8 +2813,8 @@ export const coolifyEndpointOutputSchemas = {
 		}),
 	),
 	'applications.createScheduledTask': z.looseObject({
-		id: numeric.nullish(),
-		uuid: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		uuid: z.union([z.string(), z.number()]),
 		enabled: z.boolean().nullish(),
 		name: z.string().nullish(),
 		command: z.string().nullish(),
@@ -2727,11 +2829,11 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'applications.deleteScheduledTask': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'applications.updateScheduledTask': z.looseObject({
-		id: numeric.nullish(),
-		uuid: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		uuid: z.union([z.string(), z.number()]),
 		enabled: z.boolean().nullish(),
 		name: z.string().nullish(),
 		command: z.string().nullish(),
@@ -2747,7 +2849,7 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'applications.listTaskExecutions': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			status: z.string().nullish(),
 			message: z.string().nullish(),
 			retry_count: numeric.nullish(),
@@ -2760,8 +2862,8 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'services.listScheduledTasks': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
-			uuid: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			enabled: z.boolean().nullish(),
 			name: z.string().nullish(),
 			command: z.string().nullish(),
@@ -2777,8 +2879,8 @@ export const coolifyEndpointOutputSchemas = {
 		}),
 	),
 	'services.createScheduledTask': z.looseObject({
-		id: numeric.nullish(),
-		uuid: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		uuid: z.union([z.string(), z.number()]),
 		enabled: z.boolean().nullish(),
 		name: z.string().nullish(),
 		command: z.string().nullish(),
@@ -2793,11 +2895,11 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'services.deleteScheduledTask': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'services.updateScheduledTask': z.looseObject({
-		id: numeric.nullish(),
-		uuid: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		uuid: z.union([z.string(), z.number()]),
 		enabled: z.boolean().nullish(),
 		name: z.string().nullish(),
 		command: z.string().nullish(),
@@ -2813,7 +2915,7 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'services.listTaskExecutions': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			status: z.string().nullish(),
 			message: z.string().nullish(),
 			retry_count: numeric.nullish(),
@@ -2848,10 +2950,10 @@ export const coolifyEndpointOutputSchemas = {
 		delete_unused_networks: z.boolean().nullish(),
 		disable_application_image_retention: z.boolean().nullish(),
 	}),
-	'servers.runDockerCleanup': z.looseObject({ message: z.string() }),
+	'servers.runDockerCleanup': z.looseObject({ message: z.string().nullish() }),
 	'servers.listCleanupExecutions': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			status: z.string().nullish(),
 			message: z.string().nullish(),
 			finished_at: z.string().nullish(),
@@ -2879,7 +2981,7 @@ export const coolifyEndpointOutputSchemas = {
 		traefik_certificate_resolver: z.string().nullish(),
 		configuration: z.string().nullish(),
 	}),
-	'servers.restartProxy': z.looseObject({ message: z.string() }),
+	'servers.restartProxy': z.looseObject({ message: z.string().nullish() }),
 	'servers.getSentinel': z.looseObject({
 		is_sentinel_enabled: z.boolean().nullish(),
 		is_metrics_enabled: z.boolean().nullish(),
@@ -2899,8 +3001,8 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'servers.list': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
-			uuid: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			ip: z.string().nullish(),
@@ -2916,16 +3018,16 @@ export const coolifyEndpointOutputSchemas = {
 			swarm_cluster: z.string().nullish(),
 			settings: z
 				.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 				})
 				.nullish(),
 		}),
 	),
-	'servers.create': z.looseObject({ uuid: z.string() }),
+	'servers.create': z.looseObject({ uuid: z.union([z.string(), z.number()]) }),
 	'servers.get': z.looseObject({
-		id: numeric.nullish(),
-		uuid: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		ip: z.string().nullish(),
@@ -2941,7 +3043,7 @@ export const coolifyEndpointOutputSchemas = {
 		swarm_cluster: z.string().nullish(),
 		settings: z
 			.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				concurrent_builds: numeric.nullish(),
 				deployment_queue_limit: numeric.nullish(),
 				backup_compression_cpu_percentage: numeric.nullish(),
@@ -2986,7 +3088,7 @@ export const coolifyEndpointOutputSchemas = {
 				sentinel_metrics_refresh_rate_seconds: numeric.nullish(),
 				docker_cleanup_frequency: z.string().nullish(),
 				docker_cleanup_threshold: numeric.nullish(),
-				server_id: numeric.nullish(),
+				server_id: z.union([z.string(), z.number()]).nullish(),
 				wildcard_domain: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
@@ -3000,10 +3102,10 @@ export const coolifyEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'servers.delete': z.looseObject({ message: z.string() }),
+	'servers.delete': z.looseObject({ message: z.string().nullish() }),
 	'servers.update': z.looseObject({
-		id: numeric.nullish(),
-		uuid: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		ip: z.string().nullish(),
@@ -3019,7 +3121,7 @@ export const coolifyEndpointOutputSchemas = {
 		swarm_cluster: z.string().nullish(),
 		settings: z
 			.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				concurrent_builds: numeric.nullish(),
 				deployment_queue_limit: numeric.nullish(),
 				backup_compression_cpu_percentage: numeric.nullish(),
@@ -3064,7 +3166,7 @@ export const coolifyEndpointOutputSchemas = {
 				sentinel_metrics_refresh_rate_seconds: numeric.nullish(),
 				docker_cleanup_frequency: z.string().nullish(),
 				docker_cleanup_threshold: numeric.nullish(),
-				server_id: numeric.nullish(),
+				server_id: z.union([z.string(), z.number()]).nullish(),
 				wildcard_domain: z.string().nullish(),
 				created_at: z.string().nullish(),
 				updated_at: z.string().nullish(),
@@ -3080,8 +3182,8 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'servers.listResources': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
-			uuid: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			type: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -3095,8 +3197,8 @@ export const coolifyEndpointOutputSchemas = {
 			domains: z.array(z.string()).nullish(),
 		}),
 	),
-	'servers.validateOrInstall': z.looseObject({ message: z.string() }),
-	'servers.resetHostKey': z.looseObject({ message: z.string() }),
+	'servers.validateOrInstall': z.looseObject({ message: z.string().nullish() }),
+	'servers.resetHostKey': z.looseObject({ message: z.string().nullish() }),
 	'services.listApps': z.array(z.record(z.string(), z.json())),
 	'services.getApp': z.record(z.string(), z.json()),
 	'services.updateApp': z.record(z.string(), z.json()),
@@ -3104,13 +3206,13 @@ export const coolifyEndpointOutputSchemas = {
 		logs: z.string().nullish(),
 	}),
 	'services.startApp': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'services.restartApp': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'services.stopApp': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'services.listDatabases': z.array(z.record(z.string(), z.json())),
 	'services.getDatabase': z.record(z.string(), z.json()),
@@ -3119,24 +3221,24 @@ export const coolifyEndpointOutputSchemas = {
 		logs: z.string().nullish(),
 	}),
 	'services.startDatabase': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'services.restartDatabase': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'services.stopDatabase': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'services.list': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
-			uuid: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
-			environment_id: numeric.nullish(),
-			server_id: numeric.nullish(),
+			environment_id: z.union([z.string(), z.number()]).nullish(),
+			server_id: z.union([z.string(), z.number()]).nullish(),
 			description: z.string().nullish(),
 			destination_type: z.string().nullish(),
-			destination_id: numeric.nullish(),
+			destination_id: z.union([z.string(), z.number()]).nullish(),
 			connect_to_docker_network: z.boolean().nullish(),
 			is_container_label_escape_enabled: z.boolean().nullish(),
 			redact_all_env_values_in_logs: z.boolean().nullish(),
@@ -3148,18 +3250,18 @@ export const coolifyEndpointOutputSchemas = {
 		}),
 	),
 	'services.create': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		domains: z.array(z.string()).nullish(),
 	}),
 	'services.get': z.looseObject({
-		id: numeric.nullish(),
-		uuid: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
-		environment_id: numeric.nullish(),
-		server_id: numeric.nullish(),
+		environment_id: z.union([z.string(), z.number()]).nullish(),
+		server_id: z.union([z.string(), z.number()]).nullish(),
 		description: z.string().nullish(),
 		destination_type: z.string().nullish(),
-		destination_id: numeric.nullish(),
+		destination_id: z.union([z.string(), z.number()]).nullish(),
 		connect_to_docker_network: z.boolean().nullish(),
 		is_container_label_escape_enabled: z.boolean().nullish(),
 		redact_all_env_values_in_logs: z.boolean().nullish(),
@@ -3169,9 +3271,9 @@ export const coolifyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 	}),
-	'services.delete': z.looseObject({ message: z.string() }),
+	'services.delete': z.looseObject({ message: z.string().nullish() }),
 	'services.update': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		domains: z.array(z.string()).nullish(),
 	}),
 	'services.getLogs': z.looseObject({
@@ -3179,23 +3281,23 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'services.move': z.looseObject({
 		message: z.string().nullish(),
-		uuid: z.string(),
-		project_uuid: z.string().nullish(),
-		environment_uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		project_uuid: z.union([z.string(), z.number()]).nullish(),
+		environment_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'services.start': z.looseObject({ message: z.string() }),
-	'services.stop': z.looseObject({ message: z.string() }),
-	'services.restart': z.looseObject({ message: z.string() }),
+	'services.start': z.looseObject({ message: z.string().nullish() }),
+	'services.stop': z.looseObject({ message: z.string().nullish() }),
+	'services.restart': z.looseObject({ message: z.string().nullish() }),
 	'services.listStorage': z.looseObject({
 		persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
 		file_storages: z.array(z.record(z.string(), z.json())).nullish(),
 	}),
 	'services.createStorage': z.record(z.string(), z.json()),
 	'services.updateStorage': z.record(z.string(), z.json()),
-	'services.deleteStorage': z.looseObject({ message: z.string() }),
+	'services.deleteStorage': z.looseObject({ message: z.string().nullish() }),
 	'services.listTags': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -3203,7 +3305,7 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'services.addTag': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -3211,28 +3313,28 @@ export const coolifyEndpointOutputSchemas = {
 	),
 	'tags.list': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 		}),
 	),
 	'tags.create': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'tags.delete': z.looseObject({ message: z.string() }),
+	'tags.delete': z.looseObject({ message: z.string().nullish() }),
 	'tags.update': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'teams.list': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			personal_team: z.boolean().nullish(),
@@ -3246,7 +3348,7 @@ export const coolifyEndpointOutputSchemas = {
 		}),
 	),
 	'teams.get': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		personal_team: z.boolean().nullish(),
@@ -3259,7 +3361,7 @@ export const coolifyEndpointOutputSchemas = {
 		members: z
 			.array(
 				z.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 				}),
@@ -3268,7 +3370,7 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'teams.listMembers': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			email: z.string().nullish(),
 			email_verified_at: z.string().nullish(),
@@ -3279,7 +3381,7 @@ export const coolifyEndpointOutputSchemas = {
 		}),
 	),
 	'teams.getCurrent': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		personal_team: z.boolean().nullish(),
@@ -3292,7 +3394,7 @@ export const coolifyEndpointOutputSchemas = {
 		members: z
 			.array(
 				z.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 				}),
@@ -3300,7 +3402,7 @@ export const coolifyEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'teams.updateCurrent': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		personal_team: z.boolean().nullish(),
@@ -3313,7 +3415,7 @@ export const coolifyEndpointOutputSchemas = {
 		members: z
 			.array(
 				z.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 				}),
@@ -3322,7 +3424,7 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'teams.listCurrentMembers': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			email: z.string().nullish(),
 			email_verified_at: z.string().nullish(),
@@ -3333,16 +3435,16 @@ export const coolifyEndpointOutputSchemas = {
 		}),
 	),
 	'applications.setBackupSchedule': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		message: z.string().nullish(),
-		storage_uuid: z.string().nullish(),
+		storage_uuid: z.union([z.string(), z.number()]).nullish(),
 		storage_type: z.string().nullish(),
 		frequency: z.string().nullish(),
 		enabled: z.boolean().nullish(),
 		save_s3: z.boolean().nullish(),
 		disable_local_backup: z.boolean().nullish(),
 		stop_during_backup: z.boolean().nullish(),
-		s3_storage_uuid: z.string().nullish(),
+		s3_storage_uuid: z.union([z.string(), z.number()]).nullish(),
 		s3_storage_uuids: z.array(z.string()).nullish(),
 		retention_amount_locally: numeric.nullish(),
 		retention_days_locally: numeric.nullish(),
@@ -3354,16 +3456,16 @@ export const coolifyEndpointOutputSchemas = {
 		missing_backup_notification_days: numeric.nullish(),
 	}),
 	'databases.setBackupSchedule': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		message: z.string().nullish(),
-		storage_uuid: z.string().nullish(),
+		storage_uuid: z.union([z.string(), z.number()]).nullish(),
 		storage_type: z.string().nullish(),
 		frequency: z.string().nullish(),
 		enabled: z.boolean().nullish(),
 		save_s3: z.boolean().nullish(),
 		disable_local_backup: z.boolean().nullish(),
 		stop_during_backup: z.boolean().nullish(),
-		s3_storage_uuid: z.string().nullish(),
+		s3_storage_uuid: z.union([z.string(), z.number()]).nullish(),
 		s3_storage_uuids: z.array(z.string()).nullish(),
 		retention_amount_locally: numeric.nullish(),
 		retention_days_locally: numeric.nullish(),
@@ -3375,16 +3477,16 @@ export const coolifyEndpointOutputSchemas = {
 		missing_backup_notification_days: numeric.nullish(),
 	}),
 	'services.setBackupSchedule': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		message: z.string().nullish(),
-		storage_uuid: z.string().nullish(),
+		storage_uuid: z.union([z.string(), z.number()]).nullish(),
 		storage_type: z.string().nullish(),
 		frequency: z.string().nullish(),
 		enabled: z.boolean().nullish(),
 		save_s3: z.boolean().nullish(),
 		disable_local_backup: z.boolean().nullish(),
 		stop_during_backup: z.boolean().nullish(),
-		s3_storage_uuid: z.string().nullish(),
+		s3_storage_uuid: z.union([z.string(), z.number()]).nullish(),
 		s3_storage_uuids: z.array(z.string()).nullish(),
 		retention_amount_locally: numeric.nullish(),
 		retention_days_locally: numeric.nullish(),
@@ -3396,13 +3498,13 @@ export const coolifyEndpointOutputSchemas = {
 		missing_backup_notification_days: numeric.nullish(),
 	}),
 	'applications.listStorageBackups': z.looseObject({
-		uuid: z.string(),
-		storage_uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		storage_uuid: z.union([z.string(), z.number()]).nullish(),
 		message_included: z.boolean().nullish(),
 		executions: z
 			.array(
 				z.looseObject({
-					uuid: z.string().nullish(),
+					uuid: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
 					created_at: z.string().nullish(),
 				}),
@@ -3413,13 +3515,13 @@ export const coolifyEndpointOutputSchemas = {
 		total: numeric.nullish(),
 	}),
 	'databases.listStorageBackups': z.looseObject({
-		uuid: z.string(),
-		storage_uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		storage_uuid: z.union([z.string(), z.number()]).nullish(),
 		message_included: z.boolean().nullish(),
 		executions: z
 			.array(
 				z.looseObject({
-					uuid: z.string().nullish(),
+					uuid: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
 					created_at: z.string().nullish(),
 				}),
@@ -3430,13 +3532,13 @@ export const coolifyEndpointOutputSchemas = {
 		total: numeric.nullish(),
 	}),
 	'services.listStorageBackups': z.looseObject({
-		uuid: z.string(),
-		storage_uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		storage_uuid: z.union([z.string(), z.number()]).nullish(),
 		message_included: z.boolean().nullish(),
 		executions: z
 			.array(
 				z.looseObject({
-					uuid: z.string().nullish(),
+					uuid: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
 					created_at: z.string().nullish(),
 				}),
@@ -3448,24 +3550,24 @@ export const coolifyEndpointOutputSchemas = {
 	}),
 	'applications.runStorageBackup': z.looseObject({
 		message: z.string().nullish(),
-		uuid: z.string(),
-		execution_uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		execution_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'databases.runStorageBackup': z.looseObject({
 		message: z.string().nullish(),
-		uuid: z.string(),
-		execution_uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		execution_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'services.runStorageBackup': z.looseObject({
 		message: z.string().nullish(),
-		uuid: z.string(),
-		execution_uuid: z.string().nullish(),
+		uuid: z.union([z.string(), z.number()]),
+		execution_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'vulnerabilities.list': z.looseObject({
 		resources: z
 			.array(
 				z.looseObject({
-					uuid: z.string().nullish(),
+					uuid: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 				}),
@@ -3473,7 +3575,7 @@ export const coolifyEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'applications.listVulnerabilities': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		type: z.string().nullish(),
 		off_reason: z.string().nullish(),
 		security: z
@@ -3483,7 +3585,7 @@ export const coolifyEndpointOutputSchemas = {
 		findings: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					state: z.string().nullish(),
 				}),
 			)
@@ -3497,7 +3599,7 @@ export const coolifyEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'services.listVulnerabilities': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		type: z.string().nullish(),
 		off_reason: z.string().nullish(),
 		security: z
@@ -3507,7 +3609,7 @@ export const coolifyEndpointOutputSchemas = {
 		findings: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					state: z.string().nullish(),
 				}),
 			)
@@ -3521,7 +3623,7 @@ export const coolifyEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'databases.listVulnerabilities': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		type: z.string().nullish(),
 		off_reason: z.string().nullish(),
 		security: z
@@ -3531,7 +3633,7 @@ export const coolifyEndpointOutputSchemas = {
 		findings: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					state: z.string().nullish(),
 				}),
 			)

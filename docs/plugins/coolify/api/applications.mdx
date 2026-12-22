@@ -13,7 +13,7 @@ Part of the [Coolify API reference](/plugins/coolify/api), which lists every ope
 
 `applications.addTag`
 
-Create Tag.
+Add tag(s) to an application by UUID.
 
 **Risk:** `write`
 
@@ -28,7 +28,7 @@ await corsair.coolify.api.applications.addTag({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -52,7 +52,7 @@ await corsair.coolify.api.applications.addTag({
 
 ```text
 {
-  uuid?: string | null,
+  uuid?: string | number | null,
   name?: string | null,
   created_at?: string | null,
   updated_at?: string | null
@@ -68,7 +68,7 @@ await corsair.coolify.api.applications.addTag({
 
 `applications.clone`
 
-Clone.
+Clone an application to a destination owned by the authenticated team.
 
 **Risk:** `destructive`
 
@@ -83,7 +83,7 @@ await corsair.coolify.api.applications.clone({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -91,8 +91,8 @@ await corsair.coolify.api.applications.clone({
 
 ```text
 {
-  destination_uuid: string,
-  name?: string,
+  destination_uuid: string | number,
+  name?: string | null,
   clone_volumes?: boolean
 }
 ```
@@ -105,7 +105,7 @@ await corsair.coolify.api.applications.clone({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `message` | `string \| null` | No | — |
 
 
@@ -116,7 +116,7 @@ await corsair.coolify.api.applications.clone({
 
 `applications.createDnsRecord`
 
-Create Application DNS Record.
+Create a DNS record at Cloudflare that points a domain of the application to its server.
 
 **Risk:** `destructive`
 
@@ -131,7 +131,7 @@ await corsair.coolify.api.applications.createDnsRecord({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -140,7 +140,7 @@ await corsair.coolify.api.applications.createDnsRecord({
 ```text
 {
   hostname: string,
-  integration_token_uuid?: string,
+  integration_token_uuid?: string | number,
   address?: string
 }
 ```
@@ -160,7 +160,7 @@ await corsair.coolify.api.applications.createDnsRecord({
 
 ```text
 {
-  uuid?: string | null,
+  uuid?: string | number | null,
   hostname?: string | null,
   type?: string | null,
   address?: string | null,
@@ -178,7 +178,7 @@ await corsair.coolify.api.applications.createDnsRecord({
 
 `applications.createFromDockerfile`
 
-Create (Dockerfile without git).
+Create new application based on a simple Dockerfile (without git).
 
 **Risk:** `destructive`
 
@@ -204,14 +204,14 @@ await corsair.coolify.api.applications.createFromDockerfile({
 
 ```text
 {
-  project_uuid: string,
-  server_uuid: string,
+  project_uuid: string | number,
+  server_uuid: string | number,
   environment_name?: string,
-  environment_uuid?: string,
+  environment_uuid?: string | number,
   dockerfile: string,
   build_pack?: dockerfile,
   ports_exposes?: string,
-  destination_uuid?: string,
+  destination_uuid?: string | number,
   name?: string,
   description?: string,
   domains?: string,
@@ -222,12 +222,12 @@ await corsair.coolify.api.applications.createFromDockerfile({
   base_directory?: string,
   health_check_enabled?: boolean,
   health_check_path?: string,
-  health_check_port?: string,
-  health_check_host?: string,
+  health_check_port?: string | null,
+  health_check_host?: string | null,
   health_check_method?: string,
   health_check_return_code?: number,
   health_check_scheme?: string,
-  health_check_response_text?: string,
+  health_check_response_text?: string | null,
   health_check_interval?: number,
   health_check_timeout?: number,
   health_check_retries?: number,
@@ -237,7 +237,7 @@ await corsair.coolify.api.applications.createFromDockerfile({
   limits_memory_swappiness?: number,
   limits_memory_reservation?: string,
   limits_cpus?: string,
-  limits_cpuset?: string,
+  limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
   custom_docker_run_options?: string,
@@ -249,11 +249,11 @@ await corsair.coolify.api.applications.createFromDockerfile({
   manual_webhook_secret_gitlab?: string,
   manual_webhook_secret_bitbucket?: string,
   manual_webhook_secret_gitea?: string,
-  redirect?: www | non-www | both,
+  redirect?: www | non-www | both | null,
   instant_deploy?: boolean,
   is_force_https_enabled?: boolean,
   is_preview_deployments_enabled?: boolean,
-  use_build_server?: boolean,
+  use_build_server?: boolean | null,
   use_build_secrets?: boolean,
   is_git_submodules_enabled?: boolean,
   is_git_lfs_enabled?: boolean,
@@ -268,7 +268,7 @@ await corsair.coolify.api.applications.createFromDockerfile({
   redact_all_env_values_in_logs?: boolean,
   include_coolify_default_variables?: boolean,
   is_pr_deployments_public_enabled?: boolean,
-  stop_grace_period?: number,
+  stop_grace_period?: number | null,
   rolling_update_drain_seconds?: number,
   docker_images_to_keep?: number,
   is_gzip_enabled?: boolean,
@@ -280,18 +280,18 @@ await corsair.coolify.api.applications.createFromDockerfile({
   is_log_drain_enabled?: boolean,
   is_gpu_enabled?: boolean,
   gpu_driver?: string,
-  gpu_count?: string,
-  gpu_device_ids?: string,
-  gpu_options?: string,
+  gpu_count?: string | null,
+  gpu_device_ids?: string | number,
+  gpu_options?: string | null,
   is_consistent_container_name_enabled?: boolean,
   is_image_scan_enabled?: boolean,
-  custom_internal_name?: string,
-  custom_container_name_prefix?: string,
+  custom_internal_name?: string | null,
+  custom_container_name_prefix?: string | null,
   preview_url_template?: string,
   max_restart_count?: number,
   is_http_basic_auth_enabled?: boolean,
-  http_basic_auth_username?: string,
-  http_basic_auth_password?: string,
+  http_basic_auth_username?: string | null,
+  http_basic_auth_password?: string | null,
   http_basic_auth_hash_algorithm?: bcrypt | argon2id,
   http_basic_auth_bcrypt_cost?: number,
   http_basic_auth_argon2id_memory_cost?: number,
@@ -312,7 +312,7 @@ await corsair.coolify.api.applications.createFromDockerfile({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -322,7 +322,7 @@ await corsair.coolify.api.applications.createFromDockerfile({
 
 `applications.createFromDockerImage`
 
-Create (Docker Image without git).
+Create new application based on a prebuilt docker image (without git).
 
 **Risk:** `destructive`
 
@@ -348,14 +348,14 @@ await corsair.coolify.api.applications.createFromDockerImage({
 
 ```text
 {
-  project_uuid: string,
-  server_uuid: string,
+  project_uuid: string | number,
+  server_uuid: string | number,
   environment_name?: string,
-  environment_uuid?: string,
+  environment_uuid?: string | number,
   docker_registry_image_name: string,
   docker_registry_image_tag?: string,
   ports_exposes?: string,
-  destination_uuid?: string,
+  destination_uuid?: string | number,
   name?: string,
   description?: string,
   domains?: string,
@@ -363,12 +363,12 @@ await corsair.coolify.api.applications.createFromDockerImage({
   ports_mappings?: string,
   health_check_enabled?: boolean,
   health_check_path?: string,
-  health_check_port?: string,
-  health_check_host?: string,
+  health_check_port?: string | null,
+  health_check_host?: string | null,
   health_check_method?: string,
   health_check_return_code?: number,
   health_check_scheme?: string,
-  health_check_response_text?: string,
+  health_check_response_text?: string | null,
   health_check_interval?: number,
   health_check_timeout?: number,
   health_check_retries?: number,
@@ -378,7 +378,7 @@ await corsair.coolify.api.applications.createFromDockerImage({
   limits_memory_swappiness?: number,
   limits_memory_reservation?: string,
   limits_cpus?: string,
-  limits_cpuset?: string,
+  limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
   custom_docker_run_options?: string,
@@ -390,11 +390,11 @@ await corsair.coolify.api.applications.createFromDockerImage({
   manual_webhook_secret_gitlab?: string,
   manual_webhook_secret_bitbucket?: string,
   manual_webhook_secret_gitea?: string,
-  redirect?: www | non-www | both,
+  redirect?: www | non-www | both | null,
   instant_deploy?: boolean,
   is_force_https_enabled?: boolean,
   is_preview_deployments_enabled?: boolean,
-  use_build_server?: boolean,
+  use_build_server?: boolean | null,
   use_build_secrets?: boolean,
   is_git_submodules_enabled?: boolean,
   is_git_lfs_enabled?: boolean,
@@ -409,7 +409,7 @@ await corsair.coolify.api.applications.createFromDockerImage({
   redact_all_env_values_in_logs?: boolean,
   include_coolify_default_variables?: boolean,
   is_pr_deployments_public_enabled?: boolean,
-  stop_grace_period?: number,
+  stop_grace_period?: number | null,
   rolling_update_drain_seconds?: number,
   docker_images_to_keep?: number,
   is_gzip_enabled?: boolean,
@@ -421,18 +421,18 @@ await corsair.coolify.api.applications.createFromDockerImage({
   is_log_drain_enabled?: boolean,
   is_gpu_enabled?: boolean,
   gpu_driver?: string,
-  gpu_count?: string,
-  gpu_device_ids?: string,
-  gpu_options?: string,
+  gpu_count?: string | null,
+  gpu_device_ids?: string | number,
+  gpu_options?: string | null,
   is_consistent_container_name_enabled?: boolean,
   is_image_scan_enabled?: boolean,
-  custom_internal_name?: string,
-  custom_container_name_prefix?: string,
+  custom_internal_name?: string | null,
+  custom_container_name_prefix?: string | null,
   preview_url_template?: string,
   max_restart_count?: number,
   is_http_basic_auth_enabled?: boolean,
-  http_basic_auth_username?: string,
-  http_basic_auth_password?: string,
+  http_basic_auth_username?: string | null,
+  http_basic_auth_password?: string | null,
   http_basic_auth_hash_algorithm?: bcrypt | argon2id,
   http_basic_auth_bcrypt_cost?: number,
   http_basic_auth_argon2id_memory_cost?: number,
@@ -453,7 +453,7 @@ await corsair.coolify.api.applications.createFromDockerImage({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -463,7 +463,7 @@ await corsair.coolify.api.applications.createFromDockerImage({
 
 `applications.createFromGitea`
 
-Create (Private - Gitea App).
+Create new application based on a private repository through a Gitea App.
 
 **Risk:** `destructive`
 
@@ -492,15 +492,15 @@ await corsair.coolify.api.applications.createFromGitea({
 
 ```text
 {
-  project_uuid: string,
-  server_uuid: string,
+  project_uuid: string | number,
+  server_uuid: string | number,
   environment_name?: string,
-  environment_uuid?: string,
-  gitea_app_uuid: string,
+  environment_uuid?: string | number,
+  gitea_app_uuid: string | number,
   git_repository: string,
   git_branch: string,
   ports_exposes?: string,
-  destination_uuid?: string,
+  destination_uuid?: string | number,
   build_pack: nixpacks | railpack | static | dockerfile | dockercompose,
   name?: string,
   description?: string,
@@ -523,12 +523,12 @@ await corsair.coolify.api.applications.createFromGitea({
   publish_directory?: string,
   health_check_enabled?: boolean,
   health_check_path?: string,
-  health_check_port?: string,
-  health_check_host?: string,
+  health_check_port?: string | null,
+  health_check_host?: string | null,
   health_check_method?: string,
   health_check_return_code?: number,
   health_check_scheme?: string,
-  health_check_response_text?: string,
+  health_check_response_text?: string | null,
   health_check_interval?: number,
   health_check_timeout?: number,
   health_check_retries?: number,
@@ -538,7 +538,7 @@ await corsair.coolify.api.applications.createFromGitea({
   limits_memory_swappiness?: number,
   limits_memory_reservation?: string,
   limits_cpus?: string,
-  limits_cpuset?: string,
+  limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
   custom_docker_run_options?: string,
@@ -550,21 +550,21 @@ await corsair.coolify.api.applications.createFromGitea({
   manual_webhook_secret_gitlab?: string,
   manual_webhook_secret_bitbucket?: string,
   manual_webhook_secret_gitea?: string,
-  redirect?: www | non-www | both,
+  redirect?: www | non-www | both | null,
   instant_deploy?: boolean,
   dockerfile?: string,
   dockerfile_location?: string,
-  dockerfile_target_build?: string,
+  dockerfile_target_build?: string | null,
   docker_compose_location?: string,
   docker_compose_custom_start_command?: string,
   docker_compose_custom_build_command?: string,
   docker_compose_domains?: {
     name?: string,
     domain?: string,
-    redirect?: www | non-www | both
+    redirect?: www | non-www | both | null
   }[],
   watch_paths?: string,
-  use_build_server?: boolean,
+  use_build_server?: boolean | null,
   use_build_secrets?: boolean,
   is_git_submodules_enabled?: boolean,
   is_git_lfs_enabled?: boolean,
@@ -579,7 +579,7 @@ await corsair.coolify.api.applications.createFromGitea({
   redact_all_env_values_in_logs?: boolean,
   include_coolify_default_variables?: boolean,
   is_pr_deployments_public_enabled?: boolean,
-  stop_grace_period?: number,
+  stop_grace_period?: number | null,
   rolling_update_drain_seconds?: number,
   docker_images_to_keep?: number,
   is_gzip_enabled?: boolean,
@@ -591,18 +591,18 @@ await corsair.coolify.api.applications.createFromGitea({
   is_log_drain_enabled?: boolean,
   is_gpu_enabled?: boolean,
   gpu_driver?: string,
-  gpu_count?: string,
-  gpu_device_ids?: string,
-  gpu_options?: string,
+  gpu_count?: string | null,
+  gpu_device_ids?: string | number,
+  gpu_options?: string | null,
   is_consistent_container_name_enabled?: boolean,
   is_image_scan_enabled?: boolean,
-  custom_internal_name?: string,
-  custom_container_name_prefix?: string,
+  custom_internal_name?: string | null,
+  custom_container_name_prefix?: string | null,
   preview_url_template?: string,
   max_restart_count?: number,
   is_http_basic_auth_enabled?: boolean,
-  http_basic_auth_username?: string,
-  http_basic_auth_password?: string,
+  http_basic_auth_username?: string | null,
+  http_basic_auth_password?: string | null,
   http_basic_auth_hash_algorithm?: bcrypt | argon2id,
   http_basic_auth_bcrypt_cost?: number,
   http_basic_auth_argon2id_memory_cost?: number,
@@ -624,7 +624,7 @@ await corsair.coolify.api.applications.createFromGitea({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -634,7 +634,7 @@ await corsair.coolify.api.applications.createFromGitea({
 
 `applications.createFromGitHub`
 
-Create (Private - GH App).
+Create new application based on a private repository through a Github App.
 
 **Risk:** `destructive`
 
@@ -663,15 +663,15 @@ await corsair.coolify.api.applications.createFromGitHub({
 
 ```text
 {
-  project_uuid: string,
-  server_uuid: string,
+  project_uuid: string | number,
+  server_uuid: string | number,
   environment_name?: string,
-  environment_uuid?: string,
-  github_app_uuid: string,
+  environment_uuid?: string | number,
+  github_app_uuid: string | number,
   git_repository: string,
   git_branch: string,
   ports_exposes?: string,
-  destination_uuid?: string,
+  destination_uuid?: string | number,
   build_pack: nixpacks | railpack | static | dockerfile | dockercompose,
   name?: string,
   description?: string,
@@ -694,12 +694,12 @@ await corsair.coolify.api.applications.createFromGitHub({
   publish_directory?: string,
   health_check_enabled?: boolean,
   health_check_path?: string,
-  health_check_port?: string,
-  health_check_host?: string,
+  health_check_port?: string | null,
+  health_check_host?: string | null,
   health_check_method?: string,
   health_check_return_code?: number,
   health_check_scheme?: string,
-  health_check_response_text?: string,
+  health_check_response_text?: string | null,
   health_check_interval?: number,
   health_check_timeout?: number,
   health_check_retries?: number,
@@ -709,7 +709,7 @@ await corsair.coolify.api.applications.createFromGitHub({
   limits_memory_swappiness?: number,
   limits_memory_reservation?: string,
   limits_cpus?: string,
-  limits_cpuset?: string,
+  limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
   custom_docker_run_options?: string,
@@ -721,21 +721,21 @@ await corsair.coolify.api.applications.createFromGitHub({
   manual_webhook_secret_gitlab?: string,
   manual_webhook_secret_bitbucket?: string,
   manual_webhook_secret_gitea?: string,
-  redirect?: www | non-www | both,
+  redirect?: www | non-www | both | null,
   instant_deploy?: boolean,
   dockerfile?: string,
   dockerfile_location?: string,
-  dockerfile_target_build?: string,
+  dockerfile_target_build?: string | null,
   docker_compose_location?: string,
   docker_compose_custom_start_command?: string,
   docker_compose_custom_build_command?: string,
   docker_compose_domains?: {
     name?: string,
     domain?: string,
-    redirect?: www | non-www | both
+    redirect?: www | non-www | both | null
   }[],
   watch_paths?: string,
-  use_build_server?: boolean,
+  use_build_server?: boolean | null,
   use_build_secrets?: boolean,
   is_git_submodules_enabled?: boolean,
   is_git_lfs_enabled?: boolean,
@@ -750,7 +750,7 @@ await corsair.coolify.api.applications.createFromGitHub({
   redact_all_env_values_in_logs?: boolean,
   include_coolify_default_variables?: boolean,
   is_pr_deployments_public_enabled?: boolean,
-  stop_grace_period?: number,
+  stop_grace_period?: number | null,
   rolling_update_drain_seconds?: number,
   docker_images_to_keep?: number,
   is_gzip_enabled?: boolean,
@@ -762,18 +762,18 @@ await corsair.coolify.api.applications.createFromGitHub({
   is_log_drain_enabled?: boolean,
   is_gpu_enabled?: boolean,
   gpu_driver?: string,
-  gpu_count?: string,
-  gpu_device_ids?: string,
-  gpu_options?: string,
+  gpu_count?: string | null,
+  gpu_device_ids?: string | number,
+  gpu_options?: string | null,
   is_consistent_container_name_enabled?: boolean,
   is_image_scan_enabled?: boolean,
-  custom_internal_name?: string,
-  custom_container_name_prefix?: string,
+  custom_internal_name?: string | null,
+  custom_container_name_prefix?: string | null,
   preview_url_template?: string,
   max_restart_count?: number,
   is_http_basic_auth_enabled?: boolean,
-  http_basic_auth_username?: string,
-  http_basic_auth_password?: string,
+  http_basic_auth_username?: string | null,
+  http_basic_auth_password?: string | null,
   http_basic_auth_hash_algorithm?: bcrypt | argon2id,
   http_basic_auth_bcrypt_cost?: number,
   http_basic_auth_argon2id_memory_cost?: number,
@@ -795,7 +795,7 @@ await corsair.coolify.api.applications.createFromGitHub({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -805,7 +805,7 @@ await corsair.coolify.api.applications.createFromGitHub({
 
 `applications.createPreview`
 
-Create Preview Deployment.
+Open a preview deployment for a pull request and queue its deployment.
 
 **Risk:** `destructive`
 
@@ -820,7 +820,7 @@ await corsair.coolify.api.applications.createPreview({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -828,11 +828,11 @@ await corsair.coolify.api.applications.createPreview({
 
 ```text
 {
-  pull_request_id: number,
-  pull_request_html_url?: string,
-  git_type?: github | gitlab | gitea | bitbucket,
-  commit?: string,
-  docker_tag?: string,
+  pull_request_id: number | string,
+  pull_request_html_url?: string | null,
+  git_type?: github | gitlab | gitea | bitbucket | null,
+  commit?: string | null,
+  docker_tag?: string | null,
   force?: boolean,
   instant_deploy?: boolean
 }
@@ -846,8 +846,8 @@ await corsair.coolify.api.applications.createPreview({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
-| `deployment_uuid` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `deployment_uuid` | `string \| number \| null` | No | — |
 | `preview` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -855,8 +855,8 @@ await corsair.coolify.api.applications.createPreview({
 
 ```text
 {
-  uuid?: string | null,
-  pull_request_id?: number | string | null,
+  uuid?: string | number | null,
+  pull_request_id?: string | number | null,
   pull_request_html_url?: string | null,
   git_type?: string | null,
   status?: string | null,
@@ -879,7 +879,7 @@ await corsair.coolify.api.applications.createPreview({
 
 `applications.createPublic`
 
-Create (Public).
+Create new application based on a public git repository.
 
 **Risk:** `destructive`
 
@@ -907,17 +907,17 @@ await corsair.coolify.api.applications.createPublic({
 
 ```text
 {
-  project_uuid: string,
-  server_uuid: string,
+  project_uuid: string | number,
+  server_uuid: string | number,
   environment_name?: string,
-  environment_uuid?: string,
+  environment_uuid?: string | number,
   git_repository: string,
   git_branch: string,
-  git_https_username?: string,
-  git_https_password?: string,
+  git_https_username?: string | null,
+  git_https_password?: string | null,
   build_pack: nixpacks | railpack | static | dockerfile | dockercompose,
   ports_exposes?: string,
-  destination_uuid?: string,
+  destination_uuid?: string | number,
   name?: string,
   description?: string,
   domains?: string,
@@ -939,12 +939,12 @@ await corsair.coolify.api.applications.createPublic({
   publish_directory?: string,
   health_check_enabled?: boolean,
   health_check_path?: string,
-  health_check_port?: string,
-  health_check_host?: string,
+  health_check_port?: string | null,
+  health_check_host?: string | null,
   health_check_method?: string,
   health_check_return_code?: number,
   health_check_scheme?: string,
-  health_check_response_text?: string,
+  health_check_response_text?: string | null,
   health_check_interval?: number,
   health_check_timeout?: number,
   health_check_retries?: number,
@@ -954,7 +954,7 @@ await corsair.coolify.api.applications.createPublic({
   limits_memory_swappiness?: number,
   limits_memory_reservation?: string,
   limits_cpus?: string,
-  limits_cpuset?: string,
+  limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
   custom_docker_run_options?: string,
@@ -966,21 +966,21 @@ await corsair.coolify.api.applications.createPublic({
   manual_webhook_secret_gitlab?: string,
   manual_webhook_secret_bitbucket?: string,
   manual_webhook_secret_gitea?: string,
-  redirect?: www | non-www | both,
+  redirect?: www | non-www | both | null,
   instant_deploy?: boolean,
   dockerfile?: string,
   dockerfile_location?: string,
-  dockerfile_target_build?: string,
+  dockerfile_target_build?: string | null,
   docker_compose_location?: string,
   docker_compose_custom_start_command?: string,
   docker_compose_custom_build_command?: string,
   docker_compose_domains?: {
     name?: string,
     domain?: string,
-    redirect?: www | non-www | both
+    redirect?: www | non-www | both | null
   }[],
   watch_paths?: string,
-  use_build_server?: boolean,
+  use_build_server?: boolean | null,
   use_build_secrets?: boolean,
   is_git_submodules_enabled?: boolean,
   is_git_lfs_enabled?: boolean,
@@ -995,7 +995,7 @@ await corsair.coolify.api.applications.createPublic({
   redact_all_env_values_in_logs?: boolean,
   include_coolify_default_variables?: boolean,
   is_pr_deployments_public_enabled?: boolean,
-  stop_grace_period?: number,
+  stop_grace_period?: number | null,
   rolling_update_drain_seconds?: number,
   docker_images_to_keep?: number,
   is_gzip_enabled?: boolean,
@@ -1007,18 +1007,18 @@ await corsair.coolify.api.applications.createPublic({
   is_log_drain_enabled?: boolean,
   is_gpu_enabled?: boolean,
   gpu_driver?: string,
-  gpu_count?: string,
-  gpu_device_ids?: string,
-  gpu_options?: string,
+  gpu_count?: string | null,
+  gpu_device_ids?: string | number,
+  gpu_options?: string | null,
   is_consistent_container_name_enabled?: boolean,
   is_image_scan_enabled?: boolean,
-  custom_internal_name?: string,
-  custom_container_name_prefix?: string,
+  custom_internal_name?: string | null,
+  custom_container_name_prefix?: string | null,
   preview_url_template?: string,
   max_restart_count?: number,
   is_http_basic_auth_enabled?: boolean,
-  http_basic_auth_username?: string,
-  http_basic_auth_password?: string,
+  http_basic_auth_username?: string | null,
+  http_basic_auth_password?: string | null,
   http_basic_auth_hash_algorithm?: bcrypt | argon2id,
   http_basic_auth_bcrypt_cost?: number,
   http_basic_auth_argon2id_memory_cost?: number,
@@ -1040,7 +1040,7 @@ await corsair.coolify.api.applications.createPublic({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -1050,7 +1050,7 @@ await corsair.coolify.api.applications.createPublic({
 
 `applications.createScheduledTask`
 
-Create Task.
+Create a new scheduled task for an application.
 
 **Risk:** `destructive`
 
@@ -1065,7 +1065,7 @@ await corsair.coolify.api.applications.createScheduledTask({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1076,7 +1076,7 @@ await corsair.coolify.api.applications.createScheduledTask({
   name: string,
   command: string,
   frequency: string,
-  container?: string,
+  container?: string | null,
   timeout?: number,
   use_shell?: boolean,
   enabled?: boolean
@@ -1091,8 +1091,8 @@ await corsair.coolify.api.applications.createScheduledTask({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `uuid` | `string` | Yes | — |
+| `id` | `string \| number \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
 | `enabled` | `boolean \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `command` | `string \| null` | No | — |
@@ -1114,7 +1114,7 @@ await corsair.coolify.api.applications.createScheduledTask({
 
 `applications.createStorage`
 
-Create Storage.
+Create a persistent storage or file storage for an application.
 
 **Risk:** `destructive`
 
@@ -1129,7 +1129,7 @@ await corsair.coolify.api.applications.createStorage({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1140,7 +1140,7 @@ await corsair.coolify.api.applications.createStorage({
   type: persistent | file,
   name?: string,
   mount_path: string,
-  content?: string,
+  content?: string | null,
   is_directory?: boolean,
   fs_path?: string
 }
@@ -1159,7 +1159,7 @@ await corsair.coolify.api.applications.createStorage({
 
 `applications.createWithDeployKey`
 
-Create (Private - Deploy Key).
+Create new application based on a private repository through a Deploy Key.
 
 **Risk:** `destructive`
 
@@ -1188,15 +1188,15 @@ await corsair.coolify.api.applications.createWithDeployKey({
 
 ```text
 {
-  project_uuid: string,
-  server_uuid: string,
+  project_uuid: string | number,
+  server_uuid: string | number,
   environment_name?: string,
-  environment_uuid?: string,
-  private_key_uuid: string,
+  environment_uuid?: string | number,
+  private_key_uuid: string | number,
   git_repository: string,
   git_branch: string,
   ports_exposes?: string,
-  destination_uuid?: string,
+  destination_uuid?: string | number,
   build_pack: nixpacks | railpack | static | dockerfile | dockercompose,
   name?: string,
   description?: string,
@@ -1219,12 +1219,12 @@ await corsair.coolify.api.applications.createWithDeployKey({
   publish_directory?: string,
   health_check_enabled?: boolean,
   health_check_path?: string,
-  health_check_port?: string,
-  health_check_host?: string,
+  health_check_port?: string | null,
+  health_check_host?: string | null,
   health_check_method?: string,
   health_check_return_code?: number,
   health_check_scheme?: string,
-  health_check_response_text?: string,
+  health_check_response_text?: string | null,
   health_check_interval?: number,
   health_check_timeout?: number,
   health_check_retries?: number,
@@ -1234,7 +1234,7 @@ await corsair.coolify.api.applications.createWithDeployKey({
   limits_memory_swappiness?: number,
   limits_memory_reservation?: string,
   limits_cpus?: string,
-  limits_cpuset?: string,
+  limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
   custom_docker_run_options?: string,
@@ -1246,21 +1246,21 @@ await corsair.coolify.api.applications.createWithDeployKey({
   manual_webhook_secret_gitlab?: string,
   manual_webhook_secret_bitbucket?: string,
   manual_webhook_secret_gitea?: string,
-  redirect?: www | non-www | both,
+  redirect?: www | non-www | both | null,
   instant_deploy?: boolean,
   dockerfile?: string,
   dockerfile_location?: string,
-  dockerfile_target_build?: string,
+  dockerfile_target_build?: string | null,
   docker_compose_location?: string,
   docker_compose_custom_start_command?: string,
   docker_compose_custom_build_command?: string,
   docker_compose_domains?: {
     name?: string,
     domain?: string,
-    redirect?: www | non-www | both
+    redirect?: www | non-www | both | null
   }[],
   watch_paths?: string,
-  use_build_server?: boolean,
+  use_build_server?: boolean | null,
   use_build_secrets?: boolean,
   is_git_submodules_enabled?: boolean,
   is_git_lfs_enabled?: boolean,
@@ -1275,7 +1275,7 @@ await corsair.coolify.api.applications.createWithDeployKey({
   redact_all_env_values_in_logs?: boolean,
   include_coolify_default_variables?: boolean,
   is_pr_deployments_public_enabled?: boolean,
-  stop_grace_period?: number,
+  stop_grace_period?: number | null,
   rolling_update_drain_seconds?: number,
   docker_images_to_keep?: number,
   is_gzip_enabled?: boolean,
@@ -1287,18 +1287,18 @@ await corsair.coolify.api.applications.createWithDeployKey({
   is_log_drain_enabled?: boolean,
   is_gpu_enabled?: boolean,
   gpu_driver?: string,
-  gpu_count?: string,
-  gpu_device_ids?: string,
-  gpu_options?: string,
+  gpu_count?: string | null,
+  gpu_device_ids?: string | number,
+  gpu_options?: string | null,
   is_consistent_container_name_enabled?: boolean,
   is_image_scan_enabled?: boolean,
-  custom_internal_name?: string,
-  custom_container_name_prefix?: string,
+  custom_internal_name?: string | null,
+  custom_container_name_prefix?: string | null,
   preview_url_template?: string,
   max_restart_count?: number,
   is_http_basic_auth_enabled?: boolean,
-  http_basic_auth_username?: string,
-  http_basic_auth_password?: string,
+  http_basic_auth_username?: string | null,
+  http_basic_auth_password?: string | null,
   http_basic_auth_hash_algorithm?: bcrypt | argon2id,
   http_basic_auth_bcrypt_cost?: number,
   http_basic_auth_argon2id_memory_cost?: number,
@@ -1320,7 +1320,7 @@ await corsair.coolify.api.applications.createWithDeployKey({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -1330,7 +1330,7 @@ await corsair.coolify.api.applications.createWithDeployKey({
 
 `applications.delete`
 
-Delete.
+Delete application by UUID.
 
 **Risk:** `destructive`
 
@@ -1342,7 +1342,7 @@ await corsair.coolify.api.applications.delete({ uuid: '01234567-89ab-4cde-8123-4
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `delete_configurations` | `boolean` | No | — |
 | `delete_volumes` | `boolean` | No | — |
 | `docker_cleanup` | `boolean` | No | — |
@@ -1355,7 +1355,7 @@ await corsair.coolify.api.applications.delete({ uuid: '01234567-89ab-4cde-8123-4
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -1365,7 +1365,7 @@ await corsair.coolify.api.applications.delete({ uuid: '01234567-89ab-4cde-8123-4
 
 `applications.deletePreview`
 
-Delete Preview Deployment.
+Delete a preview deployment for a pull request.
 
 **Risk:** `destructive`
 
@@ -1377,8 +1377,8 @@ await corsair.coolify.api.applications.deletePreview({ uuid: '01234567-89ab-4cde
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `pull_request_id` | `number` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `pull_request_id` | `number \| string` | Yes | — |
 
 
 
@@ -1386,7 +1386,7 @@ await corsair.coolify.api.applications.deletePreview({ uuid: '01234567-89ab-4cde
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -1396,7 +1396,7 @@ await corsair.coolify.api.applications.deletePreview({ uuid: '01234567-89ab-4cde
 
 `applications.deleteScheduledTask`
 
-Delete Task.
+Delete a scheduled task for an application.
 
 **Risk:** `destructive`
 
@@ -1408,8 +1408,8 @@ await corsair.coolify.api.applications.deleteScheduledTask({ uuid: '01234567-89a
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `task_uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `task_uuid` | `string \| number` | Yes | — |
 
 
 
@@ -1417,7 +1417,7 @@ await corsair.coolify.api.applications.deleteScheduledTask({ uuid: '01234567-89a
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -1427,7 +1427,7 @@ await corsair.coolify.api.applications.deleteScheduledTask({ uuid: '01234567-89a
 
 `applications.deleteStorage`
 
-Delete Storage.
+Delete a persistent storage or file storage by application UUID.
 
 **Risk:** `destructive`
 
@@ -1439,8 +1439,8 @@ await corsair.coolify.api.applications.deleteStorage({ uuid: '01234567-89ab-4cde
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `storage_uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
 
 
 
@@ -1448,7 +1448,7 @@ await corsair.coolify.api.applications.deleteStorage({ uuid: '01234567-89ab-4cde
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -1458,7 +1458,7 @@ await corsair.coolify.api.applications.deleteStorage({ uuid: '01234567-89ab-4cde
 
 `applications.get`
 
-Get.
+Get application by UUID.
 
 **Risk:** `read`
 
@@ -1470,7 +1470,7 @@ await corsair.coolify.api.applications.get({ uuid: '01234567-89ab-4cde-8123-4567
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -1478,10 +1478,10 @@ await corsair.coolify.api.applications.get({ uuid: '01234567-89ab-4cde-8123-4567
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `repository_project_id` | `number \| string \| null` | No | — |
-| `uuid` | `string \| null` | No | — |
+| `repository_project_id` | `string \| number \| null` | No | — |
+| `uuid` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `fqdn` | `string \| null` | No | — |
 | `noindex_domains` | `string[] \| null` | No | — |
@@ -1527,9 +1527,9 @@ await corsair.coolify.api.applications.get({ uuid: '01234567-89ab-4cde-8123-4567
 | `preview_url_template` | `string \| null` | No | — |
 | `max_restart_count` | `number \| string \| null` | No | — |
 | `destination_type` | `string \| null` | No | — |
-| `destination_id` | `number \| string \| null` | No | — |
-| `source_id` | `number \| string \| null` | No | — |
-| `environment_id` | `number \| string \| null` | No | — |
+| `destination_id` | `string \| number \| null` | No | — |
+| `source_id` | `string \| number \| null` | No | — |
+| `environment_id` | `string \| number \| null` | No | — |
 | `dockerfile_location` | `string \| null` | No | — |
 | `custom_labels` | `string \| null` | No | — |
 | `dockerfile_target_build` | `string \| null` | No | — |
@@ -1615,7 +1615,7 @@ await corsair.coolify.api.applications.get({ uuid: '01234567-89ab-4cde-8123-4567
 
 `applications.getDns`
 
-Get Application DNS.
+DNS providers and managed DNS records for the domains of an application.
 
 **Risk:** `read`
 
@@ -1627,7 +1627,7 @@ await corsair.coolify.api.applications.getDns({ uuid: '01234567-89ab-4cde-8123-4
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -1657,7 +1657,7 @@ await corsair.coolify.api.applications.getDns({ uuid: '01234567-89ab-4cde-8123-4
 
 `applications.getLogs`
 
-Get application logs.
+Get application logs by UUID.
 
 **Risk:** `read`
 
@@ -1669,7 +1669,7 @@ await corsair.coolify.api.applications.getLogs({ uuid: '01234567-89ab-4cde-8123-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `since` | `string` | No | — |
 | `until` | `string` | No | — |
 | `lines` | `number \| all` | No | — |
@@ -1692,7 +1692,7 @@ await corsair.coolify.api.applications.getLogs({ uuid: '01234567-89ab-4cde-8123-
 
 `applications.getPreview`
 
-Get Preview Deployment.
+Get a preview deployment by pull request ID.
 
 **Risk:** `read`
 
@@ -1704,8 +1704,8 @@ await corsair.coolify.api.applications.getPreview({ uuid: '01234567-89ab-4cde-81
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `pull_request_id` | `number` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `pull_request_id` | `number \| string` | Yes | — |
 
 
 
@@ -1713,8 +1713,8 @@ await corsair.coolify.api.applications.getPreview({ uuid: '01234567-89ab-4cde-81
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string \| null` | No | — |
-| `pull_request_id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `pull_request_id` | `string \| number \| null` | No | — |
 | `pull_request_html_url` | `string \| null` | No | — |
 | `git_type` | `string \| null` | No | — |
 | `status` | `string` | Yes | — |
@@ -1733,7 +1733,7 @@ await corsair.coolify.api.applications.getPreview({ uuid: '01234567-89ab-4cde-81
 
 `applications.getPreviewLogs`
 
-Get preview application logs.
+Get runtime container logs for a preview deployment by application UUID and pull request ID.
 
 **Risk:** `read`
 
@@ -1745,8 +1745,8 @@ await corsair.coolify.api.applications.getPreviewLogs({ uuid: '01234567-89ab-4cd
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `pull_request_id` | `number` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `pull_request_id` | `number \| string` | Yes | — |
 | `since` | `string` | No | — |
 | `until` | `string` | No | — |
 | `lines` | `number \| all` | No | — |
@@ -1769,7 +1769,7 @@ await corsair.coolify.api.applications.getPreviewLogs({ uuid: '01234567-89ab-4cd
 
 `applications.list`
 
-List.
+List all applications.
 
 **Risk:** `read`
 
@@ -1792,10 +1792,10 @@ await corsair.coolify.api.applications.list({});
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   description?: string | null,
-  repository_project_id?: number | string | null,
-  uuid?: string | null,
+  repository_project_id?: string | number | null,
+  uuid?: string | number | null,
   name?: string | null,
   fqdn?: string | null,
   noindex_domains?: string[] | null,
@@ -1841,9 +1841,9 @@ await corsair.coolify.api.applications.list({});
   preview_url_template?: string | null,
   max_restart_count?: number | string | null,
   destination_type?: string | null,
-  destination_id?: number | string | null,
-  source_id?: number | string | null,
-  environment_id?: number | string | null,
+  destination_id?: string | number | null,
+  source_id?: string | number | null,
+  environment_id?: string | number | null,
   dockerfile_location?: string | null,
   custom_labels?: string | null,
   dockerfile_target_build?: string | null,
@@ -1882,7 +1882,7 @@ await corsair.coolify.api.applications.list({});
 
 `applications.listPreviews`
 
-List Preview Deployments.
+List the preview deployments of an application, newest pull request first.
 
 **Risk:** `read`
 
@@ -1894,7 +1894,7 @@ await corsair.coolify.api.applications.listPreviews({ uuid: '01234567-89ab-4cde-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -1905,8 +1905,8 @@ await corsair.coolify.api.applications.listPreviews({ uuid: '01234567-89ab-4cde-
 
 ```text
 {
-  uuid?: string | null,
-  pull_request_id?: number | string | null,
+  uuid?: string | number | null,
+  pull_request_id?: string | number | null,
   pull_request_html_url?: string | null,
   git_type?: string | null,
   status?: string | null,
@@ -1928,7 +1928,7 @@ await corsair.coolify.api.applications.listPreviews({ uuid: '01234567-89ab-4cde-
 
 `applications.listRollbackImages`
 
-List Rollback Images.
+List available Docker images for rolling back an application: images on the server (`local`) and, when a Docker registry image name is set, images of recent successful deployments in the registry (`registry`).
 
 **Risk:** `read`
 
@@ -1940,7 +1940,7 @@ await corsair.coolify.api.applications.listRollbackImages({ uuid: '01234567-89ab
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -1970,7 +1970,7 @@ await corsair.coolify.api.applications.listRollbackImages({ uuid: '01234567-89ab
 
 `applications.listScheduledTasks`
 
-List Tasks.
+List all scheduled tasks for an application.
 
 **Risk:** `read`
 
@@ -1982,7 +1982,7 @@ await corsair.coolify.api.applications.listScheduledTasks({ uuid: '01234567-89ab
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -1993,8 +1993,8 @@ await corsair.coolify.api.applications.listScheduledTasks({ uuid: '01234567-89ab
 
 ```text
 {
-  id?: number | string | null,
-  uuid?: string | null,
+  id?: string | number | null,
+  uuid?: string | number | null,
   enabled?: boolean | null,
   name?: string | null,
   command?: string | null,
@@ -2019,7 +2019,7 @@ await corsair.coolify.api.applications.listScheduledTasks({ uuid: '01234567-89ab
 
 `applications.listStorage`
 
-List Storages.
+List all persistent storages and file storages by application UUID.
 
 **Risk:** `read`
 
@@ -2031,7 +2031,7 @@ await corsair.coolify.api.applications.listStorage({ uuid: '01234567-89ab-4cde-8
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -2050,7 +2050,7 @@ await corsair.coolify.api.applications.listStorage({ uuid: '01234567-89ab-4cde-8
 
 `applications.listStorageBackups`
 
-List application storage backup executions.
+List the runs of the backup schedule of a application storage, newest first.
 
 **Risk:** `read`
 
@@ -2067,8 +2067,8 @@ await corsair.coolify.api.applications.listStorageBackups({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `storage_uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
 | `page` | `number` | No | — |
 | `per_page` | `number` | No | — |
 
@@ -2078,8 +2078,8 @@ await corsair.coolify.api.applications.listStorageBackups({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `storage_uuid` | `string \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number \| null` | No | — |
 | `message_included` | `boolean \| null` | No | — |
 | `executions` | `object[] \| null` | No | — |
 | `page` | `number \| string \| null` | No | — |
@@ -2091,7 +2091,7 @@ await corsair.coolify.api.applications.listStorageBackups({
 
 ```text
 {
-  uuid?: string | null,
+  uuid?: string | number | null,
   status?: string | null,
   created_at?: string | null
 }[] | null
@@ -2107,7 +2107,7 @@ await corsair.coolify.api.applications.listStorageBackups({
 
 `applications.listTags`
 
-List Tags.
+List tags for an application by UUID.
 
 **Risk:** `read`
 
@@ -2119,7 +2119,7 @@ await corsair.coolify.api.applications.listTags({ uuid: '01234567-89ab-4cde-8123
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -2130,7 +2130,7 @@ await corsair.coolify.api.applications.listTags({ uuid: '01234567-89ab-4cde-8123
 
 ```text
 {
-  uuid?: string | null,
+  uuid?: string | number | null,
   name?: string | null,
   created_at?: string | null,
   updated_at?: string | null
@@ -2146,7 +2146,7 @@ await corsair.coolify.api.applications.listTags({ uuid: '01234567-89ab-4cde-8123
 
 `applications.listTaskExecutions`
 
-List Executions.
+List all executions for a scheduled task on an application.
 
 **Risk:** `read`
 
@@ -2158,8 +2158,8 @@ await corsair.coolify.api.applications.listTaskExecutions({ uuid: '01234567-89ab
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `task_uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `task_uuid` | `string \| number` | Yes | — |
 
 
 
@@ -2170,7 +2170,7 @@ await corsair.coolify.api.applications.listTaskExecutions({ uuid: '01234567-89ab
 
 ```text
 {
-  uuid?: string | null,
+  uuid?: string | number | null,
   status?: string | null,
   message?: string | null,
   retry_count?: number | string | null,
@@ -2191,7 +2191,7 @@ await corsair.coolify.api.applications.listTaskExecutions({ uuid: '01234567-89ab
 
 `applications.listVulnerabilities`
 
-Get application vulnerabilities.
+Get the security status, the scanned images, and the vulnerabilities of an application.
 
 **Risk:** `read`
 
@@ -2203,7 +2203,7 @@ await corsair.coolify.api.applications.listVulnerabilities({ uuid: '01234567-89a
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `state` | `string` | No | — |
 | `severity` | `string` | No | — |
 | `image` | `string` | No | — |
@@ -2217,7 +2217,7 @@ await corsair.coolify.api.applications.listVulnerabilities({ uuid: '01234567-89a
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `type` | `string \| null` | No | — |
 | `off_reason` | `string \| null` | No | — |
 | `security` | `object \| JsonValue \| null` | No | — |
@@ -2247,7 +2247,7 @@ await corsair.coolify.api.applications.listVulnerabilities({ uuid: '01234567-89a
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   state?: string | null
 }[] | null
 ```
@@ -2273,7 +2273,7 @@ await corsair.coolify.api.applications.listVulnerabilities({ uuid: '01234567-89a
 
 `applications.move`
 
-Move.
+Move application to another project/environment.
 
 **Risk:** `destructive`
 
@@ -2288,7 +2288,7 @@ await corsair.coolify.api.applications.move({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2296,7 +2296,7 @@ await corsair.coolify.api.applications.move({
 
 ```text
 {
-  environment_uuid: string
+  environment_uuid: string | number
 }
 ```
 </Accordion>
@@ -2309,9 +2309,9 @@ await corsair.coolify.api.applications.move({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `message` | `string \| null` | No | — |
-| `uuid` | `string` | Yes | — |
-| `project_uuid` | `string \| null` | No | — |
-| `environment_uuid` | `string \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
+| `project_uuid` | `string \| number \| null` | No | — |
+| `environment_uuid` | `string \| number \| null` | No | — |
 
 
 
@@ -2321,7 +2321,7 @@ await corsair.coolify.api.applications.move({
 
 `applications.releaseDnsRecord`
 
-Release Application DNS Record.
+Release the managed DNS record of a hostname that the application no longer uses.
 
 **Risk:** `destructive`
 
@@ -2333,8 +2333,8 @@ await corsair.coolify.api.applications.releaseDnsRecord({ uuid: '01234567-89ab-4
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `hostname` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `hostname` | `string \| number` | Yes | — |
 | `delete_record` | `boolean` | No | — |
 
 
@@ -2344,7 +2344,7 @@ await corsair.coolify.api.applications.releaseDnsRecord({ uuid: '01234567-89ab-4
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `result` | `string \| null` | No | — |
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -2354,7 +2354,7 @@ await corsair.coolify.api.applications.releaseDnsRecord({ uuid: '01234567-89ab-4
 
 `applications.replaceDnsRecord`
 
-Replace Application DNS Record.
+Point the conflicting record from a 409 create response to the server of the application.
 
 **Risk:** `destructive`
 
@@ -2369,7 +2369,7 @@ await corsair.coolify.api.applications.replaceDnsRecord({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2378,8 +2378,8 @@ await corsair.coolify.api.applications.replaceDnsRecord({
 ```text
 {
   hostname: string,
-  integration_token_uuid?: string,
-  record_id: string,
+  integration_token_uuid?: string | number,
+  record_id: string | number,
   current: string,
   address?: string
 }
@@ -2400,7 +2400,7 @@ await corsair.coolify.api.applications.replaceDnsRecord({
 
 ```text
 {
-  uuid?: string | null,
+  uuid?: string | number | null,
   hostname?: string | null,
   type?: string | null,
   address?: string | null,
@@ -2418,7 +2418,7 @@ await corsair.coolify.api.applications.replaceDnsRecord({
 
 `applications.restart`
 
-Restart.
+Restart application.
 
 **Risk:** `destructive`
 
@@ -2430,7 +2430,7 @@ await corsair.coolify.api.applications.restart({ uuid: '01234567-89ab-4cde-8123-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -2438,8 +2438,8 @@ await corsair.coolify.api.applications.restart({ uuid: '01234567-89ab-4cde-8123-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
-| `deployment_uuid` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `deployment_uuid` | `string \| number \| null` | No | — |
 
 
 
@@ -2449,7 +2449,7 @@ await corsair.coolify.api.applications.restart({ uuid: '01234567-89ab-4cde-8123-
 
 `applications.rollBack`
 
-Rollback.
+Queue a rollback deployment for an application to a previous image commit/tag.
 
 **Risk:** `destructive`
 
@@ -2464,7 +2464,7 @@ await corsair.coolify.api.applications.rollBack({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2484,8 +2484,8 @@ await corsair.coolify.api.applications.rollBack({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
-| `deployment_uuid` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `deployment_uuid` | `string \| number \| null` | No | — |
 
 
 
@@ -2495,7 +2495,7 @@ await corsair.coolify.api.applications.rollBack({
 
 `applications.runStorageBackup`
 
-Run application storage backup.
+Queue an immediate volume backup for an application storage that has a schedule.
 
 **Risk:** `destructive`
 
@@ -2507,8 +2507,8 @@ await corsair.coolify.api.applications.runStorageBackup({ uuid: '01234567-89ab-4
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `storage_uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
 
 
 
@@ -2517,8 +2517,8 @@ await corsair.coolify.api.applications.runStorageBackup({ uuid: '01234567-89ab-4
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `message` | `string \| null` | No | — |
-| `uuid` | `string` | Yes | — |
-| `execution_uuid` | `string \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
+| `execution_uuid` | `string \| number \| null` | No | — |
 
 
 
@@ -2528,7 +2528,7 @@ await corsair.coolify.api.applications.runStorageBackup({ uuid: '01234567-89ab-4
 
 `applications.setBackupSchedule`
 
-Set application storage backup schedule.
+Create or replace the backup schedule for an application persistent volume or directory storage.
 
 **Risk:** `destructive`
 
@@ -2544,8 +2544,8 @@ await corsair.coolify.api.applications.setBackupSchedule({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `storage_uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `storage_uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2558,7 +2558,7 @@ await corsair.coolify.api.applications.setBackupSchedule({
   save_s3?: boolean,
   disable_local_backup?: boolean,
   stop_during_backup?: boolean,
-  s3_storage_uuid?: string,
+  s3_storage_uuid?: string | number,
   s3_storage_uuids?: string[],
   retention_amount_locally?: number,
   retention_days_locally?: number,
@@ -2579,16 +2579,16 @@ await corsair.coolify.api.applications.setBackupSchedule({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `message` | `string \| null` | No | — |
-| `storage_uuid` | `string \| null` | No | — |
+| `storage_uuid` | `string \| number \| null` | No | — |
 | `storage_type` | `string \| null` | No | — |
 | `frequency` | `string \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
 | `save_s3` | `boolean \| null` | No | — |
 | `disable_local_backup` | `boolean \| null` | No | — |
 | `stop_during_backup` | `boolean \| null` | No | — |
-| `s3_storage_uuid` | `string \| null` | No | — |
+| `s3_storage_uuid` | `string \| number \| null` | No | — |
 | `s3_storage_uuids` | `string[] \| null` | No | — |
 | `retention_amount_locally` | `number \| string \| null` | No | — |
 | `retention_days_locally` | `number \| string \| null` | No | — |
@@ -2607,7 +2607,7 @@ await corsair.coolify.api.applications.setBackupSchedule({
 
 `applications.start`
 
-Start.
+Start application.
 
 **Risk:** `destructive`
 
@@ -2619,7 +2619,7 @@ await corsair.coolify.api.applications.start({ uuid: '01234567-89ab-4cde-8123-45
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `force` | `boolean` | No | — |
 | `instant_deploy` | `boolean` | No | — |
 
@@ -2629,8 +2629,8 @@ await corsair.coolify.api.applications.start({ uuid: '01234567-89ab-4cde-8123-45
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
-| `deployment_uuid` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `deployment_uuid` | `string \| number \| null` | No | — |
 
 
 
@@ -2640,7 +2640,7 @@ await corsair.coolify.api.applications.start({ uuid: '01234567-89ab-4cde-8123-45
 
 `applications.stop`
 
-Stop.
+Stop application.
 
 **Risk:** `destructive`
 
@@ -2652,7 +2652,7 @@ await corsair.coolify.api.applications.stop({ uuid: '01234567-89ab-4cde-8123-456
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `docker_cleanup` | `boolean` | No | — |
 
 
@@ -2661,7 +2661,7 @@ await corsair.coolify.api.applications.stop({ uuid: '01234567-89ab-4cde-8123-456
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -2671,7 +2671,7 @@ await corsair.coolify.api.applications.stop({ uuid: '01234567-89ab-4cde-8123-456
 
 `applications.update`
 
-Update.
+Update application by UUID.
 
 **Risk:** `destructive`
 
@@ -2686,7 +2686,7 @@ await corsair.coolify.api.applications.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2694,12 +2694,12 @@ await corsair.coolify.api.applications.update({
 
 ```text
 {
-  github_app_uuid?: string,
-  gitea_app_uuid?: string,
+  github_app_uuid?: string | number,
+  gitea_app_uuid?: string | number,
   git_repository?: string,
   git_branch?: string,
-  git_https_username?: string,
-  git_https_password?: string,
+  git_https_username?: string | null,
+  git_https_password?: string | null,
   ports_exposes?: string,
   build_pack?: nixpacks | railpack | static | dockerfile | dockercompose,
   name?: string,
@@ -2722,12 +2722,12 @@ await corsair.coolify.api.applications.update({
   publish_directory?: string,
   health_check_enabled?: boolean,
   health_check_path?: string,
-  health_check_port?: string,
-  health_check_host?: string,
+  health_check_port?: string | null,
+  health_check_host?: string | null,
   health_check_method?: string,
   health_check_return_code?: number,
   health_check_scheme?: string,
-  health_check_response_text?: string,
+  health_check_response_text?: string | null,
   health_check_interval?: number,
   health_check_timeout?: number,
   health_check_retries?: number,
@@ -2737,7 +2737,7 @@ await corsair.coolify.api.applications.update({
   limits_memory_swappiness?: number,
   limits_memory_reservation?: string,
   limits_cpus?: string,
-  limits_cpuset?: string,
+  limits_cpuset?: string | null,
   limits_cpu_shares?: number,
   custom_labels?: string,
   custom_docker_run_options?: string,
@@ -2749,21 +2749,21 @@ await corsair.coolify.api.applications.update({
   manual_webhook_secret_gitlab?: string,
   manual_webhook_secret_bitbucket?: string,
   manual_webhook_secret_gitea?: string,
-  redirect?: www | non-www | both,
+  redirect?: www | non-www | both | null,
   instant_deploy?: boolean,
   dockerfile?: string,
   dockerfile_location?: string,
-  dockerfile_target_build?: string,
+  dockerfile_target_build?: string | null,
   docker_compose_location?: string,
   docker_compose_custom_start_command?: string,
   docker_compose_custom_build_command?: string,
   docker_compose_domains?: {
     name?: string,
     domain?: string,
-    redirect?: www | non-www | both
+    redirect?: www | non-www | both | null
   }[],
   watch_paths?: string,
-  use_build_server?: boolean,
+  use_build_server?: boolean | null,
   use_build_secrets?: boolean,
   http_basic_auth_hash_algorithm?: bcrypt | argon2id,
   http_basic_auth_bcrypt_cost?: number,
@@ -2782,7 +2782,7 @@ await corsair.coolify.api.applications.update({
   redact_all_env_values_in_logs?: boolean,
   include_coolify_default_variables?: boolean,
   is_pr_deployments_public_enabled?: boolean,
-  stop_grace_period?: number,
+  stop_grace_period?: number | null,
   rolling_update_drain_seconds?: number,
   docker_images_to_keep?: number,
   is_gzip_enabled?: boolean,
@@ -2794,13 +2794,13 @@ await corsair.coolify.api.applications.update({
   is_log_drain_enabled?: boolean,
   is_gpu_enabled?: boolean,
   gpu_driver?: string,
-  gpu_count?: string,
-  gpu_device_ids?: string,
-  gpu_options?: string,
+  gpu_count?: string | null,
+  gpu_device_ids?: string | number,
+  gpu_options?: string | null,
   is_consistent_container_name_enabled?: boolean,
   is_image_scan_enabled?: boolean,
-  custom_internal_name?: string,
-  custom_container_name_prefix?: string,
+  custom_internal_name?: string | null,
+  custom_container_name_prefix?: string | null,
   preview_url_template?: string,
   max_restart_count?: number,
   connect_to_docker_network?: boolean,
@@ -2818,7 +2818,7 @@ await corsair.coolify.api.applications.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -2828,7 +2828,7 @@ await corsair.coolify.api.applications.update({
 
 `applications.updateScheduledTask`
 
-Update Task.
+Update a scheduled task for an application.
 
 **Risk:** `destructive`
 
@@ -2844,8 +2844,8 @@ await corsair.coolify.api.applications.updateScheduledTask({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `task_uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
+| `task_uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2856,7 +2856,7 @@ await corsair.coolify.api.applications.updateScheduledTask({
   name?: string,
   command?: string,
   frequency?: string,
-  container?: string,
+  container?: string | null,
   timeout?: number,
   use_shell?: boolean,
   enabled?: boolean
@@ -2871,8 +2871,8 @@ await corsair.coolify.api.applications.updateScheduledTask({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `uuid` | `string` | Yes | — |
+| `id` | `string \| number \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
 | `enabled` | `boolean \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `command` | `string \| null` | No | — |
@@ -2894,7 +2894,7 @@ await corsair.coolify.api.applications.updateScheduledTask({
 
 `applications.updateStorage`
 
-Update Storage.
+Update a persistent storage or file storage by application UUID.
 
 **Risk:** `destructive`
 
@@ -2909,7 +2909,7 @@ await corsair.coolify.api.applications.updateStorage({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2917,13 +2917,13 @@ await corsair.coolify.api.applications.updateStorage({
 
 ```text
 {
-  uuid?: string,
-  id?: number,
+  uuid?: string | number,
+  id?: number | string,
   type: persistent | file,
   is_preview_suffix_enabled?: boolean,
   name?: string,
   mount_path?: string,
-  content?: string
+  content?: string | null
 }
 ```
 </Accordion>

@@ -23,7 +23,7 @@ async function read(response: Response) {
 			size += chunk.value.length;
 			if (size > 25 * 1024 * 1024) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new RangeError('Response too large (25 MiB limit)');
 			}
 			parts.push(chunk.value);
 		}
@@ -39,6 +39,13 @@ const privateField =
 	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|.*(?:password|private_key|secret|access_token|auth_token|api_token|_auth_key|_credentials|connection_string|env_vars).*|token|env|envs|environment_variables|docker_compose_raw|docker_compose|redis_conf|keydb_conf|postgres_conf|logdrain_custom_config|database_url|internal_db_url|external_db_url|basic_auth|ssh_key|webhook_url|git_ssh_command|custom_ssl_cert_key)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
+	if (
+		typeof value === 'string' &&
+		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
+			value,
+		)
+	)
+		return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -180,7 +187,8 @@ export async function send(
 	try {
 		const text = await read(response);
 		return scrub(JSON.parse(text));
-	} catch {
+	} catch (error) {
+		if (error instanceof RangeError) throw error;
 		return undefined;
 	}
 }

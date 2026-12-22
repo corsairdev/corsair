@@ -39,7 +39,7 @@ await corsair.coolify.api.servers.create({
   ip?: string,
   port?: number,
   user?: string,
-  private_key_uuid?: string,
+  private_key_uuid?: string | number,
   server_role?: deployment | build | both,
   is_build_server?: boolean,
   instant_validate?: boolean,
@@ -56,7 +56,7 @@ await corsair.coolify.api.servers.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -66,7 +66,7 @@ await corsair.coolify.api.servers.create({
 
 `servers.createDestination`
 
-Create destination.
+Create a Docker network destination on a server owned by the authenticated team.
 
 **Risk:** `destructive`
 
@@ -81,7 +81,7 @@ await corsair.coolify.api.servers.createDestination({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `server_uuid` | `string` | Yes | — |
+| `server_uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -103,11 +103,11 @@ await corsair.coolify.api.servers.createDestination({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `name` | `string \| null` | No | — |
 | `network` | `string \| null` | No | — |
 | `type` | `string \| null` | No | — |
-| `server_uuid` | `string \| null` | No | — |
+| `server_uuid` | `string \| number \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
 | `updated_at` | `string \| null` | No | — |
 
@@ -119,7 +119,7 @@ await corsair.coolify.api.servers.createDestination({
 
 `servers.createHetzner`
 
-Create Hetzner Server.
+Create a new server on Hetzner and register it in Coolify.
 
 **Risk:** `destructive`
 
@@ -145,13 +145,13 @@ await corsair.coolify.api.servers.createHetzner({
 
 ```text
 {
-  cloud_provider_token_uuid?: string,
-  cloud_provider_token_id?: string,
+  cloud_provider_token_uuid?: string | number,
+  cloud_provider_token_id?: string | number,
   location: string,
   server_type: string,
   image: number,
   name?: string,
-  private_key_uuid: string,
+  private_key_uuid: string | number,
   enable_ipv4?: boolean,
   enable_ipv6?: boolean,
   enable_backups?: boolean,
@@ -171,8 +171,8 @@ await corsair.coolify.api.servers.createHetzner({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
-| `hetzner_server_id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
+| `hetzner_server_id` | `string \| number \| null` | No | — |
 | `ip` | `string \| null` | No | — |
 
 
@@ -183,7 +183,7 @@ await corsair.coolify.api.servers.createHetzner({
 
 `servers.delete`
 
-Delete.
+Delete server by UUID.
 
 **Risk:** `destructive`
 
@@ -195,7 +195,7 @@ await corsair.coolify.api.servers.delete({ uuid: '01234567-89ab-4cde-8123-456789
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `force` | `boolean` | No | — |
 | `delete_from_provider` | `boolean` | No | — |
 | `remove_ssh_key` | `boolean` | No | — |
@@ -207,7 +207,7 @@ await corsair.coolify.api.servers.delete({ uuid: '01234567-89ab-4cde-8123-456789
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -217,7 +217,7 @@ await corsair.coolify.api.servers.delete({ uuid: '01234567-89ab-4cde-8123-456789
 
 `servers.get`
 
-Get.
+Get server by UUID.
 
 **Risk:** `read`
 
@@ -229,7 +229,7 @@ await corsair.coolify.api.servers.get({ uuid: '01234567-89ab-4cde-8123-456789abc
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -237,8 +237,8 @@ await corsair.coolify.api.servers.get({ uuid: '01234567-89ab-4cde-8123-456789abc
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `uuid` | `string` | Yes | — |
+| `id` | `string \| number \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
 | `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
 | `ip` | `string \| null` | No | — |
@@ -259,7 +259,7 @@ await corsair.coolify.api.servers.get({ uuid: '01234567-89ab-4cde-8123-456789abc
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   concurrent_builds?: number | string | null,
   deployment_queue_limit?: number | string | null,
   backup_compression_cpu_percentage?: number | string | null,
@@ -304,7 +304,7 @@ await corsair.coolify.api.servers.get({ uuid: '01234567-89ab-4cde-8123-456789abc
   sentinel_metrics_refresh_rate_seconds?: number | string | null,
   docker_cleanup_frequency?: string | null,
   docker_cleanup_threshold?: number | string | null,
-  server_id?: number | string | null,
+  server_id?: string | number | null,
   wildcard_domain?: string | null,
   created_at?: string | null,
   updated_at?: string | null,
@@ -328,7 +328,7 @@ await corsair.coolify.api.servers.get({ uuid: '01234567-89ab-4cde-8123-456789abc
 
 `servers.getDockerCleanup`
 
-Get Docker cleanup settings.
+Get Docker cleanup settings for a server owned by the authenticated team.
 
 **Risk:** `read`
 
@@ -340,7 +340,7 @@ await corsair.coolify.api.servers.getDockerCleanup({ uuid: '01234567-89ab-4cde-8
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -363,7 +363,7 @@ await corsair.coolify.api.servers.getDockerCleanup({ uuid: '01234567-89ab-4cde-8
 
 `servers.getProxy`
 
-Get server proxy.
+Get proxy settings for a server owned by the authenticated team.
 
 **Risk:** `read`
 
@@ -375,7 +375,7 @@ await corsair.coolify.api.servers.getProxy({ uuid: '01234567-89ab-4cde-8123-4567
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -400,7 +400,7 @@ await corsair.coolify.api.servers.getProxy({ uuid: '01234567-89ab-4cde-8123-4567
 
 `servers.getSentinel`
 
-Get Sentinel settings.
+Get Sentinel settings for a server owned by the authenticated team.
 
 **Risk:** `read`
 
@@ -412,7 +412,7 @@ await corsair.coolify.api.servers.getSentinel({ uuid: '01234567-89ab-4cde-8123-4
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -444,7 +444,7 @@ await corsair.coolify.api.servers.getSentinel({ uuid: '01234567-89ab-4cde-8123-4
 
 `servers.list`
 
-List.
+List all servers.
 
 **Risk:** `read`
 
@@ -462,8 +462,8 @@ await corsair.coolify.api.servers.list({});
 
 ```text
 {
-  id?: number | string | null,
-  uuid?: string | null,
+  id?: string | number | null,
+  uuid?: string | number | null,
   name?: string | null,
   description?: string | null,
   ip?: string | null,
@@ -478,7 +478,7 @@ await corsair.coolify.api.servers.list({});
   log_drain_notification_sent?: boolean | null,
   swarm_cluster?: string | null,
   settings?: {
-    id?: number | string | null,
+    id?: string | number | null,
     created_at?: string | null
   } | null
 }[]
@@ -493,7 +493,7 @@ await corsair.coolify.api.servers.list({});
 
 `servers.listCleanupExecutions`
 
-List Docker cleanup executions.
+List recent Docker cleanup execution logs for a server owned by the authenticated team.
 
 **Risk:** `read`
 
@@ -505,7 +505,7 @@ await corsair.coolify.api.servers.listCleanupExecutions({ uuid: '01234567-89ab-4
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -516,7 +516,7 @@ await corsair.coolify.api.servers.listCleanupExecutions({ uuid: '01234567-89ab-4
 
 ```text
 {
-  uuid?: string | null,
+  uuid?: string | number | null,
   status?: string | null,
   message?: string | null,
   finished_at?: string | null,
@@ -534,7 +534,7 @@ await corsair.coolify.api.servers.listCleanupExecutions({ uuid: '01234567-89ab-4
 
 `servers.listDestinations`
 
-List destinations by server.
+List Docker network destinations attached to a server owned by the authenticated team.
 
 **Risk:** `read`
 
@@ -546,7 +546,7 @@ await corsair.coolify.api.servers.listDestinations({ server_uuid: '01234567-89ab
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `server_uuid` | `string` | Yes | — |
+| `server_uuid` | `string \| number` | Yes | — |
 
 
 
@@ -557,11 +557,11 @@ await corsair.coolify.api.servers.listDestinations({ server_uuid: '01234567-89ab
 
 ```text
 {
-  uuid?: string | null,
+  uuid?: string | number | null,
   name?: string | null,
   network?: string | null,
   type?: string | null,
-  server_uuid?: string | null,
+  server_uuid?: string | number | null,
   created_at?: string | null,
   updated_at?: string | null
 }[]
@@ -576,7 +576,7 @@ await corsair.coolify.api.servers.listDestinations({ server_uuid: '01234567-89ab
 
 `servers.listDomains`
 
-Domains.
+Get domains by server.
 
 **Risk:** `read`
 
@@ -588,7 +588,7 @@ await corsair.coolify.api.servers.listDomains({ uuid: '01234567-89ab-4cde-8123-4
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -613,7 +613,7 @@ await corsair.coolify.api.servers.listDomains({ uuid: '01234567-89ab-4cde-8123-4
 
 `servers.listResources`
 
-Resources.
+Get resources by server.
 
 **Risk:** `read`
 
@@ -625,7 +625,7 @@ await corsair.coolify.api.servers.listResources({ uuid: '01234567-89ab-4cde-8123
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -636,8 +636,8 @@ await corsair.coolify.api.servers.listResources({ uuid: '01234567-89ab-4cde-8123
 
 ```text
 {
-  id?: number | string | null,
-  uuid?: string | null,
+  id?: string | number | null,
+  uuid?: string | number | null,
   name?: string | null,
   type?: string | null,
   created_at?: string | null,
@@ -655,7 +655,7 @@ await corsair.coolify.api.servers.listResources({ uuid: '01234567-89ab-4cde-8123
 
 `servers.resetHostKey`
 
-Reset host key.
+Remove the trusted SSH host key of the server, or trust the given key.
 
 **Risk:** `destructive`
 
@@ -670,7 +670,7 @@ await corsair.coolify.api.servers.resetHostKey({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -690,7 +690,7 @@ await corsair.coolify.api.servers.resetHostKey({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -700,7 +700,7 @@ await corsair.coolify.api.servers.resetHostKey({
 
 `servers.restartProxy`
 
-Restart server proxy.
+Queue a proxy restart for a team-owned server.
 
 **Risk:** `destructive`
 
@@ -712,7 +712,7 @@ await corsair.coolify.api.servers.restartProxy({ uuid: '01234567-89ab-4cde-8123-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 
 
 
@@ -720,7 +720,7 @@ await corsair.coolify.api.servers.restartProxy({ uuid: '01234567-89ab-4cde-8123-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -730,7 +730,7 @@ await corsair.coolify.api.servers.restartProxy({ uuid: '01234567-89ab-4cde-8123-
 
 `servers.runDockerCleanup`
 
-Run Docker cleanup.
+Dispatch a manual Docker cleanup job for a server owned by the authenticated team.
 
 **Risk:** `destructive`
 
@@ -745,7 +745,7 @@ await corsair.coolify.api.servers.runDockerCleanup({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -766,7 +766,7 @@ await corsair.coolify.api.servers.runDockerCleanup({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
@@ -791,7 +791,7 @@ await corsair.coolify.api.servers.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -804,7 +804,7 @@ await corsair.coolify.api.servers.update({
   ip?: string,
   port?: number,
   user?: string,
-  private_key_uuid?: string,
+  private_key_uuid?: string | number,
   server_role?: deployment | build | both,
   is_build_server?: boolean,
   instant_validate?: boolean,
@@ -816,9 +816,9 @@ await corsair.coolify.api.servers.update({
   server_disk_usage_check_frequency?: string,
   server_disk_usage_notification_interval_hours?: number,
   connection_timeout?: number,
-  wildcard_domain?: string,
-  public_ipv4?: string,
-  public_ipv6?: string,
+  wildcard_domain?: string | null,
+  public_ipv4?: string | null,
+  public_ipv6?: string | null,
   server_timezone?: string,
   backup_compression_cpu_percentage?: number
 }
@@ -832,8 +832,8 @@ await corsair.coolify.api.servers.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `uuid` | `string` | Yes | — |
+| `id` | `string \| number \| null` | No | — |
+| `uuid` | `string \| number` | Yes | — |
 | `name` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
 | `ip` | `string \| null` | No | — |
@@ -854,7 +854,7 @@ await corsair.coolify.api.servers.update({
 
 ```text
 {
-  id?: number | string | null,
+  id?: string | number | null,
   concurrent_builds?: number | string | null,
   deployment_queue_limit?: number | string | null,
   backup_compression_cpu_percentage?: number | string | null,
@@ -899,7 +899,7 @@ await corsair.coolify.api.servers.update({
   sentinel_metrics_refresh_rate_seconds?: number | string | null,
   docker_cleanup_frequency?: string | null,
   docker_cleanup_threshold?: number | string | null,
-  server_id?: number | string | null,
+  server_id?: string | number | null,
   wildcard_domain?: string | null,
   created_at?: string | null,
   updated_at?: string | null,
@@ -923,7 +923,7 @@ await corsair.coolify.api.servers.update({
 
 `servers.updateDockerCleanup`
 
-Update Docker cleanup settings.
+Update Docker cleanup settings for a server owned by the authenticated team.
 
 **Risk:** `destructive`
 
@@ -938,7 +938,7 @@ await corsair.coolify.api.servers.updateDockerCleanup({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -978,7 +978,7 @@ await corsair.coolify.api.servers.updateDockerCleanup({
 
 `servers.updateProxy`
 
-Update server proxy.
+Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server.
 
 **Risk:** `destructive`
 
@@ -993,7 +993,7 @@ await corsair.coolify.api.servers.updateProxy({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1035,7 +1035,7 @@ await corsair.coolify.api.servers.updateProxy({
 
 `servers.validateOrInstall`
 
-Validate.
+Validate server by UUID.
 
 **Risk:** `destructive`
 
@@ -1050,7 +1050,7 @@ await corsair.coolify.api.servers.validateOrInstall({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `uuid` | `string` | Yes | — |
+| `uuid` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -1070,7 +1070,7 @@ await corsair.coolify.api.servers.validateOrInstall({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `message` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
 
 
 
