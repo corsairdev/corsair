@@ -14,7 +14,9 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
-const binaryFile = z.strictObject({
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+
+const inlineFile = z.strictObject({
 	fileName: z
 		.string()
 		.min(1)
@@ -27,10 +29,8 @@ const binaryFile = z.strictObject({
 		.max(32 * 1024 * 1024)
 		.base64(),
 });
-const download = z.object({
-	contentBase64: z.string().min(1),
-	contentType: z.string(),
-});
+const binaryFile = z.union([inlineFile, FileInputSchema]);
+const download = FileOutputSchema;
 
 export const drataEndpointInputSchemas = {
 	'accessReview.listApplications': z.strictObject({
@@ -40,14 +40,16 @@ export const drataEndpointInputSchemas = {
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 		includeTotalCount: z.boolean().optional(),
 	}),
-	'accessReview.getApplication': z.strictObject({ applicationId: z.number() }),
+	'accessReview.getApplication': z.strictObject({
+		applicationId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'accessReview.listApplicationUsers': z.strictObject({
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 		includeTotalCount: z.boolean().optional(),
-		applicationId: z.number(),
+		applicationId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'accessReview.listPeriods': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -57,10 +59,12 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 		status: z.enum(['ACTIVE', 'COMPLETED']).optional(),
 	}),
-	'accessReview.getPeriod': z.strictObject({ periodId: z.number() }),
+	'accessReview.getPeriod': z.strictObject({
+		periodId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'accessReview.getPeriodApplication': z.strictObject({
-		periodId: z.number(),
-		reviewAppId: z.number(),
+		periodId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		reviewAppId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'accessReview.listPeriodApplicationUsers': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -68,16 +72,16 @@ export const drataEndpointInputSchemas = {
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 		includeTotalCount: z.boolean().optional(),
-		periodId: z.number(),
-		reviewAppId: z.number(),
+		periodId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		reviewAppId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'agentReviews.getObservationSuggestions': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'agentReviews.getFollowUpQuestionnaire': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'assessments.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -90,17 +94,17 @@ export const drataEndpointInputSchemas = {
 			.array(z.enum(['MET', 'NOT_MET', 'INCONCLUSIVE', 'N_A', 'PARTIALLY_MET']))
 			.optional(),
 		'severities[]': z.array(z.enum(['LOW', 'MEDIUM', 'HIGH'])).optional(),
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'assessments.get': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
-		assessmentId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		assessmentId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'assessments.getStats': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'auditRequests.listControls': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -108,9 +112,9 @@ export const drataEndpointInputSchemas = {
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 		name: z.string().min(1).optional(),
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'auditRequestDcfSuggestions.listDcfSuggestions': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -119,20 +123,20 @@ export const drataEndpointInputSchemas = {
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 		'status[]': z.array(z.enum(['PENDING', 'ACCEPTED'])).optional(),
 		'confidenceLevel[]': z.array(z.enum(['HIGH', 'MEDIUM', 'LOW'])).optional(),
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'auditRequestDcfSuggestions.getDcfSuggestion': z.strictObject({
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
-		suggestionId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		suggestionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'auditRequestEvidenceAnalysis.getEvidenceAnalysis': z.strictObject({
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'auditRequests.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -155,8 +159,8 @@ export const drataEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		workspaceId: z.number(),
-		auditId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'auditRequests.get': z.strictObject({
 		'expand[]': z
@@ -170,9 +174,9 @@ export const drataEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'auditRequests.listEvidence': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -202,9 +206,9 @@ export const drataEndpointInputSchemas = {
 			)
 			.optional(),
 		'expand[]': z.array(z.enum(['controls'])).optional(),
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'audits.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -212,7 +216,7 @@ export const drataEndpointInputSchemas = {
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 		'expand[]': z.array(z.enum(['auditors', 'internalAuditors'])).optional(),
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'audits.get': z.strictObject({
 		'expand[]': z
@@ -225,8 +229,8 @@ export const drataEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		workspaceId: z.number(),
-		auditId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'audits.listPersonnel': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -240,8 +244,8 @@ export const drataEndpointInputSchemas = {
 		]),
 		name: z.string().min(1).optional(),
 		'expand[]': z.array(z.enum(['user'])).optional(),
-		workspaceId: z.number(),
-		auditId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'audits.listRequestOwners': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -250,8 +254,8 @@ export const drataEndpointInputSchemas = {
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 		name: z.string().min(1).optional(),
 		'excludeUserIds[]': z.array(z.number()).optional(),
-		workspaceId: z.number(),
-		auditId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'assets.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -336,7 +340,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'assets.get': z.strictObject({
-		assetId: z.number(),
+		assetId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(
 				z.enum([
@@ -352,7 +356,7 @@ export const drataEndpointInputSchemas = {
 	}),
 	'companies.get': z.strictObject({}),
 	'complianceCheckExclusions.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt']).optional(),
@@ -381,8 +385,8 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'controlNotes.list': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -392,14 +396,14 @@ export const drataEndpointInputSchemas = {
 		'expand[]': z.array(z.enum(['owner'])).optional(),
 	}),
 	'controlNotes.get': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
-		noteId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		noteId: z.union([pathId, z.number().int().nonnegative()]),
 		'expand[]': z.array(z.enum(['owner'])).optional(),
 	}),
 	'controlTickets.list': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -408,8 +412,8 @@ export const drataEndpointInputSchemas = {
 		isDone: z.boolean().optional(),
 	}),
 	'controlOwners.list': z.strictObject({
-		controlId: z.number(),
-		workspaceId: z.number(),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -420,11 +424,11 @@ export const drataEndpointInputSchemas = {
 		excludeUserIds: z.array(z.number()).optional(),
 	}),
 	'controlWorkspaceGroups.get': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'controls.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -464,7 +468,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'controls.get': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -486,8 +490,8 @@ export const drataEndpointInputSchemas = {
 		controlId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'controls.getMappedRequirements': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -554,7 +558,7 @@ export const drataEndpointInputSchemas = {
 		frameworkSlug: z.string().min(1).optional(),
 	}),
 	'controls.compareControlRequirements': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'controlIds[]': z.array(z.number()).min(1),
 	}),
 	'customFieldDefinitions.list': z.strictObject({
@@ -580,7 +584,7 @@ export const drataEndpointInputSchemas = {
 		customFieldId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'deviceDocuments.list': z.strictObject({
-		deviceId: z.number(),
+		deviceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		type: z
 			.enum([
 				'PASSWORD_MANAGER_EVIDENCE',
@@ -625,7 +629,7 @@ export const drataEndpointInputSchemas = {
 		personnelId: z.number().optional(),
 	}),
 	'devices.listForPerson': z.strictObject({
-		personnelId: z.number(),
+		personnelId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -657,7 +661,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'devices.get': z.strictObject({
-		deviceId: z.number(),
+		deviceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(
 				z.enum([
@@ -671,7 +675,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'devices.listApps': z.strictObject({
-		deviceId: z.number(),
+		deviceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -1692,7 +1696,7 @@ export const drataEndpointInputSchemas = {
 		createdAtEndDate: z.string().min(1).optional(),
 	}),
 	'events.get': z.strictObject({
-		eventId: pathId,
+		eventId: z.union([pathId, z.number().int().nonnegative()]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -1711,7 +1715,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'evidenceLibrary.list': z.strictObject({
-		workspaceId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -1736,14 +1740,14 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'evidenceLibrary.get': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceLibraryId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceLibraryId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(z.enum(['user', 'controls', 'renewalSchemaAndVersions']))
 			.optional(),
 	}),
 	'evidence.list': z.strictObject({
-		workspaceId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -1786,12 +1790,12 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'evidence.get': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		'expand[]': z.array(z.enum(['owners', 'artifacts', 'controls'])).optional(),
 	}),
 	'frameworks.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -1803,8 +1807,8 @@ export const drataEndpointInputSchemas = {
 		isEnabled: z.boolean().optional(),
 	}),
 	'frameworks.listRequirements': z.strictObject({
-		workspaceId: z.number(),
-		frameworkId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		frameworkId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -1818,9 +1822,9 @@ export const drataEndpointInputSchemas = {
 		excludeIds: z.array(z.number()).optional(),
 	}),
 	'frameworks.listRequirementControls': z.strictObject({
-		workspaceId: z.number(),
-		frameworkId: z.number(),
-		requirementId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		frameworkId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		requirementId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -1836,7 +1840,7 @@ export const drataEndpointInputSchemas = {
 		q: z.string().min(1).optional(),
 	}),
 	'infrastructureUserIdentities.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -2157,20 +2161,22 @@ export const drataEndpointInputSchemas = {
 		connectionId: z.number().optional(),
 	}),
 	'infrastructureUserIdentities.get': z.strictObject({
-		workspaceId: z.number(),
-		identityId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		identityId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(z.enum(['user', 'serviceAccountDesignator', 'connection']))
 			.optional(),
 	}),
 	'infrastructureUserIdentities.listActions': z.strictObject({
-		workspaceId: z.number(),
-		identityId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		identityId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
-	'inherentRisk.getClassification': z.strictObject({ vendorId: z.number() }),
+	'inherentRisk.getClassification': z.strictObject({
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'inherentRisk.getRules': z.strictObject({}),
 	'versionControlUserIdentities.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -2491,15 +2497,15 @@ export const drataEndpointInputSchemas = {
 		connectionId: z.number().optional(),
 	}),
 	'versionControlUserIdentities.get': z.strictObject({
-		workspaceId: z.number(),
-		identityId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		identityId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(z.enum(['user', 'serviceAccountDesignator', 'connection']))
 			.optional(),
 	}),
 	'versionControlUserIdentities.listActions': z.strictObject({
-		workspaceId: z.number(),
-		identityId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		identityId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'observations.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -2509,14 +2515,14 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 		vendorAssessmentId: z.number().min(1).optional(),
 		'expand[]': z.array(z.enum(['user'])).optional(),
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'observations.get': z.strictObject({
 		'expand[]': z.array(z.enum(['user'])).optional(),
-		vendorId: z.number(),
-		securityReviewId: z.number(),
-		observationId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		observationId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'personnel.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -2805,7 +2811,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'personnel.search': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt', 'name', 'startDate']).optional(),
@@ -3103,7 +3109,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'policies.listVersions': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3136,7 +3142,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'policies.get': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(
 				z.enum([
@@ -3151,11 +3157,15 @@ export const drataEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'policies.getApprovalConfiguration': z.strictObject({ policyId: z.number() }),
-	'policies.listActions': z.strictObject({ policyId: z.number() }),
+	'policies.getApprovalConfiguration': z.strictObject({
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
+	'policies.listActions': z.strictObject({
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'policies.getVersion': z.strictObject({
-		policyId: z.number(),
-		policyVersionId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		policyVersionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(
 				z.enum([
@@ -3209,8 +3219,8 @@ export const drataEndpointInputSchemas = {
 				]),
 			)
 			.optional(),
-		policyId: z.number(),
-		policyVersionId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		policyVersionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'policyLanguages.getVersion': z.strictObject({
 		'expand[]': z
@@ -3218,14 +3228,14 @@ export const drataEndpointInputSchemas = {
 				z.enum(['policyVersion', 'policy', 'downloadUrl', 'downloadPdfUrl']),
 			)
 			.optional(),
-		policyLanguageVersionId: z.number(),
+		policyLanguageVersionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'residualRisk.get': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'riskDocuments.list': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
@@ -3234,7 +3244,7 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 	}),
 	'riskLibrary.list': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3246,12 +3256,12 @@ export const drataEndpointInputSchemas = {
 		'expand[]': z.array(z.enum(['controls', 'categories'])).optional(),
 	}),
 	'riskLibrary.get': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z.array(z.enum(['controls', 'categories'])).optional(),
 		riskLibraryId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'riskNotes.list': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
@@ -3261,13 +3271,13 @@ export const drataEndpointInputSchemas = {
 		'expand[]': z.array(z.enum(['owner'])).optional(),
 	}),
 	'riskNotes.get': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
-		noteId: z.number(),
+		noteId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z.array(z.enum(['owner'])).optional(),
 	}),
 	'riskTickets.list': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
@@ -3284,14 +3294,14 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 		vendorAssessmentId: z.number().min(1).optional(),
 		'expand[]': z.array(z.enum(['user'])).optional(),
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'securityReviewNotes.getNote': z.strictObject({
 		'expand[]': z.array(z.enum(['user'])).optional(),
-		vendorId: z.number(),
-		securityReviewId: z.number(),
-		securityReviewNoteId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewNoteId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'riskRegister.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -3304,9 +3314,11 @@ export const drataEndpointInputSchemas = {
 		'workspaceIds[]': z.array(z.number()).optional(),
 		'expand[]': z.array(z.enum(['workspaces'])).optional(),
 	}),
-	'riskRegister.get': z.strictObject({ riskRegisterId: z.number() }),
+	'riskRegister.get': z.strictObject({
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'riskManagement.listRisks': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3337,7 +3349,7 @@ export const drataEndpointInputSchemas = {
 		vendorId: z.number().optional(),
 	}),
 	'riskManagement.searchRisks': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z
@@ -3516,7 +3528,7 @@ export const drataEndpointInputSchemas = {
 		'riskRegisterId[]': z.array(z.number()).optional(),
 	}),
 	'riskManagement.getRisk': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 		'expand[]': z
 			.array(
@@ -3535,7 +3547,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'riskManagement.getRiskInsights': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'ownerIds[]': z.array(z.number()).optional(),
 		'status[]': z.array(z.enum(['ACTIVE', 'ARCHIVED', 'CLOSED'])).optional(),
 	}),
@@ -3544,7 +3556,7 @@ export const drataEndpointInputSchemas = {
 		'status[]': z.array(z.enum(['ACTIVE', 'ARCHIVED', 'CLOSED'])).optional(),
 		scoreType: z.enum(['INHERENT', 'RESIDUAL']).optional(),
 		months: numeric.optional(),
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'riskManagement.getRiskStatistics': z.strictObject({
 		'classifications[]': z
@@ -3560,11 +3572,11 @@ export const drataEndpointInputSchemas = {
 			)
 			.optional(),
 		vendorLinked: z.boolean().optional(),
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'riskManagement.getRiskReport': z.strictObject({
 		vendorLinked: z.boolean().optional(),
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'riskManagement.listRiskCategories': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -3609,7 +3621,7 @@ export const drataEndpointInputSchemas = {
 		roleId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'tasks.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt', 'dueDate']).optional(),
@@ -3651,8 +3663,8 @@ export const drataEndpointInputSchemas = {
 		description: z.string().min(1).optional(),
 	}),
 	'tasks.get': z.strictObject({
-		workspaceId: z.number(),
-		taskId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		taskId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(
 				z.enum([
@@ -3667,7 +3679,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'upcomingTasks.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['dueDate']).optional(),
@@ -3713,7 +3725,7 @@ export const drataEndpointInputSchemas = {
 				'NIST_AI_TRAINING_EVIDENCE',
 			])
 			.optional(),
-		userId: z.number(),
+		userId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'usersPolicies.getPolicyVersionsForUser': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -3759,8 +3771,8 @@ export const drataEndpointInputSchemas = {
 		userId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'monitoringTestTickets.list': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3769,12 +3781,12 @@ export const drataEndpointInputSchemas = {
 		isDone: z.boolean().optional(),
 	}),
 	'monitoringTestTickets.get': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		ticketId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'monitors.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3810,8 +3822,8 @@ export const drataEndpointInputSchemas = {
 		name: z.string().min(1).optional(),
 	}),
 	'monitors.get': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3821,8 +3833,8 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'monitors.listExclusions': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3841,12 +3853,12 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 		'expand[]': z.array(z.enum(['exclusionDesignator'])).optional(),
 		repositoryName: z.string().min(1).optional(),
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'monitors.listTestFailures': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3856,8 +3868,8 @@ export const drataEndpointInputSchemas = {
 		'expand[]': z.array(z.enum(['tags'])).optional(),
 	}),
 	'monitors.listTestPasses': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3866,9 +3878,12 @@ export const drataEndpointInputSchemas = {
 		'expand[]': z.array(z.enum(['tags'])).optional(),
 	}),
 	'vendorAssessmentSecurityReviews.getVendorSecurityReviewWorkflow':
-		z.strictObject({ vendorId: z.number(), securityReviewId: z.number() }),
+		z.strictObject({
+			vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+			securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		}),
 	'vendorCriteriaCreations.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3881,7 +3896,7 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'vendorDocuments.list': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3936,10 +3951,10 @@ export const drataEndpointInputSchemas = {
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 		includeTotalCount: z.boolean().optional(),
-		questionnaireId: z.number(),
+		questionnaireId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'vendorQuestionnaires.list': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -3952,12 +3967,12 @@ export const drataEndpointInputSchemas = {
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 		includeTotalCount: z.boolean().optional(),
-		vendorId: z.number(),
-		questionnaireId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		questionnaireId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'vendorQuestionnaires.get': z.strictObject({
-		vendorId: z.number(),
-		questionnaireId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		questionnaireId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'vendorRiskLevels.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -3967,7 +3982,7 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 	}),
 	'vendorSecurityReviews.list': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -4019,17 +4034,17 @@ export const drataEndpointInputSchemas = {
 		'vendorIds[]': z.array(z.number()).optional(),
 	}),
 	'vendorSecurityReviews.get': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z.array(z.enum(['user', 'requesterUser'])).optional(),
 	}),
 	'vendorSecurityReviews.getSummaryStatus': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'vendorSecurityReviews.listSecurityQuestionnaires': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -4037,8 +4052,8 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 	}),
 	'vendorSecurityReviews.listSecurityReviewActions': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'vendorTypes.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -4078,7 +4093,9 @@ export const drataEndpointInputSchemas = {
 			.array(z.enum(['vendorTypes', 'impactLevels', 'questionnaireFile']))
 			.optional(),
 	}),
-	'vendorCriteria.get': z.strictObject({ criterionId: z.number() }),
+	'vendorCriteria.get': z.strictObject({
+		criterionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'vendors.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
@@ -4364,7 +4381,7 @@ export const drataEndpointInputSchemas = {
 		includeArchived: z.boolean().optional(),
 	}),
 	'vendors.get': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(
 				z.enum([
@@ -4393,16 +4410,18 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 	}),
 	'vendorCatalog.search': z.strictObject({ q: z.string().min(1).optional() }),
-	'trustOverview.get': z.strictObject({ vendorId: z.number() }),
+	'trustOverview.get': z.strictObject({
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'scopedPersonnelGroups.list': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
 		sortDir: z.enum(['ASC', 'DESC']).optional(),
 	}),
 	'scopedPersonnelGroups.getScopedPersonnelCounts': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'workspaces.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -4436,21 +4455,23 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'customConnections.get': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z
 			.array(z.enum(['createdByUser', 'customResources', 'workspaces']))
 			.optional(),
 	}),
 	'customConnections.update': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			clientAlias: z.string().min(1).optional().nullable(),
 			description: z.string().min(1).optional(),
 		}),
 	}),
-	'customConnections.delete': z.strictObject({ connectionId: z.number() }),
+	'customConnections.delete': z.strictObject({
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'customConnections.getResourceAttributes': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		resourceId: z.union([z.number(), z.string().min(1)]),
 		connectionId: z.union([z.number(), z.string().min(1)]),
 	}),
@@ -4462,7 +4483,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'accessReview.updateApplication': z.strictObject({
-		applicationId: z.number(),
+		applicationId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			websiteUrl: z.string().min(1).optional().nullable(),
@@ -4470,10 +4491,10 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'accessReview.deleteApplication': z.strictObject({
-		applicationId: z.number(),
+		applicationId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'accessReview.loadApplicationUsers': z.strictObject({
-		applicationId: z.number(),
+		applicationId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			identities: z.array(
 				z.strictObject({
@@ -4487,8 +4508,8 @@ export const drataEndpointInputSchemas = {
 	}),
 	'accessReview.conductReview': z.strictObject({
 		body: z.strictObject({
-			startingDate: z.string().min(1),
-			endingDate: z.string().min(1),
+			startingDate: z.iso.datetime({ offset: true }),
+			endingDate: z.iso.datetime({ offset: true }),
 			applications: z.array(
 				z.strictObject({
 					applicationId: z.number(),
@@ -4498,33 +4519,33 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'accessReview.updatePeriodApplication': z.strictObject({
-		periodId: z.number(),
-		reviewAppId: z.number(),
+		periodId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		reviewAppId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ reviewersIds: z.array(z.number()).optional() }),
 	}),
 	'accessReview.getPeriodEvidencePackage': z.strictObject({
-		periodId: z.number(),
+		periodId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'accessReview.performPeriodApplicationAction': z.strictObject({
-		periodId: z.number(),
-		reviewAppId: z.number(),
+		periodId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		reviewAppId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			action: z.enum(['complete']),
 			markUnreviewedUsersOutOfScope: z.boolean().optional(),
 		}),
 	}),
 	'accessReview.performPeriodAction': z.strictObject({
-		periodId: z.number(),
+		periodId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ action: z.enum(['complete']) }),
 	}),
 	'agentReviews.initiate': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.record(z.string(), z.unknown()),
 	}),
 	'agentReviews.confirmCriteria': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			criterionIds: z
 				.array(z.number().min(1).max(1000000000))
@@ -4533,28 +4554,28 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'agentReviews.startAssessment': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.record(z.string(), z.unknown()),
 	}),
 	'agentReviews.stopAssessment': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.record(z.string(), z.unknown()),
 	}),
 	'agentReviews.generateFollowUpQuestionnaire': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.record(z.string(), z.unknown()),
 	}),
 	'agentReviews.requestObservationSuggestions': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.record(z.string(), z.unknown()),
 	}),
 	'agentReviews.sendFollowUpQuestionnaire': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			email: z.array(z.string().min(1)).min(1),
 			cc: z.array(z.string().min(1)).optional(),
@@ -4564,8 +4585,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'agentReviews.finalize': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			decision: z.enum([
 				'PENDING',
@@ -4577,8 +4598,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'agentReviews.uploadDocuments': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			files: z.array(binaryFile).min(1),
 			type: z
@@ -4596,53 +4617,53 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'agentReviews.collectPublicDocuments': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.record(z.string(), z.unknown()),
 	}),
 	'agentReviews.getAccessRequestRequirements': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'agentReviews.requestTrustCenterAccess': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			fields: z.record(z.string(), z.unknown()).optional(),
 		}),
 	}),
 	'agentReviews.provideTrustCenterAccessLink': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ accessLink: z.string().min(1) }),
 	}),
 	'agentReviews.skipTrustCenterAccessRequest': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.record(z.string(), z.unknown()),
 	}),
 	'auditRequestControls.mapControls': z.strictObject({
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ controlIds: z.array(z.number()).min(1) }),
 	}),
 	'auditRequestControls.unmapControls': z.strictObject({
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ controlIds: z.array(z.number()).min(1) }),
 	}),
 	'auditRequestDcfSuggestions.decideDcfSuggestion': z.strictObject({
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
-		suggestionId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		suggestionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ action: z.enum(['ACCEPT', 'REJECT']) }),
 	}),
 	'auditRequestDcfSuggestions.acceptDcfSuggestions': z.strictObject({
-		workspaceId: z.number(),
-		auditId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			requestIds: z.array(z.number()).min(1).optional(),
 			allRequests: z.boolean().optional(),
@@ -4653,29 +4674,29 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'auditRequestDcfSuggestions.generateDcfSuggestions': z.strictObject({
-		workspaceId: z.number(),
-		auditId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ requestIds: z.array(z.number()).min(1) }),
 	}),
 	'auditRequestEvidenceAnalysis.decideEvidenceAnalysis': z.strictObject({
-		workspaceId: z.number(),
-		auditId: pathId,
-		requestId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
+		requestId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			action: z.enum(['ACCEPT_AS_IS']),
 			reason: z.string().min(1).optional().nullable(),
 		}),
 	}),
 	'auditRequestEvidenceAnalysis.evaluateEvidence': z.strictObject({
-		workspaceId: z.number(),
-		auditId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		auditId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			requestIds: z.array(z.number()).min(1),
 			replaceAcceptedResults: z.boolean().optional(),
 		}),
 	}),
 	'audits.create': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			frameworkType: z.enum([
 				'SOC_2_TYPE_1',
@@ -4788,14 +4809,14 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
 		}),
 	}),
 	'assets.update': z.strictObject({
-		assetId: z.number(),
+		assetId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			description: z.string().min(1).optional(),
@@ -4824,13 +4845,15 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
 		}),
 	}),
-	'assets.delete': z.strictObject({ assetId: z.number() }),
+	'assets.delete': z.strictObject({
+		assetId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'backgroundChecks.create': z.strictObject({
 		body: z.strictObject({
 			userId: z.number(),
@@ -4839,7 +4862,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'complianceCheckExclusions.bulkExcludePersonnel': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			targetIds: z.array(z.string().min(1)).min(1),
 			complianceCheckTypes: z.array(
@@ -4867,7 +4890,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'complianceCheckExclusions.bulkDeleteExclusions': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			targetIds: z.array(z.string().min(1)).min(1),
 			complianceCheckTypes: z.array(
@@ -4892,24 +4915,24 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'controlNotes.create': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ comment: z.string().min(1) }),
 	}),
 	'controlNotes.updateNote': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
-		noteId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		noteId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ comment: z.string().min(1) }),
 	}),
 	'controlNotes.deleteNote': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
-		noteId: pathId,
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		noteId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'controlTickets.create': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			connectionId: z.number(),
 			projectId: z.string().min(1).optional(),
@@ -4944,32 +4967,32 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'controlTickets.link': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ ticketUrl: z.string().min(1) }),
 	}),
 	'controlTickets.unlink': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
-		ticketId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		ticketId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'controlOwners.create': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ ownerId: z.number() }),
 	}),
 	'controlOwners.replace': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ ownerUserIds: z.array(z.number()) }),
 	}),
 	'controlOwners.delete': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
-		ownerId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		ownerId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'controls.create': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			question: z.string().min(1).optional(),
 			activity: z.string().min(1).optional(),
@@ -4983,7 +5006,7 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
@@ -4996,7 +5019,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'controls.modify': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		controlId: z.union([z.number(), z.string().min(1)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
@@ -5014,27 +5037,27 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
 		}),
 	}),
 	'controls.resetControlRequirementMappings': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ controlIds: z.array(z.number()) }),
 	}),
 	'controls.performAction': z.strictObject({
-		workspaceId: z.number(),
-		controlId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		controlId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			action: z.enum(['markInScope', 'markOutOfScope']),
 			rationale: z.string().min(1).optional(),
 		}),
 	}),
 	'customDataRecords.list': z.strictObject({
-		connectionId: z.number(),
-		resourceId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		resourceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -5053,8 +5076,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'customDataRecords.listSessions': z.strictObject({
-		connectionId: z.number(),
-		resourceId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		resourceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -5065,9 +5088,9 @@ export const drataEndpointInputSchemas = {
 			.optional(),
 	}),
 	'customDataRecords.uploadSessionRecords': z.strictObject({
-		connectionId: z.number(),
-		resourceId: z.number(),
-		sessionId: pathId,
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		resourceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		sessionId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			data: z.union([
 				z.array(z.record(z.string(), z.unknown())),
@@ -5076,21 +5099,21 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'customDataRecords.performSessionAction': z.strictObject({
-		connectionId: z.number(),
-		resourceId: z.number(),
-		sessionId: pathId,
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		resourceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		sessionId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ action: z.enum(['complete', 'cancel']) }),
 	}),
 	'customDataRecords.updateCustomData': z.strictObject({
-		connectionId: z.number(),
-		resourceId: z.number(),
-		recordId: pathId,
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		resourceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		recordId: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({ data: z.record(z.string(), z.unknown()) }),
 	}),
 	'customDataRecords.deleteCustomData': z.strictObject({
-		connectionId: z.number(),
-		resourceId: z.number(),
-		recordId: pathId,
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		resourceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		recordId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'customFieldDefinitions.create': z.strictObject({
 		body: z.strictObject({
@@ -5282,7 +5305,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'customHrisUserIdentities.list': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -5290,7 +5313,7 @@ export const drataEndpointInputSchemas = {
 		includeTotalCount: z.boolean().optional(),
 	}),
 	'customHrisUserIdentities.create': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z
 			.array(
 				z.strictObject({
@@ -5310,15 +5333,15 @@ export const drataEndpointInputSchemas = {
 			.min(1),
 	}),
 	'customHrisUserIdentities.get': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		userIdentityId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'customHrisUserIdentities.delete': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		userIdentityId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'deviceDocuments.uploadDocumentForDevice': z.strictObject({
-		deviceId: z.number(),
+		deviceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			type: z.enum([
 				'PASSWORD_MANAGER_EVIDENCE',
@@ -5332,16 +5355,16 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'deviceDocuments.get': z.strictObject({
-		deviceId: z.number(),
-		documentId: z.number(),
+		deviceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		documentId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z.array(z.enum(['downloadUrl'])).optional(),
 	}),
 	'deviceDocuments.delete': z.strictObject({
-		deviceId: z.number(),
-		documentId: z.number(),
+		deviceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		documentId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'devices.listForConnection': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -5356,7 +5379,7 @@ export const drataEndpointInputSchemas = {
 		personnelId: z.number().optional(),
 	}),
 	'devices.createForCustomConnection': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			personnelId: z.union([z.number(), z.string().min(1)]),
 			alias: z.string().min(1).optional(),
@@ -5410,16 +5433,18 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'devices.deleteFromCustomConnection': z.strictObject({
-		connectionId: z.number(),
-		deviceId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		deviceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
-	'events.createDownloadJob': z.strictObject({ eventId: pathId }),
+	'events.createDownloadJob': z.strictObject({
+		eventId: z.union([pathId, z.number().int().nonnegative()]),
+	}),
 	'events.getDownloadJobStatus': z.strictObject({
-		eventId: pathId,
-		jobId: pathId,
+		eventId: z.union([pathId, z.number().int().nonnegative()]),
+		jobId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'evidenceLibrary.create': z.strictObject({
-		workspaceId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1),
 			base64File: z.string().min(1).optional(),
@@ -5447,18 +5472,18 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'evidenceLibrary.update': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceLibraryId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceLibraryId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			base64File: z.string().min(1).optional(),
 			controlIds: z.array(z.number()).optional(),
-			description: z.string().min(1).optional(),
+			description: z.string().min(1).nullish(),
 			filedAt: z.string().min(1).optional(),
 			file: binaryFile.optional(),
-			implementationGuidance: z.string().min(1).optional(),
+			implementationGuidance: z.string().min(1).nullish(),
 			name: z.string().min(1).optional(),
 			ownerId: z.number().optional(),
-			renewalDate: z.string().min(1).optional(),
+			renewalDate: z.string().min(1).nullish(),
 			renewalScheduleType: z
 				.enum([
 					'ONE_MONTH',
@@ -5469,23 +5494,23 @@ export const drataEndpointInputSchemas = {
 					'CUSTOM',
 					'NONE',
 				])
-				.optional(),
-			ticketUrl: z.string().min(1).optional(),
-			url: z.string().min(1).optional(),
+				.nullish(),
+			ticketUrl: z.string().min(1).nullish(),
+			url: z.string().min(1).nullish(),
 		}),
 	}),
 	'evidenceLibrary.delete': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceLibraryId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceLibraryId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 	}),
 	'evidenceLibrary.getVersion': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceLibraryId: z.number().min(1),
-		versionId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceLibraryId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		versionId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		'expand[]': z.array(z.enum(['downloadUrl'])).optional(),
 	}),
 	'evidence.create': z.strictObject({
-		workspaceId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1),
 			description: z.string().min(1).optional().nullable(),
@@ -5530,15 +5555,15 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'evidence.uploadArtifactFile': z.strictObject({
-		workspaceId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			file: binaryFile.optional(),
 			base64File: z.string().min(1).optional(),
 		}),
 	}),
 	'evidence.update': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			description: z.string().min(1).optional().nullable(),
@@ -5611,12 +5636,12 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'evidence.delete': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 	}),
 	'evidence.listArtifacts': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		cursor: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		sort: z.enum(['createdAt', 'updatedAt']).optional(),
@@ -5641,27 +5666,27 @@ export const drataEndpointInputSchemas = {
 		isArchived: z.boolean().optional(),
 	}),
 	'evidence.updateArtifact': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceId: z.number().min(1),
-		artifactId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		artifactId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			artifactName: z.string().min(1).optional().nullable(),
 			filedAt: z.string().min(1).optional().nullable(),
 		}),
 	}),
 	'evidence.deleteArtifact': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceId: z.number().min(1),
-		artifactId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		artifactId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 	}),
 	'evidence.createArtifactAction': z.strictObject({
-		workspaceId: z.number().min(1),
-		evidenceId: z.number().min(1),
-		artifactId: z.number().min(1),
+		workspaceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		evidenceId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
+		artifactId: z.union([z.number().min(1), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ action: z.enum(['archive', 'restore']) }),
 	}),
 	'frameworks.create': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1),
 			shortName: z.string().min(1),
@@ -5669,8 +5694,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'frameworks.createRequirements': z.strictObject({
-		workspaceId: z.number(),
-		frameworkId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		frameworkId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			data: z.array(
 				z.strictObject({
@@ -5685,9 +5710,9 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'frameworks.updateRequirement': z.strictObject({
-		workspaceId: z.number(),
-		frameworkId: z.number(),
-		requirementId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		frameworkId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		requirementId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			code: z.string().min(1).optional(),
 			name: z.string().min(1).optional(),
@@ -5700,15 +5725,15 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
 		}),
 	}),
 	'frameworks.update': z.strictObject({
-		workspaceId: z.number(),
-		frameworkId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		frameworkId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			shortName: z.string().min(1).optional(),
@@ -5717,8 +5742,8 @@ export const drataEndpointInputSchemas = {
 	}),
 	'infrastructureUserIdentities.performInfrastructureUserIdentityAction':
 		z.strictObject({
-			workspaceId: z.number(),
-			identityId: z.number(),
+			workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+			identityId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 			body: z.strictObject({
 				action: z.enum([
 					'linkUser',
@@ -5731,11 +5756,11 @@ export const drataEndpointInputSchemas = {
 			}),
 		}),
 	'inherentRisk.classifyInherentRisk': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ applyToVendor: z.boolean().optional() }),
 	}),
 	'inherentRisk.update': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ inherentRiskLevelId: z.number() }),
 	}),
 	'inherentRisk.replaceInherentRiskRules': z.strictObject({
@@ -5753,8 +5778,8 @@ export const drataEndpointInputSchemas = {
 	'inherentRisk.resetInherentRiskRules': z.strictObject({}),
 	'versionControlUserIdentities.performVersionControlUserIdentityAction':
 		z.strictObject({
-			workspaceId: z.number(),
-			identityId: z.number(),
+			workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+			identityId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 			body: z.strictObject({
 				action: z.enum([
 					'linkUser',
@@ -5771,8 +5796,8 @@ export const drataEndpointInputSchemas = {
 			}),
 		}),
 	'observations.create': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			observation: z.string().min(1),
 			source: z.string().min(1).optional(),
@@ -5780,18 +5805,18 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'observations.update': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
-		observationId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		observationId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			observation: z.string().min(1).optional(),
 			source: z.string().min(1).optional().nullable(),
 		}),
 	}),
 	'observations.delete': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
-		observationId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		observationId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'personnel.update': z.strictObject({
 		personnelId: z.union([z.number(), z.string().min(1)]),
@@ -5818,7 +5843,7 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
@@ -5849,14 +5874,14 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
 		}),
 	}),
 	'policies.createVersion': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			sourceType: z.enum(['UPLOADED', 'EXTERNAL']),
 			ownerId: z.number(),
@@ -5873,8 +5898,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'policies.replacePolicyVersionFile': z.strictObject({
-		policyId: z.number(),
-		policyVersionId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		policyVersionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			language: z
 				.enum([
@@ -5976,7 +6001,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'policies.modify': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			description: z.string().min(1).optional(),
@@ -6000,18 +6025,18 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
 		}),
 	}),
 	'policies.assignOwner': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ userId: z.number() }),
 	}),
 	'policies.addApprovalConfiguration': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1),
 			userIds: z.array(z.number()),
@@ -6020,7 +6045,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'policies.updateApprovalConfiguration': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		approvalConfigurationTier: z.number(),
 		body: z.strictObject({
 			name: z.string().min(1),
@@ -6030,11 +6055,11 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'policies.removeApprovalConfiguration': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		approvalConfigurationTier: z.number(),
 	}),
 	'policies.performAction': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			action: z.enum([
 				'SubmitForApproval',
@@ -6050,24 +6075,24 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'residualRisk.update': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ residualRiskLevelId: z.number() }),
 	}),
 	'riskDocuments.upload': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 		body: z.strictObject({ files: z.array(binaryFile).min(1) }),
 	}),
 	'riskDocuments.get': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
-		documentId: z.number(),
+		documentId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'riskDocuments.delete': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
-		documentId: z.number(),
+		documentId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'riskLibrary.copyRiskLibrary': z.strictObject({
 		body: z.strictObject({
@@ -6090,23 +6115,23 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'riskNotes.create': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 		body: z.strictObject({ comment: z.string().min(1) }),
 	}),
 	'riskNotes.update': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
-		noteId: z.number(),
+		noteId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ comment: z.string().min(1) }),
 	}),
 	'riskNotes.delete': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
-		noteId: z.number(),
+		noteId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'riskTickets.create': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 		body: z.strictObject({
 			connectionId: z.number(),
@@ -6142,18 +6167,18 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'riskTickets.link': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 		body: z.strictObject({ ticketUrl: z.string().min(1) }),
 	}),
 	'riskTickets.unlink': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
-		ticketId: z.number(),
+		ticketId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'securityReviewNotes.createNote': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			note: z.string().min(1),
 			source: z.string().min(1).optional(),
@@ -6161,18 +6186,18 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'securityReviewNotes.updateNote': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
-		securityReviewNoteId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewNoteId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			note: z.string().min(1).optional(),
 			source: z.string().min(1).optional().nullable(),
 		}),
 	}),
 	'securityReviewNotes.deleteNote': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
-		securityReviewNoteId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewNoteId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'riskRegister.create': z.strictObject({
 		body: z.strictObject({
@@ -6183,7 +6208,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'riskRegister.update': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			description: z.string().min(1).optional().nullable(),
 			ownerIds: z.array(z.number()).optional(),
@@ -6191,9 +6216,11 @@ export const drataEndpointInputSchemas = {
 			name: z.string().min(1).optional(),
 		}),
 	}),
-	'riskRegister.delete': z.strictObject({ riskRegisterId: z.number() }),
+	'riskRegister.delete': z.strictObject({
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'riskManagement.createRisk': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			title: z.string().min(1),
 			description: z.string().min(1),
@@ -6219,14 +6246,14 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
 		}),
 	}),
 	'riskManagement.updateRisk': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 		body: z.strictObject({
 			title: z.string().min(1).optional(),
@@ -6253,18 +6280,18 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
 		}),
 	}),
 	'riskManagement.deleteRisk': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		riskId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'riskManagement.deleteRisks': z.strictObject({
-		riskRegisterId: z.number(),
+		riskRegisterId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			riskIds: z.array(z.union([z.number().int(), z.string().min(1)])),
 		}),
@@ -6276,7 +6303,7 @@ export const drataEndpointInputSchemas = {
 		body: z.strictObject({ ids: z.array(z.number()) }),
 	}),
 	'tasks.create': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			configurationId: z.number().optional(),
 			title: z.string().min(1).optional(),
@@ -6303,8 +6330,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'tasks.update': z.strictObject({
-		workspaceId: z.number(),
-		taskId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		taskId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			title: z.string().min(1).optional(),
 			description: z.string().min(1).optional().nullable(),
@@ -6316,8 +6343,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'tasks.performTaskAction': z.strictObject({
-		workspaceId: z.number(),
-		taskId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		taskId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ action: z.enum(['complete', 'uncomplete']) }),
 	}),
 	'ticketingConnections.list': z.strictObject({}),
@@ -6326,13 +6353,13 @@ export const drataEndpointInputSchemas = {
 		size: z.number().min(1).max(500).optional(),
 		nextPage: z.string().min(1).optional(),
 		externalWorkspaceId: z.string().min(1).optional(),
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'ticketingConnections.getIssueTypes': z.strictObject({
 		projectId: z.string().min(1).optional(),
 		projectName: z.string().min(1).optional(),
 		externalWorkspaceId: z.string().min(1).optional(),
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'ticketingConnections.getIssueTypeFields': z.strictObject({
 		projectId: z.string().min(1).optional(),
@@ -6341,8 +6368,8 @@ export const drataEndpointInputSchemas = {
 		teamId: z.string().min(1).optional(),
 		externalWorkspaceId: z.string().min(1).optional(),
 		organization: z.string().min(1).optional(),
-		connectionId: z.number(),
-		issueTypeId: pathId,
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		issueTypeId: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'ticketingConnections.getLists': z.strictObject({
 		search: z.string().min(1).optional(),
@@ -6350,13 +6377,13 @@ export const drataEndpointInputSchemas = {
 		nextPage: z.string().min(1).optional(),
 		directoryId: z.string().min(1).optional(),
 		directoryType: z.enum(['folderlessList', 'folderList']).optional(),
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'ticketingConnections.getTeams': z.strictObject({
 		search: z.string().min(1).optional(),
 		size: z.number().min(1).max(500).optional(),
 		nextPage: z.string().min(1).optional(),
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'uploads.requestUploadUrl': z.strictObject({
 		body: z.strictObject({
@@ -6390,7 +6417,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'userDocuments.upload': z.strictObject({
-		userId: z.number(),
+		userId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			type: z.enum([
 				'MFA_EVIDENCE',
@@ -6407,15 +6434,15 @@ export const drataEndpointInputSchemas = {
 	}),
 	'userDocuments.get': z.strictObject({
 		'expand[]': z.array(z.enum(['downloadUrl'])).optional(),
-		documentId: z.number(),
-		userId: z.number(),
+		documentId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		userId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'userDocuments.delete': z.strictObject({
-		documentId: z.number(),
-		userId: z.number(),
+		documentId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		userId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'usersPolicies.acceptUserPolicyVersion': z.strictObject({
-		policyId: z.number(),
+		policyId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		userId: z.union([z.number(), z.string().min(1)]),
 		body: z.strictObject({
 			acceptedAt: z.string().min(1),
@@ -6423,8 +6450,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'monitoringTestTickets.create': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			connectionId: z.number(),
 			projectId: z.string().min(1).optional(),
@@ -6459,17 +6486,17 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'monitoringTestTickets.unlink': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		ticketId: z.union([z.number(), z.string().min(1)]),
 	}),
 	'monitoringTestTickets.link': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ ticketUrl: z.string().min(1) }),
 	}),
 	'monitors.createCustomMonitoringTest': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			connectionIds: z.array(z.number()).optional(),
 			name: z.string().min(1),
@@ -6497,8 +6524,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'monitors.update': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			enabled: z.boolean().optional(),
@@ -6506,15 +6533,15 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'monitors.setPassRateTolerance': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			passRateTolerance: z.number().min(50).max(100).nullable(),
 			reason: z.string().min(1).optional().nullable(),
 		}),
 	}),
 	'monitors.validateCustomTestRecipe': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			recipe: z.strictObject({
 				assertion: z.enum(['nofail', 'failonce', 'hasonepass']),
@@ -6539,7 +6566,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'monitors.updateCustomMonitoringTestRecipe': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		testId: z.union([z.number(), z.string().min(1)]),
 		body: z.strictObject({
 			connectionIds: z.array(z.number()).optional(),
@@ -6566,8 +6593,8 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'monitors.createExclusions': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			reason: z.string().min(1),
 			exclusions: z
@@ -6581,28 +6608,28 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'monitors.deleteExclusions': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ exclusionIds: z.array(z.number()).min(1) }),
 	}),
 	'monitors.createCodebaseExclusions': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			reason: z.string().min(1),
 			findingIds: z.array(z.string().min(1)).min(1),
 		}),
 	}),
 	'monitors.deleteCodebaseExclusions': z.strictObject({
-		workspaceId: z.number(),
-		testId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		testId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ exclusionIds: z.array(z.number()).min(1) }),
 	}),
 	'procurementConnectionMappings.getVendorMapping': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'procurementConnectionMappings.updateVendorMapping': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			vendorMapping: z.record(z.string(), z.unknown()).optional().nullable(),
 			vendorTypes: z.array(z.string().min(1)).optional().nullable(),
@@ -6610,7 +6637,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'vendorDocuments.upload': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			file: binaryFile,
 			securityReviewId: z.number().optional(),
@@ -6629,11 +6656,11 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'vendorDocuments.get': z.strictObject({
-		vendorId: z.number(),
-		documentId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		documentId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'vendorQuestionnaires.sendQuestionnaireToVendor': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			email: z.string().min(1),
 			questionnaireId: z.number(),
@@ -6643,7 +6670,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'vendorSecurityReviews.create': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			reviewDeadlineAt: z.string().min(1),
 			securityReviewStatus: z.enum([
@@ -6659,37 +6686,9 @@ export const drataEndpointInputSchemas = {
 			title: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'vendorSecurityReviews.createWithFile': z.strictObject({
-		vendorId: z.number(),
-		body: z.strictObject({
-			title: z.string().min(1),
-			reviewDeadlineAt: z.string().min(1),
-			requestedAt: z.string().min(1).optional(),
-			securityReviewStatus: z.enum([
-				'NOT_YET_STARTED',
-				'IN_PROGRESS',
-				'COMPLETED',
-				'NOT_REQUIRED',
-			]),
-			securityReviewType: z.enum(['SECURITY', 'SOC_REPORT', 'UPLOAD_REPORT']),
-			requesterUserId: z.number().optional(),
-			note: z.string().min(1).optional(),
-			documentType: z.enum([
-				'COMPLIANCE_REPORT',
-				'COMPLIANCE_REPORT_REVIEW',
-				'BRIDGE_LETTER',
-				'UPLOADED_COMPLIANCE_REPORT_REVIEW',
-				'QUESTIONNAIRE_ATTACHMENT',
-				'SOC_DOCUMENT',
-				'QUESTIONNAIRE_REPORT',
-				'TRUST_CENTER_PAGE',
-			]),
-			file: z.string().min(1),
-		}),
-	}),
 	'vendorSecurityReviews.update': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			title: z.string().min(1).optional(),
 			socForm: z
@@ -6798,18 +6797,18 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'vendorSecurityReviews.sendSecurityQuestionnaire': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ files: z.array(binaryFile).min(1) }),
 	}),
 	'vendorSecurityReviews.sendSecurityQuestionnaireForSecurityReview':
 		z.strictObject({
-			vendorId: z.number(),
-			securityReviewId: z.number(),
+			vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+			securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 			body: z.strictObject({ files: z.array(binaryFile).min(1) }),
 		}),
 	'vendorSecurityReviews.performSecurityReviewAction': z.strictObject({
-		vendorId: z.number(),
-		securityReviewId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		securityReviewId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			action: z.enum(['finalize', 'reopen']),
 			decision: z
@@ -6823,10 +6822,12 @@ export const drataEndpointInputSchemas = {
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
 	'vendorTypes.update': z.strictObject({
-		vendorTypeId: z.number(),
+		vendorTypeId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'vendorTypes.delete': z.strictObject({ vendorTypeId: z.number() }),
+	'vendorTypes.delete': z.strictObject({
+		vendorTypeId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'vendorCriteria.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
@@ -6838,7 +6839,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'vendorCriteria.update': z.strictObject({
-		criterionId: z.number(),
+		criterionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			description: z.string().min(1).optional(),
@@ -6847,7 +6848,9 @@ export const drataEndpointInputSchemas = {
 			vendorTypeIds: z.array(z.number()).optional(),
 		}),
 	}),
-	'vendorCriteria.delete': z.strictObject({ criterionId: z.number() }),
+	'vendorCriteria.delete': z.strictObject({
+		criterionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'vendors.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
@@ -6980,7 +6983,7 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
@@ -6991,7 +6994,7 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'vendors.update': z.strictObject({
-		vendorId: z.number(),
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			hasPii: z.boolean().optional(),
@@ -7124,7 +7127,7 @@ export const drataEndpointInputSchemas = {
 					z.strictObject({
 						id: z.number().optional(),
 						name: z.string().min(1).optional(),
-						value: z.string().min(1).nullable(),
+						value: z.union([z.string(), z.number(), z.boolean()]).nullable(),
 					}),
 				)
 				.optional(),
@@ -7134,7 +7137,9 @@ export const drataEndpointInputSchemas = {
 				.nullable(),
 		}),
 	}),
-	'vendors.delete': z.strictObject({ vendorId: z.number() }),
+	'vendors.delete': z.strictObject({
+		vendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 	'vendors.bulkUpdateVendors': z.strictObject({
 		body: z.strictObject({
 			action: z.enum([
@@ -7164,10 +7169,10 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'discoveredVendors.delete': z.strictObject({
-		discoveredVendorId: z.number(),
+		discoveredVendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'discoveredVendors.convertDiscoveredVendor': z.strictObject({
-		discoveredVendorId: z.number(),
+		discoveredVendorId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ action: z.enum(['ADD', 'ARCHIVE']) }),
 	}),
 	'discoveredVendors.convertDiscoveredVendors': z.strictObject({
@@ -7180,16 +7185,16 @@ export const drataEndpointInputSchemas = {
 		body: z.strictObject({ ids: z.array(z.number()) }),
 	}),
 	'scopedPersonnelGroups.add': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ groupId: z.number() }),
 	}),
 	'scopedPersonnelGroups.putScopedPersonnelGroups': z.strictObject({
-		workspaceId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({ groupIds: z.array(z.number()) }),
 	}),
 	'scopedPersonnelGroups.remove': z.strictObject({
-		workspaceId: z.number(),
-		groupId: z.number(),
+		workspaceId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+		groupId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 	}),
 	'awsConnections.list': z.strictObject({
 		cursor: z.string().min(1).optional(),
@@ -7305,18 +7310,20 @@ export const drataEndpointInputSchemas = {
 		}),
 	}),
 	'gitlabConnections.get': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		'expand[]': z.array(z.enum(['workspaces'])).optional(),
 	}),
 	'gitlabConnections.update': z.strictObject({
-		connectionId: z.number(),
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			personalAccessToken: z.string().min(1).optional(),
 			workspaceIds: z.array(z.number()).optional(),
 		}),
 	}),
-	'gitlabConnections.delete': z.strictObject({ connectionId: z.number() }),
+	'gitlabConnections.delete': z.strictObject({
+		connectionId: z.union([z.number(), z.string().regex(/^\d+$/)]),
+	}),
 };
 export const drataEndpointOutputSchemas = {
 	'accessReview.listApplications': z.looseObject({
@@ -7856,13 +7863,21 @@ export const drataEndpointOutputSchemas = {
 						screenLockTime: numeric.nullable(),
 						screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
 						antivirusEnabled: z.boolean().nullable(),
-						antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+						antivirusExplanation: z
+							.union([z.string(), z.record(z.string(), z.unknown())])
+							.nullable(),
 						autoUpdateEnabled: z.boolean().nullable(),
-						autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+						autoUpdateExplanation: z
+							.union([z.string(), z.record(z.string(), z.unknown())])
+							.nullable(),
 						encryptionEnabled: z.boolean().nullable(),
-						encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+						encryptionExplanation: z
+							.union([z.string(), z.record(z.string(), z.unknown())])
+							.nullable(),
 						firewallEnabled: z.boolean().nullable(),
-						firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+						firewallExplanation: z
+							.union([z.string(), z.record(z.string(), z.unknown())])
+							.nullable(),
 						personnelId: numeric,
 						externalId: z.string().nullable(),
 					})
@@ -7883,14 +7898,17 @@ export const drataEndpointOutputSchemas = {
 		assetProvider: z.string(),
 		removedAt: z.string().nullable(),
 		assetClassTypes: z
-			.array(
-				z.looseObject({
-					id: numeric,
-					assetClassType: z.string(),
-					createdAt: z.string(),
-					updatedAt: z.string(),
-				}),
-			)
+			.union([
+				z.array(
+					z.looseObject({
+						id: numeric,
+						assetClassType: z.string(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				),
+				z.string(),
+			])
 			.optional()
 			.nullable(),
 		owner: z
@@ -7924,13 +7942,21 @@ export const drataEndpointOutputSchemas = {
 				screenLockTime: numeric.nullable(),
 				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
 				antivirusEnabled: z.boolean().nullable(),
-				antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+				antivirusExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				autoUpdateEnabled: z.boolean().nullable(),
-				autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+				autoUpdateExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				encryptionEnabled: z.boolean().nullable(),
-				encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+				encryptionExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				firewallEnabled: z.boolean().nullable(),
-				firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+				firewallExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				personnelId: numeric,
 				externalId: z.string().nullable(),
 			})
@@ -8094,8 +8120,8 @@ export const drataEndpointOutputSchemas = {
 			.looseObject({
 				hasEvidence: z.boolean().nullable(),
 				hasPolicy: z.boolean().nullable(),
-				isReady: z.boolean().nullable(),
-				hasTicket: z.boolean().nullable(),
+				isReady: z.union([z.boolean(), z.enum(['true', 'false'])]).nullable(),
+				hasTicket: z.union([z.boolean(), z.enum(['true', 'false'])]).nullable(),
 				hasOwner: z.boolean(),
 				isMonitored: z.boolean(),
 			})
@@ -8298,13 +8324,21 @@ export const drataEndpointOutputSchemas = {
 				screenLockTime: numeric.nullable(),
 				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
 				antivirusEnabled: z.boolean().nullable(),
-				antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+				antivirusExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				autoUpdateEnabled: z.boolean().nullable(),
-				autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+				autoUpdateExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				encryptionEnabled: z.boolean().nullable(),
-				encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+				encryptionExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				firewallEnabled: z.boolean().nullable(),
-				firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+				firewallExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				personnelId: numeric,
 				externalId: z.string().nullable(),
 			}),
@@ -8332,13 +8366,21 @@ export const drataEndpointOutputSchemas = {
 				screenLockTime: numeric.nullable(),
 				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
 				antivirusEnabled: z.boolean().nullable(),
-				antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+				antivirusExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				autoUpdateEnabled: z.boolean().nullable(),
-				autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+				autoUpdateExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				encryptionEnabled: z.boolean().nullable(),
-				encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+				encryptionExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				firewallEnabled: z.boolean().nullable(),
-				firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+				firewallExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				personnelId: numeric,
 				externalId: z.string().nullable(),
 			}),
@@ -8406,13 +8448,21 @@ export const drataEndpointOutputSchemas = {
 		screenLockTime: numeric.nullable(),
 		screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
 		antivirusEnabled: z.boolean().nullable(),
-		antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+		antivirusExplanation: z
+			.union([z.string(), z.record(z.string(), z.unknown())])
+			.nullable(),
 		autoUpdateEnabled: z.boolean().nullable(),
-		autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+		autoUpdateExplanation: z
+			.union([z.string(), z.record(z.string(), z.unknown())])
+			.nullable(),
 		encryptionEnabled: z.boolean().nullable(),
-		encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+		encryptionExplanation: z
+			.union([z.string(), z.record(z.string(), z.unknown())])
+			.nullable(),
 		firewallEnabled: z.boolean().nullable(),
-		firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+		firewallExplanation: z
+			.union([z.string(), z.record(z.string(), z.unknown())])
+			.nullable(),
 		asset: z
 			.looseObject({
 				id: numeric,
@@ -8475,7 +8525,7 @@ export const drataEndpointOutputSchemas = {
 				dto: z.record(z.string(), z.unknown()).optional().nullable(),
 				targetEntity: z.record(z.string(), z.unknown()).optional().nullable(),
 				targetEntities: z
-					.array(z.record(z.string(), z.unknown()))
+					.array(z.record(z.string(), z.unknown()).nullable())
 					.optional()
 					.nullable(),
 				fileKey: z.string().optional().nullable(),
@@ -8688,7 +8738,7 @@ export const drataEndpointOutputSchemas = {
 				numInScopeControls: numeric,
 				numInScopeRequirements: numeric,
 				numReadyInScopeRequirements: numeric,
-				isReady: z.boolean(),
+				isReady: z.union([z.boolean(), z.enum(['true', 'false'])]),
 				isEnabled: z.boolean(),
 				color: z.string(),
 				bgColor: z.string(),
@@ -8726,7 +8776,7 @@ export const drataEndpointOutputSchemas = {
 			z.looseObject({
 				id: numeric,
 				code: z.string(),
-				isReady: z.boolean(),
+				isReady: z.union([z.boolean(), z.enum(['true', 'false'])]),
 				controlNumber: numeric,
 				archivedAt: z.string().nullable(),
 			}),
@@ -10445,10 +10495,10 @@ export const drataEndpointOutputSchemas = {
 					documents: z.looseObject({
 						data: z.array(
 							z.looseObject({
-								id: z.unknown(),
-								name: z.unknown(),
-								type: z.unknown(),
-								status: z.unknown(),
+								id: z.unknown().optional(),
+								name: z.unknown().optional(),
+								type: z.unknown().optional(),
+								status: z.unknown().optional(),
 							}),
 						),
 						totalCount: numeric,
@@ -10456,9 +10506,9 @@ export const drataEndpointOutputSchemas = {
 					runs: z.looseObject({
 						data: z.array(
 							z.looseObject({
-								id: z.unknown(),
-								status: z.unknown(),
-								startedAt: z.unknown(),
+								id: z.unknown().optional(),
+								status: z.unknown().optional(),
+								startedAt: z.unknown().optional(),
 							}),
 						),
 						totalCount: numeric,
@@ -10538,9 +10588,9 @@ export const drataEndpointOutputSchemas = {
 			z.looseObject({
 				id: numeric,
 				recipientEmail: z.string(),
-				isCompleted: z.boolean(),
+				isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
 				dateSent: z.string(),
-				isManualUpload: z.boolean(),
+				isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 			}),
 		),
 		pagination: z.looseObject({
@@ -10573,11 +10623,11 @@ export const drataEndpointOutputSchemas = {
 		id: numeric,
 		title: z.string().optional().nullable(),
 		recipientEmail: z.string(),
-		isCompleted: z.boolean(),
+		isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
 		completedBy: z.string().optional().nullable(),
 		responseId: numeric.optional().nullable(),
 		dateSent: z.string(),
-		isManualUpload: z.boolean(),
+		isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 	}),
 	'vendorRiskLevels.list': z.looseObject({
 		data: z.array(
@@ -10711,22 +10761,30 @@ export const drataEndpointOutputSchemas = {
 				findings: z.looseObject({
 					isComplete: z.boolean(),
 					missingRequiredFields: z.array(z.string()),
-					findings: z.array(z.looseObject({ description: z.unknown() })),
+					findings: z.array(
+						z.looseObject({ description: z.unknown().optional() }),
+					),
 					hasMaterialImpact: z.boolean().nullable(),
 				}),
 				endUserControls: z.looseObject({
 					isComplete: z.boolean(),
 					missingRequiredFields: z.array(z.string()),
 					userControls: z.array(
-						z.looseObject({ description: z.unknown(), inPlace: z.unknown() }),
+						z.looseObject({
+							description: z.unknown().optional(),
+							inPlace: z.unknown().optional(),
+						}),
 					),
 				}),
 				servicesAndLocations: z.looseObject({
 					isComplete: z.boolean(),
 					missingRequiredFields: z.array(z.string()),
-					services: z.array(z.looseObject({ name: z.unknown() })),
+					services: z.array(z.looseObject({ name: z.unknown().optional() })),
 					locations: z.array(
-						z.looseObject({ city: z.unknown(), stateOrCountry: z.unknown() }),
+						z.looseObject({
+							city: z.unknown().optional(),
+							stateOrCountry: z.unknown().optional(),
+						}),
 					),
 				}),
 				cpaFirm: z.looseObject({
@@ -10765,9 +10823,9 @@ export const drataEndpointOutputSchemas = {
 				id: numeric,
 				completedBy: z.string().nullable(),
 				recipientEmail: z.string(),
-				isCompleted: z.boolean(),
+				isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
 				dateSent: z.string(),
-				isManualUpload: z.boolean(),
+				isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 				responseId: numeric.nullable(),
 				status: z.string(),
 				completedAt: z.string().nullable(),
@@ -11076,7 +11134,7 @@ export const drataEndpointOutputSchemas = {
 				file: z.string(),
 				respondedAt: z.string(),
 				responseId: numeric,
-				isManualUpload: z.boolean(),
+				isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 				completedBy: z.string(),
 			})
 			.optional()
@@ -11135,7 +11193,10 @@ export const drataEndpointOutputSchemas = {
 					subserviceOrganizationUsingInclusiveMethod: z.boolean().nullable(),
 					subserviceOrganizationProcedurePerformed: z.string().nullable(),
 					trustServiceCategories: z.array(
-						z.looseObject({ id: numeric, category: numeric.nullable() }),
+						z.looseObject({
+							id: numeric,
+							category: z.union([z.string(), z.number()]).nullable(),
+						}),
 					),
 					userControls: z.array(
 						z.looseObject({
@@ -11427,24 +11488,26 @@ export const drataEndpointOutputSchemas = {
 		createdAt: z.string(),
 		updatedAt: z.string(),
 	}),
-	'accessReview.updateApplication': z.looseObject({
-		id: numeric,
-		name: z.string(),
-		websiteUrl: z.string().nullable(),
-		source: z.string(),
-		reviewers: z.array(
-			z.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-	}),
+	'accessReview.updateApplication': z
+		.looseObject({
+			id: numeric,
+			name: z.string(),
+			websiteUrl: z.string().nullable(),
+			source: z.string(),
+			reviewers: z.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			createdAt: z.string(),
+			updatedAt: z.string(),
+		})
+		.nullable(),
 	'accessReview.deleteApplication': z.null(),
 	'accessReview.loadApplicationUsers': z.looseObject({ savedCount: numeric }),
 	'accessReview.conductReview': z.looseObject({
@@ -11460,28 +11523,30 @@ export const drataEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'accessReview.updatePeriodApplication': z.looseObject({
-		id: numeric,
-		applicationId: numeric,
-		status: z.string(),
-		completedAt: z.string().nullable(),
-		reviewers: z.array(
-			z.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'accessReview.updatePeriodApplication': z
+		.looseObject({
+			id: numeric,
+			applicationId: numeric,
+			status: z.string(),
+			completedAt: z.string().nullable(),
+			reviewers: z.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			userCounts: z.looseObject({
+				notReviewed: numeric,
+				approved: numeric,
+				rejected: numeric,
+				outOfScope: numeric,
 			}),
-		),
-		userCounts: z.looseObject({
-			notReviewed: numeric,
-			approved: numeric,
-			rejected: numeric,
-			outOfScope: numeric,
-		}),
-	}),
+		})
+		.nullable(),
 	'accessReview.getPeriodEvidencePackage': z.looseObject({
 		signedUrl: z.string(),
 		fileBuffer: z.record(z.string(), z.unknown()).nullable(),
@@ -11736,14 +11801,17 @@ export const drataEndpointOutputSchemas = {
 		assetProvider: z.string(),
 		removedAt: z.string().nullable(),
 		assetClassTypes: z
-			.array(
-				z.looseObject({
-					id: numeric,
-					assetClassType: z.string(),
-					createdAt: z.string(),
-					updatedAt: z.string(),
-				}),
-			)
+			.union([
+				z.array(
+					z.looseObject({
+						id: numeric,
+						assetClassType: z.string(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				),
+				z.string(),
+			])
 			.optional()
 			.nullable(),
 		owner: z
@@ -11777,13 +11845,21 @@ export const drataEndpointOutputSchemas = {
 				screenLockTime: numeric.nullable(),
 				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
 				antivirusEnabled: z.boolean().nullable(),
-				antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+				antivirusExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				autoUpdateEnabled: z.boolean().nullable(),
-				autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+				autoUpdateExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				encryptionEnabled: z.boolean().nullable(),
-				encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+				encryptionExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				firewallEnabled: z.boolean().nullable(),
-				firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+				firewallExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				personnelId: numeric,
 				externalId: z.string().nullable(),
 			})
@@ -11795,73 +11871,86 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'assets.update': z.looseObject({
-		id: numeric,
-		name: z.string(),
-		description: z.string(),
-		assetType: z.string(),
-		assetProvider: z.string(),
-		removedAt: z.string().nullable(),
-		assetClassTypes: z
-			.array(
-				z.looseObject({
+	'assets.update': z
+		.looseObject({
+			id: numeric,
+			name: z.string(),
+			description: z.string(),
+			assetType: z.string(),
+			assetProvider: z.string(),
+			removedAt: z.string().nullable(),
+			assetClassTypes: z
+				.union([
+					z.array(
+						z.looseObject({
+							id: numeric,
+							assetClassType: z.string(),
+							createdAt: z.string(),
+							updatedAt: z.string(),
+						}),
+					),
+					z.string(),
+				])
+				.optional()
+				.nullable(),
+			owner: z
+				.looseObject({
 					id: numeric,
-					assetClassType: z.string(),
+					email: z.string(),
 					createdAt: z.string(),
 					updatedAt: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		owner: z
-			.looseObject({
-				id: numeric,
-				email: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			})
-			.optional()
-			.nullable(),
-		notes: z.string().nullable(),
-		assetReferenceType: z.string().nullable(),
-		associatedId: z.string().nullable(),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-		device: z
-			.looseObject({
-				id: numeric,
-				assetId: numeric.nullable(),
-				osVersion: z.string().nullable(),
-				serialNumber: z.string().nullable(),
-				model: z.string().nullable(),
-				macAddress: z.string().nullable(),
-				lastCheckedAt: z.string().nullable(),
-				sourceType: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				deletedAt: z.string().nullable(),
-				appsCount: numeric.nullable(),
-				screenLockTime: numeric.nullable(),
-				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
-				antivirusEnabled: z.boolean().nullable(),
-				antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
-				autoUpdateEnabled: z.boolean().nullable(),
-				autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
-				encryptionEnabled: z.boolean().nullable(),
-				encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
-				firewallEnabled: z.boolean().nullable(),
-				firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
-				personnelId: numeric,
-				externalId: z.string().nullable(),
-			})
-			.nullable(),
-		externalId: z.string().nullable(),
-		externalOwnerId: z.string().optional().nullable(),
-		customFields: z
-			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
-			.optional()
-			.nullable(),
-	}),
+				})
+				.optional()
+				.nullable(),
+			notes: z.string().nullable(),
+			assetReferenceType: z.string().nullable(),
+			associatedId: z.string().nullable(),
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			device: z
+				.looseObject({
+					id: numeric,
+					assetId: numeric.nullable(),
+					osVersion: z.string().nullable(),
+					serialNumber: z.string().nullable(),
+					model: z.string().nullable(),
+					macAddress: z.string().nullable(),
+					lastCheckedAt: z.string().nullable(),
+					sourceType: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					deletedAt: z.string().nullable(),
+					appsCount: numeric.nullable(),
+					screenLockTime: numeric.nullable(),
+					screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
+					antivirusEnabled: z.boolean().nullable(),
+					antivirusExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					autoUpdateEnabled: z.boolean().nullable(),
+					autoUpdateExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					encryptionEnabled: z.boolean().nullable(),
+					encryptionExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					firewallEnabled: z.boolean().nullable(),
+					firewallExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					personnelId: numeric,
+					externalId: z.string().nullable(),
+				})
+				.nullable(),
+			externalId: z.string().nullable(),
+			externalOwnerId: z.string().optional().nullable(),
+			customFields: z
+				.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+				.optional()
+				.nullable(),
+		})
+		.nullable(),
 	'assets.delete': z.null(),
 	'backgroundChecks.create': z.looseObject({
 		id: numeric,
@@ -11998,8 +12087,8 @@ export const drataEndpointOutputSchemas = {
 			.looseObject({
 				hasEvidence: z.boolean().nullable(),
 				hasPolicy: z.boolean().nullable(),
-				isReady: z.boolean().nullable(),
-				hasTicket: z.boolean().nullable(),
+				isReady: z.union([z.boolean(), z.enum(['true', 'false'])]).nullable(),
+				hasTicket: z.union([z.boolean(), z.enum(['true', 'false'])]).nullable(),
 				hasOwner: z.boolean(),
 				isMonitored: z.boolean(),
 			})
@@ -12092,8 +12181,8 @@ export const drataEndpointOutputSchemas = {
 			.looseObject({
 				hasEvidence: z.boolean().nullable(),
 				hasPolicy: z.boolean().nullable(),
-				isReady: z.boolean().nullable(),
-				hasTicket: z.boolean().nullable(),
+				isReady: z.union([z.boolean(), z.enum(['true', 'false'])]).nullable(),
+				hasTicket: z.union([z.boolean(), z.enum(['true', 'false'])]).nullable(),
 				hasOwner: z.boolean(),
 				isMonitored: z.boolean(),
 			})
@@ -12192,8 +12281,10 @@ export const drataEndpointOutputSchemas = {
 				.looseObject({
 					hasEvidence: z.boolean().nullable(),
 					hasPolicy: z.boolean().nullable(),
-					isReady: z.boolean().nullable(),
-					hasTicket: z.boolean().nullable(),
+					isReady: z.union([z.boolean(), z.enum(['true', 'false'])]).nullable(),
+					hasTicket: z
+						.union([z.boolean(), z.enum(['true', 'false'])])
+						.nullable(),
 					hasOwner: z.boolean(),
 					isMonitored: z.boolean(),
 				})
@@ -12264,6 +12355,7 @@ export const drataEndpointOutputSchemas = {
 				.optional()
 				.nullable(),
 		})
+		.nullable()
 		.nullable(),
 	'customDataRecords.list': z.looseObject({
 		data: z.array(
@@ -12475,13 +12567,21 @@ export const drataEndpointOutputSchemas = {
 				screenLockTime: numeric.nullable(),
 				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
 				antivirusEnabled: z.boolean().nullable(),
-				antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+				antivirusExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				autoUpdateEnabled: z.boolean().nullable(),
-				autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+				autoUpdateExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				encryptionEnabled: z.boolean().nullable(),
-				encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+				encryptionExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				firewallEnabled: z.boolean().nullable(),
-				firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+				firewallExplanation: z
+					.union([z.string(), z.record(z.string(), z.unknown())])
+					.nullable(),
 				personnelId: numeric,
 				externalId: z.string().nullable(),
 			}),
@@ -12549,13 +12649,21 @@ export const drataEndpointOutputSchemas = {
 		screenLockTime: numeric.nullable(),
 		screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
 		antivirusEnabled: z.boolean().nullable(),
-		antivirusExplanation: z.record(z.string(), z.unknown()).nullable(),
+		antivirusExplanation: z
+			.union([z.string(), z.record(z.string(), z.unknown())])
+			.nullable(),
 		autoUpdateEnabled: z.boolean().nullable(),
-		autoUpdateExplanation: z.record(z.string(), z.unknown()).nullable(),
+		autoUpdateExplanation: z
+			.union([z.string(), z.record(z.string(), z.unknown())])
+			.nullable(),
 		encryptionEnabled: z.boolean().nullable(),
-		encryptionExplanation: z.record(z.string(), z.unknown()).nullable(),
+		encryptionExplanation: z
+			.union([z.string(), z.record(z.string(), z.unknown())])
+			.nullable(),
 		firewallEnabled: z.boolean().nullable(),
-		firewallExplanation: z.record(z.string(), z.unknown()).nullable(),
+		firewallExplanation: z
+			.union([z.string(), z.record(z.string(), z.unknown())])
+			.nullable(),
 		asset: z
 			.looseObject({
 				id: numeric,
@@ -12840,7 +12948,7 @@ export const drataEndpointOutputSchemas = {
 		numInScopeControls: numeric,
 		numInScopeRequirements: numeric,
 		numReadyInScopeRequirements: numeric,
-		isReady: z.boolean(),
+		isReady: z.union([z.boolean(), z.enum(['true', 'false'])]),
 		isEnabled: z.boolean(),
 		color: z.string(),
 		bgColor: z.string(),
@@ -12863,46 +12971,48 @@ export const drataEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'frameworks.updateRequirement': z.looseObject({
-		id: numeric,
-		code: z.string(),
-		name: z.string(),
-		description: z.string().nullable(),
-		category: z.string().nullable(),
-		additionalInfo: z.string().nullable(),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-		framework: z
-			.looseObject({
-				id: numeric,
-				name: z.string(),
-				description: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				enabledAt: z.string().nullable(),
-				shortName: z.string(),
-				tag: z.string(),
-				deletedAt: z.string().nullable(),
-			})
-			.optional()
-			.nullable(),
-		controls: z
-			.array(
-				z.looseObject({
+	'frameworks.updateRequirement': z
+		.looseObject({
+			id: numeric,
+			code: z.string(),
+			name: z.string(),
+			description: z.string().nullable(),
+			category: z.string().nullable(),
+			additionalInfo: z.string().nullable(),
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			framework: z
+				.looseObject({
 					id: numeric,
-					code: z.string(),
-					isReady: z.boolean(),
-					controlNumber: numeric,
-					archivedAt: z.string().nullable(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		customFields: z
-			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
-			.optional()
-			.nullable(),
-	}),
+					name: z.string(),
+					description: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					enabledAt: z.string().nullable(),
+					shortName: z.string(),
+					tag: z.string(),
+					deletedAt: z.string().nullable(),
+				})
+				.optional()
+				.nullable(),
+			controls: z
+				.array(
+					z.looseObject({
+						id: numeric,
+						code: z.string(),
+						isReady: z.union([z.boolean(), z.enum(['true', 'false'])]),
+						controlNumber: numeric,
+						archivedAt: z.string().nullable(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			customFields: z
+				.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+				.optional()
+				.nullable(),
+		})
+		.nullable(),
 	'frameworks.update': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -12913,7 +13023,7 @@ export const drataEndpointOutputSchemas = {
 		numInScopeControls: numeric,
 		numInScopeRequirements: numeric,
 		numReadyInScopeRequirements: numeric,
-		isReady: z.boolean(),
+		isReady: z.union([z.boolean(), z.enum(['true', 'false'])]),
 		isEnabled: z.boolean(),
 		color: z.string(),
 		bgColor: z.string(),
@@ -13100,27 +13210,29 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'observations.update': z.looseObject({
-		id: numeric,
-		securityReviewId: numeric,
-		observation: z.string().nullable(),
-		source: z.string().nullable(),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-		userId: numeric.nullable(),
-		vendorAssessmentId: numeric.nullable(),
-		user: z
-			.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			})
-			.optional()
-			.nullable(),
-	}),
+	'observations.update': z
+		.looseObject({
+			id: numeric,
+			securityReviewId: numeric,
+			observation: z.string().nullable(),
+			source: z.string().nullable(),
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			userId: numeric.nullable(),
+			vendorAssessmentId: numeric.nullable(),
+			user: z
+				.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				})
+				.optional()
+				.nullable(),
+		})
+		.nullable(),
 	'observations.delete': z.null(),
 	'personnel.update': z.looseObject({
 		id: numeric,
@@ -13386,99 +13498,101 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'policies.modify': z.looseObject({
-		id: numeric,
-		name: z.string(),
-		description: z.string().nullable(),
-		disclaimer: z.string().nullable(),
-		scope: z.string().optional().nullable(),
-		notifyGroups: z.boolean(),
-		status: z.string(),
-		createdAt: z.string(),
-		currentVersionId: numeric.nullable(),
-		version: z.string().nullable(),
-		subVersion: z.string().nullable(),
-		renewalDate: z.string().nullable(),
-		publishedAt: z.string().nullable(),
-		approvedAt: z.string().nullable(),
-		owner: z
-			.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			})
-			.optional()
-			.nullable(),
-		groups: z
-			.array(
-				z.looseObject({
+	'policies.modify': z
+		.looseObject({
+			id: numeric,
+			name: z.string(),
+			description: z.string().nullable(),
+			disclaimer: z.string().nullable(),
+			scope: z.string().optional().nullable(),
+			notifyGroups: z.boolean(),
+			status: z.string(),
+			createdAt: z.string(),
+			currentVersionId: numeric.nullable(),
+			version: z.string().nullable(),
+			subVersion: z.string().nullable(),
+			renewalDate: z.string().nullable(),
+			publishedAt: z.string().nullable(),
+			approvedAt: z.string().nullable(),
+			owner: z
+				.looseObject({
 					id: numeric,
-					name: z.string(),
-					externalId: z.string(),
-					source: z.string(),
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
 					createdAt: z.string(),
 					updatedAt: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		controls: z
-			.array(
-				z.looseObject({
-					id: numeric,
-					code: z.string(),
-					name: z.string(),
-					description: z.string().nullable(),
-					createdAt: z.string(),
-					updatedAt: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		weekTimeFrameSlas: z
-			.array(
-				z.looseObject({
-					id: numeric,
-					timeFrame: z.string(),
-					label: z.string(),
-					createdAt: z.string(),
-					updatedAt: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		gracePeriodSlas: z
-			.array(
-				z.looseObject({
-					id: numeric,
-					label: z.string(),
-					gracePeriod: z.string(),
-					createdAt: z.string(),
-					updatedAt: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		p3MatrixSlas: z
-			.array(
-				z.looseObject({
-					id: numeric,
-					label: z.string(),
-					timeFrame: z.string(),
-					createdAt: z.string(),
-					updatedAt: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		customFields: z
-			.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
-			.optional()
-			.nullable(),
-	}),
+				})
+				.optional()
+				.nullable(),
+			groups: z
+				.array(
+					z.looseObject({
+						id: numeric,
+						name: z.string(),
+						externalId: z.string(),
+						source: z.string(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			controls: z
+				.array(
+					z.looseObject({
+						id: numeric,
+						code: z.string(),
+						name: z.string(),
+						description: z.string().nullable(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			weekTimeFrameSlas: z
+				.array(
+					z.looseObject({
+						id: numeric,
+						timeFrame: z.string(),
+						label: z.string(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			gracePeriodSlas: z
+				.array(
+					z.looseObject({
+						id: numeric,
+						label: z.string(),
+						gracePeriod: z.string(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			p3MatrixSlas: z
+				.array(
+					z.looseObject({
+						id: numeric,
+						label: z.string(),
+						timeFrame: z.string(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			customFields: z
+				.array(z.looseObject({ customFieldId: numeric, name: z.string() }))
+				.optional()
+				.nullable(),
+		})
+		.nullable(),
 	'policies.assignOwner': z.null(),
 	'policies.addApprovalConfiguration': z.looseObject({
 		name: z.string(),
@@ -13646,27 +13760,29 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'securityReviewNotes.updateNote': z.looseObject({
-		id: numeric,
-		securityReviewId: numeric,
-		note: z.string().nullable(),
-		source: z.string().nullable(),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-		userId: numeric.nullable(),
-		vendorAssessmentId: numeric.nullable(),
-		user: z
-			.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			})
-			.optional()
-			.nullable(),
-	}),
+	'securityReviewNotes.updateNote': z
+		.looseObject({
+			id: numeric,
+			securityReviewId: numeric,
+			note: z.string().nullable(),
+			source: z.string().nullable(),
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			userId: numeric.nullable(),
+			vendorAssessmentId: numeric.nullable(),
+			user: z
+				.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				})
+				.optional()
+				.nullable(),
+		})
+		.nullable(),
 	'securityReviewNotes.deleteNote': z.null(),
 	'riskRegister.create': z.looseObject({
 		id: numeric,
@@ -14033,63 +14149,74 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'tasks.update': z.looseObject({
-		id: numeric,
-		title: z.string(),
-		description: z.string().nullable(),
-		status: z.string(),
-		taskType: z.string(),
-		dueDate: z.string(),
-		completedAt: z.string().nullable(),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-		assigneeId: numeric.nullable(),
-		createdById: numeric.nullable(),
-		isRecurring: z.boolean(),
-		assignee: z
-			.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			})
-			.optional()
-			.nullable(),
-		createdBy: z
-			.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			})
-			.optional()
-			.nullable(),
-		controls: z
-			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
-			.optional()
-			.nullable(),
-		risks: z
-			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
-			.optional()
-			.nullable(),
-		policies: z
-			.looseObject({ data: z.array(z.array(z.unknown())), totalCount: numeric })
-			.optional()
-			.nullable(),
-		schedule: z
-			.looseObject({
-				type: z.string(),
-				interval: numeric,
-				start: z.string(),
-				end: z.string().nullable(),
-			})
-			.optional()
-			.nullable(),
-	}),
+	'tasks.update': z
+		.looseObject({
+			id: numeric,
+			title: z.string(),
+			description: z.string().nullable(),
+			status: z.string(),
+			taskType: z.string(),
+			dueDate: z.string(),
+			completedAt: z.string().nullable(),
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			assigneeId: numeric.nullable(),
+			createdById: numeric.nullable(),
+			isRecurring: z.boolean(),
+			assignee: z
+				.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				})
+				.optional()
+				.nullable(),
+			createdBy: z
+				.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				})
+				.optional()
+				.nullable(),
+			controls: z
+				.looseObject({
+					data: z.array(z.array(z.unknown())),
+					totalCount: numeric,
+				})
+				.optional()
+				.nullable(),
+			risks: z
+				.looseObject({
+					data: z.array(z.array(z.unknown())),
+					totalCount: numeric,
+				})
+				.optional()
+				.nullable(),
+			policies: z
+				.looseObject({
+					data: z.array(z.array(z.unknown())),
+					totalCount: numeric,
+				})
+				.optional()
+				.nullable(),
+			schedule: z
+				.looseObject({
+					type: z.string(),
+					interval: numeric,
+					start: z.string(),
+					end: z.string().nullable(),
+				})
+				.optional()
+				.nullable(),
+		})
+		.nullable(),
 	'tasks.performTaskAction': z.looseObject({
 		id: numeric,
 		title: z.string(),
@@ -14354,63 +14481,65 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'monitors.update': z.looseObject({
-		id: numeric,
-		name: z.string(),
-		description: z.string(),
-		checkResultStatus: z.string(),
-		checkStatus: z.string(),
-		testSource: z.string(),
-		draft: z.boolean(),
-		testId: numeric,
-		parentTestId: numeric.nullable(),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-		lastPassedAt: z.string().nullable(),
-		failedSince: z.string().nullable(),
-		toleranceEligible: z.boolean().optional().nullable(),
-		passRateTolerance: numeric.optional().nullable(),
-		passRate: numeric.optional().nullable(),
-		passRatePassedCount: numeric.optional().nullable(),
-		passRateEvaluatedCount: numeric.optional().nullable(),
-		monitorInstances: z
-			.array(
-				z.looseObject({
+	'monitors.update': z
+		.looseObject({
+			id: numeric,
+			name: z.string(),
+			description: z.string(),
+			checkResultStatus: z.string(),
+			checkStatus: z.string(),
+			testSource: z.string(),
+			draft: z.boolean(),
+			testId: numeric,
+			parentTestId: numeric.nullable(),
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			lastPassedAt: z.string().nullable(),
+			failedSince: z.string().nullable(),
+			toleranceEligible: z.boolean().optional().nullable(),
+			passRateTolerance: numeric.optional().nullable(),
+			passRate: numeric.optional().nullable(),
+			passRatePassedCount: numeric.optional().nullable(),
+			passRateEvaluatedCount: numeric.optional().nullable(),
+			monitorInstances: z
+				.array(
+					z.looseObject({
+						id: numeric,
+						checkResultStatus: z.string(),
+						collectionDescription: z.string().nullable(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+						checkTypes: z.array(z.string()),
+					}),
+				)
+				.optional()
+				.nullable(),
+			disabledByUser: z
+				.looseObject({
 					id: numeric,
-					checkResultStatus: z.string(),
-					collectionDescription: z.string().nullable(),
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
 					createdAt: z.string(),
 					updatedAt: z.string(),
-					checkTypes: z.array(z.string()),
-				}),
-			)
-			.optional()
-			.nullable(),
-		disabledByUser: z
-			.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			})
-			.optional()
-			.nullable(),
-		controls: z
-			.array(
-				z.looseObject({
-					id: numeric,
-					code: z.string(),
-					name: z.string(),
-					description: z.string().nullable(),
-					createdAt: z.string(),
-					updatedAt: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-	}),
+				})
+				.optional()
+				.nullable(),
+			controls: z
+				.array(
+					z.looseObject({
+						id: numeric,
+						code: z.string(),
+						name: z.string(),
+						description: z.string().nullable(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				)
+				.optional()
+				.nullable(),
+		})
+		.nullable(),
 	'monitors.setPassRateTolerance': z.looseObject({
 		testId: numeric,
 		updated: z.boolean(),
@@ -14582,11 +14711,11 @@ export const drataEndpointOutputSchemas = {
 		id: numeric,
 		title: z.string().optional().nullable(),
 		recipientEmail: z.string(),
-		isCompleted: z.boolean(),
+		isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
 		completedBy: z.string().optional().nullable(),
 		responseId: numeric.optional().nullable(),
 		dateSent: z.string(),
-		isManualUpload: z.boolean(),
+		isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 	}),
 	'vendorSecurityReviews.create': z.looseObject({
 		id: numeric,
@@ -14660,129 +14789,30 @@ export const drataEndpointOutputSchemas = {
 				findings: z.looseObject({
 					isComplete: z.boolean(),
 					missingRequiredFields: z.array(z.string()),
-					findings: z.array(z.looseObject({ description: z.unknown() })),
+					findings: z.array(
+						z.looseObject({ description: z.unknown().optional() }),
+					),
 					hasMaterialImpact: z.boolean().nullable(),
 				}),
 				endUserControls: z.looseObject({
 					isComplete: z.boolean(),
 					missingRequiredFields: z.array(z.string()),
 					userControls: z.array(
-						z.looseObject({ description: z.unknown(), inPlace: z.unknown() }),
+						z.looseObject({
+							description: z.unknown().optional(),
+							inPlace: z.unknown().optional(),
+						}),
 					),
 				}),
 				servicesAndLocations: z.looseObject({
 					isComplete: z.boolean(),
 					missingRequiredFields: z.array(z.string()),
-					services: z.array(z.looseObject({ name: z.unknown() })),
+					services: z.array(z.looseObject({ name: z.unknown().optional() })),
 					locations: z.array(
-						z.looseObject({ city: z.unknown(), stateOrCountry: z.unknown() }),
-					),
-				}),
-				cpaFirm: z.looseObject({
-					isComplete: z.boolean(),
-					missingRequiredFields: z.array(z.string()),
-					cpaFirm: z.string().nullable(),
-					cpaProcedurePerformed: z.string().nullable(),
-				}),
-				subserviceOrganizations: z.looseObject({
-					isComplete: z.boolean(),
-					missingRequiredFields: z.array(z.string()),
-					subserviceOrganization: z.string().nullable(),
-					subserviceOrganizationUsingInclusiveMethod: z.boolean().nullable(),
-					subserviceOrganizationProcedurePerformed: z.string().nullable(),
-				}),
-			})
-			.optional()
-			.nullable(),
-	}),
-	'vendorSecurityReviews.createWithFile': z.looseObject({
-		id: numeric,
-		requestedAt: z.string(),
-		reviewDeadlineAt: z.string(),
-		decision: z.string().nullable(),
-		title: z.string().nullable(),
-		note: z.string().nullable(),
-		status: z.string(),
-		type: z.string(),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-		vendorId: numeric,
-		vendor: z
-			.looseObject({ id: numeric, name: z.string() })
-			.optional()
-			.nullable(),
-		userId: numeric.nullable(),
-		requesterUserId: numeric.nullable(),
-		user: z
-			.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			})
-			.optional()
-			.nullable(),
-		requesterUser: z
-			.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			})
-			.optional()
-			.nullable(),
-		_links: z
-			.looseObject({ self: z.looseObject({ href: z.string() }) })
-			.optional()
-			.nullable(),
-		socReviewForm: z
-			.looseObject({
-				readyToFinalize: z.boolean(),
-				reviewerInformation: z.looseObject({
-					isComplete: z.boolean(),
-					missingRequiredFields: z.array(z.string()),
-					reviewer: z.string().nullable(),
-					reportIssueDate: z.string().nullable(),
-				}),
-				complianceScope: z.looseObject({
-					isComplete: z.boolean(),
-					missingRequiredFields: z.array(z.string()),
-					certification: z.string().nullable(),
-					scopeType: z.string().nullable(),
-					auditPeriod: z.string().nullable(),
-					auditPeriodRange: z.record(z.string(), z.unknown()).nullable(),
-					trustServiceCriteria: z.array(z.string()).nullable(),
-				}),
-				reportOpinion: z.looseObject({
-					isComplete: z.boolean(),
-					missingRequiredFields: z.array(z.string()),
-					reportOpinion: z.string().nullable(),
-					encompassBusinessNeeds: z.boolean().nullable(),
-					followUpActivity: z.string().nullable(),
-				}),
-				findings: z.looseObject({
-					isComplete: z.boolean(),
-					missingRequiredFields: z.array(z.string()),
-					findings: z.array(z.looseObject({ description: z.unknown() })),
-					hasMaterialImpact: z.boolean().nullable(),
-				}),
-				endUserControls: z.looseObject({
-					isComplete: z.boolean(),
-					missingRequiredFields: z.array(z.string()),
-					userControls: z.array(
-						z.looseObject({ description: z.unknown(), inPlace: z.unknown() }),
-					),
-				}),
-				servicesAndLocations: z.looseObject({
-					isComplete: z.boolean(),
-					missingRequiredFields: z.array(z.string()),
-					services: z.array(z.looseObject({ name: z.unknown() })),
-					locations: z.array(
-						z.looseObject({ city: z.unknown(), stateOrCountry: z.unknown() }),
+						z.looseObject({
+							city: z.unknown().optional(),
+							stateOrCountry: z.unknown().optional(),
+						}),
 					),
 				}),
 				cpaFirm: z.looseObject({
@@ -14874,22 +14904,30 @@ export const drataEndpointOutputSchemas = {
 				findings: z.looseObject({
 					isComplete: z.boolean(),
 					missingRequiredFields: z.array(z.string()),
-					findings: z.array(z.looseObject({ description: z.unknown() })),
+					findings: z.array(
+						z.looseObject({ description: z.unknown().optional() }),
+					),
 					hasMaterialImpact: z.boolean().nullable(),
 				}),
 				endUserControls: z.looseObject({
 					isComplete: z.boolean(),
 					missingRequiredFields: z.array(z.string()),
 					userControls: z.array(
-						z.looseObject({ description: z.unknown(), inPlace: z.unknown() }),
+						z.looseObject({
+							description: z.unknown().optional(),
+							inPlace: z.unknown().optional(),
+						}),
 					),
 				}),
 				servicesAndLocations: z.looseObject({
 					isComplete: z.boolean(),
 					missingRequiredFields: z.array(z.string()),
-					services: z.array(z.looseObject({ name: z.unknown() })),
+					services: z.array(z.looseObject({ name: z.unknown().optional() })),
 					locations: z.array(
-						z.looseObject({ city: z.unknown(), stateOrCountry: z.unknown() }),
+						z.looseObject({
+							city: z.unknown().optional(),
+							stateOrCountry: z.unknown().optional(),
+						}),
 					),
 				}),
 				cpaFirm: z.looseObject({
@@ -14913,9 +14951,9 @@ export const drataEndpointOutputSchemas = {
 		id: numeric,
 		completedBy: z.string().nullable(),
 		recipientEmail: z.string(),
-		isCompleted: z.boolean(),
+		isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
 		dateSent: z.string(),
-		isManualUpload: z.boolean(),
+		isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 		responseId: numeric.nullable(),
 		title: z.string().optional().nullable(),
 		status: z.string(),
@@ -14929,9 +14967,9 @@ export const drataEndpointOutputSchemas = {
 			id: numeric,
 			completedBy: z.string().nullable(),
 			recipientEmail: z.string(),
-			isCompleted: z.boolean(),
+			isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
 			dateSent: z.string(),
-			isManualUpload: z.boolean(),
+			isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 			responseId: numeric.nullable(),
 			title: z.string().optional().nullable(),
 			status: z.string(),
@@ -14977,35 +15015,37 @@ export const drataEndpointOutputSchemas = {
 			.nullable(),
 		questionnaireFileId: numeric.nullable(),
 	}),
-	'vendorCriteria.update': z.looseObject({
-		id: numeric,
-		name: z.string(),
-		description: z.array(z.string()),
-		source: z.string().nullable(),
-		type: z.string(),
-		severity: z.string().nullable(),
-		isDraft: z.boolean(),
-		vendorTypes: z
-			.array(z.looseObject({ id: numeric, name: z.string() }))
-			.optional()
-			.nullable(),
-		impactLevels: z
-			.array(
-				z.looseObject({
-					impactLevel: z.string(),
-					vendorRiskLevelId: numeric.nullable(),
-				}),
-			)
-			.optional()
-			.nullable(),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-		questionnaireFile: z
-			.looseObject({ id: numeric, name: z.string() })
-			.optional()
-			.nullable(),
-		questionnaireFileId: numeric.nullable(),
-	}),
+	'vendorCriteria.update': z
+		.looseObject({
+			id: numeric,
+			name: z.string(),
+			description: z.array(z.string()),
+			source: z.string().nullable(),
+			type: z.string(),
+			severity: z.string().nullable(),
+			isDraft: z.boolean(),
+			vendorTypes: z
+				.array(z.looseObject({ id: numeric, name: z.string() }))
+				.optional()
+				.nullable(),
+			impactLevels: z
+				.array(
+					z.looseObject({
+						impactLevel: z.string(),
+						vendorRiskLevelId: numeric.nullable(),
+					}),
+				)
+				.optional()
+				.nullable(),
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			questionnaireFile: z
+				.looseObject({ id: numeric, name: z.string() })
+				.optional()
+				.nullable(),
+			questionnaireFileId: numeric.nullable(),
+		})
+		.nullable(),
 	'vendorCriteria.delete': z.null(),
 	'vendors.create': z.looseObject({
 		id: numeric,
@@ -15105,7 +15145,7 @@ export const drataEndpointOutputSchemas = {
 				file: z.string(),
 				respondedAt: z.string(),
 				responseId: numeric,
-				isManualUpload: z.boolean(),
+				isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 				completedBy: z.string(),
 			})
 			.optional()
@@ -15164,7 +15204,10 @@ export const drataEndpointOutputSchemas = {
 					subserviceOrganizationUsingInclusiveMethod: z.boolean().nullable(),
 					subserviceOrganizationProcedurePerformed: z.string().nullable(),
 					trustServiceCategories: z.array(
-						z.looseObject({ id: numeric, category: numeric.nullable() }),
+						z.looseObject({
+							id: numeric,
+							category: z.union([z.string(), z.number()]).nullable(),
+						}),
 					),
 					userControls: z.array(
 						z.looseObject({
@@ -15296,7 +15339,7 @@ export const drataEndpointOutputSchemas = {
 				file: z.string(),
 				respondedAt: z.string(),
 				responseId: numeric,
-				isManualUpload: z.boolean(),
+				isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 				completedBy: z.string(),
 			})
 			.optional()
@@ -15355,7 +15398,10 @@ export const drataEndpointOutputSchemas = {
 					subserviceOrganizationUsingInclusiveMethod: z.boolean().nullable(),
 					subserviceOrganizationProcedurePerformed: z.string().nullable(),
 					trustServiceCategories: z.array(
-						z.looseObject({ id: numeric, category: numeric.nullable() }),
+						z.looseObject({
+							id: numeric,
+							category: z.union([z.string(), z.number()]).nullable(),
+						}),
 					),
 					userControls: z.array(
 						z.looseObject({
@@ -15762,27 +15808,29 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'gitlabConnections.update': z.looseObject({
-		id: numeric,
-		clientAlias: z.string().nullable(),
-		state: z.string(),
-		tokenExpiresAt: z.string().nullable(),
-		createdById: numeric.optional().nullable(),
-		createdAt: z.string(),
-		updatedAt: z.string(),
-		workspaces: z
-			.array(
-				z.looseObject({
-					id: numeric,
-					primary: z.boolean(),
-					name: z.string(),
-					description: z.string().nullable(),
-					createdAt: z.string(),
-					updatedAt: z.string(),
-				}),
-			)
-			.optional()
-			.nullable(),
-	}),
+	'gitlabConnections.update': z
+		.looseObject({
+			id: numeric,
+			clientAlias: z.string().nullable(),
+			state: z.string(),
+			tokenExpiresAt: z.string().nullable(),
+			createdById: numeric.optional().nullable(),
+			createdAt: z.string(),
+			updatedAt: z.string(),
+			workspaces: z
+				.array(
+					z.looseObject({
+						id: numeric,
+						primary: z.boolean(),
+						name: z.string(),
+						description: z.string().nullable(),
+						createdAt: z.string(),
+						updatedAt: z.string(),
+					}),
+				)
+				.optional()
+				.nullable(),
+		})
+		.nullable(),
 	'gitlabConnections.delete': z.null(),
 };

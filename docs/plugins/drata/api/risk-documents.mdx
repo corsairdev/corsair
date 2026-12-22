@@ -13,7 +13,7 @@ Part of the [Drata API reference](/plugins/drata/api), which lists every operati
 
 `riskDocuments.delete`
 
-Delete Risk Document
+Delete a specific Risk Document using the provided Document ID.
 
 **Risk:** `destructive`
 
@@ -25,9 +25,9 @@ await corsair.drata.api.riskDocuments.delete({ riskRegisterId: 1, riskId: 1, doc
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `riskRegisterId` | `number` | Yes | — |
+| `riskRegisterId` | `number \| string` | Yes | — |
 | `riskId` | `number \| string` | Yes | — |
-| `documentId` | `number` | Yes | — |
+| `documentId` | `number \| string` | Yes | — |
 
 
 
@@ -40,7 +40,7 @@ await corsair.drata.api.riskDocuments.delete({ riskRegisterId: 1, riskId: 1, doc
 
 `riskDocuments.get`
 
-Get Risk Document
+Retrieve a specific Risk Document by its ID.
 
 **Risk:** `read`
 
@@ -52,9 +52,9 @@ await corsair.drata.api.riskDocuments.get({ riskRegisterId: 1, riskId: 1, docume
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `riskRegisterId` | `number` | Yes | — |
+| `riskRegisterId` | `number \| string` | Yes | — |
 | `riskId` | `number \| string` | Yes | — |
-| `documentId` | `number` | Yes | — |
+| `documentId` | `number \| string` | Yes | — |
 
 
 
@@ -75,7 +75,7 @@ await corsair.drata.api.riskDocuments.get({ riskRegisterId: 1, riskId: 1, docume
 
 `riskDocuments.list`
 
-List Risk Documents
+Retrieve all Documents associated with a specific Risk.
 
 **Risk:** `read`
 
@@ -87,7 +87,7 @@ await corsair.drata.api.riskDocuments.list({ riskRegisterId: 1, riskId: 1, size:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `riskRegisterId` | `number` | Yes | — |
+| `riskRegisterId` | `number \| string` | Yes | — |
 | `riskId` | `number \| string` | Yes | — |
 | `cursor` | `string` | No | — |
 | `size` | `number` | No | — |
@@ -136,7 +136,7 @@ await corsair.drata.api.riskDocuments.list({ riskRegisterId: 1, riskId: 1, size:
 
 `riskDocuments.upload`
 
-Upload Risk Documents
+Upload one or more Documents for a given Risk.
 
 **Risk:** `write`
 
@@ -154,7 +154,7 @@ await corsair.drata.api.riskDocuments.upload({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `riskRegisterId` | `number` | Yes | — |
+| `riskRegisterId` | `number \| string` | Yes | — |
 | `riskId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -163,11 +163,21 @@ await corsair.drata.api.riskDocuments.upload({
 
 ```text
 {
-  files: {
-    fileName: string,
-    contentType: string,
-    contentBase64: string
-  }[]
+  files: (
+    {
+      fileName: string,
+      contentType: string,
+      contentBase64: string
+    } | string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    }
+  )[]
 }
 ```
 </Accordion>

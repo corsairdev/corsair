@@ -482,7 +482,6 @@ export const endpoints = {
 			'vendorSecurityReviews.listSecurityReviewActions',
 		),
 		create: operation('vendorSecurityReviews.create'),
-		createWithFile: operation('vendorSecurityReviews.createWithFile'),
 		update: operation('vendorSecurityReviews.update'),
 		sendSecurityQuestionnaire: operation(
 			'vendorSecurityReviews.sendSecurityQuestionnaire',

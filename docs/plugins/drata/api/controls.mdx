@@ -13,7 +13,7 @@ Part of the [Drata API reference](/plugins/drata/api), which lists every operati
 
 `controls.compareControlRequirements`
 
-Compare Control Requirements
+Compare requirements for multiple controls between tenant mappings and global template mappings.
 
 **Risk:** `read`
 
@@ -28,7 +28,7 @@ await corsair.drata.api.controls.compareControlRequirements({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `number` | Yes | — |
+| `workspaceId` | `number \| string` | Yes | — |
 | `controlIds[]` | `number[]` | Yes | — |
 
 
@@ -79,7 +79,7 @@ await corsair.drata.api.controls.compareControlRequirements({
 
 `controls.create`
 
-Create Control
+Create a new custom Control 🔒 Requires **Controls: Create Control** permission.
 
 **Risk:** `write`
 
@@ -101,7 +101,7 @@ await corsair.drata.api.controls.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `number` | Yes | — |
+| `workspaceId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -119,16 +119,26 @@ await corsair.drata.api.controls.create({
   customFields?: {
     id?: number,
     name?: string,
-    value: string | null
+    value: string | number | boolean | null
   }[],
   name: string,
   description: string,
   code: string,
-  externalEvidence?: {
-    fileName: string,
-    contentType: string,
-    contentBase64: string
-  }[],
+  externalEvidence?: (
+    {
+      fileName: string,
+      contentType: string,
+      contentBase64: string
+    } | string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    }
+  )[],
   externalEvidenceMetadata: string,
   base64Files: string
 }
@@ -171,8 +181,8 @@ await corsair.drata.api.controls.create({
 {
   hasEvidence: boolean | null,
   hasPolicy: boolean | null,
-  isReady: boolean | null,
-  hasTicket: boolean | null,
+  isReady: boolean | true | false | null,
+  hasTicket: boolean | true | false | null,
   hasOwner: boolean,
   isMonitored: boolean
 } | null
@@ -273,7 +283,7 @@ await corsair.drata.api.controls.create({
 
 `controls.get`
 
-Get Control
+Get all the information for a specific Control 🔒 Requires **Controls: Get Control** permission.
 
 **Risk:** `read`
 
@@ -285,7 +295,7 @@ await corsair.drata.api.controls.get({ workspaceId: 1, size: 1, controlId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `number` | Yes | — |
+| `workspaceId` | `number \| string` | Yes | — |
 | `cursor` | `string` | No | — |
 | `size` | `number` | No | — |
 | `sort` | `createdAt \| updatedAt` | No | — |
@@ -328,8 +338,8 @@ await corsair.drata.api.controls.get({ workspaceId: 1, size: 1, controlId: 1 });
 {
   hasEvidence: boolean | null,
   hasPolicy: boolean | null,
-  isReady: boolean | null,
-  hasTicket: boolean | null,
+  isReady: boolean | true | false | null,
+  hasTicket: boolean | true | false | null,
   hasOwner: boolean,
   isMonitored: boolean
 } | null
@@ -430,7 +440,7 @@ await corsair.drata.api.controls.get({ workspaceId: 1, size: 1, controlId: 1 });
 
 `controls.getMappedRequirements`
 
-List Requirements for Control
+Find Control Requirements matching the provided filters.
 
 **Risk:** `read`
 
@@ -442,8 +452,8 @@ await corsair.drata.api.controls.getMappedRequirements({ workspaceId: 1, control
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `number` | Yes | — |
-| `controlId` | `number` | Yes | — |
+| `workspaceId` | `number \| string` | Yes | — |
+| `controlId` | `number \| string` | Yes | — |
 | `cursor` | `string` | No | — |
 | `size` | `number` | No | — |
 | `sort` | `createdAt \| updatedAt` | No | — |
@@ -506,7 +516,7 @@ await corsair.drata.api.controls.getMappedRequirements({ workspaceId: 1, control
 
 `controls.list`
 
-List Controls
+Find Controls matching the provided filters.
 
 **Risk:** `read`
 
@@ -518,7 +528,7 @@ await corsair.drata.api.controls.list({ workspaceId: 1, size: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `number` | Yes | — |
+| `workspaceId` | `number \| string` | Yes | — |
 | `cursor` | `string` | No | — |
 | `size` | `number` | No | — |
 | `sort` | `createdAt \| updatedAt` | No | — |
@@ -585,7 +595,7 @@ await corsair.drata.api.controls.list({ workspaceId: 1, size: 1 });
 
 `controls.modify`
 
-Modify Control
+Modify Control.
 
 **Risk:** `write`
 
@@ -601,7 +611,7 @@ await corsair.drata.api.controls.modify({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `number` | Yes | — |
+| `workspaceId` | `number \| string` | Yes | — |
 | `controlId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -623,7 +633,7 @@ await corsair.drata.api.controls.modify({
   customFields?: {
     id?: number,
     name?: string,
-    value: string | null
+    value: string | number | boolean | null
   }[]
 }
 ```
@@ -665,8 +675,8 @@ await corsair.drata.api.controls.modify({
 {
   hasEvidence: boolean | null,
   hasPolicy: boolean | null,
-  isReady: boolean | null,
-  hasTicket: boolean | null,
+  isReady: boolean | true | false | null,
+  hasTicket: boolean | true | false | null,
   hasOwner: boolean,
   isMonitored: boolean
 } | null
@@ -767,7 +777,7 @@ await corsair.drata.api.controls.modify({
 
 `controls.performAction`
 
-Perform Control Action
+Perform an action on a Control: markOutOfScope archives it, markInScope restores it.
 
 **Risk:** `destructive`
 
@@ -783,8 +793,8 @@ await corsair.drata.api.controls.performAction({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `number` | Yes | — |
-| `controlId` | `number` | Yes | — |
+| `workspaceId` | `number \| string` | Yes | — |
+| `controlId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -834,8 +844,8 @@ await corsair.drata.api.controls.performAction({
 {
   hasEvidence: boolean | null,
   hasPolicy: boolean | null,
-  isReady: boolean | null,
-  hasTicket: boolean | null,
+  isReady: boolean | true | false | null,
+  hasTicket: boolean | true | false | null,
   hasOwner: boolean,
   isMonitored: boolean
 } | null
@@ -936,7 +946,7 @@ await corsair.drata.api.controls.performAction({
 
 `controls.resetControlRequirementMappings`
 
-Reset Control Requirement Mappings
+Reset multiple controls to their original requirement mappings from control templates.
 
 **Risk:** `destructive`
 
@@ -953,7 +963,7 @@ await corsair.drata.api.controls.resetControlRequirementMappings({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workspaceId` | `number` | Yes | — |
+| `workspaceId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

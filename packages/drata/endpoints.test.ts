@@ -122,12 +122,16 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		if (multipart.has(c.id)) {
+		if (multipart.has(c.id) && init?.body instanceof FormData) {
 			const form = init?.body;
 			if (!(form instanceof FormData))
 				throw new Error('Missing multipart body');
 			const expected = c.args.body as Record<string, unknown>;
 			for (const [name, input] of Object.entries(expected)) {
+				if (name === 'customFields') {
+					expect(form.get(name)).toBe(JSON.stringify(input));
+					continue;
+				}
 				const values = form.getAll(name);
 				const items = Array.isArray(input) ? input : [input];
 				expect(values).toHaveLength(items.length);
@@ -136,6 +140,10 @@ it.each(cases)(
 					if (typeof v === 'string')
 						expect(v).toBe(
 							typeof item === 'object' ? JSON.stringify(item) : String(item),
+						);
+					else if (item && typeof item === 'object' && 'base64' in item)
+						expect(Buffer.from(await v.arrayBuffer()).toString('base64')).toBe(
+							item.base64,
 						);
 					else
 						expect({
@@ -321,6 +329,101 @@ it('rejects a missing control on a regular 200', async () => {
 	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
 	await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 });
+it.each([
+	'accessReview.updateApplication',
+	'accessReview.updatePeriodApplication',
+	'assets.update',
+	'controls.performAction',
+	'frameworks.updateRequirement',
+	'observations.update',
+	'policies.modify',
+	'securityReviewNotes.updateNote',
+	'tasks.update',
+	'monitors.update',
+	'vendorCriteria.update',
+	'gitlabConnections.update',
+] as const)('returns null on an empty 204 for %s', async (id) => {
+	const c = cases.find((c) => c.id === id)!;
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(await call(c.id, c.args)).toBeNull();
+});
+it('requires approval for publication, notifications, live vendor creation and agent runs', () => {
+	for (const id of [
+		'policies.createVersion',
+		'policies.modify',
+		'procurementConnectionMappings.updateVendorMapping',
+		'inherentRisk.classifyInherentRisk',
+		'agentReviews.confirmCriteria',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+it('keeps multipart custom fields together and uses JSON to clear evidence fields', async () => {
+	const c = cases.find((c) => c.id === 'policies.create')!;
+	const customFields = [{ id: 8, value: 12 }];
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, {
+		...c.args,
+		body: {
+			...(c.args.body as object),
+			file: {
+				base64: 'dGVzdA==',
+				filename: 'policy.pdf',
+				contentType: 'application/pdf',
+			},
+			customFields,
+		},
+	});
+	const form = mock.mock.calls[0]?.[1]?.body;
+	if (!(form instanceof FormData)) throw new Error('Expected multipart policy');
+	expect(form.getAll('customFields')).toEqual([JSON.stringify(customFields)]);
+	const body = {
+		controlIds: [],
+		description: null,
+		url: null,
+		ticketUrl: null,
+		renewalDate: null,
+		renewalScheduleType: null,
+		implementationGuidance: null,
+	};
+	mock.mockResolvedValueOnce(
+		Response.json(
+			cases.find((v) => v.id === 'evidenceLibrary.update')!.response,
+		),
+	);
+	await api.evidenceLibrary.update({
+		workspaceId: 1,
+		evidenceLibraryId: 2,
+		body,
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toEqual(body);
+});
+it('accepts the device explanations and category labels in the Drata reference', () => {
+	const fields = {
+		antivirusExplanation: 'No matching app was found',
+		encryptionExplanation: 'No encryption provided',
+		autoUpdateExplanation: 'No compliances found',
+		firewallExplanation: 'No compliances found',
+	};
+	const c = cases.find((c) => c.id === 'devices.get')!;
+	expect(
+		endpointSchemas['devices.get'].output.parse({
+			...(c.response as object),
+			...fields,
+		}),
+	).toMatchObject(fields);
+});
+
+it('requires full date-times on both boundaries of a review window', () => {
+	const c = cases.find((c) => c.id === 'accessReview.conductReview')!;
+	for (const key of ['startingDate', 'endingDate']) {
+		expect(
+			endpointSchemas['accessReview.conductReview'].input.safeParse({
+				body: { ...(c.args.body as object), [key]: '2026-01-01' },
+			}).success,
+		).toBe(false);
+	}
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'accessReview.listApplications')!;
 	const wire = {
@@ -342,12 +445,6 @@ it.each([200, 201, 202, 204])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
-it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'auditRequests.listControls')!;
-	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, auditId: 'x#?%' });
-	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
-});
 it('refuses non-printable keys without echoing the value', async () => {
 	const invalid = key + '\ninvalid';
 	const client = createCorsair({

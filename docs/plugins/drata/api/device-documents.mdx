@@ -13,7 +13,7 @@ Part of the [Drata API reference](/plugins/drata/api), which lists every operati
 
 `deviceDocuments.delete`
 
-Delete Device Document
+Removes a specific Device Document using the provided Document ID 🔒 Requires **Devices: Manage Device Documents** permission.
 
 **Risk:** `destructive`
 
@@ -25,8 +25,8 @@ await corsair.drata.api.deviceDocuments.delete({ deviceId: 1, documentId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deviceId` | `number` | Yes | — |
-| `documentId` | `number` | Yes | — |
+| `deviceId` | `number \| string` | Yes | — |
+| `documentId` | `number \| string` | Yes | — |
 
 
 
@@ -39,7 +39,7 @@ await corsair.drata.api.deviceDocuments.delete({ deviceId: 1, documentId: 1 });
 
 `deviceDocuments.get`
 
-Get Device Document
+Get Device Document.
 
 **Risk:** `read`
 
@@ -51,8 +51,8 @@ await corsair.drata.api.deviceDocuments.get({ deviceId: 1, documentId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deviceId` | `number` | Yes | — |
-| `documentId` | `number` | Yes | — |
+| `deviceId` | `number \| string` | Yes | — |
+| `documentId` | `number \| string` | Yes | — |
 | `expand[]` | `downloadUrl[]` | No | — |
 
 
@@ -90,7 +90,7 @@ await corsair.drata.api.deviceDocuments.get({ deviceId: 1, documentId: 1 });
 
 `deviceDocuments.list`
 
-List Device Documents
+Get a list of Documents for a given Device and Document type.
 
 **Risk:** `read`
 
@@ -102,7 +102,7 @@ await corsair.drata.api.deviceDocuments.list({ deviceId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deviceId` | `number` | Yes | — |
+| `deviceId` | `number \| string` | Yes | — |
 | `type` | `PASSWORD_MANAGER_EVIDENCE \| AUTO_UPDATES_EVIDENCE \| HARD_DRIVE_ENCRYPTION_EVIDENCE \| ANTIVIRUS_EVIDENCE \| LOCK_SCREEN_EVIDENCE` | No | — |
 | `expand[]` | `downloadUrl[]` | No | — |
 
@@ -138,7 +138,7 @@ await corsair.drata.api.deviceDocuments.list({ deviceId: 1 });
 
 `deviceDocuments.uploadDocumentForDevice`
 
-Upload Device Document
+Upload a new Device compliance Document for a given Device.
 
 **Risk:** `write`
 
@@ -156,7 +156,7 @@ await corsair.drata.api.deviceDocuments.uploadDocumentForDevice({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deviceId` | `number` | Yes | — |
+| `deviceId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -169,6 +169,14 @@ await corsair.drata.api.deviceDocuments.uploadDocumentForDevice({
     fileName: string,
     contentType: string,
     contentBase64: string
+  } | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
   },
   base64File?: string
 }
