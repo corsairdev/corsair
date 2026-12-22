@@ -371,26 +371,6 @@ it('keeps nested B2 object separators and refuses URL normalization', async () =
 	);
 });
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
-		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
-	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).not.toContain(key);
-});
-
 it('isolates buckets.createPublic inputs from ordinary edits', () => {
 	const args = cases.find((item) => item.id === 'buckets.createPublic')!.args;
 	expect(endpointSchemas['buckets.create'].input.safeParse(args).success).toBe(
@@ -410,4 +390,100 @@ it('reports the download limit rather than an invalid response', async () => {
 	);
 	expect(mock).toHaveBeenCalledTimes(1);
 	expect(mock.mock.calls[0]![1]?.method).toBe('HEAD');
+});
+
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it.each([
+	'buckets.list',
+	'files.list',
+	'files.listVersions',
+	'files.listUnfinished',
+	'files.listParts',
+	'keys.list',
+] as const)('accepts an empty account envelope for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(id, c.args)).resolves.toEqual({});
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'files.list')!;
+	const save = cases.find((x) => x.id === 'files.copy')!;
+	mock
+		.mockResolvedValueOnce(
+			reply(
+				{
+					...(source.response as object),
+					files: [{ fileName: content, fileId: 'file-1', action: 'upload' }],
+				},
+				source.status,
+			),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as {
+		files: Array<{ fileName: string }>;
+	};
+	const value = result.files![0]!.fileName!;
+	expect(value).toBe(content);
+	await call(save.id, {
+		...save.args,
+		body: { sourceFileId: 'file-1', fileName: value },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).fileName).toBe(
+		content,
+	);
+});
+
+it('keeps notification URLs useful and refuses to save a masked password', async () => {
+	const targetConfiguration = {
+		targetType: 'webhook',
+		url: 'https://user:example@example.org/notify',
+		hmacSha256SigningSecret: key.slice(0, 32),
+	};
+	const rule = {
+		name: 'notify',
+		isEnabled: true,
+		eventTypes: ['b2:ObjectCreated:*'],
+		objectNamePrefix: '',
+		targetConfiguration,
+	};
+	mock.mockResolvedValueOnce(
+		Response.json([{ bucketId: 'b1', eventNotificationRules: [rule] }]),
+	);
+	const result = await call('buckets.getNotificationRules', { bucketId: 'b1' });
+	expect(result).toMatchObject([
+		{
+			eventNotificationRules: [
+				{ targetConfiguration: { url: 'https://user:***@example.org/notify' } },
+			],
+		},
+	]);
+	expect(JSON.stringify(result)).not.toContain(
+		targetConfiguration.hmacSha256SigningSecret,
+	);
+	targetConfiguration.url = 'https://user:***@example.org/notify';
+	await expect(
+		call('buckets.setNotificationRules', {
+			body: { bucketId: 'b1', eventNotificationRules: [rule] },
+		}),
+	).rejects.toThrow('real callback password');
+	expect(mock).toHaveBeenCalledTimes(1);
 });

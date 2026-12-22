@@ -4,6 +4,28 @@ import { authorize } from './authorize';
 import { routes } from './endpoints/routes';
 import { transfer } from './transfer';
 
+// Surface only the provider's short machine code. Error messages can echo credentials.
+function errorCode(text: string, credential: string) {
+	try {
+		const data: {
+			code?: unknown;
+			id?: unknown;
+			status?: unknown;
+			type?: unknown;
+			name?: unknown;
+			error?: { code?: unknown };
+		} = JSON.parse(text);
+		const code = data.code;
+		if (typeof code !== 'string' && typeof code !== 'number') return '';
+		const value = String(code);
+		return /^[A-Za-z0-9_.:-]{1,96}$/.test(value) && value !== credential
+			? ' ' + value
+			: '';
+	} catch {
+		return '';
+	}
+}
+
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
@@ -38,16 +60,9 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|authorizationToken|applicationKey|hmacSha256SigningSecret|customHeaders|customerKey|customerKeyMd5|uploadUrl|downloadAuthorizationToken|url)$/i;
+	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|authorizationToken|applicationKey|hmacSha256SigningSecret|customHeaders|customerKey|customerKeyMd5|uploadUrl|downloadAuthorizationToken)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
-	if (
-		typeof value === 'string' &&
-		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
-			value,
-		)
-	)
-		return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -167,7 +182,7 @@ async function once(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = errorCode(await read(response).catch(() => ''), key);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -182,7 +197,8 @@ async function once(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
+				code +
+				(response.status < 500 || route.riskLevel === 'read'
 					? ''
 					: '. Check the outcome before retrying.'),
 			{ retryAfter: retryAfter(response) },
@@ -202,7 +218,12 @@ async function once(
 			return { ...(safe as object), applicationKey: decoded.applicationKey };
 		return safe;
 	} catch (error) {
-		if (error instanceof RangeError) throw error;
+		if (error instanceof RangeError) {
+			if (route.riskLevel === 'read') throw error;
+			throw new RangeError(
+				id + ': ' + error.message + '. Check the outcome before retrying.',
+			);
+		}
 		return undefined;
 	}
 }

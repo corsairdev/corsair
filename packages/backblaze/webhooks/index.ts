@@ -8,15 +8,24 @@ import { z } from 'zod';
 import type { BackblazeContext } from '../index';
 export const events = { notification: 'bucket.notification' } as const;
 type Event = keyof typeof events;
+// Delivery and resource identifiers may be numbers or opaque strings.
+// Ignore an unusable identifier without discarding the signed event.
+const identifier = z
+	.union([z.string().min(1), z.number()])
+	.optional()
+	.catch(undefined);
 const eventSchema = z
 	.union([
 		z.object({
 			events: z
 				.array(
 					z.object({
-						eventId: z.string().min(1),
-						bucketId: z.string().optional(),
-						objectVersionId: z.string().optional(),
+						eventId: identifier,
+						accountId: identifier,
+						bucketName: identifier,
+						objectName: identifier,
+						bucketId: identifier,
+						objectVersionId: identifier,
 						eventType: z.union([
 							z.literal('b2:TestEvent'),
 							z.string().regex(/^b2:[A-Za-z]+:[A-Za-z]+$/),
@@ -29,7 +38,7 @@ const eventSchema = z
 		z.object({
 			events: z.never().optional(),
 			eventType: z.literal('b2:TestEvent'),
-			eventId: z.string().optional(),
+			eventId: identifier,
 		}),
 	])
 	.transform((data) => ({ ...data, kind: 'notification' as const }));

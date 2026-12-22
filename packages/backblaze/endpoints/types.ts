@@ -53,6 +53,7 @@ export const backblazeEndpointInputSchemas = {
 		body: z.strictObject({
 			bucketName: z.string().min(1),
 			bucketType: z.literal('allPrivate'),
+			bucketInfo: z.record(z.string(), z.string()).optional(),
 		}),
 	}),
 	'buckets.update': z.strictObject({
@@ -227,30 +228,38 @@ export const backblazeEndpointInputSchemas = {
 	}),
 };
 export const backblazeEndpointOutputSchemas = {
-	'buckets.list': z.looseObject({ buckets: z.array(bucket) }),
+	'buckets.list': z.looseObject({ buckets: z.array(bucket) }).partial(),
 	'buckets.create': bucket,
 	'buckets.update': bucket,
 	'buckets.remove': bucket,
-	'files.list': z.looseObject({
-		files: z.array(file),
-		nextFileName: z.string().nullish(),
-		nextFileId: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'files.listVersions': z.looseObject({
-		files: z.array(file),
-		nextFileName: z.string().nullish(),
-		nextFileId: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'files.listUnfinished': z.looseObject({
-		files: z.array(file),
-		nextFileName: z.string().nullish(),
-		nextFileId: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'files.list': z
+		.looseObject({
+			files: z.array(file),
+			nextFileName: z.string().nullish(),
+			nextFileId: z.union([z.string(), z.number()]).nullish(),
+		})
+		.partial(),
+	'files.listVersions': z
+		.looseObject({
+			files: z.array(file),
+			nextFileName: z.string().nullish(),
+			nextFileId: z.union([z.string(), z.number()]).nullish(),
+		})
+		.partial(),
+	'files.listUnfinished': z
+		.looseObject({
+			files: z.array(file),
+			nextFileName: z.string().nullish(),
+			nextFileId: z.union([z.string(), z.number()]).nullish(),
+		})
+		.partial(),
 	'files.get': file,
-	'files.listParts': z.looseObject({
-		parts: z.array(z.looseObject({ partNumber: numeric })),
-		nextPartNumber: numeric.nullish(),
-	}),
+	'files.listParts': z
+		.looseObject({
+			parts: z.array(z.looseObject({ partNumber: numeric })),
+			nextPartNumber: numeric.nullish(),
+		})
+		.partial(),
 	'files.removeVersion': file,
 	'files.hide': file,
 	'files.copy': file,
@@ -268,10 +277,12 @@ export const backblazeEndpointOutputSchemas = {
 	]),
 	'keys.create': keyMeta.extend({ applicationKey: z.string().optional() }),
 	'keys.remove': keyMeta,
-	'keys.list': z.looseObject({
-		keys: z.array(keyMeta),
-		nextApplicationKeyId: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'keys.list': z
+		.looseObject({
+			keys: z.array(keyMeta),
+			nextApplicationKeyId: z.union([z.string(), z.number()]).nullish(),
+		})
+		.partial(),
 	'files.startLargeFile': file,
 	'files.finishLargeFile': file,
 	'files.copyPart': part,

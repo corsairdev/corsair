@@ -17,7 +17,10 @@ it.each(Object.entries(events))(
 					eventId: 'example',
 					eventType: 'b2:ObjectCreated:Upload',
 					eventTimestamp: 1684793309123,
-					objectName: 'hidden',
+					objectName: 'path/to/file',
+					bucketId: 42,
+					objectVersionId: {},
+					privateNote: 'hidden',
 				},
 			],
 		});
@@ -46,6 +49,10 @@ it.each(Object.entries(events))(
 			rawBody,
 		);
 		expect(before).toHaveBeenCalledTimes(1);
+		expect(before.mock.calls[0]?.[1]?.payload.events[0]).toMatchObject({
+			bucketId: 42,
+			objectName: 'path/to/file',
+		});
 		expect(after).toHaveBeenCalledTimes(1);
 		expect(JSON.stringify(before.mock.calls[0]?.[1]?.payload)).not.toContain(
 			'hidden',
