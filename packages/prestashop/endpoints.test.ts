@@ -6,6 +6,7 @@ import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests'; // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { endpointMeta, endpointSchemas } from './endpoints';
+import { routes } from './endpoints/routes';
 
 import { prestashop } from './index';
 
@@ -200,6 +201,22 @@ it('reports an oversized response explicitly', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'products.list')!;
 	const content = {
@@ -276,7 +293,15 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'products.list')!;
 	const text =
@@ -285,4 +310,95 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+
+it('R9 removes PUT replacements from every resource', () =>
+	expect(
+		Object.keys(endpointMeta).filter((k) => k.includes('.replace')),
+	).toEqual([]));
+it.each(['orderSlip.create', 'orderSlip.update'] as const)(
+	'R9 requires approval for a credit slip %s',
+	(k) => expect(endpointMeta[k].riskLevel).toBe('destructive'),
+);
+it.each([
+	['groups.update', 'reduction'],
+	['currencies.update', 'conversion_rate'],
+	['products.update', 'price'],
+	['combinations.update', 'price'],
+] as const)('R9 limits money changes on %s', async (id, k) => {
+	const args = { id: 1, body: { [k]: 90 } };
+	expect(endpointSchemas[id].input.safeParse(args).success).toBe(false);
+	expect(Reflect.get(endpointMeta, id + 'WithStatus')?.riskLevel).toBe(
+		'destructive',
+	);
+});
+it.each([
+	['carts.create', 'cart_rows', 'cart_row'],
+	[
+		'combinations.createWithStatus',
+		'product_option_values',
+		'product_option_value',
+	],
+	['products.updateWithStatus', 'categories', 'category'],
+])('R9 sends nested %s associations', async (id, key, tag) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(c.id, {
+		...c.args,
+		body: { associations: { [key!]: [{ id: 3 }] } },
+	});
+	expect(String(mock.mock.calls[0]![1]?.body)).toContain(
+		'<associations><' +
+			key +
+			'><' +
+			tag +
+			'><id>3</id></' +
+			tag +
+			'></' +
+			key +
+			'></associations>',
+	);
+});
+it('R9 filters a pasted admin address by date and order state', async () => {
+	const app = createCorsair({
+		plugins: [
+			prestashop({
+				key,
+				baseUrl:
+					'https://shop.example.org/sub/admin123/index.php/sell/catalog/products?_token=test',
+			}),
+		],
+	}).prestashop;
+	mock.mockResolvedValueOnce(reply({ orders: [] }, 200));
+	await app.api.orders.list({
+		date: 1,
+		'filter[current_state]': '[1|2]',
+		'filter[date_add]': '[2026-01-01,2026-02-01]',
+		display: '[id,reference]',
+	});
+	const u = new URL(String(mock.mock.calls[0]![0]));
+	expect(u.pathname).toBe('/sub/api/orders');
+	expect(u.searchParams.get('date')).toBe('1');
+	expect(u.searchParams.has('_token')).toBe(false);
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });

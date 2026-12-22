@@ -9,6 +9,7 @@ function escapeXml(v: unknown) {
 function serialize(resource: string, data: object, id: unknown) {
 	const values = Object.entries(data)
 		.map(([k, v]) => {
+			if (k === 'associations') return associationXml(v);
 			const content =
 				typeof v === 'object' && v
 					? Object.entries(v)
@@ -30,6 +31,58 @@ function serialize(resource: string, data: object, id: unknown) {
 		'</' +
 		resource +
 		'></prestashop>'
+	);
+}
+const associationNames = {
+	cart_rows: 'cart_row',
+	product_option_values: 'product_option_value',
+	categories: 'category',
+	products: 'product',
+	images: 'image',
+	combinations: 'combination',
+	product_features: 'product_feature',
+	tags: 'tag',
+	accessories: 'product',
+	groups: 'group',
+	attachments: 'attachment',
+} as const;
+
+function associationXml(
+	data: Record<string, Record<string, string | number | boolean>[]>,
+) {
+	return (
+		'<associations>' +
+		Object.entries(data)
+			.map(([group, rows]) => {
+				const tag = associationNames[group as keyof typeof associationNames];
+				return (
+					'<' +
+					group +
+					'>' +
+					rows
+						.map(
+							(row) =>
+								'<' +
+								tag +
+								'>' +
+								Object.entries(row)
+									.map(
+										([name, value]) =>
+											'<' + name + '>' + escapeXml(value) + '</' + name + '>',
+									)
+									.join('') +
+								'</' +
+								tag +
+								'>',
+						)
+						.join('') +
+					'</' +
+					group +
+					'>'
+				);
+			})
+			.join('') +
+		'</associations>'
 	);
 }
 
@@ -145,7 +198,10 @@ export async function send(
 		server.origin +
 		server.pathname
 			.replace(/\/+$/, '')
-			.replace(/\/(?:api|admin[a-z0-9_-]*\/index\.php)$/i, '');
+			.replace(
+				/\/(?:api|index\.php|[a-z]{2}|admin[a-z0-9_-]*\/index\.php(?:\/.*)?)$/i,
+				'',
+			);
 	const url = new URL(root + target);
 	headers.set(
 		'Authorization',
@@ -195,7 +251,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await errorCode(response);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -210,9 +266,10 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
-					? ''
-					: '. Check the outcome before retrying.'),
+				(code ? ' ' + code : '') +
+				(route.riskLevel !== 'read' && response.status >= 500
+					? '. Check the outcome before retrying.'
+					: ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -221,6 +278,7 @@ export async function send(
 			const bytes = await readBytes(response);
 			if (!bytes.length) return undefined;
 			return toFileOutput(bytes, response.headers.get('content-type'), {
+				filename: downloadName(id, args),
 				text: false,
 				maxBytes: 128 * 1024 * 1024,
 			});
@@ -243,5 +301,54 @@ export async function send(
 	} catch (error) {
 		if (error instanceof ResponseTooLarge) throw error;
 		return undefined;
+	}
+}
+function fixedCode(value: unknown): string | undefined {
+	return (typeof value === 'string' || typeof value === 'number') &&
+		/^[a-zA-Z0-9_.:-]{1,96}$/.test(String(value))
+		? String(value)
+		: undefined;
+}
+function details(payload: unknown) {
+	const obj =
+		payload && typeof payload === 'object'
+			? (payload as Record<string, unknown>)
+			: {};
+	const item = Array.isArray(obj.errors) ? obj.errors[0] : undefined;
+	const error =
+		obj.error && typeof obj.error === 'object'
+			? (obj.error as Record<string, unknown>)
+			: undefined;
+	const code = fixedCode(
+		obj.errorcode ??
+			obj.code ??
+			obj.errorCode ??
+			obj['error-code'] ??
+			item?.code ??
+			error?.code ??
+			obj.type,
+	);
+	const type = fixedCode(item?.type);
+	return [...new Set([code, type].filter(Boolean))].join(' ');
+}
+async function errorCode(response: Response) {
+	try {
+		return details(JSON.parse(await read(response)));
+	} catch {
+		return '';
+	}
+}
+function downloadName(id: string, args: Record<string, unknown>) {
+	switch (id) {
+		case 'reports.downloadReport':
+			return 'report.zip';
+		case 'voice.downloadRecording':
+			return 'recording.mp3';
+		case 'recordings.download':
+			return 'recording.' + String(args.format);
+		case 'fax.download':
+			return 'fax.pdf';
+		default:
+			return 'download';
 	}
 }
