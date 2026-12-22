@@ -18,7 +18,7 @@ const app = createCorsair({
 const result = await app.pulumi.api.account.current({});
 ```
 
-Use `stacks.list` to find the organization, project and stack names. Send continuationToken from the previous response to get another page. A deployment uses the saved settings and can incur charges or destroy infrastructure. Check deployment history before retrying. Run update-engine calls in the same process and tenant as begin or start. Update leases are kept in memory until expiry, eviction or completion. They are not returned or persisted. If a lease is unavailable, check the update in Pulumi before continuing. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. Configure a [Pulumi webhook](https://www.pulumi.com/docs/deployments/concepts/webhooks/) with a separate shared secret for each receiver. Save it as `webhook_signature`, or set `webhookSecret` for local development. Corsair verifies the SHA-256 HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action. The optional delivery ID comes from the unsigned Pulumi-Webhook-ID header. Use the signed resource ID where present to correlate updates.
+Use `stacks.list` to find the organization, project and stack names. Send continuationToken from the previous response to get another page. A deployment uses the saved settings and can incur charges or destroy infrastructure. Check deployment history before retrying. Run update-engine calls in the same process and tenant as begin or start. Update leases are kept in memory until expiry, eviction or completion. They are not returned or persisted. If a lease is unavailable, check the update in Pulumi before continuing. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. Publication starts take the files up front. The plugin uploads them to the signed storage destinations without forwarding the account token. Active engine leases renew in this process until completion, cancellation, eviction or 15 minutes without activity. Configure a [Pulumi webhook](https://www.pulumi.com/docs/deployments/concepts/webhooks/) with a separate shared secret for each receiver. Save it as `webhook_signature`, or set `webhookSecret` for local development. Corsair verifies the SHA-256 HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action. The optional delivery ID comes from the unsigned Pulumi-Webhook-ID header. Use the signed resource ID where present to correlate updates.
 
 [API reference](https://www.pulumi.com/docs/pulumi-cloud/cloud-rest-api/)
 
@@ -237,7 +237,7 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `policygroups.deletePolicyGroup` | destructive | Deletes a Policy Group from an organization. |
 | `policygroups.updatePolicyGroup` | destructive | Updates a Policy Group's configuration. |
 | `policygroups.batchUpdatePolicyGroup` | destructive | BatchUpdatePolicyGroup applies multiple update operations to the Policy Group efficiently. |
-| `policypacks.createPolicyPack` | destructive | Creates a new Policy Pack for an organization. |
+| `policypacks.createPolicyPack` | destructive | Start publication and upload the supplied files using the provider’s private upload URLs. Complete the publication separately. |
 | `policypacks.deletePolicyPackOrgsPolicypacks` | destructive | Deletes all versions of a Policy Pack, the associated. |
 | `policypacks.deletePolicyPackVersion` | destructive | Deletes a specific version of a Policy Pack and deletes. |
 | `policypacks.completePolicyPack` | destructive | Transitions the publish status of a specific Policy Pack version to 'complete', making it available for enforcement. |
@@ -279,7 +279,7 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `templates.createOrgTemplateCollection` | destructive | Creates a new template collection (source) for an organization. |
 | `templates.deleteOrgTemplateCollection` | destructive | Removes a template collection (source) from an organization. |
 | `templates.updateOrgTemplateCollection` | destructive | Updates an existing template collection for an organization, allowing modification of the template source URL, name, or other configuration. |
-| `registry.postPublishPackageVersion` | destructive | Initiates the first step of a two-phase package version publish workflow. |
+| `registry.postPublishPackageVersion` | destructive | Start publication and upload the supplied files using the provider’s private upload URLs. Complete the publication separately. |
 | `registry.deletePublishPackageVersion` | destructive | Removes a specific version of a package from the registry. |
 | `registry.getPackageVersion` | read | Retrieves metadata for a specific version of a registry package. |
 | `registry.postPublishPackageVersionComplete` | destructive | Finalizes the second step of the two-phase package version publish workflow. |
@@ -292,7 +292,7 @@ Use `stacks.list` to find the organization, project and stack names. Send contin
 | `registry.listPolicyPackVersions` | read | Lists all versions of a specific policy pack. |
 | `registry.getPolicyPackVersion` | read | Retrieves detailed information about a specific version of a policy pack, including the individual policy definitions. |
 | `registry.listTemplateVersions` | read | Lists all versions of a specific template, ordered by version descending (latest first). |
-| `registry.postPublishTemplateVersion` | destructive | Initiates the first step of a two-phase template version publish workflow. |
+| `registry.postPublishTemplateVersion` | destructive | Start publication and upload the supplied files using the provider’s private upload URLs. Complete the publication separately. |
 | `registry.deleteTemplateVersion` | destructive | Removes a specific version of a template from the registry. |
 | `registry.getTemplateVersion` | read | Retrieves metadata for a specific version of a registry template. |
 | `registry.postPublishTemplateVersionComplete` | destructive | Finalizes the second step of the two-phase template version publish workflow. |

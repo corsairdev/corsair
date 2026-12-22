@@ -94,9 +94,21 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	}
 	if (leased) await begin();
 	mock.mockResolvedValueOnce(reply(c));
+	const uploads = Object.keys(c.args.artifacts ?? {});
+	for (const _name of uploads)
+		mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
 	const result = await call(c.id, c.args);
 	expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
-	const [target, init] = mock.mock.calls.at(-1)!;
+	const [target, init] = mock.mock.calls.at(-1 - uploads.length)!;
+	if (uploads.length) {
+		expect(JSON.stringify(result)).not.toContain('Signature');
+		for (const [address, put] of mock.mock.calls.slice(-uploads.length)) {
+			expect(new URL(String(address)).host).toBe('storage.googleapis.com');
+			expect(put).toMatchObject({ method: 'PUT', redirect: 'manual' });
+			expect(new Headers(put?.headers).has('Authorization')).toBe(false);
+			expect(await (put?.body as File).text()).toBe('file');
+		}
+	}
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe('https://api.pulumi.com' + c.path);
 	expect([...new Set(url.searchParams.keys())].sort()).toEqual(
@@ -133,6 +145,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	if (['textFile', 'logs'].includes(c.reply))
 		expect(result).toHaveProperty('byteLength');
 
+	if (leased && c.path.endsWith('/complete')) await begin();
 	mock.mockResolvedValueOnce(
 		new Response(
 			c.reply === 'text'
@@ -142,7 +155,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 					: 'broken',
 		),
 	);
-	await expect(call(c.id, c.args)).rejects.toThrow();
+	await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 });
 it('resolves each field only in an implicit default scope', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
@@ -301,4 +314,42 @@ it('routes privileged settings away from stacks.create', () => {
 			body: { ...(c.args.body as object), ['teams']: true },
 		}).success,
 	).toBe(false);
+});
+
+it('renews a private update lease and stops on completion', async () => {
+	jest.useFakeTimers();
+	try {
+		const start = cases.find((c) => c.id === 'stacks.beginUpdate')!;
+		const finish = cases.find((c) => c.id === 'stacks.completeUpdateUpdate')!;
+		const first = randomBytes(12).toString('hex'),
+			second = randomBytes(12).toString('hex');
+		mock.mockResolvedValueOnce(
+			Response.json({
+				updateID: finish.args.updateID,
+				token: first,
+				tokenExpiration: Math.floor(Date.now() / 1000) + 25,
+			}),
+		);
+		await call(start.id, start.args);
+		mock.mockResolvedValueOnce(
+			Response.json({
+				token: second,
+				tokenExpiration: Math.floor(Date.now() / 1000) + 300,
+			}),
+		);
+		await jest.advanceTimersByTimeAsync(12000);
+		expect(String(mock.mock.calls[1]![0])).toContain('/renew_lease');
+		expect(
+			new Headers(mock.mock.calls[1]![1]?.headers).get('Authorization'),
+		).toBe('update-token ' + first);
+		mock.mockResolvedValueOnce(reply(finish));
+		await call(finish.id, finish.args);
+		expect(
+			new Headers(mock.mock.calls[2]![1]?.headers).get('Authorization'),
+		).toBe('update-token ' + second);
+		await jest.advanceTimersByTimeAsync(301000);
+		expect(mock).toHaveBeenCalledTimes(3);
+	} finally {
+		jest.useRealTimers();
+	}
 });

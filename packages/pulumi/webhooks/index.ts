@@ -3,6 +3,7 @@ import type {
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
+	WebhookRequest,
 } from 'corsair/core';
 import { z } from 'zod';
 import type { PulumiContext } from '../index';
@@ -172,3 +173,40 @@ export const webhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+
+import type { PulumiPluginOptions } from '../index';
+
+type Hooks = PulumiPluginOptions['webhookHooks'];
+// A caller-supplied before hook runs before the standard handler. Verify
+// the exact bytes first, including when the hook elects to skip delivery.
+export function guardHooks(hooks: Hooks): Hooks {
+	if (!hooks) return hooks;
+	return Object.fromEntries(
+		Object.entries(hooks).map(([group, actions]) => [
+			group,
+			Object.fromEntries(
+				Object.entries(actions ?? {}).map(([name, hook]) => {
+					const before = hook?.before;
+					if (!before) return [name, hook];
+					return [
+						name,
+						{
+							...hook,
+							before(
+								ctx: PulumiContext,
+								req: WebhookRequest<z.input<typeof eventSchema>>,
+							) {
+								if (req.hubVerified !== true && !verify(req, ctx.key))
+									return { ctx, args: req, continue: true };
+								const data = parse(req.rawBody ?? req.payload);
+								if (!data || events[data.kind] !== group + '.' + name)
+									return { ctx, args: req, continue: true };
+								return before(ctx, req);
+							},
+						},
+					];
+				}),
+			),
+		]),
+	) as Hooks;
+}

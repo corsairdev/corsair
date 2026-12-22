@@ -13,7 +13,13 @@ import { AuthMissingError } from 'corsair/core';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { PulumiSchema } from './schema';
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import {
+	guardHooks,
+	match,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const pulumiAuthConfig = {
 	api_key: { account: [] },
@@ -79,7 +85,7 @@ export function pulumi<const T extends PulumiPluginOptions>(
 		hooks: options.hooks,
 
 		endpoints,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: guardHooks(options.webhookHooks),
 		webhooks,
 		webhookSchemas,
 		pluginWebhookMatcher: match,

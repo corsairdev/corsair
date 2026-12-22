@@ -1,3 +1,4 @@
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 const numeric = z.union([z.number(), z.string()]);
@@ -1330,9 +1331,7 @@ const responseGraphQueryResponse = z.looseObject({
 const requestUpdateOrganizationRequest = z.looseObject({
 	setAiEnablement: z.string().optional(),
 	setDefaultAccountPermission: z.number().int().optional(),
-	setDefaultAgentPoolID: z
-		.union([z.string().min(1), z.number().int()])
-		.optional(),
+	setDefaultAgentPoolID: z.string().optional(),
 	setDefaultDeploymentRoleId: z
 		.union([z.string().min(1), z.number().int()])
 		.optional(),
@@ -3295,6 +3294,7 @@ export const pulumiEndpointInputSchemas = {
 	'policypacks.createPolicyPack': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestAppCreatePolicyPackRequest,
+		artifacts: z.strictObject({ archive: FileInputSchema }),
 	}),
 	'policypacks.deletePolicyPackOrgsPolicypacks': z.strictObject({
 		orgName: z.string().min(1),
@@ -3488,6 +3488,11 @@ export const pulumiEndpointInputSchemas = {
 		publisher: z.string().min(1),
 		name: z.string().min(1),
 		body: requestStartPackagePublishRequest,
+		artifacts: z.strictObject({
+			index: FileInputSchema,
+			installationConfiguration: FileInputSchema,
+			schema: FileInputSchema,
+		}),
 	}),
 	'registry.deletePublishPackageVersion': z.strictObject({
 		source: z.string().min(1),
@@ -3632,6 +3637,7 @@ export const pulumiEndpointInputSchemas = {
 		publisher: z.string().min(1),
 		name: z.string().min(1),
 		body: requestStartTemplatePublishRequest,
+		artifacts: z.strictObject({ archive: FileInputSchema }),
 	}),
 	'registry.deleteTemplateVersion': z.strictObject({
 		source: z.string().min(1),

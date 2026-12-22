@@ -2501,7 +2501,8 @@ export const routes = {
 		path: '/api/orgs/{orgName}/policypacks',
 		method: 'POST',
 		riskLevel: 'destructive',
-		description: 'Creates a new Policy Pack for an organization.',
+		description:
+			'Start publication and upload the supplied files using the provider’s private upload URLs. Complete the publication separately.',
 		fixed: {},
 		status: 201,
 		form: false,
@@ -2988,7 +2989,7 @@ export const routes = {
 		method: 'POST',
 		riskLevel: 'destructive',
 		description:
-			'Initiates the first step of a two-phase package version publish workflow.',
+			'Start publication and upload the supplied files using the provider’s private upload URLs. Complete the publication separately.',
 		fixed: {},
 		status: 202,
 		form: false,
@@ -3142,7 +3143,7 @@ export const routes = {
 		method: 'POST',
 		riskLevel: 'destructive',
 		description:
-			'Initiates the first step of a two-phase template version publish workflow.',
+			'Start publication and upload the supplied files using the provider’s private upload URLs. Complete the publication separately.',
 		fixed: {},
 		status: 202,
 		form: false,

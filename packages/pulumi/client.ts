@@ -1,9 +1,67 @@
 import { createHmac, randomBytes } from 'node:crypto';
+import { FileInputSchema, resolveFileInput } from 'corsair/http';
 
 // The provider issues a different credential for the lifetime of each update.
 // Neither the credential nor account secrets are included in the map key.
 const salt = randomBytes(32);
-const leases = new Map<string, { token: string; expires: number }>();
+type Lease = {
+	token: string;
+	expires: number;
+	lastActivity: number;
+	timer?: NodeJS.Timeout;
+};
+const leases = new Map<string, Lease>();
+function drop(id: string) {
+	clearTimeout(leases.get(id)?.timer);
+	leases.delete(id);
+}
+function schedule(id: string, lease: Lease, endpoint: string) {
+	const wait = Math.max(1000, lease.expires - Date.now() - 15000);
+	lease.timer = setTimeout(async () => {
+		if (leases.get(id) !== lease) return;
+		if (
+			lease.expires <= Date.now() ||
+			Date.now() - lease.lastActivity >= 900000
+		) {
+			drop(id);
+			return;
+		}
+		try {
+			const res = await fetch(endpoint, {
+				method: 'POST',
+				redirect: 'manual',
+				credentials: 'omit',
+				signal: AbortSignal.timeout(10000),
+				headers: {
+					Authorization: 'update-token ' + lease.token,
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+				},
+				body: JSON.stringify({ duration: 300 }),
+			});
+			if (!res.ok) {
+				await res.body?.cancel();
+				throw new Error('Lease renewal declined');
+			}
+			const data = JSON.parse(await read(res));
+			if (leases.get(id) !== lease) return;
+			if (
+				typeof data.token !== 'string' ||
+				!/^[!-~]+$/.test(data.token) ||
+				!Number.isFinite(data.tokenExpiration) ||
+				data.tokenExpiration * 1000 <= Date.now() + 15000
+			)
+				throw new Error('Invalid lease');
+			lease.token = data.token;
+			lease.expires = data.tokenExpiration * 1000;
+			schedule(id, lease, endpoint);
+		} catch {
+			if (leases.get(id) === lease) drop(id);
+		}
+	}, wait);
+	lease.timer.unref?.();
+}
+
 function leaseKey(
 	account: string,
 	args: Record<string, unknown>,
@@ -84,6 +142,16 @@ export async function send(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
+	const files = new Map<string, File>();
+	if (fields.artifacts && typeof fields.artifacts === 'object') {
+		for (const [name, source] of Object.entries(fields.artifacts)) {
+			const file = await resolveFileInput(FileInputSchema.parse(source), {
+				maxBytes: 256 * 1024 * 1024,
+			});
+			files.set(name, file.file);
+		}
+		fields.artifacts = undefined;
+	}
 	const target = path.replace(/\{([\w.-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
 		delete fields[name];
@@ -117,9 +185,10 @@ export async function send(
 	if (protectedUpdate) {
 		const lease = leases.get(cacheId);
 		if (!lease || Date.now() >= lease.expires) {
-			leases.delete(cacheId);
+			drop(cacheId);
 			throw new Error('Pulumi update lease missing or expired');
 		}
+		lease.lastActivity = Date.now();
 		headers.set('Authorization', 'update-token ' + lease.token);
 	} else headers.set('Authorization', 'token ' + key);
 	const body = fields.body;
@@ -193,7 +262,11 @@ export async function send(
 		);
 	}
 	try {
-		if (protectedUpdate && path.endsWith('/complete')) leases.delete(cacheId);
+		if (
+			(protectedUpdate && path.endsWith('/complete')) ||
+			path.endsWith('/cancel')
+		)
+			drop(cacheId);
 		const acceptsEmpty: readonly string[] = [
 			'organizations.getUsageSummaryDeployCompute',
 			'organizations.getUsageSummaryDiscoveredResourceHours',
@@ -235,13 +308,72 @@ export async function send(
 					typeof data.tokenExpiration === 'number'
 						? data.tokenExpiration * 1000
 						: Date.now() + 60000;
-				if (leases.size >= 256) leases.delete(leases.keys().next().value ?? '');
-				leases.set(leaseKey(resolved, args, update), {
+				if (leases.size >= 256) drop(leases.keys().next().value ?? '');
+				const ref = leaseKey(resolved, args, update);
+				drop(ref);
+				const current = {
 					token: data.token,
 					expires,
-				});
+					lastActivity: Date.now(),
+				};
+				leases.set(ref, current);
+				const kind =
+					typeof args.body === 'object' && args.body
+						? Reflect.get(args.body, 'kind')
+						: undefined;
+				const action =
+					typeof kind === 'string' &&
+					['preview', 'refresh', 'destroy', 'update'].includes(kind)
+						? kind
+						: 'update';
+				const base = path.endsWith('/begin-update')
+					? url.href.slice(0, -'/begin-update'.length) +
+						'/' +
+						action +
+						'/' +
+						encodeURIComponent(update)
+					: url.href.split('?')[0];
+				schedule(ref, current, base + '/renew_lease');
 			}
 			data.deployment = undefined;
+		}
+		if (files.size) {
+			for (const [name, file] of files) {
+				const address = data.uploadURLs?.[name] ?? data.uploadURI;
+				if (typeof address !== 'string') throw new Error('Missing upload URL');
+				const dest = new URL(address);
+				if (
+					dest.protocol !== 'https:' ||
+					dest.username ||
+					dest.password ||
+					dest.port ||
+					!/(?:^|\.)(?:amazonaws\.com|storage\.googleapis\.com|blob\.core\.windows\.net|pulumi\.com)$/.test(
+						dest.hostname,
+					)
+				)
+					throw new Error('Unexpected storage origin');
+				const uploadHeaders = new Headers();
+				for (const [k, v] of Object.entries(data.requiredHeaders ?? {})) {
+					if (
+						typeof v === 'string' &&
+						/^(?:content-type|content-md5|x-amz-.+|x-goog-.+|x-ms-.+)$/i.test(k)
+					)
+						uploadHeaders.set(k, v);
+				}
+				const uploaded = await fetch(dest, {
+					method: 'PUT',
+					body: file,
+					headers: uploadHeaders,
+					credentials: 'omit',
+					redirect: 'manual',
+					signal: AbortSignal.timeout(120000),
+				});
+				await uploaded.body?.cancel();
+				if (!uploaded.ok) throw new Error('Artifact upload failed');
+			}
+			data.uploadURLs = undefined;
+			data.uploadURI = undefined;
+			data.requiredHeaders = undefined;
 		}
 		return sanitize(data);
 	} catch (error) {
