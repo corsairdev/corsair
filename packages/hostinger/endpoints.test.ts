@@ -768,3 +768,73 @@ it('removes the webhook signing secret without deleting customer fields', async 
 	});
 	expect(JSON.stringify(result)).not.toContain(key);
 });
+
+it('requires explicit targeting when either segment list is supplied', async () => {
+	const ex = cases.find((x) => x.id === 'campaigns.update')!;
+	for (const field of ['segment_uuids', 'excluded_segment_uuids']) {
+		await expect(
+			call(ex.id, { ...ex.args, body: { [field]: ['segment'] } }),
+		).rejects.toThrow('body.all_contacts');
+	}
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(ex.response as object), metadata: [] }),
+	);
+	await expect(call(ex.id, ex.args)).resolves.toMatchObject({ metadata: [] });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body)).all_contacts).toBe(
+		false,
+	);
+});
+it('reads saved template HTML and uses it to create another template', async () => {
+	const html = '<p>Hello {{name}}</p>';
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ uuid: 't', template_content: html, title: null }),
+		)
+		.mockResolvedValueOnce(Response.json({ uuid: 'new' }));
+	const result = await api.reach.getTemplate({
+		profileUuid: 'p',
+		templateUuid: 't',
+	});
+	await api.reach.createTemplate({
+		profileUuid: 'p',
+		body: { template_content: result.template_content!, title: result.title },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		template_content: html,
+		title: null,
+	});
+});
+it('shows catalog variable requirements without returning generated access credentials', async () => {
+	const item = cases.find((x) => x.id === 'managedApps.getCatalogItem')!;
+	const variable = {
+		name: 'ACCESS_TOKEN',
+		type: 'password',
+		is_required: true,
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({ id: 1, variables: [{ ...variable, default: key }] }),
+	);
+	expect(await call(item.id, item.args)).toEqual({
+		id: 1,
+		variables: [variable],
+	});
+});
+it('distinguishes a verified domain from an unconnected profile', async () => {
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ pending: [], verified: [{ domain: 'example.org' }] }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				domain: null,
+				status: null,
+				suspended_sender_emails: null,
+			}),
+		);
+	const domains = await api.reach.listDomainVerifications({ profileUuid: 'p' });
+	expect(domains.verified[0]?.domain).toBe('example.org');
+	await expect(
+		api.reach.getSenderDomain({ profileUuid: 'p' }),
+	).resolves.toMatchObject({ domain: null, status: null });
+});

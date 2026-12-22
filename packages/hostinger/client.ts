@@ -73,6 +73,7 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'hosting.listPocketBaseBackends': ['superuser_password'],
 		'hosting.setPocketBaseSuperuser': ['superuser_password'],
 		'vps.get': ['root_password', 'vnc_password'],
+		'managedApps.getCatalogItem': ['variables.default'],
 		'vps.list': ['root_password', 'vnc_password'],
 	};
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {

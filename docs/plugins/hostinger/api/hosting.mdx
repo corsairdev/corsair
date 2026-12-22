@@ -157,7 +157,7 @@ await corsair.hostinger.api.hosting.clearRuntimeLogs({ username: 'example', doma
 
 `hosting.createBackup`
 
-Queue a backup of all hosting account files and databases. HTTP 202 means accepted, not complete. Check hosting.listBackupRequests before retrying.
+Request a full account backup of files and databases. A manual backup cannot be requested within 24 hours of the previous one. HTTP 202 means accepted, not complete. Check hosting.listBackupRequests before retrying.
 
 **Risk:** `write`
 
@@ -527,7 +527,7 @@ await corsair.hostinger.api.hosting.deleteCronJob({ username: 'example', uid: '0
 
 `hosting.deleteDatabase`
 
-Permanently delete the database and all its data.
+Permanently delete the database, its contents and its remote connections.
 
 **Risk:** `destructive`
 
@@ -747,7 +747,7 @@ await corsair.hostinger.api.hosting.deleteSubdomain({ username: 'example', domai
 
 `hosting.deleteWebsite`
 
-Delete the website and its files. Back up required data first.
+Permanently delete the website and its files. For an application with multiple domains this removes the entire application with all its domains.
 
 **Risk:** `destructive`
 
@@ -2994,7 +2994,17 @@ await corsair.hostinger.api.hosting.listWebsites({ page: 1, per_page: 1 });
 
 ```text
 {
-  created_at?: string | null
+  domain?: string | null,
+  vhost_type?: string | null,
+  is_enabled?: boolean | null,
+  username?: string | null,
+  client_id?: string | number | null,
+  order_id?: string | number | null,
+  created_at?: string | null,
+  root_directory?: string | null,
+  parent_domain?: string | null,
+  website_type?: string | null,
+  horizons_uuid?: string | number | null
 }[]
 ```
 </Accordion>
@@ -4070,7 +4080,7 @@ await corsair.hostinger.api.hosting.updatePhpOptions({
 
 `hosting.updatePhpVersion`
 
-Update PHP version. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.
+Change the site's PHP version. Find supported versions with hosting.getPhpDetails. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.
 
 **Risk:** `destructive`
 

@@ -3,6 +3,7 @@ import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 import { z } from 'zod';
 
 const maxBytes = 32 * 1024 * 1024;
+// Inputs may be file IDs, links or inline data. FileInputSchema validates the caller's value.
 export async function prepareUpload(value: unknown, max = maxBytes) {
 	try {
 		return await resolveFileInput(FileInputSchema.parse(value), {
@@ -62,6 +63,7 @@ async function send(url: URL, init: RequestInit) {
 		);
 	}
 }
+// The untrusted upload grant must pass the TUS schema before any credentials are used.
 export async function uploadSite(
 	data: unknown,
 	file: ResolvedFile,
@@ -116,6 +118,7 @@ export async function uploadSite(
 		throw new Error('Check the uploaded file before retrying');
 	return { path, byteLength: file.bytes.length };
 }
+// Validate the provider's untyped form grant before uploading the product image.
 export async function uploadProduct(data: unknown, file: ResolvedFile) {
 	const grant = signedForm.safeParse(data);
 	if (!grant.success) throw new Error('Invalid image grant');

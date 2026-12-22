@@ -367,6 +367,7 @@ export const endpoints = {
 		uploadFile: operation('hosting.uploadFile'),
 	},
 	managedApps: {
+		getCatalogItem: operation('managedApps.getCatalogItem'),
 		getAction: operation('managedApps.getAction'),
 		listActions: operation('managedApps.listActions'),
 		delete: operation('managedApps.delete'),
@@ -490,6 +491,10 @@ export const endpoints = {
 		uninstallThemes: operation('wordpress.uninstallThemes'),
 	},
 	reach: {
+		getSenderDomain: operation('reach.getSenderDomain'),
+		listDomainVerifications: operation('reach.listDomainVerifications'),
+		getTemplate: operation('reach.getTemplate'),
+		createTemplate: operation('reach.createTemplate'),
 		listProfiles: operation('reach.listProfiles'),
 		listTemplates: operation('reach.listTemplates'),
 	},

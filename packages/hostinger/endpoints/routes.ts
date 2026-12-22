@@ -73,7 +73,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/billing/v1/subscriptions/{subscriptionId}/upgrade',
 		description:
-			'Upgrade a paid subscription. The default payment method is charged automatically unless another is selected. HTTP 202 means pending payment. Check billing.listSubscriptions.',
+			'Charge the price difference for a subscription upgrade using the selected or default payment method. HTTP 202 means pending payment. Check billing.listSubscriptions.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -432,7 +432,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/domains/v1/transfers',
 		description:
-			'Start a paid domain transfer. Check the price and payment method first.',
+			'Start an inbound transfer using an already purchased transfer service. Unlock the domain and obtain its authorization code first. Check domains.listTransfers for completion.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -512,7 +512,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/invoices/exports',
 		description:
-			'Queue an invoice archive email to the recipient. HTTP 202 means accepted, not complete. Check ecommerce.listOrderInvoices before retrying.',
+			'Email only the store owner a 48-hour download link for the invoice ZIP and CSV register, including cancellation documents. Limit the range to 366 days and 10,000 invoices. HTTP 202 means accepted, not complete. Check ecommerce.listOrderInvoices before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -637,7 +637,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/integrations/printful/sync',
 		description:
-			'Synchronize Printful products. Product variants missing from Printful can be deleted. HTTP 202 means accepted, not complete. Check ecommerce.listProducts before retrying.',
+			'Synchronize listed Printful products. Removed variants are deleted. A product loses its listing if no variants remain. HTTP 202 means accepted, not complete. Check ecommerce.listProducts before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1159,7 +1159,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/backups',
 		description:
-			'Queue a backup of all hosting account files and databases. HTTP 202 means accepted, not complete. Check hosting.listBackupRequests before retrying.',
+			'Request a full account backup of files and databases. A manual backup cannot be requested within 24 hours of the previous one. HTTP 202 means accepted, not complete. Check hosting.listBackupRequests before retrying.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1332,7 +1332,8 @@ export const routes = {
 	'hosting.deleteDatabase': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/databases/{name}',
-		description: 'Permanently delete the database and all its data.',
+		description:
+			'Permanently delete the database, its contents and its remote connections.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1867,7 +1868,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/hosting/v1/websites/{domain}',
 		description:
-			'Delete the website and its files. Back up required data first.',
+			'Permanently delete the website and its files. For an application with multiple domains this removes the entire application with all its domains.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1891,7 +1892,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/php/version',
 		description:
-			'Update PHP version. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
+			"Change the site's PHP version. Find supported versions with hosting.getPhpDetails. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1924,7 +1925,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}',
 		description:
-			'Delete application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Permanently delete the installed app, containers, data volumes and project files including .env. None of this data can be restored. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1932,7 +1933,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}/deploy',
 		description:
-			'Deploy application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Install a catalog app on an empty VM or redeploy the installed app with a new .env. Send the full current .env on redeploy because omitted generated settings get new values. The compose file is retained. Check managedApps.getCatalogItem for required settings. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1956,7 +1957,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/restart',
 		description:
-			'Restart application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Restart the installed app containers on a running VM. The app will be temporarily unavailable. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1965,7 +1966,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/start',
 		description:
-			'Start application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Start the stopped app containers on a running VM. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1973,7 +1974,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/stop',
 		description:
-			'Stop application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Stop the app containers on a running VM. Files and volumes remain. Restarting the VM does not restart a stopped app. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1981,7 +1982,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/update',
 		description:
-			'Update application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Pull the latest images and recreate the app containers on a running VM. This interrupts the app. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1997,7 +1998,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore',
 		description:
-			'Replace the virtual machine contents with a backup. Current data will be lost. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Restore a completed backup, overwriting all later changes and deleting the current snapshot. The VM restarts. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2023,7 +2024,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}',
 		description:
-			'Remove firewall. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Permanently delete this firewall and all its rules. The remaining firewalls take effect. With none enabled, all inbound traffic is allowed. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2031,7 +2032,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/disable',
 		description:
-			'Deactivate firewall on virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Disable the firewall without deleting its rules. Disabling the last enabled firewall allows all inbound traffic. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2039,7 +2040,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/enable',
 		description:
-			'Activate firewall on virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Enable this firewall on a running or stopped VM. Unmatched inbound traffic will be blocked. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2086,7 +2087,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/sync',
 		description:
-			'Sync firewalls. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Apply the rules of every enabled firewall to the VM. This can interrupt access. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2101,7 +2102,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot',
 		description:
-			'Replace the existing snapshot. The previous snapshot will be lost. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Replace the current snapshot permanently. The new snapshot is kept for one day. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2109,7 +2110,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot',
 		description:
-			'Delete virtual machine snapshot. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Delete the VM snapshot permanently. It cannot be restored. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2117,7 +2118,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot/restore',
 		description:
-			'Overwrite the virtual machine disk with the saved snapshot. Newer data will be lost. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Overwrite the disk and lose every change since the snapshot. The VM restarts and the snapshot is retained. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2142,7 +2143,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/recreate',
 		description:
-			'Reinstall the virtual machine with an application and erase existing disk data. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Permanently erase the VM files, apps and snapshot and reinstall the catalog app. Check managedApps.getCatalogItem for settings and managedApps.listActions for the subsequent deployment. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2150,7 +2151,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/move',
 		description:
-			'Move the virtual machine to another data center. This erases its disk. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Recreate the VM with new IPs, permanently losing disk data, SSH keys, root password and snapshot. A stopped or unreachable VM also loses its app. Old backups cannot be restored and expire after nine days. Only one successful move per 30 days. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2159,7 +2160,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup',
 		description:
-			'Setup virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Initialize a VM waiting for setup in the chosen data center. If installing an app, also follow its separate deploy action with managedApps.listActions. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2167,7 +2168,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/start',
 		description:
-			'Power on virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
+			'Start a stopped VM. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2238,7 +2239,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/vps/v1/firewall/{firewallId}/rules',
 		description:
-			'Replace the entire firewall rule list. Include all rules to keep.',
+			'Replace every rule in the firewall group atomically. Include all rules to retain. Sync affected VMs with sync or vps.syncFirewall.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2437,7 +2438,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/setup',
 		description:
-			'Set up the purchased VPS. Provide a password or SSH key. An automatically generated password is not shown.',
+			'Set up a purchased VPS in its initial state. Supply a password or SSH key because generated passwords are not shown.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2598,7 +2599,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/update',
 		description:
-			'Update WordPress core. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
+			'Install a minor update or selected WordPress core version. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2630,7 +2631,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/toggle',
 		description:
-			'Toggle maintenance mode. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
+			'Enable or disable maintenance mode for the installation. Enabling it interrupts normal visitor access. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2737,7 +2738,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}',
 		description:
-			'Delete WordPress installation. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
+			'Delete this WordPress installation. Optional removal of its files and database destroys their contents. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2745,7 +2746,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle',
 		description:
-			'Toggle Memcached object cache. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
+			'Enable or disable the Memcached object cache for this WordPress installation. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2761,7 +2762,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy',
 		description:
-			'Deploy WordPress plugin. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
+			'Deploy a plugin from an uploaded directory on the selected WordPress installation. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2793,7 +2794,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/themes/deploy',
 		description:
-			'Deploy WordPress theme. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
+			'Deploy a theme from an uploaded directory on the selected WordPress installation. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2885,7 +2886,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/reach/v1/profiles/{profileUuid}/contacts',
 		description:
-			'Add an email address to the audience. For existing contacts only missing custom values are filled.',
+			'Add a contact to the mailing audience. Existing contacts keep populated fields. Double opt-in sends the new contact a confirmation email and leaves them pending.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2893,7 +2894,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/reach/v1/profiles/{profileUuid}/contacts/bulk',
 		description:
-			'Add contacts to the mailing audience in bulk. Check contacts.list before retrying.',
+			'Start a background contact import. Success means queued. Existing contacts keep populated fields. Double opt-in sends new contacts a confirmation email. Check contacts.list before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -3040,7 +3041,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/reach/v1/profiles/{profileUuid}/campaigns',
 		description:
-			'Create an unsent campaign draft with a verified sender. Find a template with reach.listTemplates.',
+			'Create an unsent draft with a verified sender. Check reach.getSenderDomain and choose a template from reach.listTemplates or reach.createTemplate.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -3048,7 +3049,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/reach/v1/profiles/{profileUuid}/campaigns/{campaignUuid}',
 		description:
-			'Change campaign details or recipients. Include the complete segment lists when replacing the audience.',
+			'Edit a draft, scheduled or failed campaign. Editing a failed campaign returns it to draft. Supply all_contacts with either segment list. Segment lists replace the current audience. Omit all audience fields to preserve it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -3074,6 +3075,46 @@ export const routes = {
 		description:
 			'Replace the VPS root password. Use 12 to 50 characters including upper and lower case, a digit and a supported symbol. Check vps.getAction.',
 		riskLevel: 'destructive',
+		empty: false,
+	},
+	'reach.createTemplate': {
+		method: 'POST',
+		path: '/api/reach/v1/profiles/{profileUuid}/templates',
+		description:
+			'Save a reusable HTML email template. The service sanitizes HTML. Use the returned uuid as template_uuid in campaigns.create or campaigns.update.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'reach.getTemplate': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/templates/{templateUuid}',
+		description:
+			'Read template HTML and unrendered personalization tags. Use the template_uuid from campaigns.get or reach.listTemplates.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'reach.listDomainVerifications': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/domains/verifications',
+		description:
+			'List pending and verified sender domains. Ownership verification alone does not connect a domain. Check reach.getSenderDomain before sending.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'reach.getSenderDomain': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/domains',
+		description:
+			'Check the connected sending domain and any suspended senders. A profile needs an active domain before campaigns.send. Null fields mean no domain is connected.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'managedApps.getCatalogItem': {
+		method: 'GET',
+		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}',
+		description:
+			'Inspect an app and required .env settings before deploying or recreating it. Generated defaults can contain credentials and are omitted. Find IDs with managedApps.listVirtualMachines and managedApps.listCatalogItems.',
+		riskLevel: 'read',
 		empty: false,
 	},
 } as const;

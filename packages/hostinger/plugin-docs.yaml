@@ -10,7 +10,7 @@ connect:
 overviewNote: |
   Site uploads accept files up to 32 MiB and product images up to 15 MB. Exports and generated images return Corsair files.
 
-  Generate an API token in hPanel under Account → API. Connect lists virtual machines. Use the numeric virtual machine ID for power, snapshot and firewall operations. Review charges before approval. Find cards with billing.listPaymentMethods. A 202 payment response is pending. Complete setup after payment without ordering again. Provide a password or SSH key for a VPS. Use reach.listProfiles for the profile UUID and check the audience with campaigns.get before sending. Mailboxes and email aliases are not supported. DNS changes can disrupt website and email access. For ecommerce notifications, store the whsec_ signing secret as webhook_signature. The receiver verifies Standard Webhooks signatures with a five-minute tolerance and returns event type and ID. Deduplicate by ID.
+  Generate an API token in hPanel under Account → API. Connect lists virtual machines. Use the numeric virtual machine ID for power, snapshot and firewall operations. Review charges before approval. Find cards with billing.listPaymentMethods. A 202 payment response is pending. Complete setup after payment without ordering again. Provide a password or SSH key for a VPS. Use reach.listProfiles for the profile UUID. Check reach.listDomainVerifications for ownership and reach.getSenderDomain for active status. Create an HTML template with reach.createTemplate and inspect the saved content with reach.getTemplate. Check recipients with campaigns.get before sending. Mailboxes and email aliases are not supported. DNS changes can disrupt website and email access. For ecommerce notifications, store the whsec_ signing secret as webhook_signature. The receiver verifies Standard Webhooks signatures with a five-minute tolerance and returns event type and ID. Deduplicate by ID.
 
   See the [Hostinger API reference](https://github.com/hostinger/api/blob/main/openapi.json).
 examples:
@@ -19,6 +19,16 @@ examples:
     title: "Get virtual machines."
     args: {}
 apiExamples:
+  managedApps.getCatalogItem:
+    args: {"virtualMachineId": 1, "catalogApplicationId": 1}
+  reach.getSenderDomain:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  reach.listDomainVerifications:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  reach.getTemplate:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "templateUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  reach.createTemplate:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"template_content": "<html><body><h1>Email Template</h1><p>Hello, traveler!</p></body></html>", "title": "Summer Sale Draft"}}
   vps.setRootPassword:
     args: {"virtualMachineId": 1, "body": {"password": "ExampleOnly-871"}}
   billing.listPaymentMethods:
@@ -26,7 +36,7 @@ apiExamples:
   campaigns.send:
     args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "campaignUuid": "01234567-89ab-4cde-8123-456789abcdef"}
   campaigns.update:
-    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "campaignUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"subject": "News", "template_uuid": "01234567-89ab-4cde-8123-456789abcdef", "segment_uuids": ["01234567-89ab-4cde-8123-456789abcdef"]}}
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "campaignUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"subject": "News", "template_uuid": "01234567-89ab-4cde-8123-456789abcdef", "segment_uuids": ["01234567-89ab-4cde-8123-456789abcdef"], "all_contacts": false}}
   campaigns.create:
     args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"sender_name": "Marketing Team", "sender_email": "marketing@example.com"}}
   campaigns.get:

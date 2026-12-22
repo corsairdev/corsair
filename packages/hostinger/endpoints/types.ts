@@ -3580,23 +3580,43 @@ export const hostingerEndpointInputSchemas = {
 	'campaigns.update': z.strictObject({
 		profileUuid: pathId,
 		campaignUuid: pathId,
-		body: z.strictObject({
-			title: z.string().max(255).optional(),
-			subject: z.string().max(255).optional(),
-			sender_name: z.string().max(50).optional(),
-			sender_email: z.string().optional(),
-			template_uuid: z.union([z.string(), z.number().int()]).optional(),
-			all_contacts: z.boolean().optional(),
-			segment_uuids: z.array(z.string()).optional(),
-			excluded_segment_uuids: z.array(z.string()).optional(),
-			metadata: z
-				.strictObject({
-					preheader: z.string().max(255).optional(),
-					source: z.string().max(255).optional(),
-				})
-				.nullable()
-				.optional(),
-		}),
+		body: z
+			.strictObject({
+				title: z.string().max(255).optional(),
+				subject: z.string().max(255).optional(),
+				sender_name: z.string().max(50).optional(),
+				sender_email: z.string().optional(),
+				template_uuid: z.union([z.string(), z.number().int()]).optional(),
+				all_contacts: z.boolean().optional(),
+				segment_uuids: z.array(z.string()).optional(),
+				excluded_segment_uuids: z.array(z.string()).optional(),
+				metadata: z
+					.strictObject({
+						preheader: z.string().max(255).optional(),
+						source: z.string().max(255).optional(),
+					})
+					.nullable()
+					.optional(),
+			})
+			.refine(
+				(value) =>
+					value.all_contacts !== undefined ||
+					(value.segment_uuids === undefined &&
+						value.excluded_segment_uuids === undefined),
+				{
+					path: ['all_contacts'],
+					message: 'Supply all_contacts when changing segment lists',
+				},
+			)
+			.refine(
+				(value) =>
+					value.excluded_segment_uuids === undefined ||
+					value.all_contacts === true,
+				{
+					path: ['excluded_segment_uuids'],
+					message: 'Excluded segments require all_contacts to be true',
+				},
+			),
 	}),
 	'campaigns.send': z.strictObject({
 		profileUuid: pathId,
@@ -3607,7 +3627,35 @@ export const hostingerEndpointInputSchemas = {
 		virtualMachineId: pathId,
 		body: z.strictObject({ password: z.string().min(12).max(50) }),
 	}),
+	'reach.createTemplate': z.strictObject({
+		profileUuid: pathId,
+		body: z.strictObject({
+			template_content: z.string(),
+			title: z.string().max(255).nullable().optional(),
+		}),
+	}),
+	'reach.getTemplate': z.strictObject({
+		profileUuid: pathId,
+		templateUuid: pathId,
+	}),
+	'reach.listDomainVerifications': z.strictObject({ profileUuid: pathId }),
+	'reach.getSenderDomain': z.strictObject({ profileUuid: pathId }),
+	'managedApps.getCatalogItem': z.strictObject({
+		virtualMachineId: pathId,
+		catalogApplicationId: pathId,
+	}),
 };
+const domainVerification = z.looseObject({
+	domain: z.string(),
+	verifications: z
+		.array(
+			z.looseObject({
+				type: z.string(),
+				records: z.array(z.string()).nullish(),
+			}),
+		)
+		.nullish(),
+});
 export const hostingerEndpointOutputSchemas = {
 	'billing.listCatalogItems': z.array(
 		z.looseObject({
@@ -5843,7 +5891,21 @@ export const hostingerEndpointOutputSchemas = {
 		.refine(hasResult, 'Missing response fields'),
 	'hosting.listWebsites': z
 		.looseObject({
-			data: z.array(z.looseObject({ created_at: z.string().nullish() })),
+			data: z.array(
+				z.looseObject({
+					domain: z.string().nullish(),
+					vhost_type: z.string().nullish(),
+					is_enabled: z.boolean().nullish(),
+					username: z.string().nullish(),
+					client_id: z.union([z.string(), z.number().int()]).nullish(),
+					order_id: z.union([z.string(), z.number().int()]).nullish(),
+					created_at: z.string().nullish(),
+					root_directory: z.string().nullish(),
+					parent_domain: z.string().nullish(),
+					website_type: z.string().nullish(),
+					horizons_uuid: z.union([z.string(), z.number().int()]).nullish(),
+				}),
+			),
 			meta: z
 				.looseObject({
 					current_page: numeric.nullish(),
@@ -7204,7 +7266,7 @@ export const hostingerEndpointOutputSchemas = {
 		status: z.string().nullish(),
 		type: z.string().nullish(),
 		is_all_contacts: z.boolean().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: z.union([z.record(z.string(), z.json()), z.tuple([])]).nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
@@ -7218,7 +7280,7 @@ export const hostingerEndpointOutputSchemas = {
 		status: z.string().nullish(),
 		type: z.string().nullish(),
 		is_all_contacts: z.boolean().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: z.union([z.record(z.string(), z.json()), z.tuple([])]).nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
@@ -7243,5 +7305,50 @@ export const hostingerEndpointOutputSchemas = {
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
+	}),
+	'reach.createTemplate': z.looseObject({
+		uuid: pathId.nullable(),
+		title: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+	'reach.getTemplate': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		title: z.string().nullish(),
+		template_content: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+	'reach.listDomainVerifications': z.object({
+		pending: z.array(domainVerification),
+		verified: z.array(domainVerification),
+	}),
+	'reach.getSenderDomain': z.looseObject({
+		domain: z.string().nullable(),
+		status: z.string().nullable(),
+		suspended_sender_emails: z.array(z.string()).nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+	'managedApps.getCatalogItem': z.looseObject({
+		id: pathId,
+		name: z.string().nullish(),
+		slug: z.string().nullish(),
+		category: z.string().nullish(),
+		version: z.string().nullish(),
+		variables: z
+			.array(
+				z.looseObject({
+					name: z.string(),
+					label: z.string().nullish(),
+					description: z.string().nullish(),
+					type: z.string().nullish(),
+					is_input_visible: z.boolean().nullish(),
+					is_required: z.boolean().nullish(),
+					role: z.string().nullish(),
+					provider: z.string().nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 };
