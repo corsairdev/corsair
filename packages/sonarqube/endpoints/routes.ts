@@ -2941,9 +2941,9 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Activate rules.',
 		fixed: {},
-		status: 204,
+		status: 200,
 		form: true,
-		reply: 'empty',
+		reply: 'json',
 		encoding: 'form',
 	},
 	'qualityProfiles.addProject': {
@@ -3007,9 +3007,9 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Deactivate rules.',
 		fixed: {},
-		status: 204,
+		status: 200,
 		form: true,
-		reply: 'empty',
+		reply: 'json',
 		encoding: 'form',
 	},
 	'qualityProfiles.delete': {

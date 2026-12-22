@@ -1927,6 +1927,7 @@ export const sonarqubeEndpointInputSchemas = {
 		}),
 	}),
 	'permissions.searchTemplates': z.strictObject({
+		organization: z.string().optional(),
 		p: z.number().int().optional(),
 		ps: z.number().int().optional(),
 		q: z.string().optional(),
@@ -2070,8 +2071,11 @@ export const sonarqubeEndpointInputSchemas = {
 	'qualityGates.destroy': z.strictObject({
 		body: z.looseObject({ name: z.string() }),
 	}),
-	'qualityGates.getByProject': z.strictObject({ project: z.string() }),
-	'qualityGates.list': z.strictObject({}),
+	'qualityGates.getByProject': z.strictObject({
+		organization: z.string().optional(),
+		project: z.string(),
+	}),
+	'qualityGates.list': z.strictObject({ organization: z.string().optional() }),
 	'qualityGates.projectStatus': z.strictObject({
 		analysisId: z.string().optional(),
 		branch: z.string().optional(),
@@ -2089,7 +2093,9 @@ export const sonarqubeEndpointInputSchemas = {
 		body: z.looseObject({ currentName: z.string(), name: z.string() }),
 	}),
 	'qualityGates.search': z.strictObject({
-		gateName: z.string(),
+		organization: z.string().optional(),
+		gateId: z.string().optional(),
+		gateName: z.string().optional(),
 		page: z.number().int().optional(),
 		pageSize: z.string().optional(),
 		query: z.string().optional(),
@@ -2115,7 +2121,10 @@ export const sonarqubeEndpointInputSchemas = {
 	'qualityGates.setAsDefault': z.strictObject({
 		body: z.looseObject({ name: z.string() }),
 	}),
-	'qualityGates.show': z.strictObject({ name: z.string() }),
+	'qualityGates.show': z.strictObject({
+		organization: z.string().optional(),
+		name: z.string(),
+	}),
 	'qualityGates.updateCondition': z.strictObject({
 		body: z.looseObject({
 			error: z.string(),
@@ -2141,25 +2150,91 @@ export const sonarqubeEndpointInputSchemas = {
 		body: z.looseObject({
 			activation: z.boolean().optional(),
 			active_impactSeverities: z
-				.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			active_severities: z
-				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			asc: z.boolean().optional(),
 			available_since: z.string().optional(),
 			cleanCodeAttributeCategories: z
-				.enum(['ADAPTABLE', 'CONSISTENT', 'INTENTIONAL', 'RESPONSIBLE'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum([
+										'ADAPTABLE',
+										'CONSISTENT',
+										'INTENTIONAL',
+										'RESPONSIBLE',
+									])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			compareToProfile: z.string().optional(),
 			cwe: z.string().optional(),
 			impactSeverities: z
-				.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			impactSoftwareQualities: z
-				.enum(['MAINTAINABILITY', 'RELIABILITY', 'SECURITY'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['MAINTAINABILITY', 'RELIABILITY', 'SECURITY'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
-			inheritance: z.enum(['INHERITED', 'NONE', 'OVERRIDES']).optional(),
+			inheritance: z
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z.enum(['INHERITED', 'NONE', 'OVERRIDES']).safeParse(item)
+									.success,
+						),
+				)
+				.optional(),
 			is_template: z.boolean().optional(),
 			languages: z.string().optional(),
 			'owaspMobileTop10-2024': z
@@ -2181,7 +2256,17 @@ export const sonarqubeEndpointInputSchemas = {
 				.enum(['insecure-interaction', 'porous-defenses', 'risky-resource'])
 				.optional(),
 			severities: z
-				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			sonarsourceSecurity: z
 				.enum([
@@ -2212,7 +2297,19 @@ export const sonarqubeEndpointInputSchemas = {
 					'xxe',
 				])
 				.optional(),
-			statuses: z.enum(['BETA', 'DEPRECATED', 'READY', 'REMOVED']).optional(),
+			statuses: z
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BETA', 'DEPRECATED', 'READY', 'REMOVED'])
+									.safeParse(item).success,
+						),
+				)
+				.optional(),
 			tags: z.string().optional(),
 			targetKey: z.string(),
 			targetSeverity: z
@@ -2220,7 +2317,22 @@ export const sonarqubeEndpointInputSchemas = {
 				.optional(),
 			template_key: z.string().optional(),
 			types: z
-				.enum(['BUG', 'CODE_SMELL', 'SECURITY_HOTSPOT', 'VULNERABILITY'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum([
+										'BUG',
+										'CODE_SMELL',
+										'SECURITY_HOTSPOT',
+										'VULNERABILITY',
+									])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 		}),
 	}),
@@ -2251,25 +2363,91 @@ export const sonarqubeEndpointInputSchemas = {
 		body: z.looseObject({
 			activation: z.boolean().optional(),
 			active_impactSeverities: z
-				.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			active_severities: z
-				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			asc: z.boolean().optional(),
 			available_since: z.string().optional(),
 			cleanCodeAttributeCategories: z
-				.enum(['ADAPTABLE', 'CONSISTENT', 'INTENTIONAL', 'RESPONSIBLE'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum([
+										'ADAPTABLE',
+										'CONSISTENT',
+										'INTENTIONAL',
+										'RESPONSIBLE',
+									])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			compareToProfile: z.string().optional(),
 			cwe: z.string().optional(),
 			impactSeverities: z
-				.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BLOCKER', 'HIGH', 'INFO', 'LOW', 'MEDIUM'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			impactSoftwareQualities: z
-				.enum(['MAINTAINABILITY', 'RELIABILITY', 'SECURITY'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['MAINTAINABILITY', 'RELIABILITY', 'SECURITY'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
-			inheritance: z.enum(['INHERITED', 'NONE', 'OVERRIDES']).optional(),
+			inheritance: z
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z.enum(['INHERITED', 'NONE', 'OVERRIDES']).safeParse(item)
+									.success,
+						),
+				)
+				.optional(),
 			is_template: z.boolean().optional(),
 			languages: z.string().optional(),
 			'owaspMobileTop10-2024': z
@@ -2290,7 +2468,17 @@ export const sonarqubeEndpointInputSchemas = {
 				.enum(['insecure-interaction', 'porous-defenses', 'risky-resource'])
 				.optional(),
 			severities: z
-				.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BLOCKER', 'CRITICAL', 'INFO', 'MAJOR', 'MINOR'])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 			sonarsourceSecurity: z
 				.enum([
@@ -2321,12 +2509,39 @@ export const sonarqubeEndpointInputSchemas = {
 					'xxe',
 				])
 				.optional(),
-			statuses: z.enum(['BETA', 'DEPRECATED', 'READY', 'REMOVED']).optional(),
+			statuses: z
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum(['BETA', 'DEPRECATED', 'READY', 'REMOVED'])
+									.safeParse(item).success,
+						),
+				)
+				.optional(),
 			tags: z.string().optional(),
 			targetKey: z.string(),
 			template_key: z.string().optional(),
 			types: z
-				.enum(['BUG', 'CODE_SMELL', 'SECURITY_HOTSPOT', 'VULNERABILITY'])
+				.string()
+				.refine((value) =>
+					value
+						.split(',')
+						.every(
+							(item) =>
+								z
+									.enum([
+										'BUG',
+										'CODE_SMELL',
+										'SECURITY_HOTSPOT',
+										'VULNERABILITY',
+									])
+									.safeParse(item).success,
+						),
+				)
 				.optional(),
 		}),
 	}),
@@ -2511,7 +2726,10 @@ export const sonarqubeEndpointInputSchemas = {
 	'webhooks.delete': z.strictObject({
 		body: z.looseObject({ webhook: z.string() }),
 	}),
-	'webhooks.list': z.strictObject({ project: z.string().optional() }),
+	'webhooks.list': z.strictObject({
+		organization: z.string().optional(),
+		project: z.string().optional(),
+	}),
 	'webhooks.update': z.strictObject({
 		body: z.looseObject({
 			name: z.string(),
@@ -4112,13 +4330,21 @@ export const sonarqubeEndpointOutputSchemas = {
 	'qualityGates.show': jsonObject,
 	'qualityGates.updateCondition': z.null(),
 	'qualityProfiles.activateRule': z.null(),
-	'qualityProfiles.activateRules': z.null(),
+	'qualityProfiles.activateRules': z.looseObject({
+		succeeded: numeric.nullish(),
+		failed: numeric.nullish(),
+		errors: z.array(z.json()).nullish(),
+	}),
 	'qualityProfiles.addProject': z.null(),
 	'qualityProfiles.changeParent': z.null(),
 	'qualityProfiles.copy': jsonObject,
 	'qualityProfiles.create': jsonObject,
 	'qualityProfiles.deactivateRule': z.null(),
-	'qualityProfiles.deactivateRules': z.null(),
+	'qualityProfiles.deactivateRules': z.looseObject({
+		succeeded: numeric.nullish(),
+		failed: numeric.nullish(),
+		errors: z.array(z.json()).nullish(),
+	}),
 	'qualityProfiles.delete': z.null(),
 	'qualityProfiles.removeProject': z.null(),
 	'qualityProfiles.rename': z.null(),
