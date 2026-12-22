@@ -1378,6 +1378,7 @@ export const BaseProviders = [
 	'simplelocalize',
 	'simplero',
 	'simplesat',
+	'sinch',
 	'site24x7',
 	'siteleaf',
 	'sitespeakai',
@@ -3072,6 +3073,7 @@ export const ProviderDisplayNames = {
 	simplelocalize: 'SimpleLocalize',
 	simplero: 'Simplero',
 	simplesat: 'Simplesat',
+	sinch: 'Sinch',
 	site24x7: 'Site24x7',
 	siteleaf: 'Siteleaf',
 	sitespeakai: 'SiteSpeakAI',
@@ -4773,6 +4775,7 @@ export type AllProviders =
 	| 'simplelocalize'
 	| 'simplero'
 	| 'simplesat'
+	| 'sinch'
 	| 'site24x7'
 	| 'siteleaf'
 	| 'sitespeakai'
