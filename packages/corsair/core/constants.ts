@@ -54,6 +54,7 @@ export const BaseProviders = [
 	'aimfox',
 	'aimlapi',
 	'aimtell',
+	'airbyte',
 	'aircall',
 	'airflow',
 	'airparser',
@@ -1070,6 +1071,7 @@ export const BaseProviders = [
 	'ocrspace',
 	'ocrwebservice',
 	'octen',
+	'octopusdeploy',
 	'odoo',
 	'ohdear',
 	'okendo',
@@ -1381,6 +1383,8 @@ export const BaseProviders = [
 	'shortio',
 	'shortpixel',
 	'shotstack',
+	'sidetracker',
+	'signalwire',
 	'signeasy',
 	'signnow',
 	'signpath',
@@ -1457,6 +1461,7 @@ export const BaseProviders = [
 	'stytch',
 	'suitedash',
 	'sumble',
+	'sumologic',
 	'superchat',
 	'supermemory',
 	'supersaas',
@@ -1764,6 +1769,7 @@ export const ProviderDisplayNames = {
 	aimfox: 'Aimfox',
 	aimlapi: 'AI/ML API',
 	aimtell: 'Aimtell',
+	airbyte: 'Airbyte',
 	aircall: 'Aircall',
 	airflow: 'Apache Airflow',
 	airparser: 'Airparser',
@@ -2780,6 +2786,7 @@ export const ProviderDisplayNames = {
 	ocrspace: 'OCR.space',
 	ocrwebservice: 'OcrWebService',
 	octen: 'Octen',
+	octopusdeploy: 'Octopus Deploy',
 	odoo: 'Odoo',
 	ohdear: 'Oh Dear',
 	okendo: 'Okendo',
@@ -3091,6 +3098,8 @@ export const ProviderDisplayNames = {
 	shortio: 'Short.io',
 	shortpixel: 'ShortPixel',
 	shotstack: 'Shotstack',
+	sidetracker: 'Sidetracker',
+	signalwire: 'SignalWire',
 	signeasy: 'Signeasy',
 	signnow: 'SignNow',
 	signpath: 'SignPath',
@@ -3167,6 +3176,7 @@ export const ProviderDisplayNames = {
 	stytch: 'Stytch',
 	suitedash: 'SuiteDash',
 	sumble: 'Sumble',
+	sumologic: 'Sumo Logic',
 	superchat: 'Superchat',
 	supermemory: 'Supermemory',
 	supersaas: 'SuperSaaS',
@@ -3481,6 +3491,7 @@ export type AllProviders =
 	| 'aimfox'
 	| 'aimlapi'
 	| 'aimtell'
+	| 'airbyte'
 	| 'aircall'
 	| 'airflow'
 	| 'airparser'
@@ -4497,6 +4508,7 @@ export type AllProviders =
 	| 'ocrspace'
 	| 'ocrwebservice'
 	| 'octen'
+	| 'octopusdeploy'
 	| 'odoo'
 	| 'ohdear'
 	| 'okendo'
@@ -4808,6 +4820,8 @@ export type AllProviders =
 	| 'shortio'
 	| 'shortpixel'
 	| 'shotstack'
+	| 'sidetracker'
+	| 'signalwire'
 	| 'signeasy'
 	| 'signnow'
 	| 'signpath'
@@ -4884,6 +4898,7 @@ export type AllProviders =
 	| 'stytch'
 	| 'suitedash'
 	| 'sumble'
+	| 'sumologic'
 	| 'superchat'
 	| 'supermemory'
 	| 'supersaas'
