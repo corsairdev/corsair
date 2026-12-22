@@ -264,6 +264,39 @@ it('reports an oversized response explicitly', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
+it('round trips the SMS log cursor', async () => {
+	const cursor = 'next+/page=';
+	const c = cases[0]!;
+	mock
+		.mockResolvedValueOnce(
+			reply({ results: [], cursor: { nextCursor: cursor } }, 200),
+		)
+		.mockResolvedValueOnce(reply(c.response, 200));
+	const page = await api.sms.listLogs({ useCursor: true });
+	await api.sms.listLogs({
+		useCursor: true,
+		cursor: page.cursor?.nextCursor ?? undefined,
+	});
+	expect(
+		new URL(String(mock.mock.calls[1]![0])).searchParams.get('cursor'),
+	).toBe(cursor);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'sms.listLogs')!;
 	const content = {

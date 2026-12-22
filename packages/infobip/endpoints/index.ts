@@ -19,8 +19,13 @@ function operation<K extends Id>(
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
+			const issue = input.error.issues[0];
 			const path =
-				input.error.issues[0]?.path.map(String).join('.') || 'request';
+				issue?.path.map(String).join('.') ||
+				(issue?.code === 'invalid_union'
+					? issue.errors[0]?.[0]?.path.map(String).join('.')
+					: undefined) ||
+				'request';
 			throw new Error('Invalid Infobip ' + id + ' input at ' + path);
 		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
