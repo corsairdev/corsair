@@ -1090,21 +1090,38 @@ export const hetznerEndpointInputSchemas = {
 				.transform(Number)
 				.pipe(z.number().int().positive()),
 		]),
-		body: z.strictObject({
-			type: z.enum(['server', 'label_selector', 'ip']),
-			server: z
-				.strictObject({
-					id: z.union([
-						z.number().int(),
-						z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
-					]),
-					ip: z.string().optional(),
-				})
-				.optional(),
-			label_selector: z.strictObject({ selector: z.string() }).optional(),
-			ip: z.strictObject({ ip: z.string() }).optional(),
-			use_private_ip: z.boolean().optional(),
-		}),
+		body: z
+			.strictObject({
+				type: z.enum(['server', 'label_selector', 'ip']),
+				server: z
+					.strictObject({
+						id: z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						]),
+						ip: z.string().optional(),
+					})
+					.optional(),
+				label_selector: z
+					.strictObject({ selector: z.string().min(1) })
+					.optional(),
+				ip: z.strictObject({ ip: z.string().min(1) }).optional(),
+				use_private_ip: z.boolean().optional(),
+			})
+			.superRefine((target, ctx) => {
+				for (const kind of ['server', 'label_selector', 'ip'] as const) {
+					if ((kind === target.type) !== (target[kind] !== undefined))
+						ctx.addIssue({
+							code: 'custom',
+							path: [kind],
+							message: 'Supply only the target that matches type',
+						});
+				}
+			}),
 	}),
 	'loadBalancers.attachToNetwork': z.strictObject({
 		id: z.union([
@@ -1218,20 +1235,37 @@ export const hetznerEndpointInputSchemas = {
 				.transform(Number)
 				.pipe(z.number().int().positive()),
 		]),
-		body: z.strictObject({
-			type: z.enum(['server', 'label_selector', 'ip']),
-			server: z
-				.strictObject({
-					id: z.union([
-						z.number().int(),
-						z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
-					]),
-					ip: z.string().optional(),
-				})
-				.optional(),
-			label_selector: z.strictObject({ selector: z.string() }).optional(),
-			ip: z.strictObject({ ip: z.string() }).optional(),
-		}),
+		body: z
+			.strictObject({
+				type: z.enum(['server', 'label_selector', 'ip']),
+				server: z
+					.strictObject({
+						id: z.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						]),
+						ip: z.string().optional(),
+					})
+					.optional(),
+				label_selector: z
+					.strictObject({ selector: z.string().min(1) })
+					.optional(),
+				ip: z.strictObject({ ip: z.string().min(1) }).optional(),
+			})
+			.superRefine((target, ctx) => {
+				for (const kind of ['server', 'label_selector', 'ip'] as const) {
+					if ((kind === target.type) !== (target[kind] !== undefined))
+						ctx.addIssue({
+							code: 'custom',
+							path: [kind],
+							message: 'Supply only the target that matches type',
+						});
+				}
+			}),
 	}),
 	'loadBalancers.updateService': z.strictObject({
 		id: z.union([
@@ -2855,6 +2889,15 @@ export const hetznerEndpointInputSchemas = {
 		}),
 	}),
 };
+const publicAddress = z.looseObject({
+	id: z.union([z.string(), z.number()]).nullish(),
+	ip: z.string().nullish(),
+	blocked: z.boolean().nullish(),
+});
+const publicNetwork = z.looseObject({
+	ipv4: publicAddress.nullish(),
+	ipv6: publicAddress.nullish(),
+});
 export const hetznerEndpointOutputSchemas = {
 	'actions.list': z
 		.looseObject({
@@ -3456,7 +3499,7 @@ export const hetznerEndpointOutputSchemas = {
 		load_balancer: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
-			public_net: z.looseObject({}).nullish(),
+			public_net: publicNetwork.nullish(),
 			private_net: z.array(z.json()).nullish(),
 			location: z
 				.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
@@ -3516,7 +3559,7 @@ export const hetznerEndpointOutputSchemas = {
 		load_balancer: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
-			public_net: z.looseObject({}).nullish(),
+			public_net: publicNetwork.nullish(),
 			private_net: z.array(z.json()).nullish(),
 			location: z
 				.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
@@ -3539,7 +3582,7 @@ export const hetznerEndpointOutputSchemas = {
 		load_balancer: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
-			public_net: z.looseObject({}).nullish(),
+			public_net: publicNetwork.nullish(),
 			private_net: z.array(z.json()).nullish(),
 			location: z
 				.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
@@ -4267,12 +4310,13 @@ export const hetznerEndpointOutputSchemas = {
 			'Expected servers collection',
 		),
 	'servers.create': z.looseObject({
+		root_password: z.string().nullish(),
 		server: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			status: z.string().nullish(),
 			created: z.string().nullish(),
-			public_net: z.looseObject({}).nullish(),
+			public_net: publicNetwork.nullish(),
 			private_net: z.array(z.json()).nullish(),
 			server_type: z
 				.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
@@ -4367,7 +4411,7 @@ export const hetznerEndpointOutputSchemas = {
 			name: z.string().nullish(),
 			status: z.string().nullish(),
 			created: z.string().nullish(),
-			public_net: z.looseObject({}).nullish(),
+			public_net: publicNetwork.nullish(),
 			private_net: z.array(z.json()).nullish(),
 			server_type: z
 				.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
@@ -4420,7 +4464,7 @@ export const hetznerEndpointOutputSchemas = {
 			name: z.string().nullish(),
 			status: z.string().nullish(),
 			created: z.string().nullish(),
-			public_net: z.looseObject({}).nullish(),
+			public_net: publicNetwork.nullish(),
 			private_net: z.array(z.json()).nullish(),
 			server_type: z
 				.looseObject({ id: z.json().nullish(), name: z.json().nullish() })
@@ -4709,6 +4753,7 @@ export const hetznerEndpointOutputSchemas = {
 		}),
 	}),
 	'servers.rebuild': z.looseObject({
+		root_password: z.string().nullish(),
 		action: z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
 			command: z.string().nullish(),

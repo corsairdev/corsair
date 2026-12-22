@@ -408,6 +408,8 @@ it('uses the provisioned server id to look up its public address', async () => {
 		}),
 	);
 	const server = await api.servers.get({ id: String(created.server.id) });
+	const address: string | null | undefined = server.server.public_net?.ipv4?.ip;
+	expect(address).toBe('192.0.2.15');
 	expect(server).toMatchObject({
 		server: { public_net: { ipv4: { ip: '192.0.2.15' } } },
 	});
@@ -674,4 +676,45 @@ it('accepts null address choices and an inherited record TTL', () => {
 			},
 		}).success,
 	).toBe(true);
+});
+
+it.each(['loadBalancers.addTarget', 'loadBalancers.removeTarget'] as const)(
+	'requires the matching target for %s',
+	async (id) => {
+		for (const type of ['server', 'label_selector', 'ip'])
+			await expect(call(id, { id: 1, body: { type } })).rejects.toThrow(
+				'body.' + type,
+			);
+		expect(mock).not.toHaveBeenCalled();
+	},
+);
+it('only accepts SSH key metadata as a write', () => {
+	expect(endpointMeta['sshKeys.update'].riskLevel).toBe('write');
+	for (const field of ['public_key', 'force', 'overwrite', 'source'])
+		expect(
+			endpointSchemas['sshKeys.update'].input.safeParse({
+				id: 1,
+				body: { [field]: 'value' },
+			}).success,
+		).toBe(false);
+});
+it('types one-time passwords on create and rebuild', async () => {
+	const create = cases.find((x) => x.id === 'servers.create')!,
+		rebuild = cases.find((x) => x.id === 'servers.rebuild')!;
+	mock
+		.mockResolvedValueOnce(
+			Response.json({ ...(create.response as object), root_password: key }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ ...(rebuild.response as object), root_password: null }),
+		);
+	const result = await api.servers.create({
+		body: { name: 'demo', server_type: 'cx23', image: 'ubuntu-24.04' },
+	});
+	const password: string | null | undefined = result.root_password;
+	expect(password).toBe(key);
+	expect(
+		(await api.servers.rebuild({ id: 1, body: { image: 'ubuntu-24.04' } }))
+			.root_password,
+	).toBeNull();
 });

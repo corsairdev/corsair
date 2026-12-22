@@ -393,7 +393,8 @@ export const routes = {
 	'loadBalancers.addTarget': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/add_target',
-		description: 'Adds a target to a Load Balancer.',
+		description:
+			'Route traffic to a server, label selector or IP. Include the target details matching the selected type.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -466,7 +467,8 @@ export const routes = {
 	'loadBalancers.removeTarget': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/remove_target',
-		description: 'Removes a target from a Load Balancer.',
+		description:
+			'Stop routing traffic to the specified server, label selector or IP. Include the target details matching the selected type.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -995,8 +997,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/ssh_keys/{id}',
 		description:
-			'Update ssh key metadata. Supplying labels replaces the whole label map. Include every label to keep.',
-		riskLevel: 'destructive',
+			'Rename the SSH key or edit its labels without changing the public key. Supplying labels replaces all existing labels.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'sshKeys.delete': {
@@ -1067,7 +1069,8 @@ export const routes = {
 	'volumes.attach': {
 		method: 'POST',
 		path: '/volumes/{id}/actions/attach',
-		description: 'Attaches a Volume to a Resource.',
+		description:
+			'Attach the volume to a server in the same location. Set assignee.type to server and supply its ID.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1213,7 +1216,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}',
 		description:
-			'Update zone metadata. Supplying labels replaces the whole label map. Include every label to keep.',
+			'Replace all labels of one record set in a primary zone. Include every label you want to keep. DNS records are unchanged.',
 		riskLevel: 'write',
 		empty: false,
 	},
