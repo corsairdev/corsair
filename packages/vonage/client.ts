@@ -209,7 +209,7 @@ export async function send(
 			if (!data.trim()) return null;
 			return scrub(JSON.parse(data));
 		}
-		if (id === 'media.download') {
+		if (id === 'media.download' || id === 'reports.downloadReport') {
 			const contentType = response.headers.get('content-type');
 			if (
 				!contentType ||

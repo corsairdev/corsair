@@ -90,11 +90,15 @@ it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
 		mock.mockResolvedValueOnce(
-			c.id === 'media.download'
+			c.id === 'reports.downloadReport'
 				? new Response(new Uint8Array([1, 2, 3]), {
-						headers: { 'Content-Type': 'application/octet-stream' },
+						headers: { 'Content-Type': 'application/zip' },
 					})
-				: reply(c.response, c.status),
+				: c.id === 'media.download'
+					? new Response(new Uint8Array([1, 2, 3]), {
+							headers: { 'Content-Type': 'application/octet-stream' },
+						})
+					: reply(c.response, c.status),
 		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
@@ -240,6 +244,18 @@ it('updates one callback without sending undefined fields', async () => {
 			msisdn: '447700900000',
 			app_id: 'app-1',
 		}).success,
+	).toBe(true);
+});
+it('accepts a video connector receipt and a single ID or name', () => {
+	expect(
+		endpointSchemas['video.connect'].output.safeParse({
+			id: 'connector',
+			connectionId: 'call',
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['applications.getUser'].input.safeParse({ id: 'user' })
+			.success,
 	).toBe(true);
 });
 it('keeps vendor content and customer map keys while removing credential fields', async () => {

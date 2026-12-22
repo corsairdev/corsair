@@ -97,10 +97,7 @@ export const vonageEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'applications.getUser': z.strictObject({
-		'id | name': z.string().min(1),
-		id: z.string().min(1),
-	}),
+	'applications.getUser': z.strictObject({ id: z.string().min(1) }),
 	'applications.updateUser': z.strictObject({
 		id: z.string().min(1),
 		body: z
@@ -498,10 +495,10 @@ export const vonageEndpointInputSchemas = {
 			client_ref: z.string().min(1).optional(),
 			code_length: z.number().int().optional(),
 			code: z.string().min(1).optional(),
-			brand: z.string().min(1).optional(),
+			brand: z.string().min(1),
 			template_id: z.string().min(1).optional(),
 			fraud_check: z.boolean().optional(),
-			workflow: z.array(z.record(z.string(), z.json())).optional(),
+			workflow: z.array(z.record(z.string(), z.json())).min(1),
 		}),
 	}),
 	'verify.cancelRequest': z.strictObject({ request_id: z.string().min(1) }),
@@ -2499,7 +2496,10 @@ export const vonageEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'verify.deleteTemplateFragment': z.null(),
-	'reports.downloadReport': z.record(z.string(), z.json()),
+	'reports.downloadReport': z.looseObject({
+		base64: z.string(),
+		contentType: z.string(),
+	}),
 	'subaccounts.retrieveSubaccountsList': z.looseObject({
 		_embedded: z
 			.looseObject({
@@ -3192,7 +3192,7 @@ export const vonageEndpointOutputSchemas = {
 	'video.updateBroadcastStreams': z.null(),
 	'video.startCaptions': z.looseObject({ captionsId: z.string() }),
 	'video.stopCaptions': z.union([z.null(), z.looseObject({})]),
-	'video.connect': z.looseObject({ id: z.string(), captionsId: z.string() }),
+	'video.connect': z.looseObject({ id: z.string(), connectionId: z.string() }),
 	'video.startRender': z.looseObject({
 		id: z.string().nullish(),
 		sessionId: z.string().nullish(),

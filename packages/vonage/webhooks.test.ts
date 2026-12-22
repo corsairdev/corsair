@@ -22,10 +22,10 @@ it.each(Object.entries(events))(
 	async (event, action) => {
 		const timestamp = String(Math.floor(Date.now() / 1000));
 		const message =
-			'messageId=msg_1' +
+			'messageId=msg_1&msisdn=12025550101' +
 			(event === 'delivery'
-				? '&status=delivered&timestamp=' + timestamp
-				: '&timestamp=' + timestamp + '&type=text');
+				? '&status=delivered&text=sensitive&timestamp=' + timestamp
+				: '&text=sensitive&timestamp=' + timestamp + '&type=text');
 		const rawBody =
 			message +
 			'&sig=' +
@@ -59,5 +59,6 @@ it.each(Object.entries(events))(
 		expect(delivered).toEqual(before.mock.calls[0]?.[1].payload);
 		expect(delivered).toMatchObject({ messageId: 'msg_1' });
 		expect(JSON.stringify(delivered)).not.toContain('sensitive');
+		expect(JSON.stringify(delivered)).not.toContain('12025550101');
 	},
 );
