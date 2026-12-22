@@ -1,0 +1,631 @@
+displayName: PrestaShop
+domain: prestashop-project.org
+category: commerce
+description: "Manage PrestaShop catalog, order, inventory, customer, tax and store records with XML writes and JSON reads."
+recommendedAuth: api_key
+readmeAuthLine: "On PrestaShop 9.0 or later, enable the webservice in Advanced Parameters, Webservice."
+connect:
+  fields:
+    api_key: {"required": true, "label": "Webservice key from Advanced Parameters, Webservice"}
+    base_url: {"required": true, "label": "PrestaShop site URL from your browser, including any installation subfolder", "example": "https://shop.example.org/sub/"}
+  check:
+    op: products.list
+    args: {"limit": "0,1"}
+overviewNote: |
+  On PrestaShop 9.0 or later, enable the webservice in Advanced Parameters, Webservice. Create a key with GET access to products and each resource you need. Also enable POST for creates, PATCH for partial changes and DELETE for removal on each relevant resource. Set baseUrl to the storefront root, including its installation directory. Use HTTPS except on loopback. Lists return IDs by default. Pass display equal to full for records, and use limit values such as 0,20 then 20,20 for pages. Use filter[id] for one ID or a bracketed range. The shop must forward the Authorization header. Writes convert body fields to XML. Use a map of numeric language IDs for translated values. Check the resource schema on your shop for mandatory fields. Use PATCH for partial updates. Plain text on a translated field overwrites all languages. A single read may omit empty and zero fields. An omitted active flag means off. Use associations.cart_rows on carts, associations.product_option_values on combinations and associations.categories on products. Pass filter[reference] or filter[date_add] with date set to 1. Select display fields with [id,name]. The core webservice does not define a signed outbound webhook. Unsigned module callbacks stay out. See the [API reference](https://devdocs.prestashop-project.org/9/webservice/getting-started/).
+examples:
+  read:
+    path: products.list
+    title: "List products by page or ID range."
+    args: {"limit": "0,1"}
+apiExamples:
+  products.list:
+    args: {"limit": "0,20", "display": "full"}
+  products.get:
+    args: {"id": 1}
+  products.create:
+    args: {"body": {"reference": "Example", "price": "12.50", "name": {"1": "Travel mug"}}}
+  products.update:
+    args: {"id": 1, "body": {"reference": "Example"}}
+  products.remove:
+    args: {"id": 1}
+  addresses.list:
+    args: {"limit": "0,20", "display": "full"}
+  addresses.get:
+    args: {"id": 1}
+  addresses.create:
+    args: {"body": {"id_country": 1, "alias": "Office", "lastname": "Smith", "firstname": "Alex", "address1": "10 Example Road", "city": "London"}}
+  addresses.update:
+    args: {"id": 1, "body": {"city": "London"}}
+  addresses.remove:
+    args: {"id": 1}
+  carriers.list:
+    args: {"limit": "0,20", "display": "full"}
+  carriers.get:
+    args: {"id": 1}
+  carriers.create:
+    args: {"body": {"name": "Travel mug", "active": 1, "delay": {"1": "Store"}}}
+  carriers.update:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  carriers.remove:
+    args: {"id": 1}
+  cartRules.list:
+    args: {"limit": "0,20", "display": "full"}
+  cartRules.get:
+    args: {"id": 1}
+  cartRules.create:
+    args: {"body": {"date_from": "2027-01-15 10:00:00", "date_to": "2027-01-15 10:00:00", "name": {"1": "Travel mug"}}}
+  cartRules.update:
+    args: {"id": 1, "body": {"date_from": "2027-01-15 10:00:00"}}
+  cartRules.remove:
+    args: {"id": 1}
+  carts.list:
+    args: {"limit": "0,20", "display": "full"}
+  carts.get:
+    args: {"id": 1}
+  carts.create:
+    args: {"body": {"id_currency": 1, "id_lang": 1}}
+  carts.update:
+    args: {"id": 1, "body": {"id_currency": 1}}
+  carts.remove:
+    args: {"id": 1}
+  categories.list:
+    args: {"limit": "0,20", "display": "full"}
+  categories.get:
+    args: {"id": 1}
+  categories.create:
+    args: {"body": {"name": {"1": "Drinkware"}, "link_rewrite": {"1": "drinkware"}}}
+  categories.update:
+    args: {"id": 1, "body": {"name": {"1": "Drinkware"}, "link_rewrite": {"1": "drinkware"}}}
+  categories.remove:
+    args: {"id": 1}
+  combinations.list:
+    args: {"limit": "0,20", "display": "full"}
+  combinations.get:
+    args: {"id": 1}
+  combinations.create:
+    args: {"body": {"reference": "Example", "id_product": 1, "minimal_quantity": 1}}
+  combinations.update:
+    args: {"id": 1, "body": {"reference": "Example"}}
+  combinations.remove:
+    args: {"id": 1}
+  contacts.list:
+    args: {"limit": "0,20", "display": "full"}
+  contacts.get:
+    args: {"id": 1}
+  contacts.create:
+    args: {"body": {"name": {"1": "Travel mug"}}}
+  contacts.update:
+    args: {"id": 1, "body": {"name": {"1": "Travel mug"}}}
+  contacts.remove:
+    args: {"id": 1}
+  contentManagementSystem.list:
+    args: {"limit": "0,20", "display": "full"}
+  contentManagementSystem.get:
+    args: {"id": 1}
+  contentManagementSystem.create:
+    args: {"body": {"meta_title": {"1": "Store"}, "link_rewrite": {"1": "travel-mug"}}}
+  contentManagementSystem.update:
+    args: {"id": 1, "body": {"meta_title": {"1": "Store"}}}
+  contentManagementSystem.remove:
+    args: {"id": 1}
+  countries.list:
+    args: {"limit": "0,20", "display": "full"}
+  countries.get:
+    args: {"id": 1}
+  countries.create:
+    args: {"body": {"id_zone": 1, "iso_code": "GB", "contains_states": 1, "need_identification_number": 1, "display_tax_label": 1, "name": {"1": "Travel mug"}}}
+  countries.update:
+    args: {"id": 1, "body": {"id_zone": 1}}
+  countries.remove:
+    args: {"id": 1}
+  currencies.list:
+    args: {"limit": "0,20", "display": "full"}
+  currencies.get:
+    args: {"id": 1}
+  currencies.create:
+    args: {"body": {"name": "Travel mug", "iso_code": "GBP", "conversion_rate": 1}}
+  currencies.update:
+    args: {"id": 1, "body": {"name": {"1": "Example"}}}
+  currencies.remove:
+    args: {"id": 1}
+  customerMessages.list:
+    args: {"limit": "0,20", "display": "full"}
+  customerMessages.get:
+    args: {"id": 1}
+  customerMessages.create:
+    args: {"body": {"message": "Ready for collection"}}
+  customerMessages.update:
+    args: {"id": 1, "body": {"message": "Ready for collection"}}
+  customerMessages.remove:
+    args: {"id": 1}
+  customerThreads.list:
+    args: {"limit": "0,20", "display": "full"}
+  customerThreads.get:
+    args: {"id": 1}
+  customerThreads.create:
+    args: {"body": {"id_lang": 1, "id_contact": 1, "token": "Store"}}
+  customerThreads.update:
+    args: {"id": 1, "body": {"id_lang": 1}}
+  customerThreads.remove:
+    args: {"id": 1}
+  customers.list:
+    args: {"limit": "0,20", "display": "full"}
+  customers.get:
+    args: {"id": 1}
+  customers.create:
+    args: {"body": {"passwd": "<supply a new password>", "lastname": "Smith", "firstname": "Alex", "email": "customer@example.org"}}
+  customers.update:
+    args: {"id": 1, "body": {"lastname": "Smith"}}
+  customers.remove:
+    args: {"id": 1}
+  customizations.list:
+    args: {"limit": "0,20", "display": "full"}
+  customizations.get:
+    args: {"id": 1}
+  customizations.create:
+    args: {"body": {"id_address_delivery": 1, "id_cart": 1, "id_product": 1, "id_product_attribute": 1, "quantity": 2, "quantity_refunded": 1, "quantity_returned": 1, "in_cart": 1}}
+  customizations.update:
+    args: {"id": 1, "body": {"id_address_delivery": 1}}
+  customizations.remove:
+    args: {"id": 1}
+  deliveries.list:
+    args: {"limit": "0,20", "display": "full"}
+  deliveries.get:
+    args: {"id": 1}
+  deliveries.create:
+    args: {"body": {"id_carrier": 1, "id_range_price": 1, "id_range_weight": 0, "id_zone": 1, "price": "12.50"}}
+  deliveries.update:
+    args: {"id": 1, "body": {"price": "12.50"}}
+  deliveries.remove:
+    args: {"id": 1}
+  groups.list:
+    args: {"limit": "0,20", "display": "full"}
+  groups.get:
+    args: {"id": 1}
+  groups.create:
+    args: {"body": {"name": {"1": "Example"}, "price_display_method": 0}}
+  groups.update:
+    args: {"id": 1, "body": {"name": {"1": "Example"}}}
+  groups.remove:
+    args: {"id": 1}
+  guests.list:
+    args: {"limit": "0,20", "display": "full"}
+  guests.get:
+    args: {"id": 1}
+  guests.create:
+    args: {"body": {"id_customer": 1}}
+  guests.update:
+    args: {"id": 1, "body": {"id_customer": 1}}
+  guests.remove:
+    args: {"id": 1}
+  imageTypes.list:
+    args: {"limit": "0,20", "display": "full"}
+  imageTypes.get:
+    args: {"id": 1}
+  imageTypes.create:
+    args: {"body": {"name": "Travel mug", "width": 300, "height": 300}}
+  imageTypes.update:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  imageTypes.remove:
+    args: {"id": 1}
+  languages.list:
+    args: {"limit": "0,20", "display": "full"}
+  languages.get:
+    args: {"id": 1}
+  languages.create:
+    args: {"body": {"name": "Travel mug", "iso_code": "en", "date_format_lite": "Y-m-d", "date_format_full": "Y-m-d H:i:s"}}
+  languages.update:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  languages.remove:
+    args: {"id": 1}
+  manufacturers.list:
+    args: {"limit": "0,20", "display": "full"}
+  manufacturers.get:
+    args: {"id": 1}
+  manufacturers.create:
+    args: {"body": {"name": "Travel mug"}}
+  manufacturers.update:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  manufacturers.remove:
+    args: {"id": 1}
+  messages.list:
+    args: {"limit": "0,20", "display": "full"}
+  messages.get:
+    args: {"id": 1}
+  messages.create:
+    args: {"body": {"message": "Ready for collection"}}
+  messages.update:
+    args: {"id": 1, "body": {"message": "Ready for collection"}}
+  messages.remove:
+    args: {"id": 1}
+  orderCarriers.list:
+    args: {"limit": "0,20", "display": "full"}
+  orderCarriers.get:
+    args: {"id": 1}
+  orderCarriers.create:
+    args: {"body": {"id_order": 1, "id_carrier": 1}}
+  orderCarriers.update:
+    args: {"id": 1, "body": {"id_order": 1}}
+  orderCarriers.remove:
+    args: {"id": 1}
+  orderCartRules.list:
+    args: {"limit": "0,20", "display": "full"}
+  orderCartRules.get:
+    args: {"id": 1}
+  orderCartRules.create:
+    args: {"body": {"id_order": 1, "id_cart_rule": 1, "name": "Travel mug", "value": 1, "value_tax_excl": 1}}
+  orderCartRules.update:
+    args: {"id": 1, "body": {"id_order": 1}}
+  orderCartRules.remove:
+    args: {"id": 1}
+  orderDetails.list:
+    args: {"limit": "0,20", "display": "full"}
+  orderDetails.get:
+    args: {"id": 1}
+  orderDetails.create:
+    args: {"body": {"id_order": 1, "id_warehouse": 1, "id_shop": 1, "product_name": "Travel mug", "product_quantity": 2, "product_price": "12.50"}}
+  orderDetails.update:
+    args: {"id": 1, "body": {"product_quantity": 2}}
+  orderDetails.remove:
+    args: {"id": 1}
+  orderHistories.list:
+    args: {"limit": "0,20", "display": "full"}
+  orderHistories.get:
+    args: {"id": 1}
+  orderHistories.create:
+    args: {"body": {"id_order_state": 1, "id_order": 1}}
+  orderHistories.update:
+    args: {"id": 1, "body": {"id_order_state": 1}}
+  orderHistories.remove:
+    args: {"id": 1}
+  orderInvoices.list:
+    args: {"limit": "0,20", "display": "full"}
+  orderInvoices.get:
+    args: {"id": 1}
+  orderInvoices.create:
+    args: {"body": {"id_order": 1, "number": 1}}
+  orderInvoices.update:
+    args: {"id": 1, "body": {"id_order": 1}}
+  orderInvoices.remove:
+    args: {"id": 1}
+  orderReturns.list:
+    args: {"limit": "0,20", "display": "full"}
+  orderReturns.get:
+    args: {"id": 1}
+  orderReturns.create:
+    args: {"body": {"id_customer": 1, "id_order": 1}}
+  orderReturns.update:
+    args: {"id": 1, "body": {"id_customer": 1, "id_order": 1}}
+  orderReturns.remove:
+    args: {"id": 1}
+  orderSlip.list:
+    args: {"limit": "0,20", "display": "full"}
+  orderSlip.get:
+    args: {"id": 1}
+  orderSlip.create:
+    args: {"body": {"id_customer": 1, "id_order": 1, "conversion_rate": 1, "total_products_tax_excl": 1, "total_products_tax_incl": 1, "total_shipping_tax_excl": 1, "total_shipping_tax_incl": 1}}
+  orderSlip.update:
+    args: {"id": 1, "body": {"id_customer": 1}}
+  orderSlip.remove:
+    args: {"id": 1}
+  orderStates.list:
+    args: {"limit": "0,20", "display": "full"}
+  orderStates.get:
+    args: {"id": 1}
+  orderStates.create:
+    args: {"body": {"name": {"1": "Travel mug"}}}
+  orderStates.update:
+    args: {"id": 1, "body": {"name": {"1": "Travel mug"}}}
+  orderStates.remove:
+    args: {"id": 1}
+  orders.list:
+    args: {"limit": "0,20", "display": "full"}
+  orders.get:
+    args: {"id": 1}
+  orders.create:
+    args: {"body": {"id_address_delivery": 1, "id_address_invoice": 1, "id_cart": 1, "id_currency": 1, "id_lang": 1, "id_customer": 1, "id_carrier": 1, "module": "ps_wirepayment", "payment": "Bank transfer", "total_paid": "12.50", "total_paid_real": "12.50", "total_products": "12.50", "total_products_wt": "12.50", "conversion_rate": 1}}
+  orders.update:
+    args: {"id": 1, "body": {"id_address_delivery": 1}}
+  orders.remove:
+    args: {"id": 1}
+  priceRanges.list:
+    args: {"limit": "0,20", "display": "full"}
+  priceRanges.get:
+    args: {"id": 1}
+  priceRanges.create:
+    args: {"body": {"id_carrier": 1, "delimiter1": "1", "delimiter2": "20"}}
+  priceRanges.update:
+    args: {"id": 1, "body": {"delimiter2": "25"}}
+  priceRanges.remove:
+    args: {"id": 1}
+  productCustomizationFields.list:
+    args: {"limit": "0,20", "display": "full"}
+  productCustomizationFields.get:
+    args: {"id": 1}
+  productCustomizationFields.create:
+    args: {"body": {"id_product": 1, "type": 1, "required": 1, "name": {"1": "Travel mug"}}}
+  productCustomizationFields.update:
+    args: {"id": 1, "body": {"id_product": 1}}
+  productCustomizationFields.remove:
+    args: {"id": 1}
+  productFeatureValues.list:
+    args: {"limit": "0,20", "display": "full"}
+  productFeatureValues.get:
+    args: {"id": 1}
+  productFeatureValues.create:
+    args: {"body": {"id_feature": 1, "value": {"1": "Store"}}}
+  productFeatureValues.update:
+    args: {"id": 1, "body": {"id_feature": 1}}
+  productFeatureValues.remove:
+    args: {"id": 1}
+  productFeatures.list:
+    args: {"limit": "0,20", "display": "full"}
+  productFeatures.get:
+    args: {"id": 1}
+  productFeatures.create:
+    args: {"body": {"name": {"1": "Travel mug"}}}
+  productFeatures.update:
+    args: {"id": 1, "body": {"name": {"1": "Travel mug"}}}
+  productFeatures.remove:
+    args: {"id": 1}
+  productOptionValues.list:
+    args: {"limit": "0,20", "display": "full"}
+  productOptionValues.get:
+    args: {"id": 1}
+  productOptionValues.create:
+    args: {"body": {"id_attribute_group": 1, "name": {"1": "Travel mug"}}}
+  productOptionValues.update:
+    args: {"id": 1, "body": {"id_attribute_group": 1}}
+  productOptionValues.remove:
+    args: {"id": 1}
+  productOptions.list:
+    args: {"limit": "0,20", "display": "full"}
+  productOptions.get:
+    args: {"id": 1}
+  productOptions.create:
+    args: {"body": {"group_type": "select", "name": {"1": "Travel mug"}, "public_name": {"1": "Store"}}}
+  productOptions.update:
+    args: {"id": 1, "body": {"group_type": "Store"}}
+  productOptions.remove:
+    args: {"id": 1}
+  productSuppliers.list:
+    args: {"limit": "0,20", "display": "full"}
+  productSuppliers.get:
+    args: {"id": 1}
+  productSuppliers.create:
+    args: {"body": {"id_product": 1, "id_product_attribute": 1, "id_supplier": 1}}
+  productSuppliers.update:
+    args: {"id": 1, "body": {"id_product": 1}}
+  productSuppliers.remove:
+    args: {"id": 1}
+  shopGroups.list:
+    args: {"limit": "0,20", "display": "full"}
+  shopGroups.get:
+    args: {"id": 1}
+  shopGroups.create:
+    args: {"body": {"name": "Travel mug"}}
+  shopGroups.update:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  shopGroups.remove:
+    args: {"id": 1}
+  shopUrls.list:
+    args: {"limit": "0,20", "display": "full"}
+  shopUrls.get:
+    args: {"id": 1}
+  shopUrls.create:
+    args: {"body": {"id_shop": 1, "domain": "Store"}}
+  shopUrls.update:
+    args: {"id": 1, "body": {"id_shop": 1}}
+  shopUrls.remove:
+    args: {"id": 1}
+  shops.list:
+    args: {"limit": "0,20", "display": "full"}
+  shops.get:
+    args: {"id": 1}
+  shops.create:
+    args: {"body": {"id_shop_group": 1, "id_category": 1, "name": "Travel mug"}}
+  shops.update:
+    args: {"id": 1, "body": {"id_shop_group": 1}}
+  shops.remove:
+    args: {"id": 1}
+  specificPriceRules.list:
+    args: {"limit": "0,20", "display": "full"}
+  specificPriceRules.get:
+    args: {"id": 1}
+  specificPriceRules.create:
+    args: {"body": {"id_shop": 1, "id_country": 1, "id_currency": 1, "id_group": 1, "name": "Travel mug", "from_quantity": 1, "price": "12.50", "reduction": 1, "reduction_tax": 1, "reduction_type": "amount"}}
+  specificPriceRules.update:
+    args: {"id": 1, "body": {"id_shop": 1}}
+  specificPriceRules.remove:
+    args: {"id": 1}
+  specificPrices.list:
+    args: {"limit": "0,20", "display": "full"}
+  specificPrices.get:
+    args: {"id": 1}
+  specificPrices.create:
+    args: {"body": {"id_shop": 1, "id_cart": 1, "id_product": 1, "id_currency": 1, "id_country": 1, "id_group": 1, "id_customer": 1, "price": "12.50", "from_quantity": 1, "reduction": 1, "reduction_tax": 1, "reduction_type": "amount", "from": "2027-01-01 00:00:00", "to": "2027-12-31 23:59:59"}}
+  specificPrices.update:
+    args: {"id": 1, "body": {"id_shop": 1}}
+  specificPrices.remove:
+    args: {"id": 1}
+  states.list:
+    args: {"limit": "0,20", "display": "full"}
+  states.get:
+    args: {"id": 1}
+  states.create:
+    args: {"body": {"id_zone": 1, "id_country": 1, "iso_code": "en", "name": "Travel mug"}}
+  states.update:
+    args: {"id": 1, "body": {"id_zone": 1}}
+  states.remove:
+    args: {"id": 1}
+  stockAvailables.list:
+    args: {"limit": "0,20", "display": "full"}
+  stockAvailables.get:
+    args: {"id": 1}
+  stockAvailables.update:
+    args: {"id": 1, "body": {"quantity": 10}}
+  stockMovementReasons.list:
+    args: {"limit": "0,20", "display": "full"}
+  stockMovementReasons.get:
+    args: {"id": 1}
+  stockMovementReasons.create:
+    args: {"body": {"name": {"1": "Travel mug"}}}
+  stockMovementReasons.update:
+    args: {"id": 1, "body": {"name": {"1": "Travel mug"}}}
+  stockMovementReasons.remove:
+    args: {"id": 1}
+  stockMovements.list:
+    args: {"limit": "0,20", "display": "full"}
+  stockMovements.get:
+    args: {"id": 1}
+  stocks.list:
+    args: {"limit": "0,20", "display": "full"}
+  stocks.get:
+    args: {"id": 1}
+  stores.list:
+    args: {"limit": "0,20", "display": "full"}
+  stores.get:
+    args: {"id": 1}
+  stores.create:
+    args: {"body": {"id_country": 1, "city": "London", "active": 1, "name": {"1": "Travel mug"}, "address1": {"1": "10 Example Road"}}}
+  stores.update:
+    args: {"id": 1, "body": {"id_country": 1}}
+  stores.remove:
+    args: {"id": 1}
+  suppliers.list:
+    args: {"limit": "0,20", "display": "full"}
+  suppliers.get:
+    args: {"id": 1}
+  suppliers.create:
+    args: {"body": {"name": "Travel mug"}}
+  suppliers.update:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  suppliers.remove:
+    args: {"id": 1}
+  tags.list:
+    args: {"limit": "0,20", "display": "full"}
+  tags.get:
+    args: {"id": 1}
+  tags.create:
+    args: {"body": {"id_lang": 1, "name": "Travel mug"}}
+  tags.update:
+    args: {"id": 1, "body": {"id_lang": 1}}
+  tags.remove:
+    args: {"id": 1}
+  taxRuleGroups.list:
+    args: {"limit": "0,20", "display": "full"}
+  taxRuleGroups.get:
+    args: {"id": 1}
+  taxRuleGroups.create:
+    args: {"body": {"name": "Travel mug"}}
+  taxRuleGroups.update:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  taxRuleGroups.remove:
+    args: {"id": 1}
+  taxRules.list:
+    args: {"limit": "0,20", "display": "full"}
+  taxRules.get:
+    args: {"id": 1}
+  taxRules.create:
+    args: {"body": {"id_tax_rules_group": 1, "id_country": 1, "id_tax": 1}}
+  taxRules.update:
+    args: {"id": 1, "body": {"id_tax_rules_group": 1}}
+  taxRules.remove:
+    args: {"id": 1}
+  taxes.list:
+    args: {"limit": "0,20", "display": "full"}
+  taxes.get:
+    args: {"id": 1}
+  taxes.create:
+    args: {"body": {"rate": 5, "name": {"1": "Travel mug"}}}
+  taxes.update:
+    args: {"id": 1, "body": {"rate": 5}}
+  taxes.remove:
+    args: {"id": 1}
+  warehouses.list:
+    args: {"limit": "0,20", "display": "full"}
+  warehouses.get:
+    args: {"id": 1}
+  warehouses.create:
+    args: {"body": {"id_address": 1, "id_employee": 1, "id_currency": 1, "reference": "Store", "name": "Travel mug", "management_type": "FIFO"}}
+  warehouses.update:
+    args: {"id": 1, "body": {"id_address": 1}}
+  weightRanges.list:
+    args: {"limit": "0,20", "display": "full"}
+  weightRanges.get:
+    args: {"id": 1}
+  weightRanges.create:
+    args: {"body": {"id_carrier": 1, "delimiter1": "1", "delimiter2": "20"}}
+  weightRanges.update:
+    args: {"id": 1, "body": {"delimiter2": "20"}}
+  weightRanges.remove:
+    args: {"id": 1}
+  zones.list:
+    args: {"limit": "0,20", "display": "full"}
+  zones.get:
+    args: {"id": 1}
+  zones.create:
+    args: {"body": {"name": "Travel mug"}}
+  zones.update:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  zones.remove:
+    args: {"id": 1}
+  products.createWithStatus:
+    args: {"body": {"price": "12.50", "reference": "SKU & 1", "name": {"1": "Travel mug"}}}
+  products.updateWithStatus:
+    args: {"id": 1, "body": {"reference": "SKU & 1"}}
+  contentManagementSystem.createWithStatus:
+    args: {"body": {"meta_title": {"1": "Store"}, "link_rewrite": {"1": "travel-mug"}}}
+  contentManagementSystem.updateWithStatus:
+    args: {"id": 1, "body": {"meta_title": {"1": "Store"}}}
+  countries.createWithStatus:
+    args: {"body": {"id_zone": 1, "iso_code": "GB", "contains_states": 1, "need_identification_number": 1, "display_tax_label": 1, "name": {"1": "Travel mug"}}}
+  countries.updateWithStatus:
+    args: {"id": 1, "body": {"id_zone": 1}}
+  currencies.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  languages.createWithStatus:
+    args: {"body": {"name": "Travel mug", "iso_code": "en", "date_format_lite": "Y-m-d", "date_format_full": "Y-m-d H:i:s"}}
+  languages.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  manufacturers.createWithStatus:
+    args: {"body": {"name": "Travel mug"}}
+  manufacturers.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  states.createWithStatus:
+    args: {"body": {"id_zone": 1, "id_country": 1, "iso_code": "en", "name": "Travel mug"}}
+  states.updateWithStatus:
+    args: {"id": 1, "body": {"id_zone": 1}}
+  stores.updateWithStatus:
+    args: {"id": 1, "body": {"id_country": 1}}
+  suppliers.createWithStatus:
+    args: {"body": {"name": "Travel mug"}}
+  suppliers.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  zones.createWithStatus:
+    args: {"body": {"name": "Travel mug"}}
+  zones.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  images.getProductImage:
+    args: {"productId": 2, "imageId": 1}
+  images.addProductImage:
+    args: {"productId": 2, "body": {"base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAQAAAAA3iMLMAAAADElEQVR42mNgIA0AAAAwAAEodEl9AAAAAElFTkSuQmCC", "contentType": "image/png", "filename": "photo.png"}}
+  addresses.createWithStatus:
+    args: {"body": {"id_country": 1, "alias": "Office", "lastname": "Smith", "firstname": "Alex", "address1": "10 Example Road", "city": "London"}}
+  addresses.updateWithStatus:
+    args: {"id": 1, "body": {"city": "London"}}
+  combinations.createWithStatus:
+    args: {"body": {"id_product": 1, "minimal_quantity": 1}}
+  combinations.updateWithStatus:
+    args: {"id": 1, "body": {"id_product": 1}}
+  customizations.updateWithStatus:
+    args: {"id": 1, "body": {"id_address_delivery": 1}}
+  groups.createWithStatus:
+    args: {"body": {"price_display_method": 0, "name": {"1": "Travel mug"}}}
+  groups.updateWithStatus:
+    args: {"id": 1, "body": {"price_display_method": 0}}
+  categories.createWithStatus:
+    args: {"body": {"active": 1, "name": {"1": "Travel mug"}, "link_rewrite": {"1": "travel-mug"}}}
+  categories.updateWithStatus:
+    args: {"id": 1, "body": {"active": 1}}
