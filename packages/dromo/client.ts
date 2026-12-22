@@ -96,6 +96,7 @@ const credentialFields = new Set([
 	'webhooksecret',
 ]);
 const ownedMaps = new Set([
+	'import_metadata',
 	'metadata',
 	'labels',
 	'tags',
@@ -294,7 +295,7 @@ function providerCode(
 		record.code;
 	if (typeof code !== 'string' && typeof code !== 'number') return;
 	const token = String(code);
-	if (!/^[A-Za-z0-9_.:-]{1,96}$/.test(token) || key === token) return;
+	if (!/^[A-Za-z0-9_.:-]{1,96}$/.test(token) || token.includes(key)) return;
 	if (
 		Object.values(Object.fromEntries(headers.entries())).some(
 			(v) => v === token || v === 'Bearer ' + token,

@@ -365,3 +365,91 @@ it('returns only the fixed provider code and status on a rejected request', asyn
 	expect(String(failure)).not.toContain(key);
 	expect(String(failure)).not.toContain('Check the outcome');
 });
+
+it('rejects an echoed key inside a longer provider code', async () => {
+	const c = cases.find((c) => c.risk === 'read')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'error_' + key + '_invalid' }, { status: 400 }),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(String(error)).not.toContain(key);
+});
+
+it('does not retry a GET after quota exhaustion even without a retry header', async () => {
+	const c = cases.find((c) => c.risk === 'read')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'daily_quota_exceeded' }, { status: 429 }),
+	);
+	await expect(call(c.id, c.args)).rejects.toMatchObject({ status: 429 });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+// https://developer.dromo.io/api-reference/openapi.json — ImportSchema
+it('reads the published Dromo schema example without flattening validators and settings', async () => {
+	const sample = {
+		id: '0631f213-ca91-41e0-9a88-7430c7d0ca28',
+		name: 'Contacts',
+		fields: [
+			{
+				key: 'lastName',
+				type: 'string',
+				label: 'Last Name',
+				validators: [{ validate: 'required' }],
+			},
+			{
+				key: 'email',
+				type: 'email',
+				label: 'Email',
+				validators: [{ validate: 'required' }],
+			},
+			{
+				key: 'status',
+				type: 'select',
+				label: 'Status',
+				selectOptions: [
+					{ label: 'Active', value: 'active' },
+					{
+						label: 'Inactive',
+						value: 'inactive',
+						alternateMatches: ['disabled'],
+					},
+				],
+			},
+		],
+		settings: {
+			importIdentifier: 'Contacts',
+			invalidDataBehavior: 'REMOVE_INVALID_ROWS',
+			backendSyncMode: 'FULL_DATA',
+			autoMapHeaders: true,
+			matchingStep: { fuzzyMatchHeaders: true },
+			reviewStep: { enableUserTransformations: true },
+		},
+		hooks: {
+			rowHooks: [
+				'(record) => { record.row.email.value = record.row.email.value.toLowerCase(); return record; }',
+			],
+			stepHooks: [
+				{
+					type: 'REVIEW_STEP_PRE_SUBMIT',
+					callback: '(instance, data) => { console.log(data.fields); }',
+				},
+			],
+		},
+	};
+	mock.mockResolvedValueOnce(Response.json(sample));
+	expect(await api.schemas.get({ id: sample.id })).toEqual(sample);
+});
+
+it('preserves application-owned import metadata without exposing provider credentials', async () => {
+	const id = '94187d21-9820-420f-b08c-a80cbbf52604';
+	const import_metadata = {
+		password: 'column label',
+		token: 'a customer field',
+		nested: { api_key: 'column' },
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({ id, import_metadata, private_key: key }),
+	);
+	expect(await api.imports.get({ id })).toEqual({ id, import_metadata });
+});
