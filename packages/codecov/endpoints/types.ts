@@ -1044,13 +1044,37 @@ export const codecovEndpointInputSchemas = {
 	}),
 };
 export const codecovEndpointOutputSchemas = {
-	'owners.list': modelPaginatedOwnerList,
+	'owners.list': modelPaginatedOwnerList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'results') != null,
+		'Missing results list',
+	),
 	'owners.get': modelOwner,
-	'repositories.list': modelPaginatedRepoList,
+	'repositories.list': modelPaginatedRepoList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'results') != null,
+		'Missing results list',
+	),
 	'repositories.get': modelRepo,
-	'branches.list': modelPaginatedBranchList,
+	'branches.list': modelPaginatedBranchList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'results') != null,
+		'Missing results list',
+	),
 	'branches.get': modelBranchDetail,
-	'commits.list': modelPaginatedCommitList,
+	'commits.list': modelPaginatedCommitList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'results') != null,
+		'Missing results list',
+	),
 	'commits.get': modelCommitDetail,
 	'commits.uploadsList': modelPaginatedCommitUploadsList,
 	'compare.get': modelComparison,
@@ -1060,11 +1084,29 @@ export const codecovEndpointOutputSchemas = {
 	'compare.impactedFilesGet': modelImpactedFilesComparison,
 	'compare.segmentsGet': modelImpactedFileSegments,
 	'components.list': z.array(modelComponent),
-	'coverage.list': modelPaginatedMeasurementList,
+	'coverage.list': modelPaginatedMeasurementList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'results') != null,
+		'Missing results list',
+	),
 	'file.reportGet': modelFileReport,
-	'flags.list': modelPaginatedFlagList,
+	'flags.list': modelPaginatedFlagList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'results') != null,
+		'Missing results list',
+	),
 	'flags.coverageList': modelPaginatedMeasurementList,
-	'pulls.list': modelPaginatedPullList,
+	'pulls.list': modelPaginatedPullList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'results') != null,
+		'Missing results list',
+	),
 	'pulls.get': modelPull,
 	'report.get': modelCoverageReport,
 	'report.treeGet': modelTree,
@@ -1072,7 +1114,13 @@ export const codecovEndpointOutputSchemas = {
 	'test.resultsList': modelPaginatedTestrunList,
 	'test.resultsGet': modelTestrun,
 	'totals.get': modelCoverageReport,
-	'users.list': modelPaginatedUserList,
+	'users.list': modelPaginatedUserList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'results') != null,
+		'Missing results list',
+	),
 	'users.get': modelUser,
 	'users.setActivation': responseUser,
 	'file.downloadReport': FileOutputSchema,

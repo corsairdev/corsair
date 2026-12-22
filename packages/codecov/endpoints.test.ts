@@ -340,3 +340,12 @@ it('warns before retrying a disconnected write', async () => {
 		/check the outcome before retrying/i,
 	);
 });
+
+it('encodes the slash in a branch name as a single route parameter', async () => {
+	const c = cases.find((v) => v.id === 'branches.get')!;
+	mock.mockResolvedValueOnce(reply(c));
+	await call(c.id, { ...c.args, name: 'feature/coverage' });
+	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toContain(
+		'/branches/feature%2Fcoverage/',
+	);
+});

@@ -66,6 +66,22 @@ export async function send(
 		delete fields[name];
 		if (typeof value !== 'string' && typeof value !== 'number')
 			throw new Error('Invalid path');
+		if (id === 'branches.get' && name === 'name') {
+			const branch = String(value);
+			if (
+				branch
+					.split('/')
+					.some(
+						(segment) =>
+							!segment ||
+							segment === '.' ||
+							segment === '..' ||
+							/[\\\u0000-\u001f\u007f]/.test(segment),
+					)
+			)
+				throw new Error('Invalid branch name');
+			return encodeURIComponent(branch);
+		}
 		const parts =
 			name === 'path' ||
 			name === 'fileName' ||
@@ -228,14 +244,6 @@ export async function send(
 		throw failure(response.status, codeOf(body));
 	}
 	try {
-		if (
-			String(route.reply) === 'json' &&
-			method === 'POST' &&
-			response.status === 202 &&
-			!response.body &&
-			route.riskLevel === 'destructive'
-		)
-			return { status: 'accepted' };
 		const acceptsEmpty: readonly string[] = [];
 		if (acceptsEmpty.includes(id)) {
 			if (response.status === 204 || !response.body) return null;
