@@ -1,7 +1,7 @@
 ---
 title: "Moodle API: Notes"
 sidebarTitle: "Notes"
-description: "Moodle API reference for Notes: 4 `moodle.api.*` operations with input and output types."
+description: "Moodle API reference for Notes: 5 `moodle.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -44,7 +44,7 @@ await corsair.moodle.api.notes.createNotes({
   publishstate: personal | course | site,
   courseid: number | string,
   text: string,
-  format?: number | text | html,
+  format?: number | text | html | markdown,
   clientnoteid?: string
 }[]
 ```
@@ -129,6 +129,52 @@ await corsair.moodle.api.notes.getNotes({
 | `format` | `JsonValue \| null` | No | — |
 | `warnings` | `JsonValue[] \| null` | No | — |
 
+
+
+---
+
+## update
+
+`notes.update`
+
+Update note text and who can read it. Calls core_notes_update_notes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.notes.update({
+	notes: [{
+		id: 8,
+		publishstate: 'personal',
+		text: 'Review chapter 3.',
+		format: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id: number,
+  publishstate: personal | course | site,
+  text: string,
+  format?: number | text | html | markdown
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>[]`
 
 
 ---

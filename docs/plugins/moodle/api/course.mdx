@@ -1,7 +1,7 @@
 ---
 title: "Moodle API: Course"
 sidebarTitle: "Course"
-description: "Moodle API reference for Course: 27 `moodle.api.*` operations with input and output types."
+description: "Moodle API reference for Course: 26 `moodle.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -81,7 +81,7 @@ await corsair.moodle.api.course.checkUpdates({
 
 `course.createCategories`
 
-Create course categories. Calls core_course_create_categories. Use course.createCategoriesWithVisibility to change live settings.
+Create course categories. Calls core_course_create_categories.
 
 **Risk:** `write`
 
@@ -95,34 +95,20 @@ await corsair.moodle.api.course.createCategories({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categories` | `Record<string, any>[]` | Yes | — |
+| `categories` | `object[]` | Yes | — |
 
+<AccordionGroup>
+<Accordion title="categories full type">
 
-
-**Output:** `JsonValue[]`
-
-
----
-
-## createCategoriesWithVisibility
-
-`course.createCategoriesWithVisibility`
-
-Create course categories. Calls core_course_create_categories. Allows changes to visibility, status or notifications.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.moodle.api.course.createCategoriesWithVisibility({
-	categories: [{ name: 'Science' }],
-});
+```text
+{
+  name: string,
+  parent?: number,
+  description?: string
+}[]
 ```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `categories` | `Record<string, any>[]` | Yes | — |
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -135,7 +121,7 @@ await corsair.moodle.api.course.createCategoriesWithVisibility({
 
 `course.createCourses`
 
-Create new courses. Calls core_course_create_courses. Use course.createCoursesWithVisibility to change live settings.
+Create hidden records. Use course.createCoursesWithVisibility to publish.
 
 **Risk:** `write`
 
@@ -145,12 +131,24 @@ await corsair.moodle.api.course.createCourses({
 });
 ```
 
-**Input**
+**Input:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `courses` | `Record<string, any>[]` | Yes | — |
+<AccordionGroup>
+<Accordion title="Input full type">
 
+```text
+{
+  courses: {
+    fullname: string,
+    shortname: string,
+    categoryid: number,
+    summary?: string | null,
+    visible?: boolean | 0 | 1
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 **Output:** `JsonValue[]`
@@ -176,7 +174,22 @@ await corsair.moodle.api.course.createCoursesWithVisibility({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `courses` | `Record<string, any>[]` | Yes | — |
+| `courses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  fullname: string,
+  shortname: string,
+  categoryid: number,
+  summary?: string | null,
+  visible?: boolean | 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -275,16 +288,63 @@ await corsair.moodle.api.course.deleteModules({
 
 `course.duplicateCourse`
 
-Duplicate an existing course (creating a new one). Calls core_course_duplicate_course.
+Copy a hidden course without users. Use course.duplicateWithUsers to include users or publish.
 
 **Risk:** `write`
 
 ```ts
 await corsair.moodle.api.course.duplicateCourse({
 	courseid: 3,
-	fullname: 'sample',
-	shortname: 'sample',
+	fullname: 'Statistics copy',
+	shortname: 'STATS2',
 	categoryid: 3,
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  courseid: number,
+  fullname: string,
+  shortname: string,
+  categoryid: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `shortname` | `string` | Yes | — |
+
+
+
+---
+
+## duplicateWithUsers
+
+`course.duplicateWithUsers`
+
+Duplicate a course with enrollment or publication settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.moodle.api.course.duplicateWithUsers({
+	courseid: 3,
+	fullname: 'Statistics copy',
+	shortname: 'STATS2',
+	categoryid: 3,
+	visible: 1,
+	options: [{ name: 'users', value: 1 }],
 });
 ```
 
@@ -685,7 +745,7 @@ await corsair.moodle.api.course.toggleActivityRecommendation({ area: 'sample', i
 
 `course.updateCategories`
 
-Update categories. Calls core_course_update_categories. Use course.updateCategoriesWithVisibility to change live settings.
+Update categories. Calls core_course_update_categories.
 
 **Risk:** `write`
 
@@ -699,34 +759,21 @@ await corsair.moodle.api.course.updateCategories({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categories` | `Record<string, any>[]` | Yes | — |
+| `categories` | `object[]` | Yes | — |
 
+<AccordionGroup>
+<Accordion title="categories full type">
 
-
-**Output:** `null`
-
-
----
-
-## updateCategoriesWithVisibility
-
-`course.updateCategoriesWithVisibility`
-
-Update categories. Calls core_course_update_categories. Allows changes to visibility, status or notifications.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.moodle.api.course.updateCategoriesWithVisibility({
-	categories: [{ id: 2, name: 'Science' }],
-});
+```text
+{
+  id: number,
+  name?: string,
+  parent?: number,
+  description?: string
+}[]
 ```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `categories` | `Record<string, any>[]` | Yes | — |
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -753,7 +800,23 @@ await corsair.moodle.api.course.updateCourses({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `courses` | `Record<string, any>[]` | Yes | — |
+| `courses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  id: number,
+  fullname?: string,
+  shortname?: string,
+  categoryid?: number,
+  summary?: string | null,
+  visible?: boolean | 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -785,7 +848,23 @@ await corsair.moodle.api.course.updateCoursesWithVisibility({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `courses` | `Record<string, any>[]` | Yes | — |
+| `courses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  id: number,
+  fullname?: string,
+  shortname?: string,
+  categoryid?: number,
+  summary?: string | null,
+  visible?: boolean | 0 | 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
