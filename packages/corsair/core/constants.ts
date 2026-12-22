@@ -1466,6 +1466,7 @@ export const BaseProviders = [
 	'tally',
 	'taskade',
 	'tave',
+	'teamcity',
 	'teamleader',
 	'teamtailor',
 	'teamviewer',
@@ -3157,6 +3158,7 @@ export const ProviderDisplayNames = {
 	tally: 'Tally',
 	taskade: 'Taskade',
 	tave: 'Tave',
+	teamcity: 'TeamCity',
 	teamleader: 'Teamleader Focus',
 	teamtailor: 'Teamtailor',
 	teamviewer: 'TeamViewer',
@@ -4855,6 +4857,7 @@ export type AllProviders =
 	| 'tally'
 	| 'taskade'
 	| 'tave'
+	| 'teamcity'
 	| 'teamleader'
 	| 'teamtailor'
 	| 'teamviewer'
