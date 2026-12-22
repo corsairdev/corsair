@@ -768,7 +768,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/messaging/messages',
 		riskLevel: 'destructive',
-		description: 'Send a message.',
+		description:
+			'Send a message from a SignalWire number to a recipient. Messaging charges apply.',
 		empty: false,
 	},
 	'messaging.listWhatsappBusinesses': {
@@ -1060,7 +1061,7 @@ export const routes = {
 		path: '/api/calling/calls',
 		riskLevel: 'destructive',
 		description:
-			'Use dial to start a call, update to change its dialplan, calling.play for audio, calling.record for recording, calling.transfer to redirect, or calling.end to hang up. Commands other than dial need a call ID.',
+			'Dial with to or to_script. For update supply params.id. Other commands take a top-level call id. Use calling.play for audio, calling.record to record, or calling.end to hang up.',
 		empty: false,
 	},
 	'addresses.list': {

@@ -245,26 +245,6 @@ it('warns after a write loses its connection', async () => {
 		'Check the outcome before retrying',
 	);
 });
-it('keeps vendor content and customer map keys while removing credential fields', async () => {
-	const c = cases.find((x) => x.id === 'phoneNumbers.list')!;
-	const content = {
-		description: 'sample',
-		request_body: 'request',
-		headers: { title: 'test' },
-		metadata: {
-			token: 'label',
-			'reset-password': 'notify',
-			secret: 'preference',
-		},
-		flags: { signing_key: true },
-	};
-	mock.mockResolvedValueOnce(
-		reply({ ...(c.response as object), ...content, signing_key: key }, 200),
-	);
-	const result = await call(c.id, c.args);
-	expect(result).toMatchObject(content);
-	expect(JSON.stringify(result)).not.toContain(key);
-});
 it('encodes punctuation in a single resource ID', async () => {
 	const c = cases.find((x) => x.id === 'datasphere.listDocumentChunks')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
@@ -455,4 +435,136 @@ it('reports the first invalid input path without echoing its value', async () =>
 	expect(error).toContain(field);
 	expect(error).not.toContain('hidden-value');
 	expect(mock).not.toHaveBeenCalled();
+});
+const customerFields = {
+	secret: 'spring',
+	token: 'ticket',
+	authorization: 'approved',
+	webhook_url: 'https://customer.example.org',
+};
+it('retains customer-defined names in data maps', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response) &&
+			!x.id.includes('download'),
+	)!;
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), metadata: customerFields }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ metadata: customerFields });
+});
+it.each([
+	[
+		{ id: 'm1', status: 'delivered', from: 'source', to: 'target' },
+		{ messageId: 'm1', status: 'delivered' },
+	],
+	[
+		{
+			params: {
+				recording_id: 'r1',
+				state: 'finished',
+				url: 'https://example.org/audio',
+			},
+		},
+		{ recordingId: 'r1', state: 'finished', url: 'https://example.org/audio' },
+	],
+	[
+		{ campaign_id: 'c1', brand_id: 'b1', state: 'approved' },
+		{ campaignId: 'c1', brandId: 'b1', state: 'approved' },
+	],
+] as const)(
+	'reports distinct status event fields %#',
+	async (payload, expected) => {
+		const rawBody = JSON.stringify(payload);
+		const url = 'https://example.org/hook';
+		const headers = {
+			'x-signalwire-signature': createHmac('sha1', key)
+				.update(url + rawBody)
+				.digest('hex'),
+		};
+		const after = jest.fn();
+		const receiver = signalwire({
+			webhookSecret: key,
+			webhookHooks: { events: { notification: { after } } },
+		});
+		const client = createCorsair({ plugins: [receiver] });
+		expect(
+			await receiver.webhookContract!.verify(
+				{ headers, rawBody, url, query: {} },
+				key,
+			),
+		).toBe(true);
+		await processWebhook(
+			client,
+			headers,
+			rawBody,
+			{},
+			{ plugin: 'signalwire', hubVerified: true },
+		);
+		expect(after.mock.calls[0]?.[1].data).toMatchObject(expected);
+	},
+);
+it('accepts dial by script and requires the nested call ID for update', () => {
+	const input = endpointSchemas['calling.executeCommand'].input;
+	expect(
+		input.safeParse({
+			body: {
+				command: 'dial',
+				params: { from: '+12025550100', to_script: 'script-1' },
+			},
+		}).success,
+	).toBe(true);
+	expect(
+		input.safeParse({
+			body: {
+				command: 'update',
+				id: 'bad',
+				params: { url: 'https://example.org' },
+			},
+		}).success,
+	).toBe(false);
+});
+it('keeps agent data while excluding configured passwords', async () => {
+	const c = cases.find((x) => x.id === 'fabric.getAiAgent')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				ai_agent: {
+					web_hook_auth_pass: key,
+					global_data: customerFields,
+					post_prompt_url: 'https://agent:pw@example.org',
+				},
+			},
+			200,
+		),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		ai_agent: {
+			global_data: customerFields,
+			post_prompt_url: 'https://agent:***@example.org',
+		},
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('refuses HTML masquerading as audio', async () => {
+	mock.mockResolvedValueOnce(
+		new Response('<html/>', { headers: { 'content-type': 'text/html' } }),
+	);
+	await expect(
+		call('recordings.download', { id: 'r', format: 'mp3' }),
+	).rejects.toThrow('HTML');
+});
+
+// Provider JSON examples supply the body. The route fixture supplies path and query arguments.
+const requests: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)('accepts the documented %s request %#', (id, body) => {
+	const c = cases.find((x) => x.id === id)!;
+	expect(endpointSchemas[id].input.parse({ ...c.args, body })).toBeDefined();
 });

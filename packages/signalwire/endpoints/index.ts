@@ -20,6 +20,11 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			if (
+				issue?.code === 'custom' &&
+				/^Use [A-Za-z0-9.]+ for /.test(issue.message)
+			)
+				throw new Error(issue.message);
 			const path =
 				issue?.path.map(String).join('.') ||
 				(issue?.code === 'invalid_union'

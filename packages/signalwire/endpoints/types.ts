@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -950,7 +952,13 @@ export const signalwireEndpointInputSchemas = {
 		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'messaging.createMessage': z.strictObject({
-		body: z.record(z.string(), z.json()),
+		body: z.looseObject({
+			from: z.string().min(1),
+			to: z.string().min(1),
+			body: z.string().optional(),
+			media: z.array(z.string()).optional(),
+			status_callback: z.string().optional(),
+		}),
 	}),
 	'messaging.listWhatsappBusinesses': z.strictObject({
 		page_token: z.string().min(1).optional(),
@@ -1365,18 +1373,27 @@ export const signalwireEndpointInputSchemas = {
 		body: z.discriminatedUnion('command', [
 			z.strictObject({
 				command: z.literal('dial'),
-				params: z.looseObject({
-					from: z.string().min(1),
-					to: z.string().min(1),
-					url: z.url().optional(),
-					swml: z.json().optional(),
-					status_url: z.url().optional(),
-				}),
+				params: z
+					.looseObject({
+						from: z.string().min(1),
+						to: z.string().min(1).optional(),
+						to_script: z.string().min(1).optional(),
+						url: z.url().optional(),
+						swml: z.json().optional(),
+						status_url: z.url().optional(),
+					})
+					.refine(
+						(v) => Boolean(v.to || v.to_script),
+						'Supply to or to_script.',
+					),
 			}),
 			z.strictObject({
 				command: z.literal('update'),
-				id: z.string().min(1),
-				params: z.record(z.string(), z.json()),
+				params: z.looseObject({
+					id: z.string().min(1),
+					url: z.string().optional(),
+					swml: z.json().optional(),
+				}),
 			}),
 			z.strictObject({
 				command: z.literal('calling.end'),

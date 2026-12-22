@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 // The provider leaves plugin-specific properties and customer-defined data open. Keep their values intact.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
@@ -20,6 +21,13 @@ const eventSchema = z.object({
 	callState: ref,
 	status: ref,
 	roomId: ref,
+	recordingId: ref,
+	state: ref,
+	url: ref,
+	brandId: ref,
+	campaignId: ref,
+	to: ref,
+	from: ref,
 	messageId: ref,
 	message: z.record(z.string(), z.unknown()).optional(),
 	sender: ref,
@@ -31,11 +39,21 @@ function parse(body: unknown) {
 		if (!x || typeof x !== 'object' || Array.isArray(x)) return;
 		const callId = x.params?.call_id ?? x.call_id;
 		const message = x.message;
-		const messageId = message?.message_id ?? x.message_id;
+		const messageId =
+			message?.message_id ??
+			x.message_id ??
+			(!x.event_type && !x.type && x.status ? x.id : undefined);
 		return eventSchema.safeParse({
 			event_type: 'notification',
 			eventType: x.event_type ?? x.type,
-			eventId: x.event_id ?? x.id,
+			eventId: x.event_id ?? (x.event_type ? x.id : undefined),
+			recordingId: x.params?.recording_id ?? x.recording_id,
+			state: x.params?.state ?? x.state,
+			url: x.params?.url ?? x.url,
+			brandId: x.brand_id ?? x.params?.brand_id,
+			campaignId: x.campaign_id ?? x.params?.campaign_id,
+			to: x.to,
+			from: x.from,
 			callId,
 			callState: x.params?.call_state ?? x.call_state,
 			status: x.status ?? x.params?.status ?? message?.status,
