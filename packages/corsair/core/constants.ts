@@ -467,6 +467,7 @@ export const BaseProviders = [
 	'dropcontact',
 	'dropleads',
 	'dub',
+	'duffel',
 	'dungeonfighteronline',
 	'duo',
 	'dynamicmockups',
@@ -2173,6 +2174,7 @@ export const ProviderDisplayNames = {
 	dropcontact: 'Dropcontact',
 	dropleads: 'DropLeads',
 	dub: 'Dub',
+	duffel: 'Duffel',
 	dungeonfighteronline: 'Dungeon Fighter Online',
 	duo: 'Cisco Duo',
 	dynamicmockups: 'Dynamic Mockups',
@@ -3886,6 +3888,7 @@ export type AllProviders =
 	| 'dropcontact'
 	| 'dropleads'
 	| 'dub'
+	| 'duffel'
 	| 'dungeonfighteronline'
 	| 'duo'
 	| 'dynamicmockups'
