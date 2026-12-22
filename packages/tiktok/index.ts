@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	tiktokEndpointMeta as generatedEndpointMeta,
@@ -33,8 +34,8 @@ import {
 } from './webhooks';
 
 export type TikTokPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
-	/** Override the requested TikTok OAuth scopes. */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** Override the requested TikTok OAuth scopes (`oauth_2`). Hub picks them for `managed`. */
 	scopes?: string[];
 	/** A TikTok user access token (valid for 2 hours) for manual authentication. */
 	key?: string;
@@ -58,10 +59,15 @@ export type TikTokPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof tiktokEndpointsNested>;
 };
 
-/** OAuth authorization code with your own TikTok app (`oauth_2`), or a manually issued access token (`api_key`). */
+/**
+ * Sign-in through Corsair's TikTok app (`managed`), OAuth authorization code
+ * with your own TikTok app (`oauth_2`), or a manually issued access token
+ * (`api_key`).
+ */
 export const tiktokAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type TikTokContext = CorsairPluginContext<
@@ -231,6 +237,11 @@ export function tiktok<
 				return '';
 			}
 			if (source !== 'endpoint') return '';
+			// Hub holds Corsair's app secret and renews the 2-hour token there,
+			// keeping the refresh token TikTok rotates on each renewal.
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'tiktok');
+			}
 			if (ctx.authType === 'oauth_2') {
 				// TikTok reads the app id as `client_key`; core's refresh also sends
 				// `client_id`, which TikTok ignores once `client_key` is there.
@@ -243,6 +254,11 @@ export function tiktok<
 						? { extraParams: { client_key: credentials.client_id } }
 						: {}),
 				});
+			}
+			// Core leaves authType off the context when no database is configured.
+			// A managed plugin never falls back to a key passed in options.
+			if (options.authType === 'managed') {
+				throw new AuthMissingError('tiktok', 'managed');
 			}
 			if (isDefaultTenant && options.key) return options.key;
 

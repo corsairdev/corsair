@@ -274,6 +274,11 @@
             "additionalProperties": true,
             "required": ["privacy_level"]
           },
+          "video": {
+            "type": "string",
+            "format": "binary",
+            "description": "The video itself: a public URL to an MP4, MOV or WebM file, or { url } or { base64 }. The plugin uploads it to TikTok (up to 100 MB), so the URL needs no verified domain. Use this or `source_info`."
+          },
           "source_info": {
             "type": "object",
             "properties": {
@@ -300,10 +305,19 @@
               }
             },
             "additionalProperties": true,
-            "required": ["source"]
+            "required": ["source"],
+            "description": "Instead of `video`: a URL TikTok downloads itself, or an upload you send yourself."
           }
         },
-        "required": ["post_info", "source_info"]
+        "required": ["post_info"],
+        "anyOf": [
+          {
+            "required": ["video"]
+          },
+          {
+            "required": ["source_info"]
+          }
+        ]
       },
       "output": {
         "$ref": "PublishInit"
@@ -358,6 +372,11 @@
       "input": {
         "type": "object",
         "properties": {
+          "video": {
+            "type": "string",
+            "format": "binary",
+            "description": "The video itself: a public URL to an MP4, MOV or WebM file, or { url } or { base64 }. The plugin uploads it to TikTok (up to 100 MB), so the URL needs no verified domain. Use this or `source_info`."
+          },
           "source_info": {
             "type": "object",
             "properties": {
@@ -384,10 +403,18 @@
               }
             },
             "additionalProperties": true,
-            "required": ["source"]
+            "required": ["source"],
+            "description": "Instead of `video`: a URL TikTok downloads itself, or an upload you send yourself."
           }
         },
-        "required": ["source_info"]
+        "anyOf": [
+          {
+            "required": ["video"]
+          },
+          {
+            "required": ["source_info"]
+          }
+        ]
       },
       "output": {
         "$ref": "PublishInit"

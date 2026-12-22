@@ -418,7 +418,7 @@ await corsair.tiktok.api.videos.list({ fields: 'id,title,cover_image_url,share_u
 
 `videos.post`
 
-Starts a direct video post to the connected user's profile with a caption, privacy level, interaction settings and disclosure flags. TikTok pulls the video from `video_url` (on a URL prefix verified for the app) or returns an `upload_url` for FILE_UPLOAD. Posts from unaudited apps are private (SELF_ONLY). 6 calls a minute per user. Needs video.publish.
+Starts a direct video post to the connected user's profile with a caption, privacy level, interaction settings and disclosure flags. Pass the file as `video` and it is uploaded for you. Posts from unaudited apps are private (SELF_ONLY). 6 calls a minute per user. Needs video.publish.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -431,7 +431,7 @@ await corsair.tiktok.api.videos.post({
 		disable_duet: false,
 		disable_stitch: false,
 	},
-	source_info: { source: 'PULL_FROM_URL', video_url: 'https://media.northwind-outfitters.com/videos/ridge-loop.mp4' },
+	video: 'https://media.northwind-outfitters.com/videos/ridge-loop.mp4',
 });
 ```
 
@@ -440,7 +440,8 @@ await corsair.tiktok.api.videos.post({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `post_info` | `object` | Yes | — |
-| `source_info` | `object` | Yes | — |
+| `video` | `string \| object \| custom` | No | The video itself: a public URL to an MP4, MOV or WebM file, or &#123; url &#125; or &#123; base64 &#125;. The plugin uploads it to TikTok (up to 100 MB), so the URL needs no verified domain. Use this or `source_info`. |
+| `source_info` | `object` | No | Instead of `video`: a URL TikTok downloads itself, or an upload you send yourself. |
 
 <AccordionGroup>
 <Accordion title="post_info full type">
@@ -457,6 +458,21 @@ await corsair.tiktok.api.videos.post({
   brand_organic_toggle?: boolean,
   is_aigc?: boolean
 }
+```
+</Accordion>
+
+<Accordion title="video full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
 ```
 </Accordion>
 
@@ -601,23 +617,37 @@ await corsair.tiktok.api.videos.query({
 
 `videos.upload`
 
-Sends a video to the connected user's TikTok inbox as a draft: they get a notification and finish the post in TikTok's editor. Pulled from `video_url` (verified URL prefix) or uploaded to the returned `upload_url`. At most 5 pending drafts in 24 hours; 6 calls a minute per user. Needs video.upload.
+Sends a video to the connected user's TikTok inbox as a draft: they get a notification and finish the post in TikTok's editor. Pass the file as `video` and it is uploaded for you. At most 5 pending drafts in 24 hours; 6 calls a minute per user. Needs video.upload.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.tiktok.api.videos.upload({
-	source_info: { source: 'PULL_FROM_URL', video_url: 'https://media.northwind-outfitters.com/videos/ridge-loop.mp4' },
-});
+await corsair.tiktok.api.videos.upload({ video: 'https://media.northwind-outfitters.com/videos/ridge-loop.mp4' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `source_info` | `object` | Yes | — |
+| `video` | `string \| object \| custom` | No | The video itself: a public URL to an MP4, MOV or WebM file, or &#123; url &#125; or &#123; base64 &#125;. The plugin uploads it to TikTok (up to 100 MB), so the URL needs no verified domain. Use this or `source_info`. |
+| `source_info` | `object` | No | Instead of `video`: a URL TikTok downloads itself, or an upload you send yourself. |
 
 <AccordionGroup>
+<Accordion title="video full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
 <Accordion title="source_info full type">
 
 ```text

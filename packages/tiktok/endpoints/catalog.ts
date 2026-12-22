@@ -79,7 +79,7 @@ export const tiktokEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Starts a direct video post to the connected user's profile with a caption, privacy level, interaction settings and disclosure flags. TikTok pulls the video from `video_url` (on a URL prefix verified for the app) or returns an `upload_url` for FILE_UPLOAD. Posts from unaudited apps are private (SELF_ONLY). 6 calls a minute per user. Needs video.publish.",
+			"Starts a direct video post to the connected user's profile with a caption, privacy level, interaction settings and disclosure flags. Pass the file as `video` and it is uploaded for you. Posts from unaudited apps are private (SELF_ONLY). 6 calls a minute per user. Needs video.publish.",
 	},
 	'videos.query': {
 		riskLevel: 'read',
@@ -90,6 +90,6 @@ export const tiktokEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Sends a video to the connected user's TikTok inbox as a draft: they get a notification and finish the post in TikTok's editor. Pulled from `video_url` (verified URL prefix) or uploaded to the returned `upload_url`. At most 5 pending drafts in 24 hours; 6 calls a minute per user. Needs video.upload.",
+			"Sends a video to the connected user's TikTok inbox as a draft: they get a notification and finish the post in TikTok's editor. Pass the file as `video` and it is uploaded for you. At most 5 pending drafts in 24 hours; 6 calls a minute per user. Needs video.upload.",
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof tiktokEndpointsNested>;

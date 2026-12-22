@@ -18,13 +18,13 @@ pnpm add @corsair-dev/tiktok
 | `publishes.getStatus` | `tiktok.api.publishes.getStatus` | `read` | Reads the state of a post started with videos.post, videos.upload or photos.post (`publish_id`): uploading, downloading, sent to the inbox, posted or failed, with the failure reason, bytes transferred and, once public and moderated, the post ids. 30 calls a minute per user. |
 | `users.get` | `tiktok.api.users.get` | `read` | Reads the connected TikTok user's profile: the fields named in `fields` from open_id, union_id, avatar URLs and display_name (user.info.basic), bio, profile link, verified badge and username (user.info.profile), and follower, following, like and video counts (user.info.stats). |
 | `videos.list` | `tiktok.api.videos.list` | `read` | Lists the connected user's public videos, newest first, with the fields named in `fields`: up to 20 per page (`max_count`, default 10). Pass the returned `cursor` (Unix milliseconds) while `has_more` is true, or any timestamp to list videos posted before it. Needs video.list. |
-| `videos.post` | `tiktok.api.videos.post` | `destructive` | Starts a direct video post to the connected user's profile with a caption, privacy level, interaction settings and disclosure flags. TikTok pulls the video from `video_url` (on a URL prefix verified for the app) or returns an `upload_url` for FILE_UPLOAD. Posts from unaudited apps are private (SELF_ONLY). 6 calls a minute per user. Needs video.publish. |
+| `videos.post` | `tiktok.api.videos.post` | `destructive` | Starts a direct video post to the connected user's profile with a caption, privacy level, interaction settings and disclosure flags. Pass the file as `video` and it is uploaded for you. Posts from unaudited apps are private (SELF_ONLY). 6 calls a minute per user. Needs video.publish. |
 | `videos.query` | `tiktok.api.videos.query` | `read` | Reads up to 20 of the connected user's videos by id (`filters.video_ids`) with the fields named in `fields`, after checking they belong to the user; it also renews their cover image URLs, which expire after 6 hours. Needs video.list. |
-| `videos.upload` | `tiktok.api.videos.upload` | `destructive` | Sends a video to the connected user's TikTok inbox as a draft: they get a notification and finish the post in TikTok's editor. Pulled from `video_url` (verified URL prefix) or uploaded to the returned `upload_url`. At most 5 pending drafts in 24 hours; 6 calls a minute per user. Needs video.upload. |
+| `videos.upload` | `tiktok.api.videos.upload` | `destructive` | Sends a video to the connected user's TikTok inbox as a draft: they get a notification and finish the post in TikTok's editor. Pass the file as `video` and it is uploaded for you. At most 5 pending drafts in 24 hours; 6 calls a minute per user. Needs video.upload. |
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+A TikTok user access token by default (2 hours). Use `tiktok({ authType: 'managed' })` to let people sign in with TikTok through Corsair Hub, or `tiktok({ authType: 'oauth_2' })` for your own TikTok app. A `managed` sign-in reads the profile and videos and sends drafts to the user's inbox. It can't post straight to a profile.
 
 ## Webhooks
 
