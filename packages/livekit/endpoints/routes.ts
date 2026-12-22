@@ -10,7 +10,8 @@ export const routes = {
 		method: 'POST',
 		path: '/twirp/livekit.RoomService/CreateRoom',
 		riskLevel: 'write',
-		description: 'Create a room with optional limits and metadata.',
+		description:
+			'Create a room with optional limits and metadata. Use rooms.createWithPreset to change live settings.',
 		empty: false,
 	},
 	'rooms.remove': {
@@ -320,6 +321,22 @@ export const routes = {
 		path: '/twirp/livekit.SIP/TransferSIPParticipant',
 		riskLevel: 'destructive',
 		description: 'Transfer SIP participant.',
+		empty: false,
+	},
+	'rooms.createWithPreset': {
+		method: 'POST',
+		path: '/twirp/livekit.RoomService/CreateRoom',
+		riskLevel: 'destructive',
+		description:
+			'Create a room with optional limits and metadata. Allows changes to roomPreset.',
+		empty: false,
+	},
+	'egress.downloadRecording': {
+		method: 'POST',
+		path: '/twirp/livekit.Egress/ListEgress',
+		riskLevel: 'read',
+		description:
+			'Download an egress recording from its public HTTPS storage location without forwarding LiveKit credentials.',
 		empty: false,
 	},
 } as const;

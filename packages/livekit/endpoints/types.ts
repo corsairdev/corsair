@@ -1,5 +1,13 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
+function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
+	if (!value || typeof value !== 'object') return false;
+	return Object.entries(value).some(
+		([k, v]) =>
+			v !== undefined && (names.test(k) || hasSensitiveSetting(v, names)),
+	);
+}
 const roomInfo = z.looseObject({
 	name: z.string(),
 	sid: z.string().nullish(),
@@ -19,15 +27,20 @@ export const livekitEndpointInputSchemas = {
 	'rooms.list': z.strictObject({
 		names: z.array(z.string().min(1)).min(1).optional(),
 	}),
-	'rooms.create': z.strictObject({
-		name: z.string().min(1),
-		emptyTimeout: z.number().int().nonnegative().optional(),
-		departureTimeout: z.number().int().nonnegative().optional(),
-		maxParticipants: z.number().int().nonnegative().optional(),
-		metadata: z.string().optional(),
-		roomPreset: z.string().min(1).optional(),
-		tags: z.record(z.string(), z.string()).optional(),
-	}),
+	'rooms.create': z
+		.strictObject({
+			name: z.string().min(1),
+			emptyTimeout: z.number().int().nonnegative().optional(),
+			departureTimeout: z.number().int().nonnegative().optional(),
+			maxParticipants: z.number().int().nonnegative().optional(),
+			metadata: z.string().optional(),
+			roomPreset: z.string().min(1).optional(),
+			tags: z.record(z.string(), z.string()).optional(),
+		})
+		.refine(
+			(v) => !hasSensitiveSetting(v, /^(roomPreset|egress|agents)$/i),
+			'Use rooms.createWithPreset for live settings.',
+		),
 	'rooms.remove': z.strictObject({ room: z.string().min(1) }),
 	'rooms.updateMetadata': z.strictObject({
 		room: z.string().min(1),
@@ -125,8 +138,12 @@ export const livekitEndpointInputSchemas = {
 	}),
 	'egress.startTrackCompositeEgress': z.strictObject({
 		roomName: z.string().min(1),
-		audioTrackId: z.string().min(1).optional(),
-		videoTrackId: z.string().min(1).optional(),
+		audioTrackId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		videoTrackId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		fileOutputs: z.array(z.record(z.string(), z.unknown())).min(1).optional(),
 		streamOutputs: z.array(z.record(z.string(), z.unknown())).min(1).optional(),
 		segmentOutputs: z
@@ -152,7 +169,7 @@ export const livekitEndpointInputSchemas = {
 	}),
 	'egress.startTrackEgress': z.strictObject({
 		roomName: z.string().min(1),
-		trackId: z.string().min(1),
+		trackId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		file: z.record(z.string(), z.unknown()).optional(),
 		websocketUrl: z.string().min(1).optional(),
 	}),
@@ -168,24 +185,30 @@ export const livekitEndpointInputSchemas = {
 	}),
 	'egress.updateLayout': z.strictObject({
 		layout: z.string().min(1),
-		egressId: z.string().min(1),
+		egressId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'egress.updateStream': z.strictObject({
 		addOutputUrls: z.array(z.string().min(1)).min(1).optional(),
 		removeOutputUrls: z.array(z.string().min(1)).min(1).optional(),
-		egressId: z.string().min(1),
+		egressId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
-	'egress.stopEgress': z.strictObject({ egressId: z.string().min(1) }),
+	'egress.stopEgress': z.strictObject({
+		egressId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'egress.list': z.strictObject({
 		pageToken: z.strictObject({ token: z.string().min(1) }).optional(),
 		roomName: z.string().min(1).optional(),
-		egressId: z.string().min(1).optional(),
+		egressId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		active: z.boolean().optional(),
 	}),
 	'ingress.list': z.strictObject({
 		pageToken: z.strictObject({ token: z.string().min(1) }).optional(),
 		roomName: z.string().min(1).optional(),
-		ingressId: z.string().min(1).optional(),
+		ingressId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'ingress.create': z.strictObject({
 		inputType: z.enum(['RTMP_INPUT', 'WHIP_INPUT', 'URL_INPUT']),
@@ -199,7 +222,7 @@ export const livekitEndpointInputSchemas = {
 		url: z.url().optional(),
 	}),
 	'ingress.update': z.strictObject({
-		ingressId: z.string().min(1),
+		ingressId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		roomName: z.string().min(1).optional(),
 		name: z.string().min(1).optional(),
 		participantIdentity: z.string().min(1).optional(),
@@ -208,7 +231,9 @@ export const livekitEndpointInputSchemas = {
 		video: z.record(z.string(), z.unknown()).optional(),
 		enableTranscoding: z.boolean().optional(),
 	}),
-	'ingress.delete': z.strictObject({ ingressId: z.string().min(1) }),
+	'ingress.delete': z.strictObject({
+		ingressId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'agents.createDispatch': z.strictObject({
 		room: z.string().min(1),
 		agentName: z.string().min(1),
@@ -216,62 +241,92 @@ export const livekitEndpointInputSchemas = {
 	}),
 	'agents.deleteDispatch': z.strictObject({
 		room: z.string().min(1),
-		dispatchId: z.string().min(1),
+		dispatchId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'agents.listDispatch': z.strictObject({
 		room: z.string().min(1),
-		dispatchId: z.string().min(1).optional(),
+		dispatchId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'sip.createInboundTrunk': z.strictObject({
 		trunk: z.record(z.string(), z.unknown()),
 	}),
 	'sip.updateInboundTrunk': z.strictObject({
-		sipTrunkId: z.string().min(1),
+		sipTrunkId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		update: z.record(z.string(), z.unknown()).optional(),
 		replace: z.record(z.string(), z.unknown()).optional(),
 	}),
 	'sip.listInboundTrunk': z.strictObject({
 		page: z
 			.strictObject({
-				afterId: z.string().min(1).optional(),
+				afterId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				limit: z.number().int().positive().optional(),
 			})
 			.optional(),
 		trunkIds: z.array(z.string().min(1)).min(1).optional(),
 		numbers: z.array(z.string().min(1)).min(1).optional(),
 	}),
-	'sip.getInboundTrunk': z.strictObject({ sipTrunkId: z.string().min(1) }),
+	'sip.getInboundTrunk': z.strictObject({
+		sipTrunkId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'sip.createOutboundTrunk': z.strictObject({
 		trunk: z.record(z.string(), z.unknown()),
 	}),
 	'sip.updateOutboundTrunk': z.strictObject({
-		sipTrunkId: z.string().min(1),
+		sipTrunkId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		update: z.record(z.string(), z.unknown()).optional(),
 		replace: z.record(z.string(), z.unknown()).optional(),
 	}),
 	'sip.listOutboundTrunk': z.strictObject({
 		page: z
 			.strictObject({
-				afterId: z.string().min(1).optional(),
+				afterId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				limit: z.number().int().positive().optional(),
 			})
 			.optional(),
 		trunkIds: z.array(z.string().min(1)).min(1).optional(),
 		numbers: z.array(z.string().min(1)).min(1).optional(),
 	}),
-	'sip.getOutboundTrunk': z.strictObject({ sipTrunkId: z.string().min(1) }),
+	'sip.getOutboundTrunk': z.strictObject({
+		sipTrunkId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'sip.createDispatchRule': z.strictObject({
 		dispatchRule: z.record(z.string(), z.unknown()),
 	}),
 	'sip.updateDispatchRule': z.strictObject({
-		sipDispatchRuleId: z.string().min(1),
+		sipDispatchRuleId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		update: z.record(z.string(), z.unknown()).optional(),
 		replace: z.record(z.string(), z.unknown()).optional(),
 	}),
 	'sip.listDispatchRule': z.strictObject({
 		page: z
 			.strictObject({
-				afterId: z.string().min(1).optional(),
+				afterId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				limit: z.number().int().positive().optional(),
 			})
 			.optional(),
@@ -279,11 +334,22 @@ export const livekitEndpointInputSchemas = {
 		dispatchRuleIds: z.array(z.string().min(1)).min(1).optional(),
 	}),
 	'sip.deleteDispatchRule': z.strictObject({
-		sipDispatchRuleId: z.string().min(1),
+		sipDispatchRuleId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
-	'sip.deleteTrunk': z.strictObject({ sipTrunkId: z.string().min(1) }),
+	'sip.deleteTrunk': z.strictObject({
+		sipTrunkId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'sip.createParticipant': z.strictObject({
-		sipTrunkId: z.string().min(1),
+		sipTrunkId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		sipCallTo: z.string().min(1),
 		roomName: z.string().min(1),
 		participantIdentity: z.string().min(1).optional(),
@@ -295,6 +361,19 @@ export const livekitEndpointInputSchemas = {
 		participantIdentity: z.string().min(1),
 		roomName: z.string().min(1),
 		transferTo: z.string().min(1),
+	}),
+	'rooms.createWithPreset': z.strictObject({
+		name: z.string().min(1),
+		emptyTimeout: z.number().int().nonnegative().optional(),
+		departureTimeout: z.number().int().nonnegative().optional(),
+		maxParticipants: z.number().int().nonnegative().optional(),
+		metadata: z.string().optional(),
+		roomPreset: z.string().min(1).optional(),
+		tags: z.record(z.string(), z.string()).optional(),
+	}),
+	'egress.downloadRecording': z.strictObject({
+		egressId: z.string().min(1),
+		index: z.number().int().nonnegative().optional(),
 	}),
 };
 export const livekitEndpointOutputSchemas = {
@@ -505,4 +584,6 @@ export const livekitEndpointOutputSchemas = {
 		sipCallId: z.string().nullish(),
 	}),
 	'sip.transferParticipant': z.strictObject({}),
+	'rooms.createWithPreset': roomInfo,
+	'egress.downloadRecording': FileOutputSchema,
 };

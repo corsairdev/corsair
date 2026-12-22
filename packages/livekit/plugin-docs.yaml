@@ -13,7 +13,7 @@ connect:
     op: rooms.list
     args: {}
 overviewNote: |
-  Copy the project URL and key pair from LiveKit Cloud Settings, or configure a key pair on LiveKit Server 1.9 or later. Pass the secret as key, the key ID as apiId and the server URL as baseUrl. Use HTTPS or WSS. HTTP and WS work only on loopback. The plugin signs short-lived RoomService grants for each call. List rooms by name or omit names for all active rooms. Send data as base64. Move and forward require server support and may require LiveKit Cloud. Egress can record or stream customer media. Configure storage on your server where possible. Ingress stream keys appear only on creation. For media pages pass nextPageToken into pageToken. For SIP pages set page.limit and page.afterId. Agent dispatch can run a paid worker. The unified egress request requires a server that implements StartEgress. Configure the callback in LiveKit and store its dedicated API secret as webhook_signature. Verification checks the HS256 JWT, expiry and raw body hash. Use a different signing pair per account. Deduplicate retries before acting. Handlers receive event, room and participant IDs when available. See the [API reference](https://docs.livekit.io/reference/other/roomservice-api/).
+  Copy the project URL and key pair from LiveKit Cloud Settings, or configure a key pair on LiveKit Server 1.9 or later. Pass the secret as key, the key ID as apiId and the server URL as baseUrl. Use HTTPS or WSS. HTTP and WS work only on loopback. The plugin signs short-lived RoomService grants for each call. List rooms by name or omit names for all active rooms. Send data as base64. Move and forward require server support and may require LiveKit Cloud. Egress can record or stream customer media. Configure storage on your server where possible. Ingress stream keys appear only on creation. For media pages pass nextPageToken into pageToken. For SIP pages set page.limit and page.afterId. Agent dispatch can run a paid worker. The unified egress request requires a server that implements StartEgress. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Configure the callback in LiveKit and store its dedicated API secret as webhook_signature. Verification checks the HS256 JWT, expiry and raw body hash. Use a different signing pair per account. Deduplicate retries before acting. Handlers receive event, room and participant IDs when available. See the [API reference](https://docs.livekit.io/reference/other/roomservice-api/).
 examples:
   read:
     path: rooms.list
@@ -112,3 +112,7 @@ apiExamples:
     args: {"sipTrunkId": "ST_1", "sipCallTo": "+12025550101", "roomName": "standup"}
   sip.transferParticipant:
     args: {"participantIdentity": "speaker", "roomName": "standup", "transferTo": "tel:+12025550101"}
+  rooms.createWithPreset:
+    args: {"name": "standup", "maxParticipants": 10}
+  egress.downloadRecording:
+    args: {"egressId": "EG_1"}

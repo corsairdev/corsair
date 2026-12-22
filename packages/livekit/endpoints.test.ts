@@ -1,3 +1,12 @@
+jest.mock('corsair/http', () => ({
+	...jest.requireActual('corsair/http'),
+	resolveFileInput: jest.fn(async () => ({
+		bytes: new Uint8Array([1, 2, 3]),
+		contentType: 'video/mp4',
+		filename: 'meeting.mp4',
+	})),
+}));
+
 // A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -73,6 +82,8 @@ it.each(cases)(
 	async (c) => {
 		mock.mockResolvedValueOnce(reply(c.response, c.status));
 		const result = await call(c.id, c.args);
+		if (c.id === 'egress.downloadRecording')
+			expect(result).toMatchObject({ byteLength: 3, contentType: 'video/mp4' });
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
@@ -107,7 +118,11 @@ it.each(cases)(
 								? { ingressAdmin: true }
 								: c.id === 'rooms.list'
 									? { roomList: true }
-									: ['rooms.create', 'rooms.remove'].includes(c.id)
+									: [
+												'rooms.create',
+												'rooms.createWithPreset',
+												'rooms.remove',
+											].includes(c.id)
 										? { roomCreate: true }
 										: { roomAdmin: true, room: c.args.room },
 					}),
@@ -116,7 +131,9 @@ it.each(cases)(
 		const desiredVideo =
 			c.id === 'rooms.list'
 				? { roomList: true }
-				: ['rooms.create', 'rooms.remove'].includes(c.id)
+				: ['rooms.create', 'rooms.createWithPreset', 'rooms.remove'].includes(
+							c.id,
+						)
 					? { roomCreate: true }
 					: c.id.startsWith('egress.')
 						? { roomRecord: true }
@@ -198,6 +215,13 @@ it('rejects empty success bodies', async () => {
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 });
+it('reports an oversized response explicitly', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		new Response('{}', { headers: { 'Content-Length': '999999999' } }),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'rooms.list')!;
 	const content = {
@@ -246,4 +270,20 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
+});
+it('omits signed links and one-time codes in vendor text', async () => {
+	const c = cases.find((c) => c.id === 'rooms.list')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				testUrl: 'https://example.org/f?X-Amz-Signature=privatevalue',
+				detail: 'Your OTP is 642398',
+			},
+			200,
+		),
+	);
+	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
+		/privatevalue|642398/,
+	);
 });

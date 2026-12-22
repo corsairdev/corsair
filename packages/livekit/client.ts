@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 
 function sign(key: string, apiId: string, video: object, sip?: object) {
 	const now = Math.floor(Date.now() / 1000);
@@ -25,33 +26,61 @@ function retryAfter(response: Response) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
-async function read(response: Response) {
-	if (!response.body) return '';
-	const reader = response.body.getReader();
+class ResponseTooLarge extends Error {
+	constructor() {
+		super(
+			'Response too large. The maximum is 128 MiB. Check the outcome before retrying a write.',
+		);
+	}
+}
+async function readBytes(response: Response) {
+	const max = 128 * 1024 * 1024;
+	if (Number(response.headers.get('content-length')) > max) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new ResponseTooLarge();
+	}
+	const reader = response.body?.getReader();
+	if (!reader) return Buffer.alloc(0);
 	const parts: Uint8Array[] = [];
 	let size = 0;
 	try {
 		while (true) {
 			const chunk = await reader.read();
 			if (chunk.done) break;
-			size += chunk.value.length;
-			if (size > 25 * 1024 * 1024) {
+			size += chunk.value.byteLength;
+			if (size > max) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new ResponseTooLarge();
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+		return Buffer.concat(parts);
 	} finally {
 		reader.releaseLock();
 	}
 }
-
+async function read(response: Response) {
+	return (await readBytes(response)).toString('utf8');
+}
 const privateField =
 	/^(?:authPassword|auth_password|password|apiKey|accessKey|secret|sessionToken|credentials|streamKey|stream_key|streamResults|stream|streamOutputs|webhooks|storage|pin|authToken|sasToken|accountKey|secretKey|__proto__|constructor|prototype)$/i;
 const userMap =
 	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
+	if (typeof value === 'string') {
+		if (
+			/https?:\/\/[^\s]{1,2048}(?:[?&](?:token|signature|access_token|X-Amz-Signature|X-Goog-Signature|sig|api_key|activation_code|join_token|jwt|key)=|\/(?:invite|activate|join|reset-password)\/)/i.test(
+				value,
+			)
+		)
+			return '[private link omitted]';
+		if (
+			/(?:one[- ]time (?:password|code)|verification code|activation code|login code|your otp)\D{0,18}\d{4,10}\b/i.test(
+				value,
+			)
+		)
+			return '[private code omitted]';
+	}
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
@@ -123,7 +152,9 @@ export async function send(
 					? {}
 					: id === 'rooms.list'
 						? { roomList: true }
-						: id === 'rooms.create' || id === 'rooms.remove'
+						: id === 'rooms.create' ||
+								id === 'rooms.createWithPreset' ||
+								id === 'rooms.remove'
 							? { roomCreate: true }
 							: {
 									roomAdmin: true,
@@ -137,7 +168,9 @@ export async function send(
 		: undefined;
 	headers.set('Authorization', 'Bearer ' + sign(key, apiId, permissions, sip));
 	headers.set('Content-Type', 'application/json');
-	const body = JSON.stringify(args);
+	const body = JSON.stringify(
+		id === 'egress.downloadRecording' ? { egressId: args.egressId } : args,
+	);
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -179,6 +212,7 @@ export async function send(
 		);
 	}
 	try {
+		if (route.empty && (!response.body || response.status === 204)) return null;
 		if (route.empty) {
 			const data = await read(response);
 			if (!data.trim()) return null;
@@ -186,6 +220,15 @@ export async function send(
 		}
 		const text = await read(response);
 		const value = JSON.parse(text);
+		if (id === 'egress.downloadRecording') {
+			const index = Number(args.index ?? 0);
+			const location = value?.items?.find(
+				(item: { egressId?: string }) => item.egressId === args.egressId,
+			)?.fileResults?.[index]?.location;
+			if (typeof location !== 'string' || !location.startsWith('https://'))
+				throw new Error('No downloadable recording at that index');
+			return recording(location);
+		}
 		const clean = scrub(value);
 		if (
 			id === 'ingress.create' &&
@@ -195,7 +238,24 @@ export async function send(
 		)
 			return { ...clean, streamKey: value.streamKey };
 		return clean;
-	} catch {
+	} catch (error) {
+		if (error instanceof ResponseTooLarge) throw error;
 		return undefined;
+	}
+}
+async function recording(location: string) {
+	try {
+		const got = await resolveFileInput(
+			{ url: location },
+			{ maxBytes: 128 * 1024 * 1024 },
+		);
+		return toFileOutput(got.bytes, got.contentType, {
+			filename: got.filename,
+			maxBytes: 128 * 1024 * 1024,
+		});
+	} catch (error) {
+		if (error instanceof Error && /larger|limit|too large/i.test(error.message))
+			throw new ResponseTooLarge();
+		throw new Error('Could not download this recording from storage.');
 	}
 }

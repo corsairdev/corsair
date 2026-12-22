@@ -54,6 +54,7 @@ export const endpoints = {
 		updateMetadata: operation('rooms.updateMetadata'),
 		sendData: operation('rooms.sendData'),
 		performRpc: operation('rooms.performRpc'),
+		createWithPreset: operation('rooms.createWithPreset'),
 	},
 	participants: {
 		list: operation('participants.list'),
@@ -78,6 +79,7 @@ export const endpoints = {
 		updateStream: operation('egress.updateStream'),
 		stopEgress: operation('egress.stopEgress'),
 		list: operation('egress.list'),
+		downloadRecording: operation('egress.downloadRecording'),
 	},
 	ingress: {
 		list: operation('ingress.list'),
