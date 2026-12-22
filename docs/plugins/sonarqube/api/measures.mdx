@@ -1,0 +1,285 @@
+---
+title: "SonarQube API: Measures"
+sidebarTitle: "Measures"
+description: "SonarQube API reference for Measures: 3 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## component
+
+`measures.component`
+
+Return component with specified measures.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.measures.component({ component: 'my_project', metricKeys: 'ncloc,complexity,violations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalFields` | `string` | No | — |
+| `branch` | `string` | No | — |
+| `component` | `string` | No | — |
+| `metricKeys` | `string` | Yes | — |
+| `pullRequest` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `component` | `object` | No | — |
+| `metrics` | `object[]` | No | — |
+| `periods` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="component full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  qualifier?: string | null,
+  language?: string | null,
+  path?: string | null,
+  measures?: {
+    metric?: string | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  description?: string | null,
+  domain?: string | null,
+  type?: string | null,
+  higherValuesAreBetter?: boolean | null,
+  qualitative?: boolean | null,
+  hidden?: boolean | null,
+  custom?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  index?: number | string | null,
+  mode?: string | null,
+  date?: string | null,
+  parameter?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## componentTree
+
+`measures.componentTree`
+
+Navigate through components based on the chosen strategy with specified measures.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.measures.componentTree({
+	component: 'my_project',
+	metricKeys: 'ncloc,complexity,violations',
+	p: 1,
+	ps: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalFields` | `string` | No | — |
+| `asc` | `string` | No | — |
+| `branch` | `string` | No | — |
+| `component` | `string` | No | — |
+| `metricKeys` | `string` | Yes | — |
+| `metricPeriodSort` | `string` | No | — |
+| `metricSort` | `string` | No | — |
+| `metricSortFilter` | `string` | No | — |
+| `p` | `number` | No | — |
+| `ps` | `number` | No | — |
+| `pullRequest` | `string` | No | — |
+| `q` | `string` | No | — |
+| `qualifiers` | `string` | No | — |
+| `s` | `string` | No | — |
+| `strategy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | No | — |
+| `baseComponent` | `object` | No | — |
+| `components` | `object[]` | No | — |
+| `metrics` | `object[]` | No | — |
+| `periods` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  total?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="baseComponent full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  qualifier?: string | null,
+  measures?: {
+    metric?: string | null,
+    periods?: any[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  qualifier?: string | null,
+  language?: string | null,
+  path?: string | null,
+  measures?: Record<string, any>[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  description?: string | null,
+  domain?: string | null,
+  type?: string | null,
+  higherValuesAreBetter?: boolean | null,
+  qualitative?: boolean | null,
+  hidden?: boolean | null,
+  custom?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="periods full type">
+
+```text
+{
+  index?: number | string | null,
+  mode?: string | null,
+  date?: string | null,
+  parameter?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchHistory
+
+`measures.searchHistory`
+
+Search measures history of a component.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.measures.searchHistory({
+	component: 'my_project',
+	metrics: 'ncloc,coverage,new_violations',
+	p: 1,
+	ps: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `component` | `string` | Yes | — |
+| `from` | `string` | No | — |
+| `metrics` | `string` | Yes | — |
+| `p` | `number` | No | — |
+| `ps` | `number` | No | — |
+| `pullRequest` | `string` | No | — |
+| `to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | No | — |
+| `measures` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  pageIndex?: number | string | null,
+  pageSize?: number | string | null,
+  total?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="measures full type">
+
+```text
+{
+  metric?: string | null,
+  history?: Record<string, any>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

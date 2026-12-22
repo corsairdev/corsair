@@ -1,0 +1,872 @@
+---
+title: "TeamCity API: Users"
+sidebarTitle: "Users"
+description: "TeamCity API reference for Users: 22 `teamcity.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [TeamCity API reference](/plugins/teamcity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`users.add`
+
+Create a new user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.add({
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  username?: string,
+  name?: string,
+  id?: string | number,
+  email?: string,
+  lastLogin?: string,
+  password?: string,
+  hasPassword?: boolean,
+  realm?: string,
+  href?: string,
+  properties?: Record<string, JsonValue>,
+  roles?: Record<string, JsonValue>,
+  groups?: Record<string, JsonValue>,
+  locator?: string,
+  avatars?: Record<string, JsonValue>,
+  enabled2FA?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  username?: string | null,
+  name?: string | null,
+  id?: number | string | null,
+  email?: string | null,
+  lastLogin?: string | null,
+  realm?: string | null,
+  href?: string | null,
+  properties?: Record<string, JsonValue> | null,
+  roles?: Record<string, JsonValue> | null,
+  groups?: Record<string, JsonValue> | null,
+  locator?: string | null,
+  avatars?: Record<string, JsonValue> | null,
+  enabled2FA?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addRole
+
+`users.addRole`
+
+Add a role to the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.addRole({
+	userLocator: 'sample',
+	body: { roleId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleId?: string | number,
+  scope?: string,
+  href?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  roleId?: string | number | null,
+  scope?: string | null,
+  href?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addRoleToUserAtScope
+
+`users.addRoleToUserAtScope`
+
+Add a role with the specific scope to the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.addRoleToUserAtScope({ userLocator: 'sample', roleId: 'sample', scope: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `roleId` | `string \| number` | Yes | — |
+| `scope` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete user matching the locator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.delete({ userLocator: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteField
+
+`users.deleteField`
+
+Remove a property of the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.deleteField({ userLocator: 'sample', field: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `field` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`users.get`
+
+Get user matching the locator.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.get({ userLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `lastLogin` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## getGroup
+
+`users.getGroup`
+
+Get a user group of the matching user.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.getGroup({ userLocator: 'sample', groupLocator: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `groupLocator` | `string \| number` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `parent-groups` | `Record<string, JsonValue> \| null` | No | — |
+| `child-groups` | `Record<string, JsonValue> \| null` | No | — |
+| `users` | `Record<string, JsonValue> \| null` | No | — |
+| `roles` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getPermissions
+
+`users.getPermissions`
+
+Get all permissions effective for the matching user.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.getPermissions({ userLocator: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `locator` | `string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `permissionAssignment` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getProperties
+
+`users.getProperties`
+
+Get all properties of the matching user.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.getProperties({ userLocator: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `property` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getRolesAtScope
+
+`users.getRolesAtScope`
+
+Get a user role with the specific scope from the matching user.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.getRolesAtScope({ userLocator: 'sample', roleId: 'sample', scope: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `roleId` | `string \| number` | Yes | — |
+| `scope` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## groups
+
+`users.groups`
+
+Get all groups of the matching user.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.groups({ userLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Get all users.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locator` | `string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  username?: string | null,
+  name?: string | null,
+  id?: string | number | null,
+  lastLogin?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logoutUser
+
+`users.logoutUser`
+
+Terminate all current sessions of the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.logoutUser({ userLocator: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeFromGroup
+
+`users.removeFromGroup`
+
+Remove the matching user from the specific group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.removeFromGroup({ userLocator: 'sample', groupLocator: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `groupLocator` | `string \| number` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeProperty
+
+`users.removeProperty`
+
+Remove a property of the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.removeProperty({ userLocator: 'sample', name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeRoleAtScope
+
+`users.removeRoleAtScope`
+
+Remove a role with the specific scope from the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.removeRoleAtScope({ userLocator: 'sample', roleId: 'sample', scope: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `roleId` | `string \| number` | Yes | — |
+| `scope` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replace
+
+`users.replace`
+
+Update user matching the locator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.replace({
+	userLocator: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `fields` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  username?: string,
+  name?: string,
+  id?: string | number,
+  email?: string,
+  lastLogin?: string,
+  password?: string,
+  hasPassword?: boolean,
+  realm?: string,
+  href?: string,
+  properties?: Record<string, JsonValue>,
+  roles?: Record<string, JsonValue>,
+  groups?: Record<string, JsonValue>,
+  locator?: string,
+  avatars?: Record<string, JsonValue>,
+  enabled2FA?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `lastLogin` | `string \| null` | No | — |
+| `realm` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `roles` | `Record<string, JsonValue> \| null` | No | — |
+| `groups` | `Record<string, JsonValue> \| null` | No | — |
+| `locator` | `string \| null` | No | — |
+| `avatars` | `Record<string, JsonValue> \| null` | No | — |
+| `enabled2FA` | `boolean \| null` | No | — |
+
+
+
+---
+
+## roles
+
+`users.roles`
+
+Get all user roles of the matching user.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamcity.api.users.roles({ userLocator: 'id:42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `nextHref` | `string \| null` | No | — |
+| `prevHref` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setField
+
+`users.setField`
+
+Update a field of the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.setField({ userLocator: 'sample', field: 'sample', body: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `field` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## setGroups
+
+`users.setGroups`
+
+Update groups of the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.setGroups({
+	userLocator: 'sample',
+	body: { count: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `fields` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  count?: number,
+  group?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `group` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## setProperty
+
+`users.setProperty`
+
+Update a property of the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.setProperty({ userLocator: 'sample', name: 'sample', body: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## setRoles
+
+`users.setRoles`
+
+Update user roles of the matching user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamcity.api.users.setRoles({
+	userLocator: 'sample',
+	body: {
+		role: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userLocator` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
