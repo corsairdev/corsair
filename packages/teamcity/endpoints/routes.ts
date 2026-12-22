@@ -586,7 +586,7 @@ export const routes = {
 		path: '/app/rest/vcs-roots/{vcsRootLocator}',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Get root endpoints.',
+		description: 'Look up one VCS root by locator.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -637,10 +637,10 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'agentPools.createAgentPool': {
+	'agentPools.create': {
 		path: '/app/rest/agentPools',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new agent pool.',
 		fixed: {},
 		status: 200,
@@ -648,7 +648,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'agentPools.deleteAgentPool': {
+	'agentPools.delete': {
 		path: '/app/rest/agentPools/{agentPoolLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -659,7 +659,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'agentPools.addAgentToAgentPool': {
+	'agentPools.addAgent': {
 		path: '/app/rest/agentPools/{agentPoolLocator}/agents',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -670,19 +670,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'agentPools.generateAutomaticAgentAuthorizationTokens': {
-		path: '/app/rest/agentPools/{agentPoolLocator}/authorizationTokens',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description:
-			'Generates one-time tokens that can be used by agents to be automatically authorized in the specified agent pool upon registration.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'agentPools.addProjectToAgentPool': {
+	'agentPools.addProject': {
 		path: '/app/rest/agentPools/{agentPoolLocator}/projects',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -693,7 +681,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'agentPools.setAgentPoolProjects': {
+	'agentPools.setProjects': {
 		path: '/app/rest/agentPools/{agentPoolLocator}/projects',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -704,7 +692,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'agentPools.deleteAllProjectsFromAgentPool': {
+	'agentPools.deleteAllProjects': {
 		path: '/app/rest/agentPools/{agentPoolLocator}/projects',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -715,7 +703,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'agentPools.deleteProjectFromAgentPool': {
+	'agentPools.deleteProject': {
 		path: '/app/rest/agentPools/{agentPoolLocator}/projects/{projectLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -726,7 +714,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'agentPools.setAgentPoolField': {
+	'agentPools.setField': {
 		path: '/app/rest/agentPools/{agentPoolLocator}/{field}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -737,7 +725,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'agents.deleteAgent': {
+	'agents.delete': {
 		path: '/app/rest/agents/{agentLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -827,7 +815,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'agents.setAgentPool': {
+	'agents.setPool': {
 		path: '/app/rest/agents/{agentLocator}/pool',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -838,7 +826,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'agents.setAgentField': {
+	'agents.setField': {
 		path: '/app/rest/agents/{agentLocator}/{field}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -849,7 +837,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'apiVersion.getApiVersion': {
+	'apiVersion.get': {
 		path: '/app/rest/apiVersion',
 		method: 'GET',
 		riskLevel: 'read',
@@ -871,7 +859,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'audit.getAuditEvent': {
+	'audit.getEvent': {
 		path: '/app/rest/audit/{auditEventLocator}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -882,10 +870,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'avatars.putAvatar': {
+	'avatars.replace': {
 		path: '/app/rest/avatars/{userLocator}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update a users avatar.',
 		fixed: {},
 		status: 204,
@@ -893,7 +881,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'multipart',
 	},
-	'avatars.deleteAvatar': {
+	'avatars.delete': {
 		path: '/app/rest/avatars/{userLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -904,7 +892,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'avatars.getAvatar': {
+	'avatars.get': {
 		path: '/app/rest/avatars/{userLocator}/{size}/avatar.png',
 		method: 'GET',
 		riskLevel: 'read',
@@ -915,7 +903,7 @@ export const routes = {
 		reply: 'binary',
 		encoding: 'json',
 	},
-	'avatars.getAvatarWithHash': {
+	'avatars.getWithHash': {
 		path: '/app/rest/avatars/{userLocator}/{size}/avatar.{hash}.png',
 		method: 'GET',
 		riskLevel: 'read',
@@ -970,7 +958,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildQueue.updateBuildQueueStatus': {
+	'buildQueue.updateStatus': {
 		path: '/app/rest/buildQueue/pausedState',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1014,7 +1002,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildQueue.addTagsToBuildOfBuildQueue': {
+	'buildQueue.addTagsToBuild': {
 		path: '/app/rest/buildQueue/{buildLocator}/tags',
 		method: 'POST',
 		riskLevel: 'write',
@@ -1058,10 +1046,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.createBuildType': {
+	'buildTypes.create': {
 		path: '/app/rest/buildTypes',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new build configuration.',
 		fixed: {},
 		status: 200,
@@ -1069,7 +1057,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.deleteBuildType': {
+	'buildTypes.delete': {
 		path: '/app/rest/buildTypes/{btLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1092,7 +1080,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.addAgentRequirementToBuildType': {
+	'buildTypes.addAgentRequirement': {
 		path: '/app/rest/buildTypes/{btLocator}/agent-requirements',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1199,7 +1187,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.addArtifactDependencyToBuildType': {
+	'buildTypes.addArtifactDependency': {
 		path: '/app/rest/buildTypes/{btLocator}/artifact-dependencies',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1283,7 +1271,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'buildTypes.getAllBranchesOfBuildType': {
+	'buildTypes.getAllBranches': {
 		path: '/app/rest/buildTypes/{btLocator}/branches',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1294,7 +1282,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.getBuildTypeBuildTags': {
+	'buildTypes.getBuildTags': {
 		path: '/app/rest/buildTypes/{btLocator}/buildTags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1316,7 +1304,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.addBuildFeatureToBuildType': {
+	'buildTypes.addBuildFeature': {
 		path: '/app/rest/buildTypes/{btLocator}/features',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1361,7 +1349,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.deleteFeatureOfBuildType': {
+	'buildTypes.deleteFeature': {
 		path: '/app/rest/buildTypes/{btLocator}/features/{featureId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1432,7 +1420,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'buildTypes.moveBuildType': {
+	'buildTypes.move': {
 		path: '/app/rest/buildTypes/{btLocator}/move',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1443,7 +1431,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'buildTypes.getBuildParametersOfBuildType': {
+	'buildTypes.getOutputParameters': {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1454,10 +1442,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.createBuildParameterOfBuildType': {
+	'buildTypes.createOutputParameter': {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a build parameter.',
 		fixed: {},
 		status: 200,
@@ -1465,7 +1453,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.updateBuildParametersOfBuildType': {
+	'buildTypes.updateOutputParameters': {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1476,7 +1464,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.deleteBuildParametersOfBuildType': {
+	'buildTypes.deleteOutputParameters': {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1487,7 +1475,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'buildTypes.getBuildParameterOfBuildType': {
+	'buildTypes.getOutputParameter': {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters/{name}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1498,7 +1486,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.updateBuildParameterOfBuildType': {
+	'buildTypes.updateOutputParameter': {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters/{name}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1509,7 +1497,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.deleteBuildParameterOfBuildType': {
+	'buildTypes.deleteOutputParameter': {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters/{name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1520,7 +1508,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'buildTypes.getBuildParameterValueOfBuildType': {
+	'buildTypes.getOutputParameterValue': {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters/{name}/value',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1531,7 +1519,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'buildTypes.updateBuildParameterValueOfBuildType': {
+	'buildTypes.updateOutputParameterValue': {
 		path: '/app/rest/buildTypes/{btLocator}/output-parameters/{name}/value',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1542,7 +1530,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'buildTypes.getBuildParametersOfBuildType2': {
+	'buildTypes.getBuildParameters': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1553,10 +1541,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.createBuildParameterOfBuildType2': {
+	'buildTypes.createBuildParameter': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a build parameter.',
 		fixed: {},
 		status: 200,
@@ -1564,7 +1552,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.updateBuildParametersOfBuildType2': {
+	'buildTypes.updateBuildParameters': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1575,7 +1563,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.deleteBuildParametersOfBuildType2': {
+	'buildTypes.deleteBuildParameters': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1586,7 +1574,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'buildTypes.updateBuildParameterOfBuildType2': {
+	'buildTypes.updateBuildParameter': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters/{name}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1597,7 +1585,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.deleteBuildParameterOfBuildType2': {
+	'buildTypes.deleteBuildParameter': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters/{name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1608,7 +1596,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'buildTypes.getBuildParameterTypeOfBuildType': {
+	'buildTypes.getBuildParameterType': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters/{name}/type',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1619,7 +1607,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.updateBuildParameterTypeOfBuildType': {
+	'buildTypes.updateBuildParameterType': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters/{name}/type',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1630,7 +1618,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.getBuildParameterSpecificationOfBuildType': {
+	'buildTypes.getBuildParameterSpecification': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters/{name}/type/rawValue',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1641,7 +1629,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'buildTypes.updateBuildParameterSpecificationOfBuildType': {
+	'buildTypes.updateBuildParameterSpecification': {
 		path: '/app/rest/buildTypes/{btLocator}/parameters/{name}/type/rawValue',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1652,7 +1640,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'buildTypes.getBuildTypeSettingsFile': {
+	'buildTypes.getSettingsFile': {
 		path: '/app/rest/buildTypes/{btLocator}/settingsFile',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1675,7 +1663,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.addSnapshotDependencyToBuildType': {
+	'buildTypes.addSnapshotDependency': {
 		path: '/app/rest/buildTypes/{btLocator}/snapshot-dependencies',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1746,7 +1734,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.addBuildStepToBuildType': {
+	'buildTypes.addBuildStep': {
 		path: '/app/rest/buildTypes/{btLocator}/steps',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1864,7 +1852,7 @@ export const routes = {
 	'buildTypes.addBuildTemplate': {
 		path: '/app/rest/buildTypes/{btLocator}/templates',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add a build template to the matching build configuration.',
 		fixed: {},
 		status: 200,
@@ -1872,7 +1860,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.setBuildTypeTemplates': {
+	'buildTypes.setTemplates': {
 		path: '/app/rest/buildTypes/{btLocator}/templates',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1927,7 +1915,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.addTriggerToBuildType': {
+	'buildTypes.addTrigger': {
 		path: '/app/rest/buildTypes/{btLocator}/triggers',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2006,7 +1994,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'buildTypes.getAllVcsRootsOfBuildType': {
+	'buildTypes.getAllVcsRoots': {
 		path: '/app/rest/buildTypes/{btLocator}/vcs-root-entries',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2017,7 +2005,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.addVcsRootToBuildType': {
+	'buildTypes.addVcsRoot': {
 		path: '/app/rest/buildTypes/{btLocator}/vcs-root-entries',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2050,7 +2038,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.updateBuildTypeVcsRoot': {
+	'buildTypes.updateVcsRoot': {
 		path: '/app/rest/buildTypes/{btLocator}/vcs-root-entries/{vcsRootLocator}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2061,7 +2049,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.deleteVcsRootOfBuildType': {
+	'buildTypes.deleteVcsRoot': {
 		path: '/app/rest/buildTypes/{btLocator}/vcs-root-entries/{vcsRootLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2084,7 +2072,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'buildTypes.updateBuildTypeVcsRootCheckoutRules': {
+	'buildTypes.updateVcsRootCheckoutRules': {
 		path: '/app/rest/buildTypes/{btLocator}/vcs-root-entries/{vcsRootLocator}/checkout-rules',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2096,7 +2084,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'buildTypes.getFilesListOfBuildType': {
+	'buildTypes.getFilesList': {
 		path: '/app/rest/buildTypes/{btLocator}/vcs/files/latest',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2107,7 +2095,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.getVcsRootInstancesOfBuildType': {
+	'buildTypes.getVcsRootInstances': {
 		path: '/app/rest/buildTypes/{btLocator}/vcsRootInstances',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2119,7 +2107,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildTypes.setBuildTypeField': {
+	'buildTypes.setField': {
 		path: '/app/rest/buildTypes/{btLocator}/{field}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2189,7 +2177,7 @@ export const routes = {
 	'builds.setMultipleBuildComments': {
 		path: '/app/rest/builds/multiple/{buildLocator}/comment',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update comments in multiple matching builds.',
 		fixed: {},
 		status: 200,
@@ -2211,7 +2199,7 @@ export const routes = {
 	'builds.pinMultipleBuilds': {
 		path: '/app/rest/builds/multiple/{buildLocator}/pinInfo',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Pin multiple matching builds.',
 		fixed: {},
 		status: 200,
@@ -2241,7 +2229,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.deleteBuild': {
+	'builds.delete': {
 		path: '/app/rest/builds/{buildLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2263,7 +2251,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.getFilesListOfBuild': {
+	'builds.getFilesList': {
 		path: '/app/rest/builds/{buildLocator}/artifacts',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2274,7 +2262,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.getZippedFileOfBuild': {
+	'builds.getZippedFile': {
 		path: '/app/rest/builds/{buildLocator}/artifacts/archived/{path}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2285,7 +2273,7 @@ export const routes = {
 		reply: 'binary',
 		encoding: 'json',
 	},
-	'builds.downloadFileOfBuild': {
+	'builds.downloadFile': {
 		path: '/app/rest/builds/{buildLocator}/artifacts/files/{path}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2296,7 +2284,7 @@ export const routes = {
 		reply: 'binary',
 		encoding: 'json',
 	},
-	'builds.getFileMetadataOfBuild': {
+	'builds.getFileMetadata': {
 		path: '/app/rest/builds/{buildLocator}/artifacts/metadata/{path}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2307,7 +2295,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.getFilesListForSubpathOfBuild': {
+	'builds.getFilesListForSubpath': {
 		path: '/app/rest/builds/{buildLocator}/artifacts/{path}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2351,10 +2339,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.setBuildComment': {
+	'builds.setComment': {
 		path: '/app/rest/builds/{buildLocator}/comment',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update the comment on the matching build.',
 		fixed: {},
 		status: 204,
@@ -2362,7 +2350,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'text',
 	},
-	'builds.deleteBuildComment': {
+	'builds.deleteComment': {
 		path: '/app/rest/builds/{buildLocator}/comment',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2385,7 +2373,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'builds.getBuildFinishDate': {
+	'builds.getFinishDate': {
 		path: '/app/rest/builds/{buildLocator}/finishDate',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2396,7 +2384,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'builds.setBuildFinishDate': {
+	'builds.setFinishDate': {
 		path: '/app/rest/builds/{buildLocator}/finishDate',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2408,7 +2396,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'builds.addLogMessageToBuild': {
+	'builds.addLogMessage': {
 		path: '/app/rest/builds/{buildLocator}/log',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2420,7 +2408,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'text',
 	},
-	'builds.getBuildNumber': {
+	'builds.getNumber': {
 		path: '/app/rest/builds/{buildLocator}/number',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2431,10 +2419,10 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'builds.setBuildNumber': {
+	'builds.setNumber': {
 		path: '/app/rest/builds/{buildLocator}/number',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update the number of the matching build.',
 		fixed: {},
 		status: 200,
@@ -2442,7 +2430,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'builds.getBuildOutputParametersOfBuild': {
+	'builds.getOutputParameters': {
 		path: '/app/rest/builds/{buildLocator}/output-parameters',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2453,7 +2441,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.getBuildOutputParameters': {
+	'builds.getOutputParametersByPropertyName': {
 		path: '/app/rest/builds/{buildLocator}/output-parameters/{propertyName}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2464,7 +2452,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'builds.getBuildPinInfo': {
+	'builds.getPinInfo': {
 		path: '/app/rest/builds/{buildLocator}/pinInfo',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2475,10 +2463,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.setBuildPinInfo': {
+	'builds.setPinInfo': {
 		path: '/app/rest/builds/{buildLocator}/pinInfo',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update the pin info of the matching build.',
 		fixed: {},
 		status: 200,
@@ -2486,7 +2474,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.getBuildProblems': {
+	'builds.getProblems': {
 		path: '/app/rest/builds/{buildLocator}/problemOccurrences',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2497,10 +2485,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.addProblemToBuild': {
+	'builds.addProblem': {
 		path: '/app/rest/builds/{buildLocator}/problemOccurrences',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add a build problem to the matching build.',
 		fixed: {},
 		status: 200,
@@ -2508,7 +2496,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'text',
 	},
-	'builds.getBuildRelatedIssues': {
+	'builds.getRelatedIssues': {
 		path: '/app/rest/builds/{buildLocator}/relatedIssues',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2519,7 +2507,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.getBuildResolved': {
+	'builds.getResolved': {
 		path: '/app/rest/builds/{buildLocator}/resolved/{value}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2530,7 +2518,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'builds.getBuildActualParameters': {
+	'builds.getActualParameters': {
 		path: '/app/rest/builds/{buildLocator}/resulting-properties',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2553,7 +2541,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'text',
 	},
-	'builds.getBuildSourceFile': {
+	'builds.getSourceFile': {
 		path: '/app/rest/builds/{buildLocator}/sources/files/{fileName}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2564,7 +2552,7 @@ export const routes = {
 		reply: 'binary',
 		encoding: 'json',
 	},
-	'builds.getBuildStatisticValues': {
+	'builds.getStatisticValues': {
 		path: '/app/rest/builds/{buildLocator}/statistics',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2575,7 +2563,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.getBuildStatisticValue': {
+	'builds.getStatisticValue': {
 		path: '/app/rest/builds/{buildLocator}/statistics/{name}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2586,7 +2574,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'builds.getBuildStatus': {
+	'builds.getStatus': {
 		path: '/app/rest/builds/{buildLocator}/status',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2597,7 +2585,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'builds.setBuildStatus': {
+	'builds.setStatus': {
 		path: '/app/rest/builds/{buildLocator}/status',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2608,7 +2596,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'builds.getBuildStatusIcon': {
+	'builds.getStatusIcon': {
 		path: '/app/rest/builds/{buildLocator}/statusIcon{suffix}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2620,7 +2608,7 @@ export const routes = {
 		reply: 'binary',
 		encoding: 'json',
 	},
-	'builds.getBuildStatusText': {
+	'builds.getStatusText': {
 		path: '/app/rest/builds/{buildLocator}/statusText',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2631,10 +2619,10 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'builds.setBuildStatusText': {
+	'builds.setStatusText': {
 		path: '/app/rest/builds/{buildLocator}/statusText',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update the build status of the matching build.',
 		fixed: {},
 		status: 200,
@@ -2642,7 +2630,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'builds.getBuildTags': {
+	'builds.getTags': {
 		path: '/app/rest/builds/{buildLocator}/tags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2653,7 +2641,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.addTagsToBuild': {
+	'builds.addTags': {
 		path: '/app/rest/builds/{buildLocator}/tags',
 		method: 'POST',
 		riskLevel: 'write',
@@ -2664,7 +2652,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.setBuildTags': {
+	'builds.setTags': {
 		path: '/app/rest/builds/{buildLocator}/tags',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2675,7 +2663,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.getBuildTestOccurrences': {
+	'builds.getTestOccurrences': {
 		path: '/app/rest/builds/{buildLocator}/testOccurrences',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2686,7 +2674,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.getBuildVcsLabels': {
+	'builds.getVcsLabels': {
 		path: '/app/rest/builds/{buildLocator}/vcsLabels',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2697,10 +2685,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'builds.addBuildVcsLabel': {
+	'builds.addVcsLabel': {
 		path: '/app/rest/builds/{buildLocator}/vcsLabels',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add a VCS label to the matching build.',
 		fixed: {},
 		status: 200,
@@ -2708,7 +2696,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'text',
 	},
-	'changes.getChangeAttributes': {
+	'changes.getAttributes': {
 		path: '/app/rest/changes/{changeLocator}/attributes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2719,7 +2707,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'changes.getChangeDuplicates': {
+	'changes.getDuplicates': {
 		path: '/app/rest/changes/{changeLocator}/duplicates',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2730,7 +2718,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'changes.getChangeFirstBuilds': {
+	'changes.getFirstBuilds': {
 		path: '/app/rest/changes/{changeLocator}/firstBuilds',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2741,7 +2729,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'changes.getChangeIssue': {
+	'changes.getIssue': {
 		path: '/app/rest/changes/{changeLocator}/issues',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2752,7 +2740,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'changes.getChangeParentChanges': {
+	'changes.getParentChanges': {
 		path: '/app/rest/changes/{changeLocator}/parentChanges',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2763,7 +2751,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'changes.getChangeParentRevisions': {
+	'changes.getParentRevisions': {
 		path: '/app/rest/changes/{changeLocator}/parentRevisions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2774,7 +2762,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'changes.getChangeVcsRoot': {
+	'changes.getVcsRoot': {
 		path: '/app/rest/changes/{changeLocator}/vcsRootInstance',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2796,7 +2784,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'cloud.getCloudImage': {
+	'cloud.getImage': {
 		path: '/app/rest/cloud/images/{imageLocator}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2829,7 +2817,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'cloud.getCloudInstance': {
+	'cloud.getInstance': {
 		path: '/app/rest/cloud/instances/{instanceLocator}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2851,7 +2839,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'cloud.forseTerminateInstance': {
+	'cloud.forceTerminateInstance': {
 		path: '/app/rest/cloud/instances/{instanceLocator}/actions/forceStop',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2884,7 +2872,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'cloud.getCloudProfile': {
+	'cloud.getProfile': {
 		path: '/app/rest/cloud/profiles/{profileLocator}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2909,7 +2897,7 @@ export const routes = {
 	'deploymentDashboards.createDashboard': {
 		path: '/app/rest/deploymentDashboards',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new deployment dashboard.',
 		fixed: {},
 		status: 200,
@@ -2994,7 +2982,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'health.getHealthItems': {
+	'health.getItems': {
 		path: '/app/rest/health',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3049,10 +3037,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'investigations.addInvestigation': {
+	'investigations.add': {
 		path: '/app/rest/investigations',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new investigation.',
 		fixed: {},
 		status: 200,
@@ -3063,7 +3051,7 @@ export const routes = {
 	'investigations.addMultipleInvestigations': {
 		path: '/app/rest/investigations/multiple',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create multiple new investigations.',
 		fixed: {},
 		status: 200,
@@ -3071,10 +3059,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'investigations.replaceInvestigation': {
+	'investigations.replace': {
 		path: '/app/rest/investigations/{investigationLocator}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update investigation matching the locator.',
 		fixed: {},
 		status: 200,
@@ -3082,7 +3070,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'investigations.deleteInvestigation': {
+	'investigations.delete': {
 		path: '/app/rest/investigations/{investigationLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3096,7 +3084,7 @@ export const routes = {
 	'mutes.muteTest': {
 		path: '/app/rest/mutes',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Mute a test.',
 		fixed: {},
 		status: 200,
@@ -3107,7 +3095,7 @@ export const routes = {
 	'mutes.muteMultipleTests': {
 		path: '/app/rest/mutes/multiple',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Mute multiple tests.',
 		fixed: {},
 		status: 200,
@@ -3137,10 +3125,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'projects.addProject': {
+	'projects.add': {
 		path: '/app/rest/projects',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new project.',
 		fixed: {},
 		status: 200,
@@ -3163,7 +3151,7 @@ export const routes = {
 	'projects.checkForVersionedSettingsChanges': {
 		path: '/app/rest/projects/{locator}/versionedSettings/checkForChanges',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Check for changes in Versioned Settings.',
 		fixed: {},
 		status: 204,
@@ -3261,7 +3249,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.loadSettingsFromVCS': {
+	'projects.loadSettingsFromVcs': {
 		path: '/app/rest/projects/{locator}/versionedSettings/loadSettings',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3283,7 +3271,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.deleteProject': {
+	'projects.delete': {
 		path: '/app/rest/projects/{projectLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3327,7 +3315,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.removeProjectFromAgentPool': {
+	'projects.removeFromAgentPool': {
 		path: '/app/rest/projects/{projectLocator}/agentPools/{agentPoolLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3352,7 +3340,7 @@ export const routes = {
 	'projects.addBuildType': {
 		path: '/app/rest/projects/{projectLocator}/buildTypes',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add a build configuration to the matching project.',
 		fixed: {},
 		status: 200,
@@ -3441,7 +3429,7 @@ export const routes = {
 	'projects.setBuildTypesOrder': {
 		path: '/app/rest/projects/{projectLocator}/order/buildTypes',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Update custom ordering of build configurations of the matching project.',
 		fixed: {},
@@ -3465,7 +3453,7 @@ export const routes = {
 	'projects.setSubprojectsOrder': {
 		path: '/app/rest/projects/{projectLocator}/order/projects',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Update custom ordering of subprojects of the matching project.',
 		fixed: {},
@@ -3488,7 +3476,7 @@ export const routes = {
 	'projects.createBuildParameter': {
 		path: '/app/rest/projects/{projectLocator}/parameters',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a build parameter.',
 		fixed: {},
 		status: 200,
@@ -3661,7 +3649,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'projects.getProjectSettingsFile': {
+	'projects.getSettingsFile': {
 		path: '/app/rest/projects/{projectLocator}/settingsFile',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3675,7 +3663,7 @@ export const routes = {
 	'projects.addTemplate': {
 		path: '/app/rest/projects/{projectLocator}/templates',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add a build configuration template to the matching project.',
 		fixed: {},
 		status: 200,
@@ -3683,7 +3671,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.setProjectField': {
+	'projects.setField': {
 		path: '/app/rest/projects/{projectLocator}/{field}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3694,7 +3682,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'roles.createRole': {
+	'roles.create': {
 		path: '/app/rest/roles',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3705,7 +3693,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.deleteRole': {
+	'roles.delete': {
 		path: '/app/rest/roles/id:{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3841,8 +3829,7 @@ export const routes = {
 		path: '/app/rest/server/nodes/{nodeLocator}/disabledResponsibilities',
 		method: 'GET',
 		riskLevel: 'read',
-		description:
-			'Get all effective responsibilities for a node matching the locator.',
+		description: 'List disabled responsibilities for this server node.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -4019,7 +4006,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.addUser': {
+	'users.add': {
 		path: '/app/rest/users',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -4030,7 +4017,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.replaceUser': {
+	'users.replace': {
 		path: '/app/rest/users/{userLocator}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4041,7 +4028,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.deleteUser': {
+	'users.delete': {
 		path: '/app/rest/users/{userLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4052,7 +4039,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.setUserGroups': {
+	'users.setGroups': {
 		path: '/app/rest/users/{userLocator}/groups',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4063,7 +4050,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getUserGroup': {
+	'users.getGroup': {
 		path: '/app/rest/users/{userLocator}/groups/{groupLocator}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4074,7 +4061,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.removeUserFromGroup': {
+	'users.removeFromGroup': {
 		path: '/app/rest/users/{userLocator}/groups/{groupLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4096,7 +4083,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.getUserPermissions': {
+	'users.getPermissions': {
 		path: '/app/rest/users/{userLocator}/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4107,7 +4094,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getUserProperties': {
+	'users.getProperties': {
 		path: '/app/rest/users/{userLocator}/properties',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4118,7 +4105,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.setUserProperty': {
+	'users.setProperty': {
 		path: '/app/rest/users/{userLocator}/properties/{name}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4129,7 +4116,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'users.removeUserProperty': {
+	'users.removeProperty': {
 		path: '/app/rest/users/{userLocator}/properties/{name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4140,7 +4127,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.addRoleToUser': {
+	'users.addRole': {
 		path: '/app/rest/users/{userLocator}/roles',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -4151,7 +4138,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.setUserRoles': {
+	'users.setRoles': {
 		path: '/app/rest/users/{userLocator}/roles',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4162,7 +4149,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getUserRolesAtScope': {
+	'users.getRolesAtScope': {
 		path: '/app/rest/users/{userLocator}/roles/{roleId}/{scope}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4185,7 +4172,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.removeUserRoleAtScope': {
+	'users.removeRoleAtScope': {
 		path: '/app/rest/users/{userLocator}/roles/{roleId}/{scope}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4197,7 +4184,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'users.setUserField': {
+	'users.setField': {
 		path: '/app/rest/users/{userLocator}/{field}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4208,7 +4195,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'users.deleteUserField': {
+	'users.deleteField': {
 		path: '/app/rest/users/{userLocator}/{field}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4252,7 +4239,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'vcsRootInstances.getVcsRootInstanceProperties': {
+	'vcsRootInstances.getProperties': {
 		path: '/app/rest/vcs-root-instances/{vcsRootInstanceLocator}/properties',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4263,7 +4250,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'vcsRootInstances.getVcsRootInstanceRepositoryState': {
+	'vcsRootInstances.getRepositoryState': {
 		path: '/app/rest/vcs-root-instances/{vcsRootInstanceLocator}/repositoryState',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4274,7 +4261,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'vcsRootInstances.setVcsRootInstanceRepositoryState': {
+	'vcsRootInstances.setRepositoryState': {
 		path: '/app/rest/vcs-root-instances/{vcsRootInstanceLocator}/repositoryState',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4286,7 +4273,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'vcsRootInstances.deleteVcsRootInstanceRepositoryState': {
+	'vcsRootInstances.deleteRepositoryState': {
 		path: '/app/rest/vcs-root-instances/{vcsRootInstanceLocator}/repositoryState',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4298,7 +4285,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'vcsRootInstances.getVcsRootInstanceCreationDate': {
+	'vcsRootInstances.getCreationDate': {
 		path: '/app/rest/vcs-root-instances/{vcsRootInstanceLocator}/repositoryState/creationDate',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4309,18 +4296,18 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'vcsRootInstances.setVcsRootInstanceField': {
+	'vcsRootInstances.setField': {
 		path: '/app/rest/vcs-root-instances/{vcsRootInstanceLocator}/{field}',
 		method: 'PUT',
 		riskLevel: 'destructive',
-		description: 'Get a field of the matching VCS root instance.',
+		description: 'Update a field of the matching VCS root instance.',
 		fixed: {},
 		status: 200,
 		form: false,
 		reply: 'text',
 		encoding: 'text',
 	},
-	'vcsRootInstances.deleteVcsRootInstanceField': {
+	'vcsRootInstances.deleteField': {
 		path: '/app/rest/vcs-root-instances/{vcsRootInstanceLocator}/{field}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4331,10 +4318,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'vcsRoots.addVcsRoot': {
+	'vcsRoots.add': {
 		path: '/app/rest/vcs-roots',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add a new VCS root.',
 		fixed: {},
 		status: 200,
@@ -4342,7 +4329,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'vcsRoots.deleteVcsRoot': {
+	'vcsRoots.delete': {
 		path: '/app/rest/vcs-roots/{vcsRootLocator}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4364,7 +4351,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'vcsRoots.setVcsRootProperties': {
+	'vcsRoots.setProperties': {
 		path: '/app/rest/vcs-roots/{vcsRootLocator}/properties',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4386,7 +4373,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'vcsRoots.setVcsRootProperty': {
+	'vcsRoots.setProperty': {
 		path: '/app/rest/vcs-roots/{vcsRootLocator}/properties/{name}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4397,7 +4384,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'vcsRoots.deleteVcsRootProperty': {
+	'vcsRoots.deleteProperty': {
 		path: '/app/rest/vcs-roots/{vcsRootLocator}/properties/{name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4408,7 +4395,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'vcsRoots.getVcsRootSettingsFile': {
+	'vcsRoots.getSettingsFile': {
 		path: '/app/rest/vcs-roots/{vcsRootLocator}/settingsFile',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4419,7 +4406,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'json',
 	},
-	'vcsRoots.setVcsRootField': {
+	'vcsRoots.setField': {
 		path: '/app/rest/vcs-roots/{vcsRootLocator}/{field}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4430,7 +4417,7 @@ export const routes = {
 		reply: 'text',
 		encoding: 'text',
 	},
-	'version.getVersion': {
+	'version.get': {
 		path: '/app/rest/version',
 		method: 'GET',
 		riskLevel: 'read',
