@@ -207,6 +207,13 @@ it('allows a second page and retains workflow variables', async () => {
 		new URL(String(mock.mock.calls[0]?.[0])).searchParams.get('page_token'),
 	).toBe('next');
 });
+it('keeps customer metadata separate from room settings', () => {
+	expect(
+		endpointSchemas['video.createRoom'].input.safeParse({
+			body: { meta: { record_on_start: false } },
+		}).success,
+	).toBe(true);
+});
 it('reports an oversized response explicitly', async () => {
 	const c = cases[0]!;
 	mock.mockResolvedValueOnce(
