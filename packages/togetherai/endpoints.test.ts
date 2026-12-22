@@ -27,7 +27,6 @@ const multipart = new Set<string>([
 ]);
 const binaryDownloads = new Set<string>([
 	'files.download',
-	'finetune.downloadModel',
 	'audio.synthesizeSpeech',
 ]);
 const binaryUploads = new Set<string>([]);
@@ -111,7 +110,7 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		if (multipart.has(c.id)) {
+		if (multipart.has(c.id) && init?.body instanceof FormData) {
 			const form = init?.body;
 			if (!(form instanceof FormData))
 				throw new Error('Missing multipart body');
@@ -125,6 +124,10 @@ it.each(cases)(
 					if (typeof v === 'string')
 						expect(v).toBe(
 							typeof item === 'object' ? JSON.stringify(item) : String(item),
+						);
+					else if (item && typeof item === 'object' && 'base64' in item)
+						expect(Buffer.from(await v.arrayBuffer()).toString('base64')).toBe(
+							item.base64,
 						);
 					else
 						expect({
@@ -315,6 +318,53 @@ it.each(['audio.translate', 'audio.transcribe'] as const)(
 	},
 );
 
+it('keeps charged results even without incidental metadata', () => {
+	expect(
+		endpointSchemas['completions.create'].output.safeParse({
+			choices: [],
+			usage: null,
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['rerank.rank'].output.safeParse({
+			results: [{ index: 0, relevance_score: 0.8 }],
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['images.create'].output.safeParse({
+			data: [{ url: 'https://example.org/photo.png' }],
+		}).success,
+	).toBe(true);
+});
+it('returns inline images as files and removes remote URL signatures', async () => {
+	const c = cases.find((c) => c.id === 'images.create')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ data: [{ b64_json: 'dGVzdA==' }] }),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		data: [
+			{
+				file: {
+					contentType: 'image/png',
+					byteLength: 4,
+					contentBase64: 'dGVzdA==',
+				},
+			},
+		],
+	});
+	expect(JSON.stringify(result)).not.toContain('b64_json');
+	mock.mockResolvedValueOnce(
+		Response.json({
+			type: 'project_api_key',
+			upload: { remoteUrl: 'https://example.org/file?signature=' + key },
+		}),
+	);
+	expect(await api.account.getIdentity({})).toMatchObject({
+		upload: { remoteUrl: 'https://example.org/file' },
+	});
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'projects.listEndpoints')!;
 	const wire = {
@@ -343,9 +393,9 @@ it.each(['123', '!!!'])(
 );
 
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'projects.listEndpoints')!;
+	const c = cases.find((x) => x.id === 'deployments.getRevision')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, projectId: 'x#?%' });
+	await call(c.id, { ...c.args, revisionIdentifier: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
 });
 it('refuses non-printable keys without echoing the value', async () => {

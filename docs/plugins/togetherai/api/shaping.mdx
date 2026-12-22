@@ -13,7 +13,7 @@ Part of the [Together AI API reference](/plugins/togetherai/api), which lists ev
 
 `shaping.cancelJob`
 
-Cancel shaping job
+Request cancellation of a shaping job owned by the caller's project.
 
 **Risk:** `destructive`
 
@@ -25,7 +25,7 @@ await corsair.togetherai.api.shaping.cancelJob({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -77,7 +77,7 @@ await corsair.togetherai.api.shaping.cancelJob({ id: 'example' });
 
 `shaping.createQuantizationJob`
 
-Prepare a fine-tuned model for FP4 inference
+Prepares a fine-tuned model for FP4 inference: an adapter is merged into its base model and the result quantized to FP4; a full model is quantized as it is.
 
 **Risk:** `destructive`
 
@@ -160,7 +160,7 @@ await corsair.togetherai.api.shaping.createQuantizationJob({
 
 `shaping.estimateQuantizationJob`
 
-Estimate FP4 preparation cost
+Reports the price and expected wall-clock time for preparing the model named by model_object_id or the deprecated adapter_object_id without creating a job.
 
 **Risk:** `read`
 
@@ -212,7 +212,7 @@ await corsair.togetherai.api.shaping.estimateQuantizationJob({
 
 `shaping.getEvents`
 
-List shaping job events
+List events for a shaping job owned by the caller's project.
 
 **Risk:** `read`
 
@@ -224,7 +224,7 @@ await corsair.togetherai.api.shaping.getEvents({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -260,7 +260,7 @@ await corsair.togetherai.api.shaping.getEvents({ id: 'example' });
 
 `shaping.getJob`
 
-Get shaping job
+Retrieve a shaping job owned by the caller's project.
 
 **Risk:** `read`
 
@@ -272,7 +272,7 @@ await corsair.togetherai.api.shaping.getJob({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -324,7 +324,7 @@ await corsair.togetherai.api.shaping.getJob({ id: 'example' });
 
 `shaping.listJobs`
 
-List shaping jobs
+List shaping jobs owned by the caller's project.
 
 **Risk:** `read`
 
@@ -340,44 +340,16 @@ await corsair.togetherai.api.shaping.listJobs({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `object` | `string` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
-(
-  {
-    id: string,
-    job_type: string,
-    status: string,
-    created_at: string,
-    updated_at: string,
-    user_id: string
-  }& {
-    params: {
-      inputs: Record<string, any>,
-      configuration: {
-        user_id: string,
-        model_project_id: string,
-        model_revision_id: string,
-        model_name: string,
-        base_object_id: string,
-        base_revision_id: string,
-        base_model_name: string
-      }
-    },
-    events: (
-      {
-        object: any,
-        created_at: any,
-        level: any,
-        message: any,
-        type: any
-      }& Record<string, any>
-    )[]
-  }
-)[]
+{
+  id?: string | null,
+  params?: Record<string, any> | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>

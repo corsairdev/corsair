@@ -1,7 +1,7 @@
 ---
 title: "Together AI API: Deployments"
 sidebarTitle: "Deployments"
-description: "Together AI API reference for Deployments: 14 `togetherai.api.*` operations with input and output types."
+description: "Together AI API reference for Deployments: 15 `togetherai.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Together AI API reference](/plugins/togetherai/api), which lists ev
 
 `deployments.create`
 
-Create a new deployment
+Create a new deployment with specified configuration.
 
 **Risk:** `destructive`
 
@@ -155,7 +155,7 @@ await corsair.togetherai.api.deployments.create({
 
 `deployments.createVolume`
 
-Create a new volume
+Create a new volume to preload files in deployments.
 
 **Risk:** `destructive`
 
@@ -243,7 +243,7 @@ await corsair.togetherai.api.deployments.createVolume({
 
 `deployments.delete`
 
-Delete a deployment
+Delete an existing deployment.
 
 **Risk:** `destructive`
 
@@ -255,7 +255,7 @@ await corsair.togetherai.api.deployments.delete({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -268,7 +268,7 @@ await corsair.togetherai.api.deployments.delete({ id: 'example' });
 
 `deployments.deleteVolume`
 
-Delete a volume
+Delete an existing volume.
 
 **Risk:** `destructive`
 
@@ -280,7 +280,7 @@ await corsair.togetherai.api.deployments.deleteVolume({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -293,7 +293,7 @@ await corsair.togetherai.api.deployments.deleteVolume({ id: 'example' });
 
 `deployments.get`
 
-Get a deployment by ID or name
+Retrieve details of a specific deployment by its ID or name.
 
 **Risk:** `read`
 
@@ -305,7 +305,7 @@ await corsair.togetherai.api.deployments.get({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -375,7 +375,7 @@ await corsair.togetherai.api.deployments.get({ id: 'example' });
 
 `deployments.getDownloadUrl`
 
-Get a file download URL
+Create a signed URL for downloading a deployment storage file.
 
 **Risk:** `read`
 
@@ -405,7 +405,7 @@ await corsair.togetherai.api.deployments.getDownloadUrl({ filename: 'example' })
 
 `deployments.getRevision`
 
-Get the full configuration of a specific revision
+Returns the deployment configuration defined by the specified revision.
 
 **Risk:** `read`
 
@@ -417,7 +417,7 @@ await corsair.togetherai.api.deployments.getRevision({ id: 'example', revisionId
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `revisionIdentifier` | `string` | Yes | — |
 
 
@@ -426,7 +426,7 @@ await corsair.togetherai.api.deployments.getRevision({ id: 'example', revisionId
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `object` | `any` | Yes | — |
+| `object` | `any` | No | — |
 | `revision_id` | `string` | Yes | — |
 | `image` | `string` | Yes | — |
 | `min_replicas` | `number \| string` | Yes | — |
@@ -469,7 +469,7 @@ await corsair.togetherai.api.deployments.getRevision({ id: 'example', revisionId
 
 `deployments.getVolume`
 
-Get a volume by ID or name
+Retrieve details of a specific volume by its ID or name.
 
 **Risk:** `read`
 
@@ -481,7 +481,7 @@ await corsair.togetherai.api.deployments.getVolume({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `version` | `number` | No | — |
 
 
@@ -530,7 +530,7 @@ await corsair.togetherai.api.deployments.getVolume({ id: 'example' });
 
 `deployments.list`
 
-Get the list of deployments
+Get a list of all deployments in your project.
 
 **Risk:** `read`
 
@@ -552,11 +552,44 @@ await corsair.togetherai.api.deployments.list({});
 
 ---
 
+## listLogs
+
+`deployments.listLogs`
+
+Retrieve the deployment’s logs, optionally filtered by replica, image version or revision.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.deployments.listLogs({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `replica_id` | `string` | No | — |
+| `version` | `string` | No | — |
+| `revision` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lines` | `string[] \| null` | No | — |
+
+
+
+---
+
 ## listRevisions
 
 `deployments.listRevisions`
 
-List revision history events of a deployment
+Returns the revision history of the deployment, in descending order.
 
 **Risk:** `read`
 
@@ -568,7 +601,7 @@ await corsair.togetherai.api.deployments.listRevisions({ id: 'example', limit: 1
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `limit` | `number` | No | — |
 | `before` | `number` | No | — |
 
@@ -579,14 +612,14 @@ await corsair.togetherai.api.deployments.listRevisions({ id: 'example', limit: 1
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `object` | `any` | Yes | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
 
 ```text
 {
-  object: any,
+  object?: any,
   event_number: number | string,
   revision_id: string,
   revision_number: number | string,
@@ -606,7 +639,7 @@ await corsair.togetherai.api.deployments.listRevisions({ id: 'example', limit: 1
 
 `deployments.listVolumes`
 
-Get the list of project volumes
+Retrieve all volumes in your project.
 
 **Risk:** `read`
 
@@ -632,7 +665,7 @@ await corsair.togetherai.api.deployments.listVolumes({});
 
 `deployments.rollback`
 
-Roll back a deployment to a previous revision
+Re-applies the spec of a previous revision.
 
 **Risk:** `destructive`
 
@@ -647,7 +680,7 @@ await corsair.togetherai.api.deployments.rollback({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -729,7 +762,7 @@ await corsair.togetherai.api.deployments.rollback({
 
 `deployments.update`
 
-Update a deployment
+Update an existing deployment configuration.
 
 **Risk:** `destructive`
 
@@ -744,7 +777,7 @@ await corsair.togetherai.api.deployments.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -873,7 +906,7 @@ await corsair.togetherai.api.deployments.update({
 
 `deployments.updateVolume`
 
-Update a volume
+Update an existing volume's configuration or contents.
 
 **Risk:** `destructive`
 
@@ -888,7 +921,7 @@ await corsair.togetherai.api.deployments.updateVolume({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

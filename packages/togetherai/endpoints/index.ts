@@ -255,8 +255,8 @@ export const endpoints = {
 		getRevision: operation('deployments.getRevision'),
 		rollback: operation('deployments.rollback'),
 		getDownloadUrl: operation('deployments.getDownloadUrl'),
+		listLogs: operation('deployments.listLogs'),
 	},
-	finetune: { downloadModel: operation('finetune.downloadModel') },
 	audio: {
 		synthesizeSpeech: operation('audio.synthesizeSpeech'),
 		transcribe: operation('audio.transcribe'),

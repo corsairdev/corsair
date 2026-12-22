@@ -13,7 +13,7 @@ Part of the [Together AI API reference](/plugins/togetherai/api), which lists ev
 
 `rl.createInferenceCheckpoint`
 
-Create inference checkpoint
+Submits an operation that will asynchronously save the current LoRA adapter as an inference checkpoint and upload it to object storage.
 
 **Risk:** `destructive`
 
@@ -25,7 +25,7 @@ await corsair.togetherai.api.rl.createInferenceCheckpoint({ session_id: 'example
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 
 
 
@@ -71,7 +71,7 @@ await corsair.togetherai.api.rl.createInferenceCheckpoint({ session_id: 'example
 
 `rl.createModelResources`
 
-Create model resources
+Provisions a standalone model resource that training sessions can attach to.
 
 **Risk:** `destructive`
 
@@ -184,7 +184,7 @@ await corsair.togetherai.api.rl.createModelResources({
 
 `rl.createTrainingCheckpoint`
 
-Save training checkpoint
+Submits an operation that will asynchronously save the full training state (adapter + optimizer + step).
 
 **Risk:** `destructive`
 
@@ -196,7 +196,7 @@ await corsair.togetherai.api.rl.createTrainingCheckpoint({ session_id: 'example'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 
 
 
@@ -242,7 +242,7 @@ await corsair.togetherai.api.rl.createTrainingCheckpoint({ session_id: 'example'
 
 `rl.customForwardBackward`
 
-Custom forward-backward pass
+Submits a forward-backward pass driven by externally computed gradients of the loss with respect to per-token log-probabilities.
 
 **Risk:** `destructive`
 
@@ -271,7 +271,7 @@ await corsair.togetherai.api.rl.customForwardBackward({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -335,7 +335,7 @@ await corsair.togetherai.api.rl.customForwardBackward({
 
 `rl.downloadCheckpoint`
 
-Download checkpoint
+Returns presigned URLs for downloading a checkpoint's model files.
 
 **Risk:** `read`
 
@@ -347,7 +347,7 @@ await corsair.togetherai.api.rl.downloadCheckpoint({ id: 'example', variant: 'CH
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `variant` | `CHECKPOINT_VARIANT_UNSPECIFIED \| CHECKPOINT_VARIANT_MERGED \| CHECKPOINT_VARIANT_ADAPTER` | Yes | — |
 
 
@@ -379,7 +379,7 @@ await corsair.togetherai.api.rl.downloadCheckpoint({ id: 'example', variant: 'CH
 
 `rl.estimateModelResourcesCost`
 
-Estimate on-demand model resource cost
+Estimates a model resource's on-demand hourly price without creating it.
 
 **Risk:** `read`
 
@@ -437,7 +437,7 @@ await corsair.togetherai.api.rl.estimateModelResourcesCost({
 
 `rl.estimateRollout`
 
-Estimate rollout time and price
+Estimates rollout-only time, generator GPU-hours, billed GPU-hours of the whole model resource, and price for a supported model and GPU type.
 
 **Risk:** `read`
 
@@ -515,7 +515,7 @@ await corsair.togetherai.api.rl.estimateRollout({
 
 `rl.extendModelResourcesExpiry`
 
-Extend model resources expiry
+Keeps a ready model resource from stopping for inactivity for at least the given number of seconds from now.
 
 **Risk:** `destructive`
 
@@ -530,7 +530,7 @@ await corsair.togetherai.api.rl.extendModelResourcesExpiry({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model_resources_id` | `string` | Yes | — |
+| `model_resources_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -616,7 +616,7 @@ await corsair.togetherai.api.rl.extendModelResourcesExpiry({
 
 `rl.forwardBackward`
 
-Forward-backward pass
+Submits a forward-backward pass operation that will asynchronously compute gradients via backpropagation.
 
 **Risk:** `destructive`
 
@@ -643,7 +643,7 @@ await corsair.togetherai.api.rl.forwardBackward({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -752,7 +752,7 @@ await corsair.togetherai.api.rl.forwardBackward({
 
 `rl.getCheckpoint`
 
-Get checkpoint
+Returns metadata for a checkpoint: type, base model, LoRA rank, step, and owning session.
 
 **Risk:** `read`
 
@@ -764,7 +764,7 @@ await corsair.togetherai.api.rl.getCheckpoint({ id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -818,7 +818,7 @@ await corsair.togetherai.api.rl.getCheckpoint({ id: 'example' });
 
 `rl.getCustomForwardBackwardOperation`
 
-Get custom forward-backward operation
+Retrieves the current status and result of a custom forward-backward operation.
 
 **Risk:** `read`
 
@@ -830,8 +830,8 @@ await corsair.togetherai.api.rl.getCustomForwardBackwardOperation({ session_id: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
-| `operation_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+| `operation_id` | `string \| number` | Yes | — |
 
 
 
@@ -864,7 +864,7 @@ await corsair.togetherai.api.rl.getCustomForwardBackwardOperation({ session_id: 
 
 `rl.getForwardBackwardOperation`
 
-Get forward-backward operation
+Retrieves the current status and result of a forward-backward operation.
 
 **Risk:** `read`
 
@@ -876,8 +876,8 @@ await corsair.togetherai.api.rl.getForwardBackwardOperation({ session_id: 'examp
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
-| `operation_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+| `operation_id` | `string \| number` | Yes | — |
 
 
 
@@ -923,7 +923,7 @@ await corsair.togetherai.api.rl.getForwardBackwardOperation({ session_id: 'examp
 
 `rl.getInferenceCheckpointOperation`
 
-Get inference checkpoint operation
+Retrieves the current status and result of an inference checkpoint operation.
 
 **Risk:** `read`
 
@@ -935,8 +935,8 @@ await corsair.togetherai.api.rl.getInferenceCheckpointOperation({ session_id: 'e
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
-| `operation_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+| `operation_id` | `string \| number` | Yes | — |
 
 
 
@@ -982,7 +982,7 @@ await corsair.togetherai.api.rl.getInferenceCheckpointOperation({ session_id: 'e
 
 `rl.getModelResources`
 
-Get model resources
+Gets a model resource by its ID and returns its details.
 
 **Risk:** `read`
 
@@ -994,7 +994,7 @@ await corsair.togetherai.api.rl.getModelResources({ model_resources_id: 'example
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model_resources_id` | `string` | Yes | — |
+| `model_resources_id` | `string \| number` | Yes | — |
 
 
 
@@ -1068,7 +1068,7 @@ await corsair.togetherai.api.rl.getModelResources({ model_resources_id: 'example
 
 `rl.getOptimStepOperation`
 
-Get optim-step operation
+Retrieves the current status and result of an optim-step operation.
 
 **Risk:** `read`
 
@@ -1080,8 +1080,8 @@ await corsair.togetherai.api.rl.getOptimStepOperation({ session_id: 'example', o
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
-| `operation_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+| `operation_id` | `string \| number` | Yes | — |
 
 
 
@@ -1123,7 +1123,7 @@ await corsair.togetherai.api.rl.getOptimStepOperation({ session_id: 'example', o
 
 `rl.getSample`
 
-Get sample operation
+Retrieves the current status and result of a sample operation.
 
 **Risk:** `read`
 
@@ -1135,8 +1135,8 @@ await corsair.togetherai.api.rl.getSample({ session_id: 'example', operation_id:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
-| `operation_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+| `operation_id` | `string \| number` | Yes | — |
 
 
 
@@ -1188,7 +1188,7 @@ await corsair.togetherai.api.rl.getSample({ session_id: 'example', operation_id:
 
 `rl.getTrainingCheckpointOperation`
 
-Get save training checkpoint operation
+Retrieves the current status and result of a save training checkpoint operation.
 
 **Risk:** `read`
 
@@ -1200,8 +1200,8 @@ await corsair.togetherai.api.rl.getTrainingCheckpointOperation({ session_id: 'ex
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
-| `operation_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+| `operation_id` | `string \| number` | Yes | — |
 
 
 
@@ -1247,7 +1247,7 @@ await corsair.togetherai.api.rl.getTrainingCheckpointOperation({ session_id: 'ex
 
 `rl.getTrainingSession`
 
-Get training session
+Gets a training session by its ID and returns its details.
 
 **Risk:** `read`
 
@@ -1259,7 +1259,7 @@ await corsair.togetherai.api.rl.getTrainingSession({ session_id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 
 
 
@@ -1361,7 +1361,7 @@ await corsair.togetherai.api.rl.getTrainingSession({ session_id: 'example' });
 
 `rl.getWeightsSyncOperation`
 
-Get weights-sync operation
+Retrieves the current status and result of a weights-sync operation.
 
 **Risk:** `read`
 
@@ -1373,8 +1373,8 @@ await corsair.togetherai.api.rl.getWeightsSyncOperation({ session_id: 'example',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
-| `operation_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+| `operation_id` | `string \| number` | Yes | — |
 
 
 
@@ -1416,7 +1416,7 @@ await corsair.togetherai.api.rl.getWeightsSyncOperation({ session_id: 'example',
 
 `rl.listCheckpoints`
 
-List checkpoints
+Lists training and inference checkpoints owned by the caller, newest first.
 
 **Risk:** `read`
 
@@ -1478,7 +1478,7 @@ await corsair.togetherai.api.rl.listCheckpoints({ limit: 1 });
 
 `rl.listModelResources`
 
-List model resources
+Lists the caller's model resources.
 
 **Risk:** `read`
 
@@ -1547,7 +1547,7 @@ await corsair.togetherai.api.rl.listModelResources({ limit: 1 });
 
 `rl.listSupportedModels`
 
-List supported models
+Returns the models supported by the RL service and their limits for training/sampling operations.
 
 **Risk:** `read`
 
@@ -1584,7 +1584,7 @@ await corsair.togetherai.api.rl.listSupportedModels({});
 
 `rl.listTrainingSessions`
 
-List training sessions
+Lists all training sessions.
 
 **Risk:** `read`
 
@@ -1643,7 +1643,7 @@ await corsair.togetherai.api.rl.listTrainingSessions({ limit: 1 });
 
 `rl.optimStep`
 
-Optimizer step
+Submits an optimizer step operation that will asynchronously apply accumulated gradients to update model parameters.
 
 **Risk:** `destructive`
 
@@ -1658,7 +1658,7 @@ await corsair.togetherai.api.rl.optimStep({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1734,7 +1734,7 @@ await corsair.togetherai.api.rl.optimStep({
 
 `rl.sample`
 
-Sample
+Submits a sample operation that will asynchronously generate text completions with logprobs.
 
 **Risk:** `destructive`
 
@@ -1757,7 +1757,7 @@ await corsair.togetherai.api.rl.sample({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1840,7 +1840,7 @@ await corsair.togetherai.api.rl.sample({
 
 `rl.startTrainingSession`
 
-Create training session
+Creates a training session and returns its details.
 
 **Risk:** `destructive`
 
@@ -1987,7 +1987,7 @@ await corsair.togetherai.api.rl.startTrainingSession({
 
 `rl.stopModelResources`
 
-Stop model resources
+Stops the model resource and releases its allocated compute.
 
 **Risk:** `destructive`
 
@@ -1999,7 +1999,7 @@ await corsair.togetherai.api.rl.stopModelResources({ model_resources_id: 'exampl
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model_resources_id` | `string` | Yes | — |
+| `model_resources_id` | `string \| number` | Yes | — |
 | `force` | `boolean` | No | — |
 
 
@@ -2074,7 +2074,7 @@ await corsair.togetherai.api.rl.stopModelResources({ model_resources_id: 'exampl
 
 `rl.stopTrainingSession`
 
-Stop training session
+Stops a training session.
 
 **Risk:** `destructive`
 
@@ -2086,7 +2086,7 @@ await corsair.togetherai.api.rl.stopTrainingSession({ session_id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 
 
 
@@ -2188,7 +2188,7 @@ await corsair.togetherai.api.rl.stopTrainingSession({ session_id: 'example' });
 
 `rl.updateTrainingSession`
 
-Update a training session
+Updates the display name or metadata associated with a training session.
 
 **Risk:** `destructive`
 
@@ -2203,7 +2203,7 @@ await corsair.togetherai.api.rl.updateTrainingSession({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -2327,7 +2327,7 @@ await corsair.togetherai.api.rl.updateTrainingSession({
 
 `rl.weightsSync`
 
-Weights sync
+Submits a weights-sync operation that makes the session's current trained parameters available for sampling.
 
 **Risk:** `destructive`
 
@@ -2342,7 +2342,7 @@ await corsair.togetherai.api.rl.weightsSync({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `session_id` | `string` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
