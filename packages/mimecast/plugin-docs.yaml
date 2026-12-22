@@ -23,16 +23,17 @@ overviewNote: 'In the Mimecast Administration Console, go to Services → API an
   Directory and role lists take pageToken from meta.nextPage and accept pageSize. SIEM uses nextPage at the top level. Threat
   reporting uses offset. Use API 2.0 global credentials. For archive searches, supply the documented query in body.data. List
   held messages before releasing or rejecting individual IDs. Release, reject, send, block and remediation operations require
-  approval. Attachment downloads return short-lived URLs. Upload file bytes with body.contentBase64. DMARC Analyzer operations
-  require access to that product. DNS policy updates replace the listed definition and can affect mail delivery. Check the
-  current record before submitting a change.
+  approval. Attachment downloads return short-lived URLs. DMARC Analyzer operations require access to that product. DNS policy
+  updates replace the listed definition and can affect mail delivery. Check the current record before submitting a change.
+  Check fail for IDs and error codes on partially successful batches. Do not resubmit messages that already succeeded. CSV
+  uploads must end with a newline. File inputs accept a public URL, {url, filename, contentType} or {base64, filename, contentType}.
 
 
   See the [Mimecast API reference](https://developer.services.mimecast.com/api-overview).'
 examples:
   read:
     path: account.get
-    title: Get account in Mimecast
+    title: Returns the summary details for an account in Mimecast.
     args: {}
 apiExamples:
   account.get:
@@ -105,7 +106,10 @@ apiExamples:
           pagination:
             pageSize: 1
   user.getImportStatus:
-    args: {}
+    args:
+      body:
+        data:
+        - id: example
   user.getInternalUsers:
     args:
       body:
@@ -204,7 +208,7 @@ apiExamples:
       body:
         data:
         - ids:
-          - {}
+          - held
         meta:
           pagination:
             pageSize: 1
@@ -289,15 +293,6 @@ apiExamples:
       body: {}
   email.deleteOutboundIpAddresses:
     args: {}
-  email.createManagedSendersInternalAddressesBulkDelete:
-    args: {}
-  email.createManagedSendersRecipientsBulkDelete:
-    args:
-      recipient_email: example
-      body: {}
-  email.createManagedSendersSendersBulkDelete:
-    args:
-      body: {}
   journaling.listServices:
     args: {}
   journaling.createServices:
@@ -771,7 +766,15 @@ apiExamples:
   user.getMostUsedContacts:
     args: {}
   user.importUsers:
-    args: {}
+    args:
+      body:
+        file:
+          base64: bmFtZQo=
+          filename: users.csv
+          contentType: text/csv
+        fileType: csv
+        groupId: example
+        clearGroup: false
   user.removeAlias:
     args:
       body:
@@ -880,10 +883,6 @@ apiExamples:
   authz.getPrincipals:
     args:
       pageSize: 1
-  authz.createPrincipals:
-    args:
-      body:
-      - example
   authz.getPrincipalsExport:
     args: {}
   directory.getAttributeTypes:
@@ -1469,3 +1468,16 @@ apiExamples:
   dmarcDelegatedDomains.getSpfDefinitionDetails:
     args:
       domainId: example
+  authz.getRolesForPrincipals:
+    args:
+      body:
+      - example
+  email.deleteManagedSendersForInternalAddresses:
+    args: {}
+  email.deleteManagedSendersForRecipients:
+    args:
+      recipient_email: example
+      body: {}
+  email.deleteManagedSendersForSenders:
+    args:
+      body: {}

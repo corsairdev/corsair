@@ -27,7 +27,7 @@ const binaryDownloads = new Set<string>([
 	'authz.getPrincipalsExport',
 	'dmarcReports.downloadForensicReport',
 ]);
-const binaryUploads = new Set<string>(['file.upload']);
+const binaryUploads = new Set<string>(['file.upload', 'user.importUsers']);
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
@@ -121,7 +121,7 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		if (multipart.has(c.id)) {
+		if (multipart.has(c.id) && init?.body instanceof FormData) {
 			const form = init?.body;
 			if (!(form instanceof FormData))
 				throw new Error('Missing multipart body');
@@ -136,6 +136,10 @@ it.each(cases)(
 						expect(v).toBe(
 							typeof item === 'object' ? JSON.stringify(item) : String(item),
 						);
+					else if (item && typeof item === 'object' && 'base64' in item)
+						expect(Buffer.from(await v.arrayBuffer()).toString('base64')).toBe(
+							item.base64,
+						);
 					else
 						expect({
 							fileName: v.name,
@@ -148,7 +152,14 @@ it.each(cases)(
 			}
 		} else if (binaryUploads.has(c.id)) {
 			expect(Buffer.isBuffer(init?.body)).toBe(true);
-			expect(String(init?.body)).toBe('test');
+			if (c.id === 'user.importUsers') {
+				expect(String(init?.body)).toBe('name\n');
+				expect(JSON.parse(new Headers(init?.headers).get('x-mc-arg')!)).toEqual(
+					{
+						data: [{ fileType: 'csv', groupId: 'example', clearGroup: false }],
+					},
+				);
+			} else expect(String(init?.body)).toBe('test');
 		} else
 			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 				c.args.body,
@@ -324,11 +335,13 @@ it('uses the actual connector id and accepts the complete DMARC preset', () => {
 			connector_id: 'example',
 		}).success,
 	).toBe(true);
-	for (const c of cases.filter(
+	const presets = cases.filter(
 		(x) =>
 			x.path.includes('/dmarc-policy-preset') &&
 			['POST', 'PUT'].includes(x.method),
-	)) {
+	);
+	expect(presets.length).toBeGreaterThan(0);
+	for (const c of presets) {
 		expect(
 			endpointSchemas[c.id].input.safeParse({
 				...c.args,
@@ -336,6 +349,86 @@ it('uses the actual connector id and accepts the complete DMARC preset', () => {
 			}).success,
 		).toBe(true);
 	}
+});
+
+it('preserves partial mail delivery and only reports failed IDs and codes', async () => {
+	for (const id of ['gateway.release', 'gateway.reject'] as const) {
+		const data = [{ id: 'ok' }];
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(
+			Response.json({
+				data,
+				fail: [
+					{
+						key:
+							id === 'gateway.release'
+								? { id: 'blocked' }
+								: { ids: ['blocked'] },
+						errors: [{ code: 'denied', message: key }],
+					},
+				],
+			}),
+		);
+		expect(await call(id, c.args)).toEqual({
+			data,
+			fail: [{ ids: ['blocked'], codes: ['denied'] }],
+		});
+	}
+});
+it('checks the action of DNS verification, archive access and role lookup', () => {
+	expect(
+		endpointMeta['policyManagement.verifyOutboundDnsAuthentication'].riskLevel,
+	).toBe('destructive');
+	expect(endpointMeta['dataretention.addMessagesToSmartTag'].riskLevel).toBe(
+		'destructive',
+	);
+	expect(endpointMeta['authz.getRolesForPrincipals'].riskLevel).toBe('read');
+});
+it('checks import bodies, filter arrays and optional failure lists', () => {
+	for (const id of ['user.importUsers', 'user.getImportStatus'] as const)
+		expect(endpointSchemas[id].input.safeParse({}).success).toBe(false);
+	for (const [id, keys] of [
+		['messageFinder.search', ['status', 'route']],
+		['dlp.getLogs', ['actions', 'routes']],
+		['ttp.getImpersonationLogs', ['actions', 'identifiers']],
+	] as const) {
+		const c = cases.find((c) => c.id === id)!;
+		for (const field of keys) {
+			const args = JSON.parse(JSON.stringify(c.args));
+			args.body.data[0][field] = [];
+			expect(endpointSchemas[id].input.safeParse(args).success).toBe(true);
+		}
+	}
+	expect(
+		endpointSchemas['attribute.findAttributeTypes'].output.safeParse({
+			data: { attributeTypes: [] },
+		}).success,
+	).toBe(true);
+});
+
+it('accepts numeric DNS TTLs and preserves DMARC null filters', () => {
+	const data = { record: { ttl: 86400 } };
+	expect(
+		endpointSchemas['dmarcDelegatedDomains.getDmarcDefinition'].output.parse(
+			data,
+		),
+	).toEqual(data);
+	const body = {
+		timestampRangeStartsAt: '2026-01-01T00:00:00Z',
+		timestampRangeEndsAt: null,
+		searchClause: null,
+	};
+	expect(
+		endpointSchemas['dmarcReports.queryReports'].input.safeParse({
+			id: 'example',
+			body,
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['gateway.reject'].input.safeParse({
+			body: { data: [{ ids: [''] }] },
+		}).success,
+	).toBe(false);
 });
 
 it('posts an encoded client grant once and rejects application failures', async () => {
@@ -348,7 +441,7 @@ it('posts an encoded client grant once and rejects application failures', async 
 			Response.json({ data: [], fail: [{ errors: [{ message: key }] }] }),
 		);
 		await expect(account.api.account.get({})).rejects.toThrow(
-			'Invalid or empty',
+			'no successful items',
 		);
 	}
 	expect(issuer).toHaveBeenCalledTimes(1);
@@ -375,11 +468,9 @@ it.each([200, 201, 202, 204])(
 	},
 );
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find(
-		(x) => x.id === 'email.createManagedSendersRecipientsBulkDelete',
-	)!;
+	const c = cases.find((x) => x.id === 'dmarcReports.getResult')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
-	await call(c.id, { ...c.args, recipient_email: 'x#?%' });
+	await call(c.id, { ...c.args, handle: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
 });
 it('refuses non-printable keys without echoing the value', async () => {

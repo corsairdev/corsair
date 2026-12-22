@@ -13,7 +13,7 @@ Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every o
 
 `dmarcReports.downloadForensicReport`
 
-Download Forensic Report
+Download Forensic Report.
 
 **Risk:** `read`
 
@@ -33,8 +33,15 @@ await corsair.mimecast.api.dmarcReports.downloadForensicReport({ path: 'example'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `contentBase64` | `string` | Yes | — |
-| `contentType` | `string` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -44,7 +51,7 @@ await corsair.mimecast.api.dmarcReports.downloadForensicReport({ path: 'example'
 
 `dmarcReports.getResult`
 
-Get paginated report results
+Get paginated report results.
 
 **Risk:** `read`
 
@@ -56,7 +63,7 @@ await corsair.mimecast.api.dmarcReports.getResult({ id: 'example', handle: 'exam
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `handle` | `string` | Yes | — |
 | `pageToken` | `string` | No | — |
 | `pageSize` | `number` | No | — |
@@ -94,7 +101,7 @@ await corsair.mimecast.api.dmarcReports.getResult({ id: 'example', handle: 'exam
 
 `dmarcReports.queryReports`
 
-Query report data
+Query DMARC reports for the selected time range and domain groups.
 
 **Risk:** `read`
 
@@ -110,7 +117,7 @@ await corsair.mimecast.api.dmarcReports.queryReports({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `pageSize` | `number` | No | — |
 | `domainGroupIds` | `string[]` | No | — |
 | `body` | `object` | Yes | — |
@@ -121,7 +128,7 @@ await corsair.mimecast.api.dmarcReports.queryReports({
 ```text
 {
   timestampRangeStartsAt: string,
-  timestampRangeEndsAt: string,
+  timestampRangeEndsAt: string | null,
   projections?: string[],
   searchClause?: {
     operator?: and | or,
@@ -148,7 +155,7 @@ await corsair.mimecast.api.dmarcReports.queryReports({
         compoundSearchClauses?: any[]
       }[]
     }[]
-  },
+  } | null,
   orderBy?: string
 }
 ```

@@ -2,7 +2,12 @@ class MimecastFailure extends Error {}
 
 import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import {
+	ApiError,
+	FileInputSchema,
+	resolveFileInput,
+	toFileOutput,
+} from 'corsair/http';
 import { z } from 'zod';
 import { routes } from './endpoints/routes';
 
@@ -57,6 +62,20 @@ async function issue(body: Record<string, string>) {
 	return token;
 }
 
+async function filePart(input: unknown) {
+	const file =
+		input && typeof input === 'object' && 'contentBase64' in input
+			? {
+					base64: input.contentBase64,
+					filename: 'fileName' in input ? input.fileName : undefined,
+					contentType: 'contentType' in input ? input.contentType : undefined,
+				}
+			: input;
+	return resolveFileInput(FileInputSchema.parse(file), {
+		maxBytes: 80_000_000,
+	});
+}
+
 const multipart = new Set<string>([]);
 const binaryDownloads = new Set<string>([
 	'authz.getRolesExport',
@@ -64,33 +83,44 @@ const binaryDownloads = new Set<string>([
 	'authz.getPrincipalsExport',
 	'dmarcReports.downloadForensicReport',
 ]);
-const binaryUploads = new Set<string>(['file.upload']);
-function encodePayload(id: string, body: unknown, headers: Headers) {
+const binaryUploads = new Set<string>(['file.upload', 'user.importUsers']);
+async function encodePayload(id: string, body: unknown, headers: Headers) {
 	if (body === undefined) return;
 	if (binaryUploads.has(id)) {
-		const file = body as { contentType: string; contentBase64: string };
+		if (id === 'user.importUsers') {
+			const { file, ...params } = body as Record<string, unknown>;
+			const source = await filePart(file);
+			headers.set('x-mc-arg', JSON.stringify({ data: [params] }));
+			headers.set('Content-Type', source.contentType);
+			return Buffer.from(source.bytes);
+		}
+		const file = await filePart(body);
 		headers.set('Content-Type', file.contentType);
-		return Buffer.from(file.contentBase64, 'base64');
+		headers.set(
+			'x-mc-arg',
+			JSON.stringify({
+				data: [
+					{
+						fileSize: file.bytes.length,
+						sha256: createHash('sha256').update(file.bytes).digest('hex'),
+					},
+				],
+			}),
+		);
+		return Buffer.from(file.bytes);
 	}
 	if (!multipart.has(id)) return JSON.stringify(body);
+
 	headers.delete('Content-Type');
 	const form = new FormData();
 	for (const [key, input] of Object.entries(body as Record<string, unknown>)) {
 		if (input == null) continue;
+
 		for (const value of Array.isArray(input) ? input : [input]) {
-			if (value && typeof value === 'object' && 'contentBase64' in value) {
-				const file = value as {
-					contentType: string;
-					contentBase64: string;
-					fileName: string;
-				};
-				form.append(
-					key,
-					new Blob([Buffer.from(file.contentBase64, 'base64')], {
-						type: file.contentType,
-					}),
-					file.fileName,
-				);
+			if (value == null) continue;
+			if (['file', 'files', 'externalEvidence', 'favicon'].includes(key)) {
+				const file = await filePart(value);
+				form.append(key, file.file, file.filename);
 			} else
 				form.append(
 					key,
@@ -132,7 +162,7 @@ async function read(response: Response) {
 			const chunk = await reader.read();
 			if (chunk.done) break;
 			size += chunk.value.length;
-			if (size > 25 * 1024 * 1024) {
+			if (size > 128 * 1024 * 1024) {
 				await reader.cancel();
 				throw new Error('Response too large');
 			}
@@ -236,32 +266,14 @@ export async function send(
 				);
 	}
 
-	if (
-		binaryUploads.has(id) &&
-		body &&
-		typeof body === 'object' &&
-		'contentBase64' in body
-	) {
-		const bytes = Buffer.from(String(body.contentBase64), 'base64');
-		headers.set(
-			'x-mc-arg',
-			JSON.stringify({
-				data: [
-					{
-						fileSize: bytes.length,
-						sha256: createHash('sha256').update(bytes).digest('hex'),
-					},
-				],
-			}),
-		);
-	}
 	if (binaryDownloads.has(id)) headers.set('Accept', '*/*');
+	const payload = await encodePayload(id, body, headers);
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
 			method,
 			headers,
-			body: encodePayload(id, body, headers),
+			body: payload,
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
@@ -321,33 +333,60 @@ export async function send(
 		if (emptyStatus[id] !== undefined)
 			return bytes.length === 0 ? null : undefined;
 		if (binaryDownloads.has(id))
-			return {
-				contentBase64: bytes.toString('base64'),
-				contentType:
-					response.headers.get('content-type') || 'application/octet-stream',
-			};
+			return bytes.length === 0
+				? undefined
+				: toFileOutput(bytes, response.headers.get('content-type'), {
+						text: false,
+						maxBytes: 96 * 1024 * 1024,
+						filename: id.split('.').pop(),
+					});
 		const text = bytes.toString('utf8');
 		const result: unknown = JSON.parse(text);
-		const error = z
+		const batch = z
 			.looseObject({
+				data: z.array(z.unknown()).optional(),
 				fail: z.array(
 					z.looseObject({
-						errors: z.array(z.looseObject({ code: z.string() })),
+						key: z.unknown().optional(),
+						errors: z
+							.array(z.looseObject({ code: z.string().optional() }))
+							.optional(),
 					}),
 				),
 			})
 			.safeParse(result);
-		const code = error.data?.fail[0]?.errors[0]?.code;
-		if (
-			code &&
-			/^[a-zA-Z0-9_.:-]{1,96}$/.test(code) &&
-			code !== key &&
-			code !== token &&
-			code !== clientId
-		)
-			throw new MimecastFailure('Mimecast operation failed (' + code + ')');
+		if (batch.success && batch.data.fail.length) {
+			const fail = batch.data.fail.map((entry) => {
+				const keyInfo = z
+					.object({
+						id: z.string().optional(),
+						ids: z.array(z.string()).optional(),
+					})
+					.safeParse(entry.key).data;
+				const ids =
+					typeof entry.key === 'string'
+						? [entry.key]
+						: (keyInfo?.ids ?? (keyInfo?.id ? [keyInfo.id] : []));
+				const codes = (entry.errors ?? []).flatMap((e) =>
+					e.code &&
+					/^[a-zA-Z0-9_.:-]{1,96}$/.test(e.code) &&
+					![key, token, clientId].includes(e.code)
+						? [e.code]
+						: [],
+				);
+				return { ids, codes };
+			});
+			if (!batch.data.data?.length)
+				throw new MimecastFailure(
+					'Mimecast operation failed (' +
+						(fail[0]?.codes[0] ?? 'no successful items') +
+						'). Check the outcome before retrying.',
+				);
+			return scrub({ ...batch.data, fail });
+		}
 		return scrub(result);
 	} catch (err) {
+		if (err instanceof Error && err.message === 'Response too large') throw err;
 		if (err instanceof MimecastFailure) throw err;
 		return undefined;
 	}

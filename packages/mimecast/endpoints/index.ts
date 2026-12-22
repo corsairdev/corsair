@@ -136,21 +136,21 @@ export const endpoints = {
 		getOutboundIpAddresses: operation('email.getOutboundIpAddresses'),
 		updateOutboundIpAddresses: operation('email.updateOutboundIpAddresses'),
 		deleteOutboundIpAddresses: operation('email.deleteOutboundIpAddresses'),
-		createManagedSendersInternalAddressesBulkDelete: operation(
-			'email.createManagedSendersInternalAddressesBulkDelete',
-		),
-		createManagedSendersRecipientsBulkDelete: operation(
-			'email.createManagedSendersRecipientsBulkDelete',
-		),
-		createManagedSendersSendersBulkDelete: operation(
-			'email.createManagedSendersSendersBulkDelete',
-		),
 		getPolicy: operation('email.getPolicy'),
 		updatePolicy: operation('email.updatePolicy'),
 		deletePolicy: operation('email.deletePolicy'),
 		createPolicy: operation('email.createPolicy'),
 		getDefaultPolicy: operation('email.getDefaultPolicy'),
 		updateDefaultPolicy: operation('email.updateDefaultPolicy'),
+		deleteManagedSendersForInternalAddresses: operation(
+			'email.deleteManagedSendersForInternalAddresses',
+		),
+		deleteManagedSendersForRecipients: operation(
+			'email.deleteManagedSendersForRecipients',
+		),
+		deleteManagedSendersForSenders: operation(
+			'email.deleteManagedSendersForSenders',
+		),
 	},
 	byoThreatIntelligence: {
 		getBatches: operation('byoThreatIntelligence.getBatches'),
@@ -388,8 +388,8 @@ export const endpoints = {
 		deleteRolesPrincipals: operation('authz.deleteRolesPrincipals'),
 		getRolesPrincipalsExport: operation('authz.getRolesPrincipalsExport'),
 		getPrincipals: operation('authz.getPrincipals'),
-		createPrincipals: operation('authz.createPrincipals'),
 		getPrincipalsExport: operation('authz.getPrincipalsExport'),
+		getRolesForPrincipals: operation('authz.getRolesForPrincipals'),
 	},
 	identity: { get: operation('identity.get') },
 	dlp: { getLogs: operation('dlp.getLogs') },

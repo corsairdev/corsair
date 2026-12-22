@@ -6,7 +6,7 @@ description: "Manage Mimecast held mail, senders, URL protection, remediation, d
 
 Use **Mimecast** through Corsair: one client, typed API calls.
 
-In the Mimecast Administration Console, go to Services → API and Platform Integrations and create a Mimecast API 2.0 application. Assign Account | Dashboard | Read for the connection check. Copy its client ID and secret. Additional reports require their own read permissions. For older /api routes pass meta.pagination.next as body.meta.pagination.pageToken. Directory and role lists take pageToken from meta.nextPage and accept pageSize. SIEM uses nextPage at the top level. Threat reporting uses offset. Use API 2.0 global credentials. For archive searches, supply the documented query in body.data. List held messages before releasing or rejecting individual IDs. Release, reject, send, block and remediation operations require approval. Attachment downloads return short-lived URLs. Upload file bytes with body.contentBase64. DMARC Analyzer operations require access to that product. DNS policy updates replace the listed definition and can affect mail delivery. Check the current record before submitting a change.
+In the Mimecast Administration Console, go to Services → API and Platform Integrations and create a Mimecast API 2.0 application. Assign Account | Dashboard | Read for the connection check. Copy its client ID and secret. Additional reports require their own read permissions. For older /api routes pass meta.pagination.next as body.meta.pagination.pageToken. Directory and role lists take pageToken from meta.nextPage and accept pageSize. SIEM uses nextPage at the top level. Threat reporting uses offset. Use API 2.0 global credentials. For archive searches, supply the documented query in body.data. List held messages before releasing or rejecting individual IDs. Release, reject, send, block and remediation operations require approval. Attachment downloads return short-lived URLs. DMARC Analyzer operations require access to that product. DNS policy updates replace the listed definition and can affect mail delivery. Check the current record before submitting a change. Check fail for IDs and error codes on partially successful batches. Do not resubmit messages that already succeeded. CSV uploads must end with a newline. File inputs accept a public URL, &#123;url, filename, contentType&#125; or &#123;base64, filename, contentType&#125;.
 
 See the [Mimecast API reference](https://developer.services.mimecast.com/api-overview).
 
@@ -102,7 +102,7 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**Get account in Mimecast**
+**Returns the summary details for an account in Mimecast.**
 
 ```ts
 const tenant = corsair.withTenant('acme');

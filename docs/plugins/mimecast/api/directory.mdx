@@ -13,7 +13,7 @@ Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every o
 
 `directory.addGroupMembers`
 
-Add members to a group
+Add selected members to the specified local group.
 
 **Risk:** `destructive`
 
@@ -28,7 +28,7 @@ await corsair.mimecast.api.directory.addGroupMembers({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `string` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -79,7 +79,7 @@ await corsair.mimecast.api.directory.addGroupMembers({
 
 `directory.createGroups`
 
-Create a new group
+Create a new local group.
 
 **Risk:** `destructive`
 
@@ -125,7 +125,7 @@ await corsair.mimecast.api.directory.createGroups({
 
 `directory.deleteGroupMembers`
 
-Remove members from a group
+Remove selected members from the specified local group, or remove all members of a given type when all is true.
 
 **Risk:** `destructive`
 
@@ -140,7 +140,7 @@ await corsair.mimecast.api.directory.deleteGroupMembers({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `string` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -182,7 +182,7 @@ await corsair.mimecast.api.directory.deleteGroupMembers({
 
 `directory.deleteGroups`
 
-Delete a group
+Delete an existing local group.
 
 **Risk:** `destructive`
 
@@ -194,7 +194,7 @@ await corsair.mimecast.api.directory.deleteGroups({ groupId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `string` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
 
 
 
@@ -207,7 +207,7 @@ await corsair.mimecast.api.directory.deleteGroups({ groupId: 'example' });
 
 `directory.findGroups`
 
-Find groups in Mimecast
+Find groups that exist on a tenant.
 
 **Risk:** `read`
 
@@ -255,7 +255,7 @@ await corsair.mimecast.api.directory.findGroups({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
-| `fail` | `never[]` | Yes | — |
+| `fail` | `object[]` | No | — |
 | `meta` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -266,6 +266,16 @@ await corsair.mimecast.api.directory.findGroups({
   folders?: Record<string, any>[] | null,
   query?: string | null,
   source?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
 }[]
 ```
 </Accordion>
@@ -291,7 +301,7 @@ await corsair.mimecast.api.directory.findGroups({
 
 `directory.getAttributeTypes`
 
-Get attribute types in Mimecast
+List attribute types configured for a tenant.
 
 **Risk:** `read`
 
@@ -337,7 +347,7 @@ await corsair.mimecast.api.directory.getAttributeTypes({ pageSize: 1 });
 
 `directory.getGroup`
 
-Get group details
+Retrieve details of a specific group.
 
 **Risk:** `read`
 
@@ -349,7 +359,7 @@ await corsair.mimecast.api.directory.getGroup({ groupId: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `string` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
 | `includeMemberCount` | `all` | No | — |
 
 
@@ -376,7 +386,7 @@ await corsair.mimecast.api.directory.getGroup({ groupId: 'example' });
 
 `directory.getGroupsChildren`
 
-Get group structure
+Retrieve the direct child groups of a group (tree structure).
 
 **Risk:** `read`
 
@@ -388,7 +398,7 @@ await corsair.mimecast.api.directory.getGroupsChildren({ groupId: 'example', pag
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `string` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
 | `origin` | `directory \| local` | No | — |
 | `displayNameLike` | `string` | No | — |
 | `includeCount` | `boolean` | No | — |
@@ -425,7 +435,7 @@ await corsair.mimecast.api.directory.getGroupsChildren({ groupId: 'example', pag
 
 `directory.listGroupMembers`
 
-Get group members
+Retrieve members of a specific group.
 
 **Risk:** `read`
 
@@ -437,7 +447,7 @@ await corsair.mimecast.api.directory.listGroupMembers({ groupId: 'example', page
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `string` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
 | `displayNameLike` | `string` | No | — |
 | `ownership` | `internal \| external` | No | — |
 | `domain` | `string` | No | — |
@@ -475,7 +485,7 @@ await corsair.mimecast.api.directory.listGroupMembers({ groupId: 'example', page
 
 `directory.listGroups`
 
-Search groups
+Retrieve a list of groups based on filters.
 
 **Risk:** `read`
 
@@ -524,7 +534,7 @@ await corsair.mimecast.api.directory.listGroups({ pageToken: 'second', pageSize:
 
 `directory.updateGroups`
 
-Update a group
+Partially update an existing local group using HTTP merge-patch semantics.
 
 **Risk:** `destructive`
 
@@ -539,7 +549,7 @@ await corsair.mimecast.api.directory.updateGroups({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `string` | Yes | — |
+| `groupId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
