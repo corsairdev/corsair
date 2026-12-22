@@ -22,7 +22,7 @@ const resourceName = z
 	.refine((v) => v !== '.' && v !== '..' && !/[\\\u0000-\u001f\u007f]/.test(v));
 
 export const fastlyEndpointInputSchemas = {
-	'service.createService': z.strictObject({
+	'service.create': z.strictObject({
 		body: z.strictObject({
 			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			name: z.union([z.string(), z.number(), z.boolean()]),
@@ -30,17 +30,17 @@ export const fastlyEndpointInputSchemas = {
 			type: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'service.deleteService': z.strictObject({ service_id: pathId }),
-	'service.getService': z.strictObject({ service_id: pathId }),
-	'service.listServiceDomains': z.strictObject({ service_id: pathId }),
-	'service.listServices': z.strictObject({
+	'service.delete': z.strictObject({ service_id: pathId }),
+	'service.get': z.strictObject({ service_id: pathId }),
+	'service.listDomains': z.strictObject({ service_id: pathId }),
+	'service.list': z.strictObject({
 		page: z.number().int().positive().optional(),
 		per_page: z.number().int().positive().optional(),
 		sort: z.string().optional(),
 		direction: z.string().optional(),
 	}),
-	'service.searchService': z.strictObject({ name: z.string().min(1) }),
-	'service.updateService': z.strictObject({
+	'service.search': z.strictObject({ name: z.string().min(1) }),
+	'service.update': z.strictObject({
 		service_id: pathId,
 		body: z.strictObject({
 			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
@@ -48,39 +48,39 @@ export const fastlyEndpointInputSchemas = {
 			customer_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'version.activateServiceVersion': z.strictObject({
+	'version.activate': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'version.activateServiceVersionEnvironment': z.strictObject({
-		service_id: pathId,
-		version_id: pathId,
-		environment_name: resourceName,
-	}),
-	'version.cloneServiceVersion': z.strictObject({
-		service_id: pathId,
-		version_id: pathId,
-	}),
-	'version.createServiceVersion': z.strictObject({ service_id: pathId }),
-	'version.deactivateServiceVersion': z.strictObject({
-		service_id: pathId,
-		version_id: pathId,
-	}),
-	'version.deactivateServiceVersionEnvironment': z.strictObject({
+	'version.activateEnvironment': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		environment_name: resourceName,
 	}),
-	'version.getServiceVersion': z.strictObject({
+	'version.clone': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'version.listServiceVersions': z.strictObject({ service_id: pathId }),
-	'version.lockServiceVersion': z.strictObject({
+	'version.create': z.strictObject({ service_id: pathId }),
+	'version.deactivate': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'version.updateServiceVersion': z.strictObject({
+	'version.deactivateEnvironment': z.strictObject({
+		service_id: pathId,
+		version_id: pathId,
+		environment_name: resourceName,
+	}),
+	'version.get': z.strictObject({
+		service_id: pathId,
+		version_id: pathId,
+	}),
+	'version.list': z.strictObject({ service_id: pathId }),
+	'version.lock': z.strictObject({
+		service_id: pathId,
+		version_id: pathId,
+	}),
+	'version.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -93,11 +93,11 @@ export const fastlyEndpointInputSchemas = {
 			testing: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'version.validateServiceVersion': z.strictObject({
+	'version.validate': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'domain.createDomain': z.strictObject({
+	'domain.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -105,21 +105,21 @@ export const fastlyEndpointInputSchemas = {
 			name: z.union([z.string(), z.number(), z.boolean()]),
 		}),
 	}),
-	'domain.deleteDomain': z.strictObject({
+	'domain.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		domain_name: resourceName,
 	}),
-	'domain.getDomain': z.strictObject({
+	'domain.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		domain_name: resourceName,
 	}),
-	'domain.listDomains': z.strictObject({
+	'domain.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'domain.updateDomain': z.strictObject({
+	'domain.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		domain_name: resourceName,
@@ -128,7 +128,7 @@ export const fastlyEndpointInputSchemas = {
 			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'backend.createBackend': z.strictObject({
+	'backend.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -207,21 +207,21 @@ export const fastlyEndpointInputSchemas = {
 			weight: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'backend.deleteBackend': z.strictObject({
+	'backend.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		backend_name: resourceName,
 	}),
-	'backend.getBackend': z.strictObject({
+	'backend.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		backend_name: resourceName,
 	}),
-	'backend.listBackends': z.strictObject({
+	'backend.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'backend.updateBackend': z.strictObject({
+	'backend.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		backend_name: resourceName,
@@ -301,7 +301,7 @@ export const fastlyEndpointInputSchemas = {
 			weight: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'healthcheck.createHealthcheck': z.strictObject({
+	'healthcheck.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -322,21 +322,21 @@ export const fastlyEndpointInputSchemas = {
 			window: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'healthcheck.deleteHealthcheck': z.strictObject({
+	'healthcheck.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		healthcheck_name: resourceName,
 	}),
-	'healthcheck.getHealthcheck': z.strictObject({
+	'healthcheck.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		healthcheck_name: resourceName,
 	}),
-	'healthcheck.listHealthchecks': z.strictObject({
+	'healthcheck.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'healthcheck.updateHealthcheck': z.strictObject({
+	'healthcheck.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		healthcheck_name: resourceName,
@@ -358,7 +358,7 @@ export const fastlyEndpointInputSchemas = {
 			window: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'cacheSettings.createCacheSettings': z.strictObject({
+	'cacheSettings.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -371,21 +371,21 @@ export const fastlyEndpointInputSchemas = {
 			ttl: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'cacheSettings.deleteCacheSettings': z.strictObject({
+	'cacheSettings.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		cache_settings_name: resourceName,
 	}),
-	'cacheSettings.getCacheSettings': z.strictObject({
+	'cacheSettings.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		cache_settings_name: resourceName,
 	}),
-	'cacheSettings.listCacheSettings': z.strictObject({
+	'cacheSettings.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'cacheSettings.updateCacheSettings': z.strictObject({
+	'cacheSettings.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		cache_settings_name: resourceName,
@@ -399,7 +399,7 @@ export const fastlyEndpointInputSchemas = {
 			ttl: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'gzip.createGzipConfig': z.strictObject({
+	'gzip.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -411,21 +411,21 @@ export const fastlyEndpointInputSchemas = {
 			name: z.union([z.string(), z.number(), z.boolean()]),
 		}),
 	}),
-	'gzip.deleteGzipConfig': z.strictObject({
+	'gzip.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		gzip_name: resourceName,
 	}),
-	'gzip.getGzipConfigs': z.strictObject({
+	'gzip.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		gzip_name: resourceName,
 	}),
-	'gzip.listGzipConfigs': z.strictObject({
+	'gzip.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'gzip.updateGzipConfig': z.strictObject({
+	'gzip.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		gzip_name: resourceName,
@@ -438,7 +438,7 @@ export const fastlyEndpointInputSchemas = {
 			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'requestSettings.createRequestSettings': z.strictObject({
+	'requestSettings.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -455,21 +455,21 @@ export const fastlyEndpointInputSchemas = {
 			geo_headers: z.number().optional(),
 		}),
 	}),
-	'requestSettings.deleteRequestSettings': z.strictObject({
+	'requestSettings.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		request_settings_name: resourceName,
 	}),
-	'requestSettings.getRequestSettings': z.strictObject({
+	'requestSettings.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		request_settings_name: resourceName,
 	}),
-	'requestSettings.listRequestSettings': z.strictObject({
+	'requestSettings.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'requestSettings.updateRequestSettings': z.strictObject({
+	'requestSettings.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		request_settings_name: resourceName,
@@ -492,11 +492,11 @@ export const fastlyEndpointInputSchemas = {
 			timer_support: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'settings.getServiceSettings': z.strictObject({
+	'settings.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'settings.updateServiceSettings': z.strictObject({
+	'settings.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -514,7 +514,7 @@ export const fastlyEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'pool.createServerPool': z.strictObject({
+	'pool.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -522,7 +522,7 @@ export const fastlyEndpointInputSchemas = {
 			tls_client_cert: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
-			tls_client_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			tls_client_key: z.string().optional(),
 			tls_cert_hostname: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
@@ -567,21 +567,21 @@ export const fastlyEndpointInputSchemas = {
 			tls_check_cert: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'pool.deleteServerPool': z.strictObject({
+	'pool.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		pool_name: resourceName,
 	}),
-	'pool.getServerPool': z.strictObject({
+	'pool.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		pool_name: resourceName,
 	}),
-	'pool.listServerPools': z.strictObject({
+	'pool.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'pool.updateServerPool': z.strictObject({
+	'pool.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		pool_name: resourceName,
@@ -590,7 +590,7 @@ export const fastlyEndpointInputSchemas = {
 			tls_client_cert: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
-			tls_client_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			tls_client_key: z.string().optional(),
 			tls_cert_hostname: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
@@ -635,7 +635,7 @@ export const fastlyEndpointInputSchemas = {
 			tls_check_cert: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'director.createDirector': z.strictObject({
+	'director.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -649,21 +649,21 @@ export const fastlyEndpointInputSchemas = {
 			retries: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'director.deleteDirector': z.strictObject({
+	'director.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		director_name: resourceName,
 	}),
-	'director.getDirector': z.strictObject({
+	'director.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		director_name: resourceName,
 	}),
-	'director.listDirectors': z.strictObject({
+	'director.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'director.updateDirector': z.strictObject({
+	'director.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		director_name: resourceName,
@@ -678,7 +678,7 @@ export const fastlyEndpointInputSchemas = {
 			backends: z.array(z.object({ name: z.string().min(1) })).optional(),
 		}),
 	}),
-	'condition.createCondition': z.strictObject({
+	'condition.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -691,21 +691,21 @@ export const fastlyEndpointInputSchemas = {
 			type: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'condition.deleteCondition': z.strictObject({
+	'condition.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		condition_name: resourceName,
 	}),
-	'condition.getCondition': z.strictObject({
+	'condition.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		condition_name: resourceName,
 	}),
-	'condition.listConditions': z.strictObject({
+	'condition.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'condition.updateCondition': z.strictObject({
+	'condition.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		condition_name: resourceName,
@@ -719,7 +719,7 @@ export const fastlyEndpointInputSchemas = {
 			type: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'dictionary.createDictionary': z.strictObject({
+	'dictionary.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -727,21 +727,21 @@ export const fastlyEndpointInputSchemas = {
 			write_only: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'dictionary.deleteDictionary': z.strictObject({
+	'dictionary.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		dictionary_name: resourceName,
 	}),
-	'dictionary.getDictionary': z.strictObject({
+	'dictionary.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		dictionary_name: resourceName,
 	}),
-	'dictionary.listDictionaries': z.strictObject({
+	'dictionary.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'dictionary.updateDictionary': z.strictObject({
+	'dictionary.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		dictionary_name: resourceName,
@@ -750,25 +750,25 @@ export const fastlyEndpointInputSchemas = {
 			write_only: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'acl.createAcl': z.strictObject({
+	'acl.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
 			name: z.union([z.string(), z.number(), z.boolean()]),
 		}),
 	}),
-	'acl.deleteAcl': z.strictObject({
+	'acl.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		acl_name: resourceName,
 	}),
-	'acl.getAcl': z.strictObject({
+	'acl.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		acl_name: resourceName,
 	}),
-	'acl.listAcls': z.strictObject({ service_id: pathId, version_id: pathId }),
-	'acl.updateAcl': z.strictObject({
+	'acl.list': z.strictObject({ service_id: pathId, version_id: pathId }),
+	'acl.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		acl_name: resourceName,
@@ -776,17 +776,17 @@ export const fastlyEndpointInputSchemas = {
 			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'aclEntry.deleteAclEntry': z.strictObject({
+	'aclEntry.delete': z.strictObject({
 		service_id: pathId,
 		acl_id: pathId,
 		acl_entry_id: pathId,
 	}),
-	'aclEntry.getAclEntry': z.strictObject({
+	'aclEntry.get': z.strictObject({
 		service_id: pathId,
 		acl_id: pathId,
 		acl_entry_id: pathId,
 	}),
-	'aclEntry.listAclEntries': z.strictObject({
+	'aclEntry.list': z.strictObject({
 		service_id: pathId,
 		acl_id: pathId,
 		page: z.number().int().positive().optional(),
@@ -794,12 +794,12 @@ export const fastlyEndpointInputSchemas = {
 		sort: z.string().optional(),
 		direction: z.string().optional(),
 	}),
-	'purge.purgeAll': z.strictObject({ service_id: pathId }),
-	'purge.purgeTag': z.strictObject({
+	'purge.clearAll': z.strictObject({ service_id: pathId }),
+	'purge.clearTag': z.strictObject({
 		service_id: pathId,
 		surrogate_key: pathId,
 	}),
-	'contact.createContacts': z.strictObject({
+	'contact.create': z.strictObject({
 		customer_id: pathId,
 		body: z.strictObject({
 			user_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
@@ -810,56 +810,48 @@ export const fastlyEndpointInputSchemas = {
 			customer_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'contact.deleteContact': z.strictObject({
+	'contact.delete': z.strictObject({
 		customer_id: pathId,
 		contact_id: pathId,
 	}),
-	'contact.listContacts': z.strictObject({ customer_id: pathId }),
-	'content.contentCheck': z.strictObject({ url: z.string().optional() }),
-	'configStore.createConfigStore': z.strictObject({
+	'contact.list': z.strictObject({ customer_id: pathId }),
+	'content.check': z.strictObject({ url: z.string().optional() }),
+	'configStore.create': z.strictObject({
 		body: z.strictObject({
 			name: z.union([z.string(), z.number(), z.boolean()]),
 		}),
 	}),
-	'configStore.deleteConfigStore': z.strictObject({ config_store_id: pathId }),
-	'configStore.getConfigStore': z.strictObject({ config_store_id: pathId }),
-	'configStore.getConfigStoreInfo': z.strictObject({ config_store_id: pathId }),
-	'configStore.listConfigStores': z.strictObject({
+	'configStore.delete': z.strictObject({ config_store_id: pathId }),
+	'configStore.get': z.strictObject({ config_store_id: pathId }),
+	'configStore.getInfo': z.strictObject({ config_store_id: pathId }),
+	'configStore.list': z.strictObject({
 		name: z.string().optional(),
 	}),
-	'configStore.updateConfigStore': z.strictObject({
+	'configStore.update': z.strictObject({
 		config_store_id: pathId,
 		body: z.strictObject({
 			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'configStoreItem.createConfigStoreItem': z.strictObject({
+	'configStoreItem.create': z.strictObject({
 		config_store_id: pathId,
 		body: z.strictObject({
 			item_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'configStoreItem.deleteConfigStoreItem': z.strictObject({
+	'configStoreItem.delete': z.strictObject({
 		config_store_id: pathId,
 		config_store_item_key: pathId,
 	}),
-	'configStoreItem.getConfigStoreItem': z.strictObject({
+	'configStoreItem.get': z.strictObject({
 		config_store_id: pathId,
 		config_store_item_key: pathId,
 	}),
-	'configStoreItem.listConfigStoreItems': z.strictObject({
+	'configStoreItem.list': z.strictObject({
 		config_store_id: pathId,
 	}),
-	'configStoreItem.updateConfigStoreItem': z.strictObject({
-		config_store_id: pathId,
-		config_store_item_key: pathId,
-		body: z.strictObject({
-			item_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
-		}),
-	}),
-	'configStoreItem.upsertConfigStoreItem': z.strictObject({
+	'configStoreItem.update': z.strictObject({
 		config_store_id: pathId,
 		config_store_item_key: pathId,
 		body: z.strictObject({
@@ -867,7 +859,15 @@ export const fastlyEndpointInputSchemas = {
 			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'dictionaryItem.createDictionaryItem': z.strictObject({
+	'configStoreItem.upsert': z.strictObject({
+		config_store_id: pathId,
+		config_store_item_key: pathId,
+		body: z.strictObject({
+			item_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
+		}),
+	}),
+	'dictionaryItem.create': z.strictObject({
 		service_id: pathId,
 		dictionary_id: pathId,
 		body: z.strictObject({
@@ -875,17 +875,17 @@ export const fastlyEndpointInputSchemas = {
 			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'dictionaryItem.deleteDictionaryItem': z.strictObject({
-		service_id: pathId,
-		dictionary_id: pathId,
-		dictionary_item_key: pathId,
-	}),
-	'dictionaryItem.getDictionaryItem': z.strictObject({
+	'dictionaryItem.delete': z.strictObject({
 		service_id: pathId,
 		dictionary_id: pathId,
 		dictionary_item_key: pathId,
 	}),
-	'dictionaryItem.listDictionaryItems': z.strictObject({
+	'dictionaryItem.get': z.strictObject({
+		service_id: pathId,
+		dictionary_id: pathId,
+		dictionary_item_key: pathId,
+	}),
+	'dictionaryItem.list': z.strictObject({
 		service_id: pathId,
 		dictionary_id: pathId,
 		page: z.number().int().positive().optional(),
@@ -893,7 +893,7 @@ export const fastlyEndpointInputSchemas = {
 		sort: z.string().optional(),
 		direction: z.string().optional(),
 	}),
-	'dictionaryItem.updateDictionaryItem': z.strictObject({
+	'dictionaryItem.update': z.strictObject({
 		service_id: pathId,
 		dictionary_id: pathId,
 		dictionary_item_key: pathId,
@@ -902,7 +902,7 @@ export const fastlyEndpointInputSchemas = {
 			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'dictionaryItem.upsertDictionaryItem': z.strictObject({
+	'dictionaryItem.upsert': z.strictObject({
 		service_id: pathId,
 		dictionary_id: pathId,
 		dictionary_item_key: pathId,
@@ -911,30 +911,30 @@ export const fastlyEndpointInputSchemas = {
 			item_value: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'dictionaryInfo.getDictionaryInfo': z.strictObject({
+	'dictionaryInfo.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		dictionary_id: pathId,
 	}),
-	'directorBackend.createDirectorBackend': z.strictObject({
+	'directorBackend.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		director_name: resourceName,
 		backend_name: resourceName,
 	}),
-	'directorBackend.deleteDirectorBackend': z.strictObject({
+	'directorBackend.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		director_name: resourceName,
 		backend_name: resourceName,
 	}),
-	'directorBackend.getDirectorBackend': z.strictObject({
+	'directorBackend.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		director_name: resourceName,
 		backend_name: resourceName,
 	}),
-	'header.createHeaderObject': z.strictObject({
+	'header.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -958,21 +958,21 @@ export const fastlyEndpointInputSchemas = {
 			priority: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'header.deleteHeaderObject': z.strictObject({
+	'header.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		header_name: resourceName,
 	}),
-	'header.getHeaderObject': z.strictObject({
+	'header.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		header_name: resourceName,
 	}),
-	'header.listHeaderObjects': z.strictObject({
+	'header.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'header.updateHeaderObject': z.strictObject({
+	'header.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		header_name: resourceName,
@@ -997,7 +997,7 @@ export const fastlyEndpointInputSchemas = {
 			priority: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'http3.createHttp3': z.strictObject({
+	'http3.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -1011,17 +1011,17 @@ export const fastlyEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'http3.deleteHttp3': z.strictObject({
+	'http3.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'http3.getHttp3': z.strictObject({ service_id: pathId, version_id: pathId }),
-	'imageOptimizerDefaultSettings.getDefaultSettings': z.strictObject({
+	'http3.get': z.strictObject({ service_id: pathId, version_id: pathId }),
+	'imageOptimizerDefaultSettings.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'pop.listPops': z.strictObject({}),
-	'rateLimiter.createRateLimiter': z.strictObject({
+	'pop.list': z.strictObject({}),
+	'rateLimiter.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -1029,10 +1029,10 @@ export const fastlyEndpointInputSchemas = {
 			uri_dictionary_name: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
-			http_methods: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			http_methods: z.union([z.array(z.string()), z.string()]).optional(),
 			rps_limit: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			window_size: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			client_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			client_key: z.union([z.array(z.string()), z.string()]).optional(),
 			penalty_box_duration: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
@@ -1046,23 +1046,23 @@ export const fastlyEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'rateLimiter.deleteRateLimiter': z.strictObject({ rate_limiter_id: pathId }),
-	'rateLimiter.getRateLimiter': z.strictObject({ rate_limiter_id: pathId }),
-	'rateLimiter.listRateLimiters': z.strictObject({
+	'rateLimiter.delete': z.strictObject({ rate_limiter_id: pathId }),
+	'rateLimiter.get': z.strictObject({ rate_limiter_id: pathId }),
+	'rateLimiter.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'rateLimiter.updateRateLimiter': z.strictObject({
+	'rateLimiter.update': z.strictObject({
 		rate_limiter_id: pathId,
 		body: z.strictObject({
 			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			uri_dictionary_name: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
-			http_methods: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			http_methods: z.union([z.array(z.string()), z.string()]).optional(),
 			rps_limit: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			window_size: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			client_key: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			client_key: z.union([z.array(z.string()), z.string()]).optional(),
 			penalty_box_duration: z
 				.union([z.string(), z.number(), z.boolean()])
 				.optional(),
@@ -1076,7 +1076,7 @@ export const fastlyEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'resource.createResource': z.strictObject({
+	'resource.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -1084,21 +1084,21 @@ export const fastlyEndpointInputSchemas = {
 			name: z.union([z.string(), z.number(), z.boolean()]),
 		}),
 	}),
-	'resource.deleteResource': z.strictObject({
+	'resource.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		id: pathId,
 	}),
-	'resource.getResource': z.strictObject({
+	'resource.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		id: pathId,
 	}),
-	'resource.listResources': z.strictObject({
+	'resource.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'resource.updateResource': z.strictObject({
+	'resource.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		id: pathId,
@@ -1107,21 +1107,21 @@ export const fastlyEndpointInputSchemas = {
 			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'responseObject.deleteResponseObject': z.strictObject({
+	'responseObject.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		response_object_name: resourceName,
 	}),
-	'responseObject.getResponseObject': z.strictObject({
+	'responseObject.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		response_object_name: resourceName,
 	}),
-	'responseObject.listResponseObjects': z.strictObject({
+	'responseObject.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'server.createPoolServer': z.strictObject({
+	'server.create': z.strictObject({
 		service_id: pathId,
 		pool_id: pathId,
 		body: z.strictObject({
@@ -1134,21 +1134,21 @@ export const fastlyEndpointInputSchemas = {
 			override_host: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'server.deletePoolServer': z.strictObject({
+	'server.delete': z.strictObject({
 		service_id: pathId,
 		pool_id: pathId,
 		server_id: pathId,
 	}),
-	'server.getPoolServer': z.strictObject({
+	'server.get': z.strictObject({
 		service_id: pathId,
 		pool_id: pathId,
 		server_id: pathId,
 	}),
-	'server.listPoolServers': z.strictObject({
+	'server.list': z.strictObject({
 		service_id: pathId,
 		pool_id: pathId,
 	}),
-	'server.updatePoolServer': z.strictObject({
+	'server.update': z.strictObject({
 		service_id: pathId,
 		pool_id: pathId,
 		server_id: pathId,
@@ -1162,7 +1162,7 @@ export const fastlyEndpointInputSchemas = {
 			override_host: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'snippet.createSnippet': z.strictObject({
+	'snippet.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -1173,30 +1173,40 @@ export const fastlyEndpointInputSchemas = {
 			dynamic: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'snippet.deleteSnippet': z.strictObject({
+	'snippet.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		name: resourceName,
 	}),
-	'snippet.getSnippet': z.strictObject({
+	'snippet.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		name: resourceName,
 	}),
-	'snippet.getSnippetDynamic': z.strictObject({
+	'snippet.getDynamic': z.strictObject({
 		service_id: pathId,
 		id: pathId,
 	}),
-	'snippet.listSnippets': z.strictObject({
+	'snippet.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'snippet.updateSnippet': z.strictObject({
+	'snippet.update': z.strictObject({
+		body: z
+			.strictObject({
+				name: z.string().optional(),
+				content: z.string().optional(),
+				priority: z.number().int().optional(),
+				type: z.string().optional(),
+			})
+			.refine((body) =>
+				Object.values(body).some((value) => value !== undefined),
+			),
 		service_id: pathId,
 		version_id: pathId,
 		name: resourceName,
 	}),
-	'snippet.updateSnippetDynamic': z.strictObject({
+	'snippet.updateDynamic': z.strictObject({
 		service_id: pathId,
 		id: pathId,
 		body: z.strictObject({
@@ -1207,10 +1217,10 @@ export const fastlyEndpointInputSchemas = {
 			dynamic: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'tlsCertificates.getTlsCertBlob': z.strictObject({
+	'tlsCertificates.getBlob': z.strictObject({
 		tls_certificate_id: pathId,
 	}),
-	'user.createUser': z.strictObject({
+	'user.create': z.strictObject({
 		body: z.strictObject({
 			login: z.union([z.string(), z.number(), z.boolean()]).optional(),
 			name: z.union([z.string(), z.number(), z.boolean()]),
@@ -1229,10 +1239,10 @@ export const fastlyEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'user.deleteUser': z.strictObject({ user_id: pathId }),
-	'user.getCurrentUser': z.strictObject({}),
-	'user.getUser': z.strictObject({ user_id: pathId }),
-	'user.updateUser': z.strictObject({
+	'user.delete': z.strictObject({ user_id: pathId }),
+	'user.getCurrent': z.strictObject({}),
+	'user.get': z.strictObject({ user_id: pathId }),
+	'user.update': z.strictObject({
 		user_id: pathId,
 		body: z.strictObject({
 			login: z.union([z.string(), z.number(), z.boolean()]).optional(),
@@ -1252,7 +1262,7 @@ export const fastlyEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'vcl.createCustomVcl': z.strictObject({
+	'vcl.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -1261,31 +1271,31 @@ export const fastlyEndpointInputSchemas = {
 			name: z.union([z.string(), z.number(), z.boolean()]),
 		}),
 	}),
-	'vcl.deleteCustomVcl': z.strictObject({
+	'vcl.delete': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		vcl_name: resourceName,
 	}),
-	'vcl.getCustomVcl': z.strictObject({
+	'vcl.get': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		vcl_name: resourceName,
 		no_content: z.string().optional(),
 	}),
-	'vcl.getCustomVclGenerated': z.strictObject({
+	'vcl.getGenerated': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'vcl.listCustomVcl': z.strictObject({
+	'vcl.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'vcl.setCustomVclMain': z.strictObject({
+	'vcl.setMain': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		vcl_name: resourceName,
 	}),
-	'vcl.updateCustomVcl': z.strictObject({
+	'vcl.update': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		vcl_name: resourceName,
@@ -1295,17 +1305,17 @@ export const fastlyEndpointInputSchemas = {
 			name: z.union([z.string(), z.number(), z.boolean()]).optional(),
 		}),
 	}),
-	'vclDiff.vclDiffServiceVersions': z.strictObject({
+	'vclDiff.compareVersions': z.strictObject({
 		service_id: pathId,
 		from_version_id: pathId,
 		to_version_id: pathId,
 		format: z.string().optional(),
 	}),
-	'customer.deleteCustomer': z.strictObject({ customer_id: pathId }),
-	'customer.getCustomer': z.strictObject({ customer_id: pathId }),
-	'customer.getLoggedInCustomer': z.strictObject({}),
+	'customer.delete': z.strictObject({ customer_id: pathId }),
+	'customer.get': z.strictObject({ customer_id: pathId }),
+	'customer.getCurrent': z.strictObject({}),
 	'customer.listUsers': z.strictObject({ customer_id: pathId }),
-	'customer.updateCustomer': z.strictObject({
+	'customer.update': z.strictObject({
 		customer_id: pathId,
 		body: z.strictObject({
 			billing_contact_id: z
@@ -1360,11 +1370,11 @@ export const fastlyEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'billingInvoices.getInvoiceByInvoiceId': z.strictObject({
+	'billingInvoices.get': z.strictObject({
 		invoice_id: pathId,
 	}),
-	'billingInvoices.getMonthToDateInvoice': z.strictObject({}),
-	'apexRedirect.createApexRedirect': z.strictObject({
+	'billingInvoices.getMonthToDate': z.strictObject({}),
+	'apexRedirect.create': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 		body: z.strictObject({
@@ -1380,15 +1390,15 @@ export const fastlyEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'apexRedirect.deleteApexRedirect': z.strictObject({
+	'apexRedirect.delete': z.strictObject({
 		apex_redirect_id: pathId,
 	}),
-	'apexRedirect.getApexRedirect': z.strictObject({ apex_redirect_id: pathId }),
-	'apexRedirect.listApexRedirects': z.strictObject({
+	'apexRedirect.get': z.strictObject({ apex_redirect_id: pathId }),
+	'apexRedirect.list': z.strictObject({
 		service_id: pathId,
 		version_id: pathId,
 	}),
-	'apexRedirect.updateApexRedirect': z.strictObject({
+	'apexRedirect.update': z.strictObject({
 		apex_redirect_id: pathId,
 		body: z.strictObject({
 			service_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
@@ -1403,8 +1413,8 @@ export const fastlyEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'dmDomains.getDmDomain': z.strictObject({ domain_id: pathId }),
-	'dmDomains.listDmDomains': z.strictObject({
+	'managedDomains.get': z.strictObject({ domain_id: pathId }),
+	'managedDomains.list': z.strictObject({
 		fqdn: z.string().optional(),
 		fqdn_match: z.string().optional(),
 		service_id: z.string().optional(),
@@ -1414,37 +1424,37 @@ export const fastlyEndpointInputSchemas = {
 		cursor: z.string().optional(),
 		limit: z.string().optional(),
 	}),
-	'dmRoutingConfigs.activateDmRoutingConfigDraft': z.strictObject({
+	'routingConfigs.activateDraft': z.strictObject({
 		config_id: pathId,
 	}),
-	'dmRoutingConfigs.deactivateDmRoutingConfig': z.strictObject({
+	'routingConfigs.deactivate': z.strictObject({
 		config_id: pathId,
 	}),
-	'dmRoutingConfigs.getDmRoutingConfig': z.strictObject({ config_id: pathId }),
-	'dmRoutingConfigs.getDmRoutingConfigPath': z.strictObject({
+	'routingConfigs.get': z.strictObject({ config_id: pathId }),
+	'routingConfigs.getPath': z.strictObject({
 		config_id: pathId,
 		path_id: pathId,
 	}),
-	'dmRoutingConfigs.getDmRoutingConfigRule': z.strictObject({
+	'routingConfigs.getRule': z.strictObject({
 		config_id: pathId,
 		path_id: pathId,
 		rule_id: pathId,
 	}),
-	'dmRoutingConfigs.reactivateDmRoutingConfigVersion': z.strictObject({
+	'routingConfigs.reactivateVersion': z.strictObject({
 		config_id: pathId,
 		version_id: pathId,
 	}),
-	'iamRoles.iamV1RolesGet': z.strictObject({
+	'iamRoles.get': z.strictObject({
 		role_id: pathId,
 		include: z.string().optional(),
 	}),
-	'iamRoles.iamV1RolesList': z.strictObject({
+	'iamRoles.list': z.strictObject({
 		limit: z.string().optional(),
 		cursor: z.string().optional(),
 	}),
 };
 export const fastlyEndpointOutputSchemas = {
-	'service.createService': z.looseObject({
+	'service.create': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -1455,8 +1465,8 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		paused: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'service.deleteService': z.looseObject({ status: z.string().nullish() }),
-	'service.getService': z.looseObject({
+	'service.delete': z.looseObject({ status: z.string().nullish() }),
+	'service.get': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -1467,7 +1477,7 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		paused: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'service.listServiceDomains': z.array(
+	'service.listDomains': z.array(
 		z.looseObject({
 			comment: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1478,7 +1488,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'service.listServices': z.array(
+	'service.list': z.array(
 		z.looseObject({
 			created_at: z.string().nullish(),
 			deleted_at: z.string().nullish(),
@@ -1491,7 +1501,7 @@ export const fastlyEndpointOutputSchemas = {
 			version: numeric.nullish(),
 		}),
 	),
-	'service.searchService': z.looseObject({
+	'service.search': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -1502,7 +1512,7 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		paused: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'service.updateService': z.looseObject({
+	'service.update': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -1513,7 +1523,7 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		paused: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'version.activateServiceVersion': z.looseObject({
+	'version.activate': z.looseObject({
 		active: z.union([z.boolean(), numeric]).nullish(),
 		comment: z.string().nullish(),
 		deployed: z.union([z.boolean(), numeric]).nullish(),
@@ -1526,7 +1536,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'version.activateServiceVersionEnvironment': z.looseObject({
+	'version.activateEnvironment': z.looseObject({
 		active: z.union([z.boolean(), numeric]).nullish(),
 		comment: z.string().nullish(),
 		deployed: z.union([z.boolean(), numeric]).nullish(),
@@ -1539,7 +1549,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'version.cloneServiceVersion': z.looseObject({
+	'version.clone': z.looseObject({
 		active: z.union([z.boolean(), numeric]).nullish(),
 		comment: z.string().nullish(),
 		deployed: z.union([z.boolean(), numeric]).nullish(),
@@ -1548,24 +1558,11 @@ export const fastlyEndpointOutputSchemas = {
 		staging: z.union([z.boolean(), numeric]).nullish(),
 		testing: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'version.createServiceVersion': z.looseObject({
+	'version.create': z.looseObject({
 		number: numeric.nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'version.deactivateServiceVersion': z.looseObject({
-		active: z.union([z.boolean(), numeric]).nullish(),
-		comment: z.string().nullish(),
-		deployed: z.union([z.boolean(), numeric]).nullish(),
-		locked: z.union([z.boolean(), numeric]).nullish(),
-		number: numeric.nullish(),
-		staging: z.union([z.boolean(), numeric]).nullish(),
-		testing: z.union([z.boolean(), numeric]).nullish(),
-		created_at: z.string().nullish(),
-		deleted_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		service_id: z.string().nullish(),
-	}),
-	'version.deactivateServiceVersionEnvironment': z.looseObject({
+	'version.deactivate': z.looseObject({
 		active: z.union([z.boolean(), numeric]).nullish(),
 		comment: z.string().nullish(),
 		deployed: z.union([z.boolean(), numeric]).nullish(),
@@ -1578,7 +1575,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'version.getServiceVersion': z.looseObject({
+	'version.deactivateEnvironment': z.looseObject({
 		active: z.union([z.boolean(), numeric]).nullish(),
 		comment: z.string().nullish(),
 		deployed: z.union([z.boolean(), numeric]).nullish(),
@@ -1591,7 +1588,20 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'version.listServiceVersions': z.array(
+	'version.get': z.looseObject({
+		active: z.union([z.boolean(), numeric]).nullish(),
+		comment: z.string().nullish(),
+		deployed: z.union([z.boolean(), numeric]).nullish(),
+		locked: z.union([z.boolean(), numeric]).nullish(),
+		number: numeric.nullish(),
+		staging: z.union([z.boolean(), numeric]).nullish(),
+		testing: z.union([z.boolean(), numeric]).nullish(),
+		created_at: z.string().nullish(),
+		deleted_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		service_id: z.string().nullish(),
+	}),
+	'version.list': z.array(
 		z.looseObject({
 			active: z.union([z.boolean(), numeric]).nullish(),
 			comment: z.string().nullish(),
@@ -1606,7 +1616,7 @@ export const fastlyEndpointOutputSchemas = {
 			service_id: z.string().nullish(),
 		}),
 	),
-	'version.lockServiceVersion': z.looseObject({
+	'version.lock': z.looseObject({
 		active: z.union([z.boolean(), numeric]).nullish(),
 		comment: z.string().nullish(),
 		deployed: z.union([z.boolean(), numeric]).nullish(),
@@ -1615,7 +1625,7 @@ export const fastlyEndpointOutputSchemas = {
 		staging: z.union([z.boolean(), numeric]).nullish(),
 		testing: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'version.updateServiceVersion': z.looseObject({
+	'version.update': z.looseObject({
 		active: z.union([z.boolean(), numeric]).nullish(),
 		comment: z.string().nullish(),
 		deployed: z.union([z.boolean(), numeric]).nullish(),
@@ -1628,10 +1638,10 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'version.validateServiceVersion': z.looseObject({
+	'version.validate': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'domain.createDomain': z.looseObject({
+	'domain.create': z.looseObject({
 		comment: z.string().nullish(),
 		name: z.string().nullish(),
 		service_id: z.string().nullish(),
@@ -1640,8 +1650,8 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'domain.deleteDomain': z.looseObject({ status: z.string().nullish() }),
-	'domain.getDomain': z.looseObject({
+	'domain.delete': z.looseObject({ status: z.string().nullish() }),
+	'domain.get': z.looseObject({
 		comment: z.string().nullish(),
 		name: z.string().nullish(),
 		service_id: z.string().nullish(),
@@ -1650,7 +1660,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'domain.listDomains': z.array(
+	'domain.list': z.array(
 		z.looseObject({
 			comment: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1661,7 +1671,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'domain.updateDomain': z.looseObject({
+	'domain.update': z.looseObject({
 		comment: z.string().nullish(),
 		name: z.string().nullish(),
 		service_id: z.string().nullish(),
@@ -1670,7 +1680,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'backend.createBackend': z.looseObject({
+	'backend.create': z.looseObject({
 		address: z.string().nullish(),
 		auto_loadbalance: z.union([z.boolean(), numeric]).nullish(),
 		between_bytes_timeout: numeric.nullish(),
@@ -1721,8 +1731,8 @@ export const fastlyEndpointOutputSchemas = {
 		version: numeric.nullish(),
 		locked: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'backend.deleteBackend': z.looseObject({ status: z.string().nullish() }),
-	'backend.getBackend': z.looseObject({
+	'backend.delete': z.looseObject({ status: z.string().nullish() }),
+	'backend.get': z.looseObject({
 		address: z.string().nullish(),
 		auto_loadbalance: z.union([z.boolean(), numeric]).nullish(),
 		between_bytes_timeout: numeric.nullish(),
@@ -1773,7 +1783,7 @@ export const fastlyEndpointOutputSchemas = {
 		version: numeric.nullish(),
 		locked: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'backend.listBackends': z.array(
+	'backend.list': z.array(
 		z.looseObject({
 			address: z.string().nullish(),
 			auto_loadbalance: z.union([z.boolean(), numeric]).nullish(),
@@ -1826,7 +1836,7 @@ export const fastlyEndpointOutputSchemas = {
 			locked: z.union([z.boolean(), numeric]).nullish(),
 		}),
 	),
-	'backend.updateBackend': z.looseObject({
+	'backend.update': z.looseObject({
 		address: z.string().nullish(),
 		auto_loadbalance: z.union([z.boolean(), numeric]).nullish(),
 		between_bytes_timeout: numeric.nullish(),
@@ -1877,7 +1887,7 @@ export const fastlyEndpointOutputSchemas = {
 		version: numeric.nullish(),
 		locked: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'healthcheck.createHealthcheck': z.looseObject({
+	'healthcheck.create': z.looseObject({
 		check_interval: numeric.nullish(),
 		comment: z.string().nullish(),
 		expected_response: numeric.nullish(),
@@ -1896,10 +1906,10 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'healthcheck.deleteHealthcheck': z.looseObject({
+	'healthcheck.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'healthcheck.getHealthcheck': z.looseObject({
+	'healthcheck.get': z.looseObject({
 		check_interval: numeric.nullish(),
 		comment: z.string().nullish(),
 		expected_response: numeric.nullish(),
@@ -1918,7 +1928,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'healthcheck.listHealthchecks': z.array(
+	'healthcheck.list': z.array(
 		z.looseObject({
 			check_interval: numeric.nullish(),
 			comment: z.string().nullish(),
@@ -1939,7 +1949,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'healthcheck.updateHealthcheck': z.looseObject({
+	'healthcheck.update': z.looseObject({
 		check_interval: numeric.nullish(),
 		comment: z.string().nullish(),
 		expected_response: numeric.nullish(),
@@ -1958,7 +1968,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'cacheSettings.createCacheSettings': z.looseObject({
+	'cacheSettings.create': z.looseObject({
 		action: z.string().nullish(),
 		cache_condition: z.string().nullish(),
 		name: z.string().nullish(),
@@ -1970,10 +1980,10 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'cacheSettings.deleteCacheSettings': z.looseObject({
+	'cacheSettings.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'cacheSettings.getCacheSettings': z.looseObject({
+	'cacheSettings.get': z.looseObject({
 		action: z.string().nullish(),
 		cache_condition: z.string().nullish(),
 		name: z.string().nullish(),
@@ -1985,7 +1995,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'cacheSettings.listCacheSettings': z.array(
+	'cacheSettings.list': z.array(
 		z.looseObject({
 			action: z.string().nullish(),
 			cache_condition: z.string().nullish(),
@@ -1999,7 +2009,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'cacheSettings.updateCacheSettings': z.looseObject({
+	'cacheSettings.update': z.looseObject({
 		action: z.string().nullish(),
 		cache_condition: z.string().nullish(),
 		name: z.string().nullish(),
@@ -2011,7 +2021,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'gzip.createGzipConfig': z.looseObject({
+	'gzip.create': z.looseObject({
 		cache_condition: z.string().nullish(),
 		extensions: z.string().nullish(),
 		name: z.string().nullish(),
@@ -2021,8 +2031,8 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'gzip.deleteGzipConfig': z.looseObject({ status: z.string().nullish() }),
-	'gzip.getGzipConfigs': z.looseObject({
+	'gzip.delete': z.looseObject({ status: z.string().nullish() }),
+	'gzip.get': z.looseObject({
 		cache_condition: z.string().nullish(),
 		extensions: z.string().nullish(),
 		name: z.string().nullish(),
@@ -2032,7 +2042,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'gzip.listGzipConfigs': z.array(
+	'gzip.list': z.array(
 		z.looseObject({
 			cache_condition: z.string().nullish(),
 			extensions: z.string().nullish(),
@@ -2044,7 +2054,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'gzip.updateGzipConfig': z.looseObject({
+	'gzip.update': z.looseObject({
 		cache_condition: z.string().nullish(),
 		extensions: z.string().nullish(),
 		name: z.string().nullish(),
@@ -2054,7 +2064,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'requestSettings.createRequestSettings': z.looseObject({
+	'requestSettings.create': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -2073,10 +2083,10 @@ export const fastlyEndpointOutputSchemas = {
 		max_stale_age: z.string().nullish(),
 		timer_support: z.string().nullish(),
 	}),
-	'requestSettings.deleteRequestSettings': z.looseObject({
+	'requestSettings.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'requestSettings.getRequestSettings': z.looseObject({
+	'requestSettings.get': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -2095,7 +2105,7 @@ export const fastlyEndpointOutputSchemas = {
 		max_stale_age: z.string().nullish(),
 		timer_support: z.string().nullish(),
 	}),
-	'requestSettings.listRequestSettings': z.array(
+	'requestSettings.list': z.array(
 		z.looseObject({
 			created_at: z.string().nullish(),
 			deleted_at: z.string().nullish(),
@@ -2116,7 +2126,7 @@ export const fastlyEndpointOutputSchemas = {
 			timer_support: z.string().nullish(),
 		}),
 	),
-	'requestSettings.updateRequestSettings': z.looseObject({
+	'requestSettings.update': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -2135,7 +2145,7 @@ export const fastlyEndpointOutputSchemas = {
 		max_stale_age: z.string().nullish(),
 		timer_support: z.string().nullish(),
 	}),
-	'settings.getServiceSettings': z.looseObject({
+	'settings.get': z.looseObject({
 		'general.default_host': z.string().nullish(),
 		'general.default_ttl': numeric.nullish(),
 		'general.stale_if_error': z.union([z.boolean(), numeric]).nullish(),
@@ -2143,7 +2153,7 @@ export const fastlyEndpointOutputSchemas = {
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 	}),
-	'settings.updateServiceSettings': z.looseObject({
+	'settings.update': z.looseObject({
 		'general.default_host': z.string().nullish(),
 		'general.default_ttl': numeric.nullish(),
 		'general.stale_if_error': z.union([z.boolean(), numeric]).nullish(),
@@ -2151,10 +2161,9 @@ export const fastlyEndpointOutputSchemas = {
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 	}),
-	'pool.createServerPool': z.looseObject({
+	'pool.create': z.looseObject({
 		tls_ca_cert: z.string().nullish(),
 		tls_client_cert: z.string().nullish(),
-		tls_client_key: z.string().nullish(),
 		tls_cert_hostname: z.string().nullish(),
 		use_tls: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2181,11 +2190,10 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		quorum: numeric.nullish(),
 	}),
-	'pool.deleteServerPool': z.looseObject({ status: z.string().nullish() }),
-	'pool.getServerPool': z.looseObject({
+	'pool.delete': z.looseObject({ status: z.string().nullish() }),
+	'pool.get': z.looseObject({
 		tls_ca_cert: z.string().nullish(),
 		tls_client_cert: z.string().nullish(),
-		tls_client_key: z.string().nullish(),
 		tls_cert_hostname: z.string().nullish(),
 		use_tls: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2212,11 +2220,10 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		quorum: z.string().nullish(),
 	}),
-	'pool.listServerPools': z.array(
+	'pool.list': z.array(
 		z.looseObject({
 			tls_ca_cert: z.string().nullish(),
 			tls_client_cert: z.string().nullish(),
-			tls_client_key: z.string().nullish(),
 			tls_cert_hostname: z.string().nullish(),
 			use_tls: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -2244,10 +2251,9 @@ export const fastlyEndpointOutputSchemas = {
 			quorum: z.string().nullish(),
 		}),
 	),
-	'pool.updateServerPool': z.looseObject({
+	'pool.update': z.looseObject({
 		tls_ca_cert: z.string().nullish(),
 		tls_client_cert: z.string().nullish(),
-		tls_client_key: z.string().nullish(),
 		tls_cert_hostname: z.string().nullish(),
 		use_tls: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2274,7 +2280,7 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		quorum: z.string().nullish(),
 	}),
-	'director.createDirector': z.looseObject({
+	'director.create': z.looseObject({
 		capacity: numeric.nullish(),
 		comment: z.string().nullish(),
 		name: z.string().nullish(),
@@ -2288,8 +2294,8 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'director.deleteDirector': z.looseObject({ status: z.string().nullish() }),
-	'director.getDirector': z.looseObject({
+	'director.delete': z.looseObject({ status: z.string().nullish() }),
+	'director.get': z.looseObject({
 		capacity: numeric.nullish(),
 		comment: z.string().nullish(),
 		name: z.string().nullish(),
@@ -2303,7 +2309,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'director.listDirectors': z.array(
+	'director.list': z.array(
 		z.looseObject({
 			capacity: numeric.nullish(),
 			comment: z.string().nullish(),
@@ -2319,7 +2325,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'director.updateDirector': z.looseObject({
+	'director.update': z.looseObject({
 		capacity: numeric.nullish(),
 		comment: z.string().nullish(),
 		name: z.string().nullish(),
@@ -2333,7 +2339,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'condition.createCondition': z.looseObject({
+	'condition.create': z.looseObject({
 		comment: z.string().nullish(),
 		name: z.string().nullish(),
 		priority: z.string().nullish(),
@@ -2345,8 +2351,8 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'condition.deleteCondition': z.looseObject({ status: z.string().nullish() }),
-	'condition.getCondition': z.looseObject({
+	'condition.delete': z.looseObject({ status: z.string().nullish() }),
+	'condition.get': z.looseObject({
 		comment: z.string().nullish(),
 		name: z.string().nullish(),
 		priority: z.string().nullish(),
@@ -2358,7 +2364,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'condition.listConditions': z.array(
+	'condition.list': z.array(
 		z.looseObject({
 			comment: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2372,7 +2378,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'condition.updateCondition': z.looseObject({
+	'condition.update': z.looseObject({
 		comment: z.string().nullish(),
 		name: z.string().nullish(),
 		priority: z.string().nullish(),
@@ -2384,7 +2390,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'dictionary.createDictionary': z.looseObject({
+	'dictionary.create': z.looseObject({
 		name: z.string().nullish(),
 		write_only: z.union([z.boolean(), numeric]).nullish(),
 		created_at: z.string().nullish(),
@@ -2394,10 +2400,10 @@ export const fastlyEndpointOutputSchemas = {
 		version: numeric.nullish(),
 		id: z.string().nullish(),
 	}),
-	'dictionary.deleteDictionary': z.looseObject({
+	'dictionary.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'dictionary.getDictionary': z.looseObject({
+	'dictionary.get': z.looseObject({
 		name: z.string().nullish(),
 		write_only: z.union([z.boolean(), numeric]).nullish(),
 		created_at: z.string().nullish(),
@@ -2407,7 +2413,7 @@ export const fastlyEndpointOutputSchemas = {
 		version: numeric.nullish(),
 		id: z.string().nullish(),
 	}),
-	'dictionary.listDictionaries': z.array(
+	'dictionary.list': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
 			write_only: z.union([z.boolean(), numeric]).nullish(),
@@ -2419,7 +2425,7 @@ export const fastlyEndpointOutputSchemas = {
 			id: z.string().nullish(),
 		}),
 	),
-	'dictionary.updateDictionary': z.looseObject({
+	'dictionary.update': z.looseObject({
 		name: z.string().nullish(),
 		write_only: z.union([z.boolean(), numeric]).nullish(),
 		created_at: z.string().nullish(),
@@ -2429,7 +2435,7 @@ export const fastlyEndpointOutputSchemas = {
 		version: numeric.nullish(),
 		id: z.string().nullish(),
 	}),
-	'acl.createAcl': z.looseObject({
+	'acl.create': z.looseObject({
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
@@ -2438,8 +2444,8 @@ export const fastlyEndpointOutputSchemas = {
 		version: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'acl.deleteAcl': z.looseObject({ status: z.string().nullish() }),
-	'acl.getAcl': z.looseObject({
+	'acl.delete': z.looseObject({ status: z.string().nullish() }),
+	'acl.get': z.looseObject({
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
@@ -2448,7 +2454,7 @@ export const fastlyEndpointOutputSchemas = {
 		version: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'acl.listAcls': z.array(
+	'acl.list': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
@@ -2459,7 +2465,7 @@ export const fastlyEndpointOutputSchemas = {
 			id: z.string().nullish(),
 		}),
 	),
-	'acl.updateAcl': z.looseObject({
+	'acl.update': z.looseObject({
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
@@ -2468,8 +2474,8 @@ export const fastlyEndpointOutputSchemas = {
 		version: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'aclEntry.deleteAclEntry': z.looseObject({ status: z.string().nullish() }),
-	'aclEntry.getAclEntry': z.looseObject({
+	'aclEntry.delete': z.looseObject({ status: z.string().nullish() }),
+	'aclEntry.get': z.looseObject({
 		negated: numeric.nullish(),
 		comment: z.string().nullish(),
 		ip: z.string().nullish(),
@@ -2481,7 +2487,7 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'aclEntry.listAclEntries': z.array(
+	'aclEntry.list': z.array(
 		z.looseObject({
 			negated: numeric.nullish(),
 			comment: z.string().nullish(),
@@ -2495,12 +2501,12 @@ export const fastlyEndpointOutputSchemas = {
 			service_id: z.string().nullish(),
 		}),
 	),
-	'purge.purgeAll': z.looseObject({ status: z.string().nullish() }),
-	'purge.purgeTag': z.looseObject({
+	'purge.clearAll': z.looseObject({ status: z.string().nullish() }),
+	'purge.clearTag': z.looseObject({
 		status: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'contact.createContacts': z.looseObject({
+	'contact.create': z.looseObject({
 		user_id: z.string().nullish(),
 		contact_type: z.string().nullish(),
 		name: z.string().nullish(),
@@ -2512,8 +2518,8 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'contact.deleteContact': z.looseObject({ status: z.string().nullish() }),
-	'contact.listContacts': z.array(
+	'contact.delete': z.looseObject({ status: z.string().nullish() }),
+	'contact.list': z.array(
 		z.looseObject({
 			user_id: z.string().nullish(),
 			contact_type: z.string().nullish(),
@@ -2527,7 +2533,7 @@ export const fastlyEndpointOutputSchemas = {
 			id: z.string().nullish(),
 		}),
 	),
-	'content.contentCheck': z.array(
+	'content.check': z.array(
 		z.looseObject({
 			hash: z.string().nullish(),
 			response_time: numeric.nullish(),
@@ -2535,27 +2541,27 @@ export const fastlyEndpointOutputSchemas = {
 			pop: z.string().nullish(),
 		}),
 	),
-	'configStore.createConfigStore': z.looseObject({
+	'configStore.create': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		name: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'configStore.deleteConfigStore': z.looseObject({
+	'configStore.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'configStore.getConfigStore': z.looseObject({
+	'configStore.get': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		name: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'configStore.getConfigStoreInfo': z.looseObject({
+	'configStore.getInfo': z.looseObject({
 		item_count: numeric.nullish(),
 	}),
-	'configStore.listConfigStores': z.array(
+	'configStore.list': z.array(
 		z.looseObject({
 			created_at: z.string().nullish(),
 			deleted_at: z.string().nullish(),
@@ -2564,14 +2570,14 @@ export const fastlyEndpointOutputSchemas = {
 			id: z.string().nullish(),
 		}),
 	),
-	'configStore.updateConfigStore': z.looseObject({
+	'configStore.update': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		name: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'configStoreItem.createConfigStoreItem': z.looseObject({
+	'configStoreItem.create': z.looseObject({
 		item_key: z.string().nullish(),
 		item_value: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2579,10 +2585,10 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		store_id: z.string().nullish(),
 	}),
-	'configStoreItem.deleteConfigStoreItem': z.looseObject({
+	'configStoreItem.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'configStoreItem.getConfigStoreItem': z.looseObject({
+	'configStoreItem.get': z.looseObject({
 		item_key: z.string().nullish(),
 		item_value: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2590,7 +2596,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		store_id: z.string().nullish(),
 	}),
-	'configStoreItem.listConfigStoreItems': z.array(
+	'configStoreItem.list': z.array(
 		z.looseObject({
 			item_key: z.string().nullish(),
 			item_value: z.string().nullish(),
@@ -2600,7 +2606,7 @@ export const fastlyEndpointOutputSchemas = {
 			store_id: z.string().nullish(),
 		}),
 	),
-	'configStoreItem.updateConfigStoreItem': z.looseObject({
+	'configStoreItem.update': z.looseObject({
 		item_key: z.string().nullish(),
 		item_value: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2608,7 +2614,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		store_id: z.string().nullish(),
 	}),
-	'configStoreItem.upsertConfigStoreItem': z.looseObject({
+	'configStoreItem.upsert': z.looseObject({
 		item_key: z.string().nullish(),
 		item_value: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2616,7 +2622,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		store_id: z.string().nullish(),
 	}),
-	'dictionaryItem.createDictionaryItem': z.looseObject({
+	'dictionaryItem.create': z.looseObject({
 		item_key: z.string().nullish(),
 		item_value: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2625,10 +2631,10 @@ export const fastlyEndpointOutputSchemas = {
 		dictionary_id: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'dictionaryItem.deleteDictionaryItem': z.looseObject({
+	'dictionaryItem.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'dictionaryItem.getDictionaryItem': z.looseObject({
+	'dictionaryItem.get': z.looseObject({
 		item_key: z.string().nullish(),
 		item_value: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2637,7 +2643,7 @@ export const fastlyEndpointOutputSchemas = {
 		dictionary_id: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'dictionaryItem.listDictionaryItems': z.array(
+	'dictionaryItem.list': z.array(
 		z.looseObject({
 			item_key: z.string().nullish(),
 			item_value: z.string().nullish(),
@@ -2648,7 +2654,7 @@ export const fastlyEndpointOutputSchemas = {
 			service_id: z.string().nullish(),
 		}),
 	),
-	'dictionaryItem.updateDictionaryItem': z.looseObject({
+	'dictionaryItem.update': z.looseObject({
 		item_key: z.string().nullish(),
 		item_value: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2657,7 +2663,7 @@ export const fastlyEndpointOutputSchemas = {
 		dictionary_id: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'dictionaryItem.upsertDictionaryItem': z.looseObject({
+	'dictionaryItem.upsert': z.looseObject({
 		item_key: z.string().nullish(),
 		item_value: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2666,12 +2672,12 @@ export const fastlyEndpointOutputSchemas = {
 		dictionary_id: z.string().nullish(),
 		service_id: z.string().nullish(),
 	}),
-	'dictionaryInfo.getDictionaryInfo': z.looseObject({
+	'dictionaryInfo.get': z.looseObject({
 		last_updated: z.string().nullish(),
 		item_count: numeric.nullish(),
 		digest: z.string().nullish(),
 	}),
-	'directorBackend.createDirectorBackend': z.looseObject({
+	'directorBackend.create': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -2680,10 +2686,10 @@ export const fastlyEndpointOutputSchemas = {
 		backend_name: z.string().nullish(),
 		director: z.string().nullish(),
 	}),
-	'directorBackend.deleteDirectorBackend': z.looseObject({
+	'directorBackend.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'directorBackend.getDirectorBackend': z.looseObject({
+	'directorBackend.get': z.looseObject({
 		created_at: z.string().nullish(),
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
@@ -2692,7 +2698,7 @@ export const fastlyEndpointOutputSchemas = {
 		backend_name: z.string().nullish(),
 		director: z.string().nullish(),
 	}),
-	'header.createHeaderObject': z.looseObject({
+	'header.create': z.looseObject({
 		action: z.string().nullish(),
 		cache_condition: z.string().nullish(),
 		dst: z.string().nullish(),
@@ -2711,8 +2717,8 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'header.deleteHeaderObject': z.looseObject({ status: z.string().nullish() }),
-	'header.getHeaderObject': z.looseObject({
+	'header.delete': z.looseObject({ status: z.string().nullish() }),
+	'header.get': z.looseObject({
 		action: z.string().nullish(),
 		cache_condition: z.string().nullish(),
 		dst: z.string().nullish(),
@@ -2731,7 +2737,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'header.listHeaderObjects': z.array(
+	'header.list': z.array(
 		z.looseObject({
 			action: z.string().nullish(),
 			cache_condition: z.string().nullish(),
@@ -2752,7 +2758,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'header.updateHeaderObject': z.looseObject({
+	'header.update': z.looseObject({
 		action: z.string().nullish(),
 		cache_condition: z.string().nullish(),
 		dst: z.string().nullish(),
@@ -2771,7 +2777,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'http3.createHttp3': z.looseObject({
+	'http3.create': z.looseObject({
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 		created_at: z.string().nullish(),
@@ -2779,8 +2785,8 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		feature_revision: numeric.nullish(),
 	}),
-	'http3.deleteHttp3': z.looseObject({ status: z.string().nullish() }),
-	'http3.getHttp3': z.looseObject({
+	'http3.delete': z.looseObject({ status: z.string().nullish() }),
+	'http3.get': z.looseObject({
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 		created_at: z.string().nullish(),
@@ -2788,7 +2794,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		feature_revision: numeric.nullish(),
 	}),
-	'imageOptimizerDefaultSettings.getDefaultSettings': z.looseObject({
+	'imageOptimizerDefaultSettings.get': z.looseObject({
 		resize_filter: z.string().nullish(),
 		webp: z.union([z.boolean(), numeric]).nullish(),
 		webp_quality: numeric.nullish(),
@@ -2797,7 +2803,7 @@ export const fastlyEndpointOutputSchemas = {
 		upscale: z.union([z.boolean(), numeric]).nullish(),
 		allow_video: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'pop.listPops': z.array(
+	'pop.list': z.array(
 		z.looseObject({
 			code: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2808,7 +2814,7 @@ export const fastlyEndpointOutputSchemas = {
 			shield: z.string().nullish(),
 		}),
 	),
-	'rateLimiter.createRateLimiter': z.looseObject({
+	'rateLimiter.create': z.looseObject({
 		name: z.string().nullish(),
 		uri_dictionary_name: z.string().nullish(),
 		rps_limit: numeric.nullish(),
@@ -2825,10 +2831,10 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'rateLimiter.deleteRateLimiter': z.looseObject({
+	'rateLimiter.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'rateLimiter.getRateLimiter': z.looseObject({
+	'rateLimiter.get': z.looseObject({
 		name: z.string().nullish(),
 		uri_dictionary_name: z.string().nullish(),
 		rps_limit: numeric.nullish(),
@@ -2845,7 +2851,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'rateLimiter.listRateLimiters': z.array(
+	'rateLimiter.list': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
 			uri_dictionary_name: z.string().nullish(),
@@ -2864,7 +2870,7 @@ export const fastlyEndpointOutputSchemas = {
 			id: z.string().nullish(),
 		}),
 	),
-	'rateLimiter.updateRateLimiter': z.looseObject({
+	'rateLimiter.update': z.looseObject({
 		name: z.string().nullish(),
 		uri_dictionary_name: z.string().nullish(),
 		rps_limit: numeric.nullish(),
@@ -2881,7 +2887,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'resource.createResource': z.looseObject({
+	'resource.create': z.looseObject({
 		resource_id: z.string().nullish(),
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2892,8 +2898,8 @@ export const fastlyEndpointOutputSchemas = {
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 	}),
-	'resource.deleteResource': z.looseObject({ status: z.string().nullish() }),
-	'resource.getResource': z.looseObject({
+	'resource.delete': z.looseObject({ status: z.string().nullish() }),
+	'resource.get': z.looseObject({
 		resource_id: z.string().nullish(),
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2904,7 +2910,7 @@ export const fastlyEndpointOutputSchemas = {
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 	}),
-	'resource.listResources': z.array(
+	'resource.list': z.array(
 		z.looseObject({
 			resource_id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2917,7 +2923,7 @@ export const fastlyEndpointOutputSchemas = {
 			version: numeric.nullish(),
 		}),
 	),
-	'resource.updateResource': z.looseObject({
+	'resource.update': z.looseObject({
 		resource_id: z.string().nullish(),
 		name: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2928,10 +2934,10 @@ export const fastlyEndpointOutputSchemas = {
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 	}),
-	'responseObject.deleteResponseObject': z.looseObject({
+	'responseObject.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'responseObject.getResponseObject': z.looseObject({
+	'responseObject.get': z.looseObject({
 		cache_condition: z.string().nullish(),
 		name: z.string().nullish(),
 		status: z.string().nullish(),
@@ -2943,7 +2949,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'responseObject.listResponseObjects': z.array(
+	'responseObject.list': z.array(
 		z.looseObject({
 			cache_condition: z.string().nullish(),
 			name: z.string().nullish(),
@@ -2957,7 +2963,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'server.createPoolServer': z.looseObject({
+	'server.create': z.looseObject({
 		weight: numeric.nullish(),
 		max_conn: numeric.nullish(),
 		port: numeric.nullish(),
@@ -2972,8 +2978,8 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		pool_id: z.string().nullish(),
 	}),
-	'server.deletePoolServer': z.looseObject({ status: z.string().nullish() }),
-	'server.getPoolServer': z.looseObject({
+	'server.delete': z.looseObject({ status: z.string().nullish() }),
+	'server.get': z.looseObject({
 		weight: numeric.nullish(),
 		max_conn: numeric.nullish(),
 		port: numeric.nullish(),
@@ -2988,7 +2994,7 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		pool_id: z.string().nullish(),
 	}),
-	'server.listPoolServers': z.array(
+	'server.list': z.array(
 		z.looseObject({
 			weight: numeric.nullish(),
 			max_conn: numeric.nullish(),
@@ -3005,7 +3011,7 @@ export const fastlyEndpointOutputSchemas = {
 			pool_id: z.string().nullish(),
 		}),
 	),
-	'server.updatePoolServer': z.looseObject({
+	'server.update': z.looseObject({
 		weight: numeric.nullish(),
 		max_conn: numeric.nullish(),
 		port: numeric.nullish(),
@@ -3020,7 +3026,7 @@ export const fastlyEndpointOutputSchemas = {
 		id: z.string().nullish(),
 		pool_id: z.string().nullish(),
 	}),
-	'snippet.createSnippet': z.looseObject({
+	'snippet.create': z.looseObject({
 		name: z.string().nullish(),
 		type: z.string().nullish(),
 		priority: z.string().nullish(),
@@ -3032,8 +3038,8 @@ export const fastlyEndpointOutputSchemas = {
 		version: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'snippet.deleteSnippet': z.looseObject({ status: z.string().nullish() }),
-	'snippet.getSnippet': z.looseObject({
+	'snippet.delete': z.looseObject({ status: z.string().nullish() }),
+	'snippet.get': z.looseObject({
 		name: z.string().nullish(),
 		type: z.string().nullish(),
 		priority: z.string().nullish(),
@@ -3045,7 +3051,7 @@ export const fastlyEndpointOutputSchemas = {
 		version: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'snippet.getSnippetDynamic': z.looseObject({
+	'snippet.getDynamic': z.looseObject({
 		name: z.string().nullish(),
 		type: z.string().nullish(),
 		priority: z.string().nullish(),
@@ -3057,7 +3063,7 @@ export const fastlyEndpointOutputSchemas = {
 		version: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'snippet.listSnippets': z.array(
+	'snippet.list': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
 			type: z.string().nullish(),
@@ -3071,7 +3077,7 @@ export const fastlyEndpointOutputSchemas = {
 			id: z.string().nullish(),
 		}),
 	),
-	'snippet.updateSnippet': z.looseObject({
+	'snippet.update': z.looseObject({
 		name: z.string().nullish(),
 		type: z.string().nullish(),
 		priority: z.string().nullish(),
@@ -3083,7 +3089,7 @@ export const fastlyEndpointOutputSchemas = {
 		version: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'snippet.updateSnippetDynamic': z.looseObject({
+	'snippet.updateDynamic': z.looseObject({
 		name: z.string().nullish(),
 		type: z.string().nullish(),
 		priority: z.string().nullish(),
@@ -3095,10 +3101,10 @@ export const fastlyEndpointOutputSchemas = {
 		version: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'tlsCertificates.getTlsCertBlob': z.looseObject({
+	'tlsCertificates.getBlob': z.looseObject({
 		cert_blob: z.string().nullish(),
 	}),
-	'user.createUser': z.looseObject({
+	'user.create': z.looseObject({
 		login: z.string().nullish(),
 		name: z.string().nullish(),
 		limit_services: z.union([z.boolean(), numeric]).nullish(),
@@ -3112,8 +3118,8 @@ export const fastlyEndpointOutputSchemas = {
 		email_hash: z.string().nullish(),
 		customer_id: z.string().nullish(),
 	}),
-	'user.deleteUser': z.looseObject({ status: z.string().nullish() }),
-	'user.getCurrentUser': z.looseObject({
+	'user.delete': z.looseObject({ status: z.string().nullish() }),
+	'user.getCurrent': z.looseObject({
 		login: z.string().nullish(),
 		name: z.string().nullish(),
 		limit_services: z.union([z.boolean(), numeric]).nullish(),
@@ -3127,7 +3133,7 @@ export const fastlyEndpointOutputSchemas = {
 		email_hash: z.string().nullish(),
 		customer_id: z.string().nullish(),
 	}),
-	'user.getUser': z.looseObject({
+	'user.get': z.looseObject({
 		login: z.string().nullish(),
 		name: z.string().nullish(),
 		limit_services: z.union([z.boolean(), numeric]).nullish(),
@@ -3141,7 +3147,7 @@ export const fastlyEndpointOutputSchemas = {
 		email_hash: z.string().nullish(),
 		customer_id: z.string().nullish(),
 	}),
-	'user.updateUser': z.looseObject({
+	'user.update': z.looseObject({
 		login: z.string().nullish(),
 		name: z.string().nullish(),
 		limit_services: z.union([z.boolean(), numeric]).nullish(),
@@ -3155,7 +3161,7 @@ export const fastlyEndpointOutputSchemas = {
 		email_hash: z.string().nullish(),
 		customer_id: z.string().nullish(),
 	}),
-	'vcl.createCustomVcl': z.looseObject({
+	'vcl.create': z.looseObject({
 		main: z.union([z.boolean(), numeric]).nullish(),
 		name: z.string().nullish(),
 		service_id: z.string().nullish(),
@@ -3164,8 +3170,8 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'vcl.deleteCustomVcl': z.looseObject({ status: z.string().nullish() }),
-	'vcl.getCustomVcl': z.looseObject({
+	'vcl.delete': z.looseObject({ status: z.string().nullish() }),
+	'vcl.get': z.looseObject({
 		main: z.union([z.boolean(), numeric]).nullish(),
 		name: z.string().nullish(),
 		service_id: z.string().nullish(),
@@ -3174,7 +3180,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'vcl.getCustomVclGenerated': z.looseObject({
+	'vcl.getGenerated': z.looseObject({
 		main: z.union([z.boolean(), numeric]).nullish(),
 		name: z.string().nullish(),
 		service_id: z.string().nullish(),
@@ -3183,7 +3189,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'vcl.listCustomVcl': z.array(
+	'vcl.list': z.array(
 		z.looseObject({
 			main: z.union([z.boolean(), numeric]).nullish(),
 			name: z.string().nullish(),
@@ -3194,7 +3200,7 @@ export const fastlyEndpointOutputSchemas = {
 			updated_at: z.string().nullish(),
 		}),
 	),
-	'vcl.setCustomVclMain': z.looseObject({
+	'vcl.setMain': z.looseObject({
 		main: z.union([z.boolean(), numeric]).nullish(),
 		name: z.string().nullish(),
 		service_id: z.string().nullish(),
@@ -3203,7 +3209,7 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'vcl.updateCustomVcl': z.looseObject({
+	'vcl.update': z.looseObject({
 		main: z.union([z.boolean(), numeric]).nullish(),
 		name: z.string().nullish(),
 		service_id: z.string().nullish(),
@@ -3212,14 +3218,14 @@ export const fastlyEndpointOutputSchemas = {
 		deleted_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'vclDiff.vclDiffServiceVersions': z.looseObject({
+	'vclDiff.compareVersions': z.looseObject({
 		from: numeric.nullish(),
 		to: numeric.nullish(),
 		format: z.string().nullish(),
 		diff: z.string().nullish(),
 	}),
-	'customer.deleteCustomer': z.looseObject({ status: z.string().nullish() }),
-	'customer.getCustomer': z.looseObject({
+	'customer.delete': z.looseObject({ status: z.string().nullish() }),
+	'customer.get': z.looseObject({
 		billing_contact_id: z.string().nullish(),
 		billing_network_type: z.string().nullish(),
 		billing_ref: z.string().nullish(),
@@ -3246,7 +3252,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'customer.getLoggedInCustomer': z.looseObject({
+	'customer.getCurrent': z.looseObject({
 		billing_contact_id: z.string().nullish(),
 		billing_network_type: z.string().nullish(),
 		billing_ref: z.string().nullish(),
@@ -3289,7 +3295,7 @@ export const fastlyEndpointOutputSchemas = {
 			customer_id: z.string().nullish(),
 		}),
 	),
-	'customer.updateCustomer': z.looseObject({
+	'customer.update': z.looseObject({
 		billing_contact_id: z.string().nullish(),
 		billing_network_type: z.string().nullish(),
 		billing_ref: z.string().nullish(),
@@ -3316,7 +3322,7 @@ export const fastlyEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 	}),
-	'billingInvoices.getInvoiceByInvoiceId': z.looseObject({
+	'billingInvoices.get': z.looseObject({
 		customer_id: z.string().nullish(),
 		invoice_id: z.string().nullish(),
 		invoice_posted_on: z.string().nullish(),
@@ -3326,14 +3332,14 @@ export const fastlyEndpointOutputSchemas = {
 		currency_code: z.string().nullish(),
 		monthly_transaction_amount: numeric.nullish(),
 	}),
-	'billingInvoices.getMonthToDateInvoice': z.looseObject({
+	'billingInvoices.getMonthToDate': z.looseObject({
 		customer_id: z.string().nullish(),
 		invoice_id: z.string().nullish(),
 		billing_start_date: z.string().nullish(),
 		billing_end_date: z.string().nullish(),
 		monthly_transaction_amount: z.string().nullish(),
 	}),
-	'apexRedirect.createApexRedirect': z.looseObject({
+	'apexRedirect.create': z.looseObject({
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 		created_at: z.string().nullish(),
@@ -3342,10 +3348,10 @@ export const fastlyEndpointOutputSchemas = {
 		status_code: numeric.nullish(),
 		feature_revision: numeric.nullish(),
 	}),
-	'apexRedirect.deleteApexRedirect': z.looseObject({
+	'apexRedirect.delete': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'apexRedirect.getApexRedirect': z.looseObject({
+	'apexRedirect.get': z.looseObject({
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 		created_at: z.string().nullish(),
@@ -3354,7 +3360,7 @@ export const fastlyEndpointOutputSchemas = {
 		status_code: numeric.nullish(),
 		feature_revision: numeric.nullish(),
 	}),
-	'apexRedirect.listApexRedirects': z.array(
+	'apexRedirect.list': z.array(
 		z.looseObject({
 			service_id: z.string().nullish(),
 			version: numeric.nullish(),
@@ -3365,7 +3371,7 @@ export const fastlyEndpointOutputSchemas = {
 			feature_revision: numeric.nullish(),
 		}),
 	),
-	'apexRedirect.updateApexRedirect': z.looseObject({
+	'apexRedirect.update': z.looseObject({
 		service_id: z.string().nullish(),
 		version: numeric.nullish(),
 		created_at: z.string().nullish(),
@@ -3374,7 +3380,7 @@ export const fastlyEndpointOutputSchemas = {
 		status_code: numeric.nullish(),
 		feature_revision: numeric.nullish(),
 	}),
-	'dmDomains.getDmDomain': z.looseObject({
+	'managedDomains.get': z.looseObject({
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
@@ -3385,52 +3391,60 @@ export const fastlyEndpointOutputSchemas = {
 		activated: z.union([z.boolean(), numeric]).nullish(),
 		verified: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'dmDomains.listDmDomains': z.looseObject({ meta: z.string().nullish() }),
-	'dmRoutingConfigs.activateDmRoutingConfigDraft': z.looseObject({
+	'managedDomains.list': z.looseObject({
+		data: z.array(z.looseObject({ id: z.string().optional() })),
+		meta: z.looseObject({
+			limit: numeric.nullish(),
+			next_cursor: z.string().nullish(),
+			sort: z.string().nullish(),
+			total: numeric.nullish(),
+		}),
+	}),
+	'routingConfigs.activateDraft': z.looseObject({
 		id: z.string().nullish(),
 		comment: z.string().nullish(),
 		created_at: z.string().nullish(),
 		activated_at: z.string().nullish(),
 	}),
-	'dmRoutingConfigs.deactivateDmRoutingConfig': z.looseObject({
+	'routingConfigs.deactivate': z.looseObject({
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 		name: z.string().nullish(),
 		activated_at: z.string().nullish(),
 	}),
-	'dmRoutingConfigs.getDmRoutingConfig': z.looseObject({
+	'routingConfigs.get': z.looseObject({
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 		name: z.string().nullish(),
 		activated_at: z.string().nullish(),
 	}),
-	'dmRoutingConfigs.getDmRoutingConfigPath': z.looseObject({
+	'routingConfigs.getPath': z.looseObject({
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 		path: z.string().nullish(),
 	}),
-	'dmRoutingConfigs.getDmRoutingConfigRule': z.looseObject({
+	'routingConfigs.getRule': z.looseObject({
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		id: z.string().nullish(),
 		is_default: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'dmRoutingConfigs.reactivateDmRoutingConfigVersion': z.looseObject({
+	'routingConfigs.reactivateVersion': z.looseObject({
 		id: z.string().nullish(),
 		comment: z.string().nullish(),
 		created_at: z.string().nullish(),
 		activated_at: z.string().nullish(),
 	}),
-	'iamRoles.iamV1RolesGet': z.looseObject({
+	'iamRoles.get': z.looseObject({
 		id: z.string().nullish(),
 		name: z.string().nullish(),
 		display_name: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
-	'iamRoles.iamV1RolesList': z.looseObject({
+	'iamRoles.list': z.looseObject({
 		limit: numeric.nullish(),
 		next_cursor: z.string().nullish(),
 	}),

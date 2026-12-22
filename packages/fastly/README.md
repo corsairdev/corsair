@@ -13,7 +13,7 @@ import { fastly } from '@corsair-dev/fastly';
 const client = createCorsair({
   plugins: [fastly({ key: process.env.FASTLY_API_KEY })],
 });
-const result = await client.fastly.api.service.listServices({"page": 1, "per_page": 1});
+const result = await client.fastly.api.service.list({"page": 1, "per_page": 1});
 ```
 
 Store credentials on the account for multi-tenant use. The factory options apply only to the implicit default account.

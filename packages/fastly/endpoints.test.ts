@@ -102,11 +102,15 @@ it.each(cases)(
 				? Object.fromEntries(
 						Object.entries(c.args.body as object).map(([k, v]) => [
 							k,
-							k === 'backends'
-								? 'one,two'
-								: k === 'headers'
-									? 'A: one,B: two'
-									: String(v),
+							k === 'http_methods'
+								? 'GET,POST'
+								: k === 'client_key'
+									? 'ip,user_agent'
+									: k === 'backends'
+										? 'one,two'
+										: k === 'headers'
+											? 'A: one,B: two'
+											: String(v),
 						]),
 					)
 				: undefined,
@@ -122,7 +126,7 @@ it.each(cases)(
 );
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'service.listServices') =>
+	const resolve = (s: object, keys?: object, op = 'service.list') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -159,7 +163,7 @@ it.each([301, 401, 403, 429, 500])(
 	},
 );
 it('rejects empty reads and removes nested credentials', async () => {
-	const c = cases.find((item) => item.id === 'service.listServices')!;
+	const c = cases.find((item) => item.id === 'service.list')!;
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow();
 	const data = structuredClone(c.response);
@@ -168,6 +172,7 @@ it('rejects empty reads and removes nested credentials', async () => {
 		Object.assign(item, {
 			labels: { env: 'prod', token: 'label' },
 			root_password: key,
+			tls_client_key: key,
 			api_key: key,
 			nested: { private_key: key },
 		});
@@ -178,11 +183,11 @@ it('rejects empty reads and removes nested credentials', async () => {
 		expect(received).toContain('"env":"prod"');
 });
 it('encodes slashes inside condition names and omits undefined form fields', async () => {
-	const c = cases.find((c) => c.id === 'condition.getCondition')!;
+	const c = cases.find((c) => c.id === 'condition.get')!;
 	mock.mockResolvedValueOnce(Response.json(c.response));
 	await call(c.id, { ...c.args, condition_name: 'test/condition' });
 	expect(String(mock.mock.calls[0]![0])).toContain('test%2Fcondition');
-	const create = cases.find((c) => c.id === 'service.createService')!;
+	const create = cases.find((c) => c.id === 'service.create')!;
 	mock.mockResolvedValueOnce(Response.json(create.response));
 	await call(create.id, { body: { name: 'site', comment: undefined } });
 	expect(mock.mock.calls[1]![1]?.body).toBe('name=site');

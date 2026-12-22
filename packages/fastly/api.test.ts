@@ -25,7 +25,7 @@ if (!key)
 
 			await account.keys.set_api_key(key);
 			await expect(
-				account.api.service.listServices({ page: 1, per_page: 1 }),
+				account.api.service.list({ page: 1, per_page: 1 }),
 			).resolves.toBeDefined();
 		} finally {
 			cleanup();

@@ -36,7 +36,7 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|ssl_client_key|ssl_key|tls_private_key|client_key|publish_key|access_token|api_token|token|secret|auth_token|ssl_client_cert)$/i;
+	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|ssl_client_key|ssl_key|tls_private_key|tls_client_key|publish_key|access_token|api_token|token|secret|auth_token|ssl_client_cert)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');

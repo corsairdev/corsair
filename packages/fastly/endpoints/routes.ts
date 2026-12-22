@@ -1,1084 +1,1084 @@
 // https://github.com/fastly/fastly-js
 export const routes = {
-	'service.createService': {
+	'service.create': {
 		method: 'POST',
 		path: '/service',
 		description: 'Create a service.',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'service.deleteService': {
+	'service.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}',
 		description: 'Delete a service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'service.getService': {
+	'service.get': {
 		method: 'GET',
 		path: '/service/{service_id}',
 		description: 'Get a service.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'service.listServiceDomains': {
+	'service.listDomains': {
 		method: 'GET',
 		path: '/service/{service_id}/domain',
 		description: 'List the domains within a service.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'service.listServices': {
+	'service.list': {
 		method: 'GET',
 		path: '/service',
 		description: 'List services.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'service.searchService': {
+	'service.search': {
 		method: 'GET',
 		path: '/service/search',
 		description: 'Search for a service by name.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'service.updateService': {
+	'service.update': {
 		method: 'PUT',
 		path: '/service/{service_id}',
 		description: 'Update a service.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'version.activateServiceVersion': {
+	'version.activate': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/activate',
 		description: 'Activate a service version.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'version.activateServiceVersionEnvironment': {
+	'version.activateEnvironment': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/activate/{environment_name}',
 		description: 'Activate a service version on the specified environment.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'version.cloneServiceVersion': {
+	'version.clone': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/clone',
 		description: 'Clone a service version.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'version.createServiceVersion': {
+	'version.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version',
 		description: 'Create a service version.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'version.deactivateServiceVersion': {
+	'version.deactivate': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/deactivate',
 		description: 'Deactivate a service version.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'version.deactivateServiceVersionEnvironment': {
+	'version.deactivateEnvironment': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/deactivate/{environment_name}',
 		description: 'Deactivate a service version on an environment.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'version.getServiceVersion': {
+	'version.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}',
 		description: 'Get a version of a service.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'version.listServiceVersions': {
+	'version.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version',
 		description: 'List versions of a service.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'version.lockServiceVersion': {
+	'version.lock': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/lock',
 		description: 'Lock a service version.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'version.updateServiceVersion': {
+	'version.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}',
 		description: 'Update a service version.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'version.validateServiceVersion': {
+	'version.validate': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/validate',
 		description: 'Validate a service version.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.createDomain': {
+	'domain.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/domain',
 		description: 'Add a domain name to a service.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'domain.deleteDomain': {
+	'domain.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/domain/{domain_name}',
 		description: 'Remove a domain from a service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.getDomain': {
+	'domain.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/domain/{domain_name}',
 		description: 'Describe a domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.listDomains': {
+	'domain.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/domain',
 		description: 'List domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.updateDomain': {
+	'domain.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/domain/{domain_name}',
 		description: 'Update a domain.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'backend.createBackend': {
+	'backend.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/backend',
 		description: 'Create a backend.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'backend.deleteBackend': {
+	'backend.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/backend/{backend_name}',
 		description: 'Delete a backend.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'backend.getBackend': {
+	'backend.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/backend/{backend_name}',
 		description: 'Describe a backend.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'backend.listBackends': {
+	'backend.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/backend',
 		description: 'List backends.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'backend.updateBackend': {
+	'backend.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/backend/{backend_name}',
 		description: 'Update a backend.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'healthcheck.createHealthcheck': {
+	'healthcheck.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/healthcheck',
 		description: 'Create a health check.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'healthcheck.deleteHealthcheck': {
+	'healthcheck.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/healthcheck/{healthcheck_name}',
 		description: 'Delete a health check.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'healthcheck.getHealthcheck': {
+	'healthcheck.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/healthcheck/{healthcheck_name}',
 		description: 'Get a health check.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'healthcheck.listHealthchecks': {
+	'healthcheck.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/healthcheck',
 		description: 'List health checks.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'healthcheck.updateHealthcheck': {
+	'healthcheck.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/healthcheck/{healthcheck_name}',
 		description: 'Update a health check.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'cacheSettings.createCacheSettings': {
+	'cacheSettings.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/cache_settings',
 		description: 'Create a cache settings object.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'cacheSettings.deleteCacheSettings': {
+	'cacheSettings.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/cache_settings/{cache_settings_name}',
 		description: 'Delete a cache settings object.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cacheSettings.getCacheSettings': {
+	'cacheSettings.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/cache_settings/{cache_settings_name}',
 		description: 'Get a cache settings object.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cacheSettings.listCacheSettings': {
+	'cacheSettings.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/cache_settings',
 		description: 'List cache settings objects.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cacheSettings.updateCacheSettings': {
+	'cacheSettings.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/cache_settings/{cache_settings_name}',
 		description: 'Update a cache settings object.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'gzip.createGzipConfig': {
+	'gzip.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/gzip',
 		description: 'Create a gzip configuration.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'gzip.deleteGzipConfig': {
+	'gzip.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/gzip/{gzip_name}',
 		description: 'Delete a gzip configuration.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gzip.getGzipConfigs': {
+	'gzip.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/gzip/{gzip_name}',
 		description: 'Get a gzip configuration.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gzip.listGzipConfigs': {
+	'gzip.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/gzip',
 		description: 'List gzip configurations.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gzip.updateGzipConfig': {
+	'gzip.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/gzip/{gzip_name}',
 		description: 'Update a gzip configuration.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'requestSettings.createRequestSettings': {
+	'requestSettings.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/request_settings',
 		description: 'Create a Request Settings object.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'requestSettings.deleteRequestSettings': {
+	'requestSettings.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/request_settings/{request_settings_name}',
 		description: 'Delete a Request Settings object.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'requestSettings.getRequestSettings': {
+	'requestSettings.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/request_settings/{request_settings_name}',
 		description: 'Get a Request Settings object.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'requestSettings.listRequestSettings': {
+	'requestSettings.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/request_settings',
 		description: 'List Request Settings objects.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'requestSettings.updateRequestSettings': {
+	'requestSettings.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/request_settings/{request_settings_name}',
 		description: 'Update a Request Settings object.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'settings.getServiceSettings': {
+	'settings.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/settings',
 		description: 'Get service settings.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'settings.updateServiceSettings': {
+	'settings.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/settings',
 		description: 'Update service settings.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'pool.createServerPool': {
+	'pool.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/pool',
 		description: 'Create a server pool.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'pool.deleteServerPool': {
+	'pool.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/pool/{pool_name}',
 		description: 'Delete a server pool.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'pool.getServerPool': {
+	'pool.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/pool/{pool_name}',
 		description: 'Get a server pool.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'pool.listServerPools': {
+	'pool.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/pool',
 		description: 'List server pools.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'pool.updateServerPool': {
+	'pool.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/pool/{pool_name}',
 		description: 'Update a server pool.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'director.createDirector': {
+	'director.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/director',
 		description: 'Create a director.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'director.deleteDirector': {
+	'director.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/director/{director_name}',
 		description: 'Delete a director.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'director.getDirector': {
+	'director.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/director/{director_name}',
 		description: 'Get a director.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'director.listDirectors': {
+	'director.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/director',
 		description: 'List directors.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'director.updateDirector': {
+	'director.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/director/{director_name}',
 		description: 'Update a director.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'condition.createCondition': {
+	'condition.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/condition',
 		description: 'Create a condition.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'condition.deleteCondition': {
+	'condition.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/condition/{condition_name}',
 		description: 'Delete a condition.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'condition.getCondition': {
+	'condition.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/condition/{condition_name}',
 		description: 'Describe a condition.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'condition.listConditions': {
+	'condition.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/condition',
 		description: 'List conditions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'condition.updateCondition': {
+	'condition.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/condition/{condition_name}',
 		description: 'Update a condition.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'dictionary.createDictionary': {
+	'dictionary.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/dictionary',
 		description: 'Create a dictionary.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'dictionary.deleteDictionary': {
+	'dictionary.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/dictionary/{dictionary_name}',
 		description: 'Delete a dictionary.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dictionary.getDictionary': {
+	'dictionary.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/dictionary/{dictionary_name}',
 		description: 'Get a dictionary.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dictionary.listDictionaries': {
+	'dictionary.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/dictionary',
 		description: 'List dictionaries.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dictionary.updateDictionary': {
+	'dictionary.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/dictionary/{dictionary_name}',
 		description: 'Update a dictionary.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'acl.createAcl': {
+	'acl.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/acl',
 		description: 'Create a new ACL.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'acl.deleteAcl': {
+	'acl.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/acl/{acl_name}',
 		description: 'Delete an ACL.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'acl.getAcl': {
+	'acl.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/acl/{acl_name}',
 		description: 'Describe an ACL.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'acl.listAcls': {
+	'acl.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/acl',
 		description: 'List ACLs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'acl.updateAcl': {
+	'acl.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/acl/{acl_name}',
 		description: 'Update an ACL.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'aclEntry.deleteAclEntry': {
+	'aclEntry.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/acl/{acl_id}/entry/{acl_entry_id}',
 		description: 'Delete an ACL entry.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'aclEntry.getAclEntry': {
+	'aclEntry.get': {
 		method: 'GET',
 		path: '/service/{service_id}/acl/{acl_id}/entry/{acl_entry_id}',
 		description: 'Describe an ACL entry.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'aclEntry.listAclEntries': {
+	'aclEntry.list': {
 		method: 'GET',
 		path: '/service/{service_id}/acl/{acl_id}/entries',
 		description: 'List ACL entries.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'purge.purgeAll': {
+	'purge.clearAll': {
 		method: 'POST',
 		path: '/service/{service_id}/purge_all',
 		description: 'Purge everything from a service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'purge.purgeTag': {
+	'purge.clearTag': {
 		method: 'POST',
 		path: '/service/{service_id}/purge/{surrogate_key}',
 		description: 'Purge by surrogate key tag.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'contact.createContacts': {
+	'contact.create': {
 		method: 'POST',
 		path: '/customer/{customer_id}/contacts',
 		description: 'Add a new customer contact.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'contact.deleteContact': {
+	'contact.delete': {
 		method: 'DELETE',
 		path: '/customer/{customer_id}/contacts/{contact_id}',
 		description: 'Delete a contact.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'contact.listContacts': {
+	'contact.list': {
 		method: 'GET',
 		path: '/customer/{customer_id}/contacts',
 		description: 'List contacts.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'content.contentCheck': {
+	'content.check': {
 		method: 'GET',
 		path: '/content/edge_check',
 		description: 'Check status of content in each POP&#39;s cache.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'configStore.createConfigStore': {
+	'configStore.create': {
 		method: 'POST',
 		path: '/resources/stores/config',
 		description: 'Create a config store.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'configStore.deleteConfigStore': {
+	'configStore.delete': {
 		method: 'DELETE',
 		path: '/resources/stores/config/{config_store_id}',
 		description: 'Delete a config store.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'configStore.getConfigStore': {
+	'configStore.get': {
 		method: 'GET',
 		path: '/resources/stores/config/{config_store_id}',
 		description: 'Describe a config store.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'configStore.getConfigStoreInfo': {
+	'configStore.getInfo': {
 		method: 'GET',
 		path: '/resources/stores/config/{config_store_id}/info',
 		description: 'Get config store metadata.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'configStore.listConfigStores': {
+	'configStore.list': {
 		method: 'GET',
 		path: '/resources/stores/config',
 		description: 'List config stores.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'configStore.updateConfigStore': {
+	'configStore.update': {
 		method: 'PUT',
 		path: '/resources/stores/config/{config_store_id}',
 		description: 'Update a config store.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'configStoreItem.createConfigStoreItem': {
+	'configStoreItem.create': {
 		method: 'POST',
 		path: '/resources/stores/config/{config_store_id}/item',
 		description: 'Create an entry in a config store.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'configStoreItem.deleteConfigStoreItem': {
+	'configStoreItem.delete': {
 		method: 'DELETE',
 		path: '/resources/stores/config/{config_store_id}/item/{config_store_item_key}',
 		description: 'Delete an item from a config store.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'configStoreItem.getConfigStoreItem': {
+	'configStoreItem.get': {
 		method: 'GET',
 		path: '/resources/stores/config/{config_store_id}/item/{config_store_item_key}',
 		description: 'Get an item from a config store.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'configStoreItem.listConfigStoreItems': {
+	'configStoreItem.list': {
 		method: 'GET',
 		path: '/resources/stores/config/{config_store_id}/items',
 		description: 'List items in a config store.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'configStoreItem.updateConfigStoreItem': {
+	'configStoreItem.update': {
 		method: 'PATCH',
 		path: '/resources/stores/config/{config_store_id}/item/{config_store_item_key}',
 		description: 'Update an entry in a config store.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'configStoreItem.upsertConfigStoreItem': {
+	'configStoreItem.upsert': {
 		method: 'PUT',
 		path: '/resources/stores/config/{config_store_id}/item/{config_store_item_key}',
 		description: 'Insert or update an entry in a config store.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dictionaryItem.createDictionaryItem': {
+	'dictionaryItem.create': {
 		method: 'POST',
 		path: '/service/{service_id}/dictionary/{dictionary_id}/item',
 		description: 'Create an entry in a dictionary.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dictionaryItem.deleteDictionaryItem': {
+	'dictionaryItem.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/dictionary/{dictionary_id}/item/{dictionary_item_key}',
 		description: 'Delete an item from a dictionary.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dictionaryItem.getDictionaryItem': {
+	'dictionaryItem.get': {
 		method: 'GET',
 		path: '/service/{service_id}/dictionary/{dictionary_id}/item/{dictionary_item_key}',
 		description: 'Get an item from a dictionary.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dictionaryItem.listDictionaryItems': {
+	'dictionaryItem.list': {
 		method: 'GET',
 		path: '/service/{service_id}/dictionary/{dictionary_id}/items',
 		description: 'List items in a dictionary.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dictionaryItem.updateDictionaryItem': {
+	'dictionaryItem.update': {
 		method: 'PATCH',
 		path: '/service/{service_id}/dictionary/{dictionary_id}/item/{dictionary_item_key}',
 		description: 'Update an entry in a dictionary.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dictionaryItem.upsertDictionaryItem': {
+	'dictionaryItem.upsert': {
 		method: 'PUT',
 		path: '/service/{service_id}/dictionary/{dictionary_id}/item/{dictionary_item_key}',
 		description: 'Insert or update an entry in a dictionary.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dictionaryInfo.getDictionaryInfo': {
+	'dictionaryInfo.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/dictionary/{dictionary_id}/info',
 		description: 'Get dictionary metadata.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'directorBackend.createDirectorBackend': {
+	'directorBackend.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/director/{director_name}/backend/{backend_name}',
 		description: 'Create a director-backend relationship.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'directorBackend.deleteDirectorBackend': {
+	'directorBackend.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/director/{director_name}/backend/{backend_name}',
 		description: 'Delete a director-backend relationship.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'directorBackend.getDirectorBackend': {
+	'directorBackend.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/director/{director_name}/backend/{backend_name}',
 		description: 'Get a director-backend relationship.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'header.createHeaderObject': {
+	'header.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/header',
 		description: 'Create a Header object.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'header.deleteHeaderObject': {
+	'header.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/header/{header_name}',
 		description: 'Delete a Header object.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'header.getHeaderObject': {
+	'header.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/header/{header_name}',
 		description: 'Get a Header object.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'header.listHeaderObjects': {
+	'header.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/header',
 		description: 'List Header objects.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'header.updateHeaderObject': {
+	'header.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/header/{header_name}',
 		description: 'Update a Header object.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'http3.createHttp3': {
+	'http3.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/http3',
 		description: 'Enable support for HTTP/3.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'http3.deleteHttp3': {
+	'http3.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/http3',
 		description: 'Disable support for HTTP/3.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'http3.getHttp3': {
+	'http3.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/http3',
 		description: 'Get HTTP/3 status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'imageOptimizerDefaultSettings.getDefaultSettings': {
+	'imageOptimizerDefaultSettings.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/image_optimizer_default_settings',
 		description: 'Get current Image Optimizer Default Settings.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'pop.listPops': {
+	'pop.list': {
 		method: 'GET',
 		path: '/datacenters',
 		description: 'List Fastly POPs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'rateLimiter.createRateLimiter': {
+	'rateLimiter.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/rate-limiters',
 		description: 'Create a rate limiter.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'rateLimiter.deleteRateLimiter': {
+	'rateLimiter.delete': {
 		method: 'DELETE',
 		path: '/rate-limiters/{rate_limiter_id}',
 		description: 'Delete a rate limiter.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'rateLimiter.getRateLimiter': {
+	'rateLimiter.get': {
 		method: 'GET',
 		path: '/rate-limiters/{rate_limiter_id}',
 		description: 'Get a rate limiter.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'rateLimiter.listRateLimiters': {
+	'rateLimiter.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/rate-limiters',
 		description: 'List rate limiters.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'rateLimiter.updateRateLimiter': {
+	'rateLimiter.update': {
 		method: 'PUT',
 		path: '/rate-limiters/{rate_limiter_id}',
 		description: 'Update a rate limiter.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'resource.createResource': {
+	'resource.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/resource',
 		description: 'Create a resource link.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'resource.deleteResource': {
+	'resource.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/resource/{id}',
 		description: 'Delete a resource link.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'resource.getResource': {
+	'resource.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/resource/{id}',
 		description: 'Display a resource link.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'resource.listResources': {
+	'resource.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/resource',
 		description: 'List resource links.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'resource.updateResource': {
+	'resource.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/resource/{id}',
 		description: 'Update a resource link.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'responseObject.deleteResponseObject': {
+	'responseObject.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/response_object/{response_object_name}',
 		description: 'Delete a Response Object.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'responseObject.getResponseObject': {
+	'responseObject.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/response_object/{response_object_name}',
 		description: 'Get a Response object.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'responseObject.listResponseObjects': {
+	'responseObject.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/response_object',
 		description: 'List Response objects.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'server.createPoolServer': {
+	'server.create': {
 		method: 'POST',
 		path: '/service/{service_id}/pool/{pool_id}/server',
 		description: 'Add a server to a pool.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'server.deletePoolServer': {
+	'server.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/pool/{pool_id}/server/{server_id}',
 		description: 'Delete a server from a pool.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'server.getPoolServer': {
+	'server.get': {
 		method: 'GET',
 		path: '/service/{service_id}/pool/{pool_id}/server/{server_id}',
 		description: 'Get a pool server.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'server.listPoolServers': {
+	'server.list': {
 		method: 'GET',
 		path: '/service/{service_id}/pool/{pool_id}/servers',
 		description: 'List servers in a pool.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'server.updatePoolServer': {
+	'server.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/pool/{pool_id}/server/{server_id}',
 		description: 'Update a server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'snippet.createSnippet': {
+	'snippet.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/snippet',
 		description: 'Create a snippet.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'snippet.deleteSnippet': {
+	'snippet.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/snippet/{name}',
 		description: 'Delete a snippet.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'snippet.getSnippet': {
+	'snippet.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/snippet/{name}',
 		description: 'Get a versioned snippet.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'snippet.getSnippetDynamic': {
+	'snippet.getDynamic': {
 		method: 'GET',
 		path: '/service/{service_id}/snippet/{id}',
 		description: 'Get a dynamic snippet.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'snippet.listSnippets': {
+	'snippet.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/snippet',
 		description: 'List snippets.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'snippet.updateSnippet': {
+	'snippet.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/snippet/{name}',
 		description: 'Update a versioned snippet.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'snippet.updateSnippetDynamic': {
+	'snippet.updateDynamic': {
 		method: 'PUT',
 		path: '/service/{service_id}/snippet/{id}',
 		description: 'Update a dynamic snippet.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'tlsCertificates.getTlsCertBlob': {
+	'tlsCertificates.getBlob': {
 		method: 'GET',
 		path: '/tls/certificates/{tls_certificate_id}/blob',
 		description: 'Get a TLS certificate blob (Limited Availability).',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'user.createUser': {
+	'user.create': {
 		method: 'POST',
 		path: '/user',
 		description: 'Create a user.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'user.deleteUser': {
+	'user.delete': {
 		method: 'DELETE',
 		path: '/user/{user_id}',
 		description: 'Delete a user.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'user.getCurrentUser': {
+	'user.getCurrent': {
 		method: 'GET',
 		path: '/current_user',
 		description: 'Get the current user.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'user.getUser': {
+	'user.get': {
 		method: 'GET',
 		path: '/user/{user_id}',
 		description: 'Get a user.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'user.updateUser': {
+	'user.update': {
 		method: 'PUT',
 		path: '/user/{user_id}',
 		description: 'Update a user.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vcl.createCustomVcl': {
+	'vcl.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/vcl',
 		description: 'Create a custom VCL file.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vcl.deleteCustomVcl': {
+	'vcl.delete': {
 		method: 'DELETE',
 		path: '/service/{service_id}/version/{version_id}/vcl/{vcl_name}',
 		description: 'Delete a custom VCL file.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vcl.getCustomVcl': {
+	'vcl.get': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/vcl/{vcl_name}',
 		description: 'Get a custom VCL file.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vcl.getCustomVclGenerated': {
+	'vcl.getGenerated': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/generated_vcl',
 		description: 'Get the generated VCL for a service.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vcl.listCustomVcl': {
+	'vcl.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/vcl',
 		description: 'List custom VCL files.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vcl.setCustomVclMain': {
+	'vcl.setMain': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/vcl/{vcl_name}/main',
 		description: 'Set a custom VCL file as main.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vcl.updateCustomVcl': {
+	'vcl.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/vcl/{vcl_name}',
 		description: 'Update a custom VCL file.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vclDiff.vclDiffServiceVersions': {
+	'vclDiff.compareVersions': {
 		method: 'GET',
 		path: '/service/{service_id}/vcl/diff/from/{from_version_id}/to/{to_version_id}',
 		description:
@@ -1086,21 +1086,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customer.deleteCustomer': {
+	'customer.delete': {
 		method: 'DELETE',
 		path: '/customer/{customer_id}',
 		description: 'Delete a customer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'customer.getCustomer': {
+	'customer.get': {
 		method: 'GET',
 		path: '/customer/{customer_id}',
 		description: 'Get a customer.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customer.getLoggedInCustomer': {
+	'customer.getCurrent': {
 		method: 'GET',
 		path: '/current_customer',
 		description: 'Get the logged in customer.',
@@ -1114,126 +1114,126 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customer.updateCustomer': {
+	'customer.update': {
 		method: 'PUT',
 		path: '/customer/{customer_id}',
 		description: 'Update a customer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'billingInvoices.getInvoiceByInvoiceId': {
+	'billingInvoices.get': {
 		method: 'GET',
 		path: '/billing/v3/invoices/{invoice_id}',
 		description: 'Get invoice by ID..',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'billingInvoices.getMonthToDateInvoice': {
+	'billingInvoices.getMonthToDate': {
 		method: 'GET',
 		path: '/billing/v3/invoices/month-to-date',
 		description: 'Get month-to-date invoice..',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'apexRedirect.createApexRedirect': {
+	'apexRedirect.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/apex-redirects',
 		description: 'Create an apex redirect.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'apexRedirect.deleteApexRedirect': {
+	'apexRedirect.delete': {
 		method: 'DELETE',
 		path: '/apex-redirects/{apex_redirect_id}',
 		description: 'Delete an apex redirect.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'apexRedirect.getApexRedirect': {
+	'apexRedirect.get': {
 		method: 'GET',
 		path: '/apex-redirects/{apex_redirect_id}',
 		description: 'Get an apex redirect.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'apexRedirect.listApexRedirects': {
+	'apexRedirect.list': {
 		method: 'GET',
 		path: '/service/{service_id}/version/{version_id}/apex-redirects',
 		description: 'List apex redirects.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'apexRedirect.updateApexRedirect': {
+	'apexRedirect.update': {
 		method: 'PUT',
 		path: '/apex-redirects/{apex_redirect_id}',
 		description: 'Update an apex redirect.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'dmDomains.getDmDomain': {
+	'managedDomains.get': {
 		method: 'GET',
 		path: '/domain-management/v1/domains/{domain_id}',
 		description: 'Get a domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dmDomains.listDmDomains': {
+	'managedDomains.list': {
 		method: 'GET',
 		path: '/domain-management/v1/domains',
 		description: 'List domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dmRoutingConfigs.activateDmRoutingConfigDraft': {
+	'routingConfigs.activateDraft': {
 		method: 'POST',
 		path: '/domain-management/v1/routing-configs/{config_id}/activate',
 		description: 'Activate the draft.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dmRoutingConfigs.deactivateDmRoutingConfig': {
+	'routingConfigs.deactivate': {
 		method: 'POST',
 		path: '/domain-management/v1/routing-configs/{config_id}/deactivate',
 		description: 'Deactivate a routing config.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dmRoutingConfigs.getDmRoutingConfig': {
+	'routingConfigs.get': {
 		method: 'GET',
 		path: '/domain-management/v1/routing-configs/{config_id}',
 		description: 'Get a routing config.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dmRoutingConfigs.getDmRoutingConfigPath': {
+	'routingConfigs.getPath': {
 		method: 'GET',
 		path: '/domain-management/v1/routing-configs/{config_id}/paths/{path_id}',
 		description: 'Get a path.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dmRoutingConfigs.getDmRoutingConfigRule': {
+	'routingConfigs.getRule': {
 		method: 'GET',
 		path: '/domain-management/v1/routing-configs/{config_id}/paths/{path_id}/rules/{rule_id}',
 		description: 'Get a rule.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dmRoutingConfigs.reactivateDmRoutingConfigVersion': {
+	'routingConfigs.reactivateVersion': {
 		method: 'POST',
 		path: '/domain-management/v1/routing-configs/{config_id}/versions/{version_id}/activate',
 		description: 'Reactivate a version.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'iamRoles.iamV1RolesGet': {
+	'iamRoles.get': {
 		method: 'GET',
 		path: '/iam/v1/roles/{role_id}',
 		description: 'Get IAM role by ID.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'iamRoles.iamV1RolesList': {
+	'iamRoles.list': {
 		method: 'GET',
 		path: '/iam/v1/roles',
 		description: 'List IAM roles.',
