@@ -428,3 +428,34 @@ it('reports the first invalid input path without echoing its value', async () =>
 	expect(error).not.toContain('hidden-value');
 	expect(mock).not.toHaveBeenCalled();
 });
+it.each(['invalidtoken', 'wsusercannotassign'])(
+	'retains %s on an empty-result operation',
+	async (errorcode) => {
+		const c = cases.find((x) => x.id === 'enrollments.enrol')!;
+		mock.mockResolvedValueOnce(reply({ errorcode, error: 'private' }, 200));
+		await expect(call(c.id, c.args)).rejects.toThrow(errorcode);
+	},
+);
+it.each([{ errorcode: 'chapter' }, { exception: 'case study' }])(
+	'downloads ordinary JSON files %#',
+	async (value) => {
+		const c = cases.find((x) => x.id === 'files.download')!;
+		mock.mockResolvedValueOnce(reply(value, 200));
+		expect(
+			await call(c.id, { ...c.args, filename: 'lesson.json' }),
+		).toMatchObject({
+			filename: 'lesson.json',
+			byteLength: JSON.stringify(value).length,
+		});
+	},
+);
+it('supplies grade item zero and rejects nonzero status', async () => {
+	const c = cases.find((x) => x.id === 'grades.update')!;
+	mock.mockResolvedValueOnce(reply(1, 200));
+	await expect(
+		call(c.id, { ...c.args, itemnumber: undefined }),
+	).rejects.toThrow('status 1');
+	expect(
+		new URLSearchParams(String(mock.mock.calls[0]![1]?.body)).get('itemnumber'),
+	).toBe('0');
+});

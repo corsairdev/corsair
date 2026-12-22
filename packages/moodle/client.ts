@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 
 function append(form: URLSearchParams, k: string, value: unknown) {
@@ -227,10 +228,13 @@ export async function send(
 				} catch {
 					/* Non-JSON file */
 				}
-				checkMoodle(payload, id, method);
+				if (payload?.error && payload?.errorcode)
+					checkMoodle(payload, id, method);
 			}
 			return toFileOutput(bytes, response.headers.get('content-type'), {
-				filename: downloadName(id, args),
+				filename: decodeURIComponent(
+					url.pathname.split('/').at(-1) || 'download',
+				),
 				text: false,
 				maxBytes: 128 * 1024 * 1024,
 			});
@@ -239,14 +243,22 @@ export async function send(
 		if (route.empty) {
 			const data = await read(response);
 			if (!data.trim()) return null;
-			return scrub(JSON.parse(data));
+			const result = JSON.parse(data);
+			checkMoodle(result, id, method);
+			return scrub(result);
 		}
 		const text = await read(response);
 		const payload = JSON.parse(text);
 		checkMoodle(payload, id, method);
+		if (id === 'grades.update' && typeof payload === 'number' && payload !== 0)
+			throw new GradeError('Moodle grade update failed with status ' + payload);
 		return scrub(payload);
 	} catch (error) {
-		if (error instanceof ApiError || error instanceof ResponseTooLarge)
+		if (
+			error instanceof GradeError ||
+			error instanceof ApiError ||
+			error instanceof ResponseTooLarge
+		)
 			throw error;
 		return undefined;
 	}
@@ -286,20 +298,6 @@ async function errorCode(response: Response) {
 		return '';
 	}
 }
-function downloadName(id: string, args: Record<string, unknown>) {
-	switch (id) {
-		case 'reports.downloadReport':
-			return 'report.zip';
-		case 'voice.downloadRecording':
-			return 'recording.mp3';
-		case 'recordings.download':
-			return 'recording.' + String(args.format);
-		case 'fax.download':
-			return 'fax.pdf';
-		default:
-			return 'download';
-	}
-}
 
 function checkMoodle(payload: unknown, id: string, method: 'GET' | 'POST') {
 	if (
@@ -322,3 +320,4 @@ function checkMoodle(payload: unknown, id: string, method: 'GET' | 'POST') {
 		'Moodle ' + id + ' failed (200) ' + code,
 	);
 }
+class GradeError extends Error {}

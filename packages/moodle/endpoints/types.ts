@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 // The provider leaves plugin-specific properties and customer-defined data open. Keep their values intact.
 
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
@@ -870,7 +871,7 @@ export const moodleEndpointInputSchemas = {
 					userid: z.number().int().positive(),
 					contextid: z.number().int().positive().optional(),
 					contextlevel: z.string().min(1).optional(),
-					instanceid: z.number().int().positive().optional(),
+					instanceid: z.number().int().nonnegative().optional(),
 				}),
 			)
 			.min(1),
@@ -883,7 +884,7 @@ export const moodleEndpointInputSchemas = {
 					userid: z.number().int().positive(),
 					contextid: z.number().int().positive().optional(),
 					contextlevel: z.string().min(1).optional(),
-					instanceid: z.number().int().positive().optional(),
+					instanceid: z.number().int().nonnegative().optional(),
 				}),
 			)
 			.min(1),
@@ -1017,13 +1018,7 @@ export const moodleEndpointInputSchemas = {
 	}),
 	'competency.setCourseCompetencyRuleoutcome': z.strictObject({
 		coursecompetencyid: z.number().int(),
-		ruleoutcome: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
+		ruleoutcome: z.number().int(),
 	}),
 	'competency.removeCompetencyFromTemplate': z.strictObject({
 		templateid: z.number().int(),
@@ -1032,24 +1027,12 @@ export const moodleEndpointInputSchemas = {
 	'competency.reorderCourseCompetency': z.strictObject({
 		courseid: z.number().int(),
 		competencyidfrom: z.number().int(),
-		competencyidto: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
+		competencyidto: z.number().int(),
 	}),
 	'competency.reorderTemplateCompetency': z.strictObject({
 		templateid: z.number().int(),
 		competencyidfrom: z.number().int(),
-		competencyidto: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
+		competencyidto: z.number().int(),
 	}),
 	'competency.createTemplate': z
 		.strictObject({ template: z.record(z.string(), z.unknown()) })
@@ -1172,13 +1155,7 @@ export const moodleEndpointInputSchemas = {
 	'competency.reorderPlanCompetency': z.strictObject({
 		planid: z.number().int(),
 		competencyidfrom: z.number().int(),
-		competencyidto: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
+		competencyidto: z.number().int(),
 	}),
 	'competency.approvePlan': z.strictObject({ id: z.number().int() }),
 	'competency.getScaleValues': z.strictObject({ scaleid: z.number().int() }),
@@ -1249,13 +1226,7 @@ export const moodleEndpointInputSchemas = {
 	}),
 	'competency.updateCourseCompetencySettings': z.strictObject({
 		courseid: z.number().int(),
-		settings: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
+		settings: z.strictObject({ pushratingstouserplans: z.boolean() }),
 	}),
 	'competency.deleteEvidence': z.strictObject({ id: z.number().int() }),
 	'notifications.list': z.strictObject({ contextid: z.number().int() }),
@@ -1641,7 +1612,7 @@ export const moodleEndpointInputSchemas = {
 		courseid: z.number().int().positive(),
 		component: z.string().min(1),
 		activityid: z.number().int().positive(),
-		itemnumber: z.number().int().nonnegative().optional(),
+		itemnumber: z.number().int().nonnegative().default(0),
 		grades: z
 			.array(
 				z.strictObject({

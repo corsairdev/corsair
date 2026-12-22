@@ -2064,7 +2064,7 @@ export const routes = {
 		path: '/webservice/rest/server.php',
 		riskLevel: 'destructive',
 		description:
-			'Update student grades. A return code of zero indicates success. Calls core_grades_update_grades.',
+			'Update student grades. A nonzero Moodle result throws an error with the grade status code.',
 		empty: false,
 		fn: 'core_grades_update_grades',
 	},
