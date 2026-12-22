@@ -152,6 +152,23 @@ it('supports descending offer sort values', () => {
 			}).success,
 		).toBe(true);
 });
+it('uses bracketed dates and descending sorts', async () => {
+	const c = cases.find((c) => c.id === 'orders.list')!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(c.id, {
+		created_at: { after: '2026-11-05' },
+		sort: '-created_at',
+	});
+	const q = new URL(String(mock.mock.calls[0]?.[0])).searchParams;
+	expect(q.get('created_at[after]')).toBe('2026-11-05');
+	expect(q.get('sort')).toBe('-created_at');
+	expect(
+		endpointSchemas['orderChangeOffers.listForRequest'].input.safeParse({
+			order_change_request_id: 'ocr_1',
+			sort: '-change_total_amount',
+		}).success,
+	).toBe(true);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'airlines.list')!;
 	const content = {

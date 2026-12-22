@@ -5,7 +5,10 @@ import { duffel } from './index';
 import { events } from './webhooks';
 
 const secret = randomBytes(32).toString('hex');
-const before = jest.fn((ctx, args) => ({ ctx, args }));
+const before = jest.fn((ctx, args) => ({
+	ctx,
+	args: { ...args, payload: { ...args.payload, objectId: 'replaced' } },
+}));
 const after = jest.fn();
 const plugin = duffel({
 	webhookSecret: secret,
@@ -54,7 +57,10 @@ it.each(Object.entries(events))(
 		expect(after).toHaveBeenCalledTimes(1);
 		expect(before.mock.calls[0]?.[1].rawBody).toBeUndefined();
 		const delivered = after.mock.calls[0]?.[1].data;
-		expect(delivered).toEqual(before.mock.calls[0]?.[1].payload);
+		expect(delivered).toEqual({
+			...before.mock.calls[0]?.[1].payload,
+			objectId: 'replaced',
+		});
 		expect(delivered).toMatchObject({ eventId: 'wev_01' });
 		expect(JSON.stringify(delivered)).not.toContain('sensitive');
 	},

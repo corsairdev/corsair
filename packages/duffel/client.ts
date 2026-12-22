@@ -83,13 +83,15 @@ export async function send(
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
-	for (const [k, value] of Object.entries(fields)) {
-		if (value === undefined || value === null) continue;
-		for (const item of Array.isArray(value) ? value : [value])
-			url.searchParams.append(
-				k,
-				typeof item === 'object' ? JSON.stringify(item) : String(item),
-			);
+	for (const [k, v] of Object.entries(fields)) {
+		if (v === undefined || v === null) continue;
+		if (Array.isArray(v)) {
+			for (const item of v) url.searchParams.append(k, String(item));
+		} else if (typeof v === 'object') {
+			for (const [field, x] of Object.entries(v))
+				if (x !== undefined)
+					url.searchParams.set(k + '[' + field + ']', String(x));
+		} else url.searchParams.append(k, String(v));
 	}
 	let response: Response;
 	try {

@@ -304,7 +304,14 @@ export const duffelEndpointInputSchemas = {
 		before: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 		order_change_request_id: z.string().min(1),
-		sort: z.enum(['change_total_amount', 'total_duration']).optional(),
+		sort: z
+			.enum([
+				'change_total_amount',
+				'total_duration',
+				'-change_total_amount',
+				'-total_duration',
+			])
+			.optional(),
 		max_connections: z.number().int().optional(),
 	}),
 	'orderChangeOffers.get': z.strictObject({ id: z.string().min(1) }),
@@ -367,6 +374,10 @@ export const duffelEndpointInputSchemas = {
 				'total_amount',
 				'created_at',
 				'next_departure',
+				'-payment_required_by',
+				'-total_amount',
+				'-created_at',
+				'-next_departure',
 			])
 			.optional(),
 		'owner_id[]': z.array(z.string().min(1)).optional(),

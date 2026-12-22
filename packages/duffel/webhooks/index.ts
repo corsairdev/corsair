@@ -90,6 +90,7 @@ export const webhookContract: PluginWebhookContract = {
 		return payload ? events[payload.event_type] : null;
 	},
 };
+const transformed = new WeakMap<object, z.output<typeof eventSchema>>();
 function receive(
 	event: Event,
 ): CorsairWebhook<DuffelContext, unknown, z.output<typeof eventSchema>> {
@@ -102,7 +103,8 @@ function receive(
 					statusCode: 401,
 					error: 'Invalid Duffel signature',
 				};
-			const data = parse(request.rawBody ?? request.payload);
+			const data =
+				transformed.get(request) ?? parse(request.rawBody ?? request.payload);
 			if (!data || data.event_type !== event)
 				return {
 					success: false,
@@ -179,7 +181,12 @@ export function protectHooks(hooks: Hooks): Hooks {
 											query: request.query,
 											payload,
 										});
-										return { ...next, args: request };
+										const args = { ...request };
+										const safe = eventSchema.parse(next.args.payload);
+										if (safe.event_type !== payload.event_type)
+											throw new Error('Webhook type changed');
+										transformed.set(args, safe);
+										return { ...next, args };
 									}
 								}
 								return { ctx, args: request, continue: true };
