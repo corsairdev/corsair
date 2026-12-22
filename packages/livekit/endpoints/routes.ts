@@ -61,14 +61,14 @@ export const routes = {
 		method: 'POST',
 		path: '/twirp/livekit.RoomService/MoveParticipant',
 		riskLevel: 'destructive',
-		description: 'Move a participant to another room.',
+		description: 'Move a participant to another room (LiveKit Cloud only).',
 		empty: false,
 	},
 	'participants.forward': {
 		method: 'POST',
 		path: '/twirp/livekit.RoomService/ForwardParticipant',
 		riskLevel: 'destructive',
-		description: 'Forward a participant to another room.',
+		description: 'Forward a participant to another room (LiveKit Cloud only).',
 		empty: false,
 	},
 	'tracks.mute': {

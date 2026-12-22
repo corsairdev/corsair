@@ -14,7 +14,7 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests'; // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 import { endpointMeta, endpointSchemas } from './endpoints';
 
@@ -388,6 +388,11 @@ it('R8 finds file_results and reports missing files clearly', async () => {
 	expect(
 		await call('egress.downloadRecording', { egressId: 'EG_1' }),
 	).toMatchObject({ byteLength: 3 });
+	// A redirect must not move a private recording to plain http.
+	expect(resolveFileInput).toHaveBeenLastCalledWith(
+		{ url: 'https://media.example.org/room.mp4' },
+		expect.objectContaining({ httpsOnly: true }),
+	);
 	mock.mockResolvedValueOnce(reply({ items: [] }, 200));
 	await expect(
 		call('egress.downloadRecording', { egressId: 'EG_1' }),

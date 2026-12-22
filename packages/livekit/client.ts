@@ -284,7 +284,7 @@ async function recording(location: string, size?: number) {
 	try {
 		const got = await resolveFileInput(
 			{ url: location },
-			{ maxBytes: 128 * 1024 * 1024 },
+			{ maxBytes: 128 * 1024 * 1024, httpsOnly: true },
 		);
 		return toFileOutput(got.bytes, got.contentType, {
 			filename: got.filename,

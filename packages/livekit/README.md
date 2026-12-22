@@ -30,10 +30,10 @@ pnpm add @corsair-dev/livekit
 | `ingress.delete` | `livekit.api.ingress.delete` | `destructive` | Remove an input and stop its media stream. |
 | `ingress.list` | `livekit.api.ingress.list` | `read` | Find media inputs by room or ingress ID. Stream keys are available only at creation. |
 | `ingress.update` | `livekit.api.ingress.update` | `destructive` | Change an input’s room, participant identity or transcoding settings. |
-| `participants.forward` | `livekit.api.participants.forward` | `destructive` | Forward a participant to another room. |
+| `participants.forward` | `livekit.api.participants.forward` | `destructive` | Forward a participant to another room (LiveKit Cloud only). |
 | `participants.get` | `livekit.api.participants.get` | `read` | Get a participant by room and identity. |
 | `participants.list` | `livekit.api.participants.list` | `read` | List participants. |
-| `participants.move` | `livekit.api.participants.move` | `destructive` | Move a participant to another room. |
+| `participants.move` | `livekit.api.participants.move` | `destructive` | Move a participant to another room (LiveKit Cloud only). |
 | `participants.remove` | `livekit.api.participants.remove` | `destructive` | Disconnect a participant. |
 | `participants.update` | `livekit.api.participants.update` | `destructive` | Change a participant’s name, permissions or metadata. A permission object replaces every permission, including omitted fields. |
 | `rooms.create` | `livekit.api.rooms.create` | `write` | Create a room with optional limits and metadata. Use rooms.createWithPreset to change live settings. |
