@@ -1,3 +1,4 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 const text = z.string(),
@@ -43,7 +44,7 @@ const app = z.looseObject({
 			history: z
 				.array(
 					z.looseObject({
-						id: z.union([text, z.number()]),
+						id: z.union([text, z.number()]).nullish(),
 						revision: text.nullish(),
 						deployedAt: text.nullish(),
 					}),
@@ -261,7 +262,7 @@ const responsev1alpha1GnuPGPublicKeyList = z.looseObject({
 const requestv1alpha1GnuPGPublicKey = z.looseObject({
 	fingerprint: z.string().optional(),
 	keyData: z.string().optional(),
-	keyID: z.string().optional(),
+	keyID: z.union([z.string().min(1), z.number().int()]).optional(),
 	owner: z.string().optional(),
 	subType: z.string().optional(),
 	trust: z.string().optional(),
@@ -273,7 +274,7 @@ const responsegpgkeyGnuPGPublicKeyCreateResponse = z.looseObject({
 const responsev1alpha1GnuPGPublicKey = z.looseObject({
 	fingerprint: z.string().nullish(),
 	keyData: z.string().nullish(),
-	keyID: z.string().nullish(),
+	keyID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	owner: z.string().nullish(),
 	subType: z.string().nullish(),
 	trust: z.string().nullish(),
@@ -317,9 +318,13 @@ const responsev1alpha1RepositoryList = z.looseObject({
 });
 const requestv1alpha1Repository = z.looseObject({
 	azureActiveDirectoryEndpoint: z.string().optional(),
-	azureServicePrincipalClientId: z.string().optional(),
+	azureServicePrincipalClientId: z
+		.union([z.string().min(1), z.number().int()])
+		.optional(),
 	azureServicePrincipalClientSecret: z.string().optional(),
-	azureServicePrincipalTenantId: z.string().optional(),
+	azureServicePrincipalTenantId: z
+		.union([z.string().min(1), z.number().int()])
+		.optional(),
 	bearerToken: z.string().optional(),
 	connectionState: jsonObject.optional(),
 	depth: z.number().int().optional(),
@@ -328,8 +333,10 @@ const requestv1alpha1Repository = z.looseObject({
 	forceHttpBasicAuth: z.boolean().optional(),
 	gcpServiceAccountKey: z.string().optional(),
 	githubAppEnterpriseBaseUrl: z.string().optional(),
-	githubAppID: z.number().int().optional(),
-	githubAppInstallationID: z.number().int().optional(),
+	githubAppID: z.union([z.string().min(1), z.number().int()]).optional(),
+	githubAppInstallationID: z
+		.union([z.string().min(1), z.number().int()])
+		.optional(),
 	githubAppPrivateKey: z.string().optional(),
 	inheritedCreds: z.boolean().optional(),
 	insecure: z.boolean().optional(),
@@ -351,8 +358,12 @@ const requestv1alpha1Repository = z.looseObject({
 });
 const responsev1alpha1Repository = z.looseObject({
 	azureActiveDirectoryEndpoint: z.string().nullish(),
-	azureServicePrincipalClientId: z.string().nullish(),
-	azureServicePrincipalTenantId: z.string().nullish(),
+	azureServicePrincipalClientId: z
+		.union([z.string().min(1), z.number().int()])
+		.nullish(),
+	azureServicePrincipalTenantId: z
+		.union([z.string().min(1), z.number().int()])
+		.nullish(),
 	depth: numeric.nullish(),
 	enableLfs: z.boolean().nullish(),
 	enableOCI: z.boolean().nullish(),
@@ -390,7 +401,7 @@ const requestrepositoryRepoAppDetailsQuery = z.looseObject({
 	appProject: z.string().optional(),
 	source: jsonObject.optional(),
 	sourceIndex: z.number().int().optional(),
-	versionId: z.number().int().optional(),
+	versionId: z.union([z.string().min(1), z.number().int()]).optional(),
 });
 const responserepositoryRepoAppDetailsResponse = z.looseObject({
 	directory: jsonObject.nullish(),
@@ -411,7 +422,7 @@ const responseclusterSettings = z.looseObject({
 	help: jsonObject.nullish(),
 	hydratorEnabled: z.boolean().nullish(),
 	impersonationEnabled: z.boolean().nullish(),
-	installationID: z.string().nullish(),
+	installationID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	kustomizeOptions: jsonObject.nullish(),
 	kustomizeVersions: z.array(z.string()).nullish(),
 	oidcConfig: jsonObject.nullish(),
@@ -532,7 +543,7 @@ export const argocdEndpointInputSchemas = {
 		name: id,
 		body: z.strictObject({
 			appNamespace: id.optional(),
-			id: z.number().int().nonnegative(),
+			id: z.union([z.string().min(1), z.number().int()]),
 			prune: flag.optional(),
 			dryRun: flag.optional(),
 		}),
@@ -543,10 +554,7 @@ export const argocdEndpointInputSchemas = {
 		body: requestv1alpha1Application,
 	}),
 	'applications.getManifestsWithFiles': z.strictObject({
-		body: z.strictObject({
-			query: jsonObject,
-			chunks: z.array(z.base64()).min(1),
-		}),
+		body: z.strictObject({ query: jsonObject, archive: FileInputSchema }),
 	}),
 	'applications.update': z.strictObject({
 		'application.metadata.name': z.string().min(1),
@@ -678,7 +686,7 @@ export const argocdEndpointInputSchemas = {
 		appNamespace: z.string().optional(),
 		project: z.string().optional(),
 		sourceIndex: z.number().int().optional(),
-		versionId: z.number().int().optional(),
+		versionId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'applications.revisionMetadata': z.strictObject({
 		name: z.string().min(1),
@@ -686,7 +694,7 @@ export const argocdEndpointInputSchemas = {
 		appNamespace: z.string().optional(),
 		project: z.string().optional(),
 		sourceIndex: z.number().int().optional(),
-		versionId: z.number().int().optional(),
+		versionId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'applications.getOciMetadata': z.strictObject({
 		name: z.string().min(1),
@@ -694,7 +702,7 @@ export const argocdEndpointInputSchemas = {
 		appNamespace: z.string().optional(),
 		project: z.string().optional(),
 		sourceIndex: z.number().int().optional(),
-		versionId: z.number().int().optional(),
+		versionId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'applications.updateSpec': z.strictObject({
 		name: z.string().min(1),
@@ -758,13 +766,19 @@ export const argocdEndpointInputSchemas = {
 	}),
 	'clusters.invalidateCache': z.strictObject({ 'id.value': z.string().min(1) }),
 	'clusters.rotateAuth': z.strictObject({ 'id.value': z.string().min(1) }),
-	'gpgkeys.list': z.strictObject({ keyID: z.string().optional() }),
+	'gpgkeys.list': z.strictObject({
+		keyID: z.union([z.string().min(1), z.number().int()]).optional(),
+	}),
 	'gpgkeys.create': z.strictObject({
 		upsert: z.boolean().optional(),
 		body: requestv1alpha1GnuPGPublicKey,
 	}),
-	'gpgkeys.delete': z.strictObject({ keyID: z.string().optional() }),
-	'gpgkeys.get': z.strictObject({ keyID: z.string().min(1) }),
+	'gpgkeys.delete': z.strictObject({
+		keyID: z.union([z.string().min(1), z.number().int()]).optional(),
+	}),
+	'gpgkeys.get': z.strictObject({
+		keyID: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'notifications.listServices': z.strictObject({}),
 	'notifications.listTemplates': z.strictObject({}),
 	'notifications.listTriggers': z.strictObject({}),
@@ -892,10 +906,10 @@ export const argocdEndpointOutputSchemas = {
 	'applications.delete': jsonObject,
 	'applications.patch': responsev1alpha1Application,
 	'applications.listLinks': responseapplicationLinksResponse,
-	'applications.getLogs': z.looseObject({ entries: z.array(jsonObject) }),
+	'applications.getLogs': FileOutputSchema,
 	'applications.getManifests': responserepositoryManifestResponse,
 	'applications.terminateOperation': jsonObject,
-	'applications.getPodLogs': z.looseObject({ entries: z.array(jsonObject) }),
+	'applications.getPodLogs': FileOutputSchema,
 	'applications.patchResource': responseapplicationApplicationResourceResponse,
 	'applications.deleteResource': jsonObject,
 	'applications.listResourceActions':

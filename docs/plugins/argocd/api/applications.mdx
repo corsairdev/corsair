@@ -13,7 +13,7 @@ Part of the [Argo CD API reference](/plugins/argocd/api), which lists every oper
 
 `applications.create`
 
-Create creates an application.
+Creates an application.
 
 **Risk:** `destructive`
 
@@ -71,7 +71,7 @@ await corsair.argocd.api.applications.create({
 
 `applications.delete`
 
-Delete deletes an application.
+Deletes an application.
 
 **Risk:** `destructive`
 
@@ -100,7 +100,7 @@ await corsair.argocd.api.applications.delete({ name: 'frontend' });
 
 `applications.deleteResource`
 
-DeleteResource deletes a single application resource.
+Deletes a single application resource.
 
 **Risk:** `destructive`
 
@@ -134,7 +134,7 @@ await corsair.argocd.api.applications.deleteResource({ name: 'frontend' });
 
 `applications.events`
 
-List application events.
+Returns a list of event resources.
 
 **Risk:** `read`
 
@@ -183,7 +183,7 @@ await corsair.argocd.api.applications.events({ name: 'frontend', appNamespace: '
 
 `applications.get`
 
-Read one application by name.
+Returns an application by name.
 
 **Risk:** `read`
 
@@ -262,7 +262,7 @@ await corsair.argocd.api.applications.get({ name: 'frontend', appNamespace: 'arg
     status?: string | null
   }[] | null,
   history?: {
-    id: string | number,
+    id?: string | number | null,
     revision?: string | null,
     deployedAt?: string | null
   }[] | null,
@@ -284,7 +284,7 @@ await corsair.argocd.api.applications.get({ name: 'frontend', appNamespace: 'arg
 
 `applications.getLogs`
 
-PodLogs returns stream of log entries for the specified pod. Pod.
+Returns stream of log entries for the specified pod.
 
 **Risk:** `read`
 
@@ -321,7 +321,15 @@ await corsair.argocd.api.applications.getLogs({ name: 'frontend' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entries` | `Record<string, JsonValue>[]` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -331,7 +339,7 @@ await corsair.argocd.api.applications.getLogs({ name: 'frontend' });
 
 `applications.getManifests`
 
-GetManifests returns application manifests.
+Returns application manifests.
 
 **Risk:** `read`
 
@@ -374,7 +382,7 @@ await corsair.argocd.api.applications.getManifests({ name: 'frontend' });
 
 `applications.getManifestsWithFiles`
 
-GetManifestsWithFiles returns application manifests using provided files to generate them.
+Returns application manifests using provided files to generate them.
 
 **Risk:** `read`
 
@@ -382,7 +390,7 @@ GetManifestsWithFiles returns application manifests using provided files to gene
 await corsair.argocd.api.applications.getManifestsWithFiles({
 	body: {
 		query: { name: 'guestbook' },
-		chunks: ['ZmlsZQ=='],
+		archive: { base64: 'ZmlsZQ==' },
 	},
 });
 ```
@@ -399,7 +407,15 @@ await corsair.argocd.api.applications.getManifestsWithFiles({
 ```text
 {
   query: Record<string, JsonValue>,
-  chunks: string[]
+  archive: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
 }
 ```
 </Accordion>
@@ -445,7 +461,7 @@ await corsair.argocd.api.applications.getOciMetadata({ name: 'frontend', revisio
 | `appNamespace` | `string` | No | — |
 | `project` | `string` | No | — |
 | `sourceIndex` | `number` | No | — |
-| `versionId` | `number` | No | — |
+| `versionId` | `string \| number` | No | — |
 
 
 
@@ -469,7 +485,7 @@ await corsair.argocd.api.applications.getOciMetadata({ name: 'frontend', revisio
 
 `applications.getPodLogs`
 
-PodLogs returns stream of log entries for the specified pod. Pod.
+Returns stream of log entries for the specified pod.
 
 **Risk:** `read`
 
@@ -506,7 +522,15 @@ await corsair.argocd.api.applications.getPodLogs({ name: 'frontend', podName: 's
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `entries` | `Record<string, JsonValue>[]` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -550,7 +574,7 @@ await corsair.argocd.api.applications.getSyncWindows({ name: 'frontend' });
 
 `applications.list`
 
-List applications.
+Returns list of applications.
 
 **Risk:** `read`
 
@@ -616,7 +640,7 @@ await corsair.argocd.api.applications.list({ appNamespace: 'argocd' });
       status?: string | null
     }[] | null,
     history?: {
-      id: string | number,
+      id?: string | number | null,
       revision?: string | null,
       deployedAt?: string | null
     }[] | null,
@@ -639,7 +663,7 @@ await corsair.argocd.api.applications.list({ appNamespace: 'argocd' });
 
 `applications.listLinks`
 
-ListLinks returns the list of all application deep links.
+Returns the list of all application deep links.
 
 **Risk:** `read`
 
@@ -671,7 +695,7 @@ await corsair.argocd.api.applications.listLinks({ name: 'frontend' });
 
 `applications.listResourceActions`
 
-ListResourceActions returns list of resource actions.
+Returns list of resource actions.
 
 **Risk:** `read`
 
@@ -708,7 +732,7 @@ await corsair.argocd.api.applications.listResourceActions({ name: 'frontend' });
 
 `applications.listResourceLinks`
 
-ListResourceLinks returns the list of all resource deep links.
+Returns the list of all resource deep links.
 
 **Risk:** `read`
 
@@ -836,7 +860,7 @@ await corsair.argocd.api.applications.patchResource({ name: 'frontend', body: 's
 
 `applications.resources`
 
-List application resources.
+Returns resource tree.
 
 **Risk:** `read`
 
@@ -927,7 +951,7 @@ await corsair.argocd.api.applications.revisionChartDetails({ name: 'frontend', r
 | `appNamespace` | `string` | No | — |
 | `project` | `string` | No | — |
 | `sourceIndex` | `number` | No | — |
-| `versionId` | `number` | No | — |
+| `versionId` | `string \| number` | No | — |
 
 
 
@@ -964,7 +988,7 @@ await corsair.argocd.api.applications.revisionMetadata({ name: 'frontend', revis
 | `appNamespace` | `string` | No | — |
 | `project` | `string` | No | — |
 | `sourceIndex` | `number` | No | — |
-| `versionId` | `number` | No | — |
+| `versionId` | `string \| number` | No | — |
 
 
 
@@ -988,7 +1012,7 @@ await corsair.argocd.api.applications.revisionMetadata({ name: 'frontend', revis
 
 `applications.rollback`
 
-Start an application rollback.
+Rollback syncs an application to its target state.
 
 **Risk:** `destructive`
 
@@ -1012,7 +1036,7 @@ await corsair.argocd.api.applications.rollback({
 ```text
 {
   appNamespace?: string,
-  id: number,
+  id: string | number,
   prune?: boolean,
   dryRun?: boolean
 }
@@ -1080,7 +1104,7 @@ await corsair.argocd.api.applications.rollback({
     status?: string | null
   }[] | null,
   history?: {
-    id: string | number,
+    id?: string | number | null,
     revision?: string | null,
     deployedAt?: string | null
   }[] | null,
@@ -1102,7 +1126,7 @@ await corsair.argocd.api.applications.rollback({
 
 `applications.runResourceAction`
 
-RunResourceActionV2 runs a resource action with parameters.
+Runs a resource action with parameters.
 
 **Risk:** `destructive`
 
@@ -1151,7 +1175,7 @@ await corsair.argocd.api.applications.runResourceAction({
 
 `applications.sync`
 
-Start an application sync.
+Sync syncs an application to its target state.
 
 **Risk:** `destructive`
 
@@ -1243,7 +1267,7 @@ await corsair.argocd.api.applications.sync({
     status?: string | null
   }[] | null,
   history?: {
-    id: string | number,
+    id?: string | number | null,
     revision?: string | null,
     deployedAt?: string | null
   }[] | null,
@@ -1292,7 +1316,7 @@ await corsair.argocd.api.applications.terminateOperation({ name: 'frontend' });
 
 `applications.update`
 
-Update updates an application.
+Updates an application.
 
 **Risk:** `destructive`
 
@@ -1347,7 +1371,7 @@ await corsair.argocd.api.applications.update({
 
 `applications.updateSpec`
 
-UpdateSpec updates an application spec.
+Updates an application spec.
 
 **Risk:** `destructive`
 
