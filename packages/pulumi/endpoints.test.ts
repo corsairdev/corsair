@@ -61,7 +61,7 @@ function reply(c: Case) {
 	return new Response(
 		['empty', 'created'].includes(c.reply) || c.location
 			? null
-			: c.reply === 'text'
+			: ['text', 'textFile'].includes(c.reply)
 				? String(c.response)
 				: c.reply === 'binary'
 					? 'file'
@@ -128,8 +128,19 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		leased ? 'update-token ' + lease : 'token ' + key,
 	);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	if (c.reply === 'binary')
+		expect(result).toMatchObject({ byteLength: 4, contentBase64: 'ZmlsZQ==' });
+	if (['textFile', 'logs'].includes(c.reply))
+		expect(result).toHaveProperty('byteLength');
+
 	mock.mockResolvedValueOnce(
-		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+		new Response(
+			c.reply === 'text'
+				? '<html>login</html>'
+				: ['textFile', 'binary'].includes(c.reply)
+					? null
+					: 'broken',
+		),
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
@@ -228,6 +239,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
+		link: 'https://example.org/file?X-Amz-Signature=' + key,
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -266,4 +278,27 @@ it('accepts the documented empty usage summary', async () => {
 	)!;
 	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	expect(await call(c.id, c.args)).toBeNull();
+});
+
+it.each([
+	'organizations.getUsageSummaryDeployCompute',
+	'organizations.getUsageSummaryDiscoveredResourceHours',
+	'organizations.getUsageSummaryResourceHours',
+	'insightsScans.getUsageSummaryInsightsScans',
+	'neo.getUsageCap',
+	'user.getLatestPendingEmailChange',
+] as Id[])('%s accepts documented empty success', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(await call(id, c.args)).toBeNull();
+});
+it('routes privileged settings away from stacks.create', () => {
+	const c = cases.find((x) => x.id === 'stacks.create')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			...c.args,
+			body: { ...(c.args.body as object), ['teams']: true },
+		}).success,
+	).toBe(false);
 });

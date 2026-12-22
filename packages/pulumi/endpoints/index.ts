@@ -173,6 +173,7 @@ export const endpoints = {
 		appendUpdateLogEntryUpdate: operation('stacks.appendUpdateLogEntryUpdate'),
 		getUpdates: operation('stacks.getUpdates'),
 		getStarterWorkflow: operation('stacks.getStarterWorkflow'),
+		createWithAccess: operation('stacks.createWithAccess'),
 	},
 	changes: {
 		listRequests: operation('changes.listRequests'),

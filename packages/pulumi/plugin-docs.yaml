@@ -18,7 +18,8 @@ overviewNote: In Pulumi Cloud, open Settings, Access Tokens and create a persona
   page. A deployment uses the saved settings and can incur charges or destroy infrastructure. Check deployment history
   before retrying. Run update-engine calls in the same process and tenant as begin or start. Update leases are kept in
   memory until expiry, eviction or completion. They are not returned or persisted. If a lease is unavailable, check the
-  update in Pulumi before continuing. See the [Pulumi API reference](https://www.pulumi.com/docs/pulumi-cloud/cloud-rest-api/).
+  update in Pulumi before continuing. Operations with a separate approval path reject the sensitive settings in the basic
+  call. See each operation description for the matching action. See the [Pulumi API reference](https://www.pulumi.com/docs/pulumi-cloud/cloud-rest-api/).
   Configure a [Pulumi webhook](https://www.pulumi.com/docs/deployments/concepts/webhooks/) with a separate shared secret
   for each receiver. Save it as `webhook_signature`, or set `webhookSecret` for local development. Corsair verifies the
   SHA-256 HMAC over the original body and returns status metadata only. Deduplicate deliveries before taking action.
@@ -27,7 +28,8 @@ overviewNote: In Pulumi Cloud, open Settings, Access Tokens and create a persona
 examples:
   read:
     path: account.current
-    title: Read the authenticated Pulumi profile.
+    title: Returns the authenticated user's profile information, including login name, display name, email, avatar URL,
+      and organization memberships.
     args: {}
 apiExamples:
   account.current:
@@ -1989,3 +1991,11 @@ apiExamples:
     args:
       orgName: acme
       automationID: sample
+  stacks.createWithAccess:
+    args:
+      orgName: acme
+      projectName: billing
+      body:
+        stackName: staging
+        teams:
+        - platform

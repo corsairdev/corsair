@@ -13,7 +13,7 @@ Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every opera
 
 `organizations.get`
 
-Get organization.
+Returns detailed information about the specified organization, including its name, display name, avatar URL, enabled features, subscription tier, and access control settings.
 
 **Risk:** `read`
 
@@ -70,7 +70,7 @@ await corsair.pulumi.api.organizations.get({ orgName: 'acme' });
 
 `organizations.getAgentPool`
 
-Get agent pool.
+Returns the details of a specific agent pool, including its name, ID, creation timestamp, and configuration.
 
 **Risk:** `read`
 
@@ -83,7 +83,7 @@ await corsair.pulumi.api.organizations.getAgentPool({ orgName: 'acme', poolId: '
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `orgName` | `string` | Yes | — |
-| `poolId` | `string` | Yes | — |
+| `poolId` | `string \| number` | Yes | — |
 
 
 
@@ -94,7 +94,7 @@ await corsair.pulumi.api.organizations.getAgentPool({ orgName: 'acme', poolId: '
 | `agents` | `object[] \| null` | No | — |
 | `created` | `number \| string \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 
 <AccordionGroup>
@@ -122,7 +122,7 @@ await corsair.pulumi.api.organizations.getAgentPool({ orgName: 'acme', poolId: '
 
 `organizations.getDeployUsageReport`
 
-Get deploy usage report.
+Retrieves raw deployment usage records for self-hosted Pulumi Cloud customers to self-report deployment consumption.
 
 **Risk:** `read`
 
@@ -146,7 +146,7 @@ await corsair.pulumi.api.organizations.getDeployUsageReport({ orgName: 'acme' })
 
 ```text
 {
-  OrgID?: string | null,
+  OrgID?: string | number | null,
   Timestamp?: number | string | null,
   UsageRangeEnd?: number | string | null,
   UsageRangeStart?: number | string | null,
@@ -163,7 +163,7 @@ await corsair.pulumi.api.organizations.getDeployUsageReport({ orgName: 'acme' })
 
 `organizations.getMemberTeams`
 
-Get organization member teams.
+Lists the teams a user belongs to within an organization.
 
 **Risk:** `read`
 
@@ -194,7 +194,7 @@ await corsair.pulumi.api.organizations.getMemberTeams({ orgName: 'acme', user: '
 
 `organizations.getOrgInvite`
 
-Get org invite.
+Validates the organization name and invite ID from the URL and, if they correspond to an active invitation, returns basic organization metadata.
 
 **Risk:** `read`
 
@@ -207,7 +207,7 @@ await corsair.pulumi.api.organizations.getOrgInvite({ orgName: 'acme', inviteID:
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `orgName` | `string` | Yes | — |
-| `inviteID` | `string` | Yes | — |
+| `inviteID` | `string \| number` | Yes | — |
 
 
 
@@ -228,7 +228,7 @@ await corsair.pulumi.api.organizations.getOrgInvite({ orgName: 'acme', inviteID:
 
 `organizations.getOrgTemplateCollections`
 
-Get org template collections.
+Returns all template collections (sources) configured for an organization.
 
 **Risk:** `read`
 
@@ -256,7 +256,7 @@ await corsair.pulumi.api.organizations.getOrgTemplateCollections({ orgName: 'acm
 ```text
 {
   destinationURL?: string | null,
-  id?: string | null,
+  id?: string | number | null,
   isValid?: boolean | null,
   name?: string | null,
   sourceURL?: string | null
@@ -273,7 +273,7 @@ await corsair.pulumi.api.organizations.getOrgTemplateCollections({ orgName: 'acm
 
 `organizations.getOrgTemplates`
 
-Get org templates.
+Returns a combined list of all templates available to the organization and the current user.
 
 **Risk:** `read`
 
@@ -306,7 +306,7 @@ await corsair.pulumi.api.organizations.getOrgTemplates({ orgName: 'acme' });
 
 `organizations.getPackageUsedByStacks`
 
-Get package used by stacks.
+Returns the stacks within an organization that use a specific Pulumi package, helping track package adoption and identify affected stacks when planning package upgrades or deprecations.
 
 **Risk:** `read`
 
@@ -346,7 +346,7 @@ await corsair.pulumi.api.organizations.getPackageUsedByStacks({ orgName: 'acme',
   } | null,
   projectName?: string | null,
   providerUrn?: string | null,
-  stackId?: string | null,
+  stackId?: string | number | null,
   stackName?: string | null,
   version?: string | null
 }[] | null
@@ -362,7 +362,7 @@ await corsair.pulumi.api.organizations.getPackageUsedByStacks({ orgName: 'acme',
 
 `organizations.getPolicyGroup`
 
-Get policy group.
+Returns the details of a specific Policy Group, including the list of Policy Packs applied to it and their enforcement levels (advisory, mandatory, or disabled), as well as the stacks and cloud accounts added to the group.
 
 **Risk:** `read`
 
@@ -385,7 +385,7 @@ await corsair.pulumi.api.organizations.getPolicyGroup({ orgName: 'acme', policyG
 |------|------|----------|-------------|
 | `accountMatchRule` | `object \| null` | No | — |
 | `accounts` | `string[] \| null` | No | — |
-| `agentPoolId` | `string \| null` | No | — |
+| `agentPoolId` | `string \| number \| null` | No | — |
 | `appliedPolicyPacks` | `object[] \| null` | No | — |
 | `entityType` | `string \| null` | No | — |
 | `isOrgDefault` | `boolean \| null` | No | — |
@@ -445,7 +445,7 @@ await corsair.pulumi.api.organizations.getPolicyGroup({ orgName: 'acme', policyG
 
 `organizations.getPolicyGroupMetadata`
 
-Get policy group metadata.
+Returns high-level policy protection metrics for an organization, including the number of stacks protected by policy enforcement, the total number of Policy Groups, and overall policy coverage statistics.
 
 **Risk:** `read`
 
@@ -486,7 +486,7 @@ await corsair.pulumi.api.organizations.getPolicyGroupMetadata({ orgName: 'acme' 
 
 `organizations.getPolicyPack`
 
-Get policy pack.
+Returns the metadata and list of individual policies for a specific version of a Policy Pack.
 
 **Risk:** `read`
 
@@ -533,7 +533,7 @@ await corsair.pulumi.api.organizations.getPolicyPack({ orgName: 'acme', policyPa
     specification?: string | null,
     version?: string | null
   } | null,
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   remediationSteps?: string | null,
   severity?: string | null
@@ -550,7 +550,7 @@ await corsair.pulumi.api.organizations.getPolicyPack({ orgName: 'acme', policyPa
 
 `organizations.getRole`
 
-Get role.
+Returns the details of a specific custom role, including its name, description, and the set of permission scopes it grants.
 
 **Risk:** `read`
 
@@ -563,7 +563,7 @@ await corsair.pulumi.api.organizations.getRole({ orgName: 'acme', roleID: 'sampl
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `orgName` | `string` | Yes | — |
-| `roleID` | `string` | Yes | — |
+| `roleID` | `string \| number` | Yes | — |
 
 
 
@@ -577,11 +577,11 @@ await corsair.pulumi.api.organizations.getRole({ orgName: 'acme', roleID: 'sampl
 | `uxPurpose` | `string \| null` | No | — |
 | `created` | `string \| null` | No | — |
 | `defaultIdentifier` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `isCompatibilityRole` | `boolean \| null` | No | — |
 | `isOrgDefault` | `boolean \| null` | No | — |
 | `modified` | `string \| null` | No | — |
-| `orgId` | `string \| null` | No | — |
+| `orgId` | `string \| number \| null` | No | — |
 | `version` | `number \| string \| null` | No | — |
 
 
@@ -592,7 +592,7 @@ await corsair.pulumi.api.organizations.getRole({ orgName: 'acme', roleID: 'sampl
 
 `organizations.getService`
 
-Get service.
+Returns the details of a specific service, including its name, owner, description, members, and the stacks, environments, and other items it groups together.
 
 **Risk:** `read`
 
@@ -681,7 +681,7 @@ await corsair.pulumi.api.organizations.getService({
 
 `organizations.getTeam`
 
-Get team.
+Retrieves detailed information about a specific team within an organization.
 
 **Risk:** `read`
 
@@ -774,7 +774,7 @@ await corsair.pulumi.api.organizations.getTeam({ orgName: 'acme', teamName: 'pla
 
 `organizations.getUsageSummaryDeployCompute`
 
-Get usage summary deploy compute.
+Retrieves a summary of Pulumi Deployments compute usage (deployment minutes) for an organization.
 
 **Risk:** `read`
 
@@ -825,7 +825,7 @@ await corsair.pulumi.api.organizations.getUsageSummaryDeployCompute({ orgName: '
 
 `organizations.getUsageSummaryDiscoveredResourceHours`
 
-Get usage summary discovered resource hours.
+GetUsageSummaryDiscoveredResourceHours handles request to fetch the summary.
 
 **Risk:** `read`
 
@@ -876,7 +876,7 @@ await corsair.pulumi.api.organizations.getUsageSummaryDiscoveredResourceHours({ 
 
 `organizations.getUsageSummaryResourceHours`
 
-Get usage summary resource hours.
+GetUsageSummaryResourceHours handles request to fetch the summary.
 
 **Risk:** `read`
 
@@ -927,7 +927,7 @@ await corsair.pulumi.api.organizations.getUsageSummaryResourceHours({ orgName: '
 
 `organizations.listAgentPoolStacks`
 
-List agent pool stacks.
+Lists one page of the stacks whose deployment settings use an agent pool.
 
 **Risk:** `read`
 
@@ -940,7 +940,7 @@ await corsair.pulumi.api.organizations.listAgentPoolStacks({ orgName: 'acme', po
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `orgName` | `string` | Yes | — |
-| `poolId` | `string` | Yes | — |
+| `poolId` | `string \| number` | Yes | — |
 | `continuationToken` | `string` | No | — |
 | `count` | `number` | No | — |
 
@@ -974,7 +974,7 @@ await corsair.pulumi.api.organizations.listAgentPoolStacks({ orgName: 'acme', po
 
 `organizations.listMembers`
 
-List organization members.
+Lists the members of an organization.
 
 **Risk:** `read`
 
@@ -1007,7 +1007,7 @@ await corsair.pulumi.api.organizations.listMembers({ orgName: 'acme' });
 {
   created?: string | null,
   fgaRole?: {
-    id?: string | null,
+    id?: string | number | null,
     modifiedAt?: string | null,
     name?: string | null
   } | null,
@@ -1036,7 +1036,7 @@ await corsair.pulumi.api.organizations.listMembers({ orgName: 'acme' });
 
 `organizations.listOrgAgentPool`
 
-List org agent pool.
+Returns all agent pools configured for an organization.
 
 **Risk:** `read`
 
@@ -1057,7 +1057,7 @@ await corsair.pulumi.api.organizations.listOrgAgentPool({ orgName: 'acme' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `agentPools` | `object[] \| null` | No | — |
-| `defaultAgentPoolID` | `string \| null` | No | — |
+| `defaultAgentPoolID` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="agentPools full type">
@@ -1066,7 +1066,7 @@ await corsair.pulumi.api.organizations.listOrgAgentPool({ orgName: 'acme' });
 {
   created?: number | string | null,
   description?: string | null,
-  id?: string | null,
+  id?: string | number | null,
   isDefault?: boolean | null,
   lastDeployment?: number | string | null,
   lastSeen?: number | string | null,
@@ -1085,7 +1085,7 @@ await corsair.pulumi.api.organizations.listOrgAgentPool({ orgName: 'acme' });
 
 `organizations.listOrgDeployments`
 
-List org deployments.
+Returns a paginated list of all Pulumi Deployments executions across an organization, filtered to only include deployments for stacks the requesting user has access to.
 
 **Risk:** `read`
 
@@ -1119,7 +1119,7 @@ await corsair.pulumi.api.organizations.listOrgDeployments({ orgName: 'acme', pag
 ```text
 {
   created?: string | null,
-  id?: string | null,
+  id?: string | number | null,
   modified?: string | null,
   requestedBy?: {
     avatarUrl?: string | null,
@@ -1130,7 +1130,7 @@ await corsair.pulumi.api.organizations.listOrgDeployments({ orgName: 'acme', pag
   status?: string | null,
   version?: number | string | null,
   agentPool?: {
-    id?: string | null,
+    id?: string | number | null,
     name?: string | null
   } | null,
   initiator?: string | null,
@@ -1145,11 +1145,11 @@ await corsair.pulumi.api.organizations.listOrgDeployments({ orgName: 'acme', pag
   stackName?: string | null,
   updates?: {
     endTime?: number | string | null,
-    id?: string | null,
+    id?: string | number | null,
     kind?: string | null,
     result?: string | null,
     startTime?: number | string | null,
-    updateID?: string | null,
+    updateID?: string | number | null,
     version?: number | string | null
   }[] | null
 }[] | null
@@ -1165,7 +1165,7 @@ await corsair.pulumi.api.organizations.listOrgDeployments({ orgName: 'acme', pag
 
 `organizations.listOrgInvites`
 
-List org invites.
+Lists all pending invitations for an organization.
 
 **Risk:** `read`
 
@@ -1195,9 +1195,9 @@ await corsair.pulumi.api.organizations.listOrgInvites({ orgName: 'acme' });
 {
   acceptError?: string | null,
   acceptInviteUrl?: string | null,
-  id?: string | null,
+  id?: string | number | null,
   role?: string | null,
-  roleId?: string | null,
+  roleId?: string | number | null,
   sentAt?: number | string | null,
   sentBy?: {
     avatarUrl?: string | null,
@@ -1219,7 +1219,7 @@ await corsair.pulumi.api.organizations.listOrgInvites({ orgName: 'acme' });
 
 `organizations.listPolicyGroupAccounts`
 
-List policy group accounts.
+Lists one page of a policy group's member Insights accounts that the caller can access, with how each became a member.
 
 **Risk:** `read`
 
@@ -1251,7 +1251,7 @@ await corsair.pulumi.api.organizations.listPolicyGroupAccounts({ orgName: 'acme'
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   source?: string | null
 }[] | null
@@ -1267,7 +1267,7 @@ await corsair.pulumi.api.organizations.listPolicyGroupAccounts({ orgName: 'acme'
 
 `organizations.listPolicyGroups`
 
-List policy groups.
+Returns a list of all Policy Groups for the organization.
 
 **Risk:** `read`
 
@@ -1314,7 +1314,7 @@ await corsair.pulumi.api.organizations.listPolicyGroups({ orgName: 'acme' });
 
 `organizations.listPolicyGroupStacks`
 
-List policy group stacks.
+Lists one page of a policy group's member stacks that the caller can access, with how each became a member.
 
 **Risk:** `read`
 
@@ -1362,7 +1362,7 @@ await corsair.pulumi.api.organizations.listPolicyGroupStacks({ orgName: 'acme', 
 
 `organizations.listPolicyPacksOrgs`
 
-List policy packs.
+Returns a list of all complete Policy Packs for the organization.
 
 **Risk:** `read`
 
@@ -1407,7 +1407,7 @@ await corsair.pulumi.api.organizations.listPolicyPacksOrgs({ orgName: 'acme' });
 
 `organizations.listRoles`
 
-List roles by org idand uxpurpose.
+Returns custom roles for an organization filtered by their UX purpose (e.g., 'organization', 'team', or 'token').
 
 **Risk:** `read`
 
@@ -1442,11 +1442,11 @@ await corsair.pulumi.api.organizations.listRoles({ orgName: 'acme', uxPurpose: '
   uxPurpose?: string | null,
   created?: string | null,
   defaultIdentifier?: string | null,
-  id?: string | null,
+  id?: string | number | null,
   isCompatibilityRole?: boolean | null,
   isOrgDefault?: boolean | null,
   modified?: string | null,
-  orgId?: string | null,
+  orgId?: string | number | null,
   version?: number | string | null
 }[] | null
 ```
@@ -1461,7 +1461,7 @@ await corsair.pulumi.api.organizations.listRoles({ orgName: 'acme', uxPurpose: '
 
 `organizations.listServices`
 
-List services.
+Returns the services in an organization that the authenticated user has access to.
 
 **Risk:** `read`
 
@@ -1518,7 +1518,7 @@ await corsair.pulumi.api.organizations.listServices({ orgName: 'acme' });
 
 `organizations.listTeamRoles`
 
-List team roles.
+Lists the roles assigned to a team.
 
 **Risk:** `read`
 
@@ -1552,11 +1552,11 @@ await corsair.pulumi.api.organizations.listTeamRoles({ orgName: 'acme', teamName
   uxPurpose?: string | null,
   created?: string | null,
   defaultIdentifier?: string | null,
-  id?: string | null,
+  id?: string | number | null,
   isCompatibilityRole?: boolean | null,
   isOrgDefault?: boolean | null,
   modified?: string | null,
-  orgId?: string | null,
+  orgId?: string | number | null,
   version?: number | string | null
 }[] | null
 ```
@@ -1571,7 +1571,7 @@ await corsair.pulumi.api.organizations.listTeamRoles({ orgName: 'acme', teamName
 
 `organizations.listTeams`
 
-List teams.
+Retrieves all teams within an organization.
 
 **Risk:** `read`
 
@@ -1657,7 +1657,7 @@ await corsair.pulumi.api.organizations.listTeamsWithRole({ orgName: 'acme', role
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `orgName` | `string` | Yes | — |
-| `roleID` | `string` | Yes | — |
+| `roleID` | `string \| number` | Yes | — |
 
 
 
@@ -1731,7 +1731,7 @@ await corsair.pulumi.api.organizations.listUsersWithRole({ orgName: 'acme', role
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `orgName` | `string` | Yes | — |
-| `roleID` | `string` | Yes | — |
+| `roleID` | `string \| number` | Yes | — |
 
 
 
@@ -1763,7 +1763,7 @@ await corsair.pulumi.api.organizations.listUsersWithRole({ orgName: 'acme', role
 
 `organizations.orgDeploymentsMetadata`
 
-Org deployments metadata.
+Returns metadata about the organization's Pulumi Deployments state.
 
 **Risk:** `read`
 

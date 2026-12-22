@@ -13,7 +13,7 @@ Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every opera
 
 `esc.azureListAccounts`
 
-Azure list accounts for esc.
+Lists Azure subscriptions accessible with the provided ARM session.
 
 **Risk:** `read`
 
@@ -26,7 +26,7 @@ await corsair.pulumi.api.esc.azureListAccounts({ orgName: 'acme' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `orgName` | `string` | Yes | — |
-| `armSessionId` | `string` | No | — |
+| `armSessionId` | `string \| number` | No | — |
 
 
 
@@ -44,7 +44,7 @@ await corsair.pulumi.api.esc.azureListAccounts({ orgName: 'acme' });
 
 `esc.azureSetup`
 
-Azure setup for esc.
+Sets up Azure infrastructure and ESC environments using OAuth credentials.
 
 **Risk:** `destructive`
 
@@ -72,11 +72,11 @@ await corsair.pulumi.api.esc.azureSetup({
 ```text
 {
   appDisplayName?: string,
-  appObjectId?: string,
-  armSessionId: string,
+  appObjectId?: string | number,
+  armSessionId: string | number,
   azureEnvironmentInfos: Record<string, JsonValue>[],
-  graphSessionId: string,
-  servicePrincipalId?: string
+  graphSessionId: string | number,
+  servicePrincipalId?: string | number
 }
 ```
 </Accordion>
@@ -100,7 +100,7 @@ await corsair.pulumi.api.esc.azureSetup({
 
 `esc.checkEnvironment`
 
-Check environment esc environments for esc.
+Checks a Pulumi ESC environment definition for errors without applying changes.
 
 **Risk:** `read`
 
@@ -137,7 +137,7 @@ await corsair.pulumi.api.esc.checkEnvironment({ orgName: 'acme', projectName: 'b
 
 `esc.checkEnvironmentRevision`
 
-Check environment esc environments versions for esc.
+Checks a Pulumi ESC environment definition for errors without applying changes.
 
 **Risk:** `read`
 
@@ -180,9 +180,9 @@ await corsair.pulumi.api.esc.checkEnvironmentRevision({
 
 `esc.cloneEnvironment`
 
-Clone environment for esc.
+Creates a duplicate of a Pulumi ESC environment in a new project and/or under a new name.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.pulumi.api.esc.cloneEnvironment({
@@ -230,7 +230,7 @@ await corsair.pulumi.api.esc.cloneEnvironment({
 
 `esc.configureAws`
 
-A wssetup for esc.
+Sets up AWS infrastructure using provided static credentials.
 
 **Risk:** `destructive`
 
@@ -259,7 +259,7 @@ await corsair.pulumi.api.esc.configureAws({
 
 ```text
 {
-  accessKeyId: string,
+  accessKeyId: string | number,
   environmentName?: string,
   oidcRoleName: string,
   policyArn: string,
@@ -289,7 +289,7 @@ await corsair.pulumi.api.esc.configureAws({
 
 `esc.configureAwsSso`
 
-A wsssosetup for esc.
+Sets up AWS infrastructure and ESC environments using AWS SSO.
 
 **Risk:** `destructive`
 
@@ -319,14 +319,14 @@ await corsair.pulumi.api.esc.configureAwsSso({
 
 ```text
 {
-  accountId: string,
+  accountId: string | number,
   accountRoleName: string,
   environmentName?: string,
   oidcRoleName: string,
   policyArn: string,
   projectName?: string,
   region: string,
-  sessionId: string
+  sessionId: string | number
 }
 ```
 </Accordion>
@@ -350,7 +350,7 @@ await corsair.pulumi.api.esc.configureAwsSso({
 
 `esc.configureAwsSsoListAccounts`
 
-A wsssolist accounts for esc.
+Lists AWS accounts accessible with the provided session.
 
 **Risk:** `read`
 
@@ -364,7 +364,7 @@ await corsair.pulumi.api.esc.configureAwsSsoListAccounts({ orgName: 'acme' });
 |------|------|----------|-------------|
 | `orgName` | `string` | Yes | — |
 | `region` | `string` | No | — |
-| `sessionId` | `string` | No | — |
+| `sessionId` | `string \| number` | No | — |
 
 
 
@@ -382,7 +382,7 @@ await corsair.pulumi.api.esc.configureAwsSsoListAccounts({ orgName: 'acme' });
 
 `esc.configureGcp`
 
-G cpsetup for esc.
+Sets up GCP infrastructure using OAuth credentials.
 
 **Risk:** `destructive`
 
@@ -409,7 +409,7 @@ await corsair.pulumi.api.esc.configureGcp({
 ```text
 {
   gcpEnvironmentInfo: Record<string, JsonValue>,
-  oauthSessionId: string
+  oauthSessionId: string | number
 }
 ```
 </Accordion>
@@ -433,7 +433,7 @@ await corsair.pulumi.api.esc.configureGcp({
 
 `esc.configureGcpListAccounts`
 
-G cplist accounts for esc.
+Lists GCP projects accessible with the provided OAuth session.
 
 **Risk:** `read`
 
@@ -446,8 +446,8 @@ await corsair.pulumi.api.esc.configureGcpListAccounts({ orgName: 'acme' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `orgName` | `string` | Yes | — |
-| `gcpOrganizationId` | `string` | No | — |
-| `oauthSessionId` | `string` | No | — |
+| `gcpOrganizationId` | `string \| number` | No | — |
+| `oauthSessionId` | `string \| number` | No | — |
 
 
 
@@ -465,7 +465,7 @@ await corsair.pulumi.api.esc.configureGcpListAccounts({ orgName: 'acme' });
 
 `esc.createEnvironment`
 
-Create environment esc environments for esc.
+Creates a new Pulumi ESC (Environments, Secrets, and Configuration) environment within the specified organization.
 
 **Risk:** `write`
 
@@ -506,7 +506,7 @@ await corsair.pulumi.api.esc.createEnvironment({
 
 `esc.createEnvironmentDraft`
 
-Create environment draft for esc.
+Creates a new draft change request for a Pulumi ESC environment.
 
 **Risk:** `write`
 
@@ -528,7 +528,7 @@ await corsair.pulumi.api.esc.createEnvironmentDraft({ orgName: 'acme', projectNa
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `changeRequestId` | `string \| null` | No | — |
+| `changeRequestId` | `string \| number \| null` | No | — |
 | `latestRevisionNumber` | `number \| string \| null` | No | — |
 
 
@@ -539,7 +539,7 @@ await corsair.pulumi.api.esc.createEnvironmentDraft({ orgName: 'acme', projectNa
 
 `esc.createEnvironmentSchedule`
 
-Create environment schedule for esc.
+Creates a new scheduled action for a Pulumi ESC environment.
 
 **Risk:** `destructive`
 
@@ -582,12 +582,12 @@ await corsair.pulumi.api.esc.createEnvironmentSchedule({
 |------|------|----------|-------------|
 | `created` | `string \| null` | No | — |
 | `definition` | `Record<string, JsonValue> \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `kind` | `string \| null` | No | — |
 | `lastExecuted` | `string \| null` | No | — |
 | `modified` | `string \| null` | No | — |
 | `nextExecution` | `string \| null` | No | — |
-| `orgID` | `string \| null` | No | — |
+| `orgID` | `string \| number \| null` | No | — |
 | `paused` | `boolean \| null` | No | — |
 | `scheduleCron` | `string \| null` | No | — |
 | `scheduleOnce` | `string \| null` | No | — |
@@ -600,7 +600,7 @@ await corsair.pulumi.api.esc.createEnvironmentSchedule({
 
 `esc.createEnvironmentTag`
 
-Create environment tag esc environments for esc.
+Adds a new user-defined tag to a Pulumi ESC environment.
 
 **Risk:** `write`
 
@@ -655,7 +655,7 @@ await corsair.pulumi.api.esc.createEnvironmentTag({
 
 `esc.createRevisionTagRevisionTags`
 
-Create revision tag esc environments versions tags for esc.
+Creates a new revision tag for a Pulumi ESC environment.
 
 **Risk:** `destructive`
 
@@ -700,7 +700,7 @@ await corsair.pulumi.api.esc.createRevisionTagRevisionTags({
 
 `esc.createWebhook`
 
-Create webhook esc environments for esc.
+Creates a new webhook for a Pulumi ESC environment.
 
 **Risk:** `destructive`
 
@@ -776,7 +776,7 @@ await corsair.pulumi.api.esc.createWebhook({
 
 `esc.deleteEnvironment`
 
-Delete environment esc environments for esc.
+Deletes a Pulumi ESC environment and all of its revision history, tags, and associated configuration.
 
 **Risk:** `destructive`
 
@@ -803,7 +803,7 @@ await corsair.pulumi.api.esc.deleteEnvironment({ orgName: 'acme', projectName: '
 
 `esc.deleteEnvironmentSchedule`
 
-Delete environment schedule for esc.
+Deletes a scheduled action from a Pulumi ESC environment.
 
 **Risk:** `destructive`
 
@@ -823,7 +823,7 @@ await corsair.pulumi.api.esc.deleteEnvironmentSchedule({
 | `orgName` | `string` | Yes | — |
 | `projectName` | `string` | Yes | — |
 | `envName` | `string` | Yes | — |
-| `scheduleID` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
 
 
 
@@ -836,7 +836,7 @@ await corsair.pulumi.api.esc.deleteEnvironmentSchedule({
 
 `esc.deleteEnvironmentTag`
 
-Delete environment tag esc environments for esc.
+Removes a user-defined tag from a Pulumi ESC environment.
 
 **Risk:** `destructive`
 
@@ -869,7 +869,7 @@ await corsair.pulumi.api.esc.deleteEnvironmentTag({
 
 `esc.deleteRevisionTag`
 
-Delete revision tag esc environments for esc.
+Deletes a named revision tag from a Pulumi ESC environment.
 
 **Risk:** `destructive`
 
@@ -902,7 +902,7 @@ await corsair.pulumi.api.esc.deleteRevisionTag({
 
 `esc.deleteWebhook`
 
-Delete webhook esc environments for esc.
+Deletes a webhook from a Pulumi ESC environment.
 
 **Risk:** `destructive`
 
@@ -960,7 +960,7 @@ await corsair.pulumi.api.esc.getContextSchema({});
 
 `esc.getEnvironmentMetadata`
 
-Get environment metadata esc environments for esc.
+Returns metadata for a Pulumi ESC environment, including the calling user's effective permission level (read, open, write, admin), creation and modification timestamps, the environment's project, and other administrative information.
 
 **Risk:** `read`
 
@@ -984,7 +984,7 @@ await corsair.pulumi.api.esc.getEnvironmentMetadata({ orgName: 'acme', projectNa
 |------|------|----------|-------------|
 | `activeChangeRequest` | `Record<string, JsonValue> \| null` | No | — |
 | `gatedActions` | `string[] \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `managedByStack` | `string \| null` | No | — |
 | `oidcSubjectV2` | `string \| null` | No | — |
 | `openRequestNeeded` | `boolean \| null` | No | — |
@@ -998,7 +998,7 @@ await corsair.pulumi.api.esc.getEnvironmentMetadata({ orgName: 'acme', projectNa
 
 `esc.getEnvironmentTag`
 
-Get environment tag esc environments for esc.
+Returns a single user-defined tag for a Pulumi ESC environment, identified by the tag name in the URL path.
 
 **Risk:** `read`
 
@@ -1041,7 +1041,7 @@ await corsair.pulumi.api.esc.getEnvironmentTag({
 
 `esc.getProviderSchemaEsc`
 
-Get provider schema esc for esc.
+Returns the JSON schema for a Pulumi ESC provider.
 
 **Risk:** `read`
 
@@ -1074,7 +1074,7 @@ await corsair.pulumi.api.esc.getProviderSchemaEsc({ providerName: 'sample' });
 
 `esc.getRotatorSchema`
 
-Get rotator schema for esc.
+Returns the JSON schema for a Pulumi ESC secret rotator.
 
 **Risk:** `read`
 
@@ -1107,7 +1107,7 @@ await corsair.pulumi.api.esc.getRotatorSchema({ rotatorName: 'sample' });
 
 `esc.listAllEnvironmentTagsEsc`
 
-List all environment tags esc for esc.
+Returns a map of all unique tag names and their distinct values across all Pulumi ESC environments in the organization.
 
 **Risk:** `read`
 
@@ -1132,7 +1132,7 @@ await corsair.pulumi.api.esc.listAllEnvironmentTagsEsc({ orgName: 'acme' });
 
 `esc.listEnvironmentScheduleHistory`
 
-List environment schedule history for esc.
+Returns the execution history for a specific scheduled action on a Pulumi ESC environment.
 
 **Risk:** `read`
 
@@ -1152,7 +1152,7 @@ await corsair.pulumi.api.esc.listEnvironmentScheduleHistory({
 | `orgName` | `string` | Yes | — |
 | `projectName` | `string` | Yes | — |
 | `envName` | `string` | Yes | — |
-| `scheduleID` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
 
 
 
@@ -1170,7 +1170,7 @@ await corsair.pulumi.api.esc.listEnvironmentScheduleHistory({
 
 `esc.listEnvironmentsEsc`
 
-List environments esc for esc.
+Returns a paginated list of all Pulumi ESC environments accessible to the authenticated user across all organizations they belong to.
 
 **Risk:** `read`
 
@@ -1204,7 +1204,7 @@ await corsair.pulumi.api.esc.listEnvironmentsEsc({});
 
 `esc.listEnvironmentTags`
 
-List environment tags esc environments for esc.
+Returns a paginated list of user-defined tags for a Pulumi ESC environment.
 
 **Risk:** `read`
 
@@ -1244,7 +1244,7 @@ await corsair.pulumi.api.esc.listEnvironmentTags({
 
 `esc.listOrgEnvironmentsEsc`
 
-List org environments esc for esc.
+Returns a paginated list of all Pulumi ESC environments within a specific organization.
 
 **Risk:** `read`
 
@@ -1260,7 +1260,7 @@ await corsair.pulumi.api.esc.listOrgEnvironmentsEsc({ orgName: 'acme' });
 | `continuationToken` | `string` | No | — |
 | `includeReferrerMetadata` | `boolean` | No | — |
 | `maxResults` | `number` | No | — |
-| `roleID` | `string` | No | — |
+| `roleID` | `string \| number` | No | — |
 
 
 
@@ -1279,7 +1279,7 @@ await corsair.pulumi.api.esc.listOrgEnvironmentsEsc({ orgName: 'acme' });
 
 `esc.listProvidersEsc`
 
-List providers esc for esc.
+Returns a list of all available Pulumi ESC providers.
 
 **Risk:** `read`
 
@@ -1309,7 +1309,7 @@ await corsair.pulumi.api.esc.listProvidersEsc({});
 
 `esc.listRevisionTagsRevision`
 
-List revision tags esc environments versions for esc.
+Returns a paginated list of revision tags for a Pulumi ESC environment.
 
 **Risk:** `read`
 
@@ -1349,7 +1349,7 @@ await corsair.pulumi.api.esc.listRevisionTagsRevision({
 
 `esc.listRevisionTagsRevisionByVersion`
 
-List revision tags esc environments versions2 for esc.
+Returns a paginated list of revision tags for a Pulumi ESC environment.
 
 **Risk:** `read`
 
@@ -1391,7 +1391,7 @@ await corsair.pulumi.api.esc.listRevisionTagsRevisionByVersion({
 
 `esc.listRotators`
 
-List rotators for esc.
+Returns a list of all available Pulumi ESC secret rotators.
 
 **Risk:** `read`
 
@@ -1421,7 +1421,7 @@ await corsair.pulumi.api.esc.listRotators({});
 
 `esc.pauseEnvironmentSchedule`
 
-Pause environment schedule for esc.
+Pauses a scheduled action on a Pulumi ESC environment, preventing any future executions until the schedule is resumed.
 
 **Risk:** `destructive`
 
@@ -1441,7 +1441,7 @@ await corsair.pulumi.api.esc.pauseEnvironmentSchedule({
 | `orgName` | `string` | Yes | — |
 | `projectName` | `string` | Yes | — |
 | `envName` | `string` | Yes | — |
-| `scheduleID` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
 
 
 
@@ -1454,7 +1454,7 @@ await corsair.pulumi.api.esc.pauseEnvironmentSchedule({
 
 `esc.pingWebhook`
 
-Ping webhook esc environments for esc.
+Sends a test ping event to a webhook on a Pulumi ESC environment to verify that the webhook endpoint is reachable and functioning correctly.
 
 **Risk:** `destructive`
 
@@ -1483,7 +1483,7 @@ await corsair.pulumi.api.esc.pingWebhook({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `duration` | `number \| string \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `kind` | `string \| null` | No | — |
 | `payload` | `string \| null` | No | — |
 | `requestHeaders` | `string \| null` | No | — |
@@ -1501,7 +1501,7 @@ await corsair.pulumi.api.esc.pingWebhook({
 
 `esc.readRevisionTag`
 
-Read revision tag esc environments for esc.
+Returns the details of a specific revision tag for a Pulumi ESC environment.
 
 **Risk:** `read`
 
@@ -1544,7 +1544,7 @@ await corsair.pulumi.api.esc.readRevisionTag({
 
 `esc.reassignEnvironmentOwnership`
 
-Reassign environment ownership for esc.
+Changes the ownership of the specified environment to the provided user.
 
 **Risk:** `destructive`
 
@@ -1601,7 +1601,7 @@ await corsair.pulumi.api.esc.reassignEnvironmentOwnership({
 
 `esc.redeliverWebhookEvent`
 
-Redeliver webhook event esc environments for esc.
+Triggers the Pulumi Service to redeliver a specific event to a webhook on a Pulumi ESC environment.
 
 **Risk:** `destructive`
 
@@ -1632,7 +1632,7 @@ await corsair.pulumi.api.esc.redeliverWebhookEvent({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `duration` | `number \| string \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `kind` | `string \| null` | No | — |
 | `payload` | `string \| null` | No | — |
 | `requestHeaders` | `string \| null` | No | — |
@@ -1650,7 +1650,7 @@ await corsair.pulumi.api.esc.redeliverWebhookEvent({
 
 `esc.restoreEnvironment`
 
-Restore environment for esc.
+Restores a previously deleted Pulumi ESC environment within an organization.
 
 **Risk:** `destructive`
 
@@ -1692,7 +1692,7 @@ await corsair.pulumi.api.esc.restoreEnvironment({
 
 `esc.resumeEnvironmentSchedule`
 
-Resume environment schedule for esc.
+Resumes a previously paused scheduled action on a Pulumi ESC environment, re-enabling future executions.
 
 **Risk:** `destructive`
 
@@ -1712,7 +1712,7 @@ await corsair.pulumi.api.esc.resumeEnvironmentSchedule({
 | `orgName` | `string` | Yes | — |
 | `projectName` | `string` | Yes | — |
 | `envName` | `string` | Yes | — |
-| `scheduleID` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
 
 
 
@@ -1725,7 +1725,7 @@ await corsair.pulumi.api.esc.resumeEnvironmentSchedule({
 
 `esc.retractEnvironmentRevision`
 
-Retract environment revision esc environments for esc.
+Retracts a specific revision of a Pulumi ESC environment, marking it as withdrawn.
 
 **Risk:** `destructive`
 
@@ -1772,7 +1772,7 @@ await corsair.pulumi.api.esc.retractEnvironmentRevision({
 
 `esc.updateEnvironmentDraft`
 
-Update environment draft for esc.
+Updates the YAML definition of an existing draft change request for a Pulumi ESC environment.
 
 **Risk:** `write`
 
@@ -1793,7 +1793,7 @@ await corsair.pulumi.api.esc.updateEnvironmentDraft({
 | `orgName` | `string` | Yes | — |
 | `projectName` | `string` | Yes | — |
 | `envName` | `string` | Yes | — |
-| `changeRequestID` | `string` | Yes | — |
+| `changeRequestID` | `string \| number` | Yes | — |
 | `body` | `string` | Yes | — |
 
 
@@ -1802,7 +1802,7 @@ await corsair.pulumi.api.esc.updateEnvironmentDraft({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `changeRequestId` | `string \| null` | No | — |
+| `changeRequestId` | `string \| number \| null` | No | — |
 | `latestRevisionNumber` | `number \| string \| null` | No | — |
 
 
@@ -1813,7 +1813,7 @@ await corsair.pulumi.api.esc.updateEnvironmentDraft({
 
 `esc.updateEnvironmentSchedule`
 
-Update environment schedule for esc.
+Updates the configuration of a scheduled action for a Pulumi ESC environment.
 
 **Risk:** `destructive`
 
@@ -1834,7 +1834,7 @@ await corsair.pulumi.api.esc.updateEnvironmentSchedule({
 | `orgName` | `string` | Yes | — |
 | `projectName` | `string` | Yes | — |
 | `envName` | `string` | Yes | — |
-| `scheduleID` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1858,12 +1858,12 @@ await corsair.pulumi.api.esc.updateEnvironmentSchedule({
 |------|------|----------|-------------|
 | `created` | `string \| null` | No | — |
 | `definition` | `Record<string, JsonValue> \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `kind` | `string \| null` | No | — |
 | `lastExecuted` | `string \| null` | No | — |
 | `modified` | `string \| null` | No | — |
 | `nextExecution` | `string \| null` | No | — |
-| `orgID` | `string \| null` | No | — |
+| `orgID` | `string \| number \| null` | No | — |
 | `paused` | `boolean \| null` | No | — |
 | `scheduleCron` | `string \| null` | No | — |
 | `scheduleOnce` | `string \| null` | No | — |
@@ -1876,7 +1876,7 @@ await corsair.pulumi.api.esc.updateEnvironmentSchedule({
 
 `esc.updateEnvironmentTag`
 
-Update environment tag esc environments for esc.
+Modifies the value of an existing user-defined tag on a Pulumi ESC environment.
 
 **Risk:** `write`
 
@@ -1936,7 +1936,7 @@ await corsair.pulumi.api.esc.updateEnvironmentTag({
 
 `esc.updateRevisionTag`
 
-Update revision tag esc environments for esc.
+Updates an existing revision tag for a Pulumi ESC environment to point to a different revision number.
 
 **Risk:** `destructive`
 
@@ -1982,7 +1982,7 @@ await corsair.pulumi.api.esc.updateRevisionTag({
 
 `esc.updateWebhook`
 
-Update webhook esc environments for esc.
+Updates the configuration of an existing webhook on a Pulumi ESC environment.
 
 **Risk:** `destructive`
 

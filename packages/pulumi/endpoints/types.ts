@@ -11,7 +11,7 @@ const modelUser = z.looseObject({
 	avatarUrl: z.string().nullish(),
 	githubLogin: z.string().nullish(),
 	hasMFA: z.boolean().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	identities: z.array(z.string()).nullish(),
 	isAgent: z.boolean().nullish(),
 	isManagedByMultiOrg: z.boolean().nullish(),
@@ -23,7 +23,7 @@ const modelUser = z.looseObject({
 	siteAdmin: z.boolean().nullish(),
 });
 const modelAppStackSummary1 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	lastUpdate: numeric.nullish(),
 	orgName: z.string().nullish(),
 	projectName: z.string().nullish(),
@@ -47,9 +47,9 @@ const modelChangeRequest1 = z.looseObject({
 	createdBy: modelUserInfo2.nullish(),
 	description: z.string().nullish(),
 	entity: modelTargetEntity2.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	latestRevisionNumber: numeric.nullish(),
-	orgID: z.string().nullish(),
+	orgID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	status: z.string().nullish(),
 });
 const modelListChangeRequestsResponse = z.looseObject({
@@ -64,7 +64,7 @@ const modelUserInfo1 = z.looseObject({
 });
 const modelTargetEntity1 = z.looseObject({ entityType: z.string().nullish() });
 const modelChangeGateEvaluation2 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	satisfied: z.boolean().nullish(),
 });
@@ -78,9 +78,9 @@ const modelGetChangeRequestResponse = z.looseObject({
 	createdBy: modelUserInfo1.nullish(),
 	description: z.string().nullish(),
 	entity: modelTargetEntity1.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	latestRevisionNumber: numeric.nullish(),
-	orgID: z.string().nullish(),
+	orgID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	status: z.string().nullish(),
 	gateEvaluation: modelChangeRequestGateEvaluation1.nullish(),
 });
@@ -111,7 +111,7 @@ const modelOrganization = z.looseObject({
 const modelAgentPool1 = z.looseObject({
 	created: numeric.nullish(),
 	description: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	isDefault: z.boolean().nullish(),
 	lastDeployment: numeric.nullish(),
 	lastSeen: numeric.nullish(),
@@ -120,7 +120,7 @@ const modelAgentPool1 = z.looseObject({
 });
 const modelListAgentPoolsResponse = z.looseObject({
 	agentPools: z.array(modelAgentPool1).nullish(),
-	defaultAgentPoolID: z.string().nullish(),
+	defaultAgentPoolID: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const modelDeploymentAgentMetadata1 = z.looseObject({
 	hostname: z.string().nullish(),
@@ -135,7 +135,7 @@ const modelAgentPoolDetail = z.looseObject({
 	agents: z.array(modelDeploymentAgentMetadata1).nullish(),
 	created: numeric.nullish(),
 	description: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 });
 const modelAgentPoolStack1 = z.looseObject({
@@ -148,7 +148,7 @@ const modelListAgentPoolStacksResponse = z.looseObject({
 	stacks: z.array(modelAgentPoolStack1).nullish(),
 });
 const modelListDeploymentSnapshotAgentPool2 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 });
 const modelDeploymentJob2 = z.looseObject({
@@ -158,16 +158,16 @@ const modelDeploymentJob2 = z.looseObject({
 });
 const modelDeploymentNestedUpdate2 = z.looseObject({
 	endTime: numeric.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	kind: z.string().nullish(),
 	result: z.string().nullish(),
 	startTime: numeric.nullish(),
-	updateID: z.string().nullish(),
+	updateID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version: numeric.nullish(),
 });
 const modelListDeploymentSnapshot1 = z.looseObject({
 	created: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	modified: z.string().nullish(),
 	requestedBy: modelUserInfo2.nullish(),
 	status: z.string().nullish(),
@@ -214,7 +214,7 @@ const modelGetResourceCountSummaryResponse = z.looseObject({
 	tagKeys: z.array(z.string()).nullish(),
 });
 const modelUsageRecord = z.looseObject({
-	OrgID: z.string().nullish(),
+	OrgID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	Timestamp: numeric.nullish(),
 	UsageRangeEnd: numeric.nullish(),
 	UsageRangeStart: numeric.nullish(),
@@ -223,9 +223,9 @@ const modelUsageRecord = z.looseObject({
 const modelPendingOrganizationInvite1 = z.looseObject({
 	acceptError: z.string().nullish(),
 	acceptInviteUrl: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	role: z.string().nullish(),
-	roleId: z.string().nullish(),
+	roleId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	sentAt: numeric.nullish(),
 	sentBy: modelUserInfo2.nullish(),
 	status: z.string().nullish(),
@@ -241,7 +241,7 @@ const modelOrganizationSummaryWithRole = z.looseObject({
 	role: z.string().nullish(),
 });
 const modelFGARole2 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	modifiedAt: z.string().nullish(),
 	name: z.string().nullish(),
 });
@@ -271,7 +271,7 @@ const modelStackUsage1 = z.looseObject({
 	lastUpdate: modelStackUpdate2.nullish(),
 	projectName: z.string().nullish(),
 	providerUrn: z.string().nullish(),
-	stackId: z.string().nullish(),
+	stackId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	stackName: z.string().nullish(),
 	version: z.string().nullish(),
 });
@@ -324,7 +324,7 @@ const modelAppPulumiStackReference1 = z.looseObject({
 const modelPolicyGroup = z.looseObject({
 	accountMatchRule: modelPermissionBooleanExpression1.nullish(),
 	accounts: z.array(z.string()).nullish(),
-	agentPoolId: z.string().nullish(),
+	agentPoolId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	appliedPolicyPacks: z.array(modelAppPolicyPackMetadata1).nullish(),
 	entityType: z.string().nullish(),
 	isOrgDefault: z.boolean().nullish(),
@@ -334,7 +334,7 @@ const modelPolicyGroup = z.looseObject({
 	stacks: z.array(modelAppPulumiStackReference1).nullish(),
 });
 const modelPolicyGroupAccount1 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	source: z.string().nullish(),
 });
@@ -376,7 +376,7 @@ const modelAppPolicy1 = z.looseObject({
 	displayName: z.string().nullish(),
 	enforcementLevel: z.string().nullish(),
 	framework: modelAppPolicyComplianceFramework2.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	remediationSteps: z.string().nullish(),
 	severity: z.string().nullish(),
@@ -396,11 +396,11 @@ const modelPermissionDescriptorRecord1 = z.looseObject({
 	uxPurpose: z.string().nullish(),
 	created: z.string().nullish(),
 	defaultIdentifier: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	isCompatibilityRole: z.boolean().nullish(),
 	isOrgDefault: z.boolean().nullish(),
 	modified: z.string().nullish(),
-	orgId: z.string().nullish(),
+	orgId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version: numeric.nullish(),
 });
 const modelListRolesResponse = z.looseObject({
@@ -413,11 +413,11 @@ const modelPermissionDescriptorRecord = z.looseObject({
 	uxPurpose: z.string().nullish(),
 	created: z.string().nullish(),
 	defaultIdentifier: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	isCompatibilityRole: z.boolean().nullish(),
 	isOrgDefault: z.boolean().nullish(),
 	modified: z.string().nullish(),
-	orgId: z.string().nullish(),
+	orgId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version: numeric.nullish(),
 });
 const modelTeamAccountPermission2 = z.looseObject({
@@ -554,7 +554,7 @@ const modelGetOrgTemplatesResponse = z.looseObject({
 });
 const modelTemplateSource1 = z.looseObject({
 	destinationURL: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	isValid: z.boolean().nullish(),
 	name: z.string().nullish(),
 	sourceURL: z.string().nullish(),
@@ -565,7 +565,7 @@ const modelGetOrgTemplateSourcesResponse = z.looseObject({
 const modelTerraformModulePackageConversion2 = z.looseObject({
 	failureDetail: z.string().nullish(),
 	failureReason: z.string().nullish(),
-	packageVersionId: z.string().nullish(),
+	packageVersionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	status: z.string().nullish(),
 });
 const modelPackageParameterization2 = z.looseObject({
@@ -650,7 +650,7 @@ const modelAppOperationStatus1 = z.looseObject({
 const modelAppStack = z.looseObject({
 	activeUpdate: z.string().nullish(),
 	currentOperation: modelAppOperationStatus1.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	managedEnvironment: z.string().nullish(),
 	orgName: z.string().nullish(),
 	projectName: z.string().nullish(),
@@ -659,7 +659,7 @@ const modelAppStack = z.looseObject({
 });
 const modelDeploymentWithRelatedUpdates2 = z.looseObject({
 	created: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	initiator: z.string().nullish(),
 	latestVersion: numeric.nullish(),
 	modified: z.string().nullish(),
@@ -669,7 +669,7 @@ const modelDeploymentWithRelatedUpdates2 = z.looseObject({
 });
 const modelUpdateInfo2 = z.looseObject({
 	latestVersion: numeric.nullish(),
-	updateID: z.string().nullish(),
+	updateID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version: numeric.nullish(),
 });
 const modelActivity1 = z.looseObject({
@@ -695,12 +695,12 @@ const modelStackDeploymentsMetadataResponse = z.looseObject({
 });
 const modelScheduledAction1 = z.looseObject({
 	created: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	kind: z.string().nullish(),
 	lastExecuted: z.string().nullish(),
 	modified: z.string().nullish(),
 	nextExecution: z.string().nullish(),
-	orgID: z.string().nullish(),
+	orgID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	paused: z.boolean().nullish(),
 	scheduleCron: z.string().nullish(),
 	scheduleOnce: z.string().nullish(),
@@ -710,21 +710,21 @@ const modelListScheduledActionsResponse = z.looseObject({
 });
 const modelScheduledAction = z.looseObject({
 	created: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	kind: z.string().nullish(),
 	lastExecuted: z.string().nullish(),
 	modified: z.string().nullish(),
 	nextExecution: z.string().nullish(),
-	orgID: z.string().nullish(),
+	orgID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	paused: z.boolean().nullish(),
 	scheduleCron: z.string().nullish(),
 	scheduleOnce: z.string().nullish(),
 });
 const modelScheduledActionHistoryEvent1 = z.looseObject({
 	executed: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	result: z.string().nullish(),
-	scheduledActionID: z.string().nullish(),
+	scheduledActionID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version: numeric.nullish(),
 });
 const modelListScheduledActionHistoryResponse = z.looseObject({
@@ -744,7 +744,7 @@ const modelDeploymentJob1 = z.looseObject({
 });
 const modelDeploymentRole2 = z.looseObject({
 	defaultIdentifier: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 });
 const modelDeploymentRunsAs1 = z.looseObject({
@@ -753,7 +753,7 @@ const modelDeploymentRunsAs1 = z.looseObject({
 });
 const modelGetDeploymentResponse = z.looseObject({
 	created: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	initiator: z.string().nullish(),
 	jobs: z.array(modelDeploymentJob1).nullish(),
 	latestVersion: numeric.nullish(),
@@ -784,7 +784,7 @@ const modelUpdateInfo = z.looseObject({
 	latestVersion: numeric.nullish(),
 	policyPacks: z.array(modelAppPolicyPackMetadata1).nullish(),
 	requestedBy: modelUserInfo1.nullish(),
-	updateID: z.string().nullish(),
+	updateID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version: numeric.nullish(),
 });
 const modelAppUpdateEvent1 = z.looseObject({
@@ -808,15 +808,15 @@ const modelListDownstreamStackReferencesResponse = z.looseObject({
 const modelDriftRunUpdate2 = z.looseObject({
 	modified: z.string().nullish(),
 	status: z.string().nullish(),
-	updateId: z.string().nullish(),
+	updateId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const modelDriftRun1 = z.looseObject({
 	created: z.string().nullish(),
-	deploymentId: z.string().nullish(),
+	deploymentId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	deploymentVersion: numeric.nullish(),
 	detectUpdate: modelDriftRunUpdate2.nullish(),
 	driftDetected: z.boolean().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	remediateUpdate: modelDriftRunUpdate2.nullish(),
 	status: z.string().nullish(),
 });
@@ -828,15 +828,15 @@ const modelListDriftRunsResponse = z.looseObject({
 const modelDriftRunUpdate1 = z.looseObject({
 	modified: z.string().nullish(),
 	status: z.string().nullish(),
-	updateId: z.string().nullish(),
+	updateId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const modelDriftRun = z.looseObject({
 	created: z.string().nullish(),
-	deploymentId: z.string().nullish(),
+	deploymentId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	deploymentVersion: numeric.nullish(),
 	detectUpdate: modelDriftRunUpdate1.nullish(),
 	driftDetected: z.boolean().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	remediateUpdate: modelDriftRunUpdate1.nullish(),
 	status: z.string().nullish(),
 });
@@ -850,7 +850,7 @@ const modelStackNotificationSettings1 = z.looseObject({
 	notifyUpdateSuccess: z.boolean().nullish(),
 });
 const modelStackMetadata = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	notificationSettings: modelStackNotificationSettings1.nullish(),
 	orgName: z.string().nullish(),
 	ownedBy: modelUserInfo1.nullish(),
@@ -885,7 +885,7 @@ const modelResource2 = z.looseObject({
 	deletedWith: z.string().nullish(),
 	dependencies: z.array(z.string()).nullish(),
 	external: z.boolean().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	initErrors: z.array(z.string()).nullish(),
 	parent: z.string().nullish(),
 	protect: z.boolean().nullish(),
@@ -942,7 +942,7 @@ const modelUpdateInfo1 = z.looseObject({
 	latestVersion: numeric.nullish(),
 	policyPacks: z.array(modelAppPolicyPackMetadata2).nullish(),
 	requestedBy: modelUserInfo2.nullish(),
-	updateID: z.string().nullish(),
+	updateID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version: numeric.nullish(),
 });
 const modelGetStackUpdatesResponse = z.looseObject({
@@ -985,7 +985,7 @@ const requestCreateChangeGateRequest = z.looseObject({
 });
 const responseChangeGate = z.looseObject({
 	enabled: z.boolean().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	rule: jsonObject.nullish(),
 	target: jsonObject.nullish(),
@@ -1020,7 +1020,7 @@ const requestSubmitChangeRequestRequest = z.looseObject({
 	description: z.string().optional(),
 });
 const requestAWSSetupRequest = z.looseObject({
-	accessKeyId: z.string(),
+	accessKeyId: z.union([z.string().min(1), z.number().int()]),
 	environmentName: z.string().optional(),
 	oidcRoleName: z.string(),
 	policyArn: z.string(),
@@ -1041,40 +1041,40 @@ const requestAWSSSOInitiateRequest = z.looseObject({
 	startUrl: z.string(),
 });
 const responseAWSSSOInitiateResponse = z.looseObject({
-	sessionId: z.string().nullish(),
+	sessionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	url: z.string().nullish(),
 	userCode: z.string().nullish(),
 });
 const requestAWSSSOSetupRequest = z.looseObject({
-	accountId: z.string(),
+	accountId: z.union([z.string().min(1), z.number().int()]),
 	accountRoleName: z.string(),
 	environmentName: z.string().optional(),
 	oidcRoleName: z.string(),
 	policyArn: z.string(),
 	projectName: z.string().optional(),
 	region: z.string(),
-	sessionId: z.string(),
+	sessionId: z.union([z.string().min(1), z.number().int()]),
 });
 const requestAzureSetupRequest = z.looseObject({
 	appDisplayName: z.string().optional(),
-	appObjectId: z.string().optional(),
-	armSessionId: z.string(),
+	appObjectId: z.union([z.string().min(1), z.number().int()]).optional(),
+	armSessionId: z.union([z.string().min(1), z.number().int()]),
 	azureEnvironmentInfos: z.array(jsonObject),
-	graphSessionId: z.string(),
-	servicePrincipalId: z.string().optional(),
+	graphSessionId: z.union([z.string().min(1), z.number().int()]),
+	servicePrincipalId: z.union([z.string().min(1), z.number().int()]).optional(),
 });
 const requestCompleteOAuthRequest = z.looseObject({
 	code: z.string(),
 	provider: jsonObject,
-	sessionID: z.string(),
+	sessionID: z.union([z.string().min(1), z.number().int()]),
 });
 const requestGCPSetupRequest = z.looseObject({
 	gcpEnvironmentInfo: jsonObject,
-	oauthSessionId: z.string(),
+	oauthSessionId: z.union([z.string().min(1), z.number().int()]),
 });
 const requestInitiateOAuthRequest = z.looseObject({ provider: jsonObject });
 const responseInitiateOAuthResponse = z.looseObject({
-	sessionID: z.string().nullish(),
+	sessionID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	url: z.string().nullish(),
 });
 const responseContextSchema = z.looseObject({ schema: jsonObject.nullish() });
@@ -1109,7 +1109,7 @@ const requestCloneEnvironmentRequest = z.looseObject({
 	version: z.number().int().optional(),
 });
 const responseChangeRequestRef = z.looseObject({
-	changeRequestId: z.string().nullish(),
+	changeRequestId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	latestRevisionNumber: numeric.nullish(),
 });
 const requestWebhook = z.looseObject({
@@ -1193,7 +1193,7 @@ const responseWebhookResponse = z.looseObject({
 });
 const responseWebhookDelivery = z.looseObject({
 	duration: numeric.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	kind: z.string().nullish(),
 	payload: z.string().nullish(),
 	requestHeaders: z.string().nullish(),
@@ -1206,7 +1206,7 @@ const responseWebhookDelivery = z.looseObject({
 const responseEnvironmentMetadata = z.looseObject({
 	activeChangeRequest: jsonObject.nullish(),
 	gatedActions: z.array(z.string()).nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	managedByStack: z.string().nullish(),
 	oidcSubjectV2: z.string().nullish(),
 	openRequestNeeded: z.boolean().nullish(),
@@ -1236,12 +1236,12 @@ const requestCreateEnvironmentScheduleRequest = z.looseObject({
 const responseScheduledAction = z.looseObject({
 	created: z.string().nullish(),
 	definition: jsonObject.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	kind: z.string().nullish(),
 	lastExecuted: z.string().nullish(),
 	modified: z.string().nullish(),
 	nextExecution: z.string().nullish(),
-	orgID: z.string().nullish(),
+	orgID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	paused: z.boolean().nullish(),
 	scheduleCron: z.string().nullish(),
 	scheduleOnce: z.string().nullish(),
@@ -1330,8 +1330,12 @@ const responseGraphQueryResponse = z.looseObject({
 const requestUpdateOrganizationRequest = z.looseObject({
 	setAiEnablement: z.string().optional(),
 	setDefaultAccountPermission: z.number().int().optional(),
-	setDefaultAgentPoolID: z.string().optional(),
-	setDefaultDeploymentRoleId: z.string().optional(),
+	setDefaultAgentPoolID: z
+		.union([z.string().min(1), z.number().int()])
+		.optional(),
+	setDefaultDeploymentRoleId: z
+		.union([z.string().min(1), z.number().int()])
+		.optional(),
 	setDefaultEnvironmentPermission: z
 		.enum(['none', 'read', 'open', 'write', 'admin'])
 		.optional(),
@@ -1359,13 +1363,15 @@ const responseOrganizationMetadata = z.looseObject({
 	backingOrgLogin: z.string().nullish(),
 	created: z.string().nullish(),
 	defaultAccountPermission: numeric.nullish(),
-	defaultDeploymentRoleId: z.string().nullish(),
+	defaultDeploymentRoleId: z
+		.union([z.string().min(1), z.number().int()])
+		.nullish(),
 	defaultEnvironmentPermission: z.string().nullish(),
-	defaultRoleId: z.string().nullish(),
+	defaultRoleId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	defaultStackPermission: numeric.nullish(),
 	environmentCount: numeric.nullish(),
 	features: jsonObject.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	insightsBillingAccepted: z.boolean().nullish(),
 	insightsTrialEnd: numeric.nullish(),
 	insightsTrialUsingPolicy: z.boolean().nullish(),
@@ -1407,7 +1413,7 @@ const requestCreateOrgAgentPoolRequest = z.looseObject({
 	name: z.string(),
 });
 const responseCreateAccessTokenResponse = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const responsePatchOrgAgentPoolResponse = z.looseObject({
 	description: z.string().nullish(),
@@ -1415,7 +1421,7 @@ const responsePatchOrgAgentPoolResponse = z.looseObject({
 });
 const requestEntityInstance = z.looseObject({
 	context: jsonObject,
-	id: z.string(),
+	id: z.union([z.string().min(1), z.number().int()]),
 });
 const responseEntityAssignmentsResponse = z.looseObject({
 	assignments: z.array(jsonObject).nullish(),
@@ -1423,9 +1429,9 @@ const responseEntityAssignmentsResponse = z.looseObject({
 });
 const requestUpdateEntityAssignmentRequest = z.looseObject({
 	context: jsonObject,
-	id: z.string(),
-	permissionSetId: z.string().optional(),
-	userId: z.string(),
+	id: z.union([z.string().min(1), z.number().int()]),
+	permissionSetId: z.union([z.string().min(1), z.number().int()]).optional(),
+	userId: z.union([z.string().min(1), z.number().int()]),
 });
 const responseUpdateEntityAssignmentResponse = z.looseObject({
 	assignment: jsonObject.nullish(),
@@ -1439,7 +1445,7 @@ const responseListAuditLogEventTypesResponse = z.looseObject({
 });
 const responseAuthPolicy = z.looseObject({
 	created: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	modified: z.string().nullish(),
 	policies: z.array(jsonObject).nullish(),
 	version: numeric.nullish(),
@@ -1462,19 +1468,19 @@ const requestCustomerManagedKeyInput = z.looseObject({
 });
 const responseCustomerManagedKey = z.looseObject({
 	awsKms: jsonObject.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	keyType: z.string().nullish(),
 	name: z.string().nullish(),
 	state: z.string().nullish(),
 });
 const requestDisableCustomerManagedKeyRequest = z.looseObject({
-	destID: z.string(),
+	destID: z.union([z.string().min(1), z.number().int()]),
 });
 const requestCreateCoherenceWindowSubgroupRequest = z.looseObject({
 	size: z.number().int().min(1).max(65535),
 });
 const responseCreateCoherenceWindowSubgroupResponse = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const responseGetResourceCountSummaryResponse = z.looseObject({
 	summary: z.array(jsonObject).nullish(),
@@ -1498,17 +1504,17 @@ const requestCreateOrganizationInviteRequest = z.looseObject({
 		'builder',
 		'maintainer',
 	]),
-	roleId: z.string().optional(),
+	roleId: z.union([z.string().min(1), z.number().int()]).optional(),
 });
 const responseCreateOrganizationInviteResponse = z.looseObject({
 	acceptInviteUrl: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestResendOrganizationInviteRequest = z.looseObject({
 	token: z.string().optional(),
 });
 const requestUpdateOrganizationMemberRequest = z.looseObject({
-	fgaRoleId: z.string().optional(),
+	fgaRoleId: z.union([z.string().min(1), z.number().int()]).optional(),
 	name: z.string().optional(),
 	role: z
 		.enum([
@@ -1581,7 +1587,7 @@ const requestOidcIssuerRegistrationRequest = z.looseObject({
 });
 const responseOidcIssuerRegistrationResponse = z.looseObject({
 	created: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	issuer: z.string().nullish(),
 	jwks: jsonObject.nullish(),
 	lastUsed: z.string().nullish(),
@@ -1608,11 +1614,11 @@ const requestCreatePolicyExceptionRequest = z.looseObject({
 	reason: z.string(),
 });
 const responsePolicyException = z.looseObject({
-	changeRequestId: z.string().nullish(),
+	changeRequestId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	createdAt: z.string().nullish(),
 	createdBy: jsonObject.nullish(),
 	expiresAt: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	match: z.array(jsonObject).nullish(),
 	policyPack: z.string().nullish(),
 	reason: z.string().nullish(),
@@ -1677,7 +1683,7 @@ const requestUpdatePolicyIssueRequest = z.looseObject({
 });
 const requestNewPolicyGroupRequest = z.looseObject({
 	accountMatchRule: jsonObject.optional(),
-	agentPoolId: z.string().optional(),
+	agentPoolId: z.union([z.string().min(1), z.number().int()]).optional(),
 	entityType: z.enum(['stacks', 'accounts']).optional(),
 	mode: z.enum(['audit', 'preventative']).optional(),
 	name: z.string(),
@@ -1712,7 +1718,7 @@ const requestUpdatePolicyGroupRequest = z.looseObject({
 	removePolicyPack: jsonObject.optional(),
 	removeStack: jsonObject.optional(),
 	accountMatchRule: jsonObject.optional(),
-	agentPoolId: z.string().optional(),
+	agentPoolId: z.union([z.string().min(1), z.number().int()]).optional(),
 	removeAccountMatchRule: z.boolean().optional(),
 	removeStackMatchRule: z.boolean().optional(),
 	stackMatchRule: jsonObject.optional(),
@@ -1772,11 +1778,11 @@ const responsePermissionDescriptorRecord = z.looseObject({
 	uxPurpose: z.string().nullish(),
 	created: z.string().nullish(),
 	defaultIdentifier: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	isCompatibilityRole: z.boolean().nullish(),
 	isOrgDefault: z.boolean().nullish(),
 	modified: z.string().nullish(),
-	orgId: z.string().nullish(),
+	orgId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version: numeric.nullish(),
 });
 const requestUpdateRoleRequest = z.looseObject({
@@ -1785,7 +1791,7 @@ const requestUpdateRoleRequest = z.looseObject({
 	name: z.string().optional(),
 });
 const responseSAMLOrganization = z.looseObject({
-	entityId: z.string().nullish(),
+	entityId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	idpSsoDescriptor: z.string().nullish(),
 	nameIdFormat: z.string().nullish(),
 	organization: jsonObject.nullish(),
@@ -1845,7 +1851,7 @@ const requestAddServiceItemsRequest = z.looseObject({
 	items: z.array(jsonObject),
 });
 const requestCreateGitHubTeamRequest = z.looseObject({
-	githubTeamID: z.number().int(),
+	githubTeamID: z.union([z.string().min(1), z.number().int()]),
 });
 const responseTeam = z.looseObject({
 	accounts: z.array(jsonObject).nullish(),
@@ -1888,7 +1894,7 @@ const responseTemplateSource = z.looseObject({
 	destination: jsonObject.nullish(),
 	destinationURL: z.string().nullish(),
 	error: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	isValid: z.boolean().nullish(),
 	name: z.string().nullish(),
 	sourceURL: z.string().nullish(),
@@ -1901,7 +1907,7 @@ const requestStartPackagePublishRequest = z.looseObject({
 	version: z.string(),
 });
 const responseStartPackagePublishResponse = z.looseObject({
-	operationID: z.string().nullish(),
+	operationID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	uploadURLs: jsonObject.nullish(),
 });
 const responsePackageMetadata = z.looseObject({
@@ -1928,7 +1934,7 @@ const responsePackageMetadata = z.looseObject({
 	visibility: z.string().nullish(),
 });
 const requestPublishPackageVersionCompleteRequest = z.looseObject({
-	operationID: z.string(),
+	operationID: z.union([z.string().min(1), z.number().int()]),
 });
 const responseGetPackageDocsResponse = z.looseObject({
 	constructorSyntax: z.array(jsonObject).nullish(),
@@ -1995,7 +2001,7 @@ const requestStartTemplatePublishRequest = z.looseObject({
 	version: z.string(),
 });
 const responseStartTemplatePublishResponse = z.looseObject({
-	operationID: z.string().nullish(),
+	operationID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	uploadURLs: jsonObject.nullish(),
 });
 const responseGetTemplateResponse = z.looseObject({
@@ -2016,7 +2022,7 @@ const responseGetTemplateResponse = z.looseObject({
 	visibility: z.string().nullish(),
 });
 const requestPublishTemplateVersionCompleteRequest = z.looseObject({
-	operationID: z.string(),
+	operationID: z.union([z.string().min(1), z.number().int()]),
 });
 const responseGetTemplateReadmeResponse = z.looseObject({
 	content: z.array(jsonObject).nullish(),
@@ -2078,7 +2084,7 @@ const responseAppBeginUpdateResponse = z.looseObject({
 	messages: z.array(jsonObject).nullish(),
 	requiredPolicies: z.array(jsonObject).nullish(),
 	stack: jsonObject.nullish(),
-	updateID: z.string().nullish(),
+	updateID: z.union([z.string().min(1), z.number().int()]).nullish(),
 	version: numeric.nullish(),
 });
 const requestCreateScheduledDriftDeploymentRequest = z.looseObject({
@@ -2109,7 +2115,7 @@ const responseAppUpdateProgramResponse = z.looseObject({
 	aiSettings: jsonObject.nullish(),
 	messages: z.array(jsonObject).nullish(),
 	requiredPolicies: z.array(jsonObject).nullish(),
-	updateID: z.string().nullish(),
+	updateID: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestAppStartUpdateRequest = z.looseObject({
 	journalVersion: z.number().int().optional(),
@@ -2144,7 +2150,7 @@ const requestAppStackRenameRequest = z.looseObject({
 	newProject: z.string(),
 });
 const responseAppImportStackResponse = z.looseObject({
-	updateId: z.string().nullish(),
+	updateId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	warnings: z.array(z.string()).nullish(),
 });
 const requestStackTag = z.looseObject({
@@ -2184,7 +2190,7 @@ const responseUser = z.looseObject({
 	email: z.string().nullish(),
 	githubLogin: z.string().nullish(),
 	hasMFA: z.boolean().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	identities: z.array(z.string()).nullish(),
 	isAgent: z.boolean().nullish(),
 	isManagedByMultiOrg: z.boolean().nullish(),
@@ -2210,7 +2216,7 @@ const requestCreateAgentAutomationV2Request = z.looseObject({
 });
 const responseAgentAutomationV2 = z.looseObject({
 	asyncTriggerType: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	kind: z.string().nullish(),
 	lastExecuted: z.string().nullish(),
 	lastRunStatus: z.string().nullish(),
@@ -2240,7 +2246,7 @@ export const pulumiEndpointInputSchemas = {
 		maxResults: z.number().int().optional(),
 		organization: z.string().min(1).optional(),
 		project: z.string().min(1).optional(),
-		roleID: z.string().min(1).optional(),
+		roleID: z.union([z.string().min(1), z.number().int()]).optional(),
 		tagName: z.string().min(1).optional(),
 		tagValue: z.string().min(1).optional(),
 	}),
@@ -2248,12 +2254,12 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		continuationToken: z.string().min(1).optional(),
 		count: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
+		entityId: z.union([z.string().min(1), z.number().int()]).optional(),
 		entityType: z.string().min(1).optional(),
 	}),
 	'changes.get': z.strictObject({
 		orgName: z.string().min(1),
-		changeRequestID: z.string().min(1),
+		changeRequestID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'organizations.get': z.strictObject({ orgName: z.string().min(1) }),
 	'organizations.listOrgAgentPool': z.strictObject({
@@ -2261,11 +2267,11 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'organizations.getAgentPool': z.strictObject({
 		orgName: z.string().min(1),
-		poolId: z.string().min(1),
+		poolId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'organizations.listAgentPoolStacks': z.strictObject({
 		orgName: z.string().min(1),
-		poolId: z.string().min(1),
+		poolId: z.union([z.string().min(1), z.number().int()]),
 		continuationToken: z.string().min(1).optional(),
 		count: z.number().int().min(1).max(500).optional(),
 	}),
@@ -2300,7 +2306,7 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'organizations.getOrgInvite': z.strictObject({
 		orgName: z.string().min(1),
-		inviteID: z.string().min(1),
+		inviteID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'organizations.listMembers': z.strictObject({
 		orgName: z.string().min(1),
@@ -2372,15 +2378,15 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'organizations.getRole': z.strictObject({
 		orgName: z.string().min(1),
-		roleID: z.string().min(1),
+		roleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'organizations.listTeamsWithRole': z.strictObject({
 		orgName: z.string().min(1),
-		roleID: z.string().min(1),
+		roleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'organizations.listUsersWithRole': z.strictObject({
 		orgName: z.string().min(1),
-		roleID: z.string().min(1),
+		roleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'organizations.listServices': z.strictObject({
 		orgName: z.string().min(1),
@@ -2472,13 +2478,13 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.listScheduledDeploymentHistory': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.getDeploymentVersion': z.strictObject({
 		orgName: z.string().min(1),
@@ -2490,19 +2496,19 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		deploymentId: z.string().min(1),
+		deploymentId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.getDeploymentUpdates': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		deploymentId: z.string().min(1),
+		deploymentId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.getUpdateStatusForDestroy': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		continuationToken: z.string().min(1).optional(),
 	}),
 	'stacks.listDownstreamStackReferences': z.strictObject({
@@ -2521,7 +2527,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		driftRunId: z.string().min(1),
+		driftRunId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.getDriftStatus': z.strictObject({
 		orgName: z.string().min(1),
@@ -2548,26 +2554,26 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		continuationToken: z.string().min(1).optional(),
 	}),
 	'stacks.getPreview': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.getPreviewSummary': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.getUpdateStatusForRefresh': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		continuationToken: z.string().min(1).optional(),
 	}),
 	'stacks.getResourceCount': z.strictObject({
@@ -2608,7 +2614,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		continuationToken: z.string().min(1).optional(),
 	}),
 	'stacks.getLatestStackUpdate': z.strictObject({
@@ -2681,52 +2687,54 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'changeGates.deleteGate': z.strictObject({
 		orgName: z.string().min(1),
-		gateID: z.string().min(1),
+		gateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'changeGates.readGate': z.strictObject({
 		orgName: z.string().min(1),
-		gateID: z.string().min(1),
+		gateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'changeGates.updateGate': z.strictObject({
 		orgName: z.string().min(1),
-		gateID: z.string().min(1),
+		gateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestUpdateChangeGateRequest,
 	}),
 	'changeRequests.update': z.strictObject({
 		orgName: z.string().min(1),
-		changeRequestID: z.string().min(1),
+		changeRequestID: z.union([z.string().min(1), z.number().int()]),
 		body: requestUpdateChangeRequestRequest,
 	}),
 	'changeRequests.apply': z.strictObject({
 		orgName: z.string().min(1),
-		changeRequestID: z.string().min(1),
+		changeRequestID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'changeRequests.unapprove': z.strictObject({
 		orgName: z.string().min(1),
-		changeRequestID: z.string().min(1),
+		changeRequestID: z.union([z.string().min(1), z.number().int()]),
 		body: requestUnapproveChangeRequestRequest,
 	}),
 	'changeRequests.approve': z.strictObject({
 		orgName: z.string().min(1),
-		changeRequestID: z.string().min(1),
+		changeRequestID: z.union([z.string().min(1), z.number().int()]),
 		body: requestApproveChangeRequestRequest,
 	}),
 	'changeRequests.close': z.strictObject({
 		orgName: z.string().min(1),
-		changeRequestID: z.string().min(1),
+		changeRequestID: z.union([z.string().min(1), z.number().int()]),
 		body: requestCloseChangeRequestRequest,
 	}),
 	'changeRequests.addComment': z.strictObject({
 		orgName: z.string().min(1),
-		changeRequestID: z.string().min(1),
+		changeRequestID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAddChangeRequestCommentRequest,
 	}),
 	'changeRequests.submit': z.strictObject({
 		orgName: z.string().min(1),
-		changeRequestID: z.string().min(1),
+		changeRequestID: z.union([z.string().min(1), z.number().int()]),
 		body: requestSubmitChangeRequestRequest,
 	}),
-	'deployments.getStatus': z.strictObject({ deploymentId: z.string().min(1) }),
+	'deployments.getStatus': z.strictObject({
+		deploymentId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'esc.configureAws': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestAWSSetupRequest,
@@ -2734,7 +2742,7 @@ export const pulumiEndpointInputSchemas = {
 	'esc.configureAwsSsoListAccounts': z.strictObject({
 		orgName: z.string().min(1),
 		region: z.string().optional(),
-		sessionId: z.string().optional(),
+		sessionId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'esc.configureAwsSso': z.strictObject({
 		orgName: z.string().min(1),
@@ -2742,7 +2750,7 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'esc.azureListAccounts': z.strictObject({
 		orgName: z.string().min(1),
-		armSessionId: z.string().optional(),
+		armSessionId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'esc.azureSetup': z.strictObject({
 		orgName: z.string().min(1),
@@ -2750,8 +2758,10 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'esc.configureGcpListAccounts': z.strictObject({
 		orgName: z.string().min(1),
-		gcpOrganizationId: z.string().optional(),
-		oauthSessionId: z.string().optional(),
+		gcpOrganizationId: z
+			.union([z.string().min(1), z.number().int()])
+			.optional(),
+		oauthSessionId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'esc.configureGcp': z.strictObject({
 		orgName: z.string().min(1),
@@ -2769,7 +2779,7 @@ export const pulumiEndpointInputSchemas = {
 		continuationToken: z.string().optional(),
 		includeReferrerMetadata: z.boolean().optional(),
 		maxResults: z.number().int().optional(),
-		roleID: z.string().optional(),
+		roleID: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'esc.createEnvironment': z.strictObject({
 		orgName: z.string().min(1),
@@ -2807,7 +2817,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
-		changeRequestID: z.string().min(1),
+		changeRequestID: z.union([z.string().min(1), z.number().int()]),
 		body: z.string().min(1),
 	}),
 	'esc.createWebhook': z.strictObject({
@@ -2863,32 +2873,32 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'esc.updateEnvironmentSchedule': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateEnvironmentScheduleRequest,
 	}),
 	'esc.listEnvironmentScheduleHistory': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'esc.pauseEnvironmentSchedule': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'esc.resumeEnvironmentSchedule': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'esc.listEnvironmentTags': z.strictObject({
 		orgName: z.string().min(1),
@@ -2996,12 +3006,12 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'agentPools.deleteOrgAgentPool': z.strictObject({
 		orgName: z.string().min(1),
-		poolId: z.string().min(1),
+		poolId: z.union([z.string().min(1), z.number().int()]),
 		force: z.boolean().optional(),
 	}),
 	'agentPools.patchOrgAgentPool': z.strictObject({
 		orgName: z.string().min(1),
-		poolId: z.string().min(1),
+		poolId: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateOrgAgentPoolRequest,
 	}),
 	'assignments.listEntityAssignments': z.strictObject({
@@ -3038,11 +3048,11 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'auth.getPolicy': z.strictObject({
 		orgName: z.string().min(1),
-		issuerId: z.string().min(1),
+		issuerId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'auth.updatePolicy': z.strictObject({
 		orgName: z.string().min(1),
-		policyId: z.string().min(1),
+		policyId: z.union([z.string().min(1), z.number().int()]),
 		body: requestAuthPolicyUpdateRequest,
 	}),
 	'billing.startOrganizationTrial': z.strictObject({
@@ -3068,22 +3078,22 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'cmk.setDefaultOrganizationKey': z.strictObject({
 		orgName: z.string().min(1),
-		keyID: z.string().min(1),
+		keyID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'cmk.disableOrganizationKey': z.strictObject({
 		orgName: z.string().min(1),
-		keyID: z.string().min(1),
+		keyID: z.union([z.string().min(1), z.number().int()]),
 		body: requestDisableCustomerManagedKeyRequest,
 	}),
 	'coherenceWindows.createSubgroup': z.strictObject({
 		orgName: z.string().min(1),
-		windowID: z.string().min(1),
+		windowID: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateCoherenceWindowSubgroupRequest,
 	}),
 	'coherenceWindows.closeCoherenceWindowSubgroup': z.strictObject({
 		orgName: z.string().min(1),
-		windowID: z.string().min(1),
-		subgroupID: z.string().min(1),
+		windowID: z.union([z.string().min(1), z.number().int()]),
+		subgroupID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'deployments.pauseOrgDeployments': z.strictObject({
 		orgName: z.string().min(1),
@@ -3136,15 +3146,15 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'invites.cancelOrgInvite': z.strictObject({
 		orgName: z.string().min(1),
-		inviteID: z.string().min(1),
+		inviteID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'invites.acceptOrgInvite': z.strictObject({
 		orgName: z.string().min(1),
-		inviteID: z.string().min(1),
+		inviteID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'invites.resendOrgInvite': z.strictObject({
 		orgName: z.string().min(1),
-		inviteID: z.string().min(1),
+		inviteID: z.union([z.string().min(1), z.number().int()]),
 		body: requestResendOrganizationInviteRequest,
 	}),
 	'members.deleteOrganizationMember': z.strictObject({
@@ -3170,7 +3180,7 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'neo.getOrgNeoTokenBudget': z.strictObject({
 		orgName: z.string().min(1),
-		taskId: z.string().optional(),
+		taskId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'neo.deleteUsageCap': z.strictObject({ orgName: z.string().min(1) }),
 	'neo.getUsageCap': z.strictObject({ orgName: z.string().min(1) }),
@@ -3188,20 +3198,20 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'oidc.deleteIssuer': z.strictObject({
 		orgName: z.string().min(1),
-		issuerId: z.string().min(1),
+		issuerId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'oidc.getIssuer': z.strictObject({
 		orgName: z.string().min(1),
-		issuerId: z.string().min(1),
+		issuerId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'oidc.updateIssuer': z.strictObject({
 		orgName: z.string().min(1),
-		issuerId: z.string().min(1),
+		issuerId: z.union([z.string().min(1), z.number().int()]),
 		body: requestOidcIssuerUpdateRequest,
 	}),
 	'oidc.regenerateThumbprints': z.strictObject({
 		orgName: z.string().min(1),
-		issuerId: z.string().min(1),
+		issuerId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'policy.listExceptions': z.strictObject({
 		orgName: z.string().min(1),
@@ -3218,11 +3228,11 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'policy.removeException': z.strictObject({
 		orgName: z.string().min(1),
-		exceptionId: z.string().min(1),
+		exceptionId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'policy.getException': z.strictObject({
 		orgName: z.string().min(1),
-		exceptionId: z.string().min(1),
+		exceptionId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'policy.listFindings': z.strictObject({
 		orgName: z.string().min(1),
@@ -3245,11 +3255,11 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'policy.getFinding': z.strictObject({
 		orgName: z.string().min(1),
-		findingId: z.string().min(1),
+		findingId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'policy.updateFinding': z.strictObject({
 		orgName: z.string().min(1),
-		findingId: z.string().min(1),
+		findingId: z.union([z.string().min(1), z.number().int()]),
 		body: requestUpdatePolicyIssueRequest,
 	}),
 	'policygroups.newPolicyGroup': z.strictObject({
@@ -3315,7 +3325,7 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'restoreStack.restoreDeletedStack': z.strictObject({
 		orgName: z.string().min(1),
-		programID: z.string().min(1),
+		programID: z.union([z.string().min(1), z.number().int()]),
 		body: requestRestoreDeletedStackRequest,
 	}),
 	'roles.create': z.strictObject({
@@ -3326,17 +3336,17 @@ export const pulumiEndpointInputSchemas = {
 	'roles.listAvailableScopes': z.strictObject({ orgName: z.string().min(1) }),
 	'roles.delete': z.strictObject({
 		orgName: z.string().min(1),
-		roleID: z.string().min(1),
+		roleID: z.union([z.string().min(1), z.number().int()]),
 		force: z.boolean().optional(),
 	}),
 	'roles.update': z.strictObject({
 		orgName: z.string().min(1),
-		roleID: z.string().min(1),
+		roleID: z.union([z.string().min(1), z.number().int()]),
 		body: requestUpdateRoleRequest,
 	}),
 	'roles.updateOrganizationDefaultRole': z.strictObject({
 		orgName: z.string().min(1),
-		roleID: z.string().min(1),
+		roleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'saml.getSamlOrganization': z.strictObject({ orgName: z.string().min(1) }),
 	'saml.updateSamlOrganization': z.strictObject({
@@ -3446,12 +3456,12 @@ export const pulumiEndpointInputSchemas = {
 	'teams.deleteRole': z.strictObject({
 		orgName: z.string().min(1),
 		teamName: z.string().min(1),
-		roleID: z.string().min(1),
+		roleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'teams.updateRoles': z.strictObject({
 		orgName: z.string().min(1),
 		teamName: z.string().min(1),
-		roleID: z.string().min(1),
+		roleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'template.getProjectTemplate': z.strictObject({ orgName: z.string().min(1) }),
 	'template.getOrgTemplateDownload': z.strictObject({
@@ -3466,11 +3476,11 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'templates.deleteOrgTemplateCollection': z.strictObject({
 		orgName: z.string().min(1),
-		templateID: z.string().min(1),
+		templateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'templates.updateOrgTemplateCollection': z.strictObject({
 		orgName: z.string().min(1),
-		templateID: z.string().min(1),
+		templateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestUpsertOrgTemplateSourceRequest,
 	}),
 	'registry.postPublishPackageVersion': z.strictObject({
@@ -3682,11 +3692,22 @@ export const pulumiEndpointInputSchemas = {
 		name: z.string().min(1),
 		version: z.string().min(1),
 	}),
-	'stacks.create': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		body: requestAppCreateStackRequest,
-	}),
+	'stacks.create': z
+		.strictObject({
+			orgName: z.string().min(1),
+			projectName: z.string().min(1),
+			body: requestAppCreateStackRequest,
+		})
+		.refine(
+			(v) =>
+				!['teams', 'state', 'config', 'createManagedEnvironment'].some(
+					(key) => v.body && Object.hasOwn(v.body, key),
+				),
+			{
+				message:
+					'Use stacks.createWithAccess to change teams, state, config, createManagedEnvironment',
+			},
+		),
 	'stacks.delete': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
@@ -3737,7 +3758,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateScheduledDriftDeploymentRequest,
 	}),
 	'stacks.pauseStackDeployments': z.strictObject({
@@ -3760,26 +3781,26 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.updateScheduledDeployment': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateScheduledDeploymentRequest,
 	}),
 	'stacks.pauseScheduledDeployment': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.resumeScheduledDeployment': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.createScheduledTtlDeployment': z.strictObject({
 		orgName: z.string().min(1),
@@ -3791,14 +3812,14 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		scheduleID: z.string().min(1),
+		scheduleID: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateScheduledTTLDeploymentRequest,
 	}),
 	'stacks.cancelDeployment': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		deploymentId: z.string().min(1),
+		deploymentId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.createUpdateForDestroy': z.strictObject({
 		orgName: z.string().min(1),
@@ -3810,27 +3831,27 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppStartUpdateRequest,
 	}),
 	'stacks.cancelUpdateDestroy': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.completeUpdateDestroy': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppCompleteUpdateRequest,
 	}),
 	'stacks.createJournalEntriesDestroy': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		include_non_activated: z.boolean().optional(),
 		body: requestAppJournalEntries,
 	}),
@@ -3838,7 +3859,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppAppendUpdateLogEntryRequest,
 	}),
 	'stacks.listWebhooks': z.strictObject({
@@ -3906,27 +3927,27 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppStartUpdateRequest,
 	}),
 	'stacks.cancelUpdatePreview': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.completeUpdatePreview': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppCompleteUpdateRequest,
 	}),
 	'stacks.createJournalEntriesPreview': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		include_non_activated: z.boolean().optional(),
 		body: requestAppJournalEntries,
 	}),
@@ -3934,7 +3955,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppAppendUpdateLogEntryRequest,
 	}),
 	'stacks.createUpdateForRefresh': z.strictObject({
@@ -3947,27 +3968,27 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppStartUpdateRequest,
 	}),
 	'stacks.cancelUpdateRefresh': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.completeUpdateRefresh': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppCompleteUpdateRequest,
 	}),
 	'stacks.createJournalEntriesRefresh': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		include_non_activated: z.boolean().optional(),
 		body: requestAppJournalEntries,
 	}),
@@ -3975,7 +3996,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppAppendUpdateLogEntryRequest,
 	}),
 	'stacks.rename': z.strictObject({
@@ -4025,27 +4046,27 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppStartUpdateRequest,
 	}),
 	'stacks.cancelUpdateUpdate': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'stacks.completeUpdateUpdate': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppCompleteUpdateRequest,
 	}),
 	'stacks.createJournalEntriesUpdate': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		include_non_activated: z.boolean().optional(),
 		body: requestAppJournalEntries,
 	}),
@@ -4053,7 +4074,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
-		updateID: z.string().min(1),
+		updateID: z.union([z.string().min(1), z.number().int()]),
 		body: requestAppAppendUpdateLogEntryRequest,
 	}),
 	'stacks.getUpdates': z.strictObject({
@@ -4101,29 +4122,29 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'automations.deleteAgentAutomation': z.strictObject({
 		orgName: z.string().min(1),
-		automationID: z.string().min(1),
+		automationID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'automations.getAgentAutomation': z.strictObject({
 		orgName: z.string().min(1),
-		automationID: z.string().min(1),
+		automationID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'automations.updateAgentAutomation': z.strictObject({
 		orgName: z.string().min(1),
-		automationID: z.string().min(1),
+		automationID: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateAgentAutomationV2Request,
 	}),
 	'automations.updateAgentAutomationPaused': z.strictObject({
 		orgName: z.string().min(1),
-		automationID: z.string().min(1),
+		automationID: z.union([z.string().min(1), z.number().int()]),
 		body: requestUpdateAgentAutomationPausedRequest,
 	}),
 	'automations.runAgentAutomationOnce': z.strictObject({
 		orgName: z.string().min(1),
-		automationID: z.string().min(1),
+		automationID: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'automations.listAgentAutomationTasks': z.strictObject({
 		orgName: z.string().min(1),
-		automationID: z.string().min(1),
+		automationID: z.union([z.string().min(1), z.number().int()]),
 		archived: z.boolean().optional(),
 		continuationToken: z.string().optional(),
 		pageSize: z.number().int().optional(),
@@ -4134,7 +4155,12 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'automations.rotateAgentAutomationTriggerSecret': z.strictObject({
 		orgName: z.string().min(1),
-		automationID: z.string().min(1),
+		automationID: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'stacks.createWithAccess': z.strictObject({
+		orgName: z.string().min(1),
+		projectName: z.string().min(1),
+		body: requestAppCreateStackRequest,
 	}),
 };
 export const pulumiEndpointOutputSchemas = {
@@ -4149,10 +4175,10 @@ export const pulumiEndpointOutputSchemas = {
 	'organizations.listOrgDeployments': modelListDeploymentResponseV2,
 	'organizations.orgDeploymentsMetadata': modelOrgDeploymentsMetadataResponse,
 	'organizations.getUsageSummaryDeployCompute':
-		modelGetResourceCountSummaryResponse.nullable(),
+		modelGetResourceCountSummaryResponse.nullable().nullable(),
 	'organizations.getDeployUsageReport': z.array(modelUsageRecord),
 	'organizations.getUsageSummaryDiscoveredResourceHours':
-		modelGetResourceCountSummaryResponse.nullable(),
+		modelGetResourceCountSummaryResponse.nullable().nullable(),
 	'organizations.listOrgInvites': modelListOrganizationInvitesResponse,
 	'organizations.getOrgInvite': modelOrganizationSummaryWithRole,
 	'organizations.listMembers': modelListOrganizationMembersResponse,
@@ -4166,7 +4192,7 @@ export const pulumiEndpointOutputSchemas = {
 	'organizations.listPolicyPacksOrgs': modelAppListPolicyPacksResponse,
 	'organizations.getPolicyPack': modelAppGetPolicyPackResponse,
 	'organizations.getUsageSummaryResourceHours':
-		modelGetResourceCountSummaryResponse.nullable(),
+		modelGetResourceCountSummaryResponse.nullable().nullable(),
 	'organizations.listRoles': modelListRolesResponse,
 	'organizations.getRole': modelPermissionDescriptorRecord,
 	'organizations.listTeamsWithRole': modelListTeamsWithRoleResponse,
@@ -4222,7 +4248,7 @@ export const pulumiEndpointOutputSchemas = {
 	'stacks.listUpstreamStackReferences':
 		modelListDownstreamStackReferencesResponse,
 	'deployments.create': z.looseObject({
-		id: z.string(),
+		id: z.union([z.string().min(1), z.number().int()]),
 		version: numeric,
 		consoleUrl: z.string(),
 	}),
@@ -4327,7 +4353,7 @@ export const pulumiEndpointOutputSchemas = {
 	'hooks.redeliverOrganizationWebhookEvent': responseWebhookDelivery,
 	'hooks.pingOrganizationWebhook': responseWebhookDelivery,
 	'insightsScans.getUsageSummaryInsightsScans':
-		responseGetResourceCountSummaryResponse.nullable(),
+		responseGetResourceCountSummaryResponse.nullable().nullable(),
 	'invites.batchCreateOrgInviteEmail':
 		responseBatchCreateOrganizationInviteResponse,
 	'invites.cancelOrgInvite': z.null(),
@@ -4340,7 +4366,7 @@ export const pulumiEndpointOutputSchemas = {
 	'metadata.getOrganizationMetadata': responseOrganizationMetadata,
 	'neo.getOrgNeoTokenBudget': responseOrgNeoTokenBudget,
 	'neo.deleteUsageCap': z.null(),
-	'neo.getUsageCap': responseNeoUsageCap.nullable(),
+	'neo.getUsageCap': responseNeoUsageCap.nullable().nullable(),
 	'neo.updateUsageCap': responseNeoUsageCap,
 	'notifications.listDestinations':
 		responseListNotificationDestinationsResponse,
@@ -4500,7 +4526,7 @@ export const pulumiEndpointOutputSchemas = {
 	'user.updateDefaultOrganization': z.null(),
 	'user.deletePendingEmailChange': z.null(),
 	'user.getLatestPendingEmailChange':
-		responseGetPendingEmailVerificationResponse.nullable(),
+		responseGetPendingEmailVerificationResponse.nullable().nullable(),
 	'user.listOrgInvites': responseListOrganizationInvitesResponse,
 	'user.deleteIdentityProvider': responseUser,
 	'user.listIdentityProviderOrganizations':
@@ -4517,4 +4543,5 @@ export const pulumiEndpointOutputSchemas = {
 	'automations.listAgentAutomationTasks': responseListAgentTasksResponse,
 	'automations.rotateAgentAutomationTriggerSecret':
 		responseAgentAutomationV2TriggerSecretResponse,
+	'stacks.createWithAccess': responseAppCreateStackResponse,
 };
