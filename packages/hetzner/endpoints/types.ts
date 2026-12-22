@@ -15,9 +15,9 @@ const numeric = z.union([
 ]);
 
 export const hetznerEndpointInputSchemas = {
-	'actions.getActions': z.strictObject({ id: z.array(z.number().int()) }),
-	'actions.getAction': z.strictObject({ id: z.number().int().positive() }),
-	'certificates.listCertificates': z.strictObject({
+	'actions.list': z.strictObject({ id: z.array(z.number().int()) }),
+	'actions.get': z.strictObject({ id: z.number().int().positive() }),
+	'certificates.list': z.strictObject({
 		sort: z
 			.array(
 				z.enum([
@@ -39,7 +39,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'certificates.listCertificatesActions': z.strictObject({
+	'certificates.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -66,23 +66,23 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'certificates.getCertificatesAction': z.strictObject({
+	'certificates.getAction': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'certificates.getCertificate': z.strictObject({
+	'certificates.get': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'certificates.updateCertificate': z.strictObject({
+	'certificates.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			name: z.string().optional(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'certificates.deleteCertificate': z.strictObject({
+	'certificates.delete': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'certificates.listCertificateActions': z.strictObject({
+	'certificates.listActionsForCertificate': z.strictObject({
 		id: z.number().int().positive(),
 		sort: z
 			.array(
@@ -109,10 +109,10 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'certificates.retryCertificate': z.strictObject({
+	'certificates.retry': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'firewalls.listFirewalls': z.strictObject({
+	'firewalls.list': z.strictObject({
 		sort: z
 			.array(
 				z.enum([
@@ -133,7 +133,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'firewalls.createFirewall': z.strictObject({
+	'firewalls.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string(),
 			labels: z.record(z.string(), z.json()).optional(),
@@ -160,7 +160,7 @@ export const hetznerEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'firewalls.listFirewallsActions': z.strictObject({
+	'firewalls.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -187,21 +187,21 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'firewalls.getFirewallsAction': z.strictObject({
+	'firewalls.getAction': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'firewalls.getFirewall': z.strictObject({ id: z.number().int().positive() }),
-	'firewalls.updateFirewall': z.strictObject({
+	'firewalls.get': z.strictObject({ id: z.number().int().positive() }),
+	'firewalls.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			name: z.string().optional(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'firewalls.deleteFirewall': z.strictObject({
+	'firewalls.delete': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'firewalls.listFirewallActions': z.strictObject({
+	'firewalls.listActionsForFirewall': z.strictObject({
 		id: z.number().int().positive(),
 		sort: z
 			.array(
@@ -228,7 +228,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'firewalls.applyFirewallToResources': z.strictObject({
+	'firewalls.applyToResources': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			apply_to: z.array(
@@ -240,7 +240,7 @@ export const hetznerEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'firewalls.removeFirewallFromResources': z.strictObject({
+	'firewalls.removeFromResources': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			remove_from: z.array(
@@ -252,7 +252,7 @@ export const hetznerEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'firewalls.setFirewallRules': z.strictObject({
+	'firewalls.setRules': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			rules: z.array(
@@ -267,7 +267,7 @@ export const hetznerEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'floatingIps.listFloatingIps': z.strictObject({
+	'floatingIps.list': z.strictObject({
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
 		ip: z.string().optional(),
@@ -286,7 +286,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'floatingIps.createFloatingIp': z.strictObject({
+	'floatingIps.create': z.strictObject({
 		body: z.strictObject({
 			type: z.enum(['ipv4', 'ipv6']),
 			server: z.number().int().optional(),
@@ -296,7 +296,7 @@ export const hetznerEndpointInputSchemas = {
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'floatingIps.listFloatingIpsActions': z.strictObject({
+	'floatingIps.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -323,13 +323,13 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'floatingIps.getFloatingIpsAction': z.strictObject({
+	'floatingIps.getAction': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'floatingIps.getFloatingIp': z.strictObject({
+	'floatingIps.get': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'floatingIps.updateFloatingIp': z.strictObject({
+	'floatingIps.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			description: z.string().optional(),
@@ -337,10 +337,10 @@ export const hetznerEndpointInputSchemas = {
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'floatingIps.deleteFloatingIp': z.strictObject({
+	'floatingIps.delete': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'floatingIps.listFloatingIpActions': z.strictObject({
+	'floatingIps.listActionsForIp': z.strictObject({
 		id: z.number().int().positive(),
 		sort: z
 			.array(
@@ -367,22 +367,22 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'floatingIps.assignFloatingIp': z.strictObject({
+	'floatingIps.assign': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ server: z.number().int() }),
 	}),
-	'floatingIps.changeFloatingIpDnsPtr': z.strictObject({
+	'floatingIps.changeDnsPtr': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ ip: z.string(), dns_ptr: z.string().nullable() }),
 	}),
-	'floatingIps.changeFloatingIpProtection': z.strictObject({
+	'floatingIps.changeProtection': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ delete: z.boolean() }),
 	}),
-	'floatingIps.unassignFloatingIp': z.strictObject({
+	'floatingIps.unassign': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'images.listImages': z.strictObject({
+	'images.list': z.strictObject({
 		sort: z
 			.array(
 				z.enum([
@@ -410,7 +410,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'images.listImagesActions': z.strictObject({
+	'images.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -437,9 +437,9 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'images.getImagesAction': z.strictObject({ id: z.number().int().positive() }),
-	'images.getImage': z.strictObject({ id: z.number().int().positive() }),
-	'images.updateImage': z.strictObject({
+	'images.getAction': z.strictObject({ id: z.number().int().positive() }),
+	'images.get': z.strictObject({ id: z.number().int().positive() }),
+	'images.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			description: z.string().optional(),
@@ -447,8 +447,8 @@ export const hetznerEndpointInputSchemas = {
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'images.deleteImage': z.strictObject({ id: z.number().int().positive() }),
-	'images.listImageActions': z.strictObject({
+	'images.delete': z.strictObject({ id: z.number().int().positive() }),
+	'images.listActionsForImage': z.strictObject({
 		id: z.number().int().positive(),
 		sort: z
 			.array(
@@ -475,11 +475,11 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'images.changeImageProtection': z.strictObject({
+	'images.changeProtection': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ delete: z.boolean().optional() }),
 	}),
-	'isos.listIsos': z.strictObject({
+	'isos.list': z.strictObject({
 		name: z.string().optional(),
 		architecture: z.enum(['x86', 'arm']).optional(),
 		include_architecture_wildcard: z.boolean().optional(),
@@ -491,8 +491,8 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'isos.getIso': z.strictObject({ id: z.number().int().positive() }),
-	'loadBalancerTypes.listLoadBalancerTypes': z.strictObject({
+	'isos.get': z.strictObject({ id: z.number().int().positive() }),
+	'loadBalancerTypes.list': z.strictObject({
 		sort: z
 			.array(
 				z.enum([
@@ -521,10 +521,10 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'loadBalancerTypes.getLoadBalancerType': z.strictObject({
+	'loadBalancerTypes.get': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'loadBalancers.listLoadBalancers': z.strictObject({
+	'loadBalancers.list': z.strictObject({
 		sort: z
 			.array(
 				z.enum([
@@ -545,7 +545,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'loadBalancers.createLoadBalancer': z.strictObject({
+	'loadBalancers.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string(),
 			load_balancer_type: z.string(),
@@ -640,7 +640,7 @@ export const hetznerEndpointInputSchemas = {
 			location: z.string().optional(),
 		}),
 	}),
-	'loadBalancers.listLoadBalancersActions': z.strictObject({
+	'loadBalancers.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -667,23 +667,23 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'loadBalancers.getLoadBalancersAction': z.strictObject({
+	'loadBalancers.getAction': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'loadBalancers.getLoadBalancer': z.strictObject({
+	'loadBalancers.get': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'loadBalancers.updateLoadBalancer': z.strictObject({
+	'loadBalancers.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			name: z.string().optional(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'loadBalancers.deleteLoadBalancer': z.strictObject({
+	'loadBalancers.delete': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'loadBalancers.listLoadBalancerActions': z.strictObject({
+	'loadBalancers.listActionsForBalancer': z.strictObject({
 		id: z.number().int().positive(),
 		sort: z
 			.array(
@@ -710,7 +710,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'loadBalancers.addLoadBalancerService': z.strictObject({
+	'loadBalancers.addService': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			protocol: z.enum(['tcp', 'http', 'https']),
@@ -745,7 +745,7 @@ export const hetznerEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'loadBalancers.addLoadBalancerTarget': z.strictObject({
+	'loadBalancers.addTarget': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			type: z.enum(['server', 'label_selector', 'ip']),
@@ -757,7 +757,7 @@ export const hetznerEndpointInputSchemas = {
 			use_private_ip: z.boolean().optional(),
 		}),
 	}),
-	'loadBalancers.attachLoadBalancerToNetwork': z.strictObject({
+	'loadBalancers.attachToNetwork': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			network: z.number().int(),
@@ -765,39 +765,39 @@ export const hetznerEndpointInputSchemas = {
 			ip_range: z.string().optional(),
 		}),
 	}),
-	'loadBalancers.changeLoadBalancerAlgorithm': z.strictObject({
+	'loadBalancers.changeAlgorithm': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			type: z.enum(['round_robin', 'least_connections']),
 		}),
 	}),
-	'loadBalancers.changeLoadBalancerDnsPtr': z.strictObject({
+	'loadBalancers.changeDnsPtr': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ ip: z.string(), dns_ptr: z.string().nullable() }),
 	}),
-	'loadBalancers.changeLoadBalancerProtection': z.strictObject({
+	'loadBalancers.changeProtection': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ delete: z.boolean().optional() }),
 	}),
-	'loadBalancers.changeLoadBalancerType': z.strictObject({
+	'loadBalancers.changeType': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ load_balancer_type: z.string() }),
 	}),
-	'loadBalancers.deleteLoadBalancerService': z.strictObject({
+	'loadBalancers.deleteService': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ listen_port: z.number().int() }),
 	}),
-	'loadBalancers.detachLoadBalancerFromNetwork': z.strictObject({
+	'loadBalancers.detachFromNetwork': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ network: z.number().int() }),
 	}),
-	'loadBalancers.disableLoadBalancerPublicInterface': z.strictObject({
+	'loadBalancers.disablePublicInterface': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'loadBalancers.enableLoadBalancerPublicInterface': z.strictObject({
+	'loadBalancers.enablePublicInterface': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'loadBalancers.removeLoadBalancerTarget': z.strictObject({
+	'loadBalancers.removeTarget': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			type: z.enum(['server', 'label_selector', 'ip']),
@@ -808,7 +808,7 @@ export const hetznerEndpointInputSchemas = {
 			ip: z.strictObject({ ip: z.string() }).optional(),
 		}),
 	}),
-	'loadBalancers.updateLoadBalancerService': z.strictObject({
+	'loadBalancers.updateService': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			protocol: z.enum(['tcp', 'http', 'https']).optional(),
@@ -845,7 +845,7 @@ export const hetznerEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'loadBalancers.getLoadBalancerMetrics': z.strictObject({
+	'loadBalancers.getMetrics': z.strictObject({
 		id: z.number().int().positive(),
 		type: z.array(
 			z.enum([
@@ -859,7 +859,7 @@ export const hetznerEndpointInputSchemas = {
 		end: z.string(),
 		step: z.string().optional(),
 	}),
-	'locations.listLocations': z.strictObject({
+	'locations.list': z.strictObject({
 		name: z.string().optional(),
 		sort: z
 			.array(
@@ -869,8 +869,8 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'locations.getLocation': z.strictObject({ id: z.number().int().positive() }),
-	'networks.listNetworks': z.strictObject({
+	'locations.get': z.strictObject({ id: z.number().int().positive() }),
+	'networks.list': z.strictObject({
 		sort: z
 			.array(
 				z.enum([
@@ -891,7 +891,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'networks.createNetwork': z.strictObject({
+	'networks.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string(),
 			ip_range: z.string(),
@@ -912,7 +912,7 @@ export const hetznerEndpointInputSchemas = {
 			expose_routes_to_vswitch: z.boolean().optional(),
 		}),
 	}),
-	'networks.listNetworksActions': z.strictObject({
+	'networks.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -939,11 +939,11 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'networks.getNetworksAction': z.strictObject({
+	'networks.getAction': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'networks.getNetwork': z.strictObject({ id: z.number().int().positive() }),
-	'networks.updateNetwork': z.strictObject({
+	'networks.get': z.strictObject({ id: z.number().int().positive() }),
+	'networks.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -951,8 +951,8 @@ export const hetznerEndpointInputSchemas = {
 			expose_routes_to_vswitch: z.boolean().optional(),
 		}),
 	}),
-	'networks.deleteNetwork': z.strictObject({ id: z.number().int().positive() }),
-	'networks.listNetworkActions': z.strictObject({
+	'networks.delete': z.strictObject({ id: z.number().int().positive() }),
+	'networks.listActionsForNetwork': z.strictObject({
 		id: z.number().int().positive(),
 		sort: z
 			.array(
@@ -979,11 +979,11 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'networks.addNetworkRoute': z.strictObject({
+	'networks.addRoute': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ destination: z.string(), gateway: z.string() }),
 	}),
-	'networks.addNetworkSubnet': z.strictObject({
+	'networks.addSubnet': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			type: z.enum(['cloud', 'server', 'vswitch']),
@@ -992,23 +992,23 @@ export const hetznerEndpointInputSchemas = {
 			vswitch_id: z.number().int().optional(),
 		}),
 	}),
-	'networks.changeNetworkIpRange': z.strictObject({
+	'networks.changeIpRange': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ ip_range: z.string() }),
 	}),
-	'networks.changeNetworkProtection': z.strictObject({
+	'networks.changeProtection': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ delete: z.boolean().optional() }),
 	}),
-	'networks.deleteNetworkRoute': z.strictObject({
+	'networks.deleteRoute': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ destination: z.string(), gateway: z.string() }),
 	}),
-	'networks.deleteNetworkSubnet': z.strictObject({
+	'networks.deleteSubnet': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ ip_range: z.string() }),
 	}),
-	'networks.listNetworkMembers': z.strictObject({
+	'networks.listMembers': z.strictObject({
 		id: z.number().int().positive(),
 		type: z.array(z.enum(['server', 'load_balancer'])).optional(),
 		subnet: z.array(z.string()).optional(),
@@ -1036,7 +1036,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'placementGroups.listPlacementGroups': z.strictObject({
+	'placementGroups.list': z.strictObject({
 		sort: z
 			.array(
 				z.enum([
@@ -1058,28 +1058,28 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'placementGroups.createPlacementGroup': z.strictObject({
+	'placementGroups.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string(),
 			labels: z.record(z.string(), z.json()).optional(),
 			type: z.enum(['spread']),
 		}),
 	}),
-	'placementGroups.getPlacementGroup': z.strictObject({
+	'placementGroups.get': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'placementGroups.updatePlacementGroup': z.strictObject({
+	'placementGroups.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			name: z.string().optional(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'placementGroups.deletePlacementGroup': z.strictObject({
+	'placementGroups.delete': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'pricing.getPricing': z.strictObject({}),
-	'primaryIps.listPrimaryIps': z.strictObject({
+	'pricing.get': z.strictObject({}),
+	'primaryIps.list': z.strictObject({
 		name: z.string().optional(),
 		label_selector: z.string().optional(),
 		ip: z.string().optional(),
@@ -1098,7 +1098,7 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'primaryIps.createPrimaryIp': z.strictObject({
+	'primaryIps.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string(),
 			labels: z.record(z.string(), z.json()).optional(),
@@ -1109,7 +1109,7 @@ export const hetznerEndpointInputSchemas = {
 			auto_delete: z.boolean().optional(),
 		}),
 	}),
-	'primaryIps.listPrimaryIpsActions': z.strictObject({
+	'primaryIps.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -1136,10 +1136,10 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'primaryIps.getPrimaryIpsAction': z.strictObject({
+	'primaryIps.getAction': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'primaryIps.listPrimaryIpActions': z.strictObject({
+	'primaryIps.listActionsForIp': z.strictObject({
 		id: z.number().int().positive(),
 		sort: z
 			.array(
@@ -1166,10 +1166,10 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'primaryIps.getPrimaryIp': z.strictObject({
+	'primaryIps.get': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'primaryIps.updatePrimaryIp': z.strictObject({
+	'primaryIps.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -1177,28 +1177,28 @@ export const hetznerEndpointInputSchemas = {
 			auto_delete: z.boolean().optional(),
 		}),
 	}),
-	'primaryIps.deletePrimaryIp': z.strictObject({
+	'primaryIps.delete': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'primaryIps.assignPrimaryIp': z.strictObject({
+	'primaryIps.assign': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			assignee_type: z.enum(['server']),
 			assignee_id: z.number().int(),
 		}),
 	}),
-	'primaryIps.changePrimaryIpDnsPtr': z.strictObject({
+	'primaryIps.changeDnsPtr': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ ip: z.string(), dns_ptr: z.string().nullable() }),
 	}),
-	'primaryIps.changePrimaryIpProtection': z.strictObject({
+	'primaryIps.changeProtection': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ delete: z.boolean() }),
 	}),
-	'primaryIps.unassignPrimaryIp': z.strictObject({
+	'primaryIps.unassign': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'serverTypes.listServerTypes': z.strictObject({
+	'serverTypes.list': z.strictObject({
 		name: z.string().optional(),
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
@@ -1208,7 +1208,7 @@ export const hetznerEndpointInputSchemas = {
 			)
 			.optional(),
 	}),
-	'serverTypes.getServerType': z.strictObject({
+	'serverTypes.get': z.strictObject({
 		id: z.number().int().positive(),
 	}),
 	'servers.list': z.strictObject({
@@ -1274,7 +1274,7 @@ export const hetznerEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'servers.listServersActions': z.strictObject({
+	'servers.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -1301,19 +1301,19 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'servers.getServersAction': z.strictObject({
+	'servers.getAction': z.strictObject({
 		id: z.number().int().positive(),
 	}),
 	'servers.get': z.strictObject({ id: z.number().int().positive() }),
-	'servers.updateServer': z.strictObject({
+	'servers.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			name: z.string().optional(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'servers.deleteServer': z.strictObject({ id: z.number().int().positive() }),
-	'servers.listServerActions': z.strictObject({
+	'servers.delete': z.strictObject({ id: z.number().int().positive() }),
+	'servers.listActionsForServer': z.strictObject({
 		id: z.number().int().positive(),
 		sort: z
 			.array(
@@ -1340,15 +1340,15 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'servers.addServerToPlacementGroup': z.strictObject({
+	'servers.addToPlacementGroup': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ placement_group: z.number().int() }),
 	}),
-	'servers.attachServerIso': z.strictObject({
+	'servers.attachIso': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ iso: z.string() }),
 	}),
-	'servers.attachServerToNetwork': z.strictObject({
+	'servers.attachToNetwork': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			network: z.number().int(),
@@ -1357,32 +1357,32 @@ export const hetznerEndpointInputSchemas = {
 			ip_range: z.string().optional(),
 		}),
 	}),
-	'servers.changeServerAliasIps': z.strictObject({
+	'servers.changeAliasIps': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			network: z.number().int(),
 			alias_ips: z.array(z.string()),
 		}),
 	}),
-	'servers.changeServerDnsPtr': z.strictObject({
+	'servers.changeDnsPtr': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ ip: z.string(), dns_ptr: z.string().nullable() }),
 	}),
-	'servers.changeServerProtection': z.strictObject({
+	'servers.changeProtection': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			delete: z.boolean().optional(),
 			rebuild: z.boolean().optional(),
 		}),
 	}),
-	'servers.changeServerType': z.strictObject({
+	'servers.changeType': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			upgrade_disk: z.boolean(),
 			server_type: z.string(),
 		}),
 	}),
-	'servers.createServerImage': z.strictObject({
+	'servers.createImage': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			description: z.string().optional(),
@@ -1390,45 +1390,45 @@ export const hetznerEndpointInputSchemas = {
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'servers.detachServerFromNetwork': z.strictObject({
+	'servers.detachFromNetwork': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ network: z.number().int() }),
 	}),
-	'servers.detachServerIso': z.strictObject({
+	'servers.detachIso': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'servers.disableServerBackup': z.strictObject({
+	'servers.disableBackup': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'servers.disableServerRescue': z.strictObject({
+	'servers.disableRescue': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'servers.enableServerBackup': z.strictObject({
+	'servers.enableBackup': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'servers.poweroffServer': z.strictObject({ id: z.number().int().positive() }),
-	'servers.poweronServer': z.strictObject({ id: z.number().int().positive() }),
-	'servers.rebootServer': z.strictObject({ id: z.number().int().positive() }),
-	'servers.rebuildServer': z.strictObject({
+	'servers.powerOff': z.strictObject({ id: z.number().int().positive() }),
+	'servers.powerOn': z.strictObject({ id: z.number().int().positive() }),
+	'servers.reboot': z.strictObject({ id: z.number().int().positive() }),
+	'servers.rebuild': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			image: z.string(),
 			user_data: z.string().optional(),
 		}),
 	}),
-	'servers.removeServerFromPlacementGroup': z.strictObject({
+	'servers.removeFromPlacementGroup': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'servers.resetServer': z.strictObject({ id: z.number().int().positive() }),
-	'servers.shutdownServer': z.strictObject({ id: z.number().int().positive() }),
-	'servers.getServerMetrics': z.strictObject({
+	'servers.reset': z.strictObject({ id: z.number().int().positive() }),
+	'servers.shutDown': z.strictObject({ id: z.number().int().positive() }),
+	'servers.getMetrics': z.strictObject({
 		id: z.number().int().positive(),
 		type: z.array(z.enum(['cpu', 'disk', 'network'])),
 		start: z.string(),
 		end: z.string(),
 		step: z.string().optional(),
 	}),
-	'sshKeys.listSshKeys': z.strictObject({
+	'sshKeys.list': z.strictObject({
 		sort: z
 			.array(
 				z.enum(['id', 'id:asc', 'id:desc', 'name', 'name:asc', 'name:desc']),
@@ -1440,23 +1440,23 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'sshKeys.createSshKey': z.strictObject({
+	'sshKeys.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string(),
 			public_key: z.string(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'sshKeys.getSshKey': z.strictObject({ id: z.number().int().positive() }),
-	'sshKeys.updateSshKey': z.strictObject({
+	'sshKeys.get': z.strictObject({ id: z.number().int().positive() }),
+	'sshKeys.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			name: z.string().optional(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'sshKeys.deleteSshKey': z.strictObject({ id: z.number().int().positive() }),
-	'volumes.listVolumes': z.strictObject({
+	'sshKeys.delete': z.strictObject({ id: z.number().int().positive() }),
+	'volumes.list': z.strictObject({
 		status: z.array(z.enum(['available', 'creating'])).optional(),
 		sort: z
 			.array(
@@ -1478,7 +1478,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'volumes.createVolume': z.strictObject({
+	'volumes.create': z.strictObject({
 		body: z.strictObject({
 			size: z.number().int(),
 			name: z.string(),
@@ -1492,7 +1492,7 @@ export const hetznerEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'volumes.listVolumesActions': z.strictObject({
+	'volumes.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -1519,19 +1519,19 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'volumes.getVolumesAction': z.strictObject({
+	'volumes.getAction': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'volumes.getVolume': z.strictObject({ id: z.number().int().positive() }),
-	'volumes.updateVolume': z.strictObject({
+	'volumes.get': z.strictObject({ id: z.number().int().positive() }),
+	'volumes.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			name: z.string().optional(),
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'volumes.deleteVolume': z.strictObject({ id: z.number().int().positive() }),
-	'volumes.listVolumeActions': z.strictObject({
+	'volumes.delete': z.strictObject({ id: z.number().int().positive() }),
+	'volumes.listActionsForVolume': z.strictObject({
 		id: z.number().int().positive(),
 		sort: z
 			.array(
@@ -1558,7 +1558,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'volumes.attachVolume': z.strictObject({
+	'volumes.attach': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({
 			server: z.number().int().optional(),
@@ -1566,16 +1566,16 @@ export const hetznerEndpointInputSchemas = {
 			automount: z.boolean().optional(),
 		}),
 	}),
-	'volumes.changeVolumeProtection': z.strictObject({
+	'volumes.changeProtection': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ delete: z.boolean().optional() }),
 	}),
-	'volumes.detachVolume': z.strictObject({ id: z.number().int().positive() }),
-	'volumes.resizeVolume': z.strictObject({
+	'volumes.detach': z.strictObject({ id: z.number().int().positive() }),
+	'volumes.resize': z.strictObject({
 		id: z.number().int().positive(),
 		body: z.strictObject({ size: z.number() }),
 	}),
-	'zones.listZones': z.strictObject({
+	'zones.list': z.strictObject({
 		name: z.string().optional(),
 		mode: z.enum(['primary', 'secondary']).optional(),
 		label_selector: z.string().optional(),
@@ -1597,7 +1597,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'zones.createZone': z.strictObject({
+	'zones.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string(),
 			mode: z.enum(['primary', 'secondary']),
@@ -1648,14 +1648,14 @@ export const hetznerEndpointInputSchemas = {
 			zonefile: z.string().optional(),
 		}),
 	}),
-	'zones.getZone': z.strictObject({ id_or_name: pathId }),
-	'zones.updateZone': z.strictObject({
+	'zones.get': z.strictObject({ id_or_name: pathId }),
+	'zones.update': z.strictObject({
 		id_or_name: pathId,
 		body: z.strictObject({ labels: z.record(z.string(), z.json()).optional() }),
 	}),
-	'zones.deleteZone': z.strictObject({ id_or_name: pathId }),
-	'zones.getZoneZonefile': z.strictObject({ id_or_name: pathId }),
-	'zones.listZonesActions': z.strictObject({
+	'zones.delete': z.strictObject({ id_or_name: pathId }),
+	'zones.getZoneFile': z.strictObject({ id_or_name: pathId }),
+	'zones.listActions': z.strictObject({
 		id: z.array(z.number().int()).optional(),
 		sort: z
 			.array(
@@ -1682,8 +1682,8 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'zones.getZonesAction': z.strictObject({ id: z.number().int().positive() }),
-	'zones.listZoneActions': z.strictObject({
+	'zones.getAction': z.strictObject({ id: z.number().int().positive() }),
+	'zones.listActionsForZone': z.strictObject({
 		id_or_name: pathId,
 		sort: z
 			.array(
@@ -1710,7 +1710,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'zones.changeZonePrimaryNameservers': z.strictObject({
+	'zones.changePrimaryNameservers': z.strictObject({
 		id_or_name: pathId,
 		body: z.strictObject({
 			primary_nameservers: z.array(
@@ -1725,19 +1725,19 @@ export const hetznerEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'zones.changeZoneProtection': z.strictObject({
+	'zones.changeProtection': z.strictObject({
 		id_or_name: pathId,
 		body: z.strictObject({ delete: z.boolean().optional() }),
 	}),
-	'zones.changeZoneTtl': z.strictObject({
+	'zones.changeTtl': z.strictObject({
 		id_or_name: pathId,
 		body: z.strictObject({ ttl: z.number().int().nullable() }),
 	}),
-	'zones.importZoneZonefile': z.strictObject({
+	'zones.importZoneFile': z.strictObject({
 		id_or_name: pathId,
 		body: z.strictObject({ zonefile: z.string() }),
 	}),
-	'zones.listZoneRrsets': z.strictObject({
+	'zones.listRrsets': z.strictObject({
 		id_or_name: pathId,
 		name: z.string().optional(),
 		type: z
@@ -1781,7 +1781,7 @@ export const hetznerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 	}),
-	'zones.createZoneRrset': z.strictObject({
+	'zones.createRrset': z.strictObject({
 		id_or_name: pathId,
 		body: z.strictObject({
 			name: z.string(),
@@ -1810,35 +1810,35 @@ export const hetznerEndpointInputSchemas = {
 			labels: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'zones.getZoneRrset': z.strictObject({
+	'zones.getRrset': z.strictObject({
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
 	}),
-	'zones.updateZoneRrset': z.strictObject({
+	'zones.updateRrset': z.strictObject({
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
 		body: z.strictObject({ labels: z.record(z.string(), z.json()).optional() }),
 	}),
-	'zones.deleteZoneRrset': z.strictObject({
+	'zones.deleteRrset': z.strictObject({
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
 	}),
-	'zones.changeZoneRrsetProtection': z.strictObject({
+	'zones.changeRrsetProtection': z.strictObject({
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
 		body: z.strictObject({ change: z.boolean() }),
 	}),
-	'zones.changeZoneRrsetTtl': z.strictObject({
+	'zones.changeRrsetTtl': z.strictObject({
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
 		body: z.strictObject({ ttl: z.number().int().nullable() }),
 	}),
-	'zones.setZoneRrsetRecords': z.strictObject({
+	'zones.setRrsetRecords': z.strictObject({
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
@@ -1848,7 +1848,7 @@ export const hetznerEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'zones.addZoneRrsetRecords': z.strictObject({
+	'zones.addRrsetRecords': z.strictObject({
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
@@ -1859,7 +1859,7 @@ export const hetznerEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'zones.removeZoneRrsetRecords': z.strictObject({
+	'zones.removeRrsetRecords': z.strictObject({
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
@@ -1869,7 +1869,7 @@ export const hetznerEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'zones.updateZoneRrsetRecords': z.strictObject({
+	'zones.updateRrsetRecords': z.strictObject({
 		id_or_name: pathId,
 		rr_name: pathId,
 		rr_type: pathId,
@@ -1881,12 +1881,12 @@ export const hetznerEndpointInputSchemas = {
 	}),
 };
 export const hetznerEndpointOutputSchemas = {
-	'actions.getActions': z.looseObject({
+	'actions.list': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 	}),
-	'actions.getAction': z.looseObject({
+	'actions.get': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -1898,7 +1898,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'certificates.listCertificates': z.looseObject({
+	'certificates.list': z.looseObject({
 		certificates: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -1911,13 +1911,13 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'certificates.listCertificatesActions': z.looseObject({
+	'certificates.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'certificates.getCertificatesAction': z.looseObject({
+	'certificates.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -1929,7 +1929,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'certificates.getCertificate': z.looseObject({
+	'certificates.get': z.looseObject({
 		certificate: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -1945,7 +1945,7 @@ export const hetznerEndpointOutputSchemas = {
 			used_by: z.array(z.json()).nullish(),
 		}),
 	}),
-	'certificates.updateCertificate': z.looseObject({
+	'certificates.update': z.looseObject({
 		certificate: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -1961,14 +1961,14 @@ export const hetznerEndpointOutputSchemas = {
 			used_by: z.array(z.json()).nullish(),
 		}),
 	}),
-	'certificates.deleteCertificate': z.null(),
-	'certificates.listCertificateActions': z.looseObject({
+	'certificates.delete': z.null(),
+	'certificates.listActionsForCertificate': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'certificates.retryCertificate': z.looseObject({
+	'certificates.retry': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -1980,7 +1980,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'firewalls.listFirewalls': z.looseObject({
+	'firewalls.list': z.looseObject({
 		firewalls: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -1991,7 +1991,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'firewalls.createFirewall': z.looseObject({
+	'firewalls.create': z.looseObject({
 		firewall: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2006,13 +2006,13 @@ export const hetznerEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'firewalls.listFirewallsActions': z.looseObject({
+	'firewalls.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'firewalls.getFirewallsAction': z.looseObject({
+	'firewalls.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2024,7 +2024,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'firewalls.getFirewall': z.looseObject({
+	'firewalls.get': z.looseObject({
 		firewall: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2034,7 +2034,7 @@ export const hetznerEndpointOutputSchemas = {
 			applied_to: z.array(z.json()).nullish(),
 		}),
 	}),
-	'firewalls.updateFirewall': z.looseObject({
+	'firewalls.update': z.looseObject({
 		firewall: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2044,29 +2044,29 @@ export const hetznerEndpointOutputSchemas = {
 			applied_to: z.array(z.json()).nullish(),
 		}),
 	}),
-	'firewalls.deleteFirewall': z.null(),
-	'firewalls.listFirewallActions': z.looseObject({
+	'firewalls.delete': z.null(),
+	'firewalls.listActionsForFirewall': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'firewalls.applyFirewallToResources': z.looseObject({
+	'firewalls.applyToResources': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 	}),
-	'firewalls.removeFirewallFromResources': z.looseObject({
+	'firewalls.removeFromResources': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 	}),
-	'firewalls.setFirewallRules': z.looseObject({
+	'firewalls.setRules': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 	}),
-	'floatingIps.listFloatingIps': z.looseObject({
+	'floatingIps.list': z.looseObject({
 		floating_ips: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -2079,7 +2079,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'floatingIps.createFloatingIp': z.looseObject({
+	'floatingIps.create': z.looseObject({
 		floating_ip: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2109,13 +2109,13 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'floatingIps.listFloatingIpsActions': z.looseObject({
+	'floatingIps.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'floatingIps.getFloatingIpsAction': z.looseObject({
+	'floatingIps.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2127,7 +2127,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'floatingIps.getFloatingIp': z.looseObject({
+	'floatingIps.get': z.looseObject({
 		floating_ip: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2145,7 +2145,7 @@ export const hetznerEndpointOutputSchemas = {
 			created: z.string().nullish(),
 		}),
 	}),
-	'floatingIps.updateFloatingIp': z.looseObject({
+	'floatingIps.update': z.looseObject({
 		floating_ip: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2163,14 +2163,14 @@ export const hetznerEndpointOutputSchemas = {
 			created: z.string().nullish(),
 		}),
 	}),
-	'floatingIps.deleteFloatingIp': z.null(),
-	'floatingIps.listFloatingIpActions': z.looseObject({
+	'floatingIps.delete': z.null(),
+	'floatingIps.listActionsForIp': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'floatingIps.assignFloatingIp': z.looseObject({
+	'floatingIps.assign': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2182,7 +2182,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'floatingIps.changeFloatingIpDnsPtr': z.looseObject({
+	'floatingIps.changeDnsPtr': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2194,7 +2194,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'floatingIps.changeFloatingIpProtection': z.looseObject({
+	'floatingIps.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2206,7 +2206,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'floatingIps.unassignFloatingIp': z.looseObject({
+	'floatingIps.unassign': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2218,7 +2218,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'images.listImages': z.looseObject({
+	'images.list': z.looseObject({
 		images: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -2231,13 +2231,13 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'images.listImagesActions': z.looseObject({
+	'images.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'images.getImagesAction': z.looseObject({
+	'images.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2249,7 +2249,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'images.getImage': z.looseObject({
+	'images.get': z.looseObject({
 		image: z.looseObject({
 			id: numeric.nullish(),
 			type: z.string().nullish(),
@@ -2273,7 +2273,7 @@ export const hetznerEndpointOutputSchemas = {
 			architecture: z.string().nullish(),
 		}),
 	}),
-	'images.updateImage': z.looseObject({
+	'images.update': z.looseObject({
 		image: z.looseObject({
 			id: numeric.nullish(),
 			type: z.string().nullish(),
@@ -2297,14 +2297,14 @@ export const hetznerEndpointOutputSchemas = {
 			architecture: z.string().nullish(),
 		}),
 	}),
-	'images.deleteImage': z.null(),
-	'images.listImageActions': z.looseObject({
+	'images.delete': z.null(),
+	'images.listActionsForImage': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'images.changeImageProtection': z.looseObject({
+	'images.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2316,7 +2316,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'isos.listIsos': z.looseObject({
+	'isos.list': z.looseObject({
 		isos: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -2326,7 +2326,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'isos.getIso': z.looseObject({
+	'isos.get': z.looseObject({
 		iso: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2336,13 +2336,13 @@ export const hetznerEndpointOutputSchemas = {
 			architecture: z.string().nullish(),
 		}),
 	}),
-	'loadBalancerTypes.listLoadBalancerTypes': z.looseObject({
+	'loadBalancerTypes.list': z.looseObject({
 		load_balancer_types: z.array(
 			z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'loadBalancerTypes.getLoadBalancerType': z.looseObject({
+	'loadBalancerTypes.get': z.looseObject({
 		load_balancer_type: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2355,7 +2355,7 @@ export const hetznerEndpointOutputSchemas = {
 			prices: z.array(z.json()).nullish(),
 		}),
 	}),
-	'loadBalancers.listLoadBalancers': z.looseObject({
+	'loadBalancers.list': z.looseObject({
 		load_balancers: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -2366,7 +2366,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'loadBalancers.createLoadBalancer': z.looseObject({
+	'loadBalancers.create': z.looseObject({
 		load_balancer: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2401,13 +2401,13 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'loadBalancers.listLoadBalancersActions': z.looseObject({
+	'loadBalancers.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'loadBalancers.getLoadBalancersAction': z.looseObject({
+	'loadBalancers.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2419,7 +2419,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.getLoadBalancer': z.looseObject({
+	'loadBalancers.get': z.looseObject({
 		load_balancer: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2442,7 +2442,7 @@ export const hetznerEndpointOutputSchemas = {
 			included_traffic: numeric.nullish(),
 		}),
 	}),
-	'loadBalancers.updateLoadBalancer': z.looseObject({
+	'loadBalancers.update': z.looseObject({
 		load_balancer: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2465,7 +2465,7 @@ export const hetznerEndpointOutputSchemas = {
 			included_traffic: numeric.nullish(),
 		}),
 	}),
-	'loadBalancers.deleteLoadBalancer': z.looseObject({
+	'loadBalancers.delete': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2477,13 +2477,13 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.listLoadBalancerActions': z.looseObject({
+	'loadBalancers.listActionsForBalancer': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'loadBalancers.addLoadBalancerService': z.looseObject({
+	'loadBalancers.addService': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2495,7 +2495,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.addLoadBalancerTarget': z.looseObject({
+	'loadBalancers.addTarget': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2507,7 +2507,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.attachLoadBalancerToNetwork': z.looseObject({
+	'loadBalancers.attachToNetwork': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2519,7 +2519,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.changeLoadBalancerAlgorithm': z.looseObject({
+	'loadBalancers.changeAlgorithm': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2531,7 +2531,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.changeLoadBalancerDnsPtr': z.looseObject({
+	'loadBalancers.changeDnsPtr': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2543,7 +2543,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.changeLoadBalancerProtection': z.looseObject({
+	'loadBalancers.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2555,7 +2555,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.changeLoadBalancerType': z.looseObject({
+	'loadBalancers.changeType': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2567,7 +2567,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.deleteLoadBalancerService': z.looseObject({
+	'loadBalancers.deleteService': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2579,7 +2579,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.detachLoadBalancerFromNetwork': z.looseObject({
+	'loadBalancers.detachFromNetwork': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2591,7 +2591,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.disableLoadBalancerPublicInterface': z.looseObject({
+	'loadBalancers.disablePublicInterface': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2603,7 +2603,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.enableLoadBalancerPublicInterface': z.looseObject({
+	'loadBalancers.enablePublicInterface': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2615,7 +2615,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.removeLoadBalancerTarget': z.looseObject({
+	'loadBalancers.removeTarget': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2627,7 +2627,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.updateLoadBalancerService': z.looseObject({
+	'loadBalancers.updateService': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2639,7 +2639,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'loadBalancers.getLoadBalancerMetrics': z.looseObject({
+	'loadBalancers.getMetrics': z.looseObject({
 		metrics: z.looseObject({
 			start: z.string().nullish(),
 			end: z.string().nullish(),
@@ -2647,13 +2647,13 @@ export const hetznerEndpointOutputSchemas = {
 			time_series: z.record(z.string(), z.json()).nullish(),
 		}),
 	}),
-	'locations.listLocations': z.looseObject({
+	'locations.list': z.looseObject({
 		locations: z.array(
 			z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'locations.getLocation': z.looseObject({
+	'locations.get': z.looseObject({
 		location: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2665,7 +2665,7 @@ export const hetznerEndpointOutputSchemas = {
 			network_zone: z.string().nullish(),
 		}),
 	}),
-	'networks.listNetworks': z.looseObject({
+	'networks.list': z.looseObject({
 		networks: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -2676,7 +2676,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'networks.createNetwork': z.looseObject({
+	'networks.create': z.looseObject({
 		network: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2691,13 +2691,13 @@ export const hetznerEndpointOutputSchemas = {
 			expose_routes_to_vswitch: z.boolean().nullish(),
 		}),
 	}),
-	'networks.listNetworksActions': z.looseObject({
+	'networks.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'networks.getNetworksAction': z.looseObject({
+	'networks.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2709,7 +2709,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'networks.getNetwork': z.looseObject({
+	'networks.get': z.looseObject({
 		network: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2724,7 +2724,7 @@ export const hetznerEndpointOutputSchemas = {
 			expose_routes_to_vswitch: z.boolean().nullish(),
 		}),
 	}),
-	'networks.updateNetwork': z.looseObject({
+	'networks.update': z.looseObject({
 		network: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2739,14 +2739,14 @@ export const hetznerEndpointOutputSchemas = {
 			expose_routes_to_vswitch: z.boolean().nullish(),
 		}),
 	}),
-	'networks.deleteNetwork': z.null(),
-	'networks.listNetworkActions': z.looseObject({
+	'networks.delete': z.null(),
+	'networks.listActionsForNetwork': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'networks.addNetworkRoute': z.looseObject({
+	'networks.addRoute': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2758,7 +2758,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'networks.addNetworkSubnet': z.looseObject({
+	'networks.addSubnet': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2770,7 +2770,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'networks.changeNetworkIpRange': z.looseObject({
+	'networks.changeIpRange': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2782,7 +2782,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'networks.changeNetworkProtection': z.looseObject({
+	'networks.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2794,7 +2794,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'networks.deleteNetworkRoute': z.looseObject({
+	'networks.deleteRoute': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2806,7 +2806,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'networks.deleteNetworkSubnet': z.looseObject({
+	'networks.deleteSubnet': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2818,7 +2818,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'networks.listNetworkMembers': z.looseObject({
+	'networks.listMembers': z.looseObject({
 		members: z.array(
 			z.looseObject({
 				type: z.json().nullish(),
@@ -2829,7 +2829,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'placementGroups.listPlacementGroups': z.looseObject({
+	'placementGroups.list': z.looseObject({
 		placement_groups: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -2841,7 +2841,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'placementGroups.createPlacementGroup': z.looseObject({
+	'placementGroups.create': z.looseObject({
 		placement_group: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2863,7 +2863,7 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'placementGroups.getPlacementGroup': z.looseObject({
+	'placementGroups.get': z.looseObject({
 		placement_group: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2873,7 +2873,7 @@ export const hetznerEndpointOutputSchemas = {
 			servers: z.array(z.json()).nullish(),
 		}),
 	}),
-	'placementGroups.updatePlacementGroup': z.looseObject({
+	'placementGroups.update': z.looseObject({
 		placement_group: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2883,8 +2883,8 @@ export const hetznerEndpointOutputSchemas = {
 			servers: z.array(z.json()).nullish(),
 		}),
 	}),
-	'placementGroups.deletePlacementGroup': z.null(),
-	'pricing.getPricing': z.looseObject({
+	'placementGroups.delete': z.null(),
+	'pricing.get': z.looseObject({
 		pricing: z.looseObject({
 			currency: z.string().nullish(),
 			vat_rate: z.string().nullish(),
@@ -2898,7 +2898,7 @@ export const hetznerEndpointOutputSchemas = {
 			floating_ip: z.looseObject({}).nullish(),
 		}),
 	}),
-	'primaryIps.listPrimaryIps': z.looseObject({
+	'primaryIps.list': z.looseObject({
 		primary_ips: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -2911,7 +2911,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'primaryIps.createPrimaryIp': z.looseObject({
+	'primaryIps.create': z.looseObject({
 		primary_ip: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2942,13 +2942,13 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'primaryIps.listPrimaryIpsActions': z.looseObject({
+	'primaryIps.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'primaryIps.getPrimaryIpsAction': z.looseObject({
+	'primaryIps.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -2960,13 +2960,13 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'primaryIps.listPrimaryIpActions': z.looseObject({
+	'primaryIps.listActionsForIp': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'primaryIps.getPrimaryIp': z.looseObject({
+	'primaryIps.get': z.looseObject({
 		primary_ip: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -2985,7 +2985,7 @@ export const hetznerEndpointOutputSchemas = {
 			assignee_id: numeric.nullish(),
 		}),
 	}),
-	'primaryIps.updatePrimaryIp': z.looseObject({
+	'primaryIps.update': z.looseObject({
 		primary_ip: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -3004,8 +3004,8 @@ export const hetznerEndpointOutputSchemas = {
 			assignee_id: numeric.nullish(),
 		}),
 	}),
-	'primaryIps.deletePrimaryIp': z.null(),
-	'primaryIps.assignPrimaryIp': z.looseObject({
+	'primaryIps.delete': z.null(),
+	'primaryIps.assign': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3017,7 +3017,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'primaryIps.changePrimaryIpDnsPtr': z.looseObject({
+	'primaryIps.changeDnsPtr': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3029,7 +3029,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'primaryIps.changePrimaryIpProtection': z.looseObject({
+	'primaryIps.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3041,7 +3041,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'primaryIps.unassignPrimaryIp': z.looseObject({
+	'primaryIps.unassign': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3053,13 +3053,13 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'serverTypes.listServerTypes': z.looseObject({
+	'serverTypes.list': z.looseObject({
 		server_types: z.array(
 			z.looseObject({ id: z.json().nullish(), name: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'serverTypes.getServerType': z.looseObject({
+	'serverTypes.get': z.looseObject({
 		server_type: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -3158,13 +3158,13 @@ export const hetznerEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'servers.listServersActions': z.looseObject({
+	'servers.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'servers.getServersAction': z.looseObject({
+	'servers.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3229,7 +3229,7 @@ export const hetznerEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	}),
-	'servers.updateServer': z.looseObject({
+	'servers.update': z.looseObject({
 		server: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -3282,7 +3282,7 @@ export const hetznerEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	}),
-	'servers.deleteServer': z.looseObject({
+	'servers.delete': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3294,13 +3294,13 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.listServerActions': z.looseObject({
+	'servers.listActionsForServer': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'servers.addServerToPlacementGroup': z.looseObject({
+	'servers.addToPlacementGroup': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3312,7 +3312,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.attachServerIso': z.looseObject({
+	'servers.attachIso': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3324,7 +3324,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.attachServerToNetwork': z.looseObject({
+	'servers.attachToNetwork': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3336,7 +3336,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.changeServerAliasIps': z.looseObject({
+	'servers.changeAliasIps': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3348,7 +3348,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.changeServerDnsPtr': z.looseObject({
+	'servers.changeDnsPtr': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3360,7 +3360,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.changeServerProtection': z.looseObject({
+	'servers.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3372,7 +3372,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.changeServerType': z.looseObject({
+	'servers.changeType': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3384,7 +3384,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.createServerImage': z.looseObject({
+	'servers.createImage': z.looseObject({
 		image: z.looseObject({
 			id: numeric.nullish(),
 			type: z.string().nullish(),
@@ -3420,7 +3420,7 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'servers.detachServerFromNetwork': z.looseObject({
+	'servers.detachFromNetwork': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3432,7 +3432,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.detachServerIso': z.looseObject({
+	'servers.detachIso': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3444,7 +3444,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.disableServerBackup': z.looseObject({
+	'servers.disableBackup': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3456,7 +3456,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.disableServerRescue': z.looseObject({
+	'servers.disableRescue': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3468,7 +3468,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.enableServerBackup': z.looseObject({
+	'servers.enableBackup': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3480,7 +3480,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.poweroffServer': z.looseObject({
+	'servers.powerOff': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3492,7 +3492,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.poweronServer': z.looseObject({
+	'servers.powerOn': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3504,7 +3504,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.rebootServer': z.looseObject({
+	'servers.reboot': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3516,7 +3516,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.rebuildServer': z.looseObject({
+	'servers.rebuild': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3528,7 +3528,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.removeServerFromPlacementGroup': z.looseObject({
+	'servers.removeFromPlacementGroup': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3540,7 +3540,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.resetServer': z.looseObject({
+	'servers.reset': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3552,7 +3552,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.shutdownServer': z.looseObject({
+	'servers.shutDown': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3564,7 +3564,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'servers.getServerMetrics': z.looseObject({
+	'servers.getMetrics': z.looseObject({
 		metrics: z.looseObject({
 			start: z.string().nullish(),
 			end: z.string().nullish(),
@@ -3572,7 +3572,7 @@ export const hetznerEndpointOutputSchemas = {
 			time_series: z.record(z.string(), z.json()).nullish(),
 		}),
 	}),
-	'sshKeys.listSshKeys': z.looseObject({
+	'sshKeys.list': z.looseObject({
 		ssh_keys: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -3583,7 +3583,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'sshKeys.createSshKey': z.looseObject({
+	'sshKeys.create': z.looseObject({
 		ssh_key: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -3593,7 +3593,7 @@ export const hetznerEndpointOutputSchemas = {
 			created: z.string().nullish(),
 		}),
 	}),
-	'sshKeys.getSshKey': z.looseObject({
+	'sshKeys.get': z.looseObject({
 		ssh_key: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -3603,7 +3603,7 @@ export const hetznerEndpointOutputSchemas = {
 			created: z.string().nullish(),
 		}),
 	}),
-	'sshKeys.updateSshKey': z.looseObject({
+	'sshKeys.update': z.looseObject({
 		ssh_key: z.looseObject({
 			id: numeric.nullish(),
 			name: z.string().nullish(),
@@ -3613,8 +3613,8 @@ export const hetznerEndpointOutputSchemas = {
 			created: z.string().nullish(),
 		}),
 	}),
-	'sshKeys.deleteSshKey': z.null(),
-	'volumes.listVolumes': z.looseObject({
+	'sshKeys.delete': z.null(),
+	'volumes.list': z.looseObject({
 		volumes: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -3626,7 +3626,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'volumes.createVolume': z.looseObject({
+	'volumes.create': z.looseObject({
 		volume: z.looseObject({
 			id: numeric.nullish(),
 			created: z.string().nullish(),
@@ -3663,13 +3663,13 @@ export const hetznerEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'volumes.listVolumesActions': z.looseObject({
+	'volumes.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'volumes.getVolumesAction': z.looseObject({
+	'volumes.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3681,7 +3681,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'volumes.getVolume': z.looseObject({
+	'volumes.get': z.looseObject({
 		volume: z.looseObject({
 			id: numeric.nullish(),
 			created: z.string().nullish(),
@@ -3701,7 +3701,7 @@ export const hetznerEndpointOutputSchemas = {
 			format: z.string().nullish(),
 		}),
 	}),
-	'volumes.updateVolume': z.looseObject({
+	'volumes.update': z.looseObject({
 		volume: z.looseObject({
 			id: numeric.nullish(),
 			created: z.string().nullish(),
@@ -3721,14 +3721,14 @@ export const hetznerEndpointOutputSchemas = {
 			format: z.string().nullish(),
 		}),
 	}),
-	'volumes.deleteVolume': z.null(),
-	'volumes.listVolumeActions': z.looseObject({
+	'volumes.delete': z.null(),
+	'volumes.listActionsForVolume': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'volumes.attachVolume': z.looseObject({
+	'volumes.attach': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3740,7 +3740,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'volumes.changeVolumeProtection': z.looseObject({
+	'volumes.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3752,7 +3752,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'volumes.detachVolume': z.looseObject({
+	'volumes.detach': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3764,7 +3764,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'volumes.resizeVolume': z.looseObject({
+	'volumes.resize': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3776,11 +3776,11 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.listZones': z.looseObject({
+	'zones.list': z.looseObject({
 		zones: z.array(z.union([z.json(), z.json()])),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'zones.createZone': z.looseObject({
+	'zones.create': z.looseObject({
 		zone: z.union([
 			z.looseObject({
 				id: z.json().nullish(),
@@ -3810,7 +3810,7 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'zones.getZone': z.looseObject({
+	'zones.get': z.looseObject({
 		zone: z.union([
 			z.looseObject({
 				id: z.json().nullish(),
@@ -3828,7 +3828,7 @@ export const hetznerEndpointOutputSchemas = {
 			}),
 		]),
 	}),
-	'zones.updateZone': z.looseObject({
+	'zones.update': z.looseObject({
 		zone: z.union([
 			z.looseObject({
 				id: z.json().nullish(),
@@ -3846,7 +3846,7 @@ export const hetznerEndpointOutputSchemas = {
 			}),
 		]),
 	}),
-	'zones.deleteZone': z.looseObject({
+	'zones.delete': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3858,14 +3858,14 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.getZoneZonefile': z.looseObject({ zonefile: z.string() }),
-	'zones.listZonesActions': z.looseObject({
+	'zones.getZoneFile': z.looseObject({ zonefile: z.string() }),
+	'zones.listActions': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'zones.getZonesAction': z.looseObject({
+	'zones.getAction': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3877,13 +3877,13 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.listZoneActions': z.looseObject({
+	'zones.listActionsForZone': z.looseObject({
 		actions: z.array(
 			z.looseObject({ id: z.json().nullish(), status: z.json().nullish() }),
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'zones.changeZonePrimaryNameservers': z.looseObject({
+	'zones.changePrimaryNameservers': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3895,7 +3895,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.changeZoneProtection': z.looseObject({
+	'zones.changeProtection': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3907,7 +3907,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.changeZoneTtl': z.looseObject({
+	'zones.changeTtl': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3919,7 +3919,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.importZoneZonefile': z.looseObject({
+	'zones.importZoneFile': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -3931,7 +3931,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.listZoneRrsets': z.looseObject({
+	'zones.listRrsets': z.looseObject({
 		rrsets: z.array(
 			z.looseObject({
 				id: z.json().nullish(),
@@ -3942,7 +3942,7 @@ export const hetznerEndpointOutputSchemas = {
 		),
 		meta: z.looseObject({ pagination: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'zones.createZoneRrset': z.looseObject({
+	'zones.createRrset': z.looseObject({
 		rrset: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -3966,7 +3966,7 @@ export const hetznerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'zones.getZoneRrset': z.looseObject({
+	'zones.getRrset': z.looseObject({
 		rrset: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -3978,7 +3978,7 @@ export const hetznerEndpointOutputSchemas = {
 			zone: numeric.nullish(),
 		}),
 	}),
-	'zones.updateZoneRrset': z.looseObject({
+	'zones.updateRrset': z.looseObject({
 		rrset: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -3990,7 +3990,7 @@ export const hetznerEndpointOutputSchemas = {
 			zone: numeric.nullish(),
 		}),
 	}),
-	'zones.deleteZoneRrset': z.looseObject({
+	'zones.deleteRrset': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -4002,7 +4002,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.changeZoneRrsetProtection': z.looseObject({
+	'zones.changeRrsetProtection': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -4014,7 +4014,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.changeZoneRrsetTtl': z.looseObject({
+	'zones.changeRrsetTtl': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -4026,7 +4026,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.setZoneRrsetRecords': z.looseObject({
+	'zones.setRrsetRecords': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -4038,7 +4038,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.addZoneRrsetRecords': z.looseObject({
+	'zones.addRrsetRecords': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -4050,7 +4050,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.removeZoneRrsetRecords': z.looseObject({
+	'zones.removeRrsetRecords': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),
@@ -4062,7 +4062,7 @@ export const hetznerEndpointOutputSchemas = {
 			error: z.looseObject({}).nullish(),
 		}),
 	}),
-	'zones.updateZoneRrsetRecords': z.looseObject({
+	'zones.updateRrsetRecords': z.looseObject({
 		action: z.looseObject({
 			id: numeric.nullish(),
 			command: z.string().nullish(),

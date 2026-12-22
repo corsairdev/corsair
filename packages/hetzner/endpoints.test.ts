@@ -169,6 +169,7 @@ it('rejects empty reads and removes nested credentials', async () => {
 	expect(received).not.toContain(key);
 	if (item && typeof item === 'object')
 		expect(received).toContain('"env":"prod"');
+	expect(received).toContain('"token":"label"');
 });
 
 it('drops secondary DNS credentials but keeps zone metadata and user labels', async () => {
@@ -178,7 +179,7 @@ it('drops secondary DNS credentials but keeps zone metadata and user labels', as
 		primary_nameservers: [{ tsig_key: key, tsig_algorithm: 'hmac-sha256' }],
 	};
 	mock.mockResolvedValueOnce(Response.json({ zones: [item] }));
-	expect(await call('zones.listZones', {})).toMatchObject({
+	expect(await call('zones.list', {})).toMatchObject({
 		zones: [
 			{
 				labels: { env: 'prod' },

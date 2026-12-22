@@ -1,727 +1,727 @@
 // https://docs.hetzner.cloud/cloud.spec.json
 export const routes = {
-	'actions.getActions': {
+	'actions.list': {
 		method: 'GET',
 		path: '/actions',
 		description: 'Get multiple Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'actions.getAction': {
+	'actions.get': {
 		method: 'GET',
 		path: '/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'certificates.listCertificates': {
+	'certificates.list': {
 		method: 'GET',
 		path: '/certificates',
 		description: 'List Certificates.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'certificates.listCertificatesActions': {
+	'certificates.listActions': {
 		method: 'GET',
 		path: '/certificates/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'certificates.getCertificatesAction': {
+	'certificates.getAction': {
 		method: 'GET',
 		path: '/certificates/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'certificates.getCertificate': {
+	'certificates.get': {
 		method: 'GET',
 		path: '/certificates/{id}',
 		description: 'Get a Certificate.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'certificates.updateCertificate': {
+	'certificates.update': {
 		method: 'PUT',
 		path: '/certificates/{id}',
 		description: 'Update a Certificate.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'certificates.deleteCertificate': {
+	'certificates.delete': {
 		method: 'DELETE',
 		path: '/certificates/{id}',
 		description: 'Delete a Certificate.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'certificates.listCertificateActions': {
+	'certificates.listActionsForCertificate': {
 		method: 'GET',
 		path: '/certificates/{id}/actions',
 		description: 'List Actions for a Certificate.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'certificates.retryCertificate': {
+	'certificates.retry': {
 		method: 'POST',
 		path: '/certificates/{id}/actions/retry',
 		description: 'Retry Issuance or Renewal.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'firewalls.listFirewalls': {
+	'firewalls.list': {
 		method: 'GET',
 		path: '/firewalls',
 		description: 'List Firewalls.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'firewalls.createFirewall': {
+	'firewalls.create': {
 		method: 'POST',
 		path: '/firewalls',
 		description: 'Create a Firewall.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'firewalls.listFirewallsActions': {
+	'firewalls.listActions': {
 		method: 'GET',
 		path: '/firewalls/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'firewalls.getFirewallsAction': {
+	'firewalls.getAction': {
 		method: 'GET',
 		path: '/firewalls/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'firewalls.getFirewall': {
+	'firewalls.get': {
 		method: 'GET',
 		path: '/firewalls/{id}',
 		description: 'Get a Firewall.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'firewalls.updateFirewall': {
+	'firewalls.update': {
 		method: 'PUT',
 		path: '/firewalls/{id}',
 		description: 'Update a Firewall.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'firewalls.deleteFirewall': {
+	'firewalls.delete': {
 		method: 'DELETE',
 		path: '/firewalls/{id}',
 		description: 'Delete a Firewall.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'firewalls.listFirewallActions': {
+	'firewalls.listActionsForFirewall': {
 		method: 'GET',
 		path: '/firewalls/{id}/actions',
 		description: 'List Actions for a Firewall.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'firewalls.applyFirewallToResources': {
+	'firewalls.applyToResources': {
 		method: 'POST',
 		path: '/firewalls/{id}/actions/apply_to_resources',
 		description: 'Apply to Resources.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'firewalls.removeFirewallFromResources': {
+	'firewalls.removeFromResources': {
 		method: 'POST',
 		path: '/firewalls/{id}/actions/remove_from_resources',
 		description: 'Remove from Resources.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'firewalls.setFirewallRules': {
+	'firewalls.setRules': {
 		method: 'POST',
 		path: '/firewalls/{id}/actions/set_rules',
 		description: 'Set Rules.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'floatingIps.listFloatingIps': {
+	'floatingIps.list': {
 		method: 'GET',
 		path: '/floating_ips',
 		description: 'List Floating IPs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'floatingIps.createFloatingIp': {
+	'floatingIps.create': {
 		method: 'POST',
 		path: '/floating_ips',
 		description: 'Create a Floating IP.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'floatingIps.listFloatingIpsActions': {
+	'floatingIps.listActions': {
 		method: 'GET',
 		path: '/floating_ips/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'floatingIps.getFloatingIpsAction': {
+	'floatingIps.getAction': {
 		method: 'GET',
 		path: '/floating_ips/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'floatingIps.getFloatingIp': {
+	'floatingIps.get': {
 		method: 'GET',
 		path: '/floating_ips/{id}',
 		description: 'Get a Floating IP.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'floatingIps.updateFloatingIp': {
+	'floatingIps.update': {
 		method: 'PUT',
 		path: '/floating_ips/{id}',
 		description: 'Update a Floating IP.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'floatingIps.deleteFloatingIp': {
+	'floatingIps.delete': {
 		method: 'DELETE',
 		path: '/floating_ips/{id}',
 		description: 'Delete a Floating IP.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'floatingIps.listFloatingIpActions': {
+	'floatingIps.listActionsForIp': {
 		method: 'GET',
 		path: '/floating_ips/{id}/actions',
 		description: 'List Actions for a Floating IP.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'floatingIps.assignFloatingIp': {
+	'floatingIps.assign': {
 		method: 'POST',
 		path: '/floating_ips/{id}/actions/assign',
 		description: 'Assign a Floating IP to a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'floatingIps.changeFloatingIpDnsPtr': {
+	'floatingIps.changeDnsPtr': {
 		method: 'POST',
 		path: '/floating_ips/{id}/actions/change_dns_ptr',
 		description: 'Change reverse DNS records for a Floating IP.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'floatingIps.changeFloatingIpProtection': {
+	'floatingIps.changeProtection': {
 		method: 'POST',
 		path: '/floating_ips/{id}/actions/change_protection',
 		description: 'Change Floating IP Protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'floatingIps.unassignFloatingIp': {
+	'floatingIps.unassign': {
 		method: 'POST',
 		path: '/floating_ips/{id}/actions/unassign',
 		description: 'Unassign a Floating IP.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'images.listImages': {
+	'images.list': {
 		method: 'GET',
 		path: '/images',
 		description: 'List Images.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'images.listImagesActions': {
+	'images.listActions': {
 		method: 'GET',
 		path: '/images/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'images.getImagesAction': {
+	'images.getAction': {
 		method: 'GET',
 		path: '/images/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'images.getImage': {
+	'images.get': {
 		method: 'GET',
 		path: '/images/{id}',
 		description: 'Get an Image.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'images.updateImage': {
+	'images.update': {
 		method: 'PUT',
 		path: '/images/{id}',
 		description: 'Update an Image.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'images.deleteImage': {
+	'images.delete': {
 		method: 'DELETE',
 		path: '/images/{id}',
 		description: 'Delete an Image.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'images.listImageActions': {
+	'images.listActionsForImage': {
 		method: 'GET',
 		path: '/images/{id}/actions',
 		description: 'List Actions for an Image.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'images.changeImageProtection': {
+	'images.changeProtection': {
 		method: 'POST',
 		path: '/images/{id}/actions/change_protection',
 		description: 'Change Image Protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'isos.listIsos': {
+	'isos.list': {
 		method: 'GET',
 		path: '/isos',
 		description: 'List ISOs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'isos.getIso': {
+	'isos.get': {
 		method: 'GET',
 		path: '/isos/{id}',
 		description: 'Get an ISO.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'loadBalancerTypes.listLoadBalancerTypes': {
+	'loadBalancerTypes.list': {
 		method: 'GET',
 		path: '/load_balancer_types',
 		description: 'List Load Balancer Types.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'loadBalancerTypes.getLoadBalancerType': {
+	'loadBalancerTypes.get': {
 		method: 'GET',
 		path: '/load_balancer_types/{id}',
 		description: 'Get a Load Balancer Type.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'loadBalancers.listLoadBalancers': {
+	'loadBalancers.list': {
 		method: 'GET',
 		path: '/load_balancers',
 		description: 'List Load Balancers.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'loadBalancers.createLoadBalancer': {
+	'loadBalancers.create': {
 		method: 'POST',
 		path: '/load_balancers',
 		description: 'Create a Load Balancer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.listLoadBalancersActions': {
+	'loadBalancers.listActions': {
 		method: 'GET',
 		path: '/load_balancers/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'loadBalancers.getLoadBalancersAction': {
+	'loadBalancers.getAction': {
 		method: 'GET',
 		path: '/load_balancers/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'loadBalancers.getLoadBalancer': {
+	'loadBalancers.get': {
 		method: 'GET',
 		path: '/load_balancers/{id}',
 		description: 'Get a Load Balancer.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'loadBalancers.updateLoadBalancer': {
+	'loadBalancers.update': {
 		method: 'PUT',
 		path: '/load_balancers/{id}',
 		description: 'Update a Load Balancer.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'loadBalancers.deleteLoadBalancer': {
+	'loadBalancers.delete': {
 		method: 'DELETE',
 		path: '/load_balancers/{id}',
 		description: 'Delete a Load Balancer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.listLoadBalancerActions': {
+	'loadBalancers.listActionsForBalancer': {
 		method: 'GET',
 		path: '/load_balancers/{id}/actions',
 		description: 'List Actions for a Load Balancer.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'loadBalancers.addLoadBalancerService': {
+	'loadBalancers.addService': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/add_service',
 		description: 'Add Service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.addLoadBalancerTarget': {
+	'loadBalancers.addTarget': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/add_target',
 		description: 'Add Target.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.attachLoadBalancerToNetwork': {
+	'loadBalancers.attachToNetwork': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/attach_to_network',
 		description: 'Attach a Load Balancer to a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.changeLoadBalancerAlgorithm': {
+	'loadBalancers.changeAlgorithm': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/change_algorithm',
 		description: 'Change Algorithm.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.changeLoadBalancerDnsPtr': {
+	'loadBalancers.changeDnsPtr': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/change_dns_ptr',
 		description: 'Change reverse DNS entry for this Load Balancer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.changeLoadBalancerProtection': {
+	'loadBalancers.changeProtection': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/change_protection',
 		description: 'Change Load Balancer Protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.changeLoadBalancerType': {
+	'loadBalancers.changeType': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/change_type',
 		description: 'Change the Type of a Load Balancer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.deleteLoadBalancerService': {
+	'loadBalancers.deleteService': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/delete_service',
 		description: 'Delete Service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.detachLoadBalancerFromNetwork': {
+	'loadBalancers.detachFromNetwork': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/detach_from_network',
 		description: 'Detach a Load Balancer from a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.disableLoadBalancerPublicInterface': {
+	'loadBalancers.disablePublicInterface': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/disable_public_interface',
 		description: 'Disable the public interface of a Load Balancer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.enableLoadBalancerPublicInterface': {
+	'loadBalancers.enablePublicInterface': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/enable_public_interface',
 		description: 'Enable the public interface of a Load Balancer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.removeLoadBalancerTarget': {
+	'loadBalancers.removeTarget': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/remove_target',
 		description: 'Remove Target.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.updateLoadBalancerService': {
+	'loadBalancers.updateService': {
 		method: 'POST',
 		path: '/load_balancers/{id}/actions/update_service',
 		description: 'Update Service.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'loadBalancers.getLoadBalancerMetrics': {
+	'loadBalancers.getMetrics': {
 		method: 'GET',
 		path: '/load_balancers/{id}/metrics',
 		description: 'Get Metrics for a LoadBalancer.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'locations.listLocations': {
+	'locations.list': {
 		method: 'GET',
 		path: '/locations',
 		description: 'List Locations.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'locations.getLocation': {
+	'locations.get': {
 		method: 'GET',
 		path: '/locations/{id}',
 		description: 'Get a Location.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'networks.listNetworks': {
+	'networks.list': {
 		method: 'GET',
 		path: '/networks',
 		description: 'List Networks.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'networks.createNetwork': {
+	'networks.create': {
 		method: 'POST',
 		path: '/networks',
 		description: 'Create a Network.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'networks.listNetworksActions': {
+	'networks.listActions': {
 		method: 'GET',
 		path: '/networks/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'networks.getNetworksAction': {
+	'networks.getAction': {
 		method: 'GET',
 		path: '/networks/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'networks.getNetwork': {
+	'networks.get': {
 		method: 'GET',
 		path: '/networks/{id}',
 		description: 'Get a Network.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'networks.updateNetwork': {
+	'networks.update': {
 		method: 'PUT',
 		path: '/networks/{id}',
 		description: 'Update a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'networks.deleteNetwork': {
+	'networks.delete': {
 		method: 'DELETE',
 		path: '/networks/{id}',
 		description: 'Delete a Network.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'networks.listNetworkActions': {
+	'networks.listActionsForNetwork': {
 		method: 'GET',
 		path: '/networks/{id}/actions',
 		description: 'List Actions for a Network.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'networks.addNetworkRoute': {
+	'networks.addRoute': {
 		method: 'POST',
 		path: '/networks/{id}/actions/add_route',
 		description: 'Add a route to a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'networks.addNetworkSubnet': {
+	'networks.addSubnet': {
 		method: 'POST',
 		path: '/networks/{id}/actions/add_subnet',
 		description: 'Add a subnet to a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'networks.changeNetworkIpRange': {
+	'networks.changeIpRange': {
 		method: 'POST',
 		path: '/networks/{id}/actions/change_ip_range',
 		description: 'Change IP range of a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'networks.changeNetworkProtection': {
+	'networks.changeProtection': {
 		method: 'POST',
 		path: '/networks/{id}/actions/change_protection',
 		description: 'Change Network Protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'networks.deleteNetworkRoute': {
+	'networks.deleteRoute': {
 		method: 'POST',
 		path: '/networks/{id}/actions/delete_route',
 		description: 'Delete a route from a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'networks.deleteNetworkSubnet': {
+	'networks.deleteSubnet': {
 		method: 'POST',
 		path: '/networks/{id}/actions/delete_subnet',
 		description: 'Delete a subnet from a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'networks.listNetworkMembers': {
+	'networks.listMembers': {
 		method: 'GET',
 		path: '/networks/{id}/members',
 		description: 'List Members of a Network.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'placementGroups.listPlacementGroups': {
+	'placementGroups.list': {
 		method: 'GET',
 		path: '/placement_groups',
 		description: 'List Placement Groups.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'placementGroups.createPlacementGroup': {
+	'placementGroups.create': {
 		method: 'POST',
 		path: '/placement_groups',
 		description: 'Create a PlacementGroup.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'placementGroups.getPlacementGroup': {
+	'placementGroups.get': {
 		method: 'GET',
 		path: '/placement_groups/{id}',
 		description: 'Get a PlacementGroup.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'placementGroups.updatePlacementGroup': {
+	'placementGroups.update': {
 		method: 'PUT',
 		path: '/placement_groups/{id}',
 		description: 'Update a PlacementGroup.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'placementGroups.deletePlacementGroup': {
+	'placementGroups.delete': {
 		method: 'DELETE',
 		path: '/placement_groups/{id}',
 		description: 'Delete a PlacementGroup.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'pricing.getPricing': {
+	'pricing.get': {
 		method: 'GET',
 		path: '/pricing',
 		description: 'Get all prices.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'primaryIps.listPrimaryIps': {
+	'primaryIps.list': {
 		method: 'GET',
 		path: '/primary_ips',
 		description: 'List Primary IPs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'primaryIps.createPrimaryIp': {
+	'primaryIps.create': {
 		method: 'POST',
 		path: '/primary_ips',
 		description: 'Create a Primary IP.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'primaryIps.listPrimaryIpsActions': {
+	'primaryIps.listActions': {
 		method: 'GET',
 		path: '/primary_ips/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'primaryIps.getPrimaryIpsAction': {
+	'primaryIps.getAction': {
 		method: 'GET',
 		path: '/primary_ips/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'primaryIps.listPrimaryIpActions': {
+	'primaryIps.listActionsForIp': {
 		method: 'GET',
 		path: '/primary_ips/{id}/actions',
 		description: 'List Actions for a Primary IP.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'primaryIps.getPrimaryIp': {
+	'primaryIps.get': {
 		method: 'GET',
 		path: '/primary_ips/{id}',
 		description: 'Get a Primary IP.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'primaryIps.updatePrimaryIp': {
+	'primaryIps.update': {
 		method: 'PUT',
 		path: '/primary_ips/{id}',
 		description: 'Update a Primary IP.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'primaryIps.deletePrimaryIp': {
+	'primaryIps.delete': {
 		method: 'DELETE',
 		path: '/primary_ips/{id}',
 		description: 'Delete a Primary IP.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'primaryIps.assignPrimaryIp': {
+	'primaryIps.assign': {
 		method: 'POST',
 		path: '/primary_ips/{id}/actions/assign',
 		description: 'Assign a Primary IP to a resource.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'primaryIps.changePrimaryIpDnsPtr': {
+	'primaryIps.changeDnsPtr': {
 		method: 'POST',
 		path: '/primary_ips/{id}/actions/change_dns_ptr',
 		description: 'Change reverse DNS records for a Primary IP.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'primaryIps.changePrimaryIpProtection': {
+	'primaryIps.changeProtection': {
 		method: 'POST',
 		path: '/primary_ips/{id}/actions/change_protection',
 		description: 'Change Primary IP Protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'primaryIps.unassignPrimaryIp': {
+	'primaryIps.unassign': {
 		method: 'POST',
 		path: '/primary_ips/{id}/actions/unassign',
 		description: 'Unassign a Primary IP from a resource.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'serverTypes.listServerTypes': {
+	'serverTypes.list': {
 		method: 'GET',
 		path: '/server_types',
 		description: 'List Server Types.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'serverTypes.getServerType': {
+	'serverTypes.get': {
 		method: 'GET',
 		path: '/server_types/{id}',
 		description: 'Get a Server Type.',
@@ -742,14 +742,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.listServersActions': {
+	'servers.listActions': {
 		method: 'GET',
 		path: '/servers/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.getServersAction': {
+	'servers.getAction': {
 		method: 'GET',
 		path: '/servers/actions/{id}',
 		description: 'Get an Action.',
@@ -763,455 +763,455 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.updateServer': {
+	'servers.update': {
 		method: 'PUT',
 		path: '/servers/{id}',
 		description: 'Update a Server.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'servers.deleteServer': {
+	'servers.delete': {
 		method: 'DELETE',
 		path: '/servers/{id}',
 		description: 'Delete a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.listServerActions': {
+	'servers.listActionsForServer': {
 		method: 'GET',
 		path: '/servers/{id}/actions',
 		description: 'List Actions for a Server.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.addServerToPlacementGroup': {
+	'servers.addToPlacementGroup': {
 		method: 'POST',
 		path: '/servers/{id}/actions/add_to_placement_group',
 		description: 'Add a Server to a Placement Group.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.attachServerIso': {
+	'servers.attachIso': {
 		method: 'POST',
 		path: '/servers/{id}/actions/attach_iso',
 		description: 'Attach an ISO to a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.attachServerToNetwork': {
+	'servers.attachToNetwork': {
 		method: 'POST',
 		path: '/servers/{id}/actions/attach_to_network',
 		description: 'Attach a Server to a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.changeServerAliasIps': {
+	'servers.changeAliasIps': {
 		method: 'POST',
 		path: '/servers/{id}/actions/change_alias_ips',
 		description: 'Change alias IPs of a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.changeServerDnsPtr': {
+	'servers.changeDnsPtr': {
 		method: 'POST',
 		path: '/servers/{id}/actions/change_dns_ptr',
 		description: 'Change reverse DNS entry for this Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.changeServerProtection': {
+	'servers.changeProtection': {
 		method: 'POST',
 		path: '/servers/{id}/actions/change_protection',
 		description: 'Change Server Protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.changeServerType': {
+	'servers.changeType': {
 		method: 'POST',
 		path: '/servers/{id}/actions/change_type',
 		description: 'Change the Type of a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.createServerImage': {
+	'servers.createImage': {
 		method: 'POST',
 		path: '/servers/{id}/actions/create_image',
 		description: 'Create Image from a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.detachServerFromNetwork': {
+	'servers.detachFromNetwork': {
 		method: 'POST',
 		path: '/servers/{id}/actions/detach_from_network',
 		description: 'Detach a Server from a Network.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.detachServerIso': {
+	'servers.detachIso': {
 		method: 'POST',
 		path: '/servers/{id}/actions/detach_iso',
 		description: 'Detach an ISO from a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.disableServerBackup': {
+	'servers.disableBackup': {
 		method: 'POST',
 		path: '/servers/{id}/actions/disable_backup',
 		description: 'Disable Backups for a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.disableServerRescue': {
+	'servers.disableRescue': {
 		method: 'POST',
 		path: '/servers/{id}/actions/disable_rescue',
 		description: 'Disable Rescue Mode for a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.enableServerBackup': {
+	'servers.enableBackup': {
 		method: 'POST',
 		path: '/servers/{id}/actions/enable_backup',
 		description: 'Enable and Configure Backups for a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.poweroffServer': {
+	'servers.powerOff': {
 		method: 'POST',
 		path: '/servers/{id}/actions/poweroff',
 		description: 'Power off a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.poweronServer': {
+	'servers.powerOn': {
 		method: 'POST',
 		path: '/servers/{id}/actions/poweron',
 		description: 'Power on a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.rebootServer': {
+	'servers.reboot': {
 		method: 'POST',
 		path: '/servers/{id}/actions/reboot',
 		description: 'Soft-reboot a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.rebuildServer': {
+	'servers.rebuild': {
 		method: 'POST',
 		path: '/servers/{id}/actions/rebuild',
 		description: 'Rebuild a Server from an Image.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.removeServerFromPlacementGroup': {
+	'servers.removeFromPlacementGroup': {
 		method: 'POST',
 		path: '/servers/{id}/actions/remove_from_placement_group',
 		description: 'Remove from Placement Group.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.resetServer': {
+	'servers.reset': {
 		method: 'POST',
 		path: '/servers/{id}/actions/reset',
 		description: 'Reset a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.shutdownServer': {
+	'servers.shutDown': {
 		method: 'POST',
 		path: '/servers/{id}/actions/shutdown',
 		description: 'Shutdown a Server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.getServerMetrics': {
+	'servers.getMetrics': {
 		method: 'GET',
 		path: '/servers/{id}/metrics',
 		description: 'Get Metrics for a Server.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'sshKeys.listSshKeys': {
+	'sshKeys.list': {
 		method: 'GET',
 		path: '/ssh_keys',
 		description: 'List SSH keys.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'sshKeys.createSshKey': {
+	'sshKeys.create': {
 		method: 'POST',
 		path: '/ssh_keys',
 		description: 'Create an SSH key.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: false,
 	},
-	'sshKeys.getSshKey': {
+	'sshKeys.get': {
 		method: 'GET',
 		path: '/ssh_keys/{id}',
 		description: 'Get a SSH key.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'sshKeys.updateSshKey': {
+	'sshKeys.update': {
 		method: 'PUT',
 		path: '/ssh_keys/{id}',
 		description: 'Update an SSH key.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'sshKeys.deleteSshKey': {
+	'sshKeys.delete': {
 		method: 'DELETE',
 		path: '/ssh_keys/{id}',
 		description: 'Delete an SSH key.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'volumes.listVolumes': {
+	'volumes.list': {
 		method: 'GET',
 		path: '/volumes',
 		description: 'List Volumes.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.createVolume': {
+	'volumes.create': {
 		method: 'POST',
 		path: '/volumes',
 		description: 'Create a Volume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.listVolumesActions': {
+	'volumes.listActions': {
 		method: 'GET',
 		path: '/volumes/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.getVolumesAction': {
+	'volumes.getAction': {
 		method: 'GET',
 		path: '/volumes/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.getVolume': {
+	'volumes.get': {
 		method: 'GET',
 		path: '/volumes/{id}',
 		description: 'Get a Volume.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.updateVolume': {
+	'volumes.update': {
 		method: 'PUT',
 		path: '/volumes/{id}',
 		description: 'Update a Volume.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'volumes.deleteVolume': {
+	'volumes.delete': {
 		method: 'DELETE',
 		path: '/volumes/{id}',
 		description: 'Delete a Volume.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'volumes.listVolumeActions': {
+	'volumes.listActionsForVolume': {
 		method: 'GET',
 		path: '/volumes/{id}/actions',
 		description: 'List Actions for a Volume.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.attachVolume': {
+	'volumes.attach': {
 		method: 'POST',
 		path: '/volumes/{id}/actions/attach',
 		description: 'Attach Volume to a Resource.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.changeVolumeProtection': {
+	'volumes.changeProtection': {
 		method: 'POST',
 		path: '/volumes/{id}/actions/change_protection',
 		description: 'Change Volume Protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.detachVolume': {
+	'volumes.detach': {
 		method: 'POST',
 		path: '/volumes/{id}/actions/detach',
 		description: 'Detach Volume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.resizeVolume': {
+	'volumes.resize': {
 		method: 'POST',
 		path: '/volumes/{id}/actions/resize',
 		description: 'Resize Volume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.listZones': {
+	'zones.list': {
 		method: 'GET',
 		path: '/zones',
 		description: 'List Zones.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'zones.createZone': {
+	'zones.create': {
 		method: 'POST',
 		path: '/zones',
 		description: 'Create a Zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.getZone': {
+	'zones.get': {
 		method: 'GET',
 		path: '/zones/{id_or_name}',
 		description: 'Get a Zone.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'zones.updateZone': {
+	'zones.update': {
 		method: 'PUT',
 		path: '/zones/{id_or_name}',
 		description: 'Update a Zone.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'zones.deleteZone': {
+	'zones.delete': {
 		method: 'DELETE',
 		path: '/zones/{id_or_name}',
 		description: 'Delete a Zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.getZoneZonefile': {
+	'zones.getZoneFile': {
 		method: 'GET',
 		path: '/zones/{id_or_name}/zonefile',
 		description: 'Export a Zone file.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'zones.listZonesActions': {
+	'zones.listActions': {
 		method: 'GET',
 		path: '/zones/actions',
 		description: 'List Actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'zones.getZonesAction': {
+	'zones.getAction': {
 		method: 'GET',
 		path: '/zones/actions/{id}',
 		description: 'Get an Action.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'zones.listZoneActions': {
+	'zones.listActionsForZone': {
 		method: 'GET',
 		path: '/zones/{id_or_name}/actions',
 		description: 'List Actions for a Zone.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'zones.changeZonePrimaryNameservers': {
+	'zones.changePrimaryNameservers': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/actions/change_primary_nameservers',
 		description: "Change a Zone's Primary Nameservers.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.changeZoneProtection': {
+	'zones.changeProtection': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/actions/change_protection',
 		description: "Change a Zone's Protection.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.changeZoneTtl': {
+	'zones.changeTtl': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/actions/change_ttl',
 		description: "Change a Zone's Default TTL.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.importZoneZonefile': {
+	'zones.importZoneFile': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/actions/import_zonefile',
 		description: 'Import a Zone file.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.listZoneRrsets': {
+	'zones.listRrsets': {
 		method: 'GET',
 		path: '/zones/{id_or_name}/rrsets',
 		description: 'List RRSets.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'zones.createZoneRrset': {
+	'zones.createRrset': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets',
 		description: 'Create an RRSet.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.getZoneRrset': {
+	'zones.getRrset': {
 		method: 'GET',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}',
 		description: 'Get an RRSet.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'zones.updateZoneRrset': {
+	'zones.updateRrset': {
 		method: 'PUT',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}',
 		description: 'Update an RRSet.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'zones.deleteZoneRrset': {
+	'zones.deleteRrset': {
 		method: 'DELETE',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}',
 		description: 'Delete an RRSet.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.changeZoneRrsetProtection': {
+	'zones.changeRrsetProtection': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/change_protection',
 		description: "Change an RRSet's Protection.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.changeZoneRrsetTtl': {
+	'zones.changeRrsetTtl': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/change_ttl',
 		description: "Change an RRSet's TTL.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.setZoneRrsetRecords': {
+	'zones.setRrsetRecords': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/set_records',
 		description: 'Set Records of an RRSet.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.addZoneRrsetRecords': {
+	'zones.addRrsetRecords': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/add_records',
 		description: 'Add Records to an RRSet.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.removeZoneRrsetRecords': {
+	'zones.removeRrsetRecords': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/remove_records',
 		description: 'Remove Records from an RRSet.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.updateZoneRrsetRecords': {
+	'zones.updateRrsetRecords': {
 		method: 'POST',
 		path: '/zones/{id_or_name}/rrsets/{rr_name}/{rr_type}/actions/update_records',
 		description: 'Update Records of an RRSet.',
