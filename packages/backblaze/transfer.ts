@@ -7,6 +7,7 @@ import {
 } from 'corsair/http';
 import { z } from 'zod';
 import type { authorize } from './authorize';
+import { errorCode } from './authorize';
 
 const limit = 25 * 1024 * 1024;
 async function send(
@@ -15,6 +16,7 @@ async function send(
 	upload?: { bytes: Uint8Array; headers: Record<string, string> },
 	headOnly = false,
 	accept = '*/*',
+	range?: string,
 ) {
 	const method = headOnly ? 'HEAD' : upload ? 'POST' : 'GET';
 	let response: Response;
@@ -28,16 +30,17 @@ async function send(
 				Authorization: token,
 				Accept: upload ? 'application/json' : accept,
 				...upload?.headers,
+				...(range ? { Range: range } : {}),
 			},
 			body: upload ? new Uint8Array(upload.bytes) : undefined,
 		});
 	} catch {
 		throw new Error(
-			'B2 transfer interrupted. Check the object before retrying.',
+			'B2 transfer interrupted. Check the outcome before retrying.',
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await errorCode(response);
 		const retry = response.headers.get('Retry-After');
 		throw new ApiError(
 			{ method, url: 'B2 transfer' },
@@ -48,7 +51,13 @@ async function send(
 				ok: false,
 				body: undefined,
 			},
-			'B2 transfer failed',
+			'B2 transfer failed (' +
+				response.status +
+				')' +
+				code +
+				(upload && response.status >= 500
+					? '. Check the outcome before retrying with a fresh upload URL.'
+					: ''),
 			{
 				retryAfter:
 					retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : undefined,
@@ -86,9 +95,34 @@ export async function transfer(
 		await head.body?.cancel();
 		if (!size || !/^\d+$/.test(size))
 			throw new Error('Unable to verify B2 download size');
-		if (Number(size) > limit)
-			throw new RangeError('B2 download exceeds 25 MiB');
-		const response = await send(session.downloadUrl + target, session.token);
+		const range = typeof args.range === 'string' ? args.range : undefined;
+		if (!range && Number(size) > limit)
+			throw new RangeError(
+				'B2 download exceeds 25 MiB. Supply an inclusive byte range.',
+			);
+		const response = await send(
+			session.downloadUrl + target,
+			session.token,
+			undefined,
+			false,
+			'*/*',
+			range,
+		);
+		if (range && response.status !== 206) {
+			await response.body?.cancel();
+			throw new Error('B2 did not honor the requested byte range');
+		}
+		let filename = String(args.fileName ?? args.fileId);
+		const encoded =
+			response.headers.get('X-Bz-File-Name') ??
+			head.headers.get('X-Bz-File-Name');
+		if (encoded)
+			try {
+				filename = decodeURIComponent(encoded);
+			} catch {
+				filename = encoded;
+			}
+		filename = filename.split('/').at(-1) || 'download';
 		if (Number(response.headers.get('content-length')) > limit) {
 			await response.body?.cancel().catch(() => undefined);
 			throw new RangeError('B2 download exceeds 25 MiB');
@@ -114,7 +148,7 @@ export async function transfer(
 		return toFileOutput(
 			Buffer.concat(chunks),
 			response.headers.get('Content-Type'),
-			{ includeContent: true, maxBytes: limit },
+			{ filename, includeContent: true, maxBytes: limit },
 		);
 	}
 	const part = id === 'files.uploadPart';

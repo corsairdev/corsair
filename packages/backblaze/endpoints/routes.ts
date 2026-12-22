@@ -3,21 +3,24 @@ export const routes = {
 	'buckets.list': {
 		method: 'POST',
 		path: '/b2api/v4/b2_list_buckets',
-		description: 'List buckets the application key can access.',
+		description:
+			'List buckets accessible to this key. Restricted keys query each allowed bucket separately.',
 		riskLevel: 'read',
 		empty: false,
 	},
 	'buckets.create': {
 		method: 'POST',
 		path: '/b2api/v4/b2_create_bucket',
-		description: 'Create a private B2 bucket.',
+		description:
+			'Create a private bucket. Enabling Object Lock is permanent. Lifecycle rules can delete versions automatically.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'buckets.update': {
 		method: 'POST',
 		path: '/b2api/v4/b2_update_bucket',
-		description: 'Update bucket.',
+		description:
+			'Change supplied settings only. Setting allPublic exposes files. bucketInfo, lifecycleRules and corsRules each replace the entire corresponding collection. Object Lock cannot be turned off.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -60,7 +63,8 @@ export const routes = {
 	'files.listParts': {
 		method: 'GET',
 		path: '/b2api/v4/b2_list_parts',
-		description: 'List parts.',
+		description:
+			'List uploaded part numbers and checksums. Pass nextPartNumber as startPartNumber to continue.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -82,7 +86,8 @@ export const routes = {
 	'files.copy': {
 		method: 'POST',
 		path: '/b2api/v4/b2_copy_file',
-		description: 'Copy file.',
+		description:
+			'Copy an existing version into a new file version. The destination uses additional billable storage.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -103,7 +108,8 @@ export const routes = {
 	'files.setRetention': {
 		method: 'POST',
 		path: '/b2api/v4/b2_update_file_retention',
-		description: 'Update file retention.',
+		description:
+			'Set retention for a specific version. Compliance retention cannot be shortened or removed. Clearing governance requires bypassGovernance and permission.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -139,7 +145,7 @@ export const routes = {
 		method: 'POST',
 		path: '/b2api/v4/b2_start_large_file',
 		description:
-			'Start a multipart upload and reserve a file ID for its parts.',
+			'Reserve an unfinished file ID. Upload numbered parts of at least 5 MB each except the last, then call files.finishLargeFile.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -155,7 +161,7 @@ export const routes = {
 		method: 'POST',
 		path: '/b2api/v4/b2_copy_part',
 		description:
-			'Copy bytes from an existing file into a numbered part of a large upload.',
+			'Copy a byte range into a numbered part. Each part except the last must be at least 5 MB.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -179,14 +185,15 @@ export const routes = {
 		method: 'POST',
 		path: '/b2api/v4/b2_upload_part',
 		description:
-			'Upload a numbered part of up to 25 MiB for an unfinished large file.',
+			'Upload a numbered part of at most 25 MiB. Each part except the last must be at least 5 MB.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'files.download': {
 		method: 'GET',
 		path: '/b2api/v4/b2_download_file_by_id',
-		description: 'Download up to 25 MiB by file ID as a Corsair file.',
+		description:
+			'Download by version ID. For files over 25 MiB request successive inclusive ranges such as bytes=0-1048575.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -194,7 +201,7 @@ export const routes = {
 		method: 'GET',
 		path: '/file/{bucketName}/{fileName}',
 		description:
-			'Download a named object as a Corsair file, keeping folder separators.',
+			'Download the latest version by bucket and file name. Pass an inclusive byte range for files over 25 MiB.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -202,7 +209,7 @@ export const routes = {
 		method: 'POST',
 		path: '/b2api/v4/b2_create_bucket',
 		description:
-			'Create a public bucket whose files can be downloaded without credentials.',
+			'Make a new bucket publicly readable. Object Lock cannot be disabled after enabling it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

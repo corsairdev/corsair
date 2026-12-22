@@ -50,6 +50,59 @@ function hasCollection(value: unknown, key: string) {
 			Array.isArray(Reflect.get(value, key)),
 	);
 }
+
+const byteRange = z
+	.string()
+	.regex(/^bytes=\d+-\d+$/)
+	.refine((range) => {
+		const [a, b] = range.slice(6).split('-').map(Number);
+		return (
+			a !== undefined &&
+			b !== undefined &&
+			Number.isSafeInteger(a) &&
+			Number.isSafeInteger(b) &&
+			b >= a &&
+			b - a < 25 * 1024 * 1024
+		);
+	}, 'Use an inclusive range of at most 25 MiB');
+const bucketSettings = {
+	lifecycleRules: z
+		.array(
+			z.strictObject({
+				fileNamePrefix: z.string(),
+				daysFromUploadingToHiding: z.number().int().positive().nullish(),
+				daysFromHidingToDeleting: z.number().int().positive().nullish(),
+				daysFromStartingToCancelingUnfinishedLargeFiles: z
+					.number()
+					.int()
+					.positive()
+					.nullish(),
+			}),
+		)
+		.optional(),
+	corsRules: z
+		.array(
+			z.strictObject({
+				corsRuleName: z.string(),
+				allowedOrigins: z.array(z.string()),
+				allowedHeaders: z.array(z.string()).optional(),
+				allowedOperations: z.array(z.string()),
+				exposeHeaders: z.array(z.string()).optional(),
+				maxAgeSeconds: z.number().int().nonnegative(),
+			}),
+		)
+		.optional(),
+	defaultServerSideEncryption: z
+		.union([
+			z.strictObject({
+				mode: z.literal('SSE-B2'),
+				algorithm: z.literal('AES256'),
+			}),
+			z.strictObject({ mode: z.null() }),
+		])
+		.optional(),
+	fileLockEnabled: z.boolean().optional(),
+};
 export const backblazeEndpointInputSchemas = {
 	'buckets.list': z.strictObject({
 		body: z.strictObject({
@@ -59,6 +112,7 @@ export const backblazeEndpointInputSchemas = {
 	}),
 	'buckets.create': z.strictObject({
 		body: z.strictObject({
+			...bucketSettings,
 			bucketName: z.string().min(1),
 			bucketType: z.literal('allPrivate'),
 			bucketInfo: z.record(z.string(), z.string()).optional(),
@@ -66,8 +120,22 @@ export const backblazeEndpointInputSchemas = {
 	}),
 	'buckets.update': z.strictObject({
 		body: z.strictObject({
+			...bucketSettings,
 			bucketId: z.union([z.string().min(1), z.number().int()]),
-			bucketType: z.enum(['allPrivate', 'allPublic']),
+			bucketType: z.enum(['allPrivate', 'allPublic']).optional(),
+			ifRevisionIs: z.number().int().nonnegative().optional(),
+			defaultRetention: z
+				.union([
+					z.strictObject({ mode: z.null(), period: z.null().optional() }),
+					z.strictObject({
+						mode: z.enum(['governance', 'compliance']),
+						period: z.strictObject({
+							unit: z.enum(['days', 'years']),
+							duration: z.number().int().positive(),
+						}),
+					}),
+				])
+				.optional(),
 			bucketInfo: z.record(z.string(), z.string()).optional(),
 		}),
 	}),
@@ -109,6 +177,7 @@ export const backblazeEndpointInputSchemas = {
 	}),
 	'files.removeVersion': z.strictObject({
 		body: z.strictObject({
+			bypassGovernance: z.boolean().optional(),
 			fileName: z.string().min(1),
 			fileId: z.union([z.string().min(1), z.number().int()]),
 		}),
@@ -144,10 +213,17 @@ export const backblazeEndpointInputSchemas = {
 		body: z.strictObject({
 			fileName: z.string().min(1),
 			fileId: z.union([z.string().min(1), z.number().int()]),
-			fileRetention: z.strictObject({
-				mode: z.enum(['governance', 'compliance']),
-				retainUntilTimestamp: z.number().int().positive(),
-			}),
+			bypassGovernance: z.boolean().optional(),
+			fileRetention: z.union([
+				z.strictObject({
+					mode: z.null(),
+					retainUntilTimestamp: z.null().optional(),
+				}),
+				z.strictObject({
+					mode: z.enum(['governance', 'compliance']),
+					retainUntilTimestamp: z.number().int().positive(),
+				}),
+			]),
 		}),
 	}),
 	'buckets.getNotificationRules': z.strictObject({
@@ -205,7 +281,8 @@ export const backblazeEndpointInputSchemas = {
 					targetConfiguration: z.object({
 						targetType: z.literal('webhook'),
 						url: z.string().url(),
-						hmacSha256SigningSecret: z.string().length(32),
+						hmacSha256SigningSecret: z.string().length(32).optional(),
+						maxEventsPerBatch: z.number().int().min(1).max(50).optional(),
 						customHeaders: z
 							.array(z.object({ name: z.string(), value: z.string() }))
 							.optional(),
@@ -225,14 +302,17 @@ export const backblazeEndpointInputSchemas = {
 		file: FileInputSchema,
 	}),
 	'files.download': z.strictObject({
+		range: byteRange.optional(),
 		fileId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'files.downloadByName': z.strictObject({
+		range: byteRange.optional(),
 		bucketName: pathId,
 		fileName: z.string().min(1),
 	}),
 	'buckets.createPublic': z.strictObject({
 		body: z.strictObject({
+			...bucketSettings,
 			bucketName: z.string().min(1),
 			bucketType: z.literal('allPublic'),
 		}),

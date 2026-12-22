@@ -45,3 +45,37 @@ it.each([
 	);
 	await expect(authorize(args)).rejects.toThrow('Invalid B2');
 });
+
+it.each([['only'], ['first', 'second']])(
+	'limits bucket discovery to the authorized list starting with %s',
+	async (...ids) => {
+		const { send } = await import('./client');
+		mock.mockResolvedValueOnce(
+			Response.json({
+				accountId: 'account',
+				authorizationToken: token,
+				apiInfo: {
+					storageApi: {
+						apiUrl: 'https://api001.backblazeb2.com',
+						allowed: { buckets: ids.map((id) => ({ id, name: id })) },
+					},
+				},
+			}),
+		);
+		for (const id of ids)
+			mock.mockResolvedValueOnce(
+				Response.json({ buckets: [{ bucketId: id }] }),
+			);
+		const result = await send(
+			JSON.stringify({ keyId, key: key + ids[0] }),
+			'buckets.list',
+			{ body: {} },
+		);
+		expect(result).toEqual({ buckets: ids.map((bucketId) => ({ bucketId })) });
+		expect(
+			mock.mock.calls
+				.slice(-ids.length)
+				.map((x) => JSON.parse(String(x[1]?.body)).bucketId),
+		).toEqual(ids);
+	},
+);

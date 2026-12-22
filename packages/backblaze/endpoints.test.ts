@@ -289,12 +289,17 @@ it('only returns a new application key on create', async () => {
 });
 it('shares concurrent authorization, replaces a rejected session once and stops on a second 401', async () => {
 	const c = cases.find((c) => c.id === 'buckets.list')!;
+	jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 600000);
 	authorize.mockClear();
 	mock
 		.mockResolvedValueOnce(Response.json(c.response))
 		.mockResolvedValueOnce(Response.json(c.response));
 	await Promise.all([call(c.id, c.args), call(c.id, c.args)]);
 	expect(authorize).toHaveBeenCalledTimes(1);
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, c.args);
+	expect(authorize).toHaveBeenCalledTimes(1);
+	jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 600000);
 	authorize.mockClear();
 	const renewed = randomBytes(24).toString('hex');
 	authorize
@@ -315,6 +320,7 @@ it('shares concurrent authorization, replaces a rejected session once and stops 
 		.mockResolvedValueOnce(Response.json(c.response));
 	await call(c.id, c.args);
 	expect(authorize).toHaveBeenCalledTimes(2);
+	jest.spyOn(Date, 'now').mockRestore();
 	expect(
 		new Headers(mock.mock.calls.at(-1)?.[1]?.headers).get('Authorization'),
 	).toBe(renewed);
@@ -578,5 +584,68 @@ it('retains customer keys when reading and saving bucket metadata', async () => 
 	await call('buckets.update', { body: result.buckets[0] });
 	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).bucketInfo).toEqual(
 		bucketInfo,
+	);
+});
+
+it('downloads a bounded range and preserves the file name', async () => {
+	mock
+		.mockResolvedValueOnce(
+			new Response(null, { headers: { 'Content-Length': '40000000' } }),
+		)
+		.mockResolvedValueOnce(
+			new Response('Hi', {
+				status: 206,
+				headers: { 'X-Bz-File-Name': 'folder%2Fmy%20file.txt' },
+			}),
+		);
+	const result = await call('files.download', {
+		fileId: 'x',
+		range: 'bytes=10-11',
+	});
+	expect(result).toMatchObject({ filename: 'my file.txt', byteLength: 2 });
+	expect(new Headers(mock.mock.calls[1]![1]?.headers).get('Range')).toBe(
+		'bytes=10-11',
+	);
+});
+it('keeps the batch limit when saving an unsigned notification rule', async () => {
+	const targetConfiguration = {
+		targetType: 'webhook',
+		url: 'https://example.org/events',
+		maxEventsPerBatch: 10,
+	};
+	const body = {
+		bucketId: 'b',
+		eventNotificationRules: [
+			{
+				name: 'n',
+				isEnabled: true,
+				eventTypes: ['b2:ObjectCreated:*'],
+				objectNamePrefix: '',
+				targetConfiguration,
+			},
+		],
+	};
+	mock.mockResolvedValueOnce(Response.json(body));
+	await call('buckets.setNotificationRules', { body });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual(body);
+});
+it('reports an uncertain 503 upload with its machine code', async () => {
+	const item = cases.find((x) => x.id === 'files.upload')!;
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				uploadUrl:
+					'https://pod-000-1016-09.backblaze.com' + item.path + '/example',
+				authorizationToken: key,
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json(
+				{ code: 'service_unavailable', message: key },
+				{ status: 503 },
+			),
+		);
+	await expect(call(item.id, item.args)).rejects.toThrow(
+		/503.*service_unavailable.*Check the outcome/,
 	);
 });

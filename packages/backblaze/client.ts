@@ -148,6 +148,30 @@ async function once(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields = { ...args };
+	if (
+		id === 'buckets.list' &&
+		session.buckets &&
+		fields.body &&
+		typeof fields.body === 'object' &&
+		!('bucketId' in fields.body && fields.body.bucketId != null) &&
+		!('bucketName' in fields.body && fields.body.bucketName != null)
+	) {
+		const buckets = [];
+		for (const allowed of session.buckets) {
+			const result = await once(session, key, id, {
+				body: { bucketId: allowed.id },
+			});
+			if (
+				!result ||
+				typeof result !== 'object' ||
+				!('buckets' in result) ||
+				!Array.isArray(result.buckets)
+			)
+				throw new Error('Invalid restricted bucket list');
+			buckets.push(...result.buckets);
+		}
+		return { buckets };
+	}
 	if (id === 'files.downloadByName') {
 		const value = String(fields.fileName);
 		if (value.split('/').some((part) => part === '.' || part === '..'))
@@ -264,9 +288,10 @@ async function once(
 	}
 }
 
+// Keep a bounded, short-lived cache per credential. A stale 401 cannot evict a newer exchange.
 const sessions = new Map<
 	string,
-	Promise<Awaited<ReturnType<typeof authorize>>>
+	{ expires: number; pending: ReturnType<typeof authorize> }
 >();
 export async function send(
 	key: string,
@@ -274,17 +299,20 @@ export async function send(
 	args: Record<string, unknown>,
 ): Promise<unknown> {
 	for (let attempt = 0; attempt < 2; attempt++) {
-		const pending = sessions.get(key) ?? authorize(key);
-		sessions.set(key, pending);
+		const prior = sessions.get(key);
+		const pending =
+			prior && prior.expires > Date.now() ? prior.pending : authorize(key);
+		if (pending !== prior?.pending) {
+			if (sessions.size >= 32) sessions.delete(sessions.keys().next().value!);
+			sessions.set(key, { expires: Date.now() + 300000, pending });
+		}
 		try {
 			const session = await pending;
 			return await once(session, key, id, args);
 		} catch (error) {
-			if (sessions.get(key) === pending) sessions.delete(key);
+			if (sessions.get(key)?.pending === pending) sessions.delete(key);
 			if (!(error instanceof ApiError) || error.status !== 401 || attempt > 0)
 				throw error;
-		} finally {
-			if (sessions.get(key) === pending) sessions.delete(key);
 		}
 	}
 	throw new Error('Authorization failed');

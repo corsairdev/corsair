@@ -14,7 +14,7 @@ description: "API reference for the Backblaze B2 plugin in Corsair: every `backb
 
 `buckets.create`
 
-Create a private B2 bucket.
+Create a private bucket. Enabling Object Lock is permanent. Lifecycle rules can delete versions automatically.
 
 **Risk:** `write`
 
@@ -35,6 +35,27 @@ await corsair.backblaze.api.buckets.create({
 
 ```text
 {
+  lifecycleRules?: {
+    fileNamePrefix: string,
+    daysFromUploadingToHiding?: number | null,
+    daysFromHidingToDeleting?: number | null,
+    daysFromStartingToCancelingUnfinishedLargeFiles?: number | null
+  }[],
+  corsRules?: {
+    corsRuleName: string,
+    allowedOrigins: string[],
+    allowedHeaders?: string[],
+    allowedOperations: string[],
+    exposeHeaders?: string[],
+    maxAgeSeconds: number
+  }[],
+  defaultServerSideEncryption?: {
+    mode: SSE-B2,
+    algorithm: AES256
+  } | {
+    mode: null
+  },
+  fileLockEnabled?: boolean,
   bucketName: string,
   bucketType: allPrivate,
   bucketInfo?: Record<string, string>
@@ -62,7 +83,7 @@ await corsair.backblaze.api.buckets.create({
 
 `buckets.createPublic`
 
-Create a public bucket whose files can be downloaded without credentials.
+Make a new bucket publicly readable. Object Lock cannot be disabled after enabling it.
 
 **Risk:** `destructive`
 
@@ -83,6 +104,27 @@ await corsair.backblaze.api.buckets.createPublic({
 
 ```text
 {
+  lifecycleRules?: {
+    fileNamePrefix: string,
+    daysFromUploadingToHiding?: number | null,
+    daysFromHidingToDeleting?: number | null,
+    daysFromStartingToCancelingUnfinishedLargeFiles?: number | null
+  }[],
+  corsRules?: {
+    corsRuleName: string,
+    allowedOrigins: string[],
+    allowedHeaders?: string[],
+    allowedOperations: string[],
+    exposeHeaders?: string[],
+    maxAgeSeconds: number
+  }[],
+  defaultServerSideEncryption?: {
+    mode: SSE-B2,
+    algorithm: AES256
+  } | {
+    mode: null
+  },
+  fileLockEnabled?: boolean,
   bucketName: string,
   bucketType: allPublic
 }
@@ -148,7 +190,7 @@ await corsair.backblaze.api.buckets.getNotificationRules({ bucketId: 'example' }
 
 `buckets.list`
 
-List buckets the application key can access.
+List buckets accessible to this key. Restricted keys query each allowed bucket separately.
 
 **Risk:** `read`
 
@@ -285,7 +327,8 @@ await corsair.backblaze.api.buckets.setNotificationRules({
     targetConfiguration: {
       targetType: webhook,
       url: string,
-      hmacSha256SigningSecret: string,
+      hmacSha256SigningSecret?: string,
+      maxEventsPerBatch?: number,
       customHeaders?: {
         name: string,
         value: string
@@ -322,7 +365,7 @@ await corsair.backblaze.api.buckets.setNotificationRules({
 
 `buckets.update`
 
-Update bucket.
+Change supplied settings only. Setting allPublic exposes files. bucketInfo, lifecycleRules and corsRules each replace the entire corresponding collection. Object Lock cannot be turned off.
 
 **Risk:** `destructive`
 
@@ -343,8 +386,40 @@ await corsair.backblaze.api.buckets.update({
 
 ```text
 {
+  lifecycleRules?: {
+    fileNamePrefix: string,
+    daysFromUploadingToHiding?: number | null,
+    daysFromHidingToDeleting?: number | null,
+    daysFromStartingToCancelingUnfinishedLargeFiles?: number | null
+  }[],
+  corsRules?: {
+    corsRuleName: string,
+    allowedOrigins: string[],
+    allowedHeaders?: string[],
+    allowedOperations: string[],
+    exposeHeaders?: string[],
+    maxAgeSeconds: number
+  }[],
+  defaultServerSideEncryption?: {
+    mode: SSE-B2,
+    algorithm: AES256
+  } | {
+    mode: null
+  },
+  fileLockEnabled?: boolean,
   bucketId: string | number,
-  bucketType: allPrivate | allPublic,
+  bucketType?: allPrivate | allPublic,
+  ifRevisionIs?: number,
+  defaultRetention?: {
+    mode: null,
+    period?: null
+  } | {
+    mode: governance | compliance,
+    period: {
+      unit: days | years,
+      duration: number
+    }
+  },
   bucketInfo?: Record<string, string>
 }
 ```
@@ -419,7 +494,7 @@ await corsair.backblaze.api.files.cancelUpload({
 
 `files.copy`
 
-Copy file.
+Copy an existing version into a new file version. The destination uses additional billable storage.
 
 **Risk:** `destructive`
 
@@ -468,7 +543,7 @@ await corsair.backblaze.api.files.copy({
 
 `files.copyPart`
 
-Copy bytes from an existing file into a numbered part of a large upload.
+Copy a byte range into a numbered part. Each part except the last must be at least 5 MB.
 
 **Risk:** `destructive`
 
@@ -516,7 +591,7 @@ await corsair.backblaze.api.files.copyPart({
 
 `files.download`
 
-Download up to 25 MiB by file ID as a Corsair file.
+Download by version ID. For files over 25 MiB request successive inclusive ranges such as bytes=0-1048575.
 
 **Risk:** `read`
 
@@ -528,6 +603,7 @@ await corsair.backblaze.api.files.download({ fileId: 'file-1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `range` | `string` | No | — |
 | `fileId` | `string \| number` | Yes | — |
 
 
@@ -554,7 +630,7 @@ await corsair.backblaze.api.files.download({ fileId: 'file-1' });
 
 `files.downloadByName`
 
-Download a named object as a Corsair file, keeping folder separators.
+Download the latest version by bucket and file name. Pass an inclusive byte range for files over 25 MiB.
 
 **Risk:** `read`
 
@@ -566,6 +642,7 @@ await corsair.backblaze.api.files.downloadByName({ bucketName: 'example-bucket',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `range` | `string` | No | — |
 | `bucketName` | `string \| number` | Yes | — |
 | `fileName` | `string` | Yes | — |
 
@@ -779,7 +856,7 @@ await corsair.backblaze.api.files.list({ bucketId: 'example', maxFileCount: 1 })
 
 `files.listParts`
 
-List parts.
+List uploaded part numbers and checksums. Pass nextPartNumber as startPartNumber to continue.
 
 **Risk:** `read`
 
@@ -946,6 +1023,7 @@ await corsair.backblaze.api.files.removeVersion({
 
 ```text
 {
+  bypassGovernance?: boolean,
   fileName: string,
   fileId: string | number
 }
@@ -1022,7 +1100,7 @@ await corsair.backblaze.api.files.setLegalHold({
 
 `files.setRetention`
 
-Update file retention.
+Set retention for a specific version. Compliance retention cannot be shortened or removed. Clearing governance requires bypassGovernance and permission.
 
 **Risk:** `destructive`
 
@@ -1049,7 +1127,11 @@ await corsair.backblaze.api.files.setRetention({
 {
   fileName: string,
   fileId: string | number,
+  bypassGovernance?: boolean,
   fileRetention: {
+    mode: null,
+    retainUntilTimestamp?: null
+  } | {
     mode: governance | compliance,
     retainUntilTimestamp: number
   }
@@ -1078,7 +1160,7 @@ await corsair.backblaze.api.files.setRetention({
 
 `files.startLargeFile`
 
-Start a multipart upload and reserve a file ID for its parts.
+Reserve an unfinished file ID. Upload numbered parts of at least 5 MB each except the last, then call files.finishLargeFile.
 
 **Risk:** `destructive`
 
@@ -1185,7 +1267,7 @@ string | {
 
 `files.uploadPart`
 
-Upload a numbered part of up to 25 MiB for an unfinished large file.
+Upload a numbered part of at most 25 MiB. Each part except the last must be at least 5 MB.
 
 **Risk:** `destructive`
 
