@@ -30,7 +30,7 @@ export const routes = {
 	'objects.bulkAddSubscriptions': {
 		method: 'POST',
 		path: '/v1/objects/{collection}/bulk/subscriptions/add',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Bulk add subscriptions.',
 		empty: false,
 	},
@@ -237,13 +237,6 @@ export const routes = {
 		description: 'Get a workflow recipient run.',
 		empty: false,
 	},
-	'messages.markUnseenViaDelete': {
-		method: 'DELETE',
-		path: '/v1/messages/{message_id}/seen',
-		riskLevel: 'write',
-		description: 'Mark message as unseen.',
-		empty: false,
-	},
 	'messages.markSeen': {
 		method: 'PUT',
 		path: '/v1/messages/{message_id}/seen',
@@ -293,13 +286,6 @@ export const routes = {
 		description: 'Add members.',
 		empty: true,
 	},
-	'messages.unarchiveViaDelete': {
-		method: 'DELETE',
-		path: '/v1/messages/{message_id}/archived',
-		riskLevel: 'write',
-		description: 'Unarchive message.',
-		empty: false,
-	},
 	'messages.archive': {
 		method: 'PUT',
 		path: '/v1/messages/{message_id}/archived',
@@ -326,13 +312,6 @@ export const routes = {
 		path: '/v1/tenants/bulk/delete',
 		riskLevel: 'destructive',
 		description: 'Bulk delete tenants.',
-		empty: false,
-	},
-	'messages.markUnreadViaDelete': {
-		method: 'DELETE',
-		path: '/v1/messages/{message_id}/unread',
-		riskLevel: 'write',
-		description: 'Mark message as unread.',
 		empty: false,
 	},
 	'users.delete': {
@@ -415,7 +394,7 @@ export const routes = {
 	'objects.addSubscriptions': {
 		method: 'POST',
 		path: '/v1/objects/{collection}/{object_id}/subscriptions',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add subscriptions.',
 		empty: false,
 	},
