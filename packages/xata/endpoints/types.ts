@@ -26,6 +26,7 @@ const branch = z.looseObject({
 	configuration: z.record(z.string(), z.unknown()).nullish(),
 });
 const keyInfo = named.extend({
+	preview: z.string().nullish(),
 	scopes: z.array(z.string()).nullish(),
 	projects: z.array(z.string()).nullish(),
 	branches: z.array(z.string()).nullish(),
@@ -42,7 +43,6 @@ export const xataEndpointInputSchemas = {
 		organization_id: pathId,
 		name: z.string().trim().min(1),
 	}),
-	'organizations.delete': z.strictObject({ organization_id: pathId }),
 	'organizations.keys': z.strictObject({ organization_id: pathId }),
 	'organizations.createKey': z.strictObject({
 		organization_id: pathId,
@@ -514,7 +514,6 @@ export const xataEndpointOutputSchemas = {
 		id: z.string(),
 		name: z.string().nullish(),
 	}),
-	'organizations.delete': z.null(),
 	'organizations.keys': z.looseObject({ keys: z.array(keyInfo) }),
 	'organizations.createKey': z.looseObject({
 		key: keyInfo.extend({ token: z.string().optional() }),
@@ -761,14 +760,51 @@ export const xataEndpointOutputSchemas = {
 		key: keyInfo.extend({ token: z.string().optional() }),
 	}),
 	'keys.delete': z.null(),
-	'catalog.regions': z.strictObject({ regions: z.array(z.string()) }),
-	'catalog.instanceTypes': z.object({
-		instance_types: z.array(
-			z.looseObject({ name: z.string(), vcpus: numeric }),
+	'catalog.regions': z.looseObject({
+		regions: z.array(
+			z.looseObject({
+				id: z.string(),
+				publicAccess: z.boolean().nullish(),
+				backupsEnabled: z.boolean().nullish(),
+				provider: z.string().nullish(),
+				organizationId: z.string().nullish(),
+			}),
 		),
 	}),
-	'catalog.images': z.strictObject({ images: z.array(z.string()) }),
-	'catalog.extensions': z.strictObject({ extensions: z.array(z.string()) }),
+	'catalog.instanceTypes': z.looseObject({
+		instanceTypes: z.array(
+			z.looseObject({
+				name: z.string(),
+				vcpus: numeric,
+				ram: numeric.nullish(),
+				hourlyRate: numeric.nullish(),
+				storageMonthlyRate: numeric.nullish(),
+				region: z.string().nullish(),
+			}),
+		),
+	}),
+	'catalog.images': z.looseObject({
+		images: z.array(
+			z.looseObject({
+				name: z.string(),
+				majorVersion: z.string().nullish(),
+				fullVersion: z.string().nullish(),
+				region: z.array(z.string()).nullish(),
+			}),
+		),
+	}),
+	'catalog.extensions': z.looseObject({
+		extensions: z.array(
+			z.looseObject({
+				name: z.string(),
+				version: z.string().nullish(),
+				description: z.string().nullish(),
+				docs: z.string().nullish(),
+				preloadRequired: z.boolean().nullish(),
+				type: z.string().nullish(),
+			}),
+		),
+	}),
 	'organizations.getLimits': z
 		.looseObject({
 			maxDescriptionLength: numeric,

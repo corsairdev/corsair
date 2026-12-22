@@ -101,6 +101,12 @@ it.each(cases)(
 			c.id === 'organizations.update' ? { name: c.args.name } : c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('accept')).toBe('application/json');
+		expect(h.get('content-type')).toBe(
+			c.id === 'organizations.update' || c.args.body !== undefined
+				? 'application/json'
+				: null,
+		);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		mock.mockResolvedValueOnce(new Response('invalid JSON'));
@@ -221,7 +227,7 @@ it('supports custom and inherited branch creation, and requires the right source
 	).rejects.toThrow();
 	expect(mock).toHaveBeenCalledTimes(1);
 });
-it('exposes new API keys only on issuance, and never returns previews', async () => {
+it('exposes new API keys only on issuance, and keeps masked previews', async () => {
 	const issued = {
 		id: 'k1',
 		name: 'CI',
@@ -230,17 +236,18 @@ it('exposes new API keys only on issuance, and never returns previews', async ()
 	};
 	mock.mockResolvedValueOnce(Response.json({ key: issued }, { status: 201 }));
 	expect(await api.keys.create({ body: { name: 'CI' } })).toEqual({
-		key: { id: 'k1', name: 'CI', token: 'new-value' },
+		key: issued,
 	});
 	mock.mockResolvedValueOnce(Response.json({ keys: [issued] }));
-	expect(await api.keys.list({})).toEqual({ keys: [{ id: 'k1', name: 'CI' }] });
+	expect(await api.keys.list({})).toEqual({
+		keys: [{ id: 'k1', name: 'CI', preview: 'masked' }],
+	});
 });
-it('omits database URLs, passwords and restricted configuration entries', async () => {
+it('omits database URLs and replication credentials', async () => {
 	const branch = {
 		id: 'branch',
 		name: 'test',
 		connectionString: 'postgres://user:private@db.example/test',
-		password: key,
 		configuration: {
 			postgresConfigurationParameters: {
 				primary_conninfo: key,
@@ -282,7 +289,7 @@ it('warns about an uncertain write outcome after a dropped connection', async ()
 it.each([200, 201, 202, 204])(
 	'accepts empty HTTP %i for a documented no-content operation',
 	async (status) => {
-		const c = cases.find((x) => x.id === 'organizations.delete')!;
+		const c = cases.find((x) => x.id === 'projects.delete')!;
 		mock.mockResolvedValueOnce(new Response(null, { status }));
 		expect(await call(c.id, c.args)).toBeNull();
 		expect(mock).toHaveBeenCalledTimes(1);
@@ -305,27 +312,6 @@ it('refuses non-printable keys without echoing the value', async () => {
 	expect(mock).not.toHaveBeenCalled();
 });
 
-it('preserves customer map keys and content but strips credential fields', async () => {
-	const c = cases.find((x) => x.id === 'organizations.list')!;
-	const metadata = { password: 'label', api_key: 'column', token: 'name' };
-	const payload = {
-		...(c.response as object),
-		metadata,
-		details: {
-			api_key: key,
-			body: 'content',
-			has_password: true,
-			headers: { count: 1 },
-		},
-	};
-	mock.mockResolvedValueOnce(Response.json(payload));
-	const result = await call(c.id, c.args);
-	expect(result).toMatchObject({
-		metadata,
-		details: { body: 'content', has_password: true, headers: { count: 1 } },
-	});
-	expect(JSON.stringify(result)).not.toContain(key);
-});
 it('returns only the fixed provider code and status on a rejected request', async () => {
 	const c = cases.find((v) => v.id === 'organizations.list')!;
 	mock.mockResolvedValueOnce(
@@ -358,4 +344,91 @@ it('does not retry a GET after quota exhaustion even without a retry header', as
 	);
 	await expect(call(c.id, c.args)).rejects.toMatchObject({ status: 429 });
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+const customerFields = {
+	password: 'label',
+	api_key: 'custom',
+	access_token: 'alias',
+	secret: 'customer',
+	token: 'name',
+	authorization: 'class',
+	webhook_url: 'https://example.org/hook',
+};
+
+// https://api.xata.tech/openapi.json — the catalog returns records, not strings.
+it.each([
+	'catalog.regions',
+	'catalog.images',
+	'catalog.extensions',
+	'catalog.instanceTypes',
+] as const)('keeps every field in %s', async (id) => {
+	const c = cases.find((c) => c.id === id)!;
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	expect(await call(id, c.args)).toEqual(c.response);
+});
+it('preserves customer-named PostgreSQL parameters on read, edit and save', async () => {
+	const ids = {
+		organization_id: 'org',
+		project_id: 'project',
+		branch_id: 'branch',
+	};
+	const params = { ...customerFields, work_mem: '8MB' };
+	const data = {
+		id: 'branch',
+		configuration: { postgresConfigurationParameters: params },
+	};
+	mock.mockResolvedValueOnce(Response.json(data));
+	const branch = await api.branches.get(ids);
+	const changed = {
+		...(branch.configuration?.postgresConfigurationParameters as Record<
+			string,
+			string
+		>),
+		work_mem: '16MB',
+	};
+	mock.mockResolvedValueOnce(Response.json(data));
+	await api.branches.update({
+		...ids,
+		body: { postgresConfigurationParameters: changed },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toEqual({
+		postgresConfigurationParameters: { ...params, work_mem: '16MB' },
+	});
+});
+it.each([
+	'branches.create',
+	'branches.get',
+	'branches.update',
+	'backups.restore',
+] as const)('omits only the connection values from %s', async (id) => {
+	const c = cases.find((c) => c.id === id)!;
+	const branch = {
+		id: 'branch',
+		connectionString: key,
+		configuration: {
+			postgresConfigurationParameters: {
+				...customerFields,
+				primary_conninfo: key,
+			},
+		},
+		metadata: customerFields,
+	};
+	mock.mockResolvedValueOnce(Response.json(branch));
+	expect(await call(id, c.args)).toEqual({
+		id: 'branch',
+		configuration: { postgresConfigurationParameters: customerFields },
+		metadata: customerFields,
+	});
+});
+it('returns a pending deletion receipt and gates active configuration changes', async () => {
+	expect(endpointMeta).not.toHaveProperty('organizations.delete');
+	expect(endpointMeta['organizations.requestDeletion'].riskLevel).toBe(
+		'destructive',
+	);
+	expect(endpointMeta['projects.create'].riskLevel).toBe('write');
+	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	expect(
+		await api.organizations.requestDeletion({ organization_id: 'org' }),
+	).toBeNull();
 });

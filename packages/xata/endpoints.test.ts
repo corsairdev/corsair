@@ -42,13 +42,15 @@ it('reads an organization through createCorsair', async () => {
 	verify(mock, '/organizations/org_123');
 });
 
-it('lists key ids and drops the preview', async () => {
+it('lists key ids and preserves the masked preview', async () => {
 	const mock = respond({
 		keys: [{ id: 'key_1', name: 'ci', preview: 'xata_preview' }],
 	});
 	await expect(
 		api.organizations.keys({ organization_id: 'org_123' }),
-	).resolves.toEqual({ keys: [{ id: 'key_1', name: 'ci' }] });
+	).resolves.toEqual({
+		keys: [{ id: 'key_1', name: 'ci', preview: 'xata_preview' }],
+	});
 	verify(mock, '/organizations/org_123/api-keys');
 });
 

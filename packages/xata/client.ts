@@ -1,41 +1,75 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { z } from 'zod';
 import { routes } from './endpoints/routes';
 
-const restrictedSettings = new Set([
-	'primary_conninfo',
-	'archive_command',
-	'restore_command',
-	'ssl_passphrase_command',
-	'archive_cleanup_command',
-	'recovery_end_command',
-	'ssl_key_file',
-	'ssl_password',
-]);
-// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
-function safeConfiguration(data: unknown) {
-	if (!data || typeof data !== 'object') return;
-	if ('parameters' in data && Array.isArray(data.parameters))
-		data.parameters = data.parameters.filter(
-			(item) => !restrictedSettings.has(item?.name),
-		);
+// Xata's branch metadata includes a deprecated database URL. Only remove
+// connection values from these exact branch and PostgreSQL response paths.
+function branchMetadata(value: unknown) {
+	if (!value || typeof value !== 'object') return value;
+	const { connectionString, ...branch } = value as Record<string, unknown>;
+	const config = branch.configuration;
 	if (
-		'postgresConfigurationParameters' in data &&
-		data.postgresConfigurationParameters &&
-		typeof data.postgresConfigurationParameters === 'object'
+		config &&
+		typeof config === 'object' &&
+		'postgresConfigurationParameters' in config
 	) {
-		data.postgresConfigurationParameters = Object.fromEntries(
-			Object.entries(data.postgresConfigurationParameters).filter(
-				([name]) => !restrictedSettings.has(name),
-			),
-		);
+		const settings = config.postgresConfigurationParameters;
+		if (settings && typeof settings === 'object') {
+			const { primary_conninfo, ...parameters } = settings as Record<
+				string,
+				unknown
+			>;
+			branch.configuration = {
+				...config,
+				postgresConfigurationParameters: parameters,
+			};
+		}
 	}
-	if ('configuration' in data) safeConfiguration(data.configuration);
-	if ('branches' in data && Array.isArray(data.branches))
-		data.branches.forEach(safeConfiguration);
+	return branch;
 }
-
+function publicResult(id: keyof typeof routes, value: unknown) {
+	if (!value || typeof value !== 'object') return value;
+	switch (id) {
+		case 'branches.get':
+		case 'branches.create':
+		case 'branches.update':
+		case 'backups.restore':
+			return branchMetadata(value);
+		case 'branches.list':
+			if ('branches' in value && Array.isArray(value.branches))
+				return { ...value, branches: value.branches.map(branchMetadata) };
+			break;
+		case 'branches.postgresConfig':
+			if ('parameters' in value && Array.isArray(value.parameters))
+				return {
+					...value,
+					parameters: value.parameters.filter(
+						(p) => p?.name !== 'primary_conninfo',
+					),
+				};
+			break;
+		case 'organizations.keys':
+		case 'keys.list':
+			if ('keys' in value && Array.isArray(value.keys))
+				return {
+					...value,
+					keys: value.keys.map((row: unknown) => {
+						if (!row || typeof row !== 'object') return row;
+						const { token, ...preview } = row as Record<string, unknown>;
+						return preview;
+					}),
+				};
+			break;
+		case 'organizations.limits':
+			if ('maxBranchesPerProject' in value && 'maxInstancesPerBranch' in value)
+				return {
+					max_branches: value.maxBranchesPerProject,
+					max_instances: value.maxInstancesPerBranch,
+					...value,
+				};
+	}
+	return value;
+}
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
@@ -67,49 +101,6 @@ async function read(response: Response) {
 	}
 }
 
-// Preserve user-defined map keys even when they overlap an account field.
-const credentialFields = new Set([
-	'apikey',
-	'token',
-	'accesstoken',
-	'clientsecret',
-	'password',
-	'secret',
-	'connectionstring',
-	'preview',
-	'privatekey',
-]);
-const ownedMaps = new Set([
-	'metadata',
-	'labels',
-	'tags',
-	'properties',
-	'preferences',
-	'custom_fields',
-	'custom_attributes',
-	'answerPartsValues',
-	'customFields',
-	'attributes',
-]);
-function scrub(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(scrub);
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([key, field]) => {
-				if (['__proto__', 'prototype', 'constructor'].includes(key))
-					return false;
-				if (
-					field == null ||
-					typeof field === 'boolean' ||
-					typeof field === 'number'
-				)
-					return true;
-				return !credentialFields.has(key.toLowerCase().replace(/[_-]/g, ''));
-			})
-			.map(([key, field]) => [key, ownedMaps.has(key) ? field : scrub(field)]),
-	);
-}
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	key: string,
@@ -204,45 +195,7 @@ export async function send(
 			(id === 'organizations.requestDeletion' || id === 'invitations.create')
 		)
 			return null;
-		const raw: unknown = JSON.parse(text);
-		if (id === 'keys.create' || id === 'organizations.createKey') {
-			const receipt = z
-				.looseObject({ key: z.looseObject({ token: z.string().optional() }) })
-				.parse(raw);
-			const clean = scrub(raw) as { key: Record<string, unknown> };
-			if (receipt.key.token) clean.key.token = receipt.key.token;
-			return clean;
-		}
-		const value = scrub(raw);
-		if (value && typeof value === 'object') {
-			if (id.startsWith('branches.') || id === 'backups.restore')
-				safeConfiguration(value);
-			if (
-				id === 'organizations.limits' &&
-				'maxBranchesPerProject' in value &&
-				'maxInstancesPerBranch' in value
-			)
-				return {
-					...value,
-					max_branches: value.maxBranchesPerProject,
-					max_instances: value.maxInstancesPerBranch,
-				};
-			if (id === 'catalog.instanceTypes' && 'instanceTypes' in value)
-				return { instance_types: value.instanceTypes };
-			if (
-				id === 'catalog.images' ||
-				id === 'catalog.regions' ||
-				id === 'catalog.extensions'
-			) {
-				const field = id === 'catalog.regions' ? 'id' : 'name';
-				const property = id.split('.')[1]!;
-				const items = z
-					.record(z.string(), z.array(z.record(z.string(), z.unknown())))
-					.parse(value)[property];
-				return { [property]: items?.map((row) => row[field]) };
-			}
-		}
-		return value;
+		return publicResult(id, JSON.parse(text));
 	} catch (error) {
 		if (
 			error instanceof ApiError ||

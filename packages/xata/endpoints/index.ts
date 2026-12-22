@@ -59,7 +59,6 @@ export const endpoints = {
 		create: operation('organizations.create'),
 		get: operation('organizations.get'),
 		update: operation('organizations.update'),
-		delete: operation('organizations.delete'),
 		keys: operation('organizations.keys'),
 		createKey: operation('organizations.createKey'),
 		deleteKeys: operation('organizations.deleteKeys'),

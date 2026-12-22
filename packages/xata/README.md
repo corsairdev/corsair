@@ -23,11 +23,11 @@ pnpm add @corsair-dev/xata
 | `billing.updateCustomer` | `xata.api.billing.updateCustomer` | `destructive` | Update billing customer details. |
 | `branches.create` | `xata.api.branches.create` | `destructive` | Create a Postgres branch by copying a parent or provisioning a new configuration. This may incur charges. |
 | `branches.delete` | `xata.api.branches.delete` | `destructive` | Permanently delete this branch and its data. |
-| `branches.get` | `xata.api.branches.get` | `read` | Get branch details. |
+| `branches.get` | `xata.api.branches.get` | `read` | Read branch metadata and configuration without database connection strings. |
 | `branches.list` | `xata.api.branches.list` | `read` | List all branches. |
 | `branches.logs` | `xata.api.branches.logs` | `read` | Query branch logs for a time interval. Pass nextCursor as cursor to continue. |
 | `branches.metrics` | `xata.api.branches.metrics` | `read` | Read metrics for the requested time interval and aggregations. |
-| `branches.postgresConfig` | `xata.api.branches.postgresConfig` | `read` | Read Postgres parameter definitions. Sensitive connection and command settings are excluded. |
+| `branches.postgresConfig` | `xata.api.branches.postgresConfig` | `read` | Inspect PostgreSQL parameters. The replication connection string is omitted. |
 | `branches.rotateCredentials` | `xata.api.branches.rotateCredentials` | `destructive` | Rotate the selected database user’s credentials. Existing connection strings stop working. |
 | `branches.update` | `xata.api.branches.update` | `destructive` | Change a branch’s resources, availability, backup schedule or Postgres configuration. This may restart instances or change costs. |
 | `catalog.extensions` | `xata.api.catalog.extensions` | `read` | Get available extensions for image. |
@@ -55,7 +55,6 @@ pnpm add @corsair-dev/xata
 | `members.setRole` | `xata.api.members.setRole` | `destructive` | Set the role of an organization member. |
 | `organizations.create` | `xata.api.organizations.create` | `write` | Create a new organization. |
 | `organizations.createKey` | `xata.api.organizations.createKey` | `destructive` | Issue an organization API key. Save the token from this response. |
-| `organizations.delete` | `xata.api.organizations.delete` | `destructive` | Delete the organization and its resources. |
 | `organizations.deleteKeys` | `xata.api.organizations.deleteKeys` | `destructive` | Bulk delete API Keys for an organization. |
 | `organizations.get` | `xata.api.organizations.get` | `read` | Get organization details. |
 | `organizations.getLimits` | `xata.api.organizations.getLimits` | `read` | Get organization resource limits. |
@@ -63,9 +62,9 @@ pnpm add @corsair-dev/xata
 | `organizations.limits` | `xata.api.organizations.limits` | `read` | Get project resource limits. |
 | `organizations.list` | `xata.api.organizations.list` | `read` | Get list of organizations. |
 | `organizations.membershipLimits` | `xata.api.organizations.membershipLimits` | `read` | Get organization membership limits. |
-| `organizations.requestDeletion` | `xata.api.organizations.requestDeletion` | `destructive` | Request organization deletion after outstanding invoices are settled. |
+| `organizations.requestDeletion` | `xata.api.organizations.requestDeletion` | `destructive` | Request deletion only after removing active projects. Xata cancels the subscription immediately, collects outstanding invoices after a grace period, then deletes the organization asynchronously. |
 | `organizations.update` | `xata.api.organizations.update` | `write` | Update organization details. |
-| `projects.create` | `xata.api.projects.create` | `destructive` | Create a new project. |
+| `projects.create` | `xata.api.projects.create` | `write` | Create an empty project in the organization. |
 | `projects.delete` | `xata.api.projects.delete` | `destructive` | Delete this project and all of its branches. |
 | `projects.get` | `xata.api.projects.get` | `read` | Get project details. |
 | `projects.list` | `xata.api.projects.list` | `read` | List all projects. |

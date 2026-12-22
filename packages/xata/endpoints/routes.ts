@@ -27,13 +27,6 @@ export const routes = {
 		riskLevel: 'write',
 		empty: false,
 	},
-	'organizations.delete': {
-		method: 'DELETE',
-		path: '/organizations/{organization_id}',
-		description: 'Delete the organization and its resources.',
-		riskLevel: 'destructive',
-		empty: true,
-	},
 	'organizations.keys': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/api-keys',
@@ -123,7 +116,7 @@ export const routes = {
 		method: 'POST',
 		path: '/organizations/{organization_id}/deletion-request',
 		description:
-			'Request organization deletion after outstanding invoices are settled.',
+			'Request deletion only after removing active projects. Xata cancels the subscription immediately, collects outstanding invoices after a grace period, then deletes the organization asynchronously.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -299,8 +292,8 @@ export const routes = {
 	'projects.create': {
 		method: 'POST',
 		path: '/organizations/{organization_id}/projects',
-		description: 'Create a new project.',
-		riskLevel: 'destructive',
+		description: 'Create an empty project in the organization.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'projects.get': {
@@ -364,7 +357,8 @@ export const routes = {
 	'branches.get': {
 		method: 'GET',
 		path: '/organizations/{organization_id}/projects/{project_id}/branches/{branch_id}',
-		description: 'Get branch details.',
+		description:
+			'Read branch metadata and configuration without database connection strings.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -419,7 +413,7 @@ export const routes = {
 		method: 'GET',
 		path: '/organizations/{organization_id}/projects/{project_id}/branches/{branch_id}/postgres-config',
 		description:
-			'Read Postgres parameter definitions. Sensitive connection and command settings are excluded.',
+			'Inspect PostgreSQL parameters. The replication connection string is omitted.',
 		riskLevel: 'read',
 		empty: false,
 	},
