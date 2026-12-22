@@ -3,7 +3,7 @@
     "id": "apps.list",
     "args": {},
     "response": {
-      "apps": []
+      "apps": [{}]
     },
     "path": "/apps",
     "method": "GET",
@@ -49,6 +49,7 @@
     "response": {
       "accept_time": "sample",
       "channel_identity": {
+        "app_id": "123456789",
         "channel": "SMS",
         "identity": "123456789"
       },
@@ -76,6 +77,7 @@
     "response": {
       "accept_time": "sample",
       "channel_identity": {
+        "app_id": "123456789",
         "channel": "SMS",
         "identity": "123456789"
       },
@@ -114,7 +116,7 @@
       "page_size": 1
     },
     "response": {
-      "messages": []
+      "messages": [{}]
     },
     "path": "/messages",
     "method": "GET",
@@ -129,7 +131,7 @@
       "body": {}
     },
     "response": {
-      "messages": []
+      "messages": [{}]
     },
     "path": "/messages:fetch-last-message",
     "method": "POST",
@@ -147,15 +149,35 @@
       "conversation_metadata_report_view": "NONE",
       "display_name": "sample",
       "id": "123456789",
-      "rate_limits": {},
-      "retention_policy": {},
-      "dispatch_retention_policy": {},
+      "rate_limits": {
+        "inbound": 1,
+        "outbound": 1,
+        "webhooks": 1
+      },
+      "retention_policy": {
+        "retention_type": "MESSAGE_EXPIRE_POLICY",
+        "ttl_days": 1
+      },
+      "dispatch_retention_policy": {
+        "retention_type": "MESSAGE_EXPIRE_POLICY",
+        "ttl_days": 1
+      },
       "processing_mode": "CONVERSATION",
-      "smart_conversation": {},
-      "queue_stats": {},
+      "smart_conversation": {
+        "enabled": true
+      },
+      "queue_stats": {
+        "outbound_size": 1,
+        "outbound_limit": 1
+      },
       "callback_settings": {},
-      "delivery_report_based_fallback": {},
-      "message_retry_settings": {}
+      "delivery_report_based_fallback": {
+        "enabled": true,
+        "delivery_report_waiting_time": 10
+      },
+      "message_retry_settings": {
+        "retry_duration": 1
+      }
     },
     "path": "/apps/123456789",
     "method": "GET",
@@ -183,7 +205,11 @@
       "app_id": "123456789"
     },
     "response": {
-      "webhooks": []
+      "webhooks": [
+        {
+          "target": "sample"
+        }
+      ]
     },
     "path": "/apps/123456789/webhooks",
     "method": "GET",
@@ -200,7 +226,11 @@
       "page_size": 1
     },
     "response": {
-      "identities": []
+      "identities": [
+        {
+          "identity": "123456789"
+        }
+      ]
     },
     "path": "/apps/123456789/consents/OPT_OUT_ALL",
     "method": "GET",
@@ -219,7 +249,16 @@
       "identity": {
         "identity": "123456789"
       },
-      "audit_records": []
+      "audit_records": [
+        {
+          "origin": "ORIGIN_API",
+          "operation": "OPERATION_INSERT",
+          "list_type": "OPT_OUT_ALL",
+          "project_id": "123456789",
+          "app_id": "123456789",
+          "datetime": "sample"
+        }
+      ]
     },
     "path": "/apps/123456789/consents/identities/123456789",
     "method": "GET",
@@ -263,7 +302,7 @@
       "page_size": 1
     },
     "response": {
-      "contacts": []
+      "contacts": [{}]
     },
     "path": "/contacts",
     "method": "GET",
@@ -286,8 +325,13 @@
       }
     },
     "response": {
-      "channel_identities": [],
-      "channel_priority": [],
+      "channel_identities": [
+        {
+          "channel": "SMS",
+          "identity": "123456789"
+        }
+      ],
+      "channel_priority": ["SMS"],
       "display_name": "sample",
       "email": "customer@example.org",
       "external_id": "123456789",
@@ -308,8 +352,13 @@
       "contact_id": "123456789"
     },
     "response": {
-      "channel_identities": [],
-      "channel_priority": [],
+      "channel_identities": [
+        {
+          "channel": "SMS",
+          "identity": "123456789"
+        }
+      ],
+      "channel_priority": ["SMS"],
       "display_name": "sample",
       "email": "customer@example.org",
       "external_id": "123456789",
@@ -466,7 +515,7 @@
       "page_size": 1
     },
     "response": {
-      "conversations": [],
+      "conversations": [{}],
       "total_size": 1
     },
     "path": "/conversations",
@@ -558,7 +607,7 @@
     "path": "/conversations/123456789",
     "method": "PATCH",
     "status": 200,
-    "risk": "write",
+    "risk": "destructive",
     "service": "primary",
     "scheme": "basic"
   },
@@ -569,7 +618,7 @@
       "page_size": 1
     },
     "response": {
-      "conversations": [],
+      "conversations": [{}],
       "total_size": 1
     },
     "path": "/conversations:recent",
@@ -696,7 +745,7 @@
       "id": "123456789",
       "target": "sample",
       "target_type": "DISMISS",
-      "triggers": []
+      "triggers": ["UNSPECIFIED_TRIGGER"]
     },
     "path": "/webhooks",
     "method": "POST",
@@ -715,7 +764,7 @@
       "id": "123456789",
       "target": "sample",
       "target_type": "DISMISS",
-      "triggers": []
+      "triggers": ["UNSPECIFIED_TRIGGER"]
     },
     "path": "/webhooks/123456789",
     "method": "GET",
@@ -737,7 +786,7 @@
       "id": "123456789",
       "target": "sample",
       "target_type": "DISMISS",
-      "triggers": []
+      "triggers": ["UNSPECIFIED_TRIGGER"]
     },
     "path": "/webhooks/123456789",
     "method": "PATCH",
@@ -839,9 +888,15 @@
       "size": 1,
       "created_at": "sample",
       "modified_at": "sample",
-      "child_groups": [],
+      "child_groups": ["sample"],
       "auto_update": {
-        "to": "sample"
+        "to": "sample",
+        "add": {
+          "first_word": "sample"
+        },
+        "remove": {
+          "first_word": "sample"
+        }
       }
     },
     "path": "/xms/v1/~plan~/groups/123456789",
@@ -863,9 +918,15 @@
       "size": 1,
       "created_at": "sample",
       "modified_at": "sample",
-      "child_groups": [],
+      "child_groups": ["sample"],
       "auto_update": {
-        "to": "sample"
+        "to": "sample",
+        "add": {
+          "first_word": "sample"
+        },
+        "remove": {
+          "first_word": "sample"
+        }
       }
     },
     "path": "/xms/v1/~plan~/groups/123456789",
@@ -887,15 +948,21 @@
       "size": 1,
       "created_at": "sample",
       "modified_at": "sample",
-      "child_groups": [],
+      "child_groups": ["sample"],
       "auto_update": {
-        "to": "sample"
+        "to": "sample",
+        "add": {
+          "first_word": "sample"
+        },
+        "remove": {
+          "first_word": "sample"
+        }
       }
     },
     "path": "/xms/v1/~plan~/groups/123456789",
     "method": "POST",
     "status": 200,
-    "risk": "write",
+    "risk": "destructive",
     "service": "sms",
     "scheme": "sms"
   },
@@ -962,7 +1029,26 @@
       }
     },
     "response": {
-      "type": "mt_text"
+      "id": "123456789",
+      "to": [],
+      "from": "sample",
+      "canceled": true,
+      "parameters": {},
+      "body": "sample",
+      "type": "mt_text",
+      "created_at": "sample",
+      "modified_at": "sample",
+      "delivery_report": "none",
+      "send_at": "sample",
+      "expire_at": "sample",
+      "callback_url": "https://example.org/events",
+      "client_reference": "sample",
+      "feedback_enabled": true,
+      "flash_message": true,
+      "truncate_concat": true,
+      "max_number_of_message_parts": 1,
+      "from_ton": 1,
+      "from_npi": 1
     },
     "path": "/xms/v1/~plan~/batches/123456789",
     "method": "PUT",
@@ -1267,7 +1353,16 @@
     "response": {
       "count": 1,
       "page": 1,
-      "inbounds": [],
+      "inbounds": [
+        {
+          "body": "sample",
+          "type": "sample",
+          "from": "sample",
+          "id": "123456789",
+          "received_at": "sample",
+          "to": "sample"
+        }
+      ],
       "page_size": 1
     },
     "path": "/xms/v1/~plan~/inbounds",
@@ -1305,7 +1400,7 @@
     "args": {
       "group_id": "123456789"
     },
-    "response": [],
+    "response": ["sample"],
     "path": "/xms/v1/~plan~/groups/123456789/members",
     "method": "GET",
     "status": 200,
@@ -1399,7 +1494,7 @@
       "pageSize": 1
     },
     "response": {
-      "activeNumbers": [],
+      "activeNumbers": [{}],
       "nextPageToken": "sample",
       "totalSize": 1
     },
@@ -1563,7 +1658,7 @@
       "size": 1
     },
     "response": {
-      "availableNumbers": []
+      "availableNumbers": [{}]
     },
     "path": "/v1/projects/~project~/availableNumbers",
     "method": "GET",
@@ -1581,9 +1676,15 @@
       "phoneNumber": "sample",
       "regionCode": "sample",
       "type": "LOCAL",
-      "capability": [],
-      "setupPrice": {},
-      "monthlyPrice": {},
+      "capability": ["SMS"],
+      "setupPrice": {
+        "currencyCode": "sample",
+        "amount": "sample"
+      },
+      "monthlyPrice": {
+        "currencyCode": "sample",
+        "amount": "sample"
+      },
       "paymentIntervalMonths": 1,
       "supportingDocumentationRequired": true
     },
@@ -1877,7 +1978,7 @@
     "id": "numbers.listAvailableRegions",
     "args": {},
     "response": {
-      "availableRegions": []
+      "availableRegions": [{}]
     },
     "path": "/v1/projects/~project~/availableRegions",
     "method": "GET",
@@ -2061,7 +2162,7 @@
       "totalPages": 1,
       "pageSize": 1,
       "totalItems": 1,
-      "faxes": []
+      "faxes": [{}]
     },
     "path": "/v3/projects/~project~/faxes",
     "method": "GET",
@@ -2155,7 +2256,7 @@
       "totalPages": 1,
       "pageSize": 1,
       "totalItems": 1,
-      "services": []
+      "services": [{}]
     },
     "path": "/v3/projects/~project~/services",
     "method": "GET",
@@ -2285,7 +2386,7 @@
       "totalPages": 1,
       "pageSize": 1,
       "totalItems": 1,
-      "coverPages": []
+      "coverPages": [{}]
     },
     "path": "/v3/projects/~project~/services/123456789/coverPages",
     "method": "GET",
@@ -2347,7 +2448,7 @@
       "totalPages": 1,
       "pageSize": 1,
       "totalItems": 1,
-      "numbers": []
+      "numbers": [{}]
     },
     "path": "/v3/projects/~project~/services/123456789/numbers",
     "method": "GET",
@@ -2393,7 +2494,7 @@
       "totalPages": 1,
       "pageSize": 1,
       "totalItems": 1,
-      "emails": []
+      "emails": ["sample"]
     },
     "path": "/v3/projects/~project~/services/123456789/numbers/sample/emails",
     "method": "GET",
@@ -2414,7 +2515,12 @@
       "totalPages": 1,
       "pageSize": 1,
       "totalItems": 1,
-      "emails": []
+      "emails": [
+        {
+          "email": "customer@example.org",
+          "phoneNumbers": []
+        }
+      ]
     },
     "path": "/v3/projects/~project~/services/123456789/emails",
     "method": "GET",
@@ -2434,7 +2540,7 @@
     },
     "response": {
       "email": "customer@example.org",
-      "phoneNumbers": [],
+      "phoneNumbers": [{}],
       "projectId": "123456789",
       "createdAt": "sample",
       "updatedAt": "sample"
@@ -2457,7 +2563,7 @@
     },
     "response": {
       "email": "customer@example.org",
-      "phoneNumbers": [],
+      "phoneNumbers": [{}],
       "projectId": "123456789",
       "createdAt": "sample",
       "updatedAt": "sample"
@@ -2496,7 +2602,7 @@
       "totalPages": 1,
       "pageSize": 1,
       "totalItems": 1,
-      "phoneNumbers": []
+      "phoneNumbers": [{}]
     },
     "path": "/v3/projects/~project~/services/123456789/emails/customer%40example.org/numbers",
     "method": "GET",
@@ -2511,7 +2617,7 @@
       "serviceId": "123456789"
     },
     "response": {
-      "domains": [],
+      "domains": [{}],
       "page": 1,
       "totalPages": 1,
       "pageSize": 1,
@@ -2532,7 +2638,10 @@
     },
     "response": {
       "result": "sample",
-      "records": {}
+      "records": {
+        "receivingRecords": [],
+        "sendingRecords": []
+      }
     },
     "path": "/v3/projects/~project~/services/123456789/domains/sample",
     "method": "POST",
@@ -2548,9 +2657,25 @@
       "domainName": "sample"
     },
     "response": {
-      "domain": {},
-      "receivingDnsRecords": [],
-      "sendingDnsRecords": []
+      "domain": {
+        "id": "123456789",
+        "isDisabled": true,
+        "name": "sample",
+        "requireTls": true,
+        "skipVerification": true,
+        "smtpLogin": "sample",
+        "spamAction": "disabled",
+        "state": "sample",
+        "type": "custom",
+        "useAutomaticSenderSecurity": true,
+        "webPrefix": "sample",
+        "webScheme": "http",
+        "wildcard": true,
+        "encryptIncomingMessage": true,
+        "messageTtl": 1
+      },
+      "receivingDnsRecords": [{}],
+      "sendingDnsRecords": [{}]
     },
     "path": "/v3/projects/~project~/services/123456789/domains/sample",
     "method": "GET",
@@ -2580,7 +2705,7 @@
       "domainName": "sample"
     },
     "response": {
-      "domains": []
+      "domains": [{}]
     },
     "path": "/v3/projects/~project~/services/123456789/domains/sample:verify",
     "method": "GET",
@@ -2595,7 +2720,13 @@
       "serviceId": "123456789",
       "domainName": "sample"
     },
-    "response": [],
+    "response": [
+      {
+        "name": "successful outbound fax",
+        "createdAt": "sample",
+        "description": "sample"
+      }
+    ],
     "path": "/v3/projects/~project~/services/123456789/domains/sample/templates",
     "method": "GET",
     "status": 200,
@@ -2611,7 +2742,12 @@
       "templateName": "successful outbound fax"
     },
     "response": {
-      "template": {}
+      "template": {
+        "name": "successful outbound fax",
+        "createdAt": "sample",
+        "id": "123456789",
+        "version": {}
+      }
     },
     "path": "/v3/projects/~project~/services/123456789/domains/sample/templates/successful%20outbound%20fax",
     "method": "GET",
@@ -2629,7 +2765,12 @@
       "body": {}
     },
     "response": {
-      "template": {}
+      "template": {
+        "name": "successful outbound fax",
+        "createdAt": "sample",
+        "id": "123456789",
+        "version": {}
+      }
     },
     "path": "/v3/projects/~project~/services/123456789/domains/sample/templates/successful%20outbound%20fax",
     "method": "PUT",
@@ -2855,8 +2996,14 @@
       "reason": "N/A",
       "timestamp": "sample",
       "custom": "sample",
-      "userRate": {},
-      "debit": {}
+      "userRate": {
+        "currencyId": "123456789",
+        "amount": 1
+      },
+      "debit": {
+        "currencyId": "123456789",
+        "amount": 1
+      }
     },
     "path": "/calling/v1/calls/id/123456789",
     "method": "GET",
@@ -3064,7 +3211,11 @@
     "args": {
       "id": "123456789"
     },
-    "response": {},
+    "response": {
+      "id": "123456789",
+      "method": "sms",
+      "status": "SUCCESSFUL"
+    },
     "path": "/verification/v1/verifications/id/123456789",
     "method": "GET",
     "status": 200,
@@ -3079,7 +3230,11 @@
       "endpoint": "sample",
       "method": "sms"
     },
-    "response": {},
+    "response": {
+      "id": "123456789",
+      "method": "sms",
+      "status": "SUCCESSFUL"
+    },
     "path": "/verification/v1/verifications/sms/number/sample",
     "method": "GET",
     "status": 200,
@@ -3092,7 +3247,11 @@
     "args": {
       "reference": "sample"
     },
-    "response": {},
+    "response": {
+      "id": "123456789",
+      "method": "sms",
+      "status": "SUCCESSFUL"
+    },
     "path": "/verification/v1/verifications/reference/sample",
     "method": "GET",
     "status": 200,

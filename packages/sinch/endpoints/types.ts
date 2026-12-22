@@ -1,8 +1,9 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 export const sinchEndpointInputSchemas = {
 	'consents.getConsents': z.strictObject({
-		app_id: z.string().min(1),
+		app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		list_type: z.enum([
 			'OPT_OUT_ALL',
 			'OPT_OUT_MARKETING',
@@ -13,12 +14,12 @@ export const sinchEndpointInputSchemas = {
 		page_token: z.string().min(1).optional(),
 	}),
 	'consents.getConsentsAuditRecords': z.strictObject({
-		app_id: z.string().min(1),
+		app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		identity: z.string().min(1),
 	}),
 	'contacts.getChannelProfile': z.strictObject({
 		body: z.strictObject({
-			app_id: z.string().min(1),
+			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 			recipient: z.record(z.string(), z.json()),
 			channel: z.enum(['MESSENGER', 'INSTAGRAM', 'VIBER', 'LINE']),
 		}),
@@ -28,13 +29,22 @@ export const sinchEndpointInputSchemas = {
 		page_token: z.string().min(1).optional(),
 	}),
 	'events.injectEvent': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.looseObject({
-			conversation_id: z.string().min(1).optional(),
-			contact_id: z.string().min(1).optional(),
+			conversation_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			contact_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			channel_identity: z
 				.strictObject({
-					app_id: z.string().min(1).optional(),
+					app_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					channel: z.enum([
 						'SMS',
 						'RCS',
@@ -58,14 +68,22 @@ export const sinchEndpointInputSchemas = {
 		}),
 	}),
 	'conversations.stopActiveConversation': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'conversations.injectMessage': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.looseObject({
 			accept_time: z.string().min(1),
 			channel_identity: z.strictObject({
-				app_id: z.string().min(1).optional(),
+				app_id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				channel: z.enum([
 					'SMS',
 					'RCS',
@@ -83,17 +101,24 @@ export const sinchEndpointInputSchemas = {
 				]),
 				identity: z.string().min(1),
 			}),
-			contact_id: z.string().min(1),
+			contact_id: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			direction: z.enum(['TO_APP', 'TO_CONTACT']),
-			conversation_id: z.string().min(1).optional(),
-			sender_id: z.string().min(1).optional(),
+			conversation_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			sender_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			processing_mode: z.enum(['CONVERSATION', 'DISPATCH']).optional(),
 			metadata: z.string().min(1).optional(),
 		}),
 	}),
 	'transcoding.transcodeMessage': z.strictObject({
 		body: z.strictObject({
-			app_id: z.string().min(1),
+			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 			app_message: z.looseObject({
 				explicit_channel_message: z.record(z.string(), z.json()).optional(),
 				explicit_channel_omni_message: z
@@ -107,7 +132,14 @@ export const sinchEndpointInputSchemas = {
 						picture_url: z.string().min(1).optional(),
 					})
 					.optional(),
-				reply_to: z.strictObject({ message_id: z.string().min(1) }).optional(),
+				reply_to: z
+					.strictObject({
+						message_id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
+					})
+					.optional(),
 			}),
 			channels: z.array(
 				z.enum([
@@ -146,9 +178,11 @@ export const sinchEndpointInputSchemas = {
 		}),
 	}),
 	'projectSettings.deleteSettings': z.strictObject({}),
-	'sms.retrieveGroup': z.strictObject({ group_id: z.string().min(1) }),
+	'sms.retrieveGroup': z.strictObject({
+		group_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'sms.replaceGroup': z.strictObject({
-		group_id: z.string().min(1),
+		group_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			members: z.array(z.string().min(1)).optional(),
 			name: z.string().min(1).optional(),
@@ -173,7 +207,7 @@ export const sinchEndpointInputSchemas = {
 		}),
 	}),
 	'sms.updateGroup': z.strictObject({
-		group_id: z.string().min(1),
+		group_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			add: z.array(z.string().min(1)).optional(),
 			remove: z.array(z.string().min(1)).optional(),
@@ -199,17 +233,23 @@ export const sinchEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'sms.deleteGroup': z.strictObject({ group_id: z.string().min(1) }),
-	'sms.getBatchMessage': z.strictObject({ batch_id: z.string().min(1) }),
+	'sms.deleteGroup': z.strictObject({
+		group_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'sms.getBatchMessage': z.strictObject({
+		batch_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'sms.replaceBatch': z.strictObject({
-		batch_id: z.string().min(1),
+		batch_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.record(z.string(), z.json()),
 	}),
 	'sms.updateBatchMessage': z.strictObject({
-		batch_id: z.string().min(1),
+		batch_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.record(z.string(), z.json()),
 	}),
-	'sms.cancelBatchMessage': z.strictObject({ batch_id: z.string().min(1) }),
+	'sms.cancelBatchMessage': z.strictObject({
+		batch_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'sms.listGroups': z.strictObject({
 		page: z.number().int().optional(),
 		page_size: z.number().int().optional(),
@@ -247,7 +287,7 @@ export const sinchEndpointInputSchemas = {
 		client_reference: z.string().min(1).optional(),
 	}),
 	'sms.deliveryFeedback': z.strictObject({
-		batch_id: z.string().min(1),
+		batch_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({ recipients: z.array(z.string().min(1)) }),
 	}),
 	'sms.listInboundMessages': z.strictObject({
@@ -259,9 +299,14 @@ export const sinchEndpointInputSchemas = {
 		client_reference: z.string().min(1).optional(),
 	}),
 	'sms.retrieveInboundMessage': z.strictObject({
-		inbound_id: z.string().min(1),
+		inbound_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
-	'sms.getMembers': z.strictObject({ group_id: z.string().min(1) }),
+	'sms.getMembers': z.strictObject({
+		group_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'sms.getDeliveryReports': z.strictObject({
 		page: z.number().int().optional(),
 		page_size: z.number().int().optional(),
@@ -287,7 +332,7 @@ export const sinchEndpointInputSchemas = {
 		client_reference: z.string().min(1).optional(),
 	}),
 	'sms.getDeliveryReportByBatchId': z.strictObject({
-		batch_id: z.string().min(1),
+		batch_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		type: z.enum(['summary', 'full']).optional(),
 		status: z
 			.array(
@@ -308,7 +353,7 @@ export const sinchEndpointInputSchemas = {
 		code: z.array(z.number().int()).optional(),
 	}),
 	'sms.getDeliveryReportByPhoneNumber': z.strictObject({
-		batch_id: z.string().min(1),
+		batch_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		recipient_msisdn: z.string().min(1),
 	}),
 	'numbers.lookupNumberRequirements': z.strictObject({
@@ -323,8 +368,13 @@ export const sinchEndpointInputSchemas = {
 			numberType: z.enum(['LOCAL', 'MOBILE', 'TOLL_FREE']),
 			smsConfiguration: z
 				.strictObject({
-					servicePlanId: z.string().min(1),
-					campaignId: z.string().min(1).optional(),
+					servicePlanId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+					campaignId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 				})
 				.optional(),
 			voiceConfiguration: z.record(z.string(), z.json()).optional(),
@@ -332,19 +382,31 @@ export const sinchEndpointInputSchemas = {
 		}),
 	}),
 	'numbers.getNumberOrder': z.strictObject({
-		numberOrderId: z.string().min(1),
+		numberOrderId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'numbers.updateNumberOrderRegistration': z.strictObject({
-		numberOrderId: z.string().min(1),
+		numberOrderId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			requestDetails: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
 	'numbers.getNumberOrderRegistration': z.strictObject({
-		numberOrderId: z.string().min(1),
+		numberOrderId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'numbers.submitNumberOrder': z.strictObject({
-		numberOrderId: z.string().min(1),
+		numberOrderId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'numbers.getCallbackConfiguration': z.strictObject({}),
 	'numbers.updateCallbackConfiguration': z.strictObject({
@@ -365,7 +427,9 @@ export const sinchEndpointInputSchemas = {
 				numberOfRetries: z.number().int().optional(),
 				retryDelaySeconds: z.number().int().optional(),
 				imageConversionMethod: z.enum(['HALFTONE', 'MONOCHROME']).optional(),
-				coverPageId: z.string().min(1).optional(),
+				coverPageId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				saveOutboundFaxDocuments: z.boolean().optional(),
 				saveInboundFaxDocuments: z.boolean().optional(),
 				scanIncomingBarcodes: z.boolean().optional(),
@@ -378,9 +442,11 @@ export const sinchEndpointInputSchemas = {
 		pageSize: z.number().int().optional(),
 		page: z.string().min(1).optional(),
 	}),
-	'fax.getService': z.strictObject({ id: z.string().min(1) }),
+	'fax.getService': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'fax.updateService': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				name: z.string().min(1).optional(),
@@ -393,7 +459,9 @@ export const sinchEndpointInputSchemas = {
 				numberOfRetries: z.number().int().optional(),
 				retryDelaySeconds: z.number().int().optional(),
 				imageConversionMethod: z.enum(['HALFTONE', 'MONOCHROME']).optional(),
-				coverPageId: z.string().min(1).optional(),
+				coverPageId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				saveOutboundFaxDocuments: z.boolean().optional(),
 				saveInboundFaxDocuments: z.boolean().optional(),
 				scanIncomingBarcodes: z.boolean().optional(),
@@ -402,9 +470,11 @@ export const sinchEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'fax.removeService': z.strictObject({ id: z.string().min(1) }),
+	'fax.removeService': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'fax.addCoverPage': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			file: z.strictObject({
 				fileContent: z.string().min(1),
@@ -413,23 +483,31 @@ export const sinchEndpointInputSchemas = {
 			name: z.string().min(1),
 		}),
 	}),
-	'fax.listCoverPages': z.strictObject({ id: z.string().min(1) }),
+	'fax.listCoverPages': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'fax.deleteCoverPage': z.strictObject({
-		id: z.string().min(1),
-		coverPageId: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+		coverPageId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'fax.getCoverPage': z.strictObject({
-		id: z.string().min(1),
-		coverPageId: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+		coverPageId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'fax.listNumbersForService': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		pageSize: z.number().int().optional(),
 		page: z.string().min(1).optional(),
 	}),
 	'fax.suspendNumber': z.strictObject({
 		phoneNumber: z.string().min(1),
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				suspended: z.boolean().optional(),
@@ -439,17 +517,17 @@ export const sinchEndpointInputSchemas = {
 	}),
 	'fax.getEmailsForNumber': z.strictObject({
 		phoneNumber: z.string().min(1),
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		page: z.number().int().optional(),
 		pageSize: z.number().int().optional(),
 	}),
 	'fax.getEmailsForProject': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		page: z.number().int().optional(),
 		pageSize: z.number().int().optional(),
 	}),
 	'fax.createEmailForProject': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			email: z.string().min(1),
 			phoneNumbers: z.array(
@@ -461,7 +539,7 @@ export const sinchEndpointInputSchemas = {
 		}),
 	}),
 	'fax.updateEmail': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		email: z.string().min(1),
 		body: z.strictObject({
 			phoneNumbers: z.array(
@@ -473,38 +551,40 @@ export const sinchEndpointInputSchemas = {
 		}),
 	}),
 	'fax.deleteEmail': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		email: z.string().min(1),
 	}),
 	'fax.getNumbersByEmail': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		email: z.string().min(1),
 		pageSize: z.number().int().optional(),
 		page: z.string().min(1).optional(),
 	}),
-	'fax.listDomains': z.strictObject({ serviceId: z.string().min(1) }),
+	'fax.listDomains': z.strictObject({
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'fax.createDomain': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		domainName: z.string().min(1),
 	}),
 	'fax.getDomain': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		domainName: z.string().min(1),
 	}),
 	'fax.deleteDomain': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		domainName: z.string().min(1),
 	}),
 	'fax.verifyDomain': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		domainName: z.string().min(1),
 	}),
 	'fax.listTemplates': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		domainName: z.string().min(1),
 	}),
 	'fax.getTemplate': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		domainName: z.string().min(1),
 		templateName: z.enum([
 			'successful outbound fax',
@@ -514,7 +594,7 @@ export const sinchEndpointInputSchemas = {
 		]),
 	}),
 	'fax.updateTemplate': z.strictObject({
-		serviceId: z.string().min(1),
+		serviceId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		domainName: z.string().min(1),
 		templateName: z.enum([
 			'successful outbound fax',
@@ -525,7 +605,7 @@ export const sinchEndpointInputSchemas = {
 		body: z.strictObject({ template: z.string().min(1).optional() }).optional(),
 	}),
 	'fax.patchUpdateFaxBlockRule': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			faxNumber: z.string().min(1).optional(),
 			numberPattern: z.string().min(1).optional(),
@@ -543,7 +623,7 @@ export const sinchEndpointInputSchemas = {
 	'apps.list': z.strictObject({}),
 	'messages.send': z.strictObject({
 		body: z.strictObject({
-			app_id: z.string().min(1),
+			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 			callback_url: z.string().min(1).optional(),
 			channel_priority_order: z
 				.array(
@@ -578,7 +658,14 @@ export const sinchEndpointInputSchemas = {
 						picture_url: z.string().min(1).optional(),
 					})
 					.optional(),
-				reply_to: z.strictObject({ message_id: z.string().min(1) }).optional(),
+				reply_to: z
+					.strictObject({
+						message_id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
+					})
+					.optional(),
 			}),
 			message_metadata: z.string().min(1).optional(),
 			conversation_metadata: z.record(z.string(), z.json()).optional(),
@@ -586,7 +673,9 @@ export const sinchEndpointInputSchemas = {
 			recipient: z.record(z.string(), z.json()),
 			ttl: z.string().min(1).optional(),
 			processing_strategy: z.enum(['DEFAULT', 'DISPATCH_ONLY']).optional(),
-			correlation_id: z.string().min(1).optional(),
+			correlation_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			conversation_metadata_update_strategy: z
 				.enum(['REPLACE', 'MERGE_PATCH'])
 				.optional(),
@@ -596,28 +685,43 @@ export const sinchEndpointInputSchemas = {
 		}),
 	}),
 	'messages.updateMetadata': z.strictObject({
-		message_id: z.string().min(1),
+		message_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		messages_source: z
 			.enum(['CONVERSATION_SOURCE', 'DISPATCH_SOURCE'])
 			.optional(),
 		body: z.strictObject({ metadata: z.string().min(1) }),
 	}),
 	'messages.get': z.strictObject({
-		message_id: z.string().min(1),
+		message_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		messages_source: z
 			.enum(['CONVERSATION_SOURCE', 'DISPATCH_SOURCE'])
 			.optional(),
 	}),
 	'messages.delete': z.strictObject({
-		message_id: z.string().min(1),
+		message_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		messages_source: z
 			.enum(['CONVERSATION_SOURCE', 'DISPATCH_SOURCE'])
 			.optional(),
 	}),
 	'messages.list': z.strictObject({
-		conversation_id: z.string().min(1).optional(),
-		contact_id: z.string().min(1).optional(),
-		app_id: z.string().min(1).optional(),
+		conversation_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		contact_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		app_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		channel_identity: z.string().min(1).optional(),
 		start_time: z.string().min(1).optional(),
 		end_time: z.string().min(1).optional(),
@@ -650,8 +754,12 @@ export const sinchEndpointInputSchemas = {
 	'messages.listByChannelIdentity': z.strictObject({
 		body: z.strictObject({
 			channel_identities: z.array(z.string().min(1)).optional(),
-			contact_ids: z.array(z.string().min(1)).optional(),
-			app_id: z.string().min(1).optional(),
+			contact_ids: z
+				.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+				.optional(),
+			app_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			messages_source: z
 				.enum(['CONVERSATION_SOURCE', 'DISPATCH_SOURCE'])
 				.optional(),
@@ -680,20 +788,30 @@ export const sinchEndpointInputSchemas = {
 			direction: z.enum(['TO_APP', 'TO_CONTACT']).optional(),
 		}),
 	}),
-	'apps.get': z.strictObject({ app_id: z.string().min(1) }),
-	'apps.delete': z.strictObject({ app_id: z.string().min(1) }),
-	'webhooks.list': z.strictObject({ app_id: z.string().min(1) }),
+	'apps.get': z.strictObject({
+		app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'apps.delete': z.strictObject({
+		app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'webhooks.list': z.strictObject({
+		app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'capability.query': z.strictObject({
 		body: z.strictObject({
-			app_id: z.string().min(1),
+			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 			recipient: z.record(z.string(), z.json()),
-			request_id: z.string().min(1).optional(),
+			request_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'contacts.list': z.strictObject({
 		page_size: z.number().int().optional(),
 		page_token: z.string().min(1).optional(),
-		external_id: z.string().min(1).optional(),
+		external_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		channel: z
 			.enum([
 				'SMS',
@@ -717,7 +835,9 @@ export const sinchEndpointInputSchemas = {
 		body: z.strictObject({
 			channel_identities: z.array(
 				z.strictObject({
-					app_id: z.string().min(1).optional(),
+					app_id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					channel: z.enum([
 						'SMS',
 						'RCS',
@@ -757,7 +877,9 @@ export const sinchEndpointInputSchemas = {
 				.optional(),
 			display_name: z.string().min(1).optional(),
 			email: z.string().min(1).optional(),
-			external_id: z.string().min(1).optional(),
+			external_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			language: z.enum([
 				'AF',
 				'SQ',
@@ -833,16 +955,31 @@ export const sinchEndpointInputSchemas = {
 			metadata: z.string().min(1).optional(),
 		}),
 	}),
-	'contacts.get': z.strictObject({ contact_id: z.string().min(1) }),
-	'contacts.delete': z.strictObject({ contact_id: z.string().min(1) }),
+	'contacts.get': z.strictObject({
+		contact_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
+	'contacts.delete': z.strictObject({
+		contact_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'contacts.update': z.strictObject({
-		contact_id: z.string().min(1),
+		contact_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		update_mask: z.array(z.string().min(1)).optional(),
 		body: z.strictObject({
 			channel_identities: z
 				.array(
 					z.strictObject({
-						app_id: z.string().min(1).optional(),
+						app_id: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 						channel: z.enum([
 							'SMS',
 							'RCS',
@@ -883,8 +1020,12 @@ export const sinchEndpointInputSchemas = {
 				.optional(),
 			display_name: z.string().optional(),
 			email: z.string().min(1).optional(),
-			external_id: z.string().min(1).optional(),
-			id: z.string().min(1).optional(),
+			external_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			language: z
 				.enum([
 					'AF',
@@ -963,15 +1104,25 @@ export const sinchEndpointInputSchemas = {
 		}),
 	}),
 	'contacts.merge': z.strictObject({
-		destination_id: z.string().min(1),
+		destination_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
-			source_id: z.string().min(1),
+			source_id: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			strategy: z.enum(['MERGE']).optional(),
 		}),
 	}),
 	'conversations.list': z.strictObject({
-		app_id: z.string().min(1).optional(),
-		contact_id: z.string().min(1).optional(),
+		app_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		contact_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		only_active: z.boolean().optional(),
 		page_size: z.number().int().optional(),
 		page_token: z.string().min(1).optional(),
@@ -1013,23 +1164,41 @@ export const sinchEndpointInputSchemas = {
 					'APPLEBC',
 				])
 				.optional(),
-			app_id: z.string().min(1),
-			contact_id: z.string().min(1),
+			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+			contact_id: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			metadata: z.string().min(1).optional(),
 			metadata_json: z.record(z.string(), z.json()).optional(),
-			correlation_id: z.string().min(1).optional(),
+			correlation_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
-	'conversations.get': z.strictObject({ conversation_id: z.string().min(1) }),
+	'conversations.get': z.strictObject({
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'conversations.delete': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'conversations.update': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		update_mask: z.array(z.string().min(1)).optional(),
 		metadata_update_strategy: z.enum(['REPLACE', 'MERGE_PATCH']).optional(),
 		body: z.strictObject({
-			id: z.string().min(1).optional(),
+			id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			active: z.boolean().optional(),
 			active_channel: z
 				.enum([
@@ -1048,15 +1217,21 @@ export const sinchEndpointInputSchemas = {
 					'APPLEBC',
 				])
 				.optional(),
-			app_id: z.string().min(1).optional(),
-			contact_id: z.string().min(1).optional(),
+			app_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			contact_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			metadata: z.string().min(1).optional(),
 			metadata_json: z.record(z.string(), z.json()).optional(),
-			correlation_id: z.string().min(1).optional(),
+			correlation_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'conversations.listRecent': z.strictObject({
-		app_id: z.string().min(1),
+		app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		only_active: z.boolean().optional(),
 		page_size: z.number().int().optional(),
 		page_token: z.string().min(1).optional(),
@@ -1064,7 +1239,7 @@ export const sinchEndpointInputSchemas = {
 	}),
 	'events.send': z.strictObject({
 		body: z.strictObject({
-			app_id: z.string().min(1),
+			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 			callback_url: z.string().min(1).optional(),
 			channel_priority_order: z
 				.array(
@@ -1093,10 +1268,13 @@ export const sinchEndpointInputSchemas = {
 	}),
 	'webhooks.create': z.strictObject({
 		body: z.strictObject({
-			app_id: z.string().min(1),
+			app_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 			client_credentials: z
 				.strictObject({
-					client_id: z.string().min(1),
+					client_id: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					client_secret: z.string().min(1),
 					endpoint: z.string().min(1),
 					scope: z.string().min(1).optional(),
@@ -1138,15 +1316,28 @@ export const sinchEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'webhooks.get': z.strictObject({ webhook_id: z.string().min(1) }),
+	'webhooks.get': z.strictObject({
+		webhook_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'webhooks.update': z.strictObject({
-		webhook_id: z.string().min(1),
+		webhook_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		update_mask: z.array(z.string().min(1)).optional(),
 		body: z.strictObject({
-			app_id: z.string().min(1).optional(),
+			app_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			client_credentials: z
 				.strictObject({
-					client_id: z.string().min(1),
+					client_id: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					client_secret: z.string().min(1),
 					endpoint: z.string().min(1),
 					scope: z.string().min(1).optional(),
@@ -1188,7 +1379,12 @@ export const sinchEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'webhooks.delete': z.strictObject({ webhook_id: z.string().min(1) }),
+	'webhooks.delete': z.strictObject({
+		webhook_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'sms.send': z.strictObject({ body: z.record(z.string(), z.json()) }),
 	'sms.preview': z.strictObject({
 		per_recipient: z.boolean().optional(),
@@ -1214,8 +1410,13 @@ export const sinchEndpointInputSchemas = {
 				displayName: z.string().min(1).optional(),
 				smsConfiguration: z
 					.strictObject({
-						servicePlanId: z.string().min(1),
-						campaignId: z.string().min(1).optional(),
+						servicePlanId: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
+						campaignId: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 					})
 					.optional(),
 				voiceConfiguration: z.record(z.string(), z.json()).optional(),
@@ -1294,10 +1495,14 @@ export const sinchEndpointInputSchemas = {
 			imageConversionMethod: z.enum(['HALFTONE', 'MONOCHROME']).optional(),
 			maxRetries: z.number().int().optional(),
 			resolution: z.enum(['FINE', 'SUPERFINE']).optional(),
-			coverPageId: z.string().min(1).optional(),
+			coverPageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			coverPageData: z.record(z.string(), z.json()).optional(),
 			inProgressNotifications: z.boolean().optional(),
-			serviceId: z.string().min(1).optional(),
+			serviceId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			files: z
 				.array(
 					z.strictObject({
@@ -1311,7 +1516,9 @@ export const sinchEndpointInputSchemas = {
 		}),
 	}),
 	'fax.list': z.strictObject({
-		serviceId: z.string().min(1).optional(),
+		serviceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		createTime: z.string().min(1).optional(),
 		direction: z.enum(['OUTBOUND', 'INBOUND']).optional(),
 		status: z
@@ -1326,8 +1533,12 @@ export const sinchEndpointInputSchemas = {
 		fromCountry: z.string().min(1).optional(),
 		toCountry: z.string().min(1).optional(),
 	}),
-	'fax.getInfoPerId': z.strictObject({ id: z.string().min(1) }),
-	'fax.deleteContentById': z.strictObject({ id: z.string().min(1) }),
+	'fax.getInfoPerId': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'fax.deleteContentById': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'fax.listBlockRules': z.strictObject({
 		page: z.string().min(1).optional(),
 		pageSize: z.number().int().optional(),
@@ -1346,9 +1557,11 @@ export const sinchEndpointInputSchemas = {
 			notes: z.string().min(1).optional(),
 		}),
 	}),
-	'fax.getBlockRule': z.strictObject({ id: z.string().min(1) }),
+	'fax.getBlockRule': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'fax.updateBlockRule': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			faxNumber: z.string().min(1).optional(),
 			numberPattern: z.string().min(1).optional(),
@@ -1358,9 +1571,11 @@ export const sinchEndpointInputSchemas = {
 			notes: z.string().min(1).optional(),
 		}),
 	}),
-	'fax.deleteBlockRule': z.strictObject({ id: z.string().min(1) }),
+	'fax.deleteBlockRule': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.updateCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				instructions: z.array(z.record(z.string(), z.json())).optional(),
@@ -1368,9 +1583,11 @@ export const sinchEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'voice.getCallResult': z.strictObject({ callId: z.string().min(1) }),
+	'voice.getCallResult': z.strictObject({
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.manageCallWithCallLeg': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		callLeg: z.enum(['caller', 'callee', 'both']),
 		body: z
 			.strictObject({
@@ -1380,22 +1597,34 @@ export const sinchEndpointInputSchemas = {
 			.optional(),
 	}),
 	'voice.getConferenceInfo': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.kickConferenceAll': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.manageConferenceParticipant': z.strictObject({
-		callId: z.string().min(1),
-		conferenceId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			command: z.enum(['mute', 'unmute', 'onhold', 'resume']),
 			moh: z.enum(['ring', 'music1', 'music2', 'music3']).optional(),
 		}),
 	}),
 	'voice.kickConferenceParticipant': z.strictObject({
-		callId: z.string().min(1),
-		conferenceId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.getNumbers': z.strictObject({}),
 	'voice.updateNumbers': z.strictObject({
@@ -1432,7 +1661,9 @@ export const sinchEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'verification.getStatusById': z.strictObject({ id: z.string().min(1) }),
+	'verification.getStatusById': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'verification.getStatusByIdentity': z.strictObject({
 		identityType: z.enum(['number', 'email']),
 		endpoint: z.string().min(1),
@@ -1464,38 +1695,41 @@ export const sinchEndpointOutputSchemas = {
 		conflicts: z.array(z.looseObject({})).nullish(),
 	}),
 	'events.injectEvent': z.looseObject({
-		event_id: z.string().nullish(),
+		event_id: z.union([z.string(), z.number()]).nullish(),
 		accepted_time: z.string().nullish(),
 	}),
-	'conversations.stopActiveConversation': z.union([
-		z.null(),
-		z.looseObject({}),
-	]),
-	'conversations.injectMessage': z.union([z.null(), z.looseObject({})]),
+	'conversations.stopActiveConversation': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
+	'conversations.injectMessage': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
 	'transcoding.transcodeMessage': z.looseObject({
 		transcoded_message: z.record(z.string(), z.json()).nullish(),
 	}),
 	'projectSettings.getSettings': z.looseObject({
-		project_id: z.string().nullish(),
+		project_id: z.union([z.string(), z.number()]).nullish(),
 		settings: z
 			.looseObject({ contact_settings: z.looseObject({}).nullish() })
 			.nullish(),
 	}),
 	'projectSettings.createSettings': z.looseObject({
-		project_id: z.string().nullish(),
+		project_id: z.union([z.string(), z.number()]).nullish(),
 		settings: z
 			.looseObject({ contact_settings: z.looseObject({}).nullish() })
 			.nullish(),
 	}),
 	'projectSettings.updateSettings': z.looseObject({
-		project_id: z.string().nullish(),
+		project_id: z.union([z.string(), z.number()]).nullish(),
 		settings: z
 			.looseObject({ contact_settings: z.looseObject({}).nullish() })
 			.nullish(),
 	}),
-	'projectSettings.deleteSettings': z.union([z.null(), z.looseObject({})]),
+	'projectSettings.deleteSettings': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
 	'sms.retrieveGroup': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		size: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
@@ -1510,7 +1744,7 @@ export const sinchEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'sms.replaceGroup': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		size: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
@@ -1525,7 +1759,7 @@ export const sinchEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'sms.updateGroup': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		size: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
@@ -1539,7 +1773,7 @@ export const sinchEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'sms.deleteGroup': z.union([z.null(), z.looseObject({})]),
+	'sms.deleteGroup': z.union([z.null(), z.looseObject({})]).nullable(),
 	'sms.getBatchMessage': z.record(z.string(), z.json()),
 	'sms.replaceBatch': z.record(z.string(), z.json()),
 	'sms.updateBatchMessage': z.record(z.string(), z.json()),
@@ -1550,7 +1784,7 @@ export const sinchEndpointOutputSchemas = {
 		groups: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					created_at: z.string().nullish(),
 				}),
@@ -1559,7 +1793,7 @@ export const sinchEndpointOutputSchemas = {
 		page_size: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'sms.createGroup': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		size: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
@@ -1579,7 +1813,7 @@ export const sinchEndpointOutputSchemas = {
 		batches: z.array(z.record(z.string(), z.json())).nullish(),
 		page_size: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'sms.deliveryFeedback': z.union([z.null(), z.looseObject({})]),
+	'sms.deliveryFeedback': z.union([z.null(), z.looseObject({})]).nullable(),
 	'sms.listInboundMessages': z.looseObject({
 		count: z.union([z.string(), z.number()]).nullish(),
 		page: z.union([z.string(), z.number()]).nullish(),
@@ -1602,39 +1836,41 @@ export const sinchEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'sms.getDeliveryReportByBatchId': z.looseObject({
-		batch_id: z.string(),
+		batch_id: z.union([z.string(), z.number()]).nullish(),
 		client_reference: z.string().nullish(),
-		statuses: z.array(z.looseObject({ status: z.string().nullish() })),
-		total_message_count: z.union([z.string(), z.number()]),
-		type: z.string(),
+		statuses: z
+			.array(z.looseObject({ status: z.string().nullish() }))
+			.nullish(),
+		total_message_count: z.union([z.string(), z.number()]).nullish(),
+		type: z.string().nullish(),
 	}),
 	'sms.getDeliveryReportByPhoneNumber': z.looseObject({
 		applied_originator: z.string().nullish(),
-		at: z.string(),
-		batch_id: z.string(),
+		at: z.string().nullish(),
+		batch_id: z.union([z.string(), z.number()]).nullish(),
 		client_reference: z.string().nullish(),
-		code: z.union([z.string(), z.number()]),
+		code: z.union([z.string(), z.number()]).nullish(),
 		encoding: z.string().nullish(),
 		number_of_message_parts: z.union([z.string(), z.number()]).nullish(),
 		operator: z.string().nullish(),
 		operator_status_at: z.string().nullish(),
-		recipient: z.string(),
+		recipient: z.string().nullish(),
 		status: z.string(),
-		type: z.string(),
+		type: z.string().nullish(),
 	}),
 	'numbers.lookupNumberRequirements': z.looseObject({
 		fields: z.record(z.string(), z.json()).nullish(),
 		attachments: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					title: z.string().nullish(),
 				}),
 			)
 			.nullish(),
 	}),
 	'numbers.createNumberOrder': z.looseObject({
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		idNumberOrder: z.string().nullish(),
 		regionCode: z.string().nullish(),
 		state: z.string().nullish(),
@@ -1642,8 +1878,8 @@ export const sinchEndpointOutputSchemas = {
 		orderNumbers: z.array(z.looseObject({})).nullish(),
 		smsConfiguration: z
 			.looseObject({
-				servicePlanId: z.string().nullish(),
-				campaignId: z.string().nullish(),
+				servicePlanId: z.union([z.string(), z.number()]).nullish(),
+				campaignId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		voiceConfiguration: z.record(z.string(), z.json()).nullish(),
@@ -1652,7 +1888,7 @@ export const sinchEndpointOutputSchemas = {
 		updateTime: z.string().nullish(),
 	}),
 	'numbers.getNumberOrder': z.looseObject({
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		idNumberOrder: z.string().nullish(),
 		regionCode: z.string().nullish(),
 		state: z.string().nullish(),
@@ -1660,8 +1896,8 @@ export const sinchEndpointOutputSchemas = {
 		orderNumbers: z.array(z.looseObject({})).nullish(),
 		smsConfiguration: z
 			.looseObject({
-				servicePlanId: z.string().nullish(),
-				campaignId: z.string().nullish(),
+				servicePlanId: z.union([z.string(), z.number()]).nullish(),
+				campaignId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		voiceConfiguration: z.record(z.string(), z.json()).nullish(),
@@ -1680,7 +1916,7 @@ export const sinchEndpointOutputSchemas = {
 		logs: z.array(z.looseObject({ message: z.string().nullish() })).nullish(),
 	}),
 	'numbers.submitNumberOrder': z.looseObject({
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		idNumberOrder: z.string().nullish(),
 		regionCode: z.string().nullish(),
 		state: z.string().nullish(),
@@ -1688,8 +1924,8 @@ export const sinchEndpointOutputSchemas = {
 		orderNumbers: z.array(z.looseObject({})).nullish(),
 		smsConfiguration: z
 			.looseObject({
-				servicePlanId: z.string().nullish(),
-				campaignId: z.string().nullish(),
+				servicePlanId: z.union([z.string(), z.number()]).nullish(),
+				campaignId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		voiceConfiguration: z.record(z.string(), z.json()).nullish(),
@@ -1698,15 +1934,15 @@ export const sinchEndpointOutputSchemas = {
 		updateTime: z.string().nullish(),
 	}),
 	'numbers.getCallbackConfiguration': z.looseObject({
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		hmacSecret: z.string().nullish(),
 	}),
 	'numbers.updateCallbackConfiguration': z.looseObject({
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		hmacSecret: z.string().nullish(),
 	}),
 	'fax.createService': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		incomingWebhookUrl: z.string().nullish(),
 		webhookContentType: z.string().nullish(),
@@ -1715,12 +1951,12 @@ export const sinchEndpointOutputSchemas = {
 		numberOfRetries: z.union([z.string(), z.number()]).nullish(),
 		retryDelaySeconds: z.union([z.string(), z.number()]).nullish(),
 		imageConversionMethod: z.string().nullish(),
-		coverPageId: z.string().nullish(),
+		coverPageId: z.union([z.string(), z.number()]).nullish(),
 		saveOutboundFaxDocuments: z.boolean().nullish(),
 		saveInboundFaxDocuments: z.boolean().nullish(),
 		scanIncomingBarcodes: z.boolean().nullish(),
 		inProgressNotifications: z.boolean().nullish(),
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		resolution: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
@@ -1732,12 +1968,15 @@ export const sinchEndpointOutputSchemas = {
 		totalItems: z.union([z.string(), z.number()]).nullish(),
 		services: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 	}),
 	'fax.getService': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		incomingWebhookUrl: z.string().nullish(),
 		webhookContentType: z.string().nullish(),
@@ -1746,18 +1985,18 @@ export const sinchEndpointOutputSchemas = {
 		numberOfRetries: z.union([z.string(), z.number()]).nullish(),
 		retryDelaySeconds: z.union([z.string(), z.number()]).nullish(),
 		imageConversionMethod: z.string().nullish(),
-		coverPageId: z.string().nullish(),
+		coverPageId: z.union([z.string(), z.number()]).nullish(),
 		saveOutboundFaxDocuments: z.boolean().nullish(),
 		saveInboundFaxDocuments: z.boolean().nullish(),
 		scanIncomingBarcodes: z.boolean().nullish(),
 		inProgressNotifications: z.boolean().nullish(),
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		resolution: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 	}),
 	'fax.updateService': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		incomingWebhookUrl: z.string().nullish(),
 		webhookContentType: z.string().nullish(),
@@ -1766,26 +2005,28 @@ export const sinchEndpointOutputSchemas = {
 		numberOfRetries: z.union([z.string(), z.number()]).nullish(),
 		retryDelaySeconds: z.union([z.string(), z.number()]).nullish(),
 		imageConversionMethod: z.string().nullish(),
-		coverPageId: z.string().nullish(),
+		coverPageId: z.union([z.string(), z.number()]).nullish(),
 		saveOutboundFaxDocuments: z.boolean().nullish(),
 		saveInboundFaxDocuments: z.boolean().nullish(),
 		scanIncomingBarcodes: z.boolean().nullish(),
 		inProgressNotifications: z.boolean().nullish(),
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		resolution: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 	}),
-	'fax.removeService': z.null(),
+	'fax.removeService': z.null().nullable(),
 	'fax.addCoverPage': z.looseObject({
-		file: z.looseObject({
-			fileContent: z.string().nullish(),
-			fileType: z.string().nullish(),
-		}),
-		id: z.string().nullish(),
-		name: z.string(),
-		projectId: z.string().nullish(),
-		serviceId: z.string().nullish(),
+		file: z
+			.looseObject({
+				fileContent: z.string().nullish(),
+				fileType: z.string().nullish(),
+			})
+			.nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
+		serviceId: z.union([z.string(), z.number()]).nullish(),
 		createdTime: z.string().nullish(),
 		updatedTime: z.string().nullish(),
 		createdAt: z.string().nullish(),
@@ -1798,20 +2039,25 @@ export const sinchEndpointOutputSchemas = {
 		totalItems: z.union([z.string(), z.number()]).nullish(),
 		coverPages: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 	}),
-	'fax.deleteCoverPage': z.null(),
+	'fax.deleteCoverPage': z.null().nullable(),
 	'fax.getCoverPage': z.looseObject({
-		file: z.looseObject({
-			fileContent: z.string().nullish(),
-			fileType: z.string().nullish(),
-		}),
-		id: z.string().nullish(),
-		name: z.string(),
-		projectId: z.string().nullish(),
-		serviceId: z.string().nullish(),
+		file: z
+			.looseObject({
+				fileContent: z.string().nullish(),
+				fileType: z.string().nullish(),
+			})
+			.nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
+		serviceId: z.union([z.string(), z.number()]).nullish(),
 		createdTime: z.string().nullish(),
 		updatedTime: z.string().nullish(),
 		createdAt: z.string().nullish(),
@@ -1829,8 +2075,8 @@ export const sinchEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		suspended: z.boolean().nullish(),
 		note: z.string().nullish(),
-		projectId: z.string().nullish(),
-		serviceId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
+		serviceId: z.union([z.string(), z.number()]).nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 	}),
@@ -1849,20 +2095,20 @@ export const sinchEndpointOutputSchemas = {
 		emails: z.array(z.looseObject({})).nullish(),
 	}),
 	'fax.createEmailForProject': z.looseObject({
-		email: z.string(),
-		phoneNumbers: z.array(z.looseObject({})),
-		projectId: z.string().nullish(),
+		email: z.string().nullish(),
+		phoneNumbers: z.array(z.looseObject({})).nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 	}),
 	'fax.updateEmail': z.looseObject({
-		email: z.string(),
-		phoneNumbers: z.array(z.looseObject({})),
-		projectId: z.string().nullish(),
+		email: z.string().nullish(),
+		phoneNumbers: z.array(z.looseObject({})).nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 	}),
-	'fax.deleteEmail': z.null(),
+	'fax.deleteEmail': z.null().nullable(),
 	'fax.getNumbersByEmail': z.looseObject({
 		page: z.union([z.string(), z.number()]).nullish(),
 		totalPages: z.union([z.string(), z.number()]).nullish(),
@@ -1873,7 +2119,10 @@ export const sinchEndpointOutputSchemas = {
 	'fax.listDomains': z.looseObject({
 		domains: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		page: z.union([z.string(), z.number()]).nullish(),
@@ -1893,7 +2142,7 @@ export const sinchEndpointOutputSchemas = {
 	'fax.getDomain': z.looseObject({
 		domain: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				isDisabled: z.boolean().nullish(),
 				name: z.string().nullish(),
 				requireTls: z.boolean().nullish(),
@@ -1922,7 +2171,7 @@ export const sinchEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'fax.deleteDomain': z.null(),
+	'fax.deleteDomain': z.null().nullable(),
 	'fax.verifyDomain': z.looseObject({
 		domains: z
 			.array(z.looseObject({ message: z.string().nullish() }))
@@ -1940,8 +2189,10 @@ export const sinchEndpointOutputSchemas = {
 			.looseObject({
 				name: z.string().nullish(),
 				createdAt: z.string().nullish(),
-				id: z.string().nullish(),
-				version: z.looseObject({ id: z.string().nullish() }).nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				version: z
+					.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+					.nullish(),
 			})
 			.nullish(),
 	}),
@@ -1950,17 +2201,19 @@ export const sinchEndpointOutputSchemas = {
 			.looseObject({
 				name: z.string().nullish(),
 				createdAt: z.string().nullish(),
-				id: z.string().nullish(),
-				version: z.looseObject({ id: z.string().nullish() }).nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				version: z
+					.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+					.nullish(),
 			})
 			.nullish(),
 	}),
 	'fax.patchUpdateFaxBlockRule': z.looseObject({
 		faxBlockRule: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				faxNumber: z.string().nullish(),
-				projectId: z.string().nullish(),
+				projectId: z.union([z.string(), z.number()]).nullish(),
 				numberPattern: z.string().nullish(),
 				direction: z.string().nullish(),
 				inbound: z.boolean().nullish(),
@@ -1972,66 +2225,71 @@ export const sinchEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'voice.callouts': z.looseObject({ callId: z.string().nullish() }),
-	'verification.startVerification': z.record(z.string(), z.json()),
-	'fax.download': z.looseObject({
-		base64: z.string(),
-		contentType: z.string(),
+	'voice.callouts': z.looseObject({
+		callId: z.union([z.string(), z.number()]).nullish(),
 	}),
+	'verification.startVerification': z.record(z.string(), z.json()),
+	'fax.download': FileOutputSchema,
 	'apps.list': z.looseObject({
-		apps: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		apps: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 	}),
 	'messages.send': z.looseObject({
 		accepted_time: z.string().nullish(),
-		message_id: z.string().nullish(),
+		message_id: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'messages.updateMetadata': z.looseObject({
 		accept_time: z.string().nullish(),
 		channel_identity: z
 			.looseObject({
-				app_id: z.string().nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
 				channel: z.string().nullish(),
 				identity: z.string().nullish(),
 			})
 			.nullish(),
-		contact_id: z.string().nullish(),
-		conversation_id: z.string().nullish(),
+		contact_id: z.union([z.string(), z.number()]).nullish(),
+		conversation_id: z.union([z.string(), z.number()]).nullish(),
 		direction: z.string().nullish(),
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		metadata: z.string().nullish(),
 		injected: z.boolean().nullish(),
-		sender_id: z.string().nullish(),
+		sender_id: z.union([z.string(), z.number()]).nullish(),
 		processing_mode: z.string().nullish(),
 	}),
 	'messages.get': z.looseObject({
 		accept_time: z.string().nullish(),
 		channel_identity: z
 			.looseObject({
-				app_id: z.string().nullish(),
+				app_id: z.union([z.string(), z.number()]).nullish(),
 				channel: z.string().nullish(),
 				identity: z.string().nullish(),
 			})
 			.nullish(),
-		contact_id: z.string().nullish(),
-		conversation_id: z.string().nullish(),
+		contact_id: z.union([z.string(), z.number()]).nullish(),
+		conversation_id: z.union([z.string(), z.number()]).nullish(),
 		direction: z.string().nullish(),
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		metadata: z.string().nullish(),
 		injected: z.boolean().nullish(),
-		sender_id: z.string().nullish(),
+		sender_id: z.union([z.string(), z.number()]).nullish(),
 		processing_mode: z.string().nullish(),
 	}),
-	'messages.delete': z.union([z.null(), z.looseObject({})]),
+	'messages.delete': z.union([z.null(), z.looseObject({})]).nullable(),
 	'messages.list': z.looseObject({
-		messages: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		messages: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 	}),
 	'messages.listByChannelIdentity': z.looseObject({
-		messages: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		messages: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 	}),
 	'apps.get': z.looseObject({
 		conversation_metadata_report_view: z.string().nullish(),
 		display_name: z.string().nullish(),
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		rate_limits: z
 			.looseObject({
 				inbound: z.union([z.string(), z.number()]).nullish(),
@@ -2076,17 +2334,21 @@ export const sinchEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'apps.delete': z.union([z.null(), z.looseObject({})]),
+	'apps.delete': z.union([z.null(), z.looseObject({})]).nullable(),
 	'webhooks.list': z.looseObject({
-		webhooks: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		webhooks: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 	}),
 	'capability.query': z.looseObject({
-		app_id: z.string().nullish(),
+		app_id: z.union([z.string(), z.number()]).nullish(),
 		recipient: z.record(z.string(), z.json()).nullish(),
-		request_id: z.string().nullish(),
+		request_id: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'contacts.list': z.looseObject({
-		contacts: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		contacts: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 	}),
 	'contacts.create': z.looseObject({
 		channel_identities: z
@@ -2095,8 +2357,8 @@ export const sinchEndpointOutputSchemas = {
 		channel_priority: z.array(z.string()).nullish(),
 		display_name: z.string().nullish(),
 		email: z.string().nullish(),
-		external_id: z.string().nullish(),
-		id: z.string().nullish(),
+		external_id: z.union([z.string(), z.number()]).nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		language: z.string().nullish(),
 		metadata: z.string().nullish(),
 	}),
@@ -2107,12 +2369,12 @@ export const sinchEndpointOutputSchemas = {
 		channel_priority: z.array(z.string()).nullish(),
 		display_name: z.string().nullish(),
 		email: z.string().nullish(),
-		external_id: z.string().nullish(),
-		id: z.string().nullish(),
+		external_id: z.union([z.string(), z.number()]).nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		language: z.string().nullish(),
 		metadata: z.string().nullish(),
 	}),
-	'contacts.delete': z.union([z.null(), z.looseObject({})]),
+	'contacts.delete': z.union([z.null(), z.looseObject({})]).nullable(),
 	'contacts.update': z.looseObject({
 		channel_identities: z
 			.array(z.looseObject({ channel: z.string().nullish() }))
@@ -2120,8 +2382,8 @@ export const sinchEndpointOutputSchemas = {
 		channel_priority: z.array(z.string()).nullish(),
 		display_name: z.string().nullish(),
 		email: z.string().nullish(),
-		external_id: z.string().nullish(),
-		id: z.string().nullish(),
+		external_id: z.union([z.string(), z.number()]).nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		language: z.string().nullish(),
 		metadata: z.string().nullish(),
 	}),
@@ -2132,50 +2394,50 @@ export const sinchEndpointOutputSchemas = {
 		channel_priority: z.array(z.string()).nullish(),
 		display_name: z.string().nullish(),
 		email: z.string().nullish(),
-		external_id: z.string().nullish(),
-		id: z.string().nullish(),
+		external_id: z.union([z.string(), z.number()]).nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		language: z.string().nullish(),
 		metadata: z.string().nullish(),
 	}),
 	'conversations.list': z.looseObject({
 		conversations: z
-			.array(z.looseObject({ id: z.string().nullish() }))
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
 			.nullish(),
 		total_size: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'conversations.create': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		last_received: z.string().nullish(),
 		active: z.boolean().nullish(),
 		active_channel: z.string().nullish(),
-		app_id: z.string().nullish(),
-		contact_id: z.string().nullish(),
+		app_id: z.union([z.string(), z.number()]).nullish(),
+		contact_id: z.union([z.string(), z.number()]).nullish(),
 		metadata: z.string().nullish(),
 		metadata_json: z.record(z.string(), z.json()).nullish(),
-		correlation_id: z.string().nullish(),
+		correlation_id: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'conversations.get': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		last_received: z.string().nullish(),
 		active: z.boolean().nullish(),
 		active_channel: z.string().nullish(),
-		app_id: z.string().nullish(),
-		contact_id: z.string().nullish(),
+		app_id: z.union([z.string(), z.number()]).nullish(),
+		contact_id: z.union([z.string(), z.number()]).nullish(),
 		metadata: z.string().nullish(),
 		metadata_json: z.record(z.string(), z.json()).nullish(),
-		correlation_id: z.string().nullish(),
+		correlation_id: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'conversations.delete': z.union([z.null(), z.looseObject({})]),
+	'conversations.delete': z.union([z.null(), z.looseObject({})]).nullable(),
 	'conversations.update': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		last_received: z.string().nullish(),
 		active: z.boolean().nullish(),
 		active_channel: z.string().nullish(),
-		app_id: z.string().nullish(),
-		contact_id: z.string().nullish(),
+		app_id: z.union([z.string(), z.number()]).nullish(),
+		contact_id: z.union([z.string(), z.number()]).nullish(),
 		metadata: z.string().nullish(),
 		metadata_json: z.record(z.string(), z.json()).nullish(),
-		correlation_id: z.string().nullish(),
+		correlation_id: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'conversations.listRecent': z.looseObject({
 		conversations: z.array(z.looseObject({})).nullish(),
@@ -2183,34 +2445,34 @@ export const sinchEndpointOutputSchemas = {
 	}),
 	'events.send': z.looseObject({
 		accepted_time: z.string().nullish(),
-		event_id: z.string().nullish(),
+		event_id: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'webhooks.create': z.looseObject({
-		app_id: z.string().nullish(),
-		id: z.string().nullish(),
-		target: z.string(),
+		app_id: z.union([z.string(), z.number()]).nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		target: z.string().nullish(),
 		target_type: z.string().nullish(),
 		triggers: z.array(z.string()).nullish(),
 	}),
 	'webhooks.get': z.looseObject({
-		app_id: z.string().nullish(),
-		id: z.string().nullish(),
-		target: z.string(),
+		app_id: z.union([z.string(), z.number()]).nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		target: z.string().nullish(),
 		target_type: z.string().nullish(),
 		triggers: z.array(z.string()).nullish(),
 	}),
 	'webhooks.update': z.looseObject({
-		app_id: z.string().nullish(),
-		id: z.string().nullish(),
-		target: z.string(),
+		app_id: z.union([z.string(), z.number()]).nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		target: z.string().nullish(),
 		target_type: z.string().nullish(),
 		triggers: z.array(z.string()).nullish(),
 	}),
-	'webhooks.delete': z.union([z.null(), z.looseObject({})]),
+	'webhooks.delete': z.union([z.null(), z.looseObject({})]).nullable(),
 	'sms.send': z.record(z.string(), z.json()),
 	'sms.preview': z.looseObject({
-		number_of_recipients: z.union([z.string(), z.number()]),
-		number_of_messages: z.union([z.string(), z.number()]),
+		number_of_recipients: z.union([z.string(), z.number()]).nullish(),
+		number_of_messages: z.union([z.string(), z.number()]).nullish(),
 		per_recipient: z.array(z.looseObject({})).nullish(),
 	}),
 	'numbers.listActiveNumbers': z.looseObject({
@@ -2222,7 +2484,7 @@ export const sinchEndpointOutputSchemas = {
 	}),
 	'numbers.updateActiveNumber': z.looseObject({
 		phoneNumber: z.string().nullish(),
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		displayName: z.string().nullish(),
 		regionCode: z.string().nullish(),
 		type: z.string().nullish(),
@@ -2241,8 +2503,8 @@ export const sinchEndpointOutputSchemas = {
 				scheduledProvisioning: z
 					.looseObject({ status: z.json().nullish() })
 					.nullish(),
-				servicePlanId: z.string().nullish(),
-				campaignId: z.string().nullish(),
+				servicePlanId: z.union([z.string(), z.number()]).nullish(),
+				campaignId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		voiceConfiguration: z.record(z.string(), z.json()).nullish(),
@@ -2250,7 +2512,7 @@ export const sinchEndpointOutputSchemas = {
 	}),
 	'numbers.getActiveNumber': z.looseObject({
 		phoneNumber: z.string().nullish(),
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		displayName: z.string().nullish(),
 		regionCode: z.string().nullish(),
 		type: z.string().nullish(),
@@ -2269,8 +2531,8 @@ export const sinchEndpointOutputSchemas = {
 				scheduledProvisioning: z
 					.looseObject({ status: z.json().nullish() })
 					.nullish(),
-				servicePlanId: z.string().nullish(),
-				campaignId: z.string().nullish(),
+				servicePlanId: z.union([z.string(), z.number()]).nullish(),
+				campaignId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		voiceConfiguration: z.record(z.string(), z.json()).nullish(),
@@ -2278,7 +2540,7 @@ export const sinchEndpointOutputSchemas = {
 	}),
 	'numbers.releaseNumber': z.looseObject({
 		phoneNumber: z.string().nullish(),
-		projectId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
 		displayName: z.string().nullish(),
 		regionCode: z.string().nullish(),
 		type: z.string().nullish(),
@@ -2297,8 +2559,8 @@ export const sinchEndpointOutputSchemas = {
 				scheduledProvisioning: z
 					.looseObject({ status: z.json().nullish() })
 					.nullish(),
-				servicePlanId: z.string().nullish(),
-				campaignId: z.string().nullish(),
+				servicePlanId: z.union([z.string(), z.number()]).nullish(),
+				campaignId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		voiceConfiguration: z.record(z.string(), z.json()).nullish(),
@@ -2350,7 +2612,9 @@ export const sinchEndpointOutputSchemas = {
 		postalCode: z.string().nullish(),
 		postalCodePlusFour: z.string().nullish(),
 	}),
-	'numbers.deprovisionEmergencyAddress': z.union([z.null(), z.looseObject({})]),
+	'numbers.deprovisionEmergencyAddress': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
 	'numbers.validateEmergencyAddress': z.looseObject({
 		phoneNumber: z.string().nullish(),
 		displayName: z.string().nullish(),
@@ -2381,7 +2645,7 @@ export const sinchEndpointOutputSchemas = {
 		candidateAddresses: z.array(z.looseObject({})).nullish(),
 	}),
 	'fax.send': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		direction: z.string().nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
@@ -2420,13 +2684,13 @@ export const sinchEndpointOutputSchemas = {
 		retryCount: z.union([z.string(), z.number()]).nullish(),
 		hasFile: z.boolean().nullish(),
 		resolution: z.string().nullish(),
-		coverPageId: z.string().nullish(),
+		coverPageId: z.union([z.string(), z.number()]).nullish(),
 		coverPageData: z.record(z.string(), z.json()).nullish(),
 		inProgressNotifications: z.boolean().nullish(),
 		fromCountry: z.string().nullish(),
 		toCountry: z.string().nullish(),
-		projectId: z.string().nullish(),
-		serviceId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
+		serviceId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'fax.list': z.union([
 		z.looseObject({
@@ -2437,16 +2701,16 @@ export const sinchEndpointOutputSchemas = {
 			faxes: z
 				.array(
 					z.looseObject({
-						id: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
 						status: z.string().nullish(),
 					}),
 				)
 				.nullish(),
 		}),
-		z.object({ contentType: z.string(), csv: z.string() }),
+		FileOutputSchema,
 	]),
 	'fax.getInfoPerId': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		direction: z.string().nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
@@ -2485,30 +2749,30 @@ export const sinchEndpointOutputSchemas = {
 		retryCount: z.union([z.string(), z.number()]).nullish(),
 		hasFile: z.boolean().nullish(),
 		resolution: z.string().nullish(),
-		coverPageId: z.string().nullish(),
+		coverPageId: z.union([z.string(), z.number()]).nullish(),
 		coverPageData: z.record(z.string(), z.json()).nullish(),
 		inProgressNotifications: z.boolean().nullish(),
 		fromCountry: z.string().nullish(),
 		toCountry: z.string().nullish(),
-		projectId: z.string().nullish(),
-		serviceId: z.string().nullish(),
+		projectId: z.union([z.string(), z.number()]).nullish(),
+		serviceId: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'fax.deleteContentById': z.null(),
+	'fax.deleteContentById': z.null().nullable(),
 	'fax.listBlockRules': z.looseObject({
 		page: z.union([z.string(), z.number()]).nullish(),
 		totalPages: z.union([z.string(), z.number()]).nullish(),
 		pageSize: z.union([z.string(), z.number()]).nullish(),
 		totalItems: z.union([z.string(), z.number()]).nullish(),
 		faxBlockRules: z
-			.array(z.looseObject({ id: z.string().nullish() }))
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
 			.nullish(),
 	}),
 	'fax.createBlockRule': z.looseObject({
 		faxBlockRule: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				faxNumber: z.string().nullish(),
-				projectId: z.string().nullish(),
+				projectId: z.union([z.string(), z.number()]).nullish(),
 				numberPattern: z.string().nullish(),
 				direction: z.string().nullish(),
 				inbound: z.boolean().nullish(),
@@ -2523,9 +2787,9 @@ export const sinchEndpointOutputSchemas = {
 	'fax.getBlockRule': z.looseObject({
 		faxBlockRule: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				faxNumber: z.string().nullish(),
-				projectId: z.string().nullish(),
+				projectId: z.union([z.string(), z.number()]).nullish(),
 				numberPattern: z.string().nullish(),
 				direction: z.string().nullish(),
 				inbound: z.boolean().nullish(),
@@ -2540,9 +2804,9 @@ export const sinchEndpointOutputSchemas = {
 	'fax.updateBlockRule': z.looseObject({
 		faxBlockRule: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				faxNumber: z.string().nullish(),
-				projectId: z.string().nullish(),
+				projectId: z.union([z.string(), z.number()]).nullish(),
 				numberPattern: z.string().nullish(),
 				direction: z.string().nullish(),
 				inbound: z.boolean().nullish(),
@@ -2554,13 +2818,13 @@ export const sinchEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'fax.deleteBlockRule': z.null(),
-	'voice.updateCall': z.null(),
+	'fax.deleteBlockRule': z.null().nullable(),
+	'voice.updateCall': z.null().nullable(),
 	'voice.getCallResult': z.looseObject({
 		from: z.record(z.string(), z.json()).nullish(),
 		to: z.record(z.string(), z.json()).nullish(),
 		domain: z.string().nullish(),
-		callId: z.string().nullish(),
+		callId: z.union([z.string(), z.number()]).nullish(),
 		duration: z.union([z.string(), z.number()]).nullish(),
 		status: z.string().nullish(),
 		result: z.string().nullish(),
@@ -2569,13 +2833,13 @@ export const sinchEndpointOutputSchemas = {
 		custom: z.string().nullish(),
 		userRate: z
 			.looseObject({
-				currencyId: z.string().nullish(),
+				currencyId: z.union([z.string(), z.number()]).nullish(),
 				amount: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		debit: z
 			.looseObject({
-				currencyId: z.string().nullish(),
+				currencyId: z.union([z.string(), z.number()]).nullish(),
 				amount: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
@@ -2583,17 +2847,17 @@ export const sinchEndpointOutputSchemas = {
 	'voice.manageCallWithCallLeg': z.record(z.string(), z.json()),
 	'voice.getConferenceInfo': z.looseObject({
 		participants: z
-			.array(z.looseObject({ id: z.string().nullish() }))
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
 			.nullish(),
 	}),
-	'voice.kickConferenceAll': z.null(),
+	'voice.kickConferenceAll': z.null().nullable(),
 	'voice.manageConferenceParticipant': z.record(z.string(), z.json()),
 	'voice.kickConferenceParticipant': z.record(z.string(), z.json()),
 	'voice.getNumbers': z.looseObject({
 		numbers: z.array(z.looseObject({})).nullish(),
 	}),
-	'voice.updateNumbers': z.null(),
-	'voice.unassignNumber': z.null(),
+	'voice.updateNumbers': z.null().nullable(),
+	'voice.unassignNumber': z.null().nullable(),
 	'voice.getCallbackUrls': z.looseObject({
 		url: z
 			.looseObject({
@@ -2602,7 +2866,7 @@ export const sinchEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'voice.updateCallbackUrls': z.null(),
+	'voice.updateCallbackUrls': z.null().nullable(),
 	'verification.getStatusById': z.record(z.string(), z.json()),
 	'verification.getStatusByIdentity': z.record(z.string(), z.json()),
 	'verification.getStatusByReference': z.record(z.string(), z.json()),

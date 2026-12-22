@@ -128,7 +128,7 @@ export const routes = {
 	'sms.updateGroup': {
 		method: 'POST',
 		path: '/xms/v1/~plan~/groups/{group_id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a group.',
 		empty: false,
 		service: 'sms',
@@ -597,7 +597,7 @@ export const routes = {
 		method: 'GET',
 		path: '/v3/projects/~project~/faxes/{id}/file',
 		riskLevel: 'read',
-		description: 'Download a fax PDF up to 25 MiB as base64.',
+		description: 'Download a fax PDF up to 128 MiB as a file.',
 		empty: false,
 		service: 'fax',
 		scheme: 'basic',
@@ -794,7 +794,7 @@ export const routes = {
 	'conversations.update': {
 		method: 'PATCH',
 		path: '/conversations/{conversation_id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a conversation.',
 		empty: false,
 		service: 'primary',
