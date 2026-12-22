@@ -586,7 +586,6 @@ export const mimecastEndpointInputSchemas = {
 	'email.deleteOutboundIpAddresses': z.strictObject({}),
 	'email.createManagedSendersInternalAddressesBulkDelete': z.strictObject({}),
 	'email.createManagedSendersRecipientsBulkDelete': z.strictObject({
-		RECIPIENT_EMAIL: pathId,
 		recipient_email: pathId,
 		body: z
 			.strictObject({
@@ -2510,6 +2509,8 @@ export const mimecastEndpointInputSchemas = {
 		uniqueId: z.array(z.string().min(1)).optional(),
 		parentGroupId: z.string().min(1).optional(),
 		includeMemberCount: z.enum(['all']).optional(),
+		pageToken: z.string().min(1).optional(),
+		pageSize: z.number().int().positive().optional(),
 	}),
 	'directory.createGroups': z.strictObject({
 		body: z.strictObject({
@@ -2545,6 +2546,8 @@ export const mimecastEndpointInputSchemas = {
 		domain: z.string().min(1).optional(),
 		memberTypes: z.enum(['all', 'user']).optional(),
 		includeCount: z.boolean().optional(),
+		pageToken: z.string().min(1).optional(),
+		pageSize: z.number().int().positive().optional(),
 	}),
 	'directory.addGroupMembers': z.strictObject({
 		groupId: pathId,
@@ -3667,22 +3670,15 @@ export const mimecastEndpointInputSchemas = {
 			provider: z.enum(['azure_standard', 'azure_gcc']).optional(),
 		}),
 	}),
-	'connector.getConnector': z.strictObject({
-		CONNECTOR_ID: pathId,
-		connector_id: pathId,
-	}),
+	'connector.getConnector': z.strictObject({ connector_id: pathId }),
 	'connector.updateConnectors': z.strictObject({
-		CONNECTOR_ID: pathId,
 		connector_id: pathId,
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			description: z.string().min(1).optional(),
 		}),
 	}),
-	'connector.deleteConnectors': z.strictObject({
-		CONNECTOR_ID: pathId,
-		connector_id: pathId,
-	}),
+	'connector.deleteConnectors': z.strictObject({ connector_id: pathId }),
 	'role.listRoles': z.strictObject({
 		roleName: z.string().min(1).optional(),
 		pageSize: z.number().int().min(1).max(100).optional(),
@@ -4240,26 +4236,21 @@ export const mimecastEndpointInputSchemas = {
 		id: z.array(z.string().min(1)).min(1),
 	}),
 	'dmarcPresets.createDmarcPolicyPreset': z.strictObject({
-		body: z
-			.strictObject({
-				version: z.string().min(1),
-				policy: z.enum(['none', 'quarantine', 'reject']),
-				subdomainPolicy: z.enum(['none', 'quarantine', 'reject']).optional(),
-				ruaAddresses: z.array(z.string().min(1)).optional(),
-				rufAddresses: z.array(z.string().min(1)).optional(),
-				dkimAlignment: z.enum(['r', 's']).optional(),
-				spfAlignment: z.enum(['r', 's']).optional(),
-				reportInterval: z.number().int().optional(),
-				failureReportingOptions: z.string().min(1).optional(),
-				failureReportFormat: z.string().min(1).optional(),
-				percentage: z.number().int().min(0).max(100).optional(),
-			})
-			.and(
-				z.strictObject({
-					name: z.string().min(1),
-					description: z.string().min(1).optional(),
-				}),
-			),
+		body: z.strictObject({
+			version: z.string().min(1),
+			policy: z.enum(['none', 'quarantine', 'reject']),
+			subdomainPolicy: z.enum(['none', 'quarantine', 'reject']).optional(),
+			ruaAddresses: z.array(z.string().min(1)).optional(),
+			rufAddresses: z.array(z.string().min(1)).optional(),
+			dkimAlignment: z.enum(['r', 's']).optional(),
+			spfAlignment: z.enum(['r', 's']).optional(),
+			reportInterval: z.number().int().optional(),
+			failureReportingOptions: z.string().min(1).optional(),
+			failureReportFormat: z.string().min(1).optional(),
+			percentage: z.number().int().min(0).max(100).optional(),
+			name: z.string().min(1),
+			description: z.string().min(1).optional(),
+		}),
 	}),
 	'dmarcPresets.getDmarcPolicyPreset': z.strictObject({
 		pageSize: z.number().int().min(1).max(100).optional(),
@@ -4283,26 +4274,21 @@ export const mimecastEndpointInputSchemas = {
 	}),
 	'dmarcPresets.updateDmarcPolicyPreset': z.strictObject({
 		presetId: pathId,
-		body: z
-			.strictObject({
-				version: z.string().min(1),
-				policy: z.enum(['none', 'quarantine', 'reject']),
-				subdomainPolicy: z.enum(['none', 'quarantine', 'reject']).optional(),
-				ruaAddresses: z.array(z.string().min(1)).optional(),
-				rufAddresses: z.array(z.string().min(1)).optional(),
-				dkimAlignment: z.enum(['r', 's']).optional(),
-				spfAlignment: z.enum(['r', 's']).optional(),
-				reportInterval: z.number().int().optional(),
-				failureReportingOptions: z.string().min(1).optional(),
-				failureReportFormat: z.string().min(1).optional(),
-				percentage: z.number().int().min(0).max(100).optional(),
-			})
-			.and(
-				z.strictObject({
-					name: z.string().min(1),
-					description: z.string().min(1).optional(),
-				}),
-			),
+		body: z.strictObject({
+			version: z.string().min(1),
+			policy: z.enum(['none', 'quarantine', 'reject']),
+			subdomainPolicy: z.enum(['none', 'quarantine', 'reject']).optional(),
+			ruaAddresses: z.array(z.string().min(1)).optional(),
+			rufAddresses: z.array(z.string().min(1)).optional(),
+			dkimAlignment: z.enum(['r', 's']).optional(),
+			spfAlignment: z.enum(['r', 's']).optional(),
+			reportInterval: z.number().int().optional(),
+			failureReportingOptions: z.string().min(1).optional(),
+			failureReportFormat: z.string().min(1).optional(),
+			percentage: z.number().int().min(0).max(100).optional(),
+			name: z.string().min(1),
+			description: z.string().min(1).optional(),
+		}),
 	}),
 	'dmarcDelegatedDomains.createDmarcDefinition': z.strictObject({
 		domainId: pathId,

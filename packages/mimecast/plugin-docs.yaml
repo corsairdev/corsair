@@ -19,12 +19,13 @@ connect:
     args: {}
 overviewNote: 'In the Mimecast Administration Console, go to Services → API and Platform Integrations and create a Mimecast
   API 2.0 application. Assign Account | Dashboard | Read for the connection check. Copy its client ID and secret. Additional
-  reports require their own read permissions. For paginated results, pass meta.pagination.next as body.meta.pagination.pageToken.
-  Use API 2.0 global credentials. For archive searches, supply the documented query in body.data. List held messages before
-  releasing or rejecting individual IDs. Release, reject, send, block and remediation operations require approval. Attachment
-  downloads return short-lived URLs. Upload file bytes with body.contentBase64. DMARC Analyzer operations require access to
-  that product. DNS policy updates replace the listed definition and can affect mail delivery. Check the current record before
-  submitting a change.
+  reports require their own read permissions. For older /api routes pass meta.pagination.next as body.meta.pagination.pageToken.
+  Directory and role lists take pageToken from meta.nextPage and accept pageSize. SIEM uses nextPage at the top level. Threat
+  reporting uses offset. Use API 2.0 global credentials. For archive searches, supply the documented query in body.data. List
+  held messages before releasing or rejecting individual IDs. Release, reject, send, block and remediation operations require
+  approval. Attachment downloads return short-lived URLs. Upload file bytes with body.contentBase64. DMARC Analyzer operations
+  require access to that product. DNS policy updates replace the listed definition and can affect mail delivery. Check the
+  current record before submitting a change.
 
 
   See the [Mimecast API reference](https://developer.services.mimecast.com/api-overview).'
@@ -292,7 +293,6 @@ apiExamples:
     args: {}
   email.createManagedSendersRecipientsBulkDelete:
     args:
-      RECIPIENT_EMAIL: example
       recipient_email: example
       body: {}
   email.createManagedSendersSendersBulkDelete:
@@ -890,7 +890,9 @@ apiExamples:
     args:
       pageSize: 1
   directory.listGroups:
-    args: {}
+    args:
+      pageToken: second
+      pageSize: 10
   directory.createGroups:
     args:
       body: {}
@@ -911,6 +913,8 @@ apiExamples:
   directory.listGroupMembers:
     args:
       groupId: example
+      pageToken: second
+      pageSize: 10
   directory.addGroupMembers:
     args:
       groupId: example
@@ -1197,16 +1201,13 @@ apiExamples:
       body: {}
   connector.getConnector:
     args:
-      CONNECTOR_ID: example
       connector_id: example
   connector.updateConnectors:
     args:
-      CONNECTOR_ID: example
       connector_id: example
       body: {}
   connector.deleteConnectors:
     args:
-      CONNECTOR_ID: example
       connector_id: example
   role.listRoles:
     args:

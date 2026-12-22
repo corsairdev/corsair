@@ -318,6 +318,26 @@ it('removes customer support credentials but keeps the account name', async () =
 	});
 });
 
+it('uses the actual connector id and accepts the complete DMARC preset', () => {
+	expect(
+		endpointSchemas['connector.getConnector'].input.safeParse({
+			connector_id: 'example',
+		}).success,
+	).toBe(true);
+	for (const c of cases.filter(
+		(x) =>
+			x.path.includes('/dmarc-policy-preset') &&
+			['POST', 'PUT'].includes(x.method),
+	)) {
+		expect(
+			endpointSchemas[c.id].input.safeParse({
+				...c.args,
+				body: { version: 'v1', policy: 'none', name: 'Example' },
+			}).success,
+		).toBe(true);
+	}
+});
+
 it('posts an encoded client grant once and rejects application failures', async () => {
 	const account = createCorsair({
 		plugins: [mimecast({ key, clientId: 'second' })],
