@@ -237,13 +237,36 @@ export async function send(
 			const raw = bytes.toString('utf8');
 			if (/^\s*<(?:!doctype|html)/i.test(raw)) return;
 			if (format === 'logs' && !raw.trim()) return;
-			const content = raw
-				.replace(
-					/((?:password|token|api[_-]?key|secret|authorization)\s*[:=]\s*)[^\r\n]+/gi,
-					'$1[redacted]',
-				)
-				.replaceAll(key, '[redacted]');
-			const cleaned = sanitize(content);
+			const redact = (value: unknown): unknown => {
+				if (Array.isArray(value)) return value.map(redact);
+				if (!value || typeof value !== 'object') return value;
+				return Object.fromEntries(
+					Object.entries(value).map(([name, v]) => [
+						name,
+						typeof v === 'string' &&
+						/^(?:message|msg|content|event|log|line)$/i.test(name)
+							? v.replace(
+									/\b(password|token|api[_-]?key|secret|authorization)(\s*[:=]\s*)(?:Bearer\s+)?[^\s,;]+/gi,
+									'$1$2[redacted]',
+								)
+							: redact(v),
+					]),
+				);
+			};
+			function cleanFrame(frame: string) {
+				const parsed = JSON.parse(frame);
+				return JSON.stringify(redact(sanitize(parsed)), (_key, v) =>
+					typeof v === 'string' ? v.replaceAll(key, '[redacted]') : v,
+				);
+			}
+			let cleaned: string;
+			if (format === 'logs') {
+				try {
+					cleaned = cleanFrame(raw);
+				} catch {
+					cleaned = raw.trim().split(/\r?\n/).map(cleanFrame).join('\n');
+				}
+			} else cleaned = raw.replaceAll(key, '[redacted]');
 			if (typeof cleaned !== 'string') return;
 			return toFileOutput(
 				Buffer.from(cleaned),
@@ -300,19 +323,21 @@ function sanitize(value: unknown, depth = 0): unknown {
 	const fields = Object.entries(value);
 	if (Reflect.get(value, 'kind') === 'Secret')
 		return Object.fromEntries(
-			fields.filter(([key]) =>
-				[
-					'kind',
-					'namespace',
-					'name',
-					'uid',
-					'group',
-					'version',
-					'health',
-					'status',
-					'parentRefs',
-				].includes(key),
-			),
+			fields
+				.filter(([key]) =>
+					[
+						'kind',
+						'namespace',
+						'name',
+						'uid',
+						'group',
+						'version',
+						'health',
+						'status',
+						'parentRefs',
+					].includes(key),
+				)
+				.map(([name, item]) => [name, sanitize(item, depth + 1)]),
 		);
 
 	const sensitive = fields.some(

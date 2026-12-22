@@ -333,3 +333,30 @@ it('reports oversized files without reading the stream', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/i);
 });
+
+it('keeps all log frames and drops nested Secret credentials', async () => {
+	const c = cases.find((x) => x.id === 'applications.getLogs')!;
+	mock.mockResolvedValueOnce(
+		new Response(
+			'{"result":{"content":"first"}}\n{"result":{"content":"second"}}',
+		),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		text: expect.stringContaining('second'),
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({
+			nodes: [
+				{ kind: 'Secret', parentRefs: [{ name: 'parent', password: key }] },
+			],
+		}),
+	);
+	expect(
+		JSON.stringify(
+			await call(
+				'applications.resources',
+				cases.find((x) => x.id === 'applications.resources')!.args,
+			),
+		),
+	).not.toContain(key);
+});

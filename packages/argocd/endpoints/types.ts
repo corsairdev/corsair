@@ -262,7 +262,7 @@ const responsev1alpha1GnuPGPublicKeyList = z.looseObject({
 const requestv1alpha1GnuPGPublicKey = z.looseObject({
 	fingerprint: z.string().optional(),
 	keyData: z.string().optional(),
-	keyID: z.union([z.string().min(1), z.number().int()]).optional(),
+	keyID: z.string().optional(),
 	owner: z.string().optional(),
 	subType: z.string().optional(),
 	trust: z.string().optional(),
@@ -766,16 +766,12 @@ export const argocdEndpointInputSchemas = {
 	}),
 	'clusters.invalidateCache': z.strictObject({ 'id.value': z.string().min(1) }),
 	'clusters.rotateAuth': z.strictObject({ 'id.value': z.string().min(1) }),
-	'gpgkeys.list': z.strictObject({
-		keyID: z.union([z.string().min(1), z.number().int()]).optional(),
-	}),
+	'gpgkeys.list': z.strictObject({ keyID: z.string().optional() }),
 	'gpgkeys.create': z.strictObject({
 		upsert: z.boolean().optional(),
 		body: requestv1alpha1GnuPGPublicKey,
 	}),
-	'gpgkeys.delete': z.strictObject({
-		keyID: z.union([z.string().min(1), z.number().int()]).optional(),
-	}),
+	'gpgkeys.delete': z.strictObject({ keyID: z.string().optional() }),
 	'gpgkeys.get': z.strictObject({
 		keyID: z.union([z.string().min(1), z.number().int()]),
 	}),
