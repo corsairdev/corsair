@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { readShutDownOn } from './shut-down-date.mjs';
 
 // Every plugin needs packages/<plugin>/plugin-docs.yaml with a real display
 // name and description. Without it the docs generator invents a name from the
@@ -111,8 +112,8 @@ export function pluginDocsYamlProblems(text: string): string[] {
 	if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
 		return ['must be a YAML mapping'];
 	}
-	// Only displayName and description are read here; each is type-checked
-	// before use, and the rest of the file belongs to the docs generator.
+	// Only displayName, description and shutDownOn are read here; each is
+	// checked before use, and the rest of the file belongs to the docs generator.
 	const { displayName, description } = doc as Record<string, unknown>;
 	const problems: string[] = [];
 
@@ -132,6 +133,12 @@ export function pluginDocsYamlProblems(text: string): string[] {
 		problems.push(
 			`description is too short to say what the plugin covers (under ${MIN_DESCRIPTION_LENGTH} characters)`,
 		);
+	}
+
+	try {
+		readShutDownOn(doc);
+	} catch (err) {
+		problems.push((err as Error).message);
 	}
 	return problems;
 }

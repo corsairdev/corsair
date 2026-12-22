@@ -1,0 +1,1003 @@
+---
+title: "Drata API: Controls"
+sidebarTitle: "Controls"
+description: "Drata API reference for Controls: 8 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compareControlRequirements
+
+`controls.compareControlRequirements`
+
+Compare requirements for multiple controls between tenant mappings and global template mappings.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.controls.compareControlRequirements({
+	workspaceId: 1,
+	'controlIds[]': [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `controlIds[]` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  controlId: number | string,
+  alignedRequirements: {
+    id: number | string,
+    name: string,
+    description: string,
+    frameworkTag: string,
+    isOutOfScope: boolean
+  }[],
+  userMappedRequirements: {
+    id: number | string,
+    name: string,
+    description: string,
+    frameworkTag: string,
+    isOutOfScope: boolean
+  }[],
+  templateMappedRequirements: {
+    id: number | string,
+    name: string,
+    description: string,
+    frameworkTag: string,
+    isOutOfScope: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`controls.create`
+
+Create a new custom Control 🔒 Requires **Controls: Create Control** permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.controls.create({
+	workspaceId: 1,
+	body: {
+		name: 'example',
+		description: 'example',
+		code: 'example',
+		externalEvidence: [{ fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' }],
+		externalEvidenceMetadata: 'example',
+		base64Files: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  question?: string,
+  activity?: string,
+  reportIds?: number[],
+  policyIds?: number[],
+  requirementIds?: number[],
+  ownersIds?: number[],
+  testIds?: number[],
+  customFields?: {
+    id?: number,
+    name?: string,
+    value: string | number | boolean | null
+  }[],
+  name: string,
+  description: string,
+  code: string,
+  externalEvidence?: (
+    {
+      fileName: string,
+      contentType: string,
+      contentBase64: string
+    } | string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    }
+  )[],
+  externalEvidenceMetadata: string,
+  base64Files: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `question` | `string \| null` | Yes | — |
+| `activity` | `string \| null` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `rationale` | `string \| null` | Yes | — |
+| `frameworkTags` | `string[] \| null` | No | — |
+| `topics` | `(string \| number)[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `controlTemplateId` | `number \| string \| null` | Yes | — |
+| `flags` | `object \| null` | No | — |
+| `owners` | `object \| null` | No | — |
+| `requirements` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `testIds` | `object \| null` | No | — |
+| `evidenceIds` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="flags full type">
+
+```text
+{
+  hasEvidence: boolean | null,
+  hasPolicy: boolean | null,
+  isReady: boolean | true | false | null,
+  hasTicket: boolean | true | false | null,
+  hasOwner: boolean,
+  isMonitored: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  data: {
+    id: number | string,
+    email: string,
+    firstName: string | null,
+    lastName: string | null,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  createdAt: string,
+  description: string,
+  frameworkName: string,
+  frameworkPill: string,
+  frameworkSlug: string,
+  frameworkTag: string,
+  id: number | string,
+  name: string,
+  updatedAt: string,
+  additionalInfo: string | null,
+  additionalInfo2: string | null,
+  additionalInfo3: string | null,
+  archivedAt: string | null,
+  externalId: string | null,
+  longDescription: string | null,
+  rationale: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testIds full type">
+
+```text
+{
+  passing: (number | string)[],
+  failing: (number | string)[],
+  monitored: (number | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="evidenceIds full type">
+
+```text
+{
+  validExternalEvidenceIds: (number | string)[],
+  invalidExternalEvidenceIds: (number | string)[],
+  validReportIds: (number | string)[],
+  invalidReportIds: (number | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self: {
+    href: string
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`controls.get`
+
+Get all the information for a specific Control 🔒 Requires **Controls: Get Control** permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.controls.get({ workspaceId: 1, size: 1, controlId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `expand[]` | `(customFields \| evidenceIds \| flags \| frameworkTags \| owners \| requirements \| testIds \| topics)[]` | No | — |
+| `controlId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `question` | `string \| null` | Yes | — |
+| `activity` | `string \| null` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `rationale` | `string \| null` | Yes | — |
+| `frameworkTags` | `string[] \| null` | No | — |
+| `topics` | `(string \| number)[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `controlTemplateId` | `number \| string \| null` | Yes | — |
+| `flags` | `object \| null` | No | — |
+| `owners` | `object \| null` | No | — |
+| `requirements` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `testIds` | `object \| null` | No | — |
+| `evidenceIds` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="flags full type">
+
+```text
+{
+  hasEvidence: boolean | null,
+  hasPolicy: boolean | null,
+  isReady: boolean | true | false | null,
+  hasTicket: boolean | true | false | null,
+  hasOwner: boolean,
+  isMonitored: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  data: {
+    id: number | string,
+    email: string,
+    firstName: string | null,
+    lastName: string | null,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  createdAt: string,
+  description: string,
+  frameworkName: string,
+  frameworkPill: string,
+  frameworkSlug: string,
+  frameworkTag: string,
+  id: number | string,
+  name: string,
+  updatedAt: string,
+  additionalInfo: string | null,
+  additionalInfo2: string | null,
+  additionalInfo3: string | null,
+  archivedAt: string | null,
+  externalId: string | null,
+  longDescription: string | null,
+  rationale: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testIds full type">
+
+```text
+{
+  passing: (number | string)[],
+  failing: (number | string)[],
+  monitored: (number | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="evidenceIds full type">
+
+```text
+{
+  validExternalEvidenceIds: (number | string)[],
+  invalidExternalEvidenceIds: (number | string)[],
+  validReportIds: (number | string)[],
+  invalidReportIds: (number | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self: {
+    href: string
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMappedRequirements
+
+`controls.getMappedRequirements`
+
+Find Control Requirements matching the provided filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.controls.getMappedRequirements({ workspaceId: 1, controlId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `controlId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `frameworkTag` | `(NONE \| SOC_2 \| ISO27001 \| CCPA \| GDPR \| HIPAA \| PCI \| SCF \| NIST80053 \| NISTCSF \| CMMC \| NIST800171 \| MSSSPA \| FFIEC \| ISO27701 \| COBIT \| SOX_ITGC \| ISO270012022 \| CCM \| CYBER_ESSENTIALS \| ISO270172015 \| ISO270182019 \| FEDRAMP \| NISTAI \| PCI4 \| NISTCSF2 \| NIS2 \| DORA \| ISO420012023 \| DRATA_ESSENTIALS \| NIST800171R3 \| CIS8 \| CYBER_ESSENTIALS_32 \| FEDRAMP20X \| HITRUST \| MSSSPA11 \| ESSENTIAL_EIGHT \| NYDFS \| TISAX \| ISO270182025 \| CCPA2026 \| ISO277012025 \| CPS230 \| CYFUN \| AIUC_1 \| EU_CRA \| AIUC_1_26Q3 \| AIUC_1_26Q4 \| ISO270172026 \| CUSTOM \| ALL)[]` | No | — |
+| `excludeIds` | `number[]` | No | — |
+| `frameworkSlug` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt: string,
+  description: string,
+  frameworkName: string,
+  frameworkPill: string,
+  frameworkSlug: string,
+  frameworkTag: string,
+  id: number | string,
+  name: string,
+  updatedAt: string,
+  additionalInfo: string | null,
+  additionalInfo2: string | null,
+  additionalInfo3: string | null,
+  archivedAt: string | null,
+  externalId: string | null,
+  longDescription: string | null,
+  rationale: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`controls.list`
+
+Find Controls matching the provided filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.controls.list({ workspaceId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(customFields \| evidenceIds \| flags \| frameworkTags \| owners \| requirements \| testIds \| topics)[]` | No | — |
+| `isMonitored` | `boolean` | No | — |
+| `isReady` | `boolean` | No | — |
+| `hasEvidence` | `boolean` | No | — |
+| `hasPolicy` | `boolean` | No | — |
+| `hasPassingTest` | `boolean` | No | — |
+| `ticketStatus` | `IN_PROGRESS \| ARCHIVED` | No | — |
+| `policyId` | `number` | No | — |
+| `isEnabled` | `boolean` | No | — |
+| `isArchived` | `boolean` | No | — |
+| `requiredApprovals` | `PREPARE_FOR_APPROVERS \| NEEDS_APPROVAL \| APPROVED \| CHANGES_REQUESTED \| NO_REVIEW` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  code: string,
+  slug: string | null,
+  description: string | null,
+  question: string | null,
+  activity: string | null,
+  archivedAt: string | null,
+  rationale: string | null,
+  createdAt: string,
+  updatedAt: string,
+  controlTemplateId: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modify
+
+`controls.modify`
+
+Modify Control.
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.controls.modify({
+	workspaceId: 1,
+	controlId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `controlId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  question?: string,
+  code?: string,
+  activity?: string,
+  reportIds?: number[],
+  policyIds?: number[],
+  requirementIds?: number[],
+  ownersIds?: number[],
+  testIds?: number[],
+  customFields?: {
+    id?: number,
+    name?: string,
+    value: string | number | boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `question` | `string \| null` | Yes | — |
+| `activity` | `string \| null` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `rationale` | `string \| null` | Yes | — |
+| `frameworkTags` | `string[] \| null` | No | — |
+| `topics` | `(string \| number)[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `controlTemplateId` | `number \| string \| null` | Yes | — |
+| `flags` | `object \| null` | No | — |
+| `owners` | `object \| null` | No | — |
+| `requirements` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `testIds` | `object \| null` | No | — |
+| `evidenceIds` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="flags full type">
+
+```text
+{
+  hasEvidence: boolean | null,
+  hasPolicy: boolean | null,
+  isReady: boolean | true | false | null,
+  hasTicket: boolean | true | false | null,
+  hasOwner: boolean,
+  isMonitored: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  data: {
+    id: number | string,
+    email: string,
+    firstName: string | null,
+    lastName: string | null,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  createdAt: string,
+  description: string,
+  frameworkName: string,
+  frameworkPill: string,
+  frameworkSlug: string,
+  frameworkTag: string,
+  id: number | string,
+  name: string,
+  updatedAt: string,
+  additionalInfo: string | null,
+  additionalInfo2: string | null,
+  additionalInfo3: string | null,
+  archivedAt: string | null,
+  externalId: string | null,
+  longDescription: string | null,
+  rationale: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testIds full type">
+
+```text
+{
+  passing: (number | string)[],
+  failing: (number | string)[],
+  monitored: (number | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="evidenceIds full type">
+
+```text
+{
+  validExternalEvidenceIds: (number | string)[],
+  invalidExternalEvidenceIds: (number | string)[],
+  validReportIds: (number | string)[],
+  invalidReportIds: (number | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self: {
+    href: string
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performAction
+
+`controls.performAction`
+
+Perform an action on a Control: markOutOfScope archives it, markInScope restores it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.controls.performAction({
+	workspaceId: 1,
+	controlId: 1,
+	body: { action: 'markInScope' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `controlId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: markInScope | markOutOfScope,
+  rationale?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+| `slug` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `question` | `string \| null` | Yes | — |
+| `activity` | `string \| null` | Yes | — |
+| `archivedAt` | `string \| null` | Yes | — |
+| `rationale` | `string \| null` | Yes | — |
+| `frameworkTags` | `string[] \| null` | No | — |
+| `topics` | `(string \| number)[] \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `controlTemplateId` | `number \| string \| null` | Yes | — |
+| `flags` | `object \| null` | No | — |
+| `owners` | `object \| null` | No | — |
+| `requirements` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+| `testIds` | `object \| null` | No | — |
+| `evidenceIds` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="flags full type">
+
+```text
+{
+  hasEvidence: boolean | null,
+  hasPolicy: boolean | null,
+  isReady: boolean | true | false | null,
+  hasTicket: boolean | true | false | null,
+  hasOwner: boolean,
+  isMonitored: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  data: {
+    id: number | string,
+    email: string,
+    firstName: string | null,
+    lastName: string | null,
+    createdAt: string,
+    updatedAt: string
+  }[],
+  totalCount: number | string
+} | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  createdAt: string,
+  description: string,
+  frameworkName: string,
+  frameworkPill: string,
+  frameworkSlug: string,
+  frameworkTag: string,
+  id: number | string,
+  name: string,
+  updatedAt: string,
+  additionalInfo: string | null,
+  additionalInfo2: string | null,
+  additionalInfo3: string | null,
+  archivedAt: string | null,
+  externalId: string | null,
+  longDescription: string | null,
+  rationale: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: number | string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="testIds full type">
+
+```text
+{
+  passing: (number | string)[],
+  failing: (number | string)[],
+  monitored: (number | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="evidenceIds full type">
+
+```text
+{
+  validExternalEvidenceIds: (number | string)[],
+  invalidExternalEvidenceIds: (number | string)[],
+  validReportIds: (number | string)[],
+  invalidReportIds: (number | string)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self: {
+    href: string
+  }
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetControlRequirementMappings
+
+`controls.resetControlRequirementMappings`
+
+Reset multiple controls to their original requirement mappings from control templates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.controls.resetControlRequirementMappings({
+	workspaceId: 1,
+	body: {
+		controlIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  controlIds: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  controlId: number | string,
+  success: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
