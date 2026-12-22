@@ -2114,7 +2114,7 @@ export const twitterOperations: Record<string, () => unknown> = {
 					minimum: 1,
 					maximum: 20,
 					description:
-						'Optional page size (1–20).; the actual page size may be smaller. Use the response cursor for subsequent pages.',
+						'Optional page size (1–20). The actual page size may be smaller. Use the response cursor for subsequent pages.',
 				},
 				cursor: {
 					type: 'string',
