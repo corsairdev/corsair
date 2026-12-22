@@ -1,0 +1,1495 @@
+---
+title: "Adobe Commerce API: Inventory"
+sidebarTitle: "Inventory"
+description: "Adobe Commerce API reference for Inventory: 29 `adobecommerce.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignSources
+
+`inventory.assignSources`
+
+Run mass product to source assignment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.inventory.assignSources({
+	body: {
+		skus: ['Standard'],
+		sourceCodes: ['storefront'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  skus: string[],
+  sourceCodes: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## checkProduct
+
+`inventory.checkProduct`
+
+Get is product in salable for given SKU in a given Stock.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.checkProduct({ sku: 'MUG-BLUE', stockId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `stockId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## checkRequestedQuantities
+
+`inventory.checkRequestedQuantities`
+
+Get whether products are salable in requested Qty for given set of SKUs in specified stock.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.checkRequestedQuantities({ stockId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skuRequests` | `object[]` | No | — |
+| `skuRequests[0][sku]` | `string` | No | — |
+| `skuRequests[0][qty]` | `number` | No | — |
+| `stockId` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="skuRequests full type">
+
+```text
+{
+  sku: string,
+  qty: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  stock_id?: string | number | null,
+  salable?: boolean | null,
+  errors?: Record<string, JsonValue>[] | null,
+  extension_attributes?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## checkRequestedQuantity
+
+`inventory.checkRequestedQuantity`
+
+Get is product salable for given SKU in a given Stock for a certain Qty.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.checkRequestedQuantity({ sku: 'MUG-BLUE', stockId: 1, requestedQty: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `stockId` | `number \| string` | Yes | — |
+| `requestedQty` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salable` | `boolean \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkSalability
+
+`inventory.checkSalability`
+
+Get products salable status for given SKUs and given Stock.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.checkSalability({
+	skus: ['Standard'],
+	stockId: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skus` | `string[]` | Yes | — |
+| `stockId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  stock_id?: string | number | null,
+  salable?: boolean | null,
+  extension_attributes?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createStock
+
+`inventory.createStock`
+
+Save Stock data.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.inventory.createStock({
+	body: {
+		stock: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  stock: {
+    stock_id?: number | string,
+    name?: string,
+    extension_attributes?: {
+      sales_channels?: Record<string, JsonValue>[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## exportSalableQuantity
+
+`inventory.exportSalableQuantity`
+
+Export product stock data filtered by search criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.exportSalableQuantity({ salesChannelType: 'Standard', salesChannelCode: 'storefront', 'searchCriteria[pageSize]': 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
+| `salesChannelType` | `string` | Yes | — |
+| `salesChannelCode` | `string` | Yes | — |
+| `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][field]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
+| `searchCriteria[pageSize]` | `number` | No | — |
+| `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, JsonValue>[]` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="search_criteria full type">
+
+```text
+{
+  filter_groups?: Record<string, JsonValue>[] | null,
+  sort_orders?: Record<string, JsonValue>[] | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## geocodeAddress
+
+`inventory.geocodeAddress`
+
+Get latitude and longitude object from address.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.geocodeAddress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address[country]` | `string` | No | — |
+| `address[postcode]` | `string` | No | — |
+| `address[street]` | `string` | No | — |
+| `address[region]` | `string` | No | — |
+| `address[city]` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lat` | `string \| number \| null` | No | — |
+| `lng` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## geocodeAddresses
+
+`inventory.geocodeAddresses`
+
+Get all available latitude and longitude objects from address.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.geocodeAddresses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address[country]` | `string` | No | — |
+| `address[postcode]` | `string` | No | — |
+| `address[street]` | `string` | No | — |
+| `address[region]` | `string` | No | — |
+| `address[city]` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lat?: string | number | null,
+  lng?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDistance
+
+`inventory.getDistance`
+
+Get distance between two points.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.getDistance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source[lat]` | `number` | No | — |
+| `source[lng]` | `number` | No | — |
+| `destination[lat]` | `number` | No | — |
+| `destination[lng]` | `number` | No | — |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## getDistanceProvider
+
+`inventory.getDistanceProvider`
+
+Get Default distance provider code.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.getDistanceProvider({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string`
+
+
+---
+
+## getLowStockThreshold
+
+`inventory.getLowStockThreshold`
+
+Get the source item configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.getLowStockThreshold({ sourceCode: 'storefront', sku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceCode` | `string` | Yes | — |
+| `sku` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_code` | `string \| null` | No | — |
+| `notify_stock_qty` | `string \| number \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getSalableQuantity
+
+`inventory.getSalableQuantity`
+
+Get Product Quantity for given SKU and Stock.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.getSalableQuantity({ sku: 'MUG-BLUE', stockId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `stockId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## getSource
+
+`inventory.getSource`
+
+Get Source data by given code.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.getSource({ sourceCode: 'storefront' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceCode` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_code` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `contact_name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `latitude` | `string \| number \| null` | No | — |
+| `longitude` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `street` | `string \| null` | No | — |
+| `postcode` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `fax` | `string \| null` | No | — |
+| `use_default_carrier_config` | `boolean \| null` | No | — |
+| `carrier_links` | `object[] \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="carrier_links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  is_pickup_location_active?: boolean | null,
+  frontend_name?: string | null,
+  frontend_description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStock
+
+`inventory.getStock`
+
+Get Stock data by given stockId.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.getStock({ stockId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stockId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stock_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  sales_channels?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStockIndex
+
+`inventory.getStockIndex`
+
+Provides stock index export from inventory_stock_% table.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.getStockIndex({ salesChannelType: 'Standard', salesChannelCode: 'storefront' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `salesChannelType` | `string` | Yes | — |
+| `salesChannelCode` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  qty?: string | number | null,
+  is_salable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPickupLocations
+
+`inventory.listPickupLocations`
+
+Get Pickup Locations according to the results of filtration by Search Request.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.listPickupLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchRequest[area][radius]` | `number` | No | — |
+| `searchRequest[area][searchTerm]` | `string` | No | — |
+| `searchRequest[filters][country][value]` | `string` | No | — |
+| `searchRequest[filters][country][conditionType]` | `string` | No | — |
+| `searchRequest[filters][postcode][value]` | `string` | No | — |
+| `searchRequest[filters][postcode][conditionType]` | `string` | No | — |
+| `searchRequest[filters][region][value]` | `string` | No | — |
+| `searchRequest[filters][region][conditionType]` | `string` | No | — |
+| `searchRequest[filters][regionId][value]` | `string` | No | — |
+| `searchRequest[filters][regionId][conditionType]` | `string` | No | — |
+| `searchRequest[filters][city][value]` | `string` | No | — |
+| `searchRequest[filters][city][conditionType]` | `string` | No | — |
+| `searchRequest[filters][street][value]` | `string` | No | — |
+| `searchRequest[filters][street][conditionType]` | `string` | No | — |
+| `searchRequest[filters][name][value]` | `string` | No | — |
+| `searchRequest[filters][name][conditionType]` | `string` | No | — |
+| `searchRequest[filters][pickupLocationCode][value]` | `string` | No | — |
+| `searchRequest[filters][pickupLocationCode][conditionType]` | `string` | No | — |
+| `searchRequest[pageSize]` | `number` | No | — |
+| `searchRequest[currentPage]` | `number` | No | — |
+| `searchRequest[scopeType]` | `string` | No | — |
+| `searchRequest[scopeCode]` | `string` | No | — |
+| `searchRequest[sort][0][field]` | `string` | No | — |
+| `searchRequest[sort][0][direction]` | `string` | No | — |
+| `searchRequest[extensionAttributes][productsInfo][0][sku]` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `search_request` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="search_request full type">
+
+```text
+{
+  area?: {
+  } | null,
+  filters?: {
+    name?: Record<string, JsonValue> | null
+  } | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null,
+  scope_type?: string | null,
+  scope_code?: string | null,
+  sort?: Record<string, JsonValue>[] | null,
+  extension_attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelectionAlgorithms
+
+`inventory.listSelectionAlgorithms`
+
+Returns a list of registered Source Selection Algorithm (SSA) data interfaces available in the system.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.listSelectionAlgorithms({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  title?: string | null,
+  description?: string | null,
+  extension_attributes?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSourceItems
+
+`inventory.listSourceItems`
+
+Get sourceitems.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.listSourceItems({ 'searchCriteria[pageSize]': 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][field]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
+| `searchCriteria[pageSize]` | `number` | No | — |
+| `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  status?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="search_criteria full type">
+
+```text
+{
+  filter_groups?: Record<string, JsonValue>[] | null,
+  sort_orders?: Record<string, JsonValue>[] | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSourceLinks
+
+`inventory.listSourceLinks`
+
+Find StockSourceLink list by given SearchCriteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.listSourceLinks({ 'searchCriteria[pageSize]': 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][field]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
+| `searchCriteria[pageSize]` | `number` | No | — |
+| `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="search_criteria full type">
+
+```text
+{
+  filter_groups?: Record<string, JsonValue>[] | null,
+  sort_orders?: Record<string, JsonValue>[] | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSources
+
+`inventory.listSources`
+
+Find Sources by SearchCriteria SearchCriteria is not required because load all stocks is useful case.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.listSources({ 'searchCriteria[pageSize]': 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][field]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
+| `searchCriteria[pageSize]` | `number` | No | — |
+| `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="search_criteria full type">
+
+```text
+{
+  filter_groups?: Record<string, JsonValue>[] | null,
+  sort_orders?: Record<string, JsonValue>[] | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSourcesByPriority
+
+`inventory.listSourcesByPriority`
+
+Get Sources assigned to Stock ordered by priority If Stock with given id doesn't exist then return an empty array.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.listSourcesByPriority({ stockId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stockId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  source_code?: string | null,
+  name?: string | null,
+  email?: string | null,
+  contact_name?: string | null,
+  enabled?: boolean | null,
+  description?: string | null,
+  latitude?: string | number | null,
+  longitude?: string | number | null,
+  country_id?: string | number | null,
+  region_id?: string | number | null,
+  region?: string | null,
+  city?: string | null,
+  street?: string | null,
+  postcode?: string | null,
+  phone?: string | null,
+  fax?: string | null,
+  use_default_carrier_config?: boolean | null,
+  carrier_links?: Record<string, JsonValue>[] | null,
+  extension_attributes?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStocks
+
+`inventory.listStocks`
+
+Find Stocks by given SearchCriteria SearchCriteria is not required because load all stocks is useful case.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.listStocks({ 'searchCriteria[pageSize]': 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][field]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
+| `searchCriteria[pageSize]` | `number` | No | — |
+| `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="search_criteria full type">
+
+```text
+{
+  filter_groups?: Record<string, JsonValue>[] | null,
+  sort_orders?: Record<string, JsonValue>[] | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolveStock
+
+`inventory.resolveStock`
+
+Resolve Stock by Sales Channel type and code.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.resolveStock({ type: 'Standard', code: 'WELCOME10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stock_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  sales_channels?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPickupLocations
+
+`inventory.searchPickupLocations`
+
+Get Pickup Locations according to the results of filtration by Search Request.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.searchPickupLocations({
+	body: {
+		searchRequest: { current_page: 1, scope_type: 'Standard', scope_code: 'storefront' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  searchRequest: {
+    area?: {
+      radius: number,
+      search_term: string
+    },
+    filters?: {
+      country?: Record<string, JsonValue>,
+      postcode?: Record<string, JsonValue>,
+      region?: Record<string, JsonValue>,
+      region_id?: Record<string, JsonValue>,
+      city?: Record<string, JsonValue>,
+      street?: Record<string, JsonValue>,
+      name?: Record<string, JsonValue>,
+      pickup_location_code?: Record<string, JsonValue>
+    },
+    page_size?: number,
+    current_page: number,
+    scope_type: string,
+    scope_code: string,
+    sort?: Record<string, JsonValue>[],
+    extension_attributes?: {
+      products_info?: Record<string, JsonValue>[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `search_request` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="search_request full type">
+
+```text
+{
+  area?: {
+  } | null,
+  filters?: {
+    name?: Record<string, JsonValue> | null
+  } | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null,
+  scope_type?: string | null,
+  scope_code?: string | null,
+  sort?: Record<string, JsonValue>[] | null,
+  extension_attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## selectSources
+
+`inventory.selectSources`
+
+Executes the source selection service using the provided inventory request and algorithm code.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.inventory.selectSources({
+	body: {
+		inventoryRequest: {
+			stock_id: 1,
+			items: [{ sku: 'MUG-BLUE', qty: 1 }],
+		},
+		algorithmCode: 'storefront',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  inventoryRequest: {
+    stock_id: number | string,
+    items: Record<string, JsonValue>[],
+    extension_attributes?: {
+      destination_address?: Record<string, JsonValue>
+    }
+  },
+  algorithmCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_selection_items` | `object[] \| null` | No | — |
+| `shippable` | `boolean \| null` | No | — |
+| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="source_selection_items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transferSources
+
+`inventory.transferSources`
+
+Run bulk inventory transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.inventory.transferSources({
+	body: {
+		skus: ['Standard'],
+		originSource: 'Standard',
+		destinationSource: 'Standard',
+		unassignFromOrigin: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  skus: string[],
+  originSource: string,
+  destinationSource: string,
+  unassignFromOrigin: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## unassignSources
+
+`inventory.unassignSources`
+
+Run mass product to source un-assignment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.inventory.unassignSources({
+	body: {
+		skus: ['Standard'],
+		sourceCodes: ['storefront'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  skus: string[],
+  sourceCodes: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## updateStock
+
+`inventory.updateStock`
+
+Save Stock data.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.inventory.updateStock({
+	stockId: '123456789',
+	body: {
+		stock: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stockId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  stock: {
+    stock_id?: number | string,
+    name?: string,
+    extension_attributes?: {
+      sales_channels?: Record<string, JsonValue>[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
