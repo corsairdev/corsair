@@ -292,7 +292,7 @@ export const routes = {
 	'folders.create': {
 		path: '/createItem',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a top-level folder from Jenkins XML.',
 		fixed: {},
 		status: 200,
@@ -303,7 +303,7 @@ export const routes = {
 	'folders.createInFolder': {
 		path: '/job/{jobPath}/createItem',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a child folder under an existing folder.',
 		fixed: {},
 		status: 200,
@@ -347,7 +347,7 @@ export const routes = {
 	'folders.copy': {
 		path: '/createItem',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Copy an existing folder to a new top-level item.',
 		fixed: {},
 		status: 302,
@@ -425,7 +425,8 @@ export const routes = {
 		path: '/job/{jobPath}/{number}/artifact/{filePath}',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Download a build artifact as base64, up to 25 MiB.',
+		description:
+			'Download a build artifact as base64, up to 25 MiB. Returns a file.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -441,7 +442,7 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'text',
+		reply: 'textFile',
 		encoding: 'json',
 	},
 	'queue.cancel': {
@@ -524,7 +525,7 @@ export const routes = {
 	'views.create': {
 		path: '/createView',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create a view from XML.',
 		fixed: {},
 		status: 200,
@@ -535,7 +536,7 @@ export const routes = {
 	'views.configure': {
 		path: '/view/{name}/config.xml',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Configure a view from XML.',
 		fixed: {},
 		status: 200,

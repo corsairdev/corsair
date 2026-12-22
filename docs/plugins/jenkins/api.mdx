@@ -357,7 +357,20 @@ await corsair.jenkins.api.builds.console({ jobPath: 'platform/test job', number:
 
 
 
-**Output:** `string`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
 
 
 ---
@@ -366,7 +379,7 @@ await corsair.jenkins.api.builds.console({ jobPath: 'platform/test job', number:
 
 `builds.download`
 
-Download a build artifact as base64, up to 25 MiB.
+Download a build artifact as base64, up to 25 MiB. Returns a file.
 
 **Risk:** `read`
 
@@ -388,7 +401,15 @@ await corsair.jenkins.api.builds.download({ jobPath: 'platform/test job', number
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `base64` | `string` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -872,7 +893,7 @@ await corsair.jenkins.api.folders.configure({ jobPath: 'platform/test job', body
 
 Copy an existing folder to a new top-level item.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.jenkins.api.folders.copy({ name: 'Checks', mode: 'copy', from: 'platform/tests' });
@@ -904,7 +925,7 @@ await corsair.jenkins.api.folders.copy({ name: 'Checks', mode: 'copy', from: 'pl
 
 Create a top-level folder from Jenkins XML.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.jenkins.api.folders.create({ name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
@@ -930,7 +951,7 @@ await corsair.jenkins.api.folders.create({ name: 'Checks', body: '<com.cloudbees
 
 Create a child folder under an existing folder.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.jenkins.api.folders.createInFolder({ jobPath: 'platform/test job', name: 'Checks', body: '<com.cloudbees.hudson.plugins.folder.Folder/>' });
@@ -1697,7 +1718,7 @@ await corsair.jenkins.api.views.addJob({ view: 'Checks', name: 'test' });
 
 Configure a view from XML.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.jenkins.api.views.configure({ name: 'Checks', body: '<hudson.model.ListView><name>Checks</name></hudson.model.ListView>' });
@@ -1723,7 +1744,7 @@ await corsair.jenkins.api.views.configure({ name: 'Checks', body: '<hudson.model
 
 Create a view from XML.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.jenkins.api.views.create({ name: 'Checks', body: '<hudson.model.ListView><name>Checks</name></hudson.model.ListView>' });

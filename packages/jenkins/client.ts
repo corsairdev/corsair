@@ -1,4 +1,4 @@
-import { ApiError } from 'corsair/http';
+import { ApiError, toFileOutput } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
@@ -13,7 +13,22 @@ function retryAfter(response: Response) {
 async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
 }
+const responseLimit = 256 * 1024 * 1024;
+class OversizeError extends Error {
+	constructor() {
+		super(
+			'Response too large. Limit: ' +
+				responseLimit / 1024 / 1024 +
+				' MiB. Use the vendor download or request a smaller page.',
+		);
+	}
+}
 async function readBytes(response: Response) {
+	if (Number(response.headers.get('content-length')) > responseLimit) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new OversizeError();
+	}
+
 	if (!response.body) return Buffer.alloc(0);
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
@@ -23,9 +38,9 @@ async function readBytes(response: Response) {
 			const chunk = await reader.read();
 			if (chunk.done) break;
 			size += chunk.value.length;
-			if (size > 25 * 1024 * 1024) {
+			if (size > responseLimit) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new OversizeError();
 			}
 			parts.push(chunk.value);
 		}
@@ -115,6 +130,13 @@ export async function send(
 		if (v !== undefined)
 			for (const item of Array.isArray(v) ? v : [v])
 				url.searchParams.append(k, String(item));
+	if (
+		String(route.reply) === 'binary' &&
+		headers.get('Accept') === 'application/json'
+	)
+		headers.set('Accept', '*/*');
+	if (String(route.reply) === 'textFile')
+		headers.set('Accept', 'text/plain, application/xml');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -202,7 +224,43 @@ export async function send(
 			if (!match) return;
 			return { queueId: Number(match[1]) };
 		}
+		const acceptsEmpty: readonly string[] = [];
+		if (acceptsEmpty.includes(id)) {
+			if (response.status === 204 || !response.body) return null;
+			const raw = await read(response);
+			return raw.trim() ? sanitize(JSON.parse(raw)) : null;
+		}
 		const format = String(route.reply);
+		if (
+			format === 'binary' ||
+			format === 'textFile' ||
+			format === 'logs' ||
+			(format === 'csv' && args.asCsv === true)
+		) {
+			const mime = response.headers.get('Content-Type')?.split(';')[0];
+			const bytes = await readBytes(response);
+			if (format === 'binary')
+				return toFileOutput(bytes, mime ?? 'application/octet-stream', {
+					maxBytes: 680000,
+					text: false,
+				});
+			const raw = bytes.toString('utf8');
+			if (/^\s*<(?:!doctype|html)/i.test(raw)) return;
+			if (format === 'logs' && !raw.trim()) return;
+			const content = raw
+				.replace(
+					/((?:password|token|api[_-]?key|secret|authorization)\s*[:=]\s*)[^\r\n]+/gi,
+					'$1[redacted]',
+				)
+				.replaceAll(key, '[redacted]');
+			const cleaned = sanitize(content);
+			if (typeof cleaned !== 'string') return;
+			return toFileOutput(
+				Buffer.from(cleaned),
+				format === 'csv' ? 'text/csv' : (mime ?? 'text/plain'),
+				{ maxBytes: 680000 },
+			);
+		}
 		if (format === 'optional' && response.status === 204) return null;
 		if (format === 'empty') {
 			return (await read(response)).trim() === '' ? null : undefined;
@@ -217,11 +275,6 @@ export async function send(
 				)
 				.replaceAll(key, '[redacted]');
 		}
-		if (format === 'binary') {
-			const data = await readBytes(response);
-			if (data.byteLength > 25 * 1024 * 1024) return;
-			return { base64: Buffer.from(data).toString('base64') };
-		}
 
 		const result = JSON.parse(await read(response));
 		if (id === 'credentials.list')
@@ -234,7 +287,8 @@ export async function send(
 				),
 			}; // The endpoint schema projects only IDs and types.
 		return sanitize(result);
-	} catch {
+	} catch (error) {
+		if (error instanceof OversizeError) throw error;
 		return undefined;
 	}
 }
@@ -243,6 +297,20 @@ export async function send(
 function sanitize(value: unknown, depth = 0): unknown {
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1));
+	if (typeof value === 'string') {
+		if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(value))
+			return '[redacted]';
+		return value.replace(/https?:\/\/[^\s"'<>]+/gi, (link) => {
+			if (
+				/[?&](?:X-Amz-Signature|X-Goog-Signature|sig|signature|token|secret|access_token|invitation|activationCode|oneTimeCode|code|key)=/i.test(
+					link,
+				) ||
+				/\/(?:invite|activate|reset-password)\/[A-Za-z0-9_-]{10,}/i.test(link)
+			)
+				return '[redacted link]';
+			return link;
+		});
+	}
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
 	const sensitive = fields.some(

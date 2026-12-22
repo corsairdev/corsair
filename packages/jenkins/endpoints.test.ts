@@ -64,7 +64,7 @@ function reply(c: Case) {
 	return new Response(
 		['empty', 'created'].includes(c.reply) || c.location
 			? null
-			: c.reply === 'text'
+			: ['text', 'textFile'].includes(c.reply)
 				? String(c.response)
 				: c.reply === 'binary'
 					? 'file'
@@ -114,13 +114,22 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		'Basic ' + Buffer.from(settings.username + ':' + key).toString('base64'),
 	);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	if (c.reply === 'binary')
+		expect(result).toMatchObject({ byteLength: 4, contentBase64: 'ZmlsZQ==' });
+	if (['textFile', 'logs'].includes(c.reply))
+		expect(result).toHaveProperty('byteLength');
+
 	mock.mockResolvedValueOnce(
-		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+		new Response(
+			['textFile', 'binary'].includes(c.reply)
+				? null
+				: ['logs', 'text'].includes(c.reply)
+					? null
+					: 'broken',
+		),
 	);
-	if (c.reply === 'text' || c.reply === 'binary') {
-		expect(await call(c.id, c.args)).toEqual(
-			c.reply === 'text' ? '' : { base64: '' },
-		);
+	if (['text', 'binary', 'textFile'].includes(c.reply)) {
+		expect(await call(c.id, c.args)).toMatchObject({ byteLength: 0 });
 	} else await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
@@ -200,6 +209,20 @@ it.each(['http://outside.example', 'https://name@host'])(
 	},
 );
 
+const published: { id: Id; value: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
+);
+it.each(published)(
+	'$id parses the published example',
+	async ({ id, value }) => {
+		expect(endpointSchemas[id].output.safeParse(value).success).toBe(true);
+		const c = cases.find((x) => x.id === id)!;
+
+		mock.mockResolvedValueOnce(reply({ ...c, response: value }));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
+
 it('reads through a temporary stored account and fills missing default fields independently', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
@@ -265,6 +288,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
+		link: 'https://example.org/file?X-Amz-Signature=' + key,
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -312,4 +336,16 @@ it('refuses a redirect to login', async () => {
 	await expect(
 		api.jobs.buildWithParameters({ jobPath: 'main', body: {} }),
 	).rejects.toThrow();
+});
+
+it('reports oversized files without reading the stream', async () => {
+	const c = cases.find((v) =>
+		['logs', 'binary', 'textFile'].includes(v.reply),
+	)!;
+	mock.mockResolvedValueOnce(
+		new Response('file', {
+			headers: { 'Content-Length': String(300 * 1024 * 1024) },
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(/too large/i);
 });

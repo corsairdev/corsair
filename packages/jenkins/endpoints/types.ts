@@ -1,3 +1,4 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 const text = z.string(),
@@ -209,8 +210,8 @@ export const jenkinsEndpointOutputSchemas = {
 	'builds.artifacts': z.looseObject({
 		artifacts: z.array(z.looseObject({ fileName: text, relativePath: text })),
 	}),
-	'builds.download': z.looseObject({ base64: z.string() }),
-	'builds.console': text,
+	'builds.download': FileOutputSchema,
+	'builds.console': FileOutputSchema,
 	'queue.cancel': z.null(),
 	'agents.create': z.looseObject({ redirected: z.literal(true) }),
 	'agents.toggleOffline': z.looseObject({ redirected: z.literal(true) }),

@@ -20,7 +20,7 @@ const app = createCorsair({
 const result = await app.jenkins.api.account.current({});
 ```
 
-Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an interrupted launch. Only pass non-sensitive build parameters. Provide config.xml as body for job, folder and view writes. Rebuild queues the current job configuration using default parameters. Only download trusted artifacts. Redirect receipts indicate that Jenkins handled the request, not that a running build stopped. Recheck job or queue state after each action.
+Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue before retrying an interrupted launch. Only pass non-sensitive build parameters. Provide config.xml as body for job, folder and view writes. Rebuild queues the current job configuration using default parameters. Only download trusted artifacts. Redirect receipts indicate that Jenkins handled the request, not that a running build stopped. Recheck job or queue state after each action. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
 
 [API reference](https://www.jenkins.io/doc/book/using/remote-access-api/)
 
@@ -50,19 +50,19 @@ Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS un
 | `jobs.rename` | write | Rename a job. |
 | `jobs.remove` | destructive | Delete a job and its contents. |
 | `jobs.copy` | destructive | Copy an existing job to a new top-level item. |
-| `folders.create` | write | Create a top-level folder from Jenkins XML. |
-| `folders.createInFolder` | write | Create a child folder under an existing folder. |
+| `folders.create` | destructive | Create a top-level folder from Jenkins XML. |
+| `folders.createInFolder` | destructive | Create a child folder under an existing folder. |
 | `folders.configure` | destructive | Replace the complete folder configuration. |
 | `folders.rename` | write | Rename a folder. |
 | `folders.remove` | destructive | Delete a folder and its contents. |
-| `folders.copy` | write | Copy an existing folder to a new top-level item. |
+| `folders.copy` | destructive | Copy an existing folder to a new top-level item. |
 | `jobs.enable` | destructive | Enable scheduling for a job. |
 | `jobs.disable` | destructive | Disable scheduling for a job. |
 | `builds.rebuild` | destructive | Rebuild a job using its current default parameters. |
 | `builds.stop` | destructive | Stop a build by number. |
 | `builds.remove` | destructive | Remove a build by number. |
 | `builds.artifacts` | read | List archived artifacts for a build. |
-| `builds.download` | read | Download a build artifact as base64, up to 25 MiB. |
+| `builds.download` | read | Download a build artifact as base64, up to 25 MiB. Returns a file. |
 | `builds.console` | read | Read console output with common credential assignments masked. |
 | `queue.cancel` | destructive | Cancel an item that has not started. |
 | `agents.create` | destructive | Register an agent with Jenkins form JSON. |
@@ -71,8 +71,8 @@ Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS un
 | `agents.launch` | destructive | Launch a Jenkins agent. |
 | `agents.disconnect` | destructive | Disconnect a Jenkins agent. |
 | `agents.configure` | destructive | Replace node configuration XML. |
-| `views.create` | write | Create a view from XML. |
-| `views.configure` | write | Configure a view from XML. |
+| `views.create` | destructive | Create a view from XML. |
+| `views.configure` | destructive | Configure a view from XML. |
 | `views.remove` | destructive | Delete a view. |
 | `views.addJob` | write | Add job to view. |
 | `views.removeJob` | write | Remove job from view. |
