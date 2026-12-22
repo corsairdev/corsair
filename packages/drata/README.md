@@ -155,7 +155,7 @@ pnpm add @corsair-dev/drata
 | `evidence.get` | `drata.api.evidence.get` | `read` | Get a specific evidence item by ID with optional expand. |
 | `evidence.list` | `drata.api.evidence.list` | `read` | List evidence items with pagination, filtering, and optional expand. |
 | `evidence.listArtifacts` | `drata.api.evidence.listArtifacts` | `read` | List the artifacts of a single evidence item. |
-| `evidence.update` | `drata.api.evidence.update` | `write` | Update an existing Evidence item. |
+| `evidence.update` | `drata.api.evidence.update` | `destructive` | Update evidence, including replacing its artifacts or changing their archive state. |
 | `evidence.updateArtifact` | `drata.api.evidence.updateArtifact` | `write` | Partially update an existing artifact's artifactName and/or filedAt in place on its current version. |
 | `evidence.uploadArtifactFile` | `drata.api.evidence.uploadArtifactFile` | `write` | Pre-upload a file to be used as an evidence artifact. |
 | `evidenceLibrary.create` | `drata.api.evidenceLibrary.create` | `write` | Create Evidence Library Item. |
@@ -210,7 +210,7 @@ pnpm add @corsair-dev/drata
 | `monitors.listTestPasses` | `drata.api.monitors.listTestPasses` | `read` | Find resources that are currently passing a specific Monitoring Test. |
 | `monitors.setPassRateTolerance` | `drata.api.monitors.setPassRateTolerance` | `destructive` | Set the minimum pass rate a Monitoring Test must reach to pass, as a percentage from 50 to 100 with up to 2 decimal places. |
 | `monitors.update` | `drata.api.monitors.update` | `destructive` | Update a Monitoring Test's name, description, and/or enabled state. |
-| `monitors.updateCustomMonitoringTestRecipe` | `drata.api.monitors.updateCustomMonitoringTestRecipe` | `write` | Replace the test logic (recipe) of a custom Monitoring Test draft. |
+| `monitors.updateCustomMonitoringTestRecipe` | `drata.api.monitors.updateCustomMonitoringTestRecipe` | `destructive` | Replace all test logic in the draft monitoring recipe. |
 | `monitors.validateCustomTestRecipe` | `drata.api.monitors.validateCustomTestRecipe` | `read` | Check custom test logic (a recipe) against the Custom Connection data sources in this workspace without saving anything. |
 | `observations.create` | `drata.api.observations.create` | `write` | Record an Observation against a given Vendor Security Review, optionally related to the assessment of one of its criteria through vendorAssessmentId. |
 | `observations.delete` | `drata.api.observations.delete` | `destructive` | Delete an Observation of a given Vendor Security Review. |

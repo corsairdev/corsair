@@ -472,6 +472,114 @@ it('rejects clears that multipart evidence cannot express before starting an upl
 	expect(mock.mock.calls[0]?.[1]?.body).toBeInstanceOf(FormData);
 });
 
+it('requires approval for artifact and recipe replacement', () => {
+	for (const k of [
+		'evidence.update',
+		'monitors.updateCustomMonitoringTestRecipe',
+	] as const)
+		expect(endpointMeta[k].riskLevel).toBe('destructive');
+});
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of [
+		'accessReview.listApplications',
+		'accessReview.listApplicationUsers',
+		'accessReview.listPeriods',
+		'accessReview.listPeriodApplicationUsers',
+		'assessments.list',
+		'auditRequests.listControls',
+		'auditRequestDcfSuggestions.listDcfSuggestions',
+		'auditRequests.list',
+		'auditRequests.listEvidence',
+		'audits.list',
+		'audits.listPersonnel',
+		'audits.listRequestOwners',
+		'assets.list',
+		'complianceCheckExclusions.list',
+		'controlNotes.list',
+		'controlTickets.list',
+		'controlOwners.list',
+		'controls.list',
+		'customFieldDefinitions.list',
+		'deviceDocuments.list',
+		'devices.list',
+		'devices.listForPerson',
+		'devices.listApps',
+		'events.list',
+		'evidenceLibrary.list',
+		'evidence.list',
+		'frameworks.list',
+		'frameworks.listRequirements',
+		'frameworks.listRequirementControls',
+		'groups.list',
+		'infrastructureUserIdentities.list',
+		'infrastructureUserIdentities.listActions',
+		'versionControlUserIdentities.list',
+		'versionControlUserIdentities.listActions',
+		'observations.list',
+		'personnel.list',
+		'personnel.searchAcrossWorkspaces',
+		'personnel.search',
+		'policies.list',
+		'policies.listVersions',
+		'policies.listActions',
+		'policyLanguages.listSettings',
+		'policyLanguages.listVersions',
+		'policyLanguages.listPolicyVersionLanguages',
+		'riskDocuments.list',
+		'riskLibrary.list',
+		'riskNotes.list',
+		'riskTickets.list',
+		'securityReviewNotes.listNotes',
+		'riskRegister.list',
+		'riskManagement.listRisks',
+		'riskManagement.searchRisks',
+		'riskManagement.searchRisksAcrossRegisters',
+		'riskManagement.listRiskCategories',
+		'roles.list',
+		'roles.listUsers',
+		'tasks.list',
+		'upcomingTasks.list',
+		'userDocuments.list',
+		'users.list',
+		'monitoringTestTickets.list',
+		'monitors.list',
+		'monitors.listExclusions',
+		'monitors.listCodebaseExclusions',
+		'monitors.listTestFailures',
+		'monitors.listTestPasses',
+		'vendorCriteriaCreations.list',
+		'vendorDocuments.list',
+		'vendorQuestionnaireTemplates.list',
+		'vendorQuestionnaireTemplates.listQuestions',
+		'vendorQuestionnaires.list',
+		'vendorQuestionnaires.listQuestions',
+		'vendorRiskLevels.list',
+		'vendorSecurityReviews.list',
+		'vendorSecurityReviews.listAcrossVendors',
+		'vendorSecurityReviews.listSecurityQuestionnaires',
+		'vendorSecurityReviews.listSecurityReviewActions',
+		'vendorTypes.list',
+		'vendorCriteria.list',
+		'vendors.list',
+		'vendors.search',
+		'discoveredVendors.list',
+		'vendorCatalog.search',
+		'scopedPersonnelGroups.list',
+		'workspaces.list',
+		'customConnections.list',
+		'customDataRecords.list',
+		'customDataRecords.listSessions',
+		'customHrisUserIdentities.list',
+		'devices.listForConnection',
+		'evidence.listArtifacts',
+		'ticketingConnections.list',
+		'awsConnections.list',
+		'azureConnections.list',
+		'gcpConnections.list',
+		'gitlabConnections.list',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'accessReview.listApplications')!;
 	const wire = {
@@ -556,4 +664,28 @@ it('coalesces cold grants and refreshes a rejected token just once', async () =>
 		.mockResolvedValueOnce(new Response(null, { status: 401 }));
 	await expect(get()).rejects.toMatchObject({ status: 401 });
 	expect(mock).toHaveBeenCalledTimes(9);
+});
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'workspaces.list')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'accessReview.getApplication')!;
+	const error = await call(c.id, {
+		...c.args,
+		['applicationId']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('applicationId');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });

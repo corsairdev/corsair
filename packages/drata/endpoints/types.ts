@@ -7338,32 +7338,35 @@ export const drataEndpointInputSchemas = {
 	}),
 };
 export const drataEndpointOutputSchemas = {
-	'accessReview.listApplications': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				websiteUrl: z.string().nullable(),
-				source: z.string(),
-				reviewers: z.array(
-					z.looseObject({
-						id: numeric,
-						email: z.string(),
-						firstName: z.string().nullable(),
-						lastName: z.string().nullable(),
-						createdAt: z.string(),
-						updatedAt: z.string(),
-					}),
-				),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'accessReview.listApplications': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					websiteUrl: z.string().nullable(),
+					source: z.string(),
+					reviewers: z.array(
+						z.looseObject({
+							id: numeric,
+							email: z.string(),
+							firstName: z.string().nullable(),
+							lastName: z.string().nullable(),
+							createdAt: z.string(),
+							updatedAt: z.string(),
+						}),
+					),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'accessReview.getApplication': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -7382,45 +7385,51 @@ export const drataEndpointOutputSchemas = {
 		createdAt: z.string(),
 		updatedAt: z.string(),
 	}),
-	'accessReview.listApplicationUsers': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				identityId: z.string().nullable(),
-				username: z.string().nullable(),
-				email: z.string().nullable(),
-				roles: z.array(z.string()),
-				hasAdminAccess: z.boolean(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'accessReview.listApplicationUsers': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					identityId: z.string().nullable(),
+					username: z.string().nullable(),
+					email: z.string().nullable(),
+					roles: z.array(z.string()),
+					hasAdminAccess: z.boolean(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'accessReview.listPeriods': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				startingDate: z.string(),
-				endingDate: z.string(),
-				completedAt: z.string().nullable(),
-				applications: z.array(
-					z.looseObject({
-						id: numeric,
-						applicationId: numeric,
-						status: z.string(),
-					}),
-				),
+		z.strictObject({}),
+	]),
+	'accessReview.listPeriods': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					startingDate: z.string(),
+					endingDate: z.string(),
+					completedAt: z.string().nullable(),
+					applications: z.array(
+						z.looseObject({
+							id: numeric,
+							applicationId: numeric,
+							status: z.string(),
+						}),
+					),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'accessReview.getPeriod': z.looseObject({
 		id: numeric,
 		startingDate: z.string(),
@@ -7456,35 +7465,38 @@ export const drataEndpointOutputSchemas = {
 			outOfScope: numeric,
 		}),
 	}),
-	'accessReview.listPeriodApplicationUsers': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				identityId: z.string().nullable(),
-				username: z.string().nullable(),
-				email: z.string().nullable(),
-				roles: z.array(z.string()),
-				status: z.string(),
-				completedBy: z
-					.looseObject({
-						id: numeric,
-						email: z.string(),
-						firstName: z.string().nullable(),
-						lastName: z.string().nullable(),
-						createdAt: z.string(),
-						updatedAt: z.string(),
-					})
-					.nullable(),
-				lastRejectedAt: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'accessReview.listPeriodApplicationUsers': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					identityId: z.string().nullable(),
+					username: z.string().nullable(),
+					email: z.string().nullable(),
+					roles: z.array(z.string()),
+					status: z.string(),
+					completedBy: z
+						.looseObject({
+							id: numeric,
+							email: z.string(),
+							firstName: z.string().nullable(),
+							lastName: z.string().nullable(),
+							createdAt: z.string(),
+							updatedAt: z.string(),
+						})
+						.nullable(),
+					lastRejectedAt: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'agentReviews.getObservationSuggestions': z.looseObject({
 		securityReviewId: numeric,
 		generationId: z.string().nullable(),
@@ -7521,26 +7533,29 @@ export const drataEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'assessments.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				vendorSecurityReviewId: numeric,
-				vendorAssessmentCriteriaId: numeric.nullable(),
-				criteriaName: z.string(),
-				analysisSummary: z.string(),
-				originalAgentStatus: z.string(),
-				currentStatus: z.string(),
-				severity: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'assessments.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					vendorSecurityReviewId: numeric,
+					vendorAssessmentCriteriaId: numeric.nullable(),
+					criteriaName: z.string(),
+					analysisSummary: z.string(),
+					originalAgentStatus: z.string(),
+					currentStatus: z.string(),
+					severity: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'assessments.get': z.looseObject({
 		id: numeric,
 		vendorSecurityReviewId: numeric,
@@ -7586,41 +7601,47 @@ export const drataEndpointOutputSchemas = {
 		notApplicable: numeric,
 		total: numeric,
 	}),
-	'auditRequests.listControls': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				code: z.string(),
-				name: z.string(),
-				controlNumber: numeric.nullable(),
-				description: z.string().nullable(),
-				regularEvidenceCount: numeric,
-				specialEvidenceCount: numeric,
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
-	'auditRequestDcfSuggestions.listDcfSuggestions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				requestId: numeric,
-				dcfCode: z.string(),
-				controlName: z.string().nullable(),
-				controlDescription: z.string().nullable(),
-				controlId: numeric.nullable(),
-				confidenceLevel: z.string(),
-				rationale: z.string().nullable(),
-				status: z.string(),
-				acceptanceSource: z.string().nullable(),
-				decidedById: numeric.nullable(),
-				decidedAt: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
+	'auditRequests.listControls': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					controlNumber: numeric.nullable(),
+					description: z.string().nullable(),
+					regularEvidenceCount: numeric,
+					specialEvidenceCount: numeric,
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
+	'auditRequestDcfSuggestions.listDcfSuggestions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					requestId: numeric,
+					dcfCode: z.string(),
+					controlName: z.string().nullable(),
+					controlDescription: z.string().nullable(),
+					controlId: numeric.nullable(),
+					confidenceLevel: z.string(),
+					rationale: z.string().nullable(),
+					status: z.string(),
+					acceptanceSource: z.string().nullable(),
+					decidedById: numeric.nullable(),
+					decidedAt: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
 	'auditRequestDcfSuggestions.getDcfSuggestion': z.looseObject({
 		id: numeric,
 		requestId: numeric,
@@ -7656,21 +7677,24 @@ export const drataEndpointOutputSchemas = {
 			.nullable(),
 		lastRun: z.looseObject({ startedAt: z.string() }).nullable(),
 	}),
-	'auditRequests.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				code: z.string(),
-				title: z.string(),
-				description: z.string().nullable(),
-				status: z.string(),
-				auditId: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
+	'auditRequests.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					title: z.string(),
+					description: z.string().nullable(),
+					status: z.string(),
+					auditId: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
 	'auditRequests.get': z.looseObject({
 		id: numeric,
 		code: z.string(),
@@ -7735,37 +7759,43 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'auditRequests.listEvidence': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				name: z.string(),
-				artifact: z.string(),
-				type: z.string(),
-				date: z.string(),
-				sourceId: numeric.nullable(),
-				excluded: z.boolean(),
-				isDeletedFromLibrary: z.boolean(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
-	'audits.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				frameworkType: z.string(),
-				auditType: z.string(),
-				isInternalAudit: z.boolean(),
-				status: z.string(),
-				startDate: z.string(),
-				endDate: z.string(),
-				completedAt: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
+	'auditRequests.listEvidence': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					name: z.string(),
+					artifact: z.string(),
+					type: z.string(),
+					date: z.string(),
+					sourceId: numeric.nullable(),
+					excluded: z.boolean(),
+					isDeletedFromLibrary: z.boolean(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
+	'audits.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					frameworkType: z.string(),
+					auditType: z.string(),
+					isInternalAudit: z.boolean(),
+					status: z.string(),
+					startDate: z.string(),
+					endDate: z.string(),
+					completedAt: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
 	'audits.get': z.looseObject({
 		id: z.string(),
 		frameworkType: z.string(),
@@ -7817,91 +7847,102 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'audits.listPersonnel': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				userId: numeric,
-				employmentStatus: z.string(),
-				separatedAt: z.string().nullable(),
-				statusUpdatedAt: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
-	'audits.listRequestOwners': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
-	'assets.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				description: z.string(),
-				assetType: z.string(),
-				assetProvider: z.string(),
-				removedAt: z.string().nullable(),
-				notes: z.string().nullable(),
-				assetReferenceType: z.string().nullable(),
-				associatedId: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				device: z
-					.looseObject({
-						id: numeric,
-						assetId: numeric.nullable(),
-						osVersion: z.string().nullable(),
-						serialNumber: z.string().nullable(),
-						model: z.string().nullable(),
-						macAddress: z.string().nullable(),
-						lastCheckedAt: z.string().nullable(),
-						sourceType: z.string(),
-						createdAt: z.string(),
-						updatedAt: z.string(),
-						deletedAt: z.string().nullable(),
-						appsCount: numeric.nullable(),
-						screenLockTime: numeric.nullable(),
-						screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
-						antivirusEnabled: z.boolean().nullable(),
-						antivirusExplanation: z
-							.union([z.string(), z.record(z.string(), z.unknown())])
-							.nullable(),
-						autoUpdateEnabled: z.boolean().nullable(),
-						autoUpdateExplanation: z
-							.union([z.string(), z.record(z.string(), z.unknown())])
-							.nullable(),
-						encryptionEnabled: z.boolean().nullable(),
-						encryptionExplanation: z
-							.union([z.string(), z.record(z.string(), z.unknown())])
-							.nullable(),
-						firewallEnabled: z.boolean().nullable(),
-						firewallExplanation: z
-							.union([z.string(), z.record(z.string(), z.unknown())])
-							.nullable(),
-						personnelId: numeric,
-						externalId: z.string().nullable(),
-					})
-					.nullable(),
-				externalId: z.string().nullable(),
-			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+	'audits.listPersonnel': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					userId: numeric,
+					employmentStatus: z.string(),
+					separatedAt: z.string().nullable(),
+					statusUpdatedAt: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
 		}),
-	}),
+		z.strictObject({}),
+	]),
+	'audits.listRequestOwners': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
+	'assets.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					description: z.string(),
+					assetType: z.string(),
+					assetProvider: z.string(),
+					removedAt: z.string().nullable(),
+					notes: z.string().nullable(),
+					assetReferenceType: z.string().nullable(),
+					associatedId: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					device: z
+						.looseObject({
+							id: numeric,
+							assetId: numeric.nullable(),
+							osVersion: z.string().nullable(),
+							serialNumber: z.string().nullable(),
+							model: z.string().nullable(),
+							macAddress: z.string().nullable(),
+							lastCheckedAt: z.string().nullable(),
+							sourceType: z.string(),
+							createdAt: z.string(),
+							updatedAt: z.string(),
+							deletedAt: z.string().nullable(),
+							appsCount: numeric.nullable(),
+							screenLockTime: numeric.nullable(),
+							screenLockExplanation: z
+								.record(z.string(), z.unknown())
+								.nullable(),
+							antivirusEnabled: z.boolean().nullable(),
+							antivirusExplanation: z
+								.union([z.string(), z.record(z.string(), z.unknown())])
+								.nullable(),
+							autoUpdateEnabled: z.boolean().nullable(),
+							autoUpdateExplanation: z
+								.union([z.string(), z.record(z.string(), z.unknown())])
+								.nullable(),
+							encryptionEnabled: z.boolean().nullable(),
+							encryptionExplanation: z
+								.union([z.string(), z.record(z.string(), z.unknown())])
+								.nullable(),
+							firewallEnabled: z.boolean().nullable(),
+							firewallExplanation: z
+								.union([z.string(), z.record(z.string(), z.unknown())])
+								.nullable(),
+							personnelId: numeric,
+							externalId: z.string().nullable(),
+						})
+						.nullable(),
+					externalId: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
+			}),
+		}),
+		z.strictObject({}),
+	]),
 	'assets.get': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -7997,35 +8038,41 @@ export const drataEndpointOutputSchemas = {
 		entitlements: z.array(z.record(z.string(), z.unknown())),
 		language: z.string(),
 	}),
-	'complianceCheckExclusions.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				reason: z.string(),
-				createdAt: z.string(),
-				startDate: z.string(),
-				endDate: z.string().nullable(),
-				targetId: z.string(),
-				targetType: z.string(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
-	'controlNotes.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				ownerId: numeric,
-				comment: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+	'complianceCheckExclusions.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					reason: z.string(),
+					createdAt: z.string(),
+					startDate: z.string(),
+					endDate: z.string().nullable(),
+					targetId: z.string(),
+					targetType: z.string(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
 		}),
-	}),
+		z.strictObject({}),
+	]),
+	'controlNotes.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					ownerId: numeric,
+					comment: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
+			}),
+		}),
+		z.strictObject({}),
+	]),
 	'controlNotes.get': z.looseObject({
 		id: z.string(),
 		ownerId: numeric,
@@ -8044,40 +8091,46 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'controlTickets.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				externalTicketId: z.string(),
-				isDone: z.boolean(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				connectionId: numeric.nullable(),
-				lastSyncedAt: z.string().nullable(),
-				completionDate: z.string().nullable(),
+	'controlTickets.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					externalTicketId: z.string(),
+					isDone: z.boolean(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					connectionId: numeric.nullable(),
+					lastSyncedAt: z.string().nullable(),
+					completionDate: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'controlOwners.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				email: z.string(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'controlOwners.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'controlWorkspaceGroups.get': z.looseObject({
 		id: numeric,
 		linkedWorkspaces: z.array(
@@ -8088,28 +8141,31 @@ export const drataEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'controls.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				code: z.string(),
-				slug: z.string().nullable(),
-				description: z.string().nullable(),
-				question: z.string().nullable(),
-				activity: z.string().nullable(),
-				archivedAt: z.string().nullable(),
-				rationale: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				controlTemplateId: numeric.nullable(),
+	'controls.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					code: z.string(),
+					slug: z.string().nullable(),
+					description: z.string().nullable(),
+					question: z.string().nullable(),
+					activity: z.string().nullable(),
+					archivedAt: z.string().nullable(),
+					rationale: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					controlTemplateId: numeric.nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'controls.get': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -8264,21 +8320,24 @@ export const drataEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'customFieldDefinitions.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				customFieldId: numeric,
-				name: z.string(),
-				description: z.string().nullable(),
-				type: z.string(),
-				isRequired: z.boolean(),
-				isHidden: z.boolean(),
-				readOnly: z.boolean(),
-				entityTypes: z.array(z.string()),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
+	'customFieldDefinitions.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					customFieldId: numeric,
+					name: z.string(),
+					description: z.string().nullable(),
+					type: z.string(),
+					isRequired: z.boolean(),
+					isHidden: z.boolean(),
+					readOnly: z.boolean(),
+					entityTypes: z.array(z.string()),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
 	'customFieldDefinitions.get': z.looseObject({
 		customFieldId: numeric,
 		name: z.string(),
@@ -8306,102 +8365,111 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'deviceDocuments.list': z.looseObject({
-		documents: z.array(
-			z.looseObject({
-				id: numeric,
-				type: z.string(),
-				name: z.string(),
-				fileUrl: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-	}),
-	'devices.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				assetId: numeric.nullable(),
-				osVersion: z.string().nullable(),
-				serialNumber: z.string().nullable(),
-				model: z.string().nullable(),
-				macAddress: z.string().nullable(),
-				lastCheckedAt: z.string().nullable(),
-				sourceType: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				deletedAt: z.string().nullable(),
-				appsCount: numeric.nullable(),
-				screenLockTime: numeric.nullable(),
-				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
-				antivirusEnabled: z.boolean().nullable(),
-				antivirusExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				autoUpdateEnabled: z.boolean().nullable(),
-				autoUpdateExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				encryptionEnabled: z.boolean().nullable(),
-				encryptionExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				firewallEnabled: z.boolean().nullable(),
-				firewallExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				personnelId: numeric,
-				externalId: z.string().nullable(),
-			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+	'deviceDocuments.list': z.union([
+		z.looseObject({
+			documents: z.array(
+				z.looseObject({
+					id: numeric,
+					type: z.string(),
+					name: z.string(),
+					fileUrl: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
 		}),
-	}),
-	'devices.listForPerson': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				assetId: numeric.nullable(),
-				osVersion: z.string().nullable(),
-				serialNumber: z.string().nullable(),
-				model: z.string().nullable(),
-				macAddress: z.string().nullable(),
-				lastCheckedAt: z.string().nullable(),
-				sourceType: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				deletedAt: z.string().nullable(),
-				appsCount: numeric.nullable(),
-				screenLockTime: numeric.nullable(),
-				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
-				antivirusEnabled: z.boolean().nullable(),
-				antivirusExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				autoUpdateEnabled: z.boolean().nullable(),
-				autoUpdateExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				encryptionEnabled: z.boolean().nullable(),
-				encryptionExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				firewallEnabled: z.boolean().nullable(),
-				firewallExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				personnelId: numeric,
-				externalId: z.string().nullable(),
+		z.strictObject({}),
+	]),
+	'devices.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					assetId: numeric.nullable(),
+					osVersion: z.string().nullable(),
+					serialNumber: z.string().nullable(),
+					model: z.string().nullable(),
+					macAddress: z.string().nullable(),
+					lastCheckedAt: z.string().nullable(),
+					sourceType: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					deletedAt: z.string().nullable(),
+					appsCount: numeric.nullable(),
+					screenLockTime: numeric.nullable(),
+					screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
+					antivirusEnabled: z.boolean().nullable(),
+					antivirusExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					autoUpdateEnabled: z.boolean().nullable(),
+					autoUpdateExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					encryptionEnabled: z.boolean().nullable(),
+					encryptionExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					firewallEnabled: z.boolean().nullable(),
+					firewallExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					personnelId: numeric,
+					externalId: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
+	'devices.listForPerson': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					assetId: numeric.nullable(),
+					osVersion: z.string().nullable(),
+					serialNumber: z.string().nullable(),
+					model: z.string().nullable(),
+					macAddress: z.string().nullable(),
+					lastCheckedAt: z.string().nullable(),
+					sourceType: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					deletedAt: z.string().nullable(),
+					appsCount: numeric.nullable(),
+					screenLockTime: numeric.nullable(),
+					screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
+					antivirusEnabled: z.boolean().nullable(),
+					antivirusExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					autoUpdateEnabled: z.boolean().nullable(),
+					autoUpdateExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					encryptionEnabled: z.boolean().nullable(),
+					encryptionExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					firewallEnabled: z.boolean().nullable(),
+					firewallExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					personnelId: numeric,
+					externalId: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
+			}),
+		}),
+		z.strictObject({}),
+	]),
 	'devices.get': z.looseObject({
 		id: numeric,
 		assetId: numeric.nullable(),
@@ -8499,33 +8567,39 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'devices.listApps': z.looseObject({
-		data: z.array(z.looseObject({ id: numeric, installedApp: z.string() })),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
-		}),
-	}),
-	'events.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				type: z.string(),
-				category: z.string(),
-				source: z.string(),
-				description: z.string(),
-				status: z.string().nullable(),
-				createdAt: z.string(),
-				userId: numeric.nullable(),
-				connectionId: numeric.nullable(),
-				requestDescription: z.string().nullable(),
+	'devices.listApps': z.union([
+		z.looseObject({
+			data: z.array(z.looseObject({ id: numeric, installedApp: z.string() })),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
+	'events.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					type: z.string(),
+					category: z.string(),
+					source: z.string(),
+					description: z.string(),
+					status: z.string().nullable(),
+					createdAt: z.string(),
+					userId: numeric.nullable(),
+					connectionId: numeric.nullable(),
+					requestDescription: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
+			}),
+		}),
+		z.strictObject({}),
+	]),
 	'events.get': z.looseObject({
 		id: z.string(),
 		type: z.string(),
@@ -8583,23 +8657,26 @@ export const drataEndpointOutputSchemas = {
 		testId: z.string().optional().nullable(),
 		issues: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'evidenceLibrary.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				description: z.string().nullable(),
-				implementationGuidance: z.string().nullable(),
-				evidenceTemplateCode: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'evidenceLibrary.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					description: z.string().nullable(),
+					implementationGuidance: z.string().nullable(),
+					evidenceTemplateCode: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'evidenceLibrary.get': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -8653,23 +8730,26 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'evidence.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				description: z.string().nullable(),
-				implementationGuidance: z.string().nullable(),
-				evidenceTemplateCode: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				renewalDate: z.string().nullable(),
-				renewalScheduleType: z.string().nullable(),
-				status: z.string(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
+	'evidence.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					description: z.string().nullable(),
+					implementationGuidance: z.string().nullable(),
+					evidenceTemplateCode: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					renewalDate: z.string().nullable(),
+					renewalScheduleType: z.string().nullable(),
+					status: z.string(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
 	'evidence.get': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -8738,109 +8818,124 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'frameworks.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				description: z.string(),
-				slug: z.string(),
-				tag: z.string(),
-				pill: z.string(),
-				numInScopeControls: numeric,
-				numInScopeRequirements: numeric,
-				numReadyInScopeRequirements: numeric,
-				isReady: z.union([z.boolean(), z.enum(['true', 'false'])]),
-				isEnabled: z.boolean(),
-				color: z.string(),
-				bgColor: z.string(),
-				activeLogo: z.string().nullable(),
-				inactiveLogo: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'frameworks.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					description: z.string(),
+					slug: z.string(),
+					tag: z.string(),
+					pill: z.string(),
+					numInScopeControls: numeric,
+					numInScopeRequirements: numeric,
+					numReadyInScopeRequirements: numeric,
+					isReady: z.union([z.boolean(), z.enum(['true', 'false'])]),
+					isEnabled: z.boolean(),
+					color: z.string(),
+					bgColor: z.string(),
+					activeLogo: z.string().nullable(),
+					inactiveLogo: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'frameworks.listRequirements': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				code: z.string(),
-				name: z.string(),
-				description: z.string().nullable(),
-				category: z.string().nullable(),
-				additionalInfo: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'frameworks.listRequirements': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					name: z.string(),
+					description: z.string().nullable(),
+					category: z.string().nullable(),
+					additionalInfo: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'frameworks.listRequirementControls': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				code: z.string(),
-				isReady: z.union([z.boolean(), z.enum(['true', 'false'])]),
-				controlNumber: numeric,
-				archivedAt: z.string().nullable(),
+		z.strictObject({}),
+	]),
+	'frameworks.listRequirementControls': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					code: z.string(),
+					isReady: z.union([z.boolean(), z.enum(['true', 'false'])]),
+					controlNumber: numeric,
+					archivedAt: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'groups.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				externalId: z.string(),
-				source: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'groups.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					externalId: z.string(),
+					source: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'infrastructureUserIdentities.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				identityId: z.string(),
-				username: z.string().nullable(),
-				email: z.string().nullable(),
-				connectedAt: z.string().nullable(),
-				disconnectedAt: z.string().nullable(),
-				serviceAccount: z.string().nullable(),
-				serviceAccountReason: z.string().nullable(),
-				hasMfa: z.boolean().nullable(),
-				lastCheckedAt: z.string(),
-				userId: numeric.nullable(),
-				connectionId: numeric,
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				adminAccess: z.string().nullable(),
-				dbAccess: z.string().nullable(),
-				resourceArn: z.string().nullable(),
+		z.strictObject({}),
+	]),
+	'infrastructureUserIdentities.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					identityId: z.string(),
+					username: z.string().nullable(),
+					email: z.string().nullable(),
+					connectedAt: z.string().nullable(),
+					disconnectedAt: z.string().nullable(),
+					serviceAccount: z.string().nullable(),
+					serviceAccountReason: z.string().nullable(),
+					hasMfa: z.boolean().nullable(),
+					lastCheckedAt: z.string(),
+					userId: numeric.nullable(),
+					connectionId: numeric,
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					adminAccess: z.string().nullable(),
+					dbAccess: z.string().nullable(),
+					resourceArn: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'infrastructureUserIdentities.get': z.looseObject({
 		id: numeric,
 		identityId: z.string(),
@@ -8897,15 +8992,18 @@ export const drataEndpointOutputSchemas = {
 		dbAccess: z.string().nullable(),
 		resourceArn: z.string().nullable(),
 	}),
-	'infrastructureUserIdentities.listActions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				action: z.string(),
-				label: z.string(),
-				description: z.string(),
-			}),
-		),
-	}),
+	'infrastructureUserIdentities.listActions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					action: z.string(),
+					label: z.string(),
+					description: z.string(),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'inherentRisk.getClassification': z.looseObject({
 		status: z.string(),
 		recommendedRiskLevelId: numeric.nullable(),
@@ -8939,32 +9037,35 @@ export const drataEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'versionControlUserIdentities.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				identityId: z.string(),
-				username: z.string().nullable(),
-				email: z.string().nullable(),
-				connectedAt: z.string().nullable(),
-				disconnectedAt: z.string().nullable(),
-				serviceAccount: z.string().nullable(),
-				serviceAccountReason: z.string().nullable(),
-				hasMfa: z.boolean().nullable(),
-				lastCheckedAt: z.string(),
-				userId: numeric.nullable(),
-				connectionId: numeric,
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				writeAccess: z.string().nullable(),
-				pushProductionCodeAccess: z.string().nullable(),
+	'versionControlUserIdentities.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					identityId: z.string(),
+					username: z.string().nullable(),
+					email: z.string().nullable(),
+					connectedAt: z.string().nullable(),
+					disconnectedAt: z.string().nullable(),
+					serviceAccount: z.string().nullable(),
+					serviceAccountReason: z.string().nullable(),
+					hasMfa: z.boolean().nullable(),
+					lastCheckedAt: z.string(),
+					userId: numeric.nullable(),
+					connectionId: numeric,
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					writeAccess: z.string().nullable(),
+					pushProductionCodeAccess: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'versionControlUserIdentities.get': z.looseObject({
 		id: numeric,
 		identityId: z.string(),
@@ -9020,33 +9121,39 @@ export const drataEndpointOutputSchemas = {
 		writeAccess: z.string().nullable(),
 		pushProductionCodeAccess: z.string().nullable(),
 	}),
-	'versionControlUserIdentities.listActions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				action: z.string(),
-				label: z.string(),
-				description: z.string(),
-			}),
-		),
-	}),
-	'observations.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				securityReviewId: numeric,
-				observation: z.string().nullable(),
-				source: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				userId: numeric.nullable(),
-				vendorAssessmentId: numeric.nullable(),
-			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+	'versionControlUserIdentities.listActions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					action: z.string(),
+					label: z.string(),
+					description: z.string(),
+				}),
+			),
 		}),
-	}),
+		z.strictObject({}),
+	]),
+	'observations.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					securityReviewId: numeric,
+					observation: z.string().nullable(),
+					source: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					userId: numeric.nullable(),
+					vendorAssessmentId: numeric.nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
+			}),
+		}),
+		z.strictObject({}),
+	]),
 	'observations.get': z.looseObject({
 		id: numeric,
 		securityReviewId: numeric,
@@ -9068,65 +9175,74 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'personnel.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				userId: numeric,
-				employmentStatus: z.string(),
-				startedAt: z.string().nullable(),
-				statusUpdatedAt: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'personnel.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					userId: numeric,
+					employmentStatus: z.string(),
+					startedAt: z.string().nullable(),
+					statusUpdatedAt: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'personnel.searchAcrossWorkspaces': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				userId: numeric,
-				employmentStatus: z.string(),
-				syncStatus: z.string(),
-				idpConnectionId: numeric.nullable(),
-				hrisConnectionId: numeric.nullable(),
-				startedAt: z.string().nullable(),
-				statusUpdatedAt: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'personnel.searchAcrossWorkspaces': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					userId: numeric,
+					employmentStatus: z.string(),
+					syncStatus: z.string(),
+					idpConnectionId: numeric.nullable(),
+					hrisConnectionId: numeric.nullable(),
+					startedAt: z.string().nullable(),
+					statusUpdatedAt: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+			facets: z.record(z.string(), z.unknown()).optional().nullable(),
 		}),
-		facets: z.record(z.string(), z.unknown()).optional().nullable(),
-	}),
-	'personnel.search': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				userId: numeric,
-				employmentStatus: z.string(),
-				syncStatus: z.string(),
-				idpConnectionId: numeric.nullable(),
-				hrisConnectionId: numeric.nullable(),
-				startedAt: z.string().nullable(),
-				statusUpdatedAt: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'personnel.search': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					userId: numeric,
+					employmentStatus: z.string(),
+					syncStatus: z.string(),
+					idpConnectionId: numeric.nullable(),
+					hrisConnectionId: numeric.nullable(),
+					startedAt: z.string().nullable(),
+					statusUpdatedAt: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+			facets: z.record(z.string(), z.unknown()).optional().nullable(),
 		}),
-		facets: z.record(z.string(), z.unknown()).optional().nullable(),
-	}),
+		z.strictObject({}),
+	]),
 	'personnel.get': z.looseObject({
 		id: numeric,
 		userId: numeric,
@@ -9177,53 +9293,59 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'policies.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				description: z.string().nullable(),
-				disclaimer: z.string().nullable(),
-				notifyGroups: z.boolean(),
-				status: z.string(),
-				createdAt: z.string(),
-				currentVersionId: numeric.nullable(),
-				version: z.string().nullable(),
-				subVersion: z.string().nullable(),
-				renewalDate: z.string().nullable(),
-				publishedAt: z.string().nullable(),
-				approvedAt: z.string().nullable(),
+	'policies.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					description: z.string().nullable(),
+					disclaimer: z.string().nullable(),
+					notifyGroups: z.boolean(),
+					status: z.string(),
+					createdAt: z.string(),
+					currentVersionId: numeric.nullable(),
+					version: z.string().nullable(),
+					subVersion: z.string().nullable(),
+					renewalDate: z.string().nullable(),
+					publishedAt: z.string().nullable(),
+					approvedAt: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'policies.listVersions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				approvedAt: z.string().nullable(),
-				changeSummary: z.string().nullable(),
-				changesExplanation: z.string().nullable(),
-				createdAt: z.string(),
-				current: z.boolean(),
-				description: z.string().nullable(),
-				policyVersionStatus: z.string().nullable(),
-				publishedAt: z.string().nullable(),
-				renewalDate: z.string(),
-				subVersion: numeric,
-				type: z.string(),
-				updatedAt: z.string(),
-				version: numeric,
+		z.strictObject({}),
+	]),
+	'policies.listVersions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					approvedAt: z.string().nullable(),
+					changeSummary: z.string().nullable(),
+					changesExplanation: z.string().nullable(),
+					createdAt: z.string(),
+					current: z.boolean(),
+					description: z.string().nullable(),
+					policyVersionStatus: z.string().nullable(),
+					publishedAt: z.string().nullable(),
+					renewalDate: z.string(),
+					subVersion: numeric,
+					type: z.string(),
+					updatedAt: z.string(),
+					version: numeric,
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'policies.get': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -9337,15 +9459,18 @@ export const drataEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'policies.listActions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				action: z.string(),
-				label: z.string(),
-				description: z.string(),
-			}),
-		),
-	}),
+	'policies.listActions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					action: z.string(),
+					label: z.string(),
+					description: z.string(),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'policies.getVersion': z.looseObject({
 		id: numeric,
 		approvedAt: z.string().nullable(),
@@ -9440,49 +9565,58 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'policyLanguages.listSettings': z.looseObject({
-		data: z.array(
-			z.looseObject({ language: z.string(), default: z.boolean() }),
-		),
-	}),
-	'policyLanguages.listVersions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				language: z.string(),
-				default: z.boolean(),
-				hasFile: z.boolean(),
-				hasPdf: z.boolean(),
-				hasHtml: z.boolean(),
-				originalFileName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+	'policyLanguages.listSettings': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({ language: z.string(), default: z.boolean() }),
+			),
 		}),
-	}),
-	'policyLanguages.listPolicyVersionLanguages': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				language: z.string(),
-				default: z.boolean(),
-				hasFile: z.boolean(),
-				hasPdf: z.boolean(),
-				hasHtml: z.boolean(),
-				originalFileName: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'policyLanguages.listVersions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					language: z.string(),
+					default: z.boolean(),
+					hasFile: z.boolean(),
+					hasPdf: z.boolean(),
+					hasHtml: z.boolean(),
+					originalFileName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
+	'policyLanguages.listPolicyVersionLanguages': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					language: z.string(),
+					default: z.boolean(),
+					hasFile: z.boolean(),
+					hasPdf: z.boolean(),
+					hasHtml: z.boolean(),
+					originalFileName: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
+			}),
+		}),
+		z.strictObject({}),
+	]),
 	'policyLanguages.getVersion': z.looseObject({
 		id: numeric,
 		language: z.string(),
@@ -9549,31 +9683,37 @@ export const drataEndpointOutputSchemas = {
 		reasonGeneratedAt: z.string().nullable(),
 		stale: z.boolean(),
 	}),
-	'riskDocuments.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				downloadUrl: z.string().nullable(),
-				createdAt: z.string(),
+	'riskDocuments.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					downloadUrl: z.string().nullable(),
+					createdAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'riskLibrary.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				riskId: z.string(),
-				title: z.string(),
-				description: z.string(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
+		z.strictObject({}),
+	]),
+	'riskLibrary.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					riskId: z.string(),
+					title: z.string(),
+					description: z.string(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
 	'riskLibrary.get': z.looseObject({
 		id: numeric,
 		riskId: z.string(),
@@ -9603,20 +9743,23 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'riskNotes.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				comment: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'riskNotes.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					comment: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'riskNotes.get': z.looseObject({
 		id: numeric,
 		comment: z.string(),
@@ -9634,42 +9777,48 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'riskTickets.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				externalTicketId: z.string(),
-				isDone: z.boolean(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				connectionId: numeric.nullable(),
-				lastSyncedAt: z.string().nullable(),
-				completionDate: z.string().nullable(),
+	'riskTickets.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					externalTicketId: z.string(),
+					isDone: z.boolean(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					connectionId: numeric.nullable(),
+					lastSyncedAt: z.string().nullable(),
+					completionDate: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'securityReviewNotes.listNotes': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				securityReviewId: numeric,
-				note: z.string().nullable(),
-				source: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				userId: numeric.nullable(),
-				vendorAssessmentId: numeric.nullable(),
+		z.strictObject({}),
+	]),
+	'securityReviewNotes.listNotes': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					securityReviewId: numeric,
+					note: z.string().nullable(),
+					source: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					userId: numeric.nullable(),
+					vendorAssessmentId: numeric.nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'securityReviewNotes.getNote': z.looseObject({
 		id: numeric,
 		securityReviewId: numeric,
@@ -9691,32 +9840,35 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'riskRegister.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				description: z.string().nullable(),
-				owners: z.array(
-					z.looseObject({
-						id: numeric,
-						email: z.string(),
-						firstName: z.string().nullable(),
-						lastName: z.string().nullable(),
-						createdAt: z.string(),
-						updatedAt: z.string(),
-					}),
-				),
-				workspaces: z.array(z.looseObject({ id: numeric, name: z.string() })),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'riskRegister.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					description: z.string().nullable(),
+					owners: z.array(
+						z.looseObject({
+							id: numeric,
+							email: z.string(),
+							firstName: z.string().nullable(),
+							lastName: z.string().nullable(),
+							createdAt: z.string(),
+							updatedAt: z.string(),
+						}),
+					),
+					workspaces: z.array(z.looseObject({ id: numeric, name: z.string() })),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'riskRegister.get': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -9735,93 +9887,102 @@ export const drataEndpointOutputSchemas = {
 		createdAt: z.string(),
 		updatedAt: z.string(),
 	}),
-	'riskManagement.listRisks': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				riskId: z.string(),
-				title: z.string(),
-				description: z.string(),
-				treatmentPlan: z.string(),
-				identifiedAt: z.string().nullable(),
-				impact: numeric.nullable(),
-				likelihood: numeric.nullable(),
-				score: numeric.nullable(),
-				residualImpact: numeric.nullable(),
-				residualLikelihood: numeric.nullable(),
-				residualScore: numeric.nullable(),
-				status: z.string(),
-				type: z.string(),
-				vendorId: numeric.nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'riskManagement.listRisks': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					riskId: z.string(),
+					title: z.string(),
+					description: z.string(),
+					treatmentPlan: z.string(),
+					identifiedAt: z.string().nullable(),
+					impact: numeric.nullable(),
+					likelihood: numeric.nullable(),
+					score: numeric.nullable(),
+					residualImpact: numeric.nullable(),
+					residualLikelihood: numeric.nullable(),
+					residualScore: numeric.nullable(),
+					status: z.string(),
+					type: z.string(),
+					vendorId: numeric.nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'riskManagement.searchRisks': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				riskRegisterId: numeric,
-				riskId: z.string(),
-				title: z.string(),
-				description: z.string(),
-				treatmentPlan: z.string(),
-				treatmentDetails: z.string().nullable(),
-				anticipatedCompletionDate: z.string().nullable(),
-				completionDate: z.string().nullable(),
-				identifiedAt: z.string().nullable(),
-				impact: numeric.nullable(),
-				likelihood: numeric.nullable(),
-				score: numeric.nullable(),
-				residualImpact: numeric.nullable(),
-				residualLikelihood: numeric.nullable(),
-				residualScore: numeric.nullable(),
-				status: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'riskManagement.searchRisks': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					riskRegisterId: numeric,
+					riskId: z.string(),
+					title: z.string(),
+					description: z.string(),
+					treatmentPlan: z.string(),
+					treatmentDetails: z.string().nullable(),
+					anticipatedCompletionDate: z.string().nullable(),
+					completionDate: z.string().nullable(),
+					identifiedAt: z.string().nullable(),
+					impact: numeric.nullable(),
+					likelihood: numeric.nullable(),
+					score: numeric.nullable(),
+					residualImpact: numeric.nullable(),
+					residualLikelihood: numeric.nullable(),
+					residualScore: numeric.nullable(),
+					status: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+			facets: z.record(z.string(), z.unknown()).optional().nullable(),
 		}),
-		facets: z.record(z.string(), z.unknown()).optional().nullable(),
-	}),
-	'riskManagement.searchRisksAcrossRegisters': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				riskRegisterId: numeric,
-				riskId: z.string(),
-				title: z.string(),
-				description: z.string(),
-				treatmentPlan: z.string(),
-				treatmentDetails: z.string().nullable(),
-				anticipatedCompletionDate: z.string().nullable(),
-				completionDate: z.string().nullable(),
-				identifiedAt: z.string().nullable(),
-				impact: numeric.nullable(),
-				likelihood: numeric.nullable(),
-				score: numeric.nullable(),
-				residualImpact: numeric.nullable(),
-				residualLikelihood: numeric.nullable(),
-				residualScore: numeric.nullable(),
-				status: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'riskManagement.searchRisksAcrossRegisters': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					riskRegisterId: numeric,
+					riskId: z.string(),
+					title: z.string(),
+					description: z.string(),
+					treatmentPlan: z.string(),
+					treatmentDetails: z.string().nullable(),
+					anticipatedCompletionDate: z.string().nullable(),
+					completionDate: z.string().nullable(),
+					identifiedAt: z.string().nullable(),
+					impact: numeric.nullable(),
+					likelihood: numeric.nullable(),
+					score: numeric.nullable(),
+					residualImpact: numeric.nullable(),
+					residualLikelihood: numeric.nullable(),
+					residualScore: numeric.nullable(),
+					status: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+			facets: z.record(z.string(), z.unknown()).optional().nullable(),
 		}),
-		facets: z.record(z.string(), z.unknown()).optional().nullable(),
-	}),
+		z.strictObject({}),
+	]),
 	'riskManagement.getRisk': z.looseObject({
 		id: numeric,
 		riskId: z.string(),
@@ -10007,20 +10168,23 @@ export const drataEndpointOutputSchemas = {
 		fileBuffer: z.record(z.string(), z.unknown()).nullable(),
 		fileName: z.string().nullable(),
 	}),
-	'riskManagement.listRiskCategories': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'riskManagement.listRiskCategories': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'riskManagement.getRiskSettings': z.looseObject({
 		id: numeric,
 		impact: numeric,
@@ -10043,20 +10207,23 @@ export const drataEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'roles.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				role: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'roles.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					role: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'roles.get': z.looseObject({
 		id: numeric,
 		role: z.string(),
@@ -10067,43 +10234,49 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'roles.listUsers': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				email: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				flags: z.array(z.string()),
+	'roles.listUsers': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					flags: z.array(z.string()),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'tasks.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				title: z.string(),
-				description: z.string().nullable(),
-				status: z.string(),
-				taskType: z.string(),
-				dueDate: z.string(),
-				completedAt: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				assigneeId: numeric.nullable(),
-				createdById: numeric.nullable(),
-				isRecurring: z.boolean(),
+		z.strictObject({}),
+	]),
+	'tasks.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					title: z.string(),
+					description: z.string().nullable(),
+					status: z.string(),
+					taskType: z.string(),
+					dueDate: z.string(),
+					completedAt: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					assigneeId: numeric.nullable(),
+					createdById: numeric.nullable(),
+					isRecurring: z.boolean(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'tasks.get': z.looseObject({
 		id: numeric,
 		title: z.string(),
@@ -10161,42 +10334,48 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'upcomingTasks.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				sourceId: numeric.nullable(),
-				name: z.string(),
-				taskType: z.string(),
-				dueDate: z.string(),
-				status: z.string(),
-				completedAt: z.string().nullable(),
-				assigneeIds: z.array(numeric),
-				configurationId: numeric.nullable(),
+	'upcomingTasks.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					sourceId: numeric.nullable(),
+					name: z.string(),
+					taskType: z.string(),
+					dueDate: z.string(),
+					status: z.string(),
+					completedAt: z.string().nullable(),
+					assigneeIds: z.array(numeric),
+					configurationId: numeric.nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'userDocuments.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				userId: numeric,
-				name: z.string(),
-				type: z.string(),
-				fileUrl: z.string().nullable(),
-				renewalDate: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'userDocuments.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					userId: numeric,
+					name: z.string(),
+					type: z.string(),
+					fileUrl: z.string().nullable(),
+					renewalDate: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'usersPolicies.getPolicyVersionsForUser': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -10215,21 +10394,24 @@ export const drataEndpointOutputSchemas = {
 			totalCount: numeric.optional().nullable(),
 		}),
 	}),
-	'users.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				email: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				flags: z.array(z.string()),
+	'users.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					email: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					flags: z.array(z.string()),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'users.get': z.looseObject({
 		id: numeric,
 		email: z.string(),
@@ -10320,24 +10502,27 @@ export const drataEndpointOutputSchemas = {
 			.nullable(),
 		flags: z.array(z.string()),
 	}),
-	'monitoringTestTickets.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				externalTicketId: z.string(),
-				isDone: z.boolean(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				connectionId: numeric.nullable(),
-				lastSyncedAt: z.string().nullable(),
-				completionDate: z.string().nullable(),
+	'monitoringTestTickets.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					externalTicketId: z.string(),
+					isDone: z.boolean(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					connectionId: numeric.nullable(),
+					lastSyncedAt: z.string().nullable(),
+					completionDate: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'monitoringTestTickets.get': z.looseObject({
 		id: numeric,
 		externalTicketId: z.string(),
@@ -10348,29 +10533,32 @@ export const drataEndpointOutputSchemas = {
 		lastSyncedAt: z.string().nullable(),
 		completionDate: z.string().nullable(),
 	}),
-	'monitors.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				description: z.string(),
-				checkResultStatus: z.string(),
-				checkStatus: z.string(),
-				testSource: z.string(),
-				draft: z.boolean(),
-				testId: numeric,
-				parentTestId: numeric.nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				lastPassedAt: z.string().nullable(),
-				failedSince: z.string().nullable(),
+	'monitors.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					description: z.string(),
+					checkResultStatus: z.string(),
+					checkStatus: z.string(),
+					testSource: z.string(),
+					draft: z.boolean(),
+					testId: numeric,
+					parentTestId: numeric.nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					lastPassedAt: z.string().nullable(),
+					failedSince: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'monitors.get': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -10428,71 +10616,83 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'monitors.listExclusions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				targetId: z.string(),
-				targetName: z.string(),
-				exclusionReason: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'monitors.listExclusions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					targetId: z.string(),
+					targetName: z.string(),
+					exclusionReason: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'monitors.listCodebaseExclusions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				findingId: z.string(),
-				repositoryName: z.string(),
-				reason: z.string(),
-				exclusionDesignatorId: numeric,
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'monitors.listCodebaseExclusions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					findingId: z.string(),
+					repositoryName: z.string(),
+					reason: z.string(),
+					exclusionDesignatorId: numeric,
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'monitors.listTestFailures': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				status: z.string(),
-				providerName: z.string(),
-				resourceName: z.string(),
-				accountName: z.string().nullable(),
-				connectionId: numeric.nullable(),
+		z.strictObject({}),
+	]),
+	'monitors.listTestFailures': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					status: z.string(),
+					providerName: z.string(),
+					resourceName: z.string(),
+					accountName: z.string().nullable(),
+					connectionId: numeric.nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+			lastCheck: z.string().nullable(),
 		}),
-		lastCheck: z.string().nullable(),
-	}),
-	'monitors.listTestPasses': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				providerName: z.string(),
-				resourceName: z.string(),
-				accountName: z.string().nullable(),
+		z.strictObject({}),
+	]),
+	'monitors.listTestPasses': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					providerName: z.string(),
+					resourceName: z.string(),
+					accountName: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+			lastCheck: z.string().nullable(),
 		}),
-		lastCheck: z.string().nullable(),
-	}),
+		z.strictObject({}),
+	]),
 	'vendorAssessmentSecurityReviews.getVendorSecurityReviewWorkflow':
 		z.looseObject({
 			workflow: z
@@ -10530,107 +10730,125 @@ export const drataEndpointOutputSchemas = {
 			currentStep: z.string().nullable(),
 			availableActions: z.array(z.string()),
 		}),
-	'vendorCriteriaCreations.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				workspaceId: numeric,
-				status: z.string(),
-				createdAt: z.string(),
+	'vendorCriteriaCreations.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					workspaceId: numeric,
+					status: z.string(),
+					createdAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendorDocuments.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				type: z.string(),
+		z.strictObject({}),
+	]),
+	'vendorDocuments.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					type: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendorQuestionnaireTemplates.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				title: z.string(),
-				status: z.string(),
-				isDefault: z.boolean(),
-				type: z.string(),
-				riskLevels: z.array(z.string()),
-				categories: z.array(z.string()),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'vendorQuestionnaireTemplates.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					title: z.string(),
+					status: z.string(),
+					isDefault: z.boolean(),
+					type: z.string(),
+					riskLevels: z.array(z.string()),
+					categories: z.array(z.string()),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendorQuestionnaireTemplates.listQuestions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				question: z.string(),
-				type: z.string(),
-				required: z.boolean(),
-				choices: z.array(z.string()).nullable(),
-				allowMultipleSelection: z.boolean(),
-				allowOtherChoice: z.boolean(),
+		z.strictObject({}),
+	]),
+	'vendorQuestionnaireTemplates.listQuestions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					question: z.string(),
+					type: z.string(),
+					required: z.boolean(),
+					choices: z.array(z.string()).nullable(),
+					allowMultipleSelection: z.boolean(),
+					allowOtherChoice: z.boolean(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendorQuestionnaires.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				recipientEmail: z.string(),
-				isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
-				dateSent: z.string(),
-				isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
+		z.strictObject({}),
+	]),
+	'vendorQuestionnaires.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					recipientEmail: z.string(),
+					isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
+					dateSent: z.string(),
+					isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendorQuestionnaires.listQuestions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				question: z.string(),
-				type: z.string(),
-				required: z.boolean(),
-				allowMultipleSelection: z.boolean(),
-				allowOtherChoice: z.boolean(),
-				followUp: z.boolean(),
-				answer: z.string().nullable(),
-				choices: z.array(z.string()).nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'vendorQuestionnaires.listQuestions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					question: z.string(),
+					type: z.string(),
+					required: z.boolean(),
+					allowMultipleSelection: z.boolean(),
+					allowOtherChoice: z.boolean(),
+					followUp: z.boolean(),
+					answer: z.string().nullable(),
+					choices: z.array(z.string()).nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'vendorQuestionnaires.get': z.looseObject({
 		id: numeric,
 		title: z.string().optional().nullable(),
@@ -10641,66 +10859,75 @@ export const drataEndpointOutputSchemas = {
 		dateSent: z.string(),
 		isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
 	}),
-	'vendorRiskLevels.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				position: numeric,
-				isSystem: z.boolean(),
+	'vendorRiskLevels.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					position: numeric,
+					isSystem: z.boolean(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendorSecurityReviews.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				requestedAt: z.string(),
-				reviewDeadlineAt: z.string(),
-				decision: z.string().nullable(),
-				title: z.string().nullable(),
-				note: z.string().nullable(),
-				status: z.string(),
-				type: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				vendorId: numeric,
-				userId: numeric.nullable(),
-				requesterUserId: numeric.nullable(),
+		z.strictObject({}),
+	]),
+	'vendorSecurityReviews.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					requestedAt: z.string(),
+					reviewDeadlineAt: z.string(),
+					decision: z.string().nullable(),
+					title: z.string().nullable(),
+					note: z.string().nullable(),
+					status: z.string(),
+					type: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					vendorId: numeric,
+					userId: numeric.nullable(),
+					requesterUserId: numeric.nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendorSecurityReviews.listAcrossVendors': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				requestedAt: z.string(),
-				reviewDeadlineAt: z.string(),
-				decision: z.string().nullable(),
-				title: z.string().nullable(),
-				note: z.string().nullable(),
-				status: z.string(),
-				type: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				vendorId: numeric,
-				userId: numeric.nullable(),
-				requesterUserId: numeric.nullable(),
+		z.strictObject({}),
+	]),
+	'vendorSecurityReviews.listAcrossVendors': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					requestedAt: z.string(),
+					reviewDeadlineAt: z.string(),
+					decision: z.string().nullable(),
+					title: z.string().nullable(),
+					note: z.string().nullable(),
+					status: z.string(),
+					type: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					vendorId: numeric,
+					userId: numeric.nullable(),
+					requesterUserId: numeric.nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'vendorSecurityReviews.get': z.looseObject({
 		id: numeric,
 		requestedAt: z.string(),
@@ -10829,58 +11056,68 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'vendorSecurityReviews.listSecurityQuestionnaires': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				completedBy: z.string().nullable(),
-				recipientEmail: z.string(),
-				isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
-				dateSent: z.string(),
-				isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
-				responseId: numeric.nullable(),
-				status: z.string(),
-				completedAt: z.string().nullable(),
-				totalQuestions: numeric.nullable(),
-				totalQuestionsAnswered: numeric.nullable(),
-				reminderDate: z.string().nullable(),
+	'vendorSecurityReviews.listSecurityQuestionnaires': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					completedBy: z.string().nullable(),
+					recipientEmail: z.string(),
+					isCompleted: z.union([z.boolean(), z.enum(['true', 'false'])]),
+					dateSent: z.string(),
+					isManualUpload: z.union([z.boolean(), z.enum(['true', 'false'])]),
+					responseId: numeric.nullable(),
+					status: z.string(),
+					completedAt: z.string().nullable(),
+					totalQuestions: numeric.nullable(),
+					totalQuestionsAnswered: numeric.nullable(),
+					reminderDate: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendorSecurityReviews.listSecurityReviewActions': z.looseObject({
-		data: z.array(z.looseObject({ action: z.string() })),
-	}),
-	'vendorTypes.list': z.looseObject({
-		data: z.array(z.looseObject({ id: numeric, name: z.string() })),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
-		}),
-	}),
-	'vendorCriteria.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				description: z.array(z.string()),
-				source: z.string().nullable(),
-				type: z.string(),
-				severity: z.string().nullable(),
-				isDraft: z.boolean(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				questionnaireFileId: numeric.nullable(),
+		z.strictObject({}),
+	]),
+	'vendorSecurityReviews.listSecurityReviewActions': z.union([
+		z.looseObject({ data: z.array(z.looseObject({ action: z.string() })) }),
+		z.strictObject({}),
+	]),
+	'vendorTypes.list': z.union([
+		z.looseObject({
+			data: z.array(z.looseObject({ id: numeric, name: z.string() })),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
+	'vendorCriteria.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					description: z.array(z.string()),
+					source: z.string().nullable(),
+					type: z.string(),
+					severity: z.string().nullable(),
+					isDraft: z.boolean(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					questionnaireFileId: numeric.nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
+			}),
+		}),
+		z.strictObject({}),
+	]),
 	'vendorCriteria.get': z.looseObject({
 		id: numeric,
 		name: z.string(),
@@ -10910,106 +11147,112 @@ export const drataEndpointOutputSchemas = {
 			.nullable(),
 		questionnaireFileId: numeric.nullable(),
 	}),
-	'vendors.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				category: z.string().nullable(),
-				risk: z.string().nullable(),
-				type: z.string().nullable(),
-				critical: z.boolean().nullable(),
-				status: z.string().nullable(),
-				location: z.string().nullable(),
-				url: z.string().nullable(),
-				privacyUrl: z.string().nullable(),
-				termsUrl: z.string().nullable(),
-				trustCenterUrl: z.string().nullable(),
-				trustCenterProvider: z.string().nullable(),
-				servicesProvided: z.string().nullable(),
-				dataStored: z.string().nullable(),
-				hasPii: z.boolean(),
-				contactAtVendor: z.string().nullable(),
-				contactsEmail: z.string().nullable(),
-				notes: z.string().nullable(),
-				logoUrl: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				isSubProcessor: z.boolean(),
-				isSubProcessorActive: z.boolean(),
-				archivedAt: z.string().nullable(),
-				archivedAs: z.string().nullable(),
-				renewalDate: z.string().nullable(),
-				renewalScheduleType: z.string().nullable(),
-				renewalDateStatus: z.string().nullable(),
-				confirmedAt: z.string().nullable(),
-				sharedAccountId: z.string().nullable(),
-				isDrataUser: z.boolean().nullable(),
-				events: numeric.nullable(),
-				integrations: z
-					.array(z.looseObject({ id: numeric, name: z.string() }))
-					.nullable(),
-				cost: z.string().nullable(),
-				operationalImpact: z.string().nullable(),
-				environmentAccess: z.string().nullable(),
-				impactLevel: z.string().nullable(),
-				dataAccessedOrProcessedList: z.array(z.string()).nullable(),
-				inherentRiskLevelId: numeric.nullable(),
-				residualRiskLevelId: numeric.nullable(),
-				vendorTypeId: numeric.nullable(),
-				catalogProductCandidateId: numeric.nullable(),
+	'vendors.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					category: z.string().nullable(),
+					risk: z.string().nullable(),
+					type: z.string().nullable(),
+					critical: z.boolean().nullable(),
+					status: z.string().nullable(),
+					location: z.string().nullable(),
+					url: z.string().nullable(),
+					privacyUrl: z.string().nullable(),
+					termsUrl: z.string().nullable(),
+					trustCenterUrl: z.string().nullable(),
+					trustCenterProvider: z.string().nullable(),
+					servicesProvided: z.string().nullable(),
+					dataStored: z.string().nullable(),
+					hasPii: z.boolean(),
+					contactAtVendor: z.string().nullable(),
+					contactsEmail: z.string().nullable(),
+					notes: z.string().nullable(),
+					logoUrl: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					isSubProcessor: z.boolean(),
+					isSubProcessorActive: z.boolean(),
+					archivedAt: z.string().nullable(),
+					archivedAs: z.string().nullable(),
+					renewalDate: z.string().nullable(),
+					renewalScheduleType: z.string().nullable(),
+					renewalDateStatus: z.string().nullable(),
+					confirmedAt: z.string().nullable(),
+					sharedAccountId: z.string().nullable(),
+					isDrataUser: z.boolean().nullable(),
+					events: numeric.nullable(),
+					integrations: z
+						.array(z.looseObject({ id: numeric, name: z.string() }))
+						.nullable(),
+					cost: z.string().nullable(),
+					operationalImpact: z.string().nullable(),
+					environmentAccess: z.string().nullable(),
+					impactLevel: z.string().nullable(),
+					dataAccessedOrProcessedList: z.array(z.string()).nullable(),
+					inherentRiskLevelId: numeric.nullable(),
+					residualRiskLevelId: numeric.nullable(),
+					vendorTypeId: numeric.nullable(),
+					catalogProductCandidateId: numeric.nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendors.search': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				category: z.string().nullable(),
-				risk: z.string().nullable(),
-				type: z.string().nullable(),
-				critical: z.boolean().nullable(),
-				status: z.string().nullable(),
-				location: z.string().nullable(),
-				url: z.string().nullable(),
-				privacyUrl: z.string().nullable(),
-				termsUrl: z.string().nullable(),
-				trustCenterUrl: z.string().nullable(),
-				trustCenterProvider: z.string().nullable(),
-				servicesProvided: z.string().nullable(),
-				dataStored: z.string().nullable(),
-				hasPii: z.boolean(),
-				contactAtVendor: z.string().nullable(),
-				contactsEmail: z.string().nullable(),
-				notes: z.string().nullable(),
-				logoUrl: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				isSubProcessor: z.boolean(),
-				archivedAt: z.string().nullable(),
-				renewalDate: z.string().nullable(),
-				renewalScheduleType: z.string().nullable(),
-				renewalDateStatus: z.string().nullable(),
-				confirmedAt: z.string().nullable(),
-				sharedAccountId: z.string().nullable(),
-				isDrataUser: z.boolean().nullable(),
-				cost: z.string().nullable(),
-				operationalImpact: z.string().nullable(),
-				environmentAccess: z.string().nullable(),
-				impactLevel: z.string().nullable(),
+		z.strictObject({}),
+	]),
+	'vendors.search': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					category: z.string().nullable(),
+					risk: z.string().nullable(),
+					type: z.string().nullable(),
+					critical: z.boolean().nullable(),
+					status: z.string().nullable(),
+					location: z.string().nullable(),
+					url: z.string().nullable(),
+					privacyUrl: z.string().nullable(),
+					termsUrl: z.string().nullable(),
+					trustCenterUrl: z.string().nullable(),
+					trustCenterProvider: z.string().nullable(),
+					servicesProvided: z.string().nullable(),
+					dataStored: z.string().nullable(),
+					hasPii: z.boolean(),
+					contactAtVendor: z.string().nullable(),
+					contactsEmail: z.string().nullable(),
+					notes: z.string().nullable(),
+					logoUrl: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					isSubProcessor: z.boolean(),
+					archivedAt: z.string().nullable(),
+					renewalDate: z.string().nullable(),
+					renewalScheduleType: z.string().nullable(),
+					renewalDateStatus: z.string().nullable(),
+					confirmedAt: z.string().nullable(),
+					sharedAccountId: z.string().nullable(),
+					isDrataUser: z.boolean().nullable(),
+					cost: z.string().nullable(),
+					operationalImpact: z.string().nullable(),
+					environmentAccess: z.string().nullable(),
+					impactLevel: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
+			facets: z.record(z.string(), z.unknown()).optional().nullable(),
 		}),
-		facets: z.record(z.string(), z.unknown()).optional().nullable(),
-	}),
+		z.strictObject({}),
+	]),
 	'vendors.getStats': z.looseObject({
 		reminder: z
 			.array(z.looseObject({ count: numeric, key: z.string() }))
@@ -11242,92 +11485,107 @@ export const drataEndpointOutputSchemas = {
 			.nullable(),
 		catalogProductCandidateId: numeric.nullable(),
 	}),
-	'discoveredVendors.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				url: z.string().nullable(),
-				logo: z.string().nullable(),
-				source: z.string(),
-				isDrataUser: z.boolean(),
-				vendorId: numeric.nullable(),
-				addedAt: z.string().nullable(),
-				archivedAt: z.string().nullable(),
-				createdAt: z.string(),
+	'discoveredVendors.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					url: z.string().nullable(),
+					logo: z.string().nullable(),
+					source: z.string(),
+					isDrataUser: z.boolean(),
+					vendorId: numeric.nullable(),
+					addedAt: z.string().nullable(),
+					archivedAt: z.string().nullable(),
+					createdAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'vendorCatalog.search': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				name: z.string().nullable(),
-				productName: z.string().nullable(),
-				domain: z.string().nullable(),
-				websiteUrl: z.string().nullable(),
-				trustCenterUrl: z.string().nullable(),
-				openTrustUrl: z.string().nullable(),
-				logo: z.string().nullable(),
-				favicon: z.string().nullable(),
-				alreadyExists: z.boolean(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
+		z.strictObject({}),
+	]),
+	'vendorCatalog.search': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string().nullable(),
+					productName: z.string().nullable(),
+					domain: z.string().nullable(),
+					websiteUrl: z.string().nullable(),
+					trustCenterUrl: z.string().nullable(),
+					openTrustUrl: z.string().nullable(),
+					logo: z.string().nullable(),
+					favicon: z.string().nullable(),
+					alreadyExists: z.boolean(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
 	'trustOverview.get': z.looseObject({ overview: z.string() }),
-	'scopedPersonnelGroups.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				name: z.string(),
-				connectionProvider: z.string().nullable(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
+	'scopedPersonnelGroups.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					name: z.string(),
+					connectionProvider: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
 	'scopedPersonnelGroups.getScopedPersonnelCounts': z.looseObject({
 		scopedPersonnelCount: numeric,
 		totalPersonnelCount: numeric,
 	}),
-	'workspaces.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				primary: z.boolean(),
-				name: z.string(),
-				description: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				howItWorks: z.string().nullable(),
-				url: z.string().nullable(),
-				logo: z.string().nullable(),
+	'workspaces.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					primary: z.boolean(),
+					name: z.string(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					howItWorks: z.string().nullable(),
+					url: z.string().nullable(),
+					logo: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
-	'customConnections.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				clientAlias: z.string().nullable(),
-				description: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+		z.strictObject({}),
+	]),
+	'customConnections.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					clientAlias: z.string().nullable(),
+					description: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'customConnections.create': z.looseObject({
 		id: numeric,
 		clientAlias: z.string().nullable(),
@@ -12369,21 +12627,24 @@ export const drataEndpointOutputSchemas = {
 		})
 		.nullable()
 		.nullable(),
-	'customDataRecords.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				attributes: z.record(z.string(), z.unknown()),
-				sessionId: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'customDataRecords.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					attributes: z.record(z.string(), z.unknown()),
+					sessionId: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'customDataRecords.createCustomData': z.union([
 		z.looseObject({
 			id: z.string().optional().nullable(),
@@ -12394,23 +12655,26 @@ export const drataEndpointOutputSchemas = {
 		}),
 		z.array(z.record(z.string(), z.unknown())),
 	]),
-	'customDataRecords.listSessions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				sessionId: z.string(),
-				status: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				activatedAt: z.string().nullable(),
-				canceledAt: z.string().nullable(),
+	'customDataRecords.listSessions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					sessionId: z.string(),
+					status: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					activatedAt: z.string().nullable(),
+					canceledAt: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'customDataRecords.uploadSessionRecords': z.union([
 		z.looseObject({
 			id: z.string().optional().nullable(),
@@ -12463,30 +12727,33 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'customHrisUserIdentities.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				identityId: z.string(),
-				email: z.string().nullable(),
-				secondaryEmail: z.string().nullable(),
-				firstName: z.string().nullable(),
-				lastName: z.string().nullable(),
-				jobTitle: z.string().nullable(),
-				managerId: z.string().nullable(),
-				managerName: z.string().nullable(),
-				startedAt: z.string().nullable(),
-				separatedAt: z.string().nullable(),
-				isContractor: z.boolean().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'customHrisUserIdentities.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					identityId: z.string(),
+					email: z.string().nullable(),
+					secondaryEmail: z.string().nullable(),
+					firstName: z.string().nullable(),
+					lastName: z.string().nullable(),
+					jobTitle: z.string().nullable(),
+					managerId: z.string().nullable(),
+					managerName: z.string().nullable(),
+					startedAt: z.string().nullable(),
+					separatedAt: z.string().nullable(),
+					isContractor: z.boolean().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'customHrisUserIdentities.create': z.array(
 		z.looseObject({
 			statusCode: numeric,
@@ -12561,48 +12828,51 @@ export const drataEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'deviceDocuments.delete': z.null(),
-	'devices.listForConnection': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				assetId: numeric.nullable(),
-				osVersion: z.string().nullable(),
-				serialNumber: z.string().nullable(),
-				model: z.string().nullable(),
-				macAddress: z.string().nullable(),
-				lastCheckedAt: z.string().nullable(),
-				sourceType: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				deletedAt: z.string().nullable(),
-				appsCount: numeric.nullable(),
-				screenLockTime: numeric.nullable(),
-				screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
-				antivirusEnabled: z.boolean().nullable(),
-				antivirusExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				autoUpdateEnabled: z.boolean().nullable(),
-				autoUpdateExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				encryptionEnabled: z.boolean().nullable(),
-				encryptionExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				firewallEnabled: z.boolean().nullable(),
-				firewallExplanation: z
-					.union([z.string(), z.record(z.string(), z.unknown())])
-					.nullable(),
-				personnelId: numeric,
-				externalId: z.string().nullable(),
+	'devices.listForConnection': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					assetId: numeric.nullable(),
+					osVersion: z.string().nullable(),
+					serialNumber: z.string().nullable(),
+					model: z.string().nullable(),
+					macAddress: z.string().nullable(),
+					lastCheckedAt: z.string().nullable(),
+					sourceType: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					deletedAt: z.string().nullable(),
+					appsCount: numeric.nullable(),
+					screenLockTime: numeric.nullable(),
+					screenLockExplanation: z.record(z.string(), z.unknown()).nullable(),
+					antivirusEnabled: z.boolean().nullable(),
+					antivirusExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					autoUpdateEnabled: z.boolean().nullable(),
+					autoUpdateExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					encryptionEnabled: z.boolean().nullable(),
+					encryptionExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					firewallEnabled: z.boolean().nullable(),
+					firewallExplanation: z
+						.union([z.string(), z.record(z.string(), z.unknown())])
+						.nullable(),
+					personnelId: numeric,
+					externalId: z.string().nullable(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'devices.createForCustomConnection': z.looseObject({
 		id: numeric,
 		assetId: numeric.nullable(),
@@ -12909,22 +13179,25 @@ export const drataEndpointOutputSchemas = {
 		),
 	}),
 	'evidence.delete': z.null(),
-	'evidence.listArtifacts': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				artifactName: z.string().nullable(),
-				extension: z.string().nullable(),
-				artifactVersion: numeric,
-				source: z.string(),
-				artifactType: z.string(),
-				filedAt: z.string().nullable(),
-				archivedAt: z.string().nullable(),
-				createdAt: z.string(),
-			}),
-		),
-		pagination: z.looseObject({ cursor: z.string().nullable() }),
-	}),
+	'evidence.listArtifacts': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					artifactName: z.string().nullable(),
+					extension: z.string().nullable(),
+					artifactVersion: numeric,
+					source: z.string(),
+					artifactType: z.string(),
+					filedAt: z.string().nullable(),
+					archivedAt: z.string().nullable(),
+					createdAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({ cursor: z.string().nullable() }),
+		}),
+		z.strictObject({}),
+	]),
 	'evidence.updateArtifact': z.looseObject({
 		id: numeric,
 		artifactName: z.string().nullable(),
@@ -14286,23 +14559,26 @@ export const drataEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'ticketingConnections.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				clientType: z.string(),
-				clientId: z.string().nullable(),
-				clientAlias: z.string().nullable(),
-				state: z.string(),
-				createdAt: z.string().nullable(),
-				updatedAt: z.string().nullable(),
-				connectedAt: z.string().nullable(),
-				failedAt: z.string().nullable(),
-				deletedAt: z.string().nullable(),
-				workspaceIds: z.array(numeric),
-			}),
-		),
-	}),
+	'ticketingConnections.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					clientType: z.string(),
+					clientId: z.string().nullable(),
+					clientAlias: z.string().nullable(),
+					state: z.string(),
+					createdAt: z.string().nullable(),
+					updatedAt: z.string().nullable(),
+					connectedAt: z.string().nullable(),
+					failedAt: z.string().nullable(),
+					deletedAt: z.string().nullable(),
+					workspaceIds: z.array(numeric),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'ticketingConnections.getProjects': z.looseObject({
 		data: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 		nextPage: z.string().nullable(),
@@ -15495,23 +15771,26 @@ export const drataEndpointOutputSchemas = {
 	}),
 	'scopedPersonnelGroups.putScopedPersonnelGroups': z.null(),
 	'scopedPersonnelGroups.remove': z.null(),
-	'awsConnections.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				clientAlias: z.string().nullable(),
-				roleArn: z.string(),
-				externalId: z.string(),
-				state: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'awsConnections.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					clientAlias: z.string().nullable(),
+					roleArn: z.string(),
+					externalId: z.string(),
+					state: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'awsConnections.create': z.looseObject({
 		id: numeric,
 		clientAlias: z.string().nullable(),
@@ -15582,25 +15861,28 @@ export const drataEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'awsConnections.delete': z.null(),
-	'azureConnections.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				clientAlias: z.string().nullable(),
-				tenantId: z.string(),
-				applicationId: z.string(),
-				subscriptionId: z.string(),
-				useMicrosoftPrimaryEmail: z.boolean().nullable(),
-				state: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'azureConnections.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					clientAlias: z.string().nullable(),
+					tenantId: z.string(),
+					applicationId: z.string(),
+					subscriptionId: z.string(),
+					useMicrosoftPrimaryEmail: z.boolean().nullable(),
+					state: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'azureConnections.create': z.looseObject({
 		id: numeric,
 		clientAlias: z.string().nullable(),
@@ -15677,22 +15959,25 @@ export const drataEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'azureConnections.delete': z.null(),
-	'gcpConnections.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				clientAlias: z.string().nullable(),
-				projectId: z.string().nullable(),
-				state: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'gcpConnections.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					clientAlias: z.string().nullable(),
+					projectId: z.string().nullable(),
+					state: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'gcpConnections.create': z.looseObject({
 		id: numeric,
 		clientAlias: z.string().nullable(),
@@ -15760,22 +16045,25 @@ export const drataEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'gcpConnections.delete': z.null(),
-	'gitlabConnections.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: numeric,
-				clientAlias: z.string().nullable(),
-				state: z.string(),
-				tokenExpiresAt: z.string().nullable(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
+	'gitlabConnections.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: numeric,
+					clientAlias: z.string().nullable(),
+					state: z.string(),
+					tokenExpiresAt: z.string().nullable(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			pagination: z.looseObject({
+				cursor: z.string().nullable(),
+				totalCount: numeric.optional().nullable(),
 			}),
-		),
-		pagination: z.looseObject({
-			cursor: z.string().nullable(),
-			totalCount: numeric.optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'gitlabConnections.create': z.looseObject({
 		id: numeric,
 		clientAlias: z.string().nullable(),

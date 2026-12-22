@@ -1687,8 +1687,9 @@ export const routes = {
 	'evidence.update': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/evidence/{evidenceId}',
-		description: 'Update an existing Evidence item.',
-		riskLevel: 'write',
+		description:
+			'Update evidence, including replacing its artifacts or changing their archive state.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'evidence.delete': {
@@ -2239,9 +2240,8 @@ export const routes = {
 	'monitors.updateCustomMonitoringTestRecipe': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/recipe',
-		description:
-			'Replace the test logic (recipe) of a custom Monitoring Test draft.',
-		riskLevel: 'write',
+		description: 'Replace all test logic in the draft monitoring recipe.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'monitors.createExclusions': {
