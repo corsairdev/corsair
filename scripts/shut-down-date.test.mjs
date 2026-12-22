@@ -16,6 +16,7 @@ test('a real date comes back as written', () => {
 
 test('anything else is an error, never read as "not set"', () => {
 	for (const shutDownOn of [
+		null,
 		true,
 		'',
 		20261219,

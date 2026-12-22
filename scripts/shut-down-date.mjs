@@ -15,7 +15,8 @@
  */
 export function readShutDownOn(docs) {
 	const value = docs?.shutDownOn;
-	if (value === undefined || value === null) return undefined;
+	// An empty `shutDownOn:` parses as null. That is a mistake, not an omission.
+	if (value === undefined) return undefined;
 	const date =
 		typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 			? new Date(`${value}T00:00:00Z`)
