@@ -13,7 +13,7 @@ Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every
 
 `billing.claimPromotion`
 
-Claim promotion.
+Claims a promotion for the current account and creates a trial subscription.
 
 **Risk:** `destructive`
 
@@ -25,7 +25,7 @@ await corsair.hostinger.api.billing.claimPromotion({ promotionCode: 'example' })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `promotionCode` | `string` | Yes | — |
+| `promotionCode` | `string \| number` | Yes | — |
 
 
 
@@ -33,7 +33,7 @@ await corsair.hostinger.api.billing.claimPromotion({ promotionCode: 'example' })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `status` | `string` | Yes | — |
 | `billing_period` | `number \| string \| null` | No | — |
@@ -52,7 +52,7 @@ await corsair.hostinger.api.billing.claimPromotion({ promotionCode: 'example' })
 
 `billing.createPurchaseOrder`
 
-Create purchase order.
+Create a purchase order for any Hostinger product.
 
 **Risk:** `destructive`
 
@@ -75,9 +75,9 @@ await corsair.hostinger.api.billing.createPurchaseOrder({
 
 ```text
 {
-  payment_method_id?: number,
+  payment_method_id?: number | string,
   items: {
-    item_id: string,
+    item_id: string | number,
     quantity?: number,
     metadata?: {
       domain?: string
@@ -95,8 +95,8 @@ await corsair.hostinger.api.billing.createPurchaseOrder({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `subscription_id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
 | `status` | `string` | Yes | — |
 | `currency` | `string \| null` | No | — |
 | `subtotal` | `number \| string \| null` | No | — |
@@ -134,7 +134,7 @@ await corsair.hostinger.api.billing.createPurchaseOrder({
 
 `billing.disableAutoRenewal`
 
-Disable auto-renewal.
+Disable auto-renewal for a subscription.
 
 **Risk:** `destructive`
 
@@ -146,7 +146,7 @@ await corsair.hostinger.api.billing.disableAutoRenewal({ subscriptionId: '012345
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `subscriptionId` | `string` | Yes | — |
+| `subscriptionId` | `string \| number` | Yes | — |
 
 
 
@@ -154,7 +154,7 @@ await corsair.hostinger.api.billing.disableAutoRenewal({ subscriptionId: '012345
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `status` | `string` | Yes | — |
 | `billing_period` | `number \| string \| null` | No | — |
@@ -186,7 +186,7 @@ await corsair.hostinger.api.billing.disableAutoRenewal({ subscriptionId: '012345
 
 `billing.enableAutoRenewal`
 
-Enable auto-renewal.
+Enable auto-renewal for a subscription.
 
 **Risk:** `destructive`
 
@@ -198,7 +198,7 @@ await corsair.hostinger.api.billing.enableAutoRenewal({ subscriptionId: '0123456
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `subscriptionId` | `string` | Yes | — |
+| `subscriptionId` | `string \| number` | Yes | — |
 
 
 
@@ -206,7 +206,7 @@ await corsair.hostinger.api.billing.enableAutoRenewal({ subscriptionId: '0123456
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `status` | `string` | Yes | — |
 | `billing_period` | `number \| string \| null` | No | — |
@@ -238,7 +238,7 @@ await corsair.hostinger.api.billing.enableAutoRenewal({ subscriptionId: '0123456
 
 `billing.estimateUpgrade`
 
-Estimate subscription upgrade.
+Estimate the price of upgrading a subscription to another plan.
 
 **Risk:** `read`
 
@@ -253,7 +253,7 @@ await corsair.hostinger.api.billing.estimateUpgrade({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `subscriptionId` | `string` | Yes | — |
+| `subscriptionId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -261,7 +261,7 @@ await corsair.hostinger.api.billing.estimateUpgrade({
 
 ```text
 {
-  item_price_id: string,
+  item_price_id: string | number,
   quantity?: number,
   coupons?: JsonValue[]
 }
@@ -291,7 +291,7 @@ await corsair.hostinger.api.billing.estimateUpgrade({
 
 `billing.listCatalogItems`
 
-Get catalog item list.
+Retrieve catalog items available for order.
 
 **Risk:** `read`
 
@@ -315,7 +315,7 @@ await corsair.hostinger.api.billing.listCatalogItems({});
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   category?: string | null,
   metadata?: Record<string, JsonValue> | null,
@@ -332,7 +332,7 @@ await corsair.hostinger.api.billing.listCatalogItems({});
 
 `billing.listPromotions`
 
-Get claimable promotion list.
+Returns trial promotions the current account can claim right now.
 
 **Risk:** `read`
 
@@ -354,7 +354,7 @@ await corsair.hostinger.api.billing.listPromotions({});
   name?: string | null,
   type?: string | null,
   item?: {
-    id?: string | null
+    id?: string | number | null
   } | null,
   trial_type?: string | null,
   trial_duration_days?: number | string | null,
@@ -371,7 +371,7 @@ await corsair.hostinger.api.billing.listPromotions({});
 
 `billing.listSubscriptions`
 
-Get subscription list.
+Retrieve a list of all subscriptions associated with your account.
 
 **Risk:** `read`
 
@@ -389,7 +389,7 @@ await corsair.hostinger.api.billing.listSubscriptions({});
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   name?: string | null,
   status?: string | null,
   billing_period?: number | string | null,
@@ -414,7 +414,7 @@ await corsair.hostinger.api.billing.listSubscriptions({});
 
 `billing.renewSubscription`
 
-Renew subscription.
+Create a renewal order for an existing Hostinger subscription.
 
 **Risk:** `destructive`
 
@@ -429,7 +429,7 @@ await corsair.hostinger.api.billing.renewSubscription({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `subscriptionId` | `string` | Yes | — |
+| `subscriptionId` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -437,7 +437,7 @@ await corsair.hostinger.api.billing.renewSubscription({
 
 ```text
 {
-  payment_method_id?: number,
+  payment_method_id?: number | string,
   coupons?: JsonValue[]
 }
 ```
@@ -450,8 +450,8 @@ await corsair.hostinger.api.billing.renewSubscription({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `subscription_id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
 | `status` | `string` | Yes | — |
 | `currency` | `string \| null` | No | — |
 | `subtotal` | `number \| string \| null` | No | — |
@@ -489,7 +489,7 @@ await corsair.hostinger.api.billing.renewSubscription({
 
 `billing.upgradeSubscription`
 
-Upgrade subscription.
+Upgrade a subscription to another plan and charge the difference.
 
 **Risk:** `destructive`
 
@@ -504,7 +504,7 @@ await corsair.hostinger.api.billing.upgradeSubscription({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `subscriptionId` | `string` | Yes | — |
+| `subscriptionId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -512,9 +512,9 @@ await corsair.hostinger.api.billing.upgradeSubscription({
 
 ```text
 {
-  item_price_id: string,
+  item_price_id: string | number,
   quantity?: number,
-  payment_method_id?: number,
+  payment_method_id?: number | string,
   coupons?: JsonValue[]
 }
 ```
@@ -527,8 +527,8 @@ await corsair.hostinger.api.billing.upgradeSubscription({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `subscription_id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
 | `status` | `string` | Yes | — |
 | `currency` | `string \| null` | No | — |
 | `subtotal` | `number \| string \| null` | No | — |

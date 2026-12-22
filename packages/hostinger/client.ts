@@ -1,6 +1,13 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
+import {
+	download,
+	output,
+	prepareUpload,
+	uploadProduct,
+	uploadSite,
+} from './transfer';
 
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
@@ -23,7 +30,7 @@ async function read(response: Response) {
 			size += chunk.value.length;
 			if (size > 25 * 1024 * 1024) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new RangeError('Response too large (25 MiB limit)');
 			}
 			parts.push(chunk.value);
 		}
@@ -39,6 +46,13 @@ const privateField =
 	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|panel_password|auth_key|rest_auth_key|superuser_password|rootPassword|accessToken|login_url|install_script|post_install_script|vnc_password|recovery_key|transfer_code|epp_code|secret|api_token|token|access_token|refresh_token|privateKey|signing_secret|ssh_private_key|webhook_secret|database_password|credential|auth_code|env|environment_variables)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
+	if (
+		typeof value === 'string' &&
+		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
+			value,
+		)
+	)
+		return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -94,6 +108,17 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('hostinger', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
+	const upload =
+		id === 'hosting.uploadFile' || id === 'ecommerce.uploadProductImage'
+			? await prepareUpload(
+					fields.file,
+					id === 'hosting.uploadFile' ? 32 * 1024 * 1024 : 15000000,
+				)
+			: undefined;
+	if (upload) {
+		fields.file = undefined;
+		fields.path = undefined;
+	}
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
@@ -148,6 +173,52 @@ export async function send(
 	try {
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
+		if (upload && id === 'hosting.uploadFile')
+			return uploadSite(decoded, upload, String(args.path));
+		if (upload && id === 'ecommerce.uploadProductImage')
+			return uploadProduct(decoded, upload);
+		if (
+			id === 'ecommerce.exportProducts' &&
+			decoded &&
+			typeof decoded === 'object' &&
+			'download_url' in decoded
+		)
+			return download(String(decoded.download_url), 'products.csv');
+		if (
+			id === 'hosting.getFileContent' &&
+			decoded &&
+			typeof decoded === 'object' &&
+			'content' in decoded &&
+			typeof decoded.content === 'string'
+		) {
+			const { content, ...meta } = decoded;
+			return {
+				...(scrub(meta) as object),
+				file: output(
+					Buffer.from(content),
+					'text/plain',
+					String(args.path).split('/').at(-1) ?? 'file.txt',
+				),
+			};
+		}
+		if (
+			(id === 'hosting.getWebsiteImages' ||
+				id === 'wordpress.getGenerationResult') &&
+			decoded &&
+			typeof decoded === 'object' &&
+			'result' in decoded &&
+			decoded.result &&
+			typeof decoded.result === 'object' &&
+			'images' in decoded.result &&
+			Array.isArray(decoded.result.images)
+		) {
+			const images = [];
+			for (const [n, item] of decoded.result.images.entries()) {
+				const file = await download(String(item.url), 'image-' + (n + 1));
+				images.push({ width: item.width, height: item.height, file });
+			}
+			return { ...(scrub(decoded) as object), result: { images } };
+		}
 		const safe = scrub(decoded);
 		if (
 			decoded &&
@@ -156,25 +227,24 @@ export async function send(
 			typeof safe === 'object'
 		) {
 			const once =
-				id === 'hosting.createUploadUrl'
-					? ['auth_key', 'rest_auth_key']
-					: id === 'hosting.createPocketBase' ||
-							(id === 'hosting.setPocketBaseSuperuser' &&
-								!(
-									args.body &&
-									typeof args.body === 'object' &&
-									'superuser_password' in args.body &&
-									args.body.superuser_password !== undefined
-								))
-						? ['superuser_password']
-						: [];
+				id === 'hosting.createPocketBase' ||
+				(id === 'hosting.setPocketBaseSuperuser' &&
+					!(
+						args.body &&
+						typeof args.body === 'object' &&
+						'superuser_password' in args.body &&
+						args.body.superuser_password !== undefined
+					))
+					? ['superuser_password']
+					: [];
 			for (const field of once) {
 				const value = Reflect.get(decoded, field);
 				if (typeof value === 'string') Object.assign(safe, { [field]: value });
 			}
 		}
 		return safe;
-	} catch {
+	} catch (error) {
+		if (error instanceof RangeError) throw error;
 		return undefined;
 	}
 }

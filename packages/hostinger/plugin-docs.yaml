@@ -8,6 +8,8 @@ connect:
   fields: {"api_key": {"required": true, "label": "Hostinger API token", "placeholder": "Generate an API token in hPanel under Account → API"}}
   check: {"op": "vps.list", "args": {}}
 overviewNote: |
+  Site uploads accept files up to 32 MiB and product images up to 15 MB. Exports and generated images return Corsair files.
+
   Generate an API token in hPanel under Account → API. Connect lists virtual machines. Use the numeric virtual machine ID for power, snapshot and firewall operations. Review any requested purchase or renewal before approval. DNS changes can disrupt website and email access. For ecommerce notifications, store the whsec_ signing secret as webhook_signature. The receiver verifies Standard Webhooks signatures with a five-minute tolerance and returns event type and ID. Deduplicate by ID.
 
   See the [Hostinger API reference](https://github.com/hostinger/api/blob/main/openapi.json).
@@ -17,6 +19,12 @@ examples:
     title: "Get virtual machines."
     args: {}
 apiExamples:
+  ecommerce.replaceVariantPrices:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"variants": [{"variant_id": "example", "prices": [{"amount": 500, "currency": "USD"}]}]}}
+  ecommerce.setChannelUrl:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "sales_channel_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"url": "https://example.org"}}
+  ecommerce.setProductStatus:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"status": "published"}}
   billing.listCatalogItems:
     args: {}
   billing.createPurchaseOrder:
@@ -159,8 +167,6 @@ apiExamples:
     args: {}
   ecommerce.cancelOrder:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
-  ecommerce.getOrderDownloadLink:
-    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef"}
   ecommerce.fulfillOrder:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
   ecommerce.listOrderInvoices:
@@ -175,8 +181,6 @@ apiExamples:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef"}
   ecommerce.updateOrderTracking:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "order_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"tracking": [{"tracking_number": "example"}]}}
-  ecommerce.createPaymentProviderLink:
-    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "provider_id": "01234567-89ab-4cde-8123-456789abcdef"}
   ecommerce.removePaymentMethod:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "store_payment_provider_id": "01234567-89ab-4cde-8123-456789abcdef"}
   ecommerce.updatePaymentMethod:
@@ -193,15 +197,15 @@ apiExamples:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
   ecommerce.changeProductType:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"product_ids": ["01234567-89ab-4cde-8123-456789abcdef"], "type": "physical"}}
-  ecommerce.createImageUploadUrl:
-    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef"}
+  ecommerce.uploadProductImage:
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "file": {"base64": "SGk=", "filename": "file.txt", "contentType": "text/plain"}}
   ecommerce.deleteProduct:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef"}
   ecommerce.updateProduct:
-    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "Notebook"}}
   ecommerce.createDigitalProduct:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "price": 1}}
-  ecommerce.getProductExportLink:
+  ecommerce.exportProducts:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
   ecommerce.listProducts:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "page": 1}
@@ -218,7 +222,7 @@ apiExamples:
   ecommerce.createSalesChannel:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "custom"}}
   ecommerce.updateSalesChannel:
-    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "sales_channel_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "sales_channel_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "Shop"}}
   ecommerce.listShippingProviders:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef"}
   ecommerce.deleteShippingRate:
@@ -268,7 +272,7 @@ apiExamples:
   ecommerce.setTaxRate:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "tax_region_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"code": "example", "rate": 1}}
   ecommerce.updateVariants:
-    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"variants": [{"variant_id": "01234567-89ab-4cde-8123-456789abcdef"}]}}
+    args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"variants": [{"variant_id": "example", "sku": "SKU-01"}]}}
   ecommerce.deleteVariant:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "variant_id": "01234567-89ab-4cde-8123-456789abcdef"}
   ecommerce.listVariants:
@@ -399,8 +403,8 @@ apiExamples:
     args: {"username": "example", "domain": "example.com", "body": {"subdomain": "example.com"}}
   hosting.verifyDomainOwnership:
     args: {"body": {"domain": "example.com"}}
-  hosting.createUploadUrl:
-    args: {"body": {"username": "example", "domain": "example.com"}}
+  hosting.uploadFile:
+    args: {"body": {"username": "example", "domain": "example.com"}, "file": {"base64": "SGk=", "filename": "file.txt", "contentType": "text/plain"}, "path": "pages/file.txt"}
   hosting.listFiles:
     args: {"username": "example", "domain": "example.com", "offset": 1}
   hosting.getFileContent:

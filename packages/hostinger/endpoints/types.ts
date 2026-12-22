@@ -1,7 +1,8 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 // https://github.com/hostinger/api/blob/main/openapi.json
 import { z } from 'zod';
 
-const pathId = z
+const segment = z
 	.string()
 	.trim()
 	.min(1)
@@ -14,6 +15,7 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
+const pathId = z.union([segment, z.number().int()]);
 export const hostingerEndpointInputSchemas = {
 	'billing.listCatalogItems': z.strictObject({
 		category: z
@@ -23,10 +25,15 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'billing.createPurchaseOrder': z.strictObject({
 		body: z.strictObject({
-			payment_method_id: z.number().int().optional(),
+			payment_method_id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			items: z.array(
 				z.strictObject({
-					item_id: z.string(),
+					item_id: z.union([z.string(), z.number().int()]),
 					quantity: z.number().int().optional(),
 					metadata: z
 						.strictObject({ domain: z.string().optional() })
@@ -49,7 +56,12 @@ export const hostingerEndpointInputSchemas = {
 		subscriptionId: pathId,
 		body: z
 			.strictObject({
-				payment_method_id: z.number().int().optional(),
+				payment_method_id: z
+					.union([
+						z.number().int(),
+						z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+					])
+					.optional(),
 				coupons: z.array(z.json()).optional(),
 			})
 			.optional(),
@@ -57,7 +69,7 @@ export const hostingerEndpointInputSchemas = {
 	'billing.estimateUpgrade': z.strictObject({
 		subscriptionId: pathId,
 		body: z.strictObject({
-			item_price_id: z.string(),
+			item_price_id: z.union([z.string(), z.number().int()]),
 			quantity: z.number().int().optional(),
 			coupons: z.array(z.json()).optional(),
 		}),
@@ -65,9 +77,14 @@ export const hostingerEndpointInputSchemas = {
 	'billing.upgradeSubscription': z.strictObject({
 		subscriptionId: pathId,
 		body: z.strictObject({
-			item_price_id: z.string(),
+			item_price_id: z.union([z.string(), z.number().int()]),
 			quantity: z.number().int().optional(),
-			payment_method_id: z.number().int().optional(),
+			payment_method_id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			coupons: z.array(z.json()).optional(),
 		}),
 	}),
@@ -77,12 +94,26 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'dns.getSnapshot': z.strictObject({
 		domain: pathId,
-		snapshotId: z.number().int().positive(),
+		snapshotId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'dns.listSnapshots': z.strictObject({ domain: pathId }),
 	'dns.restoreSnapshot': z.strictObject({
 		domain: pathId,
-		snapshotId: z.number().int().positive(),
+		snapshotId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'dns.listRecords': z.strictObject({ domain: pathId }),
 	'dns.deleteRecords': z.strictObject({
@@ -196,21 +227,49 @@ export const hostingerEndpointInputSchemas = {
 		}),
 	}),
 	'domains.deleteFolder': z.strictObject({
-		folderId: z.number().int().positive(),
+		folderId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'domains.updateFolder': z.strictObject({
-		folderId: z.number().int().positive(),
+		folderId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
 			name: z.string().optional(),
 			sort_order: z.number().int().optional(),
 		}),
 	}),
 	'domains.addToFolder': z.strictObject({
-		folderId: z.number().int().positive(),
+		folderId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({ domains: z.array(z.string()) }),
 	}),
 	'domains.removeFromFolder': z.strictObject({
-		folderId: z.number().int().positive(),
+		folderId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({ domains: z.array(z.string()) }),
 	}),
 	'domains.listFolders': z.strictObject({}),
@@ -250,10 +309,22 @@ export const hostingerEndpointInputSchemas = {
 		domain: pathId,
 		body: z.strictObject({
 			domain_contacts: z.strictObject({
-				owner_id: z.number().int(),
-				admin_id: z.number().int(),
-				billing_id: z.number().int(),
-				tech_id: z.number().int(),
+				owner_id: z.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				]),
+				admin_id: z.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				]),
+				billing_id: z.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				]),
+				tech_id: z.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				]),
 			}),
 		}),
 	}),
@@ -275,10 +346,46 @@ export const hostingerEndpointInputSchemas = {
 			domain: z.string(),
 			domain_contacts: z
 				.strictObject({
-					owner_id: z.number().int().optional(),
-					admin_id: z.number().int().optional(),
-					billing_id: z.number().int().optional(),
-					tech_id: z.number().int().optional(),
+					owner_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					admin_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					billing_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					tech_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
 				})
 				.optional(),
 			additional_details: z.record(z.string(), z.json()).optional(),
@@ -291,14 +398,55 @@ export const hostingerEndpointInputSchemas = {
 	'domains.purchase': z.strictObject({
 		body: z.strictObject({
 			domain: z.string(),
-			item_id: z.string(),
-			payment_method_id: z.number().int().optional(),
+			item_id: z.union([z.string(), z.number().int()]),
+			payment_method_id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			domain_contacts: z
 				.strictObject({
-					owner_id: z.number().int().optional(),
-					admin_id: z.number().int().optional(),
-					billing_id: z.number().int().optional(),
-					tech_id: z.number().int().optional(),
+					owner_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					admin_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					billing_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					tech_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
 				})
 				.optional(),
 			additional_details: z.record(z.string(), z.json()).optional(),
@@ -319,10 +467,46 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({
 			domain_contacts: z
 				.strictObject({
-					owner_id: z.number().int().optional(),
-					admin_id: z.number().int().optional(),
-					billing_id: z.number().int().optional(),
-					tech_id: z.number().int().optional(),
+					owner_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					admin_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					billing_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					tech_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
 				})
 				.optional(),
 			additional_details: z.record(z.string(), z.json()).optional(),
@@ -340,13 +524,49 @@ export const hostingerEndpointInputSchemas = {
 	'domains.claimFreeTransfer': z.strictObject({
 		body: z.strictObject({
 			domain: z.string(),
-			auth_code: z.string().optional(),
+			auth_code: z.string().nullish(),
 			domain_contacts: z
 				.strictObject({
-					owner_id: z.number().int().optional(),
-					admin_id: z.number().int().optional(),
-					billing_id: z.number().int().optional(),
-					tech_id: z.number().int().optional(),
+					owner_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					admin_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					billing_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					tech_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
 				})
 				.optional(),
 			should_keep_ns: z.boolean().optional(),
@@ -357,13 +577,49 @@ export const hostingerEndpointInputSchemas = {
 	'domains.startTransfer': z.strictObject({
 		body: z.strictObject({
 			domain: z.string(),
-			auth_code: z.string().optional(),
+			auth_code: z.string().nullish(),
 			domain_contacts: z
 				.strictObject({
-					owner_id: z.number().int().optional(),
-					admin_id: z.number().int().optional(),
-					billing_id: z.number().int().optional(),
-					tech_id: z.number().int().optional(),
+					owner_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					admin_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					billing_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
+					tech_id: z
+						.union([
+							z.number().int(),
+							z
+								.string()
+								.regex(/^\d+$/)
+								.transform(Number)
+								.pipe(z.number().int()),
+						])
+						.optional(),
 				})
 				.optional(),
 			should_keep_ns: z.boolean().optional(),
@@ -371,22 +627,53 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'domains.changeWhoisProfile': z.strictObject({
 		body: z.strictObject({
-			new_whois_id: z.number().int(),
+			new_whois_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
 			domain: z.string(),
 			change_for: z.array(z.enum(['owner', 'admin', 'billing', 'tech'])),
 		}),
 	}),
 	'domains.setDefaultWhoisProfile': z.strictObject({
-		whoisId: z.number().int().positive(),
+		whoisId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'domains.clearDefaultWhoisProfile': z.strictObject({
-		whoisId: z.number().int().positive(),
+		whoisId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'domains.getWhoisProfile': z.strictObject({
-		whoisId: z.number().int().positive(),
+		whoisId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'domains.deleteWhoisProfile': z.strictObject({
-		whoisId: z.number().int().positive(),
+		whoisId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'domains.listWhoisProfiles': z.strictObject({
 		tld: z.string().optional(),
@@ -401,7 +688,14 @@ export const hostingerEndpointInputSchemas = {
 		}),
 	}),
 	'domains.getWhoisProfileUsage': z.strictObject({
-		whoisId: z.number().int().positive(),
+		whoisId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'ecommerce.listDiscounts': z.strictObject({
 		store_id: pathId,
@@ -438,10 +732,6 @@ export const hostingerEndpointInputSchemas = {
 		order_id: pathId,
 		body: z.strictObject({ notify_customer: z.boolean().optional() }),
 	}),
-	'ecommerce.getOrderDownloadLink': z.strictObject({
-		store_id: pathId,
-		order_id: pathId,
-	}),
 	'ecommerce.fulfillOrder': z.strictObject({
 		store_id: pathId,
 		order_id: pathId,
@@ -449,7 +739,7 @@ export const hostingerEndpointInputSchemas = {
 			items: z
 				.array(
 					z.strictObject({
-						line_item_id: z.string(),
+						line_item_id: z.union([z.string(), z.number().int()]),
 						quantity: z.number().int(),
 					}),
 				)
@@ -506,7 +796,7 @@ export const hostingerEndpointInputSchemas = {
 			)
 			.optional(),
 		email: z.string().optional(),
-		display_id: z.string().optional(),
+		display_id: z.union([z.string(), z.number().int()]).optional(),
 		q: z.string().optional(),
 		created_at_from: z.string().optional(),
 		created_at_to: z.string().optional(),
@@ -535,13 +825,9 @@ export const hostingerEndpointInputSchemas = {
 					url: z.string().optional(),
 				}),
 			),
-			fulfillment_id: z.string().optional(),
+			fulfillment_id: z.union([z.string(), z.number().int()]).optional(),
 			notify_customer: z.boolean().optional(),
 		}),
-	}),
-	'ecommerce.createPaymentProviderLink': z.strictObject({
-		store_id: pathId,
-		provider_id: pathId,
 	}),
 	'ecommerce.removePaymentMethod': z.strictObject({
 		store_id: pathId,
@@ -583,10 +869,6 @@ export const hostingerEndpointInputSchemas = {
 			type: z.enum(['physical', 'service', 'digital']),
 		}),
 	}),
-	'ecommerce.createImageUploadUrl': z.strictObject({
-		store_id: pathId,
-		product_id: pathId,
-	}),
 	'ecommerce.deleteProduct': z.strictObject({
 		store_id: pathId,
 		product_id: pathId,
@@ -597,7 +879,6 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string().optional(),
 			description: z.string().optional(),
-			status: z.enum(['draft', 'published', 'archived']).optional(),
 			seo_settings: z
 				.strictObject({
 					title: z.string().optional(),
@@ -607,8 +888,16 @@ export const hostingerEndpointInputSchemas = {
 				.optional(),
 			collection_changes: z
 				.strictObject({
-					add: z.array(z.strictObject({ id: z.string() })).optional(),
-					remove: z.array(z.strictObject({ id: z.string() })).optional(),
+					add: z
+						.array(
+							z.strictObject({ id: z.union([z.string(), z.number().int()]) }),
+						)
+						.optional(),
+					remove: z
+						.array(
+							z.strictObject({ id: z.union([z.string(), z.number().int()]) }),
+						)
+						.optional(),
 				})
 				.optional(),
 		}),
@@ -618,13 +907,10 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string(),
 			price: z.number().int(),
-			description: z.string().optional(),
-			currency: z.string().optional(),
-			download_url: z.string().optional(),
+			description: z.string().nullish(),
+			currency: z.string().nullish(),
+			download_url: z.string().nullish(),
 		}),
-	}),
-	'ecommerce.getProductExportLink': z.strictObject({
-		store_id: pathId,
 	}),
 	'ecommerce.listProducts': z.strictObject({
 		store_id: pathId,
@@ -641,12 +927,12 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string(),
 			price: z.number().int(),
-			description: z.string().optional(),
-			currency: z.string().optional(),
+			description: z.string().nullish(),
+			currency: z.string().nullish(),
 			seo_settings: z
 				.strictObject({
 					title: z.string().optional(),
-					description: z.string().optional(),
+					description: z.string().nullish(),
 					slug: z.string().optional(),
 				})
 				.optional(),
@@ -678,7 +964,10 @@ export const hostingerEndpointInputSchemas = {
 				.optional(),
 			moves: z
 				.array(
-					z.strictObject({ id: z.string(), after_id: z.string().nullable() }),
+					z.strictObject({
+						id: z.union([z.string(), z.number().int()]),
+						after_id: z.union([z.string(), z.number().int()]).nullable(),
+					}),
 				)
 				.optional(),
 		}),
@@ -689,7 +978,7 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({
 			image_url: z.string().optional(),
 			object_name: z.string().optional(),
-			is_thumbnail: z.boolean().optional(),
+			is_thumbnail: z.boolean().nullish(),
 		}),
 	}),
 	'ecommerce.listSalesChannels': z.strictObject({
@@ -700,15 +989,14 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({
 			type: z.enum(['custom', 'quick-link']),
 			name: z.string().optional(),
-			url: z.string().optional(),
+			url: z.string().nullish(),
 		}),
 	}),
 	'ecommerce.updateSalesChannel': z.strictObject({
 		store_id: pathId,
 		sales_channel_id: pathId,
 		body: z.strictObject({
-			name: z.string().optional(),
-			url: z.string().optional(),
+			name: z.string().nullish(),
 		}),
 	}),
 	'ecommerce.listShippingProviders': z.strictObject({
@@ -724,13 +1012,13 @@ export const hostingerEndpointInputSchemas = {
 		zone_id: pathId,
 		rate_id: pathId,
 		body: z.strictObject({
-			provider_id: z.string().optional(),
+			provider_id: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
 			amount: z.number().int().optional(),
-			min_subtotal: z.number().int().optional(),
-			max_subtotal: z.number().int().optional(),
-			min_weight: z.number().int().optional(),
-			max_weight: z.number().int().optional(),
+			min_subtotal: z.number().int().nullish(),
+			max_subtotal: z.number().int().nullish(),
+			min_weight: z.number().int().nullish(),
+			max_weight: z.number().int().nullish(),
 			preselected: z.boolean().optional(),
 		}),
 	}),
@@ -738,13 +1026,13 @@ export const hostingerEndpointInputSchemas = {
 		store_id: pathId,
 		zone_id: pathId,
 		body: z.strictObject({
-			provider_id: z.string().optional(),
+			provider_id: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
 			amount: z.number().int(),
-			min_subtotal: z.number().int().optional(),
-			max_subtotal: z.number().int().optional(),
-			min_weight: z.number().int().optional(),
-			max_weight: z.number().int().optional(),
+			min_subtotal: z.number().int().nullish(),
+			max_subtotal: z.number().int().nullish(),
+			min_weight: z.number().int().nullish(),
+			max_weight: z.number().int().nullish(),
 			preselected: z.boolean().optional(),
 		}),
 	}),
@@ -808,7 +1096,7 @@ export const hostingerEndpointInputSchemas = {
 					phone: z.string().optional(),
 				})
 				.optional(),
-			invoice_logo_url: z.string().optional(),
+			invoice_logo_url: z.string().nullish(),
 			measurement_system: z.enum(['metric', 'imperial']).optional(),
 		}),
 	}),
@@ -825,7 +1113,7 @@ export const hostingerEndpointInputSchemas = {
 			sales_channel: z
 				.strictObject({
 					type: z.enum(['custom']).optional(),
-					external_id: z.string().optional(),
+					external_id: z.union([z.string(), z.number().int()]).optional(),
 				})
 				.optional(),
 		}),
@@ -837,9 +1125,9 @@ export const hostingerEndpointInputSchemas = {
 	'ecommerce.updateSocialProfiles': z.strictObject({
 		store_id: pathId,
 		body: z.strictObject({
-			facebook: z.string().optional(),
-			instagram: z.string().optional(),
-			tiktok: z.string().optional(),
+			facebook: z.string().nullish(),
+			instagram: z.string().nullish(),
+			tiktok: z.string().nullish(),
 		}),
 	}),
 	'ecommerce.setTaxModel': z.strictObject({
@@ -894,24 +1182,16 @@ export const hostingerEndpointInputSchemas = {
 		store_id: pathId,
 		product_id: pathId,
 		body: z.strictObject({
-			variants: z.array(
-				z.strictObject({
-					variant_id: z.string(),
-					title: z.string().optional(),
-					sku: z.string().optional(),
-					inventory_quantity: z.number().int().optional(),
-					manage_inventory: z.boolean().optional(),
-					prices: z
-						.array(
-							z.strictObject({
-								amount: z.number().int(),
-								sale_amount: z.number().int().optional(),
-								currency: z.string().optional(),
-							}),
-						)
-						.optional(),
-				}),
-			),
+			variants: z
+				.array(
+					z.strictObject({
+						variant_id: pathId,
+						title: z.string().optional(),
+						sku: z.string().optional(),
+					}),
+				)
+				.min(1)
+				.max(100),
 		}),
 	}),
 	'ecommerce.deleteVariant': z.strictObject({
@@ -974,7 +1254,7 @@ export const hostingerEndpointInputSchemas = {
 					]),
 				)
 				.optional(),
-			sales_channel_ids: z.array(z.string()).optional(),
+			sales_channel_ids: z.array(z.string()).nullish(),
 			enabled: z.boolean().optional(),
 		}),
 	}),
@@ -1042,20 +1322,62 @@ export const hostingerEndpointInputSchemas = {
 		}),
 	}),
 	'gpu.getInstance': z.strictObject({
-		instanceId: z.number().int().positive(),
+		instanceId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'gpu.deleteInstance': z.strictObject({
-		instanceId: z.number().int().positive(),
+		instanceId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'gpu.deleteExposedService': z.strictObject({
-		instanceId: z.number().int().positive(),
-		exposedServiceId: z.number().int().positive(),
+		instanceId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		exposedServiceId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'gpu.listExposedServices': z.strictObject({
-		instanceId: z.number().int().positive(),
+		instanceId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'gpu.exposeService': z.strictObject({
-		instanceId: z.number().int().positive(),
+		instanceId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
 			name: z.string(),
 			internal_port: z.number().int(),
@@ -1066,21 +1388,55 @@ export const hostingerEndpointInputSchemas = {
 	'gpu.listInstances': z.strictObject({}),
 	'gpu.createInstance': z.strictObject({
 		body: z.strictObject({
-			pool_instance_id: z.number().int(),
-			os_template_id: z.number().int(),
+			pool_instance_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
+			os_template_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
 			name: z.string(),
 			public_keys: z.array(z.string()).optional(),
 		}),
 	}),
 	'gpu.getMetrics': z.strictObject({
-		instanceId: z.number().int().positive(),
+		instanceId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'gpu.listInstanceTypes': z.strictObject({
-		poolId: z.number().int().positive(),
+		poolId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'gpu.listOsTemplates': z.strictObject({
-		poolId: z.number().int().positive(),
-		poolInstanceId: z.number().int().positive(),
+		poolId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		poolInstanceId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'gpu.listPools': z.strictObject({}),
 	'horizons.cloneWebsite': z.strictObject({ websiteId: pathId }),
@@ -1129,16 +1485,16 @@ export const hostingerEndpointInputSchemas = {
 	'hosting.restoreDatabase': z.strictObject({
 		username: pathId,
 		body: z.strictObject({
-			archive_id: z.string(),
-			snapshot_id: z.string(),
+			archive_id: z.union([z.string(), z.number().int()]),
+			snapshot_id: z.union([z.string(), z.number().int()]),
 			database_name: z.string(),
 		}),
 	}),
 	'hosting.restoreFiles': z.strictObject({
 		username: pathId,
 		body: z.strictObject({
-			archive_id: z.string(),
-			snapshot_id: z.string(),
+			archive_id: z.union([z.string(), z.number().int()]),
+			snapshot_id: z.union([z.string(), z.number().int()]),
 			paths: z.array(z.string()),
 		}),
 	}),
@@ -1191,10 +1547,10 @@ export const hostingerEndpointInputSchemas = {
 				'logo',
 			]),
 			num_of_images: z.number().int().optional(),
-			width: z.number().int().optional(),
-			height: z.number().int().optional(),
-			style: z.string().optional(),
-			color_guidance: z.string().optional(),
+			width: z.number().int().nullish(),
+			height: z.number().int().nullish(),
+			style: z.string().nullish(),
+			color_guidance: z.string().nullish(),
 		}),
 	}),
 	'hosting.getWebsiteImages': z.strictObject({
@@ -1265,7 +1621,10 @@ export const hostingerEndpointInputSchemas = {
 			.optional(),
 	}),
 	'hosting.listDataCenters': z.strictObject({
-		order_id: z.number().int(),
+		order_id: z.union([
+			z.number().int(),
+			z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+		]),
 	}),
 	'hosting.generateFreeSubdomain': z.strictObject({}),
 	'hosting.listParkedDomains': z.strictObject({
@@ -1291,15 +1650,12 @@ export const hostingerEndpointInputSchemas = {
 		domain: pathId,
 		body: z.strictObject({
 			subdomain: z.string(),
-			directory: z.string().optional(),
+			directory: z.string().nullish(),
 			is_using_public_directory: z.boolean().optional(),
 		}),
 	}),
 	'hosting.verifyDomainOwnership': z.strictObject({
 		body: z.strictObject({ domain: z.string() }),
-	}),
-	'hosting.createUploadUrl': z.strictObject({
-		body: z.strictObject({ username: z.string(), domain: z.string() }),
 	}),
 	'hosting.listFiles': z.strictObject({
 		username: pathId,
@@ -1334,12 +1690,12 @@ export const hostingerEndpointInputSchemas = {
 		username: pathId,
 		domain: pathId,
 		body: z.strictObject({
-			installation_uuid: z.string(),
+			installation_uuid: z.union([z.string(), z.number().int()]),
 			owner: z.string(),
 			repository: z.string(),
 			branch: z.string(),
-			directory: z.string().optional(),
-			source_directory: z.string().optional(),
+			directory: z.string().nullish(),
+			source_directory: z.string().nullish(),
 			is_enabled: z.boolean().optional(),
 		}),
 	}),
@@ -1365,7 +1721,7 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({
 			repository_url: z.string(),
 			branch: z.string(),
-			directory: z.string().optional(),
+			directory: z.string().nullish(),
 		}),
 	}),
 	'hosting.listGitRepositories': z.strictObject({
@@ -1383,7 +1739,7 @@ export const hostingerEndpointInputSchemas = {
 				note: z.string().optional(),
 			}),
 			run: z.strictObject({
-				id: z.string(),
+				id: z.union([z.string(), z.number().int()]),
 				kind: z.enum(['build', 'resume', 'redesign', 'iterate']),
 				skill: z.string().optional(),
 				follow_ups: z.array(z.record(z.string(), z.json())).optional(),
@@ -1446,12 +1802,12 @@ export const hostingerEndpointInputSchemas = {
 					'other',
 				])
 				.optional(),
-			root_directory: z.string().optional(),
-			output_directory: z.string().optional(),
-			build_script: z.string().optional(),
-			entry_file: z.string().optional(),
-			package_manager: z.enum(['npm', 'yarn', 'pnpm', 'bun']).optional(),
-			runtime: z.enum(['node', 'bun']).optional(),
+			root_directory: z.string().nullish(),
+			output_directory: z.string().nullish(),
+			build_script: z.string().nullish(),
+			entry_file: z.string().nullish(),
+			package_manager: z.enum(['npm', 'yarn', 'pnpm', 'bun']).nullish(),
+			runtime: z.enum(['node', 'bun']).nullish(),
 			source_type: z.enum(['archive', 'git']),
 			source_options: z
 				.strictObject({
@@ -1460,7 +1816,7 @@ export const hostingerEndpointInputSchemas = {
 					owner: z.string().optional(),
 					repository: z.string().optional(),
 					branch: z.string().optional(),
-					installation_uuid: z.string().optional(),
+					installation_uuid: z.union([z.string(), z.number().int()]).optional(),
 				})
 				.nullable(),
 		}),
@@ -1497,12 +1853,12 @@ export const hostingerEndpointInputSchemas = {
 					'other',
 				])
 				.optional(),
-			root_directory: z.string().optional(),
-			output_directory: z.string().optional(),
-			build_script: z.string().optional(),
-			entry_file: z.string().optional(),
-			package_manager: z.enum(['npm', 'yarn', 'pnpm', 'bun']).optional(),
-			runtime: z.enum(['node', 'bun']).optional(),
+			root_directory: z.string().nullish(),
+			output_directory: z.string().nullish(),
+			build_script: z.string().nullish(),
+			entry_file: z.string().nullish(),
+			package_manager: z.enum(['npm', 'yarn', 'pnpm', 'bun']).nullish(),
+			runtime: z.enum(['node', 'bun']).nullish(),
 		}),
 	}),
 	'hosting.getArchiveBuildSettings': z.strictObject({
@@ -1516,7 +1872,7 @@ export const hostingerEndpointInputSchemas = {
 		owner: z.string(),
 		repository: z.string(),
 		branch: z.string(),
-		installation_uuid: z.string(),
+		installation_uuid: z.union([z.string(), z.number().int()]),
 	}),
 	'hosting.analyzeBuildFailure': z.strictObject({
 		username: pathId,
@@ -1565,12 +1921,24 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({ vulnerability_ids: z.array(z.string()) }),
 	}),
 	'hosting.listWebsiteSetups': z.strictObject({
-		order_id: z.number().int().optional(),
-		subscription_id: z.string().optional(),
+		order_id: z
+			.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			])
+			.optional(),
+		subscription_id: z.union([z.string(), z.number().int()]).optional(),
 		domain: z.string().optional(),
 	}),
 	'hosting.startWebsiteSetup': z.strictObject({
-		order_id: z.number().int().positive(),
+		order_id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
 			type: z
 				.enum([
@@ -1581,8 +1949,8 @@ export const hostingerEndpointInputSchemas = {
 					'headless_pocketbase',
 				])
 				.optional(),
-			domain: z.string().optional(),
-			datacenter_code: z.string().optional(),
+			domain: z.string().nullish(),
+			datacenter_code: z.string().nullish(),
 			wordpress: z
 				.strictObject({
 					language: z.string().optional(),
@@ -1634,8 +2002,8 @@ export const hostingerEndpointInputSchemas = {
 		domain: pathId,
 		body: z
 			.strictObject({
-				superuser_email: z.string().optional(),
-				superuser_password: z.string().optional(),
+				superuser_email: z.string().nullish(),
+				superuser_password: z.string().nullish(),
 			})
 			.optional(),
 	}),
@@ -1651,8 +2019,8 @@ export const hostingerEndpointInputSchemas = {
 		domain: pathId,
 		body: z
 			.strictObject({
-				superuser_email: z.string().optional(),
-				superuser_password: z.string().optional(),
+				superuser_email: z.string().nullish(),
+				superuser_password: z.string().nullish(),
 			})
 			.optional(),
 	}),
@@ -1723,7 +2091,12 @@ export const hostingerEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		per_page: z.number().int().optional(),
 		username: z.string().optional(),
-		order_id: z.number().int().optional(),
+		order_id: z
+			.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			])
+			.optional(),
 		is_enabled: z.boolean().optional(),
 		domain: z.string().optional(),
 		website_types: z
@@ -1753,7 +2126,14 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'managedApps.getAction': z.strictObject({
 		virtualMachineId: pathId,
-		actionId: z.number().int().positive(),
+		actionId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'managedApps.listActions': z.strictObject({
 		virtualMachineId: pathId,
@@ -1769,8 +2149,15 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'managedApps.deploy': z.strictObject({
 		virtualMachineId: pathId,
-		catalogApplicationId: z.number().int().positive(),
-		body: z.strictObject({ environment: z.string().optional() }).optional(),
+		catalogApplicationId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		body: z.strictObject({ environment: z.string().nullish() }).optional(),
 	}),
 	'managedApps.list': z.strictObject({
 		virtualMachineId: pathId,
@@ -1817,11 +2204,25 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'managedApps.restoreBackup': z.strictObject({
 		virtualMachineId: pathId,
-		backupId: z.number().int().positive(),
+		backupId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'managedApps.getCatalogItem': z.strictObject({
 		virtualMachineId: pathId,
-		catalogApplicationId: z.number().int().positive(),
+		catalogApplicationId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'managedApps.listCatalogItems': z.strictObject({
 		virtualMachineId: pathId,
@@ -1829,20 +2230,48 @@ export const hostingerEndpointInputSchemas = {
 	'managedApps.listDataCenters': z.strictObject({}),
 	'managedApps.renameFirewall': z.strictObject({
 		virtualMachineId: pathId,
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({ name: z.string() }),
 	}),
 	'managedApps.removeFirewall': z.strictObject({
 		virtualMachineId: pathId,
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'managedApps.deactivateFirewall': z.strictObject({
 		virtualMachineId: pathId,
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'managedApps.activateFirewall': z.strictObject({
 		virtualMachineId: pathId,
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'managedApps.listFirewalls': z.strictObject({
 		virtualMachineId: pathId,
@@ -1853,8 +2282,22 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'managedApps.editFirewallRule': z.strictObject({
 		virtualMachineId: pathId,
-		firewallId: z.number().int().positive(),
-		ruleId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		ruleId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
 			protocol: z.enum([
 				'TCP',
@@ -1871,19 +2314,40 @@ export const hostingerEndpointInputSchemas = {
 				'MySQL',
 				'PostgreSQL',
 			]),
-			port: z.string().optional(),
+			port: z.string().nullish(),
 			source: z.enum(['any', 'custom']),
-			source_detail: z.string().optional(),
+			source_detail: z.string().nullish(),
 		}),
 	}),
 	'managedApps.removeFirewallRule': z.strictObject({
 		virtualMachineId: pathId,
-		firewallId: z.number().int().positive(),
-		ruleId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		ruleId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'managedApps.addFirewallRule': z.strictObject({
 		virtualMachineId: pathId,
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
 			protocol: z.enum([
 				'TCP',
@@ -1900,9 +2364,9 @@ export const hostingerEndpointInputSchemas = {
 				'MySQL',
 				'PostgreSQL',
 			]),
-			port: z.string().optional(),
+			port: z.string().nullish(),
 			source: z.enum(['any', 'custom']),
-			source_detail: z.string().optional(),
+			source_detail: z.string().nullish(),
 		}),
 	}),
 	'managedApps.syncFirewalls': z.strictObject({
@@ -1931,21 +2395,37 @@ export const hostingerEndpointInputSchemas = {
 	'managedApps.recreateWithApp': z.strictObject({
 		virtualMachineId: pathId,
 		body: z.strictObject({
-			catalog_application_id: z.number().int(),
-			environment: z.string().optional(),
+			catalog_application_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
+			environment: z.string().nullish(),
 		}),
 	}),
 	'managedApps.moveToDataCenter': z.strictObject({
 		virtualMachineId: pathId,
-		body: z.strictObject({ data_center_id: z.number().int() }),
+		body: z.strictObject({
+			data_center_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
+		}),
 	}),
 	'managedApps.forceRestart': z.strictObject({ virtualMachineId: pathId }),
 	'managedApps.setUpVirtualMachine': z.strictObject({
 		virtualMachineId: pathId,
 		body: z.strictObject({
-			data_center_id: z.number().int(),
-			catalog_application_id: z.number().int().optional(),
-			environment: z.string().optional(),
+			data_center_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
+			catalog_application_id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
+			environment: z.string().nullish(),
 		}),
 	}),
 	'managedApps.powerOn': z.strictObject({
@@ -1953,18 +2433,60 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'vps.listDataCenters': z.strictObject({}),
 	'vps.activateFirewall': z.strictObject({
-		firewallId: z.number().int().positive(),
-		virtualMachineId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.deactivateFirewall': z.strictObject({
-		firewallId: z.number().int().positive(),
-		virtualMachineId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.getFirewall': z.strictObject({
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.deleteFirewall': z.strictObject({
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.listFirewalls': z.strictObject({
 		page: z.number().int().optional(),
@@ -1973,8 +2495,22 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({ name: z.string() }),
 	}),
 	'vps.updateFirewallRule': z.strictObject({
-		firewallId: z.number().int().positive(),
-		ruleId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		ruleId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
 			protocol: z.enum([
 				'TCP',
@@ -1997,11 +2533,32 @@ export const hostingerEndpointInputSchemas = {
 		}),
 	}),
 	'vps.deleteFirewallRule': z.strictObject({
-		firewallId: z.number().int().positive(),
-		ruleId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		ruleId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.replaceFirewallRules': z.strictObject({
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
 			rules: z.array(
 				z.strictObject({
@@ -2029,7 +2586,14 @@ export const hostingerEndpointInputSchemas = {
 		}),
 	}),
 	'vps.createFirewallRule': z.strictObject({
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
 			protocol: z.enum([
 				'TCP',
@@ -2052,60 +2616,188 @@ export const hostingerEndpointInputSchemas = {
 		}),
 	}),
 	'vps.syncFirewall': z.strictObject({
-		firewallId: z.number().int().positive(),
+		firewallId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.getTemplate': z.strictObject({
-		templateId: z.number().int().positive(),
+		templateId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.listTemplates': z.strictObject({}),
 	'vps.getAction': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
-		actionId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		actionId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.listActions': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		page: z.number().int().optional(),
 	}),
 	'vps.getOngoingAction': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.deleteBackup': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
-		backupId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		backupId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.listBackups': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		page: z.number().int().optional(),
 	}),
 	'vps.restoreBackup': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
-		backupId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		backupId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.removeCpuLimit': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.listCpuSnapshots': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.setHostname': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({ hostname: z.string() }),
 	}),
 	'vps.resetHostname': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.get': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.list': z.strictObject({}),
 	'vps.purchase': z.strictObject({
 		body: z.strictObject({
-			item_id: z.string(),
-			payment_method_id: z.number().int().optional(),
+			item_id: z.union([z.string(), z.number().int()]),
+			payment_method_id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			setup: z.strictObject({
-				template_id: z.number().int(),
-				data_center_id: z.number().int(),
-				post_install_script_id: z.number().int().optional(),
+				template_id: z.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				]),
+				data_center_id: z.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				]),
+				post_install_script_id: z
+					.union([
+						z.number().int(),
+						z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+					])
+					.optional(),
 				password: z.string().optional(),
 				hostname: z.string().optional(),
 				install_monarx: z.boolean().optional(),
@@ -2124,50 +2816,146 @@ export const hostingerEndpointInputSchemas = {
 		}),
 	}),
 	'vps.getScanMetrics': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.installMonarx': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.uninstallMonarx': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.setNameservers': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
 			ns1: z.string(),
-			ns2: z.string().optional(),
-			ns3: z.string().optional(),
+			ns2: z.string().nullish(),
+			ns3: z.string().nullish(),
 		}),
 	}),
 	'vps.createPtrRecord': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
-		ipAddressId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		ipAddressId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({ domain: z.string() }),
 	}),
 	'vps.deletePtrRecord': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
-		ipAddressId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
+		ipAddressId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.recreate': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
-			template_id: z.number().int(),
+			template_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
 			password: z.string().optional(),
 			panel_password: z.string().optional(),
-			post_install_script_id: z.number().int().optional(),
+			post_install_script_id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			ssh_keys: z.array(z.string()).optional(),
 		}),
 	}),
 	'vps.restart': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.setUp': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		body: z.strictObject({
-			template_id: z.number().int(),
-			data_center_id: z.number().int(),
-			post_install_script_id: z.number().int().optional(),
+			template_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
+			data_center_id: z.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			]),
+			post_install_script_id: z
+				.union([
+					z.number().int(),
+					z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+				])
+				.optional(),
 			password: z.string().optional(),
 			hostname: z.string().optional(),
 			install_monarx: z.boolean().optional(),
@@ -2184,25 +2972,74 @@ export const hostingerEndpointInputSchemas = {
 		}),
 	}),
 	'vps.getSnapshot': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.createSnapshot': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.deleteSnapshot': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.restoreSnapshot': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.start': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.stop': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 	}),
 	'vps.getMetrics': z.strictObject({
-		virtualMachineId: z.number().int().positive(),
+		virtualMachineId: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^\d+$/)
+				.transform(Number)
+				.pipe(z.number().int().positive()),
+		]),
 		period: z.enum(['daily', 'weekly', 'monthly', '6months']),
 	}),
 	'wordpress.generateImages': z.strictObject({
@@ -2219,10 +3056,10 @@ export const hostingerEndpointInputSchemas = {
 				'logo',
 			]),
 			num_of_images: z.number().int().optional(),
-			width: z.number().int().optional(),
-			height: z.number().int().optional(),
-			style: z.string().optional(),
-			color_guidance: z.string().optional(),
+			width: z.number().int().nullish(),
+			height: z.number().int().nullish(),
+			style: z.string().nullish(),
+			color_guidance: z.string().nullish(),
 		}),
 	}),
 	'wordpress.getGenerationResult': z.strictObject({
@@ -2266,12 +3103,12 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({
 			domain: z.string(),
 			site_title: z.string(),
-			language: z.string().optional(),
-			type: z.enum(['default', 'headless']).optional(),
-			directory: z.string().optional(),
-			overwrite: z.boolean().optional(),
-			auto_updates: z.enum(['all', 'none', 'minor']).optional(),
-			version: z.string().optional(),
+			language: z.string().nullish(),
+			type: z.enum(['default', 'headless']).nullish(),
+			directory: z.string().nullish(),
+			overwrite: z.boolean().nullish(),
+			auto_updates: z.enum(['all', 'none', 'minor']).nullish(),
+			version: z.string().nullish(),
 			credentials: z.strictObject({
 				email: z.string(),
 				login: z.string(),
@@ -2311,7 +3148,7 @@ export const hostingerEndpointInputSchemas = {
 		software: pathId,
 		body: z.strictObject({
 			minor: z.boolean().optional(),
-			version: z.string().optional(),
+			version: z.string().nullish(),
 		}),
 	}),
 	'wordpress.purgeLiteSpeedCache': z.strictObject({
@@ -2353,7 +3190,12 @@ export const hostingerEndpointInputSchemas = {
 		search: z.string(),
 	}),
 	'wordpress.listSuggestedPlugins': z.strictObject({
-		order_id: z.number().int().optional(),
+		order_id: z
+			.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			])
+			.optional(),
 	}),
 	'wordpress.checkWooCommerce': z.strictObject({
 		domain: z.string().optional(),
@@ -2373,8 +3215,8 @@ export const hostingerEndpointInputSchemas = {
 		software: pathId,
 		body: z.strictObject({
 			theme: z.string(),
-			palette: z.string().optional(),
-			layout: z.string().optional(),
+			palette: z.string().nullish(),
+			layout: z.string().nullish(),
 			font: z
 				.enum([
 					'professional',
@@ -2392,7 +3234,12 @@ export const hostingerEndpointInputSchemas = {
 		software: pathId,
 	}),
 	'wordpress.listThemes': z.strictObject({
-		order_id: z.number().int().optional(),
+		order_id: z
+			.union([
+				z.number().int(),
+				z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int()),
+			])
+			.optional(),
 		search: z.string().optional(),
 	}),
 	'wordpress.updateThemes': z.strictObject({
@@ -2452,7 +3299,7 @@ export const hostingerEndpointInputSchemas = {
 		body: z.strictObject({
 			slug: z.string(),
 			theme_path: z.string(),
-			is_activated: z.boolean().optional(),
+			is_activated: z.boolean().nullish(),
 		}),
 	}),
 	'wordpress.uninstallThemes': z.strictObject({
@@ -2460,11 +3307,86 @@ export const hostingerEndpointInputSchemas = {
 		software: pathId,
 		body: z.strictObject({ themes: z.array(z.string()) }),
 	}),
+	'ecommerce.setProductStatus': z.strictObject({
+		store_id: pathId,
+		product_id: pathId,
+		body: z.strictObject({
+			name: z.string().optional(),
+			description: z.string().optional(),
+			status: z.enum(['draft', 'published', 'archived']).optional(),
+			seo_settings: z
+				.strictObject({
+					title: z.string().optional(),
+					description: z.string().optional(),
+					slug: z.string().optional(),
+				})
+				.optional(),
+			collection_changes: z
+				.strictObject({
+					add: z
+						.array(
+							z.strictObject({ id: z.union([z.string(), z.number().int()]) }),
+						)
+						.optional(),
+					remove: z
+						.array(
+							z.strictObject({ id: z.union([z.string(), z.number().int()]) }),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'ecommerce.setChannelUrl': z.strictObject({
+		store_id: pathId,
+		sales_channel_id: pathId,
+		body: z.strictObject({
+			name: z.string().nullish(),
+			url: z.string().nullish(),
+		}),
+	}),
+	'ecommerce.replaceVariantPrices': z.strictObject({
+		store_id: pathId,
+		product_id: pathId,
+		body: z.strictObject({
+			variants: z.array(
+				z.strictObject({
+					variant_id: z.union([z.string(), z.number().int()]),
+					title: z.string().optional(),
+					sku: z.string().optional(),
+					inventory_quantity: z.number().int().optional(),
+					manage_inventory: z.boolean().optional(),
+					prices: z
+						.array(
+							z.strictObject({
+								amount: z.number().int(),
+								sale_amount: z.number().int().optional(),
+								currency: z.string().optional(),
+							}),
+						)
+						.optional(),
+				}),
+			),
+		}),
+	}),
+	'hosting.uploadFile': z.strictObject({
+		body: z.strictObject({ username: z.string(), domain: z.string() }),
+		path: z.string().min(1),
+		file: FileInputSchema,
+	}),
+	'ecommerce.uploadProductImage': z.strictObject({
+		store_id: pathId,
+		product_id: pathId,
+		file: FileInputSchema,
+	}),
+	'ecommerce.exportProducts': z.strictObject({
+		store_id: pathId,
+	}),
 };
 export const hostingerEndpointOutputSchemas = {
 	'billing.listCatalogItems': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			category: z.string().nullish(),
 			metadata: z.record(z.string(), z.json()).nullish(),
@@ -2472,8 +3394,8 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'billing.createPurchaseOrder': z.looseObject({
-		id: numeric.nullish(),
-		subscription_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		subscription_id: z.union([z.string(), z.number()]).nullish(),
 		status: z.string(),
 		currency: z.string().nullish(),
 		subtotal: numeric.nullish(),
@@ -2497,7 +3419,7 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'billing.claimPromotion': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		status: z.string(),
 		billing_period: numeric.nullish(),
@@ -2513,7 +3435,9 @@ export const hostingerEndpointOutputSchemas = {
 			code: z.string().nullish(),
 			name: z.string().nullish(),
 			type: z.string().nullish(),
-			item: z.looseObject({ id: z.string().nullish() }).nullish(),
+			item: z
+				.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+				.nullish(),
 			trial_type: z.string().nullish(),
 			trial_duration_days: numeric.nullish(),
 			expires_at: z.string().nullish(),
@@ -2521,7 +3445,7 @@ export const hostingerEndpointOutputSchemas = {
 	),
 	'billing.listSubscriptions': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			status: z.string().nullish(),
 			billing_period: numeric.nullish(),
@@ -2537,7 +3461,7 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'billing.disableAutoRenewal': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		status: z.string(),
 		billing_period: numeric.nullish(),
@@ -2552,7 +3476,7 @@ export const hostingerEndpointOutputSchemas = {
 		upgrade_prices: z.array(z.looseObject({})).nullish(),
 	}),
 	'billing.enableAutoRenewal': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		status: z.string(),
 		billing_period: numeric.nullish(),
@@ -2567,8 +3491,8 @@ export const hostingerEndpointOutputSchemas = {
 		upgrade_prices: z.array(z.looseObject({})).nullish(),
 	}),
 	'billing.renewSubscription': z.looseObject({
-		id: numeric.nullish(),
-		subscription_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		subscription_id: z.union([z.string(), z.number()]).nullish(),
 		status: z.string(),
 		currency: z.string().nullish(),
 		subtotal: numeric.nullish(),
@@ -2601,8 +3525,8 @@ export const hostingerEndpointOutputSchemas = {
 		amount_due: numeric.nullish(),
 	}),
 	'billing.upgradeSubscription': z.looseObject({
-		id: numeric.nullish(),
-		subscription_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		subscription_id: z.union([z.string(), z.number()]).nullish(),
 		status: z.string(),
 		currency: z.string().nullish(),
 		subtotal: numeric.nullish(),
@@ -2635,7 +3559,7 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'dns.getSnapshot': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		reason: z.string().nullish(),
 		snapshot: z
 			.array(
@@ -2649,12 +3573,12 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'dns.listSnapshots': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			reason: z.string().nullish(),
 			created_at: z.string().nullish(),
 		}),
 	),
-	'dns.restoreSnapshot': z.looseObject({ message: z.string() }),
+	'dns.restoreSnapshot': z.looseObject({ message: z.string().nullish() }),
 	'dns.listRecords': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
@@ -2663,10 +3587,10 @@ export const hostingerEndpointOutputSchemas = {
 			type: z.string().nullish(),
 		}),
 	),
-	'dns.deleteRecords': z.looseObject({ message: z.string() }),
-	'dns.addRecord': z.looseObject({ message: z.string() }),
-	'dns.updateRecord': z.looseObject({ message: z.string() }),
-	'dns.resetRecords': z.looseObject({ message: z.string() }),
+	'dns.deleteRecords': z.looseObject({ message: z.string().nullish() }),
+	'dns.addRecord': z.looseObject({ message: z.string().nullish() }),
+	'dns.updateRecord': z.looseObject({ message: z.string().nullish() }),
+	'dns.resetRecords': z.looseObject({ message: z.string().nullish() }),
 	'dns.validateRecords': z.looseObject({ message: z.string() }),
 	'domains.suggestNamesFromDescription': z.array(z.string()),
 	'domains.suggestNamesFromDomain': z.array(z.string()),
@@ -2679,9 +3603,9 @@ export const hostingerEndpointOutputSchemas = {
 			restriction: z.string().nullish(),
 		}),
 	),
-	'domains.deleteFolder': z.looseObject({ message: z.string() }),
+	'domains.deleteFolder': z.looseObject({ message: z.string().nullish() }),
 	'domains.updateFolder': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		sort_order: numeric.nullish(),
 		domains_count: numeric.nullish(),
@@ -2689,7 +3613,7 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'domains.addToFolder': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		sort_order: numeric.nullish(),
 		domains_count: numeric.nullish(),
@@ -2697,7 +3621,7 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'domains.removeFromFolder': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		sort_order: numeric.nullish(),
 		domains_count: numeric.nullish(),
@@ -2706,7 +3630,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'domains.listFolders': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			sort_order: numeric.nullish(),
 			domains_count: numeric.nullish(),
@@ -2715,7 +3639,7 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'domains.createFolder': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		sort_order: numeric.nullish(),
 		domains_count: numeric.nullish(),
@@ -2737,7 +3661,7 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'domains.deleteForwarding': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.createForwarding': z.looseObject({
 		domain: z.string().nullish(),
@@ -2756,7 +3680,7 @@ export const hostingerEndpointOutputSchemas = {
 		expires_at: z.string().nullish(),
 	}),
 	'domains.cancelVerification': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.getIncomingMove': z.looseObject({
 		domain: z.string().nullish(),
@@ -2765,10 +3689,10 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'domains.acceptMove': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.rejectMove': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.listIncomingMoves': z.array(
 		z.looseObject({
@@ -2785,10 +3709,10 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'domains.startMove': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.cancelMove': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.listOutgoingMoves': z.array(
 		z.looseObject({
@@ -2803,8 +3727,8 @@ export const hostingerEndpointOutputSchemas = {
 		status: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
-	'domains.enableLock': z.looseObject({ message: z.string() }),
-	'domains.disableLock': z.looseObject({ message: z.string() }),
+	'domains.enableLock': z.looseObject({ message: z.string().nullish() }),
+	'domains.disableLock': z.looseObject({ message: z.string().nullish() }),
 	'domains.get': z.looseObject({
 		domain: z.string().nullish(),
 		status: z.string(),
@@ -2816,13 +3740,15 @@ export const hostingerEndpointOutputSchemas = {
 		name_servers: z
 			.looseObject({ ns1: z.string().nullish(), ns2: z.string().nullish() })
 			.nullish(),
-		child_name_servers: z.array(z.array(z.string())).nullish(),
+		child_name_servers: z
+			.union([z.array(z.array(z.string())), z.record(z.string(), z.json())])
+			.nullish(),
 		domain_contacts: z
 			.looseObject({
-				admin_id: numeric.nullish(),
-				owner_id: numeric.nullish(),
-				billing_id: numeric.nullish(),
-				tech_id: numeric.nullish(),
+				admin_id: z.union([z.string(), z.number()]).nullish(),
+				owner_id: z.union([z.string(), z.number()]).nullish(),
+				billing_id: z.union([z.string(), z.number()]).nullish(),
+				tech_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		created_at: z.string().nullish(),
@@ -2834,7 +3760,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'domains.list': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			domain: z.string().nullish(),
 			type: z.string().nullish(),
 			status: z.string().nullish(),
@@ -2845,8 +3771,8 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'domains.purchase': z.looseObject({
-		id: numeric.nullish(),
-		subscription_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		subscription_id: z.union([z.string(), z.number()]).nullish(),
 		status: z.string(),
 		currency: z.string().nullish(),
 		subtotal: numeric.nullish(),
@@ -2870,10 +3796,10 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'domains.enablePrivacy': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.disablePrivacy': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.getRenewalInfo': z.looseObject({
 		domain: z.string().nullish(),
@@ -2886,10 +3812,10 @@ export const hostingerEndpointOutputSchemas = {
 		is_renewable: z.boolean().nullish(),
 	}),
 	'domains.completeSetup': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.updateNameservers': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.claimFreeTransfer': z.looseObject({
 		domain: z.string().nullish(),
@@ -2912,19 +3838,19 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'domains.startTransfer': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.changeWhoisProfile': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.setDefaultWhoisProfile': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.clearDefaultWhoisProfile': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'domains.getWhoisProfile': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		tld: z.string().nullish(),
 		country: z.string().nullish(),
 		entity_type: z.string().nullish(),
@@ -2934,10 +3860,12 @@ export const hostingerEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'domains.deleteWhoisProfile': z.looseObject({ message: z.string() }),
+	'domains.deleteWhoisProfile': z.looseObject({
+		message: z.string().nullish(),
+	}),
 	'domains.listWhoisProfiles': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			tld: z.string().nullish(),
 			country: z.string().nullish(),
 			entity_type: z.string().nullish(),
@@ -2949,7 +3877,7 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'domains.createWhoisProfile': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		tld: z.string().nullish(),
 		country: z.string().nullish(),
 		entity_type: z.string().nullish(),
@@ -2963,7 +3891,7 @@ export const hostingerEndpointOutputSchemas = {
 	'ecommerce.listDiscounts': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				type: z.string().nullish(),
 				value: numeric.nullish(),
@@ -2979,7 +3907,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.createDiscount': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			code: z.string().nullish(),
 			name: z.string().nullish(),
 			type: z.string().nullish(),
@@ -2993,7 +3921,7 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	}),
 	'ecommerce.emailInvoiceArchive': z.looseObject({
-		archive_id: z.string().nullish(),
+		archive_id: z.union([z.string(), z.number()]).nullish(),
 		status: z.string(),
 		from: z.string().nullish(),
 		to: z.string().nullish(),
@@ -3006,8 +3934,8 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.cancelOrder': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
-			display_id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			display_id: z.union([z.string(), z.number()]).nullish(),
 			status: z.string().nullish(),
 			payment_status: z.string().nullish(),
 			fulfillment_status: z.string().nullish(),
@@ -3018,16 +3946,10 @@ export const hostingerEndpointOutputSchemas = {
 			created_at: z.string().nullish(),
 		}),
 	}),
-	'ecommerce.getOrderDownloadLink': z.looseObject({
-		data: z.looseObject({
-			url: z.string().nullish(),
-			expires_at: z.string().nullish(),
-		}),
-	}),
 	'ecommerce.fulfillOrder': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
-			display_id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			display_id: z.union([z.string(), z.number()]).nullish(),
 			status: z.string().nullish(),
 			payment_status: z.string().nullish(),
 			fulfillment_status: z.string().nullish(),
@@ -3040,13 +3962,16 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.listOrderInvoices': z.looseObject({
 		data: z.array(
-			z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				type: z.string().nullish(),
+			}),
 		),
 	}),
 	'ecommerce.listOrders': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				created_at: z.string().nullish(),
 			}),
@@ -3061,8 +3986,8 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.markOrderRefunded': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
-			display_id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			display_id: z.union([z.string(), z.number()]).nullish(),
 			status: z.string().nullish(),
 			payment_status: z.string().nullish(),
 			fulfillment_status: z.string().nullish(),
@@ -3078,8 +4003,8 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.getOrder': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
-			display_id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			display_id: z.union([z.string(), z.number()]).nullish(),
 			status: z.string().nullish(),
 			payment_status: z.string().nullish(),
 			fulfillment_status: z.string().nullish(),
@@ -3105,8 +4030,8 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.updateOrderTracking': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
-			display_id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			display_id: z.union([z.string(), z.number()]).nullish(),
 			status: z.string().nullish(),
 			payment_status: z.string().nullish(),
 			fulfillment_status: z.string().nullish(),
@@ -3130,16 +4055,10 @@ export const hostingerEndpointOutputSchemas = {
 			shipping_methods: z.array(z.json()).nullish(),
 		}),
 	}),
-	'ecommerce.createPaymentProviderLink': z.looseObject({
-		data: z.looseObject({
-			url: z.string().nullish(),
-			admin_url: z.string().nullish(),
-		}),
-	}),
 	'ecommerce.removePaymentMethod': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
-			provider_id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			provider_id: z.union([z.string(), z.number()]).nullish(),
 			title: z.string().nullish(),
 			deleted: z.boolean().nullish(),
 			store_can_take_payments: z.boolean().nullish(),
@@ -3148,7 +4067,10 @@ export const hostingerEndpointOutputSchemas = {
 	'ecommerce.updatePaymentMethod': z.looseObject({
 		data: z.looseObject({
 			payment_provider: z
-				.looseObject({ id: z.string().nullish(), status: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+				})
 				.nullish(),
 			express_checkout_enabled: z.boolean().nullish(),
 			apple_pay: z.looseObject({ status: z.string().nullish() }).nullish(),
@@ -3162,46 +4084,44 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.getPrintfulConnection': z.looseObject({
 		connected: z.boolean(),
-		connections: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		connections: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 		admin_url: z.string().nullish(),
 	}),
 	'ecommerce.disconnectPrintful': z.looseObject({
-		connected: z.boolean(),
+		connected: z.boolean().nullish(),
 	}),
 	'ecommerce.listPrintfulSuggestions': z.looseObject({
-		products: z.array(z.looseObject({ id: numeric.nullish() })),
+		products: z.array(
+			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+		),
 	}),
 	'ecommerce.syncPrintfulProducts': z.looseObject({
 		sync_status: z.string(),
 	}),
 	'ecommerce.changeProductType': z.looseObject({
-		type: z.string(),
+		type: z.string().nullish(),
 		products: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					type: z.string().nullish(),
 					status: z.string().nullish(),
 				}),
 			)
 			.nullish(),
 	}),
-	'ecommerce.createImageUploadUrl': z.looseObject({
-		upload_url: z.string(),
-		fields: z.record(z.string(), z.json()).nullish(),
-		object_name: z.string().nullish(),
-		max_bytes: numeric.nullish(),
-	}),
 	'ecommerce.deleteProduct': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			is_deleted: z.boolean().nullish(),
 			is_archived: z.boolean().nullish(),
 		}),
 	}),
 	'ecommerce.updateProduct': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			title: z.string().nullish(),
 			status: z.string().nullish(),
 			thumbnail: z.string().nullish(),
@@ -3214,7 +4134,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.createDigitalProduct': z.looseObject({
 		product: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			title: z.string().nullish(),
 			type: z.string().nullish(),
 			status: z.string().nullish(),
@@ -3223,15 +4143,10 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 		admin_url: z.string().nullish(),
 	}),
-	'ecommerce.getProductExportLink': z.looseObject({
-		download_url: z.string(),
-		expires_at: z.string().nullish(),
-		product_count: numeric.nullish(),
-	}),
 	'ecommerce.listProducts': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				status: z.string().nullish(),
 				type: z.string().nullish(),
 			}),
@@ -3246,7 +4161,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.createPhysicalProduct': z.looseObject({
 		product: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			title: z.string().nullish(),
 			type: z.string().nullish(),
 			status: z.string().nullish(),
@@ -3257,19 +4172,21 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.previewProductTypeChange': z.looseObject({
 		type: z.string(),
-		products: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		products: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 	}),
 	'ecommerce.sortProducts': z.looseObject({
 		products_sort: z.string().nullable(),
 	}),
 	'ecommerce.attachProductImage': z.looseObject({
-		url: z.string(),
+		url: z.string().nullish(),
 		is_thumbnail: z.boolean().nullish(),
 	}),
 	'ecommerce.listSalesChannels': z.looseObject({
 		sales_channels: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				type: z.string().nullish(),
 				name: z.string().nullish(),
 			}),
@@ -3277,37 +4194,40 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.createSalesChannel': z.looseObject({
 		sales_channel: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			type: z.string().nullish(),
 			is_primary: z.boolean().nullish(),
 			is_active: z.boolean().nullish(),
-			external_id: z.string().nullish(),
+			external_id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			domain: z.string().nullish(),
 		}),
 	}),
 	'ecommerce.updateSalesChannel': z.looseObject({
 		sales_channel: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			type: z.string().nullish(),
 			is_primary: z.boolean().nullish(),
 			is_active: z.boolean().nullish(),
-			external_id: z.string().nullish(),
+			external_id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			domain: z.string().nullish(),
 		}),
 	}),
 	'ecommerce.listShippingProviders': z.looseObject({
 		data: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			}),
 		),
 	}),
 	'ecommerce.deleteShippingRate': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'ecommerce.updateShippingRate': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			amount: numeric.nullish(),
 			min_subtotal: numeric.nullish(),
@@ -3320,7 +4240,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.createShippingRate': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			amount: numeric.nullish(),
 			min_subtotal: numeric.nullish(),
@@ -3333,18 +4253,18 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.setShipping': z.looseObject({
 		shipping_option: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			amount: numeric.nullish(),
 			currency_code: z.string().nullish(),
 		}),
 		admin_url: z.string().nullish(),
 	}),
 	'ecommerce.deleteShippingZone': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'ecommerce.updateShippingZone': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			currency_code: z.string().nullish(),
 			countries: z.array(z.json()).nullish(),
@@ -3353,7 +4273,10 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.listShippingZones': z.looseObject({
 		data: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			}),
 		),
 		meta: z
 			.looseObject({
@@ -3365,7 +4288,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.createShippingZone': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			currency_code: z.string().nullish(),
 			countries: z.array(z.json()).nullish(),
@@ -3373,12 +4296,12 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	}),
 	'ecommerce.deleteStore': z.looseObject({
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		is_deleted: z.boolean().nullish(),
 	}),
 	'ecommerce.renameStore': z.looseObject({
 		store: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -3388,7 +4311,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.updateStoreSettings': z.looseObject({
 		store: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			company_name: z.string().nullish(),
 			company_email: z.string().nullish(),
 			language: z.string().nullish(),
@@ -3402,7 +4325,7 @@ export const hostingerEndpointOutputSchemas = {
 	'ecommerce.listStores': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
 			}),
@@ -3417,18 +4340,18 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.createStore': z.looseObject({
 		store: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			company_name: z.string().nullish(),
-			h_panel_id: z.string().nullish(),
+			h_panel_id: z.union([z.string(), z.number()]).nullish(),
 			created_at: z.string().nullish(),
 			default_currency_code: z.string().nullish(),
 		}),
 		sales_channel: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				type: z.string().nullish(),
-				external_id: z.string().nullish(),
+				external_id: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -3460,7 +4383,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.setTaxModel': z.looseObject({
 		store: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			company_name: z.string().nullish(),
 			company_email: z.string().nullish(),
 			language: z.string().nullish(),
@@ -3475,11 +4398,11 @@ export const hostingerEndpointOutputSchemas = {
 		data: z.array(z.looseObject({})),
 	}),
 	'ecommerce.deleteTaxRegion': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'ecommerce.updateTaxRegion': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			countries: z.array(z.json()).nullish(),
 			tax_rates: z.array(z.json()).nullish(),
@@ -3487,12 +4410,15 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.listTaxRegions': z.looseObject({
 		data: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			}),
 		),
 	}),
 	'ecommerce.createTaxRegion': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			countries: z.array(z.json()).nullish(),
 			tax_rates: z.array(z.json()).nullish(),
@@ -3500,23 +4426,27 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.setTaxRate': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			countries: z.array(z.json()).nullish(),
 			tax_rates: z.array(z.json()).nullish(),
 		}),
 	}),
 	'ecommerce.updateVariants': z.looseObject({
-		data: z.array(z.looseObject({ id: z.string().nullish() })),
+		data: z.array(
+			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+		),
 	}),
 	'ecommerce.deleteVariant': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			is_deleted: z.boolean().nullish(),
 		}),
 	}),
 	'ecommerce.listVariants': z.looseObject({
-		data: z.array(z.looseObject({ id: z.string().nullish() })),
+		data: z.array(
+			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+		),
 		meta: z
 			.looseObject({
 				current_page: numeric.nullish(),
@@ -3527,7 +4457,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.createVariant': z.looseObject({
 		data: z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			title: z.string().nullish(),
 			sku: z.string().nullish(),
 			options: z.array(z.json()).nullish(),
@@ -3538,8 +4468,8 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.getWebhook': z.looseObject({
 		endpoint: z.looseObject({
-			id: z.string().nullish(),
-			store_id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
 			url: z.string().nullish(),
 			events: z.array(z.string()).nullish(),
 			sales_channel_ids: z.array(z.string()).nullish(),
@@ -3554,12 +4484,12 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	}),
 	'ecommerce.deleteWebhook': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'ecommerce.updateWebhook': z.looseObject({
 		endpoint: z.looseObject({
-			id: z.string().nullish(),
-			store_id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
 			url: z.string().nullish(),
 			events: z.array(z.string()).nullish(),
 			sales_channel_ids: z.array(z.string()).nullish(),
@@ -3576,15 +4506,15 @@ export const hostingerEndpointOutputSchemas = {
 	'ecommerce.listWebhooks': z.looseObject({
 		endpoints: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 			}),
 		),
 	}),
 	'ecommerce.createWebhook': z.looseObject({
 		endpoint: z.looseObject({
-			id: z.string().nullish(),
-			store_id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			store_id: z.union([z.string(), z.number()]).nullish(),
 			url: z.string().nullish(),
 			events: z.array(z.string()).nullish(),
 			sales_channel_ids: z.array(z.string()).nullish(),
@@ -3600,12 +4530,15 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'ecommerce.listWebhookSamples': z.looseObject({
 		samples: z.array(
-			z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				type: z.string().nullish(),
+			}),
 		),
 	}),
 	'ecommerce.sendWebhookTest': z.looseObject({
 		test: z.looseObject({
-			event_id: z.string().nullish(),
+			event_id: z.union([z.string(), z.number()]).nullish(),
 			event_type: z.string().nullish(),
 			status_code: numeric.nullish(),
 			duration_ms: numeric.nullish(),
@@ -3614,14 +4547,14 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	}),
 	'gpu.getInstance': z.looseObject({
-		id: numeric.nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		status: z.string(),
 		action_lock: z.string().nullish(),
 		action_lock_reason: z.string().nullish(),
 		pool: z
 			.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				gpus: numeric.nullish(),
 				vram: numeric.nullish(),
@@ -3631,7 +4564,7 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 		pool_instance: z
 			.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				description: z.string().nullish(),
 				cpu_cores: numeric.nullish(),
@@ -3642,23 +4575,28 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 		os_template: z
 			.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				kb_url: z.string().nullish(),
 			})
 			.nullish(),
-		llm_model_variant: z.looseObject({ id: numeric.nullish() }).nullish(),
+		llm_model_variant: z
+			.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+			.nullish(),
 		ssh_keys: z
 			.array(
-				z.looseObject({ id: numeric.nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 	}),
-	'gpu.deleteInstance': z.looseObject({ message: z.string() }),
-	'gpu.deleteExposedService': z.looseObject({ message: z.string() }),
+	'gpu.deleteInstance': z.looseObject({ message: z.string().nullish() }),
+	'gpu.deleteExposedService': z.looseObject({ message: z.string().nullish() }),
 	'gpu.listExposedServices': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			hostname: z.string().nullish(),
 			internal_port: numeric.nullish(),
@@ -3667,30 +4605,36 @@ export const hostingerEndpointOutputSchemas = {
 			type: z.string().nullish(),
 		}),
 	),
-	'gpu.exposeService': z.looseObject({ message: z.string() }),
+	'gpu.exposeService': z.looseObject({ message: z.string().nullish() }),
 	'gpu.listInstances': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			status: z.string().nullish(),
 			action_lock: z.string().nullish(),
 			action_lock_reason: z.string().nullish(),
 			pool: z
 				.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					region: z.json().nullish(),
 				})
 				.nullish(),
 			pool_instance: z
-				.looseObject({ id: numeric.nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			os_template: z
-				.looseObject({ id: numeric.nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 		}),
 	),
-	'gpu.createInstance': z.looseObject({ message: z.string() }),
+	'gpu.createInstance': z.looseObject({ message: z.string().nullish() }),
 	'gpu.getMetrics': z.array(
 		z.looseObject({
 			timestamp: numeric.nullish(),
@@ -3703,7 +4647,7 @@ export const hostingerEndpointOutputSchemas = {
 	),
 	'gpu.listInstanceTypes': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			cpu_cores: numeric.nullish(),
@@ -3714,14 +4658,14 @@ export const hostingerEndpointOutputSchemas = {
 	),
 	'gpu.listOsTemplates': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			kb_url: z.string().nullish(),
 		}),
 	),
 	'gpu.listPools': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			gpus: numeric.nullish(),
 			vram: numeric.nullish(),
@@ -3730,15 +4674,18 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'horizons.cloneWebsite': z.looseObject({
-		website_url: z.string(),
-		website_id: z.string().nullish(),
+		website_url: z.string().nullish(),
+		website_id: z.union([z.string(), z.number()]).nullish(),
 		task: z
-			.looseObject({ id: z.string().nullish(), state: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				state: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'horizons.listWebsites': z.array(
 		z.looseObject({
-			website_id: z.string().nullish(),
+			website_id: z.union([z.string(), z.number()]).nullish(),
 			description: z.string().nullish(),
 			domain: z.string().nullish(),
 			status: z.string().nullish(),
@@ -3747,22 +4694,28 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'horizons.createWebsite': z.looseObject({
-		website_url: z.string(),
-		website_id: z.string().nullish(),
+		website_url: z.string().nullish(),
+		website_id: z.union([z.string(), z.number()]).nullish(),
 		task: z
-			.looseObject({ id: z.string().nullish(), state: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				state: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'horizons.editWebsite': z.looseObject({
-		website_url: z.string(),
-		website_id: z.string().nullish(),
+		website_url: z.string().nullish(),
+		website_id: z.union([z.string(), z.number()]).nullish(),
 		task: z
-			.looseObject({ id: z.string().nullish(), state: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				state: z.string().nullish(),
+			})
 			.nullish(),
 	}),
 	'horizons.listBackups': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			created_at: z.string().nullish(),
 			size_bytes: numeric.nullish(),
 		}),
@@ -3771,7 +4724,7 @@ export const hostingerEndpointOutputSchemas = {
 		status: z.string(),
 		published_url: z.string().nullish(),
 		website_url: z.string().nullish(),
-		website_id: z.string().nullish(),
+		website_id: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'horizons.getWebsite': z.looseObject({
 		website_url: z.string().nullish(),
@@ -3783,7 +4736,7 @@ export const hostingerEndpointOutputSchemas = {
 		has_ecommerce_store: z.boolean().nullish(),
 	}),
 	'horizons.getBuildTask': z.looseObject({
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		reason_code: z.string().nullish(),
@@ -3791,30 +4744,30 @@ export const hostingerEndpointOutputSchemas = {
 		summary: z.string().nullish(),
 	}),
 	'hosting.createBackup': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		status: z.string(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		error: z.string().nullish(),
-		archive_id: z.string().nullish(),
-		snapshot_id: z.string().nullish(),
+		archive_id: z.union([z.string(), z.number()]).nullish(),
+		snapshot_id: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'hosting.listBackupRequests': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			type: z.string().nullish(),
 			status: z.string().nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
 			error: z.string().nullish(),
-			archive_id: z.string().nullish(),
-			snapshot_id: z.string().nullish(),
+			archive_id: z.union([z.string(), z.number()]).nullish(),
+			snapshot_id: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
 	'hosting.listRestores': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			snapshot_name: z.string().nullish(),
 			domain: z.string().nullish(),
 			paths: z.array(z.string()).nullish(),
@@ -3830,8 +4783,8 @@ export const hostingerEndpointOutputSchemas = {
 	),
 	'hosting.listBackupSnapshots': z.array(
 		z.looseObject({
-			archive_id: z.string().nullish(),
-			snapshot_id: z.string().nullish(),
+			archive_id: z.union([z.string(), z.number()]).nullish(),
+			snapshot_id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			type: z.string().nullish(),
 			origin: z.string().nullish(),
@@ -3839,49 +4792,65 @@ export const hostingerEndpointOutputSchemas = {
 			size_bytes: numeric.nullish(),
 		}),
 	),
-	'hosting.restoreDatabase': z.looseObject({ id: numeric }),
-	'hosting.restoreFiles': z.looseObject({ id: numeric }),
-	'hosting.clearCache': z.looseObject({ message: z.string() }),
+	'hosting.restoreDatabase': z.looseObject({
+		id: z.union([z.string(), z.number()]),
+	}),
+	'hosting.restoreFiles': z.looseObject({
+		id: z.union([z.string(), z.number()]),
+	}),
+	'hosting.clearCache': z.looseObject({ message: z.string().nullish() }),
 	'hosting.getCacheStatus': z.looseObject({
 		is_enabled: z.boolean(),
 		is_cacheless_mode_enabled: z.boolean().nullish(),
 	}),
 	'hosting.toggleCachelessMode': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
-	'hosting.toggleCache': z.looseObject({ message: z.string() }),
-	'hosting.disableCdn': z.looseObject({ message: z.string() }),
-	'hosting.enableCdn': z.looseObject({ message: z.string() }),
-	'hosting.purgeCdnCache': z.looseObject({ message: z.string() }),
+	'hosting.toggleCache': z.looseObject({ message: z.string().nullish() }),
+	'hosting.disableCdn': z.looseObject({ message: z.string().nullish() }),
+	'hosting.enableCdn': z.looseObject({ message: z.string().nullish() }),
+	'hosting.purgeCdnCache': z.looseObject({ message: z.string().nullish() }),
 	'hosting.getCdnStatus': z.looseObject({ is_enabled: z.boolean() }),
 	'hosting.generateWebsiteImages': z.looseObject({
-		generation_id: z.string().nullish(),
+		generation_id: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		status: z.string(),
 		result: z.looseObject({}).nullish(),
 	}),
 	'hosting.getWebsiteImages': z.looseObject({
-		generation_id: z.string().nullish(),
+		generation_id: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		status: z.string(),
-		result: z.looseObject({}).nullish(),
+		result: z
+			.looseObject({
+				images: z
+					.array(
+						z.object({
+							width: numeric.nullish(),
+							height: numeric.nullish(),
+							file: FileOutputSchema,
+						}),
+					)
+					.optional(),
+			})
+			.nullish(),
 	}),
 	'hosting.listCronJobs': z.array(
 		z.looseObject({
-			uid: z.string().nullish(),
+			uid: z.union([z.string(), z.number()]).nullish(),
 			username: z.string().nullish(),
 			time: z.string().nullish(),
 			command: z.string().nullish(),
 		}),
 	),
 	'hosting.createCronJob': z.looseObject({
-		uid: z.string(),
+		uid: z.union([z.string(), z.number()]),
 		username: z.string().nullish(),
 		time: z.string().nullish(),
 		command: z.string().nullish(),
 	}),
 	'hosting.deleteCronJob': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.getCronJobOutput': z.looseObject({ output: z.string() }),
 	'hosting.listDatabases': z.looseObject({
@@ -3900,16 +4869,16 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'hosting.createDatabase': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.deleteDatabase': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.createRemoteConnection': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.deleteRemoteConnection': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.listRemoteConnections': z.array(
 		z.looseObject({
@@ -3918,7 +4887,7 @@ export const hostingerEndpointOutputSchemas = {
 			ip: z.string().nullish(),
 		}),
 	),
-	'hosting.repairDatabase': z.looseObject({ message: z.string() }),
+	'hosting.repairDatabase': z.looseObject({ message: z.string().nullish() }),
 	'hosting.setUpDatabase': z.looseObject({
 		database: z.looseObject({
 			name: z.string().nullish(),
@@ -3936,7 +4905,7 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'hosting.generateFreeSubdomain': z.looseObject({
-		domain: z.string(),
+		domain: z.string().nullish(),
 	}),
 	'hosting.listParkedDomains': z.array(
 		z.looseObject({
@@ -3948,10 +4917,10 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'hosting.parkDomain': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.removeParkedDomain': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.listSubdomains': z.array(
 		z.looseObject({
@@ -3963,14 +4932,13 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'hosting.createSubdomain': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.verifyDomainOwnership': z.looseObject({
 		domain: z.string(),
 		is_accessible: z.boolean().nullish(),
 		txt_to_verify: z.string().nullish(),
 	}),
-	'hosting.createUploadUrl': z.looseObject({ url: z.string() }),
 	'hosting.listFiles': z.looseObject({
 		path: z.string().nullish(),
 		items: z.array(
@@ -3982,15 +4950,12 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'hosting.getFileContent': z.looseObject({
 		path: z.string().nullish(),
-		content: z.string().nullish(),
-		from_line: numeric.nullish(),
-		total_lines: numeric.nullish(),
-		size_bytes: numeric.nullish(),
+		file: FileOutputSchema,
 	}),
 	'hosting.listGitDeployments': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				uuid: z.string().nullish(),
+				uuid: z.union([z.string(), z.number()]).nullish(),
 				state: z.string().nullish(),
 				created_at: z.string().nullish(),
 			}),
@@ -4004,7 +4969,7 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'hosting.getGitDeploymentSettings': z.looseObject({
-		installation_uuid: z.string().nullish(),
+		installation_uuid: z.union([z.string(), z.number()]).nullish(),
 		is_enabled: z.boolean().nullish(),
 		owner: z.string().nullish(),
 		repository: z.string().nullish(),
@@ -4013,10 +4978,10 @@ export const hostingerEndpointOutputSchemas = {
 		source_directory: z.string().nullish(),
 	}),
 	'hosting.updateGitDeploymentSettings': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.deleteGitDeploymentSettings': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.getGitDeploymentLogs': z.looseObject({
 		logs: z.string().nullable(),
@@ -4024,7 +4989,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'hosting.listGitInstallations': z.array(
 		z.looseObject({
-			uuid: z.string().nullish(),
+			uuid: z.union([z.string(), z.number()]).nullish(),
 			provider: z.string().nullish(),
 			account_login: z.string().nullish(),
 			account_type: z.string().nullish(),
@@ -4037,7 +5002,7 @@ export const hostingerEndpointOutputSchemas = {
 	),
 	'hosting.listInstallationRepositories': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			full_name: z.string().nullish(),
 			owner: z.string().nullish(),
@@ -4066,12 +5031,12 @@ export const hostingerEndpointOutputSchemas = {
 		public_key: z.string().nullable(),
 	}),
 	'hosting.submitBuildReport': z.looseObject({
-		id: numeric,
-		run_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		run_id: z.union([z.string(), z.number()]).nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'hosting.getJob': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		operation_name: z.string().nullish(),
 		status: z.string(),
 		error: z.looseObject({ message: z.string().nullish() }).nullish(),
@@ -4081,7 +5046,7 @@ export const hostingerEndpointOutputSchemas = {
 	'hosting.listNodeBuilds': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				uuid: z.string().nullish(),
+				uuid: z.union([z.string(), z.number()]).nullish(),
 				state: z.string().nullish(),
 				created_at: z.string().nullish(),
 			}),
@@ -4095,7 +5060,7 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'hosting.startNodeBuild': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		state: z.string().nullish(),
 		options: z.looseObject({}).nullish(),
 		created_at: z.string().nullish(),
@@ -4148,7 +5113,7 @@ export const hostingerEndpointOutputSchemas = {
 		solution: z.string().nullish(),
 	}),
 	'hosting.getNodeBuild': z.looseObject({
-		uuid: z.string(),
+		uuid: z.union([z.string(), z.number()]),
 		state: z.string().nullish(),
 		options: z.looseObject({}).nullish(),
 		created_at: z.string().nullish(),
@@ -4165,10 +5130,10 @@ export const hostingerEndpointOutputSchemas = {
 		last_deployed_at: z.string().nullish(),
 	}),
 	'hosting.clearRuntimeLogs': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.restartNodeApp': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.listNodeVulnerabilities': z.array(
 		z.looseObject({
@@ -4177,7 +5142,7 @@ export const hostingerEndpointOutputSchemas = {
 			is_direct: z.boolean().nullish(),
 			is_patchable: z.boolean().nullish(),
 			fix_version: z.string().nullish(),
-			vulnerability_id: z.string().nullish(),
+			vulnerability_id: z.union([z.string(), z.number()]).nullish(),
 			severity: z.string().nullish(),
 			title: z.string().nullish(),
 			description: z.string().nullish(),
@@ -4190,7 +5155,7 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'hosting.patchNodeVulnerabilities': z.looseObject({
-		pr_url: z.string(),
+		pr_url: z.string().nullish(),
 		pr_number: numeric.nullish(),
 		head_branch: z.string().nullish(),
 		patched_vulnerability_ids: z.array(z.string()).nullish(),
@@ -4218,7 +5183,7 @@ export const hostingerEndpointOutputSchemas = {
 	'hosting.listOrders': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 				status: z.string().nullish(),
 			}),
@@ -4231,7 +5196,9 @@ export const hostingerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'hosting.resetPhpExtensions': z.looseObject({ message: z.string() }),
+	'hosting.resetPhpExtensions': z.looseObject({
+		message: z.string().nullish(),
+	}),
 	'hosting.getPhpDetails': z.looseObject({
 		php_version: z.string().nullish(),
 		php_version_full: z.string().nullish(),
@@ -4246,11 +5213,11 @@ export const hostingerEndpointOutputSchemas = {
 		conflicting_extensions: z.array(z.array(z.string())).nullish(),
 	}),
 	'hosting.updatePhpExtensions': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
-	'hosting.updatePhpOptions': z.looseObject({ message: z.string() }),
+	'hosting.updatePhpOptions': z.looseObject({ message: z.string().nullish() }),
 	'hosting.getPocketBase': z.looseObject({
-		instance_id: z.string().nullish(),
+		instance_id: z.union([z.string(), z.number()]).nullish(),
 		domain: z.string().nullish(),
 		api_url: z.string().nullish(),
 		admin_url: z.string().nullish(),
@@ -4261,7 +5228,7 @@ export const hostingerEndpointOutputSchemas = {
 		next_steps: z.array(z.string()).nullish(),
 	}),
 	'hosting.createPocketBase': z.looseObject({
-		instance_id: z.string().nullish(),
+		instance_id: z.union([z.string(), z.number()]).nullish(),
 		domain: z.string().nullish(),
 		api_url: z.string().nullish(),
 		admin_url: z.string().nullish(),
@@ -4271,11 +5238,11 @@ export const hostingerEndpointOutputSchemas = {
 		next_steps: z.array(z.string()).nullish(),
 	}),
 	'hosting.deletePocketBase': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.listPocketBaseBackends': z.array(
 		z.looseObject({
-			instance_id: z.string().nullish(),
+			instance_id: z.union([z.string(), z.number()]).nullish(),
 			domain: z.string().nullish(),
 			api_url: z.string().nullish(),
 			admin_url: z.string().nullish(),
@@ -4288,7 +5255,7 @@ export const hostingerEndpointOutputSchemas = {
 	),
 	'hosting.setPocketBaseSuperuser': z.looseObject({
 		superuser_password: z.string().optional(),
-		domain: z.string(),
+		domain: z.string().nullish(),
 		superuser_email: z.string().nullish(),
 	}),
 	'hosting.listRedirects': z.looseObject({
@@ -4302,11 +5269,11 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'hosting.createRedirect': z.looseObject({
-		from: z.string(),
+		from: z.string().nullish(),
 		to: z.string().nullish(),
 	}),
 	'hosting.deleteRedirect': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'hosting.listNotices': z.looseObject({
 		data: z.array(
@@ -4320,8 +5287,8 @@ export const hostingerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'hosting.disableSsh': z.looseObject({ message: z.string() }),
-	'hosting.enableSsh': z.looseObject({ message: z.string() }),
+	'hosting.disableSsh': z.looseObject({ message: z.string().nullish() }),
+	'hosting.enableSsh': z.looseObject({ message: z.string().nullish() }),
 	'hosting.listSshKeys': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
@@ -4330,15 +5297,15 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'hosting.addSshKey': z.looseObject({
-		name: z.string(),
+		name: z.string().nullish(),
 		public_key: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
-	'hosting.deleteSshKey': z.looseObject({ message: z.string() }),
+	'hosting.deleteSshKey': z.looseObject({ message: z.string().nullish() }),
 	'hosting.getSshStatus': z.looseObject({
 		is_enabled: z.boolean(),
 	}),
-	'hosting.installSsl': z.looseObject({ message: z.string() }),
+	'hosting.installSsl': z.looseObject({ message: z.string().nullish() }),
 	'hosting.getSslStatus': z.looseObject({
 		status: z.string(),
 		provider: z.string().nullish(),
@@ -4348,9 +5315,9 @@ export const hostingerEndpointOutputSchemas = {
 		last_error: z.string().nullish(),
 	}),
 	'hosting.toggleHttpsRedirect': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
-	'hosting.uninstallSsl': z.looseObject({ message: z.string() }),
+	'hosting.uninstallSsl': z.looseObject({ message: z.string().nullish() }),
 	'hosting.listWebsites': z.looseObject({
 		data: z.array(z.looseObject({ created_at: z.string().nullish() })),
 		meta: z
@@ -4361,20 +5328,22 @@ export const hostingerEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'hosting.deleteWebsite': z.looseObject({ message: z.string() }),
+	'hosting.deleteWebsite': z.looseObject({ message: z.string().nullish() }),
 	'hosting.getErrorLogs': z.looseObject({
 		logs: z.array(z.string()),
 	}),
 	'hosting.deleteSubdomain': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
-	'hosting.updatePhpVersion': z.looseObject({ job_id: z.string() }),
+	'hosting.updatePhpVersion': z.looseObject({
+		job_id: z.union([z.string(), z.number()]),
+	}),
 	'hosting.deployStaticArchive': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'managedApps.getAction': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -4382,7 +5351,7 @@ export const hostingerEndpointOutputSchemas = {
 	'managedApps.listActions': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				state: z.string().nullish(),
 				created_at: z.string().nullish(),
 			}),
@@ -4404,15 +5373,15 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'managedApps.delete': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.deploy': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -4422,7 +5391,10 @@ export const hostingerEndpointOutputSchemas = {
 			project_name: z.string().nullish(),
 			state: z.string().nullish(),
 			application: z
-				.looseObject({ id: numeric.nullish(), name: z.string().nullish() })
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				})
 				.nullish(),
 			created_at: z.string().nullish(),
 			updated_at: z.string().nullish(),
@@ -4435,44 +5407,44 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'managedApps.restart': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.runAction': z.record(z.string(), z.json()),
 	'managedApps.saveSettings': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.start': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.stop': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.update': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.listBackups': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			type: z.string().nullish(),
 			state: z.string().nullish(),
 			size: numeric.nullish(),
@@ -4481,14 +5453,14 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'managedApps.restoreBackup': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.getCatalogItem': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		slug: z.string().nullish(),
 		category: z.string().nullish(),
@@ -4510,7 +5482,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'managedApps.listCatalogItems': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			slug: z.string().nullish(),
 			category: z.string().nullish(),
@@ -4525,7 +5497,7 @@ export const hostingerEndpointOutputSchemas = {
 	),
 	'managedApps.listDataCenters': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			code: z.string().nullish(),
 			name: z.string().nullish(),
 			city: z.string().nullish(),
@@ -4534,7 +5506,7 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'managedApps.renameFirewall': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		is_enabled: z.boolean().nullish(),
 		is_synced: z.boolean().nullish(),
@@ -4542,7 +5514,7 @@ export const hostingerEndpointOutputSchemas = {
 		rules: z
 			.array(
 				z.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 				}),
 			)
@@ -4551,29 +5523,29 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'managedApps.removeFirewall': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.deactivateFirewall': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.activateFirewall': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.listFirewalls': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			is_enabled: z.boolean().nullish(),
 			is_synced: z.boolean().nullish(),
@@ -4584,7 +5556,7 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'managedApps.createFirewall': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		is_enabled: z.boolean().nullish(),
 		is_synced: z.boolean().nullish(),
@@ -4592,7 +5564,7 @@ export const hostingerEndpointOutputSchemas = {
 		rules: z
 			.array(
 				z.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 				}),
 			)
@@ -4601,7 +5573,7 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'managedApps.editFirewallRule': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		is_enabled: z.boolean().nullish(),
 		is_synced: z.boolean().nullish(),
@@ -4609,7 +5581,7 @@ export const hostingerEndpointOutputSchemas = {
 		rules: z
 			.array(
 				z.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 				}),
 			)
@@ -4618,7 +5590,7 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'managedApps.removeFirewallRule': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		is_enabled: z.boolean().nullish(),
 		is_synced: z.boolean().nullish(),
@@ -4626,7 +5598,7 @@ export const hostingerEndpointOutputSchemas = {
 		rules: z
 			.array(
 				z.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 				}),
 			)
@@ -4635,7 +5607,7 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'managedApps.addFirewallRule': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		is_enabled: z.boolean().nullish(),
 		is_synced: z.boolean().nullish(),
@@ -4643,7 +5615,7 @@ export const hostingerEndpointOutputSchemas = {
 		rules: z
 			.array(
 				z.looseObject({
-					id: numeric.nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					created_at: z.string().nullish(),
 				}),
 			)
@@ -4652,44 +5624,47 @@ export const hostingerEndpointOutputSchemas = {
 		updated_at: z.string().nullish(),
 	}),
 	'managedApps.syncFirewalls': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.getSnapshot': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 		expires_at: z.string().nullish(),
 	}),
 	'managedApps.takeSnapshot': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.deleteSnapshot': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.restoreSnapshot': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.getVirtualMachine': z.looseObject({
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		hostname: z.string().nullish(),
 		data_center: z
-			.looseObject({ id: numeric.nullish(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		state: z.string().nullish(),
 		action_lock: z.string().nullish(),
@@ -4711,7 +5686,7 @@ export const hostingerEndpointOutputSchemas = {
 	}),
 	'managedApps.listVirtualMachines': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			hostname: z.string().nullish(),
 			data_center: z.json().nullish(),
 			state: z.string().nullish(),
@@ -4732,43 +5707,43 @@ export const hostingerEndpointOutputSchemas = {
 		points: z.array(z.looseObject({})).nullish(),
 	}),
 	'managedApps.recreateWithApp': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.moveToDataCenter': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.forceRestart': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.setUpVirtualMachine': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'managedApps.powerOn': z.looseObject({
-		id: numeric,
-		virtual_machine_id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]),
+		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
 		action: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'vps.listDataCenters': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			location: z.string().nullish(),
 			city: z.string().nullish(),
@@ -4776,32 +5751,34 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'vps.activateFirewall': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.deactivateFirewall': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.getFirewall': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		is_synced: z.boolean().nullish(),
-		rules: z.array(z.looseObject({ id: numeric.nullish() })).nullish(),
+		rules: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'vps.deleteFirewall': z.looseObject({ message: z.string() }),
+	'vps.deleteFirewall': z.looseObject({ message: z.string().nullish() }),
 	'vps.listFirewalls': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				created_at: z.string().nullish(),
 			}),
@@ -4815,32 +5792,36 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'vps.createFirewall': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		is_synced: z.boolean().nullish(),
-		rules: z.array(z.looseObject({ id: numeric.nullish() })).nullish(),
+		rules: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.updateFirewallRule': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		action: z.string().nullish(),
 		protocol: z.string().nullish(),
 		port: z.string().nullish(),
 		source: z.string().nullish(),
 		source_detail: z.string().nullish(),
 	}),
-	'vps.deleteFirewallRule': z.looseObject({ message: z.string() }),
+	'vps.deleteFirewallRule': z.looseObject({ message: z.string().nullish() }),
 	'vps.replaceFirewallRules': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		is_synced: z.boolean().nullish(),
-		rules: z.array(z.looseObject({ id: numeric.nullish() })).nullish(),
+		rules: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.createFirewallRule': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		action: z.string().nullish(),
 		protocol: z.string().nullish(),
 		port: z.string().nullish(),
@@ -4848,24 +5829,24 @@ export const hostingerEndpointOutputSchemas = {
 		source_detail: z.string().nullish(),
 	}),
 	'vps.syncFirewall': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'vps.getTemplate': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		description: z.string().nullish(),
 		documentation: z.string().nullish(),
 	}),
 	'vps.listTemplates': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			documentation: z.string().nullish(),
 		}),
 	),
 	'vps.getAction': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -4874,7 +5855,7 @@ export const hostingerEndpointOutputSchemas = {
 	'vps.listActions': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				state: z.string().nullish(),
 				created_at: z.string().nullish(),
@@ -4893,7 +5874,7 @@ export const hostingerEndpointOutputSchemas = {
 		actions_lock: z.string().nullish(),
 	}),
 	'vps.deleteBackup': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -4902,7 +5883,7 @@ export const hostingerEndpointOutputSchemas = {
 	'vps.listBackups': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				id: numeric.nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				created_at: z.string().nullish(),
 			}),
 		),
@@ -4915,13 +5896,13 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'vps.restoreBackup': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'vps.removeCpuLimit': z.looseObject({ message: z.string() }),
+	'vps.removeCpuLimit': z.looseObject({ message: z.string().nullish() }),
 	'vps.listCpuSnapshots': z.array(
 		z.looseObject({
 			command: z.string().nullish(),
@@ -4930,24 +5911,24 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'vps.setHostname': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.resetHostname': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.get': z.looseObject({
-		id: numeric,
-		firewall_group_id: numeric.nullish(),
-		subscription_id: z.string().nullish(),
-		data_center_id: numeric.nullish(),
+		id: z.union([z.string(), z.number()]),
+		firewall_group_id: z.union([z.string(), z.number()]).nullish(),
+		subscription_id: z.union([z.string(), z.number()]).nullish(),
+		data_center_id: z.union([z.string(), z.number()]).nullish(),
 		plan: z.string().nullish(),
 		hostname: z.string().nullish(),
 		state: z.string().nullish(),
@@ -4961,16 +5942,19 @@ export const hostingerEndpointOutputSchemas = {
 		ipv4: z.array(z.json()).nullish(),
 		ipv6: z.array(z.json()).nullish(),
 		template: z
-			.looseObject({ id: numeric.nullish(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'vps.list': z.array(
 		z.looseObject({
-			id: numeric.nullish(),
-			firewall_group_id: numeric.nullish(),
-			subscription_id: z.string().nullish(),
-			data_center_id: numeric.nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			firewall_group_id: z.union([z.string(), z.number()]).nullish(),
+			subscription_id: z.union([z.string(), z.number()]).nullish(),
+			data_center_id: z.union([z.string(), z.number()]).nullish(),
 			plan: z.string().nullish(),
 			hostname: z.string().nullish(),
 			state: z.string().nullish(),
@@ -4987,41 +5971,51 @@ export const hostingerEndpointOutputSchemas = {
 			created_at: z.string().nullish(),
 		}),
 	),
-	'vps.purchase': z.looseObject({
-		order: z.looseObject({
-			id: numeric.nullish(),
+	'vps.purchase': z.union([
+		z.looseObject({
+			order: z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				subscription_id: z.union([z.string(), z.number()]).nullish(),
+				status: z.string().nullish(),
+				currency: z.string().nullish(),
+				subtotal: numeric.nullish(),
+				total: numeric.nullish(),
+				billing_address: z
+					.looseObject({ state: z.string().nullish() })
+					.nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+			}),
+			virtual_machine: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					firewall_group_id: z.union([z.string(), z.number()]).nullish(),
+					subscription_id: z.union([z.string(), z.number()]).nullish(),
+					data_center_id: z.union([z.string(), z.number()]).nullish(),
+					plan: z.string().nullish(),
+					hostname: z.string().nullish(),
+					state: z.string().nullish(),
+					actions_lock: z.string().nullish(),
+					cpus: numeric.nullish(),
+					memory: numeric.nullish(),
+					disk: numeric.nullish(),
+					bandwidth: numeric.nullish(),
+					ns1: z.string().nullish(),
+					ns2: z.string().nullish(),
+					ipv4: z.json().nullish(),
+					ipv6: z.json().nullish(),
+					template: z.json().nullish(),
+					created_at: z.string().nullish(),
+				})
+				.nullish(),
+		}),
+		z.looseObject({
+			id: z.union([z.string(), z.number()]),
 			subscription_id: z.string().nullish(),
 			status: z.string().nullish(),
-			currency: z.string().nullish(),
-			subtotal: numeric.nullish(),
-			total: numeric.nullish(),
-			billing_address: z.looseObject({ state: z.string().nullish() }).nullish(),
-			created_at: z.string().nullish(),
-			updated_at: z.string().nullish(),
+			message: z.string().nullish(),
 		}),
-		virtual_machine: z
-			.looseObject({
-				id: numeric.nullish(),
-				firewall_group_id: numeric.nullish(),
-				subscription_id: z.string().nullish(),
-				data_center_id: numeric.nullish(),
-				plan: z.string().nullish(),
-				hostname: z.string().nullish(),
-				state: z.string().nullish(),
-				actions_lock: z.string().nullish(),
-				cpus: numeric.nullish(),
-				memory: numeric.nullish(),
-				disk: numeric.nullish(),
-				bandwidth: numeric.nullish(),
-				ns1: z.string().nullish(),
-				ns2: z.string().nullish(),
-				ipv4: z.json().nullish(),
-				ipv6: z.json().nullish(),
-				template: z.json().nullish(),
-				created_at: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+	]),
 	'vps.getScanMetrics': z.looseObject({
 		records: numeric.nullish(),
 		malicious: numeric.nullish(),
@@ -5031,59 +6025,59 @@ export const hostingerEndpointOutputSchemas = {
 		scan_ended_at: z.string().nullish(),
 	}),
 	'vps.installMonarx': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.uninstallMonarx': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.setNameservers': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.createPtrRecord': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.deletePtrRecord': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.recreate': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.restart': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.setUp': z.looseObject({
-		id: numeric,
-		firewall_group_id: numeric.nullish(),
-		subscription_id: z.string().nullish(),
-		data_center_id: numeric.nullish(),
+		id: z.union([z.string(), z.number()]),
+		firewall_group_id: z.union([z.string(), z.number()]).nullish(),
+		subscription_id: z.union([z.string(), z.number()]).nullish(),
+		data_center_id: z.union([z.string(), z.number()]).nullish(),
 		plan: z.string().nullish(),
 		hostname: z.string().nullish(),
 		state: z.string().nullish(),
@@ -5097,46 +6091,49 @@ export const hostingerEndpointOutputSchemas = {
 		ipv4: z.array(z.json()).nullish(),
 		ipv6: z.array(z.json()).nullish(),
 		template: z
-			.looseObject({ id: numeric.nullish(), name: z.string().nullish() })
+			.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			})
 			.nullish(),
 		created_at: z.string().nullish(),
 	}),
 	'vps.getSnapshot': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		restore_time: numeric.nullish(),
 		created_at: z.string().nullish(),
 		expires_at: z.string().nullish(),
 	}),
 	'vps.createSnapshot': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.deleteSnapshot': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.restoreSnapshot': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.start': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
 	'vps.stop': z.looseObject({
-		id: numeric,
+		id: z.union([z.string(), z.number()]),
 		name: z.string().nullish(),
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -5148,7 +6145,7 @@ export const hostingerEndpointOutputSchemas = {
 		points: z.array(z.looseObject({})).nullish(),
 	}),
 	'wordpress.generateImages': z.looseObject({
-		generation_id: z.string().nullish(),
+		generation_id: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		status: z.string(),
 		result: z
@@ -5160,38 +6157,44 @@ export const hostingerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'wordpress.getGenerationResult': z.looseObject({
-		generation_id: z.string().nullish(),
+		generation_id: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		status: z.string(),
 		result: z
-			.union([
-				z.looseObject({}),
-				z.looseObject({}),
-				z.record(z.string(), z.json()),
-			])
+			.looseObject({
+				images: z
+					.array(
+						z.object({
+							width: numeric.nullish(),
+							height: numeric.nullish(),
+							file: FileOutputSchema,
+						}),
+					)
+					.optional(),
+			})
 			.nullish(),
 	}),
 	'wordpress.getAiStatus': z.looseObject({
 		is_llmstxt_enabled: z.boolean().nullable(),
 		is_web2agent_enabled: z.boolean().nullish(),
 	}),
-	'wordpress.setAiStatus': z.looseObject({ message: z.string() }),
+	'wordpress.setAiStatus': z.looseObject({ message: z.string().nullish() }),
 	'wordpress.validateInstallations': z.array(
 		z.looseObject({
-			software_id: z.string().nullish(),
+			software_id: z.union([z.string(), z.number()]).nullish(),
 			is_valid: z.boolean().nullish(),
 		}),
 	),
 	'wordpress.detectInstallations': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'wordpress.importWebsite': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
-	'wordpress.install': z.looseObject({ message: z.string() }),
+	'wordpress.install': z.looseObject({ message: z.string().nullish() }),
 	'wordpress.listInstallations': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			username: z.string().nullish(),
 			domain: z.string().nullish(),
 			site_title: z.string().nullish(),
@@ -5213,7 +6216,7 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'wordpress.resetSiteUrl': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'wordpress.getSiteUrl': z.looseObject({
 		site_url: z.string().nullable(),
@@ -5223,9 +6226,11 @@ export const hostingerEndpointOutputSchemas = {
 		version: z.string(),
 		vulnerabilities: z.array(z.looseObject({})).nullish(),
 	}),
-	'wordpress.updateCore': z.looseObject({ job_id: z.string() }),
+	'wordpress.updateCore': z.looseObject({
+		job_id: z.union([z.string(), z.number()]),
+	}),
 	'wordpress.purgeLiteSpeedCache': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'wordpress.getLiteSpeedStatus': z.looseObject({
 		is_installed: z.boolean(),
@@ -5235,13 +6240,13 @@ export const hostingerEndpointOutputSchemas = {
 		status: z.string(),
 	}),
 	'wordpress.toggleMaintenance': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'wordpress.getMemcachedStatus': z.looseObject({
 		status: z.string(),
 	}),
 	'wordpress.deactivatePlugin': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'wordpress.listAvailablePlugins': z.array(
 		z.looseObject({
@@ -5285,13 +6290,13 @@ export const hostingerEndpointOutputSchemas = {
 		is_installed: z.boolean(),
 	}),
 	'wordpress.updatePlugins': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'wordpress.activateTheme': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'wordpress.installTheme': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'wordpress.listInstalledThemes': z.array(
 		z.looseObject({
@@ -5316,33 +6321,65 @@ export const hostingerEndpointOutputSchemas = {
 		}),
 	),
 	'wordpress.updateThemes': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 	}),
 	'wordpress.deleteInstallation': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'wordpress.toggleMemcached': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'wordpress.activatePlugin': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'wordpress.deployPlugin': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'wordpress.installPlugins': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'wordpress.uninstallPlugins': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'wordpress.updateHostingerPlugin': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'wordpress.deployTheme': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
 	'wordpress.uninstallThemes': z.looseObject({
-		job_id: z.string(),
+		job_id: z.union([z.string(), z.number()]),
 	}),
+	'ecommerce.setProductStatus': z.looseObject({
+		data: z.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			title: z.string().nullish(),
+			status: z.string().nullish(),
+			thumbnail: z.string().nullish(),
+			type: z.string().nullish(),
+			variant_count: numeric.nullish(),
+			price_range: z.looseObject({}).nullish(),
+			variants: z.array(z.json()).nullish(),
+			media: z.array(z.json()).nullish(),
+		}),
+	}),
+	'ecommerce.setChannelUrl': z.looseObject({
+		sales_channel: z.looseObject({
+			id: z.union([z.string(), z.number()]).nullish(),
+			type: z.string().nullish(),
+			is_primary: z.boolean().nullish(),
+			is_active: z.boolean().nullish(),
+			external_id: z.union([z.string(), z.number()]).nullish(),
+			name: z.string().nullish(),
+			domain: z.string().nullish(),
+		}),
+	}),
+	'ecommerce.replaceVariantPrices': z.looseObject({
+		data: z.array(
+			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+		),
+	}),
+	'hosting.uploadFile': z.object({ path: z.string(), byteLength: z.number() }),
+	'ecommerce.uploadProductImage': z.object({ object_name: z.string() }),
+	'ecommerce.exportProducts': FileOutputSchema,
 };

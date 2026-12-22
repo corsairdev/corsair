@@ -8,6 +8,7 @@ import { ApiError } from 'corsair/http';
 import { endpointMeta, endpointSchemas } from './endpoints';
 import { routes } from './endpoints/routes';
 import { hostinger } from './index';
+import * as transfers from './transfer';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
@@ -63,7 +64,42 @@ it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
 		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		if (c.id === 'hosting.uploadFile')
+			mock
+				.mockResolvedValueOnce(new Response(null, { status: 201 }))
+				.mockResolvedValueOnce(
+					new Response(null, {
+						status: 204,
+						headers: { 'Upload-Offset': '2' },
+					}),
+				);
+		if (c.id === 'ecommerce.uploadProductImage')
+			mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		const exporter =
+			c.id === 'ecommerce.exportProducts'
+				? jest
+						.spyOn(transfers, 'download')
+						.mockResolvedValue(
+							transfers.output(Buffer.from('sku'), 'text/csv', 'products.csv'),
+						)
+				: undefined;
 		const result = await call(c.id, c.args);
+		exporter?.mockRestore();
+		if (c.id === 'hosting.uploadFile') {
+			expect(result).toEqual({ path: 'pages/file.txt', byteLength: 2 });
+			const [url, init] = mock.mock.calls[2]!;
+			expect(String(url)).toBe(
+				'https://srv12345-files.hstgr.io/pages/file.txt?override=true',
+			);
+			expect(init?.method).toBe('PATCH');
+			expect(init?.body).toEqual(new Uint8Array([72, 105]));
+			expect(new Headers(init?.headers).has('authorization')).toBe(false);
+		}
+		if (c.id === 'ecommerce.uploadProductImage') {
+			expect(result).toEqual({ object_name: 'example.png' });
+			expect(mock.mock.calls[1]?.[1]?.body).toBeInstanceOf(FormData);
+		}
+
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
@@ -80,7 +116,14 @@ it.each(cases)(
 		);
 		const expected = new URLSearchParams();
 		for (const [name, value] of Object.entries(c.args)) {
-			if (name === 'body' || value == null || pathNames.has(name)) continue;
+			if (
+				(c.id === 'hosting.uploadFile' && name === 'path') ||
+				name === 'file' ||
+				name === 'body' ||
+				value == null ||
+				pathNames.has(name)
+			)
+				continue;
 			for (const item of Array.isArray(value) ? value : [value])
 				expected.append(
 					name,
@@ -233,6 +276,108 @@ it.each(examples)(
 	async (ex) => {
 		const c = cases.find((item) => item.id === ex.id)!;
 		mock.mockResolvedValueOnce(reply(ex.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);
+
+it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response),
+	)!;
+	const data = {
+		...(c.response as object),
+		extraNote: 'normal notice',
+		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
+		notice: 'Your transfer code is ' + key,
+	};
+	mock.mockResolvedValueOnce(reply(data, c.status));
+	const result = JSON.stringify(await call(c.id, c.args));
+	expect(result).toContain('normal notice');
+	expect(result).not.toContain(key);
+});
+
+it('isolates ecommerce.setProductStatus inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'ecommerce.setProductStatus',
+	)!.args;
+	expect(
+		endpointSchemas['ecommerce.updateProduct'].input.safeParse(args).success,
+	).toBe(false);
+	expect(endpointMeta['ecommerce.setProductStatus'].riskLevel).toBe(
+		'destructive',
+	);
+});
+
+it('isolates ecommerce.setChannelUrl inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'ecommerce.setChannelUrl',
+	)!.args;
+	expect(
+		endpointSchemas['ecommerce.updateSalesChannel'].input.safeParse(args)
+			.success,
+	).toBe(false);
+	expect(endpointMeta['ecommerce.setChannelUrl'].riskLevel).toBe('destructive');
+});
+
+it('isolates ecommerce.replaceVariantPrices inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'ecommerce.replaceVariantPrices',
+	)!.args;
+	expect(
+		endpointSchemas['ecommerce.updateVariants'].input.safeParse(args).success,
+	).toBe(false);
+	expect(endpointMeta['ecommerce.replaceVariantPrices'].riskLevel).toBe(
+		'destructive',
+	);
+});
+
+it('returns generated images as files and never forwards temporary URLs', async () => {
+	const c = cases.find((x) => x.id === 'hosting.getWebsiteImages')!;
+	const fetchImage = jest
+		.spyOn(transfers, 'download')
+		.mockResolvedValue(
+			transfers.output(Buffer.from('Hi'), 'image/webp', 'image.webp'),
+		);
+	try {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				status: 'completed',
+				result: {
+					images: [
+						{
+							url:
+								'https://storage.googleapis.com/example?X-Goog-Signature=' +
+								key,
+							width: 100,
+							height: 100,
+						},
+					],
+				},
+			}),
+		);
+		const value = await call(c.id, c.args);
+		expect(value).toMatchObject({
+			result: { images: [{ file: { byteLength: 2 } }] },
+		});
+		expect(JSON.stringify(value)).not.toContain(key);
+	} finally {
+		fetchImage.mockRestore();
+	}
+});
+
+const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
+);
+it.each(providerSamples)(
+	'accepts a sanitized provider sample for $id',
+	async (example) => {
+		const c = cases.find((x) => x.id === example.id)!;
+		mock.mockResolvedValueOnce(reply(example.response, c.status));
 		const value = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},

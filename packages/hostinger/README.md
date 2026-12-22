@@ -19,3 +19,5 @@ const result = await client.hostinger.api.vps.list({});
 Store credentials on the account for multi-tenant use. The factory options apply only to the implicit default account.
 
 [API reference](https://github.com/hostinger/api/blob/main/openapi.json)
+
+Site uploads accept Corsair files up to 32 MiB, staged product images up to 15 MB. Image downloads and CSV exports use the shared file format rather than exposing temporary storage credentials.
