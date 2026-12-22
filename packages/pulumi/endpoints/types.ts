@@ -2253,7 +2253,7 @@ export const pulumiEndpointInputSchemas = {
 		tagName: z.string().min(1).optional(),
 		tagValue: z.string().min(1).optional(),
 	}),
-	'changes.listChangeRequests': z.strictObject({
+	'changes.listRequests': z.strictObject({
 		orgName: z.string().min(1),
 		continuationToken: z.string().min(1).optional(),
 		count: z.number().int().optional(),
@@ -2264,9 +2264,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		changeRequestID: z.string().min(1),
 	}),
-	'organizations.getOrganization': z.strictObject({
-		orgName: z.string().min(1),
-	}),
+	'organizations.get': z.strictObject({ orgName: z.string().min(1) }),
 	'organizations.listOrgAgentPool': z.strictObject({
 		orgName: z.string().min(1),
 	}),
@@ -2313,13 +2311,13 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		inviteID: z.string().min(1),
 	}),
-	'organizations.listOrganizationMembers': z.strictObject({
+	'organizations.listMembers': z.strictObject({
 		orgName: z.string().min(1),
 		continuationToken: z.string().min(1).optional(),
 		includeSuspended: z.boolean().optional(),
 		type: z.enum(['backend', 'frontend', 'service-principal']).optional(),
 	}),
-	'organizations.getOrganizationMemberTeams': z.strictObject({
+	'organizations.getMemberTeams': z.strictObject({
 		orgName: z.string().min(1),
 		user: z.string().min(1),
 	}),
@@ -2369,7 +2367,7 @@ export const pulumiEndpointInputSchemas = {
 		lookbackDays: z.number().int().optional(),
 		lookbackStart: z.number().int().optional(),
 	}),
-	'organizations.listRolesByOrgIDAndUXPurpose': z.strictObject({
+	'organizations.listRoles': z.strictObject({
 		orgName: z.string().min(1),
 		assignedToMe: z.boolean().optional(),
 		uxPurpose: z.enum([
@@ -2448,19 +2446,19 @@ export const pulumiEndpointInputSchemas = {
 		name: z.string().min(1).optional(),
 		namespace: z.string().min(1).optional(),
 	}),
-	'stacks.getStack': z.strictObject({
+	'stacks.get': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 	}),
-	'stacks.getStackActivity': z.strictObject({
+	'stacks.getActivity': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		page: z.number().int().min(1).optional(),
 		pageSize: z.number().int().min(0).optional(),
 	}),
-	'stacks.listStackDeploymentsHandlerV2': z.strictObject({
+	'stacks.listDeployments': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -2534,22 +2532,22 @@ export const pulumiEndpointInputSchemas = {
 		stackName: z.string().min(1),
 		driftRunId: z.string().min(1),
 	}),
-	'stacks.getStackDriftStatus': z.strictObject({
+	'stacks.getDriftStatus': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 	}),
-	'stacks.getStackMetadata': z.strictObject({
+	'stacks.getMetadata': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 	}),
-	'stacks.getStackPolicyGroups': z.strictObject({
+	'stacks.getPolicyGroups': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 	}),
-	'stacks.getStackPolicyPacks': z.strictObject({
+	'stacks.getPolicyPacks': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -2562,13 +2560,13 @@ export const pulumiEndpointInputSchemas = {
 		updateID: z.string().min(1),
 		continuationToken: z.string().min(1).optional(),
 	}),
-	'stacks.getStackPreview': z.strictObject({
+	'stacks.getPreview': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		updateID: z.string().min(1),
 	}),
-	'stacks.getStackPreviewSummary': z.strictObject({
+	'stacks.getPreviewSummary': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -2581,7 +2579,7 @@ export const pulumiEndpointInputSchemas = {
 		updateID: z.string().min(1),
 		continuationToken: z.string().min(1).optional(),
 	}),
-	'stacks.getStackResourceCount': z.strictObject({
+	'stacks.getResourceCount': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -2597,20 +2595,20 @@ export const pulumiEndpointInputSchemas = {
 		stackName: z.string().min(1),
 		urn: z.string().min(1),
 	}),
-	'stacks.getStackResources': z.strictObject({
+	'stacks.getResources': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		version: z.number().int(),
 	}),
-	'stacks.getStackResource': z.strictObject({
+	'stacks.getResource': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		version: z.number().int(),
 		urn: z.string().min(1),
 	}),
-	'stacks.listStackTeams': z.strictObject({
+	'stacks.listTeams': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -2640,13 +2638,13 @@ export const pulumiEndpointInputSchemas = {
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 	}),
-	'stacks.getStackUpdate': z.strictObject({
+	'stacks.getUpdate': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		version: z.number().int(),
 	}),
-	'stacks.getStackPreviews': z.strictObject({
+	'stacks.getPreviews': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -2655,7 +2653,7 @@ export const pulumiEndpointInputSchemas = {
 		page: z.number().int().min(0).optional(),
 		pageSize: z.number().int().min(0).optional(),
 	}),
-	'stacks.getStackUpdateSummary': z.strictObject({
+	'stacks.getUpdateSummary': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -2737,23 +2735,17 @@ export const pulumiEndpointInputSchemas = {
 		changeRequestID: z.string().min(1),
 		body: requestSubmitChangeRequestRequest,
 	}),
-	'deployments.getDeploymentsStatus': z.strictObject({
-		deploymentId: z.string().min(1),
-	}),
-	'esc.aWSSetup': z.strictObject({
+	'deployments.getStatus': z.strictObject({ deploymentId: z.string().min(1) }),
+	'esc.configureAws': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestAWSSetupRequest,
 	}),
-	'esc.aWSSSOListAccounts': z.strictObject({
+	'esc.configureAwsSsoListAccounts': z.strictObject({
 		orgName: z.string().min(1),
 		region: z.string().optional(),
 		sessionId: z.string().optional(),
 	}),
-	'esc.aWSSSOInitiate': z.strictObject({
-		orgName: z.string().min(1),
-		body: requestAWSSSOInitiateRequest,
-	}),
-	'esc.aWSSSOSetup': z.strictObject({
+	'esc.configureAwsSso': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestAWSSSOSetupRequest,
 	}),
@@ -2765,22 +2757,14 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		body: requestAzureSetupRequest,
 	}),
-	'esc.completeOAuth': z.strictObject({
-		orgName: z.string().min(1),
-		body: requestCompleteOAuthRequest,
-	}),
-	'esc.gCPListAccounts': z.strictObject({
+	'esc.configureGcpListAccounts': z.strictObject({
 		orgName: z.string().min(1),
 		gcpOrganizationId: z.string().optional(),
 		oauthSessionId: z.string().optional(),
 	}),
-	'esc.gCPSetup': z.strictObject({
+	'esc.configureGcp': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestGCPSetupRequest,
-	}),
-	'esc.initiateOAuth': z.strictObject({
-		orgName: z.string().min(1),
-		body: requestInitiateOAuthRequest,
 	}),
 	'esc.getContextSchema': z.strictObject({}),
 	'esc.listEnvironmentsEsc': z.strictObject({
@@ -2796,7 +2780,7 @@ export const pulumiEndpointInputSchemas = {
 		maxResults: z.number().int().optional(),
 		roleID: z.string().optional(),
 	}),
-	'esc.createEnvironmentEscEnvironments': z.strictObject({
+	'esc.createEnvironment': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestCreateEnvironmentRequest,
 	}),
@@ -2807,12 +2791,12 @@ export const pulumiEndpointInputSchemas = {
 	'esc.listAllEnvironmentTagsEsc': z.strictObject({
 		orgName: z.string().min(1),
 	}),
-	'esc.deleteEnvironmentEscEnvironments': z.strictObject({
+	'esc.deleteEnvironment': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 	}),
-	'esc.checkEnvironmentEscEnvironments': z.strictObject({
+	'esc.checkEnvironment': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
@@ -2834,39 +2818,39 @@ export const pulumiEndpointInputSchemas = {
 		envName: z.string().min(1),
 		changeRequestID: z.string().min(1),
 	}),
-	'esc.createWebhookEscEnvironments': z.strictObject({
+	'esc.createWebhook': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		body: requestWebhook,
 	}),
-	'esc.deleteWebhookEscEnvironments': z.strictObject({
+	'esc.deleteWebhook': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		hookName: z.string().min(1),
 	}),
-	'esc.updateWebhookEscEnvironments': z.strictObject({
+	'esc.updateWebhook': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		hookName: z.string().min(1),
 		body: requestWebhook,
 	}),
-	'esc.redeliverWebhookEventEscEnvironments': z.strictObject({
+	'esc.redeliverWebhookEvent': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		hookName: z.string().min(1),
 		event: z.string().min(1),
 	}),
-	'esc.pingWebhookEscEnvironments': z.strictObject({
+	'esc.pingWebhook': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		hookName: z.string().min(1),
 	}),
-	'esc.getEnvironmentMetadataEscEnvironments': z.strictObject({
+	'esc.getEnvironmentMetadata': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
@@ -2914,84 +2898,84 @@ export const pulumiEndpointInputSchemas = {
 		envName: z.string().min(1),
 		scheduleID: z.string().min(1),
 	}),
-	'esc.listEnvironmentTagsEscEnvironments': z.strictObject({
+	'esc.listEnvironmentTags': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		after: z.number().int().min(0).optional(),
 		count: z.number().int().min(1).optional(),
 	}),
-	'esc.createEnvironmentTagEscEnvironments': z.strictObject({
+	'esc.createEnvironmentTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		body: requestCreateEnvironmentTagRequest,
 	}),
-	'esc.deleteEnvironmentTagEscEnvironments': z.strictObject({
+	'esc.deleteEnvironmentTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		tagName: z.string().min(1),
 	}),
-	'esc.getEnvironmentTagEscEnvironments': z.strictObject({
+	'esc.getEnvironmentTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		tagName: z.string().min(1),
 	}),
-	'esc.updateEnvironmentTagEscEnvironments': z.strictObject({
+	'esc.updateEnvironmentTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		tagName: z.string().min(1),
 		body: requestUpdateEnvironmentTagRequest,
 	}),
-	'esc.listRevisionTagsEscEnvironmentsVersions': z.strictObject({
+	'esc.listRevisionTagsRevision': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		after: z.string().optional(),
 		count: z.number().int().min(1).optional(),
 	}),
-	'esc.createRevisionTagEscEnvironmentsVersionsTags': z.strictObject({
+	'esc.createRevisionTagRevisionTags': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		body: requestCreateEnvironmentRevisionTagRequest,
 	}),
-	'esc.deleteRevisionTagEscEnvironments': z.strictObject({
+	'esc.deleteRevisionTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		tagName: z.string().min(1),
 	}),
-	'esc.readRevisionTagEscEnvironments': z.strictObject({
+	'esc.readRevisionTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		tagName: z.string().min(1),
 	}),
-	'esc.updateRevisionTagEscEnvironments': z.strictObject({
+	'esc.updateRevisionTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		tagName: z.string().min(1),
 		body: requestUpdateEnvironmentRevisionTagRequest,
 	}),
-	'esc.checkEnvironmentEscEnvironmentsVersions': z.strictObject({
+	'esc.checkEnvironmentRevision': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		version: z.string().min(1),
 	}),
-	'esc.retractEnvironmentRevisionEscEnvironments': z.strictObject({
+	'esc.retractEnvironmentRevision': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
 		version: z.string().min(1),
 		body: requestRetractEnvironmentRevisionRequest,
 	}),
-	'esc.listRevisionTagsEscEnvironmentsVersions2': z.strictObject({
+	'esc.listRevisionTagsRevisionByVersion': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		envName: z.string().min(1),
@@ -3036,7 +3020,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		body: requestUpdateEntityAssignmentRequest,
 	}),
-	'auditlogs.listAuditLogEventsHandlerV1': z.strictObject({
+	'auditlogs.listAuditLogEvents': z.strictObject({
 		orgName: z.string().min(1),
 		continuationToken: z.string().optional(),
 		endTime: z.number().int().optional(),
@@ -3051,7 +3035,7 @@ export const pulumiEndpointInputSchemas = {
 	'auditlogs.getAuditLogsReaderKind': z.strictObject({
 		orgName: z.string().min(1),
 	}),
-	'auditlogs.listAuditLogEventsHandlerV2': z.strictObject({
+	'auditlogs.listAuditLogEventsByOrgName': z.strictObject({
 		orgName: z.string().min(1),
 		continuationToken: z.string().optional(),
 		endTime: z.number().int().optional(),
@@ -3060,11 +3044,11 @@ export const pulumiEndpointInputSchemas = {
 		startTime: z.number().int().optional(),
 		userFilter: z.string().optional(),
 	}),
-	'auth.getAuthPolicy': z.strictObject({
+	'auth.getPolicy': z.strictObject({
 		orgName: z.string().min(1),
 		issuerId: z.string().min(1),
 	}),
-	'auth.updateAuthPolicy': z.strictObject({
+	'auth.updatePolicy': z.strictObject({
 		orgName: z.string().min(1),
 		policyId: z.string().min(1),
 		body: requestAuthPolicyUpdateRequest,
@@ -3099,7 +3083,7 @@ export const pulumiEndpointInputSchemas = {
 		keyID: z.string().min(1),
 		body: requestDisableCustomerManagedKeyRequest,
 	}),
-	'coherenceWindows.createCoherenceWindowSubgroup': z.strictObject({
+	'coherenceWindows.createSubgroup': z.strictObject({
 		orgName: z.string().min(1),
 		windowID: z.string().min(1),
 		body: requestCreateCoherenceWindowSubgroupRequest,
@@ -3158,10 +3142,6 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		body: requestBatchCreateOrganizationInviteRequest,
 	}),
-	'invites.createOrgInviteLink': z.strictObject({
-		orgName: z.string().min(1),
-		body: requestCreateOrganizationInviteRequest,
-	}),
 	'invites.cancelOrgInvite': z.strictObject({
 		orgName: z.string().min(1),
 		inviteID: z.string().min(1),
@@ -3200,13 +3180,13 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		taskId: z.string().optional(),
 	}),
-	'neo.deleteNeoUsageCap': z.strictObject({ orgName: z.string().min(1) }),
-	'neo.getNeoUsageCap': z.strictObject({ orgName: z.string().min(1) }),
-	'neo.updateNeoUsageCap': z.strictObject({
+	'neo.deleteUsageCap': z.strictObject({ orgName: z.string().min(1) }),
+	'neo.getUsageCap': z.strictObject({ orgName: z.string().min(1) }),
+	'neo.updateUsageCap': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestUpdateNeoUsageCapRequest,
 	}),
-	'notifications.listNotificationDestinations': z.strictObject({
+	'notifications.listDestinations': z.strictObject({
 		orgName: z.string().min(1),
 	}),
 	'oidc.listOrgsOidcIssuers': z.strictObject({ orgName: z.string().min(1) }),
@@ -3214,15 +3194,15 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		body: requestOidcIssuerRegistrationRequest,
 	}),
-	'oidc.deleteOidcIssuer': z.strictObject({
+	'oidc.deleteIssuer': z.strictObject({
 		orgName: z.string().min(1),
 		issuerId: z.string().min(1),
 	}),
-	'oidc.getOidcIssuer': z.strictObject({
+	'oidc.getIssuer': z.strictObject({
 		orgName: z.string().min(1),
 		issuerId: z.string().min(1),
 	}),
-	'oidc.updateOidcIssuer': z.strictObject({
+	'oidc.updateIssuer': z.strictObject({
 		orgName: z.string().min(1),
 		issuerId: z.string().min(1),
 		body: requestOidcIssuerUpdateRequest,
@@ -3231,7 +3211,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		issuerId: z.string().min(1),
 	}),
-	'policy.listPolicyExceptions': z.strictObject({
+	'policy.listExceptions': z.strictObject({
 		orgName: z.string().min(1),
 		continuationToken: z.string().optional(),
 		maxResults: z.number().int().optional(),
@@ -3240,44 +3220,42 @@ export const pulumiEndpointInputSchemas = {
 		stack: z.string().optional(),
 		status: z.array(z.enum(['active', 'removed'])).optional(),
 	}),
-	'policy.createPolicyException': z.strictObject({
+	'policy.createException': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestCreatePolicyExceptionRequest,
 	}),
-	'policy.removePolicyException': z.strictObject({
+	'policy.removeException': z.strictObject({
 		orgName: z.string().min(1),
 		exceptionId: z.string().min(1),
 	}),
-	'policy.getPolicyException': z.strictObject({
+	'policy.getException': z.strictObject({
 		orgName: z.string().min(1),
 		exceptionId: z.string().min(1),
 	}),
-	'policy.listPolicyFindings': z.strictObject({
+	'policy.listFindings': z.strictObject({
 		orgName: z.string().min(1),
 		closed: z.boolean().optional(),
 		body: requestAngularGridGetRowsRequest,
 	}),
-	'policy.getPolicyFindingsCompliance': z.strictObject({
+	'policy.getFindingsCompliance': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestGetPolicyComplianceResultsRequest,
 	}),
-	'policy.getPolicyFindingsFilters': z.strictObject({
+	'policy.getFindingsFilters': z.strictObject({
 		orgName: z.string().min(1),
 		closed: z.boolean().optional(),
 		body: requestPolicyIssueFiltersRequest,
 	}),
-	'policy.getPolicyFindingsMetadata': z.strictObject({
-		orgName: z.string().min(1),
-	}),
-	'policy.listPolicyFindingsPolicies': z.strictObject({
+	'policy.getFindingsMetadata': z.strictObject({ orgName: z.string().min(1) }),
+	'policy.listFindingsPolicies': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestAngularGridGetRowsRequest,
 	}),
-	'policy.getPolicyFinding': z.strictObject({
+	'policy.getFinding': z.strictObject({
 		orgName: z.string().min(1),
 		findingId: z.string().min(1),
 	}),
-	'policy.updatePolicyFinding': z.strictObject({
+	'policy.updateFinding': z.strictObject({
 		orgName: z.string().min(1),
 		findingId: z.string().min(1),
 		body: requestUpdatePolicyIssueRequest,
@@ -3348,18 +3326,18 @@ export const pulumiEndpointInputSchemas = {
 		programID: z.string().min(1),
 		body: requestRestoreDeletedStackRequest,
 	}),
-	'roles.createRole': z.strictObject({
+	'roles.create': z.strictObject({
 		orgName: z.string().min(1),
 		createPolicyAndRole: z.boolean().optional(),
 		body: requestPermissionDescriptorBase,
 	}),
 	'roles.listAvailableScopes': z.strictObject({ orgName: z.string().min(1) }),
-	'roles.deleteRole': z.strictObject({
+	'roles.delete': z.strictObject({
 		orgName: z.string().min(1),
 		roleID: z.string().min(1),
 		force: z.boolean().optional(),
 	}),
-	'roles.updateRole': z.strictObject({
+	'roles.update': z.strictObject({
 		orgName: z.string().min(1),
 		roleID: z.string().min(1),
 		body: requestUpdateRoleRequest,
@@ -3368,15 +3346,15 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		roleID: z.string().min(1),
 	}),
-	'saml.getSAMLOrganization': z.strictObject({ orgName: z.string().min(1) }),
-	'saml.updateSAMLOrganization': z.strictObject({
+	'saml.getSamlOrganization': z.strictObject({ orgName: z.string().min(1) }),
+	'saml.updateSamlOrganization': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestUpdateSAMLOrganizationRequest,
 	}),
-	'saml.listSAMLOrganizationAdmins': z.strictObject({
+	'saml.listSamlOrganizationAdmins': z.strictObject({
 		orgName: z.string().min(1),
 	}),
-	'saml.updateSAMLOrganizationAdmins': z.strictObject({
+	'saml.updateSamlOrganizationAdmins': z.strictObject({
 		orgName: z.string().min(1),
 		userLogin: z.string().min(1),
 	}),
@@ -3392,7 +3370,7 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		query: z.string().optional(),
 	}),
-	'search.getOrgResourceSearchV2Query': z.strictObject({
+	'search.getOrgResourceSearchQuery': z.strictObject({
 		orgName: z.string().min(1),
 		asc: z.boolean().optional(),
 		collapse: z.boolean().optional(),
@@ -3406,45 +3384,45 @@ export const pulumiEndpointInputSchemas = {
 		sort: z.array(z.string()).optional(),
 		top: z.number().int().optional(),
 	}),
-	'servicePrincipals.createServicePrincipal': z.strictObject({
+	'servicePrincipals.create': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestCreateServicePrincipalRequest,
 	}),
-	'servicePrincipals.listServicePrincipalRoles': z.strictObject({
+	'servicePrincipals.listRoles': z.strictObject({
 		orgName: z.string().min(1),
 		userLogin: z.string().min(1),
 	}),
-	'servicePrincipals.updateServicePrincipalRoles': z.strictObject({
+	'servicePrincipals.updateRoles': z.strictObject({
 		orgName: z.string().min(1),
 		userLogin: z.string().min(1),
 		body: requestUpdateServicePrincipalRolesRequest,
 	}),
-	'services.createService': z.strictObject({
+	'services.create': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestCreateServiceRequest,
 	}),
-	'services.deleteService': z.strictObject({
+	'services.delete': z.strictObject({
 		orgName: z.string().min(1),
 		ownerType: z.string().min(1),
 		ownerName: z.string().min(1),
 		serviceName: z.string().min(1),
 		force: z.boolean().optional(),
 	}),
-	'services.updateService': z.strictObject({
+	'services.update': z.strictObject({
 		orgName: z.string().min(1),
 		ownerType: z.string().min(1),
 		ownerName: z.string().min(1),
 		serviceName: z.string().min(1),
 		body: requestUpdateServiceMetadataRequest,
 	}),
-	'services.addServiceItemsV2': z.strictObject({
+	'services.addItems': z.strictObject({
 		orgName: z.string().min(1),
 		ownerType: z.string().min(1),
 		ownerName: z.string().min(1),
 		serviceName: z.string().min(1),
 		body: requestAddServiceItemsRequest,
 	}),
-	'services.removeServiceItemV2': z.strictObject({
+	'services.removeItem': z.strictObject({
 		orgName: z.string().min(1),
 		ownerType: z.string().min(1),
 		ownerName: z.string().min(1),
@@ -3460,25 +3438,25 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		body: requestCreatePulumiTeamRequest,
 	}),
-	'teams.deleteTeam': z.strictObject({
+	'teams.delete': z.strictObject({
 		orgName: z.string().min(1),
 		teamName: z.string().min(1),
 	}),
-	'teams.updateTeam': z.strictObject({
+	'teams.update': z.strictObject({
 		orgName: z.string().min(1),
 		teamName: z.string().min(1),
 		body: requestUpdateTeamRequest,
 	}),
-	'teams.enableTeamRoles': z.strictObject({
+	'teams.enableRoles': z.strictObject({
 		orgName: z.string().min(1),
 		teamName: z.string().min(1),
 	}),
-	'teams.deleteTeamRole': z.strictObject({
+	'teams.deleteRole': z.strictObject({
 		orgName: z.string().min(1),
 		teamName: z.string().min(1),
 		roleID: z.string().min(1),
 	}),
-	'teams.updateTeamRoles': z.strictObject({
+	'teams.updateRoles': z.strictObject({
 		orgName: z.string().min(1),
 		teamName: z.string().min(1),
 		roleID: z.string().min(1),
@@ -3502,11 +3480,6 @@ export const pulumiEndpointInputSchemas = {
 		orgName: z.string().min(1),
 		templateID: z.string().min(1),
 		body: requestUpsertOrgTemplateSourceRequest,
-	}),
-	'projects.batchDecryptProjectValue': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		body: jsonObject,
 	}),
 	'registry.postPublishPackageVersion': z.strictObject({
 		source: z.string().min(1),
@@ -3634,12 +3607,12 @@ export const pulumiEndpointInputSchemas = {
 	'registry.listPolicyPacksPost': z.strictObject({
 		body: requestListPolicyPacksRequest,
 	}),
-	'registry.listPolicyPackVersionsForRegistry': z.strictObject({
+	'registry.listPolicyPackVersions': z.strictObject({
 		source: z.string().min(1),
 		publisher: z.string().min(1),
 		name: z.string().min(1),
 	}),
-	'registry.getPolicyPackVersionForRegistry': z.strictObject({
+	'registry.getPolicyPackVersion': z.strictObject({
 		source: z.string().min(1),
 		publisher: z.string().min(1),
 		name: z.string().min(1),
@@ -3717,18 +3690,18 @@ export const pulumiEndpointInputSchemas = {
 		name: z.string().min(1),
 		version: z.string().min(1),
 	}),
-	'stacks.createStack': z.strictObject({
+	'stacks.create': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		body: requestAppCreateStackRequest,
 	}),
-	'stacks.deleteStack': z.strictObject({
+	'stacks.delete': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		force: z.boolean().optional(),
 	}),
-	'stacks.getStacksAnnotation': z.strictObject({
+	'stacks.getAnnotation': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -3745,25 +3718,13 @@ export const pulumiEndpointInputSchemas = {
 		version: z.number().int().optional(),
 		body: jsonObject,
 	}),
-	'stacks.batchDecryptValue': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		body: requestAppBatchDecryptRequest,
-	}),
-	'stacks.batchEncryptValue': z.strictObject({
-		orgName: z.string().min(1),
-		projectName: z.string().min(1),
-		stackName: z.string().min(1),
-		body: requestAppBatchEncryptRequest,
-	}),
 	'stacks.beginUpdate': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		body: requestAppBeginUpdateRequest,
 	}),
-	'stacks.deleteStackPermission': z.strictObject({
+	'stacks.deletePermission': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -3828,13 +3789,13 @@ export const pulumiEndpointInputSchemas = {
 		stackName: z.string().min(1),
 		scheduleID: z.string().min(1),
 	}),
-	'stacks.createScheduledTTLDeployment': z.strictObject({
+	'stacks.createScheduledTtlDeployment': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		body: requestCreateScheduledTTLDeploymentRequest,
 	}),
-	'stacks.updateScheduledTTLDeployment': z.strictObject({
+	'stacks.updateScheduledTtlDeployment': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -3888,37 +3849,37 @@ export const pulumiEndpointInputSchemas = {
 		updateID: z.string().min(1),
 		body: requestAppAppendUpdateLogEntryRequest,
 	}),
-	'stacks.listStackWebhooks': z.strictObject({
+	'stacks.listWebhooks': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 	}),
-	'stacks.createStackWebhook': z.strictObject({
+	'stacks.createWebhook': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		body: requestWebhook,
 	}),
-	'stacks.deleteStackWebhook': z.strictObject({
+	'stacks.deleteWebhook': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		hookName: z.string().min(1),
 	}),
-	'stacks.getStackWebhook': z.strictObject({
+	'stacks.getWebhook': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		hookName: z.string().min(1),
 	}),
-	'stacks.updateStackWebhook': z.strictObject({
+	'stacks.updateWebhook': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		hookName: z.string().min(1),
 		body: requestWebhook,
 	}),
-	'stacks.getStackWebhookDeliveries': z.strictObject({
+	'stacks.getWebhookDeliveries': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -4025,31 +3986,31 @@ export const pulumiEndpointInputSchemas = {
 		updateID: z.string().min(1),
 		body: requestAppAppendUpdateLogEntryRequest,
 	}),
-	'stacks.renameStack': z.strictObject({
+	'stacks.rename': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		body: requestAppStackRenameRequest,
 	}),
-	'stacks.updateStackTags': z.strictObject({
+	'stacks.updateTags': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		body: jsonObject,
 	}),
-	'stacks.addStackTag': z.strictObject({
+	'stacks.addTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		body: requestStackTag,
 	}),
-	'stacks.deleteStackTag': z.strictObject({
+	'stacks.deleteTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
 		tagName: z.string().min(1),
 	}),
-	'stacks.updateStackTag': z.strictObject({
+	'stacks.updateTag': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -4103,7 +4064,7 @@ export const pulumiEndpointInputSchemas = {
 		updateID: z.string().min(1),
 		body: requestAppAppendUpdateLogEntryRequest,
 	}),
-	'stacks.getStackUpdates': z.strictObject({
+	'stacks.getUpdates': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -4111,7 +4072,7 @@ export const pulumiEndpointInputSchemas = {
 		page: z.number().int().min(0).optional(),
 		pageSize: z.number().int().min(0).optional(),
 	}),
-	'stacks.getStackStarterWorkflow': z.strictObject({
+	'stacks.getStarterWorkflow': z.strictObject({
 		orgName: z.string().min(1),
 		projectName: z.string().min(1),
 		stackName: z.string().min(1),
@@ -4126,7 +4087,7 @@ export const pulumiEndpointInputSchemas = {
 	}),
 	'user.deletePendingEmailChange': z.strictObject({}),
 	'user.getLatestPendingEmailChange': z.strictObject({}),
-	'user.listUserOrgInvites': z.strictObject({}),
+	'user.listOrgInvites': z.strictObject({}),
 	'user.deleteIdentityProvider': z.strictObject({
 		identity: z.string().optional(),
 	}),
@@ -4134,41 +4095,41 @@ export const pulumiEndpointInputSchemas = {
 	'user.syncWithIdentityProvider': z.strictObject({
 		identity: z.string().optional(),
 	}),
-	'user.getUserHasVerifiedEmail': z.strictObject({}),
-	'v2.listAgentAutomationsV2': z.strictObject({
+	'user.getHasVerifiedEmail': z.strictObject({}),
+	'automations.listAgentAutomations': z.strictObject({
 		orgName: z.string().min(1),
 		continuationToken: z.string().optional(),
 		filter: z.string().optional(),
 		kind: z.enum(['scheduled', 'triggered']).optional(),
 		pageSize: z.number().int().optional(),
 	}),
-	'v2.createAgentAutomationV2': z.strictObject({
+	'automations.createAgentAutomation': z.strictObject({
 		orgName: z.string().min(1),
 		body: requestCreateAgentAutomationV2Request,
 	}),
-	'v2.deleteAgentAutomationV2': z.strictObject({
+	'automations.deleteAgentAutomation': z.strictObject({
 		orgName: z.string().min(1),
 		automationID: z.string().min(1),
 	}),
-	'v2.getAgentAutomationV2': z.strictObject({
+	'automations.getAgentAutomation': z.strictObject({
 		orgName: z.string().min(1),
 		automationID: z.string().min(1),
 	}),
-	'v2.updateAgentAutomationV2': z.strictObject({
+	'automations.updateAgentAutomation': z.strictObject({
 		orgName: z.string().min(1),
 		automationID: z.string().min(1),
 		body: requestCreateAgentAutomationV2Request,
 	}),
-	'v2.updateAgentAutomationV2Paused': z.strictObject({
+	'automations.updateAgentAutomationPaused': z.strictObject({
 		orgName: z.string().min(1),
 		automationID: z.string().min(1),
 		body: requestUpdateAgentAutomationPausedRequest,
 	}),
-	'v2.runAgentAutomationV2Once': z.strictObject({
+	'automations.runAgentAutomationOnce': z.strictObject({
 		orgName: z.string().min(1),
 		automationID: z.string().min(1),
 	}),
-	'v2.listAgentAutomationV2Tasks': z.strictObject({
+	'automations.listAgentAutomationTasks': z.strictObject({
 		orgName: z.string().min(1),
 		automationID: z.string().min(1),
 		archived: z.boolean().optional(),
@@ -4179,7 +4140,7 @@ export const pulumiEndpointInputSchemas = {
 			.optional(),
 		sortDirection: z.enum(['asc', 'desc']).optional(),
 	}),
-	'v2.rotateAgentAutomationV2TriggerSecret': z.strictObject({
+	'automations.rotateAgentAutomationTriggerSecret': z.strictObject({
 		orgName: z.string().min(1),
 		automationID: z.string().min(1),
 	}),
@@ -4187,9 +4148,9 @@ export const pulumiEndpointInputSchemas = {
 export const pulumiEndpointOutputSchemas = {
 	'account.current': modelUser,
 	'stacks.list': modelAppListStacksResponse,
-	'changes.listChangeRequests': modelListChangeRequestsResponse,
+	'changes.listRequests': modelListChangeRequestsResponse,
 	'changes.get': modelGetChangeRequestResponse,
-	'organizations.getOrganization': modelOrganization,
+	'organizations.get': modelOrganization,
 	'organizations.listOrgAgentPool': modelListAgentPoolsResponse,
 	'organizations.getAgentPool': modelAgentPoolDetail,
 	'organizations.listAgentPoolStacks': modelListAgentPoolStacksResponse,
@@ -4202,9 +4163,8 @@ export const pulumiEndpointOutputSchemas = {
 		modelGetResourceCountSummaryResponse.nullable(),
 	'organizations.listOrgInvites': modelListOrganizationInvitesResponse,
 	'organizations.getOrgInvite': modelOrganizationSummaryWithRole,
-	'organizations.listOrganizationMembers': modelListOrganizationMembersResponse,
-	'organizations.getOrganizationMemberTeams':
-		modelGetOrganizationMemberTeamsResponse,
+	'organizations.listMembers': modelListOrganizationMembersResponse,
+	'organizations.getMemberTeams': modelGetOrganizationMemberTeamsResponse,
 	'organizations.getPackageUsedByStacks': modelPackageUsageResponse,
 	'organizations.listPolicyGroups': modelAppListPolicyGroupsResponse,
 	'organizations.getPolicyGroupMetadata': modelPolicyGroupMetadata,
@@ -4215,7 +4175,7 @@ export const pulumiEndpointOutputSchemas = {
 	'organizations.getPolicyPack': modelAppGetPolicyPackResponse,
 	'organizations.getUsageSummaryResourceHours':
 		modelGetResourceCountSummaryResponse.nullable(),
-	'organizations.listRolesByOrgIDAndUXPurpose': modelListRolesResponse,
+	'organizations.listRoles': modelListRolesResponse,
 	'organizations.getRole': modelPermissionDescriptorRecord,
 	'organizations.listTeamsWithRole': modelListTeamsWithRoleResponse,
 	'organizations.listUsersWithRole': modelListUsersWithRoleResponse,
@@ -4229,9 +4189,9 @@ export const pulumiEndpointOutputSchemas = {
 	'registry.listPackages': modelListPackagesResponse,
 	'registry.listTemplates': modelListTemplatesResponse,
 	'registry.listTerraformModules': modelListTerraformModulesResponse,
-	'stacks.getStack': modelAppStack,
-	'stacks.getStackActivity': modelGetStackActivityResponse,
-	'stacks.listStackDeploymentsHandlerV2': modelListDeploymentResponseV2,
+	'stacks.get': modelAppStack,
+	'stacks.getActivity': modelGetStackActivityResponse,
+	'stacks.listDeployments': modelListDeploymentResponseV2,
 	'stacks.stackDeploymentsMetadata': modelStackDeploymentsMetadataResponse,
 	'stacks.listScheduledDeployment': modelListScheduledActionsResponse,
 	'stacks.readScheduledDeployment': modelScheduledAction,
@@ -4245,27 +4205,27 @@ export const pulumiEndpointOutputSchemas = {
 		modelListDownstreamStackReferencesResponse,
 	'stacks.listDriftRuns': modelListDriftRunsResponse,
 	'stacks.getDriftRun': modelDriftRun,
-	'stacks.getStackDriftStatus': modelStackDriftStatus,
-	'stacks.getStackMetadata': modelStackMetadata,
-	'stacks.getStackPolicyGroups': modelAppListPolicyGroupsResponse,
-	'stacks.getStackPolicyPacks': modelAppGetStackPolicyPacksResponse,
+	'stacks.getDriftStatus': modelStackDriftStatus,
+	'stacks.getMetadata': modelStackMetadata,
+	'stacks.getPolicyGroups': modelAppListPolicyGroupsResponse,
+	'stacks.getPolicyPacks': modelAppGetStackPolicyPacksResponse,
 	'stacks.getUpdateStatusForPreview': modelAppUpdateResults,
-	'stacks.getStackPreview': modelUpdateInfo,
-	'stacks.getStackPreviewSummary': modelUpdateSummary,
+	'stacks.getPreview': modelUpdateInfo,
+	'stacks.getPreviewSummary': modelUpdateSummary,
 	'stacks.getUpdateStatusForRefresh': modelAppUpdateResults,
-	'stacks.getStackResourceCount': modelGetStackResourceCountResponse,
+	'stacks.getResourceCount': modelGetStackResourceCountResponse,
 	'stacks.getLatestStackResources': modelGetStackResourcesResponse,
 	'stacks.getLatestStackResource': modelGetStackResourceResponse,
-	'stacks.getStackResources': modelGetStackResourcesResponse,
-	'stacks.getStackResource': modelGetStackResourceResponse,
-	'stacks.listStackTeams': modelListTeamsByStackResponse,
+	'stacks.getResources': modelGetStackResourcesResponse,
+	'stacks.getResource': modelGetStackResourceResponse,
+	'stacks.listTeams': modelListTeamsByStackResponse,
 	'stacks.getUpdateStatusForUpdate': modelAppUpdateResults,
 	'stacks.getLatestStackUpdate': modelUpdateInfo,
 	'stacks.getLatestStackPreviews': modelGetStackUpdatesResponse,
 	'stacks.getLatestUpdateTimeline': modelGetUpdateTimelineResponse,
-	'stacks.getStackUpdate': modelUpdateInfo,
-	'stacks.getStackPreviews': modelGetStackUpdatesResponse,
-	'stacks.getStackUpdateSummary': modelUpdateSummary,
+	'stacks.getUpdate': modelUpdateInfo,
+	'stacks.getPreviews': modelGetStackUpdatesResponse,
+	'stacks.getUpdateSummary': modelUpdateSummary,
 	'stacks.getUpdateTimeline': modelGetUpdateTimelineResponse,
 	'stacks.listUpstreamStackReferences':
 		modelListDownstreamStackReferencesResponse,
@@ -4287,34 +4247,31 @@ export const pulumiEndpointOutputSchemas = {
 	'changeRequests.close': z.null(),
 	'changeRequests.addComment': z.null(),
 	'changeRequests.submit': z.null(),
-	'deployments.getDeploymentsStatus': z.string(),
-	'esc.aWSSetup': responseCloudSetupResult,
-	'esc.aWSSSOListAccounts': responseListCloudAccountsResponse,
-	'esc.aWSSSOInitiate': responseAWSSSOInitiateResponse,
-	'esc.aWSSSOSetup': responseCloudSetupResult,
+	'deployments.getStatus': z.string(),
+	'esc.configureAws': responseCloudSetupResult,
+	'esc.configureAwsSsoListAccounts': responseListCloudAccountsResponse,
+	'esc.configureAwsSso': responseCloudSetupResult,
 	'esc.azureListAccounts': responseListCloudAccountsResponse,
 	'esc.azureSetup': responseCloudSetupResult,
-	'esc.completeOAuth': jsonObject,
-	'esc.gCPListAccounts': responseListCloudAccountsResponse,
-	'esc.gCPSetup': responseCloudSetupResult,
-	'esc.initiateOAuth': responseInitiateOAuthResponse,
+	'esc.configureGcpListAccounts': responseListCloudAccountsResponse,
+	'esc.configureGcp': responseCloudSetupResult,
 	'esc.getContextSchema': responseContextSchema,
 	'esc.listEnvironmentsEsc': responseListEnvironmentsResponse,
 	'esc.listOrgEnvironmentsEsc': responseListEnvironmentsResponse,
-	'esc.createEnvironmentEscEnvironments': z.null(),
+	'esc.createEnvironment': z.null(),
 	'esc.restoreEnvironment': z.null(),
 	'esc.listAllEnvironmentTagsEsc': jsonObject,
-	'esc.deleteEnvironmentEscEnvironments': z.null(),
-	'esc.checkEnvironmentEscEnvironments': responseCheckEnvironmentResponse,
+	'esc.deleteEnvironment': z.null(),
+	'esc.checkEnvironment': responseCheckEnvironmentResponse,
 	'esc.cloneEnvironment': z.null(),
 	'esc.createEnvironmentDraft': responseChangeRequestRef,
 	'esc.updateEnvironmentDraft': responseChangeRequestRef,
-	'esc.createWebhookEscEnvironments': responseWebhookResponse,
-	'esc.deleteWebhookEscEnvironments': z.null(),
-	'esc.updateWebhookEscEnvironments': responseWebhookResponse,
-	'esc.redeliverWebhookEventEscEnvironments': responseWebhookDelivery,
-	'esc.pingWebhookEscEnvironments': responseWebhookDelivery,
-	'esc.getEnvironmentMetadataEscEnvironments': responseEnvironmentMetadata,
+	'esc.createWebhook': responseWebhookResponse,
+	'esc.deleteWebhook': z.null(),
+	'esc.updateWebhook': responseWebhookResponse,
+	'esc.redeliverWebhookEvent': responseWebhookDelivery,
+	'esc.pingWebhook': responseWebhookDelivery,
+	'esc.getEnvironmentMetadata': responseEnvironmentMetadata,
 	'esc.reassignEnvironmentOwnership': responseUserInfo,
 	'esc.createEnvironmentSchedule': responseScheduledAction,
 	'esc.deleteEnvironmentSchedule': z.null(),
@@ -4323,21 +4280,19 @@ export const pulumiEndpointOutputSchemas = {
 		responseListScheduledActionHistoryResponse,
 	'esc.pauseEnvironmentSchedule': z.null(),
 	'esc.resumeEnvironmentSchedule': z.null(),
-	'esc.listEnvironmentTagsEscEnvironments': responseListEnvironmentTagsResponse,
-	'esc.createEnvironmentTagEscEnvironments': responseEnvironmentTag,
-	'esc.deleteEnvironmentTagEscEnvironments': z.null(),
-	'esc.getEnvironmentTagEscEnvironments': responseEnvironmentTag,
-	'esc.updateEnvironmentTagEscEnvironments': responseEnvironmentTag,
-	'esc.listRevisionTagsEscEnvironmentsVersions':
-		responseListEnvironmentRevisionTagsResponse,
-	'esc.createRevisionTagEscEnvironmentsVersionsTags': z.null(),
-	'esc.deleteRevisionTagEscEnvironments': z.null(),
-	'esc.readRevisionTagEscEnvironments': responseEnvironmentRevisionTag,
-	'esc.updateRevisionTagEscEnvironments': z.null(),
-	'esc.checkEnvironmentEscEnvironmentsVersions':
-		responseCheckEnvironmentResponse,
-	'esc.retractEnvironmentRevisionEscEnvironments': z.null(),
-	'esc.listRevisionTagsEscEnvironmentsVersions2':
+	'esc.listEnvironmentTags': responseListEnvironmentTagsResponse,
+	'esc.createEnvironmentTag': responseEnvironmentTag,
+	'esc.deleteEnvironmentTag': z.null(),
+	'esc.getEnvironmentTag': responseEnvironmentTag,
+	'esc.updateEnvironmentTag': responseEnvironmentTag,
+	'esc.listRevisionTagsRevision': responseListEnvironmentRevisionTagsResponse,
+	'esc.createRevisionTagRevisionTags': z.null(),
+	'esc.deleteRevisionTag': z.null(),
+	'esc.readRevisionTag': responseEnvironmentRevisionTag,
+	'esc.updateRevisionTag': z.null(),
+	'esc.checkEnvironmentRevision': responseCheckEnvironmentResponse,
+	'esc.retractEnvironmentRevision': z.null(),
+	'esc.listRevisionTagsRevisionByVersion':
 		responseListEnvironmentRevisionTagsResponse,
 	'esc.listProvidersEsc': responseListProvidersResponse,
 	'esc.getProviderSchemaEsc': responseProviderSchema,
@@ -4351,12 +4306,12 @@ export const pulumiEndpointOutputSchemas = {
 	'agentPools.patchOrgAgentPool': responsePatchOrgAgentPoolResponse,
 	'assignments.listEntityAssignments': responseEntityAssignmentsResponse,
 	'assignments.updateEntityAssignment': responseUpdateEntityAssignmentResponse,
-	'auditlogs.listAuditLogEventsHandlerV1': responseResponseAuditLogs,
+	'auditlogs.listAuditLogEvents': responseResponseAuditLogs,
 	'auditlogs.listAuditLogEventTypes': responseListAuditLogEventTypesResponse,
 	'auditlogs.getAuditLogsReaderKind': z.string(),
-	'auditlogs.listAuditLogEventsHandlerV2': responseResponseAuditLogs,
-	'auth.getAuthPolicy': responseAuthPolicy,
-	'auth.updateAuthPolicy': responseAuthPolicy,
+	'auditlogs.listAuditLogEventsByOrgName': responseResponseAuditLogs,
+	'auth.getPolicy': responseAuthPolicy,
+	'auth.updatePolicy': responseAuthPolicy,
 	'billing.startOrganizationTrial': responseStartOrganizationTrialResponse,
 	'bulkTransfer.transferAllStacks': z.string(),
 	'cmk.listOrganizationKeys': z.array(jsonObject),
@@ -4366,7 +4321,7 @@ export const pulumiEndpointOutputSchemas = {
 	'cmk.retryOrganizationKeyMigrations': z.null(),
 	'cmk.setDefaultOrganizationKey': z.null(),
 	'cmk.disableOrganizationKey': z.null(),
-	'coherenceWindows.createCoherenceWindowSubgroup':
+	'coherenceWindows.createSubgroup':
 		responseCreateCoherenceWindowSubgroupResponse,
 	'coherenceWindows.closeCoherenceWindowSubgroup': z.null(),
 	'deployments.pauseOrgDeployments': z.null(),
@@ -4383,7 +4338,6 @@ export const pulumiEndpointOutputSchemas = {
 		responseGetResourceCountSummaryResponse.nullable(),
 	'invites.batchCreateOrgInviteEmail':
 		responseBatchCreateOrganizationInviteResponse,
-	'invites.createOrgInviteLink': responseCreateOrganizationInviteResponse,
 	'invites.cancelOrgInvite': z.null(),
 	'invites.acceptOrgInvite': z.null(),
 	'invites.resendOrgInvite': z.null(),
@@ -4393,29 +4347,28 @@ export const pulumiEndpointOutputSchemas = {
 	'members.setSoleOrganizationAdmin': z.null(),
 	'metadata.getOrganizationMetadata': responseOrganizationMetadata,
 	'neo.getOrgNeoTokenBudget': responseOrgNeoTokenBudget,
-	'neo.deleteNeoUsageCap': z.null(),
-	'neo.getNeoUsageCap': responseNeoUsageCap.nullable(),
-	'neo.updateNeoUsageCap': responseNeoUsageCap,
-	'notifications.listNotificationDestinations':
+	'neo.deleteUsageCap': z.null(),
+	'neo.getUsageCap': responseNeoUsageCap.nullable(),
+	'neo.updateUsageCap': responseNeoUsageCap,
+	'notifications.listDestinations':
 		responseListNotificationDestinationsResponse,
 	'oidc.listOrgsOidcIssuers': responseListOidcIssuersResponse,
 	'oidc.registerOidcIssuer': responseOidcIssuerRegistrationResponse,
-	'oidc.deleteOidcIssuer': z.null(),
-	'oidc.getOidcIssuer': responseOidcIssuerRegistrationResponse,
-	'oidc.updateOidcIssuer': responseOidcIssuerRegistrationResponse,
+	'oidc.deleteIssuer': z.null(),
+	'oidc.getIssuer': responseOidcIssuerRegistrationResponse,
+	'oidc.updateIssuer': responseOidcIssuerRegistrationResponse,
 	'oidc.regenerateThumbprints': responseOidcIssuerRegistrationResponse,
-	'policy.listPolicyExceptions': responseListPolicyExceptionsResponse,
-	'policy.createPolicyException': responsePolicyException,
-	'policy.removePolicyException': responsePolicyException,
-	'policy.getPolicyException': responsePolicyException,
-	'policy.listPolicyFindings': responseListPolicyIssuesResponse,
-	'policy.getPolicyFindingsCompliance':
-		responseGetPolicyComplianceResultsResponse,
-	'policy.getPolicyFindingsFilters': responsePolicyIssueFiltersResponse,
-	'policy.getPolicyFindingsMetadata': responsePolicyResultsMetadata,
-	'policy.listPolicyFindingsPolicies': responseListPoliciesComplianceResponse,
-	'policy.getPolicyFinding': responseGetPolicyIssueResponse,
-	'policy.updatePolicyFinding': responseGetPolicyIssueResponse,
+	'policy.listExceptions': responseListPolicyExceptionsResponse,
+	'policy.createException': responsePolicyException,
+	'policy.removeException': responsePolicyException,
+	'policy.getException': responsePolicyException,
+	'policy.listFindings': responseListPolicyIssuesResponse,
+	'policy.getFindingsCompliance': responseGetPolicyComplianceResultsResponse,
+	'policy.getFindingsFilters': responsePolicyIssueFiltersResponse,
+	'policy.getFindingsMetadata': responsePolicyResultsMetadata,
+	'policy.listFindingsPolicies': responseListPoliciesComplianceResponse,
+	'policy.getFinding': responseGetPolicyIssueResponse,
+	'policy.updateFinding': responseGetPolicyIssueResponse,
 	'policygroups.newPolicyGroup': z.null(),
 	'policygroups.previewAccountMatchRule':
 		responsePreviewAccountMatchRuleResponse,
@@ -4433,43 +4386,40 @@ export const pulumiEndpointOutputSchemas = {
 		responseGetRegistryPolicyPackVersionResponse,
 	'restoreStack.listDeletedStacks': responseListDeletedStacksResponse,
 	'restoreStack.restoreDeletedStack': z.null(),
-	'roles.createRole': responsePermissionDescriptorRecord,
+	'roles.create': responsePermissionDescriptorRecord,
 	'roles.listAvailableScopes': jsonObject,
-	'roles.deleteRole': z.null(),
-	'roles.updateRole': responsePermissionDescriptorRecord,
+	'roles.delete': z.null(),
+	'roles.update': responsePermissionDescriptorRecord,
 	'roles.updateOrganizationDefaultRole': z.null(),
-	'saml.getSAMLOrganization': responseSAMLOrganization,
-	'saml.updateSAMLOrganization': responseSAMLOrganization,
-	'saml.listSAMLOrganizationAdmins': responseListSAMLOrganizationAdminsResponse,
-	'saml.updateSAMLOrganizationAdmins': z.null(),
+	'saml.getSamlOrganization': responseSAMLOrganization,
+	'saml.updateSamlOrganization': responseSAMLOrganization,
+	'saml.listSamlOrganizationAdmins': responseListSAMLOrganizationAdminsResponse,
+	'saml.updateSamlOrganizationAdmins': z.null(),
 	'search.getResourceColumnFilterSet': jsonObject,
 	'search.getResourceDashboardAggregations': responseResourceSearchResult,
 	'search.getNaturalLanguageQuery': responseGetNaturalLanguageQueryResponse,
-	'search.getOrgResourceSearchV2Query': responseResourceSearchResult,
-	'servicePrincipals.createServicePrincipal': responseOrganizationMember,
-	'servicePrincipals.listServicePrincipalRoles':
-		responseListServicePrincipalRolesResponse,
-	'servicePrincipals.updateServicePrincipalRoles':
-		responseListServicePrincipalRolesResponse,
-	'services.createService': responseService,
-	'services.deleteService': z.null(),
-	'services.updateService': responseService,
-	'services.addServiceItemsV2': z.null(),
-	'services.removeServiceItemV2': z.null(),
+	'search.getOrgResourceSearchQuery': responseResourceSearchResult,
+	'servicePrincipals.create': responseOrganizationMember,
+	'servicePrincipals.listRoles': responseListServicePrincipalRolesResponse,
+	'servicePrincipals.updateRoles': responseListServicePrincipalRolesResponse,
+	'services.create': responseService,
+	'services.delete': z.null(),
+	'services.update': responseService,
+	'services.addItems': z.null(),
+	'services.removeItem': z.null(),
 	'teams.createGitHubTeam': responseTeam,
 	'teams.createPulumiTeam': responseTeam,
-	'teams.deleteTeam': z.null(),
-	'teams.updateTeam': z.null(),
-	'teams.enableTeamRoles': responsePermissionDescriptorRecord,
-	'teams.deleteTeamRole': z.null(),
-	'teams.updateTeamRoles': z.null(),
+	'teams.delete': z.null(),
+	'teams.update': z.null(),
+	'teams.enableRoles': responsePermissionDescriptorRecord,
+	'teams.deleteRole': z.null(),
+	'teams.updateRoles': z.null(),
 	'template.getProjectTemplate': jsonObject,
 	'template.getOrgTemplateDownload': jsonObject,
 	'template.getOrgTemplateReadme': jsonObject,
 	'templates.createOrgTemplateCollection': responseTemplateSource,
 	'templates.deleteOrgTemplateCollection': z.null(),
 	'templates.updateOrgTemplateCollection': responseTemplateSource,
-	'projects.batchDecryptProjectValue': responseAppBatchDecryptResponse,
 	'registry.postPublishPackageVersion': responseStartPackagePublishResponse,
 	'registry.deletePublishPackageVersion': z.null(),
 	'registry.getPackageVersion': responsePackageMetadata,
@@ -4480,9 +4430,8 @@ export const pulumiEndpointOutputSchemas = {
 	'registry.getPackageNav': responseGetPackageNavResponse,
 	'registry.getPackageReadme': responseGetPackageReadmeResponse,
 	'registry.listPolicyPacksPost': responseListPolicyPacksResponse,
-	'registry.listPolicyPackVersionsForRegistry': responseListPolicyPacksResponse,
-	'registry.getPolicyPackVersionForRegistry':
-		responseGetRegistryPolicyPackVersionResponse,
+	'registry.listPolicyPackVersions': responseListPolicyPacksResponse,
+	'registry.getPolicyPackVersion': responseGetRegistryPolicyPackVersionResponse,
 	'registry.listTemplateVersions': responseListTemplateVersionsResponse,
 	'registry.postPublishTemplateVersion': responseStartTemplatePublishResponse,
 	'registry.deleteTemplateVersion': z.null(),
@@ -4493,14 +4442,12 @@ export const pulumiEndpointOutputSchemas = {
 		responseListTerraformModuleVersionsResponse,
 	'registry.deleteTerraformModuleVersion': z.null(),
 	'registry.getTerraformModuleVersion': responseGetTerraformModuleResponse,
-	'stacks.createStack': responseAppCreateStackResponse,
-	'stacks.deleteStack': z.null(),
-	'stacks.getStacksAnnotation': jsonObject,
+	'stacks.create': responseAppCreateStackResponse,
+	'stacks.delete': z.null(),
+	'stacks.getAnnotation': jsonObject,
 	'stacks.upsertStacksAnnotations': z.null(),
-	'stacks.batchDecryptValue': responseAppBatchDecryptResponse,
-	'stacks.batchEncryptValue': responseAppBatchEncryptResponse,
 	'stacks.beginUpdate': responseAppBeginUpdateResponse,
-	'stacks.deleteStackPermission': z.null(),
+	'stacks.deletePermission': z.null(),
 	'stacks.clearProjectCache': z.null(),
 	'stacks.createScheduledDriftDeployment': responseScheduledAction,
 	'stacks.updateScheduledDriftDeployment': responseScheduledAction,
@@ -4511,8 +4458,8 @@ export const pulumiEndpointOutputSchemas = {
 	'stacks.updateScheduledDeployment': responseScheduledAction,
 	'stacks.pauseScheduledDeployment': z.null(),
 	'stacks.resumeScheduledDeployment': z.null(),
-	'stacks.createScheduledTTLDeployment': responseScheduledAction,
-	'stacks.updateScheduledTTLDeployment': responseScheduledAction,
+	'stacks.createScheduledTtlDeployment': responseScheduledAction,
+	'stacks.updateScheduledTtlDeployment': responseScheduledAction,
 	'stacks.cancelDeployment': z.null(),
 	'stacks.createUpdateForDestroy': responseAppUpdateProgramResponse,
 	'stacks.startUpdateForDestroy': responseAppStartUpdateResponse,
@@ -4520,12 +4467,12 @@ export const pulumiEndpointOutputSchemas = {
 	'stacks.completeUpdateDestroy': z.null(),
 	'stacks.createJournalEntriesDestroy': z.null(),
 	'stacks.appendUpdateLogEntryDestroy': z.null(),
-	'stacks.listStackWebhooks': z.array(jsonObject),
-	'stacks.createStackWebhook': responseWebhookResponse,
-	'stacks.deleteStackWebhook': z.null(),
-	'stacks.getStackWebhook': responseWebhookResponse,
-	'stacks.updateStackWebhook': responseWebhookResponse,
-	'stacks.getStackWebhookDeliveries': z.array(jsonObject),
+	'stacks.listWebhooks': z.array(jsonObject),
+	'stacks.createWebhook': responseWebhookResponse,
+	'stacks.deleteWebhook': z.null(),
+	'stacks.getWebhook': responseWebhookResponse,
+	'stacks.updateWebhook': responseWebhookResponse,
+	'stacks.getWebhookDeliveries': z.array(jsonObject),
 	'stacks.redeliverStackWebhookEvent': responseWebhookDelivery,
 	'stacks.pingStackWebhook': responseWebhookDelivery,
 	'stacks.reassignStackOwnership': responseUserInfo,
@@ -4541,11 +4488,11 @@ export const pulumiEndpointOutputSchemas = {
 	'stacks.completeUpdateRefresh': z.null(),
 	'stacks.createJournalEntriesRefresh': z.null(),
 	'stacks.appendUpdateLogEntryRefresh': z.null(),
-	'stacks.renameStack': responseAppImportStackResponse,
-	'stacks.updateStackTags': z.null(),
-	'stacks.addStackTag': z.null(),
-	'stacks.deleteStackTag': z.null(),
-	'stacks.updateStackTag': z.null(),
+	'stacks.rename': responseAppImportStackResponse,
+	'stacks.updateTags': z.null(),
+	'stacks.addTag': z.null(),
+	'stacks.deleteTag': z.null(),
+	'stacks.updateTag': z.null(),
 	'stacks.transferStack': z.null(),
 	'stacks.createUpdateForUpdate': responseAppUpdateProgramResponse,
 	'stacks.startUpdateForUpdate': responseAppStartUpdateResponse,
@@ -4553,8 +4500,8 @@ export const pulumiEndpointOutputSchemas = {
 	'stacks.completeUpdateUpdate': z.null(),
 	'stacks.createJournalEntriesUpdate': z.null(),
 	'stacks.appendUpdateLogEntryUpdate': z.null(),
-	'stacks.getStackUpdates': jsonObject,
-	'stacks.getStackStarterWorkflow': responseGetStackStarterWorkflowResponse,
+	'stacks.getUpdates': jsonObject,
+	'stacks.getStarterWorkflow': responseGetStackStarterWorkflowResponse,
 	'user.listGitHubOrganizationTeams':
 		responseListGitHubOrganizationTeamsResponse,
 	'user.getDefaultOrganization': responseAppGetDefaultOrganizationResponse,
@@ -4562,20 +4509,20 @@ export const pulumiEndpointOutputSchemas = {
 	'user.deletePendingEmailChange': z.null(),
 	'user.getLatestPendingEmailChange':
 		responseGetPendingEmailVerificationResponse.nullable(),
-	'user.listUserOrgInvites': responseListOrganizationInvitesResponse,
+	'user.listOrgInvites': responseListOrganizationInvitesResponse,
 	'user.deleteIdentityProvider': responseUser,
 	'user.listIdentityProviderOrganizations':
 		responseListGitHubOrganizationsResponse,
 	'user.syncWithIdentityProvider': responseUser,
-	'user.getUserHasVerifiedEmail': z.boolean(),
-	'v2.listAgentAutomationsV2': responseListAgentAutomationsV2Response,
-	'v2.createAgentAutomationV2': responseAgentAutomationV2,
-	'v2.deleteAgentAutomationV2': z.null(),
-	'v2.getAgentAutomationV2': responseAgentAutomationV2,
-	'v2.updateAgentAutomationV2': responseAgentAutomationV2,
-	'v2.updateAgentAutomationV2Paused': responseAgentAutomationV2,
-	'v2.runAgentAutomationV2Once': responseAgentAutomationV2,
-	'v2.listAgentAutomationV2Tasks': responseListAgentTasksResponse,
-	'v2.rotateAgentAutomationV2TriggerSecret':
+	'user.getHasVerifiedEmail': z.boolean(),
+	'automations.listAgentAutomations': responseListAgentAutomationsV2Response,
+	'automations.createAgentAutomation': responseAgentAutomationV2,
+	'automations.deleteAgentAutomation': z.null(),
+	'automations.getAgentAutomation': responseAgentAutomationV2,
+	'automations.updateAgentAutomation': responseAgentAutomationV2,
+	'automations.updateAgentAutomationPaused': responseAgentAutomationV2,
+	'automations.runAgentAutomationOnce': responseAgentAutomationV2,
+	'automations.listAgentAutomationTasks': responseListAgentTasksResponse,
+	'automations.rotateAgentAutomationTriggerSecret':
 		responseAgentAutomationV2TriggerSecretResponse,
 };

@@ -21,7 +21,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'changes.listChangeRequests': {
+	'changes.listRequests': {
 		path: '/api/change-requests/{orgName}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -43,7 +43,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'organizations.getOrganization': {
+	'organizations.get': {
 		path: '/api/orgs/{orgName}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -164,7 +164,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'organizations.listOrganizationMembers': {
+	'organizations.listMembers': {
 		path: '/api/orgs/{orgName}/members',
 		method: 'GET',
 		riskLevel: 'read',
@@ -175,7 +175,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'organizations.getOrganizationMemberTeams': {
+	'organizations.getMemberTeams': {
 		path: '/api/orgs/{orgName}/members/{user}/teams',
 		method: 'GET',
 		riskLevel: 'read',
@@ -285,7 +285,7 @@ export const routes = {
 		reply: 'optional',
 		encoding: 'json',
 	},
-	'organizations.listRolesByOrgIDAndUXPurpose': {
+	'organizations.listRoles': {
 		path: '/api/orgs/{orgName}/roles',
 		method: 'GET',
 		riskLevel: 'read',
@@ -439,7 +439,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStack': {
+	'stacks.get': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -450,7 +450,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackActivity': {
+	'stacks.getActivity': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/activity',
 		method: 'GET',
 		riskLevel: 'read',
@@ -461,7 +461,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.listStackDeploymentsHandlerV2': {
+	'stacks.listDeployments': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/deployments',
 		method: 'GET',
 		riskLevel: 'read',
@@ -593,7 +593,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackDriftStatus': {
+	'stacks.getDriftStatus': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/drift/status',
 		method: 'GET',
 		riskLevel: 'read',
@@ -604,7 +604,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackMetadata': {
+	'stacks.getMetadata': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/metadata',
 		method: 'GET',
 		riskLevel: 'read',
@@ -615,7 +615,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackPolicyGroups': {
+	'stacks.getPolicyGroups': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/policygroups',
 		method: 'GET',
 		riskLevel: 'read',
@@ -626,7 +626,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackPolicyPacks': {
+	'stacks.getPolicyPacks': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/policypacks',
 		method: 'GET',
 		riskLevel: 'read',
@@ -648,7 +648,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackPreview': {
+	'stacks.getPreview': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/previews/{updateID}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -659,7 +659,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackPreviewSummary': {
+	'stacks.getPreviewSummary': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/previews/{updateID}/summary',
 		method: 'GET',
 		riskLevel: 'read',
@@ -681,7 +681,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackResourceCount': {
+	'stacks.getResourceCount': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/resources/count',
 		method: 'GET',
 		riskLevel: 'read',
@@ -714,7 +714,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackResources': {
+	'stacks.getResources': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/resources/{version}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -725,7 +725,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackResource': {
+	'stacks.getResource': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/resources/{version}/{urn}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -736,7 +736,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.listStackTeams': {
+	'stacks.listTeams': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/teams',
 		method: 'GET',
 		riskLevel: 'read',
@@ -791,7 +791,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackUpdate': {
+	'stacks.getUpdate': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/updates/{version}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -802,7 +802,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackPreviews': {
+	'stacks.getPreviews': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/updates/{version}/previews',
 		method: 'GET',
 		riskLevel: 'read',
@@ -813,7 +813,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackUpdateSummary': {
+	'stacks.getUpdateSummary': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/updates/{version}/summary',
 		method: 'GET',
 		riskLevel: 'read',
@@ -926,7 +926,7 @@ export const routes = {
 	'changeRequests.update': {
 		path: '/api/change-requests/{orgName}/{changeRequestID}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update for change requests.',
 		fixed: {},
 		status: 204,
@@ -970,7 +970,7 @@ export const routes = {
 	'changeRequests.close': {
 		path: '/api/change-requests/{orgName}/{changeRequestID}/close',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Close for change requests.',
 		fixed: {},
 		status: 204,
@@ -981,7 +981,7 @@ export const routes = {
 	'changeRequests.addComment': {
 		path: '/api/change-requests/{orgName}/{changeRequestID}/comments',
 		method: 'POST',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add comment for change requests.',
 		fixed: {},
 		status: 204,
@@ -1000,7 +1000,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'deployments.getDeploymentsStatus': {
+	'deployments.getStatus': {
 		path: '/api/deployments/{deploymentId}/status',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1011,7 +1011,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.aWSSetup': {
+	'esc.configureAws': {
 		path: '/api/esc/cloudsetup/{orgName}/aws/setup',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1022,7 +1022,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.aWSSSOListAccounts': {
+	'esc.configureAwsSsoListAccounts': {
 		path: '/api/esc/cloudsetup/{orgName}/aws/sso/accounts',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1033,18 +1033,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.aWSSSOInitiate': {
-		path: '/api/esc/cloudsetup/{orgName}/aws/sso/initiate',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'A wsssoinitiate for esc.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'esc.aWSSSOSetup': {
+	'esc.configureAwsSso': {
 		path: '/api/esc/cloudsetup/{orgName}/aws/sso/setup',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1077,18 +1066,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.completeOAuth': {
-		path: '/api/esc/cloudsetup/{orgName}/oauth/complete',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Complete oauth for esc.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'esc.gCPListAccounts': {
+	'esc.configureGcpListAccounts': {
 		path: '/api/esc/cloudsetup/{orgName}/oauth/gcp/accounts',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1099,22 +1077,11 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.gCPSetup': {
+	'esc.configureGcp': {
 		path: '/api/esc/cloudsetup/{orgName}/oauth/gcp/setup',
 		method: 'POST',
 		riskLevel: 'destructive',
 		description: 'G cpsetup for esc.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'esc.initiateOAuth': {
-		path: '/api/esc/cloudsetup/{orgName}/oauth/initiate',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Initiate oauth for esc.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1154,10 +1121,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.createEnvironmentEscEnvironments': {
+	'esc.createEnvironment': {
 		path: '/api/esc/environments/{orgName}',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create environment esc environments for esc.',
 		fixed: {},
 		status: 200,
@@ -1187,7 +1154,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.deleteEnvironmentEscEnvironments': {
+	'esc.deleteEnvironment': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1198,10 +1165,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'esc.checkEnvironmentEscEnvironments': {
+	'esc.checkEnvironment': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/check',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Check environment esc environments for esc.',
 		fixed: {},
 		status: 200,
@@ -1212,7 +1179,7 @@ export const routes = {
 	'esc.cloneEnvironment': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/clone',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Clone environment for esc.',
 		fixed: {},
 		status: 204,
@@ -1223,7 +1190,7 @@ export const routes = {
 	'esc.createEnvironmentDraft': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/drafts',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create environment draft for esc.',
 		fixed: {},
 		status: 200,
@@ -1234,7 +1201,7 @@ export const routes = {
 	'esc.updateEnvironmentDraft': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/drafts/{changeRequestID}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update environment draft for esc.',
 		fixed: {},
 		status: 200,
@@ -1242,7 +1209,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.createWebhookEscEnvironments': {
+	'esc.createWebhook': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/hooks',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1253,7 +1220,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.deleteWebhookEscEnvironments': {
+	'esc.deleteWebhook': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/hooks/{hookName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1264,7 +1231,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'esc.updateWebhookEscEnvironments': {
+	'esc.updateWebhook': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/hooks/{hookName}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -1275,7 +1242,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.redeliverWebhookEventEscEnvironments': {
+	'esc.redeliverWebhookEvent': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/hooks/{hookName}/deliveries/{event}/redeliver',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1286,7 +1253,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.pingWebhookEscEnvironments': {
+	'esc.pingWebhook': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/hooks/{hookName}/ping',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1297,7 +1264,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.getEnvironmentMetadataEscEnvironments': {
+	'esc.getEnvironmentMetadata': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/metadata',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1385,7 +1352,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'esc.listEnvironmentTagsEscEnvironments': {
+	'esc.listEnvironmentTags': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/tags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1396,10 +1363,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.createEnvironmentTagEscEnvironments': {
+	'esc.createEnvironmentTag': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/tags',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create environment tag esc environments for esc.',
 		fixed: {},
 		status: 200,
@@ -1407,7 +1374,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.deleteEnvironmentTagEscEnvironments': {
+	'esc.deleteEnvironmentTag': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/tags/{tagName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1418,7 +1385,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'esc.getEnvironmentTagEscEnvironments': {
+	'esc.getEnvironmentTag': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/tags/{tagName}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1429,10 +1396,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.updateEnvironmentTagEscEnvironments': {
+	'esc.updateEnvironmentTag': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/tags/{tagName}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update environment tag esc environments for esc.',
 		fixed: {},
 		status: 200,
@@ -1440,7 +1407,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.listRevisionTagsEscEnvironmentsVersions': {
+	'esc.listRevisionTagsRevision': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/versions/tags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1451,7 +1418,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.createRevisionTagEscEnvironmentsVersionsTags': {
+	'esc.createRevisionTagRevisionTags': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/versions/tags',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1462,7 +1429,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'esc.deleteRevisionTagEscEnvironments': {
+	'esc.deleteRevisionTag': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/versions/tags/{tagName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1473,7 +1440,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'esc.readRevisionTagEscEnvironments': {
+	'esc.readRevisionTag': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/versions/tags/{tagName}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1484,7 +1451,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.updateRevisionTagEscEnvironments': {
+	'esc.updateRevisionTag': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/versions/tags/{tagName}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -1495,10 +1462,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'esc.checkEnvironmentEscEnvironmentsVersions': {
+	'esc.checkEnvironmentRevision': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/versions/{version}/check',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Check environment esc environments versions for esc.',
 		fixed: {},
 		status: 200,
@@ -1506,7 +1473,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'esc.retractEnvironmentRevisionEscEnvironments': {
+	'esc.retractEnvironmentRevision': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/versions/{version}/retract',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1517,7 +1484,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'esc.listRevisionTagsEscEnvironmentsVersions2': {
+	'esc.listRevisionTagsRevisionByVersion': {
 		path: '/api/esc/environments/{orgName}/{projectName}/{envName}/versions/{version}/tags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1586,7 +1553,7 @@ export const routes = {
 	'insights.graphQuery': {
 		path: '/api/insights/{orgName}/graph/query',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Graph query for insights.',
 		fixed: {},
 		status: 200,
@@ -1641,7 +1608,7 @@ export const routes = {
 	'assignments.listEntityAssignments': {
 		path: '/api/orgs/{orgName}/assignments/list',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'List entity assignments for assignments.',
 		fixed: {},
 		status: 200,
@@ -1652,7 +1619,7 @@ export const routes = {
 	'assignments.updateEntityAssignment': {
 		path: '/api/orgs/{orgName}/assignments/update',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update entity assignment for assignments.',
 		fixed: {},
 		status: 200,
@@ -1660,7 +1627,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'auditlogs.listAuditLogEventsHandlerV1': {
+	'auditlogs.listAuditLogEvents': {
 		path: '/api/orgs/{orgName}/auditlogs',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1693,7 +1660,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'auditlogs.listAuditLogEventsHandlerV2': {
+	'auditlogs.listAuditLogEventsByOrgName': {
 		path: '/api/orgs/{orgName}/auditlogs/v2',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1704,7 +1671,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'auth.getAuthPolicy': {
+	'auth.getPolicy': {
 		path: '/api/orgs/{orgName}/auth/policies/oidcissuers/{issuerId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1715,7 +1682,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'auth.updateAuthPolicy': {
+	'auth.updatePolicy': {
 		path: '/api/orgs/{orgName}/auth/policies/{policyId}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -1825,7 +1792,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'coherenceWindows.createCoherenceWindowSubgroup': {
+	'coherenceWindows.createSubgroup': {
 		path: '/api/orgs/{orgName}/coherence-windows/{windowID}/subgroups',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1979,17 +1946,6 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'invites.createOrgInviteLink': {
-		path: '/api/orgs/{orgName}/invites/link',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create org invite link for invites.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
 	'invites.cancelOrgInvite': {
 		path: '/api/orgs/{orgName}/invites/{inviteID}',
 		method: 'DELETE',
@@ -2089,7 +2045,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'neo.deleteNeoUsageCap': {
+	'neo.deleteUsageCap': {
 		path: '/api/orgs/{orgName}/neo/usage-cap',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2100,7 +2056,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'neo.getNeoUsageCap': {
+	'neo.getUsageCap': {
 		path: '/api/orgs/{orgName}/neo/usage-cap',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2111,7 +2067,7 @@ export const routes = {
 		reply: 'optional',
 		encoding: 'json',
 	},
-	'neo.updateNeoUsageCap': {
+	'neo.updateUsageCap': {
 		path: '/api/orgs/{orgName}/neo/usage-cap',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2122,7 +2078,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'notifications.listNotificationDestinations': {
+	'notifications.listDestinations': {
 		path: '/api/orgs/{orgName}/notifications/destinations',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2155,7 +2111,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'oidc.deleteOidcIssuer': {
+	'oidc.deleteIssuer': {
 		path: '/api/orgs/{orgName}/oidc/issuers/{issuerId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2166,7 +2122,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'oidc.getOidcIssuer': {
+	'oidc.getIssuer': {
 		path: '/api/orgs/{orgName}/oidc/issuers/{issuerId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2177,7 +2133,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'oidc.updateOidcIssuer': {
+	'oidc.updateIssuer': {
 		path: '/api/orgs/{orgName}/oidc/issuers/{issuerId}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -2199,7 +2155,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.listPolicyExceptions': {
+	'policy.listExceptions': {
 		path: '/api/orgs/{orgName}/policy/exceptions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2210,7 +2166,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.createPolicyException': {
+	'policy.createException': {
 		path: '/api/orgs/{orgName}/policy/exceptions',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2221,7 +2177,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.removePolicyException': {
+	'policy.removeException': {
 		path: '/api/orgs/{orgName}/policy/exceptions/{exceptionId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2232,7 +2188,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.getPolicyException': {
+	'policy.getException': {
 		path: '/api/orgs/{orgName}/policy/exceptions/{exceptionId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2243,10 +2199,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.listPolicyFindings': {
+	'policy.listFindings': {
 		path: '/api/orgs/{orgName}/policy/findings',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'List policy findings for policy.',
 		fixed: {},
 		status: 200,
@@ -2254,10 +2210,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.getPolicyFindingsCompliance': {
+	'policy.getFindingsCompliance': {
 		path: '/api/orgs/{orgName}/policy/findings/compliance',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get policy findings compliance for policy.',
 		fixed: {},
 		status: 200,
@@ -2265,10 +2221,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.getPolicyFindingsFilters': {
+	'policy.getFindingsFilters': {
 		path: '/api/orgs/{orgName}/policy/findings/filters',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get policy findings filters for policy.',
 		fixed: {},
 		status: 200,
@@ -2276,7 +2232,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.getPolicyFindingsMetadata': {
+	'policy.getFindingsMetadata': {
 		path: '/api/orgs/{orgName}/policy/findings/metadata',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2287,10 +2243,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.listPolicyFindingsPolicies': {
+	'policy.listFindingsPolicies': {
 		path: '/api/orgs/{orgName}/policy/findings/policies',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'List policy findings policies for policy.',
 		fixed: {},
 		status: 200,
@@ -2298,7 +2254,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.getPolicyFinding': {
+	'policy.getFinding': {
 		path: '/api/orgs/{orgName}/policy/findings/{findingId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2309,10 +2265,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'policy.updatePolicyFinding': {
+	'policy.updateFinding': {
 		path: '/api/orgs/{orgName}/policy/findings/{findingId}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update policy finding for policy.',
 		fixed: {},
 		status: 200,
@@ -2323,7 +2279,7 @@ export const routes = {
 	'policygroups.newPolicyGroup': {
 		path: '/api/orgs/{orgName}/policygroups',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'New policy group for policygroups.',
 		fixed: {},
 		status: 204,
@@ -2334,7 +2290,7 @@ export const routes = {
 	'policygroups.previewAccountMatchRule': {
 		path: '/api/orgs/{orgName}/policygroups/accountmatchrule/preview',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Preview account match rule for policygroups.',
 		fixed: {},
 		status: 200,
@@ -2345,7 +2301,7 @@ export const routes = {
 	'policygroups.previewStackMatchRule': {
 		path: '/api/orgs/{orgName}/policygroups/stackmatchrule/preview',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Preview stack match rule for policygroups.',
 		fixed: {},
 		status: 200,
@@ -2474,7 +2430,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'roles.createRole': {
+	'roles.create': {
 		path: '/api/orgs/{orgName}/roles',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2496,7 +2452,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'roles.deleteRole': {
+	'roles.delete': {
 		path: '/api/orgs/{orgName}/roles/{roleID}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2507,7 +2463,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'roles.updateRole': {
+	'roles.update': {
 		path: '/api/orgs/{orgName}/roles/{roleID}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -2529,7 +2485,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'saml.getSAMLOrganization': {
+	'saml.getSamlOrganization': {
 		path: '/api/orgs/{orgName}/saml',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2540,7 +2496,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'saml.updateSAMLOrganization': {
+	'saml.updateSamlOrganization': {
 		path: '/api/orgs/{orgName}/saml',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -2551,7 +2507,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'saml.listSAMLOrganizationAdmins': {
+	'saml.listSamlOrganizationAdmins': {
 		path: '/api/orgs/{orgName}/saml/admins',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2562,7 +2518,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'saml.updateSAMLOrganizationAdmins': {
+	'saml.updateSamlOrganizationAdmins': {
 		path: '/api/orgs/{orgName}/saml/admins/{userLogin}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2606,7 +2562,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'search.getOrgResourceSearchV2Query': {
+	'search.getOrgResourceSearchQuery': {
 		path: '/api/orgs/{orgName}/search/resourcesv2',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2617,7 +2573,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'servicePrincipals.createServicePrincipal': {
+	'servicePrincipals.create': {
 		path: '/api/orgs/{orgName}/service-principals/create',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2628,7 +2584,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'servicePrincipals.listServicePrincipalRoles': {
+	'servicePrincipals.listRoles': {
 		path: '/api/orgs/{orgName}/service-principals/{userLogin}/roles',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2639,7 +2595,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'servicePrincipals.updateServicePrincipalRoles': {
+	'servicePrincipals.updateRoles': {
 		path: '/api/orgs/{orgName}/service-principals/{userLogin}/roles',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2650,10 +2606,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'services.createService': {
+	'services.create': {
 		path: '/api/orgs/{orgName}/services',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create service for services.',
 		fixed: {},
 		status: 200,
@@ -2661,7 +2617,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'services.deleteService': {
+	'services.delete': {
 		path: '/api/orgs/{orgName}/services/{ownerType}/{ownerName}/{serviceName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2672,10 +2628,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'services.updateService': {
+	'services.update': {
 		path: '/api/orgs/{orgName}/services/{ownerType}/{ownerName}/{serviceName}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update service for services.',
 		fixed: {},
 		status: 200,
@@ -2683,10 +2639,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'services.addServiceItemsV2': {
+	'services.addItems': {
 		path: '/api/orgs/{orgName}/services/{ownerType}/{ownerName}/{serviceName}/v2/items',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add service items v2 for services.',
 		fixed: {},
 		status: 204,
@@ -2694,7 +2650,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'services.removeServiceItemV2': {
+	'services.removeItem': {
 		path: '/api/orgs/{orgName}/services/{ownerType}/{ownerName}/{serviceName}/v2/items/{itemType}/{itemName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2727,7 +2683,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'teams.deleteTeam': {
+	'teams.delete': {
 		path: '/api/orgs/{orgName}/teams/{teamName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2738,7 +2694,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'teams.updateTeam': {
+	'teams.update': {
 		path: '/api/orgs/{orgName}/teams/{teamName}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -2749,7 +2705,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'teams.enableTeamRoles': {
+	'teams.enableRoles': {
 		path: '/api/orgs/{orgName}/teams/{teamName}/enable-team-roles',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2760,7 +2716,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'teams.deleteTeamRole': {
+	'teams.deleteRole': {
 		path: '/api/orgs/{orgName}/teams/{teamName}/roles/{roleID}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2771,7 +2727,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'teams.updateTeamRoles': {
+	'teams.updateRoles': {
 		path: '/api/orgs/{orgName}/teams/{teamName}/roles/{roleID}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2818,7 +2774,7 @@ export const routes = {
 	'templates.createOrgTemplateCollection': {
 		path: '/api/orgs/{orgName}/templates/sources',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create org template collection for templates.',
 		fixed: {},
 		status: 200,
@@ -2840,19 +2796,8 @@ export const routes = {
 	'templates.updateOrgTemplateCollection': {
 		path: '/api/orgs/{orgName}/templates/sources/{templateID}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update org template collection for templates.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'projects.batchDecryptProjectValue': {
-		path: '/api/projects/{orgName}/{projectName}/batch-decrypt',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Batch decrypt project value for projects.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -2961,7 +2906,7 @@ export const routes = {
 	'registry.listPolicyPacksPost': {
 		path: '/api/registry/policypacks',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'List policy packs post for registry.',
 		fixed: {},
 		status: 200,
@@ -2969,7 +2914,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'registry.listPolicyPackVersionsForRegistry': {
+	'registry.listPolicyPackVersions': {
 		path: '/api/registry/policypacks/{source}/{publisher}/{name}/versions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2980,7 +2925,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'registry.getPolicyPackVersionForRegistry': {
+	'registry.getPolicyPackVersion': {
 		path: '/api/registry/policypacks/{source}/{publisher}/{name}/versions/{version}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3090,10 +3035,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.createStack': {
+	'stacks.create': {
 		path: '/api/stacks/{orgName}/{projectName}',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create stack for stacks.',
 		fixed: {},
 		status: 200,
@@ -3101,7 +3046,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.deleteStack': {
+	'stacks.delete': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3112,7 +3057,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'stacks.getStacksAnnotation': {
+	'stacks.getAnnotation': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/annotations/{kind}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3126,34 +3071,12 @@ export const routes = {
 	'stacks.upsertStacksAnnotations': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/annotations/{kind}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Upsert stacks annotations for stacks.',
 		fixed: {},
 		status: 204,
 		form: false,
 		reply: 'empty',
-		encoding: 'json',
-	},
-	'stacks.batchDecryptValue': {
-		path: '/api/stacks/{orgName}/{projectName}/{stackName}/batch-decrypt',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Batch decrypt value for stacks.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'stacks.batchEncryptValue': {
-		path: '/api/stacks/{orgName}/{projectName}/{stackName}/batch-encrypt',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Batch encrypt value for stacks.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
 		encoding: 'json',
 	},
 	'stacks.beginUpdate': {
@@ -3167,7 +3090,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.deleteStackPermission': {
+	'stacks.deletePermission': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/collaborators/{userName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3288,7 +3211,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'stacks.createScheduledTTLDeployment': {
+	'stacks.createScheduledTtlDeployment': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/deployments/ttl/schedules',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3299,7 +3222,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.updateScheduledTTLDeployment': {
+	'stacks.updateScheduledTtlDeployment': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/deployments/ttl/schedules/{scheduleID}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3387,7 +3310,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'stacks.listStackWebhooks': {
+	'stacks.listWebhooks': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/hooks',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3398,7 +3321,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.createStackWebhook': {
+	'stacks.createWebhook': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/hooks',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3409,7 +3332,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.deleteStackWebhook': {
+	'stacks.deleteWebhook': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/hooks/{hookName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3420,7 +3343,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'stacks.getStackWebhook': {
+	'stacks.getWebhook': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/hooks/{hookName}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3431,7 +3354,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.updateStackWebhook': {
+	'stacks.updateWebhook': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/hooks/{hookName}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -3442,7 +3365,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackWebhookDeliveries': {
+	'stacks.getWebhookDeliveries': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/hooks/{hookName}/deliveries',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3618,10 +3541,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'stacks.renameStack': {
+	'stacks.rename': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/rename',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Rename stack for stacks.',
 		fixed: {},
 		status: 200,
@@ -3629,7 +3552,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.updateStackTags': {
+	'stacks.updateTags': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/tags',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -3640,10 +3563,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'stacks.addStackTag': {
+	'stacks.addTag': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/tags',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add stack tag for stacks.',
 		fixed: {},
 		status: 204,
@@ -3651,7 +3574,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'stacks.deleteStackTag': {
+	'stacks.deleteTag': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/tags/{tagName}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3662,10 +3585,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'stacks.updateStackTag': {
+	'stacks.updateTag': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/tags/{tagName}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update stack tag for stacks.',
 		fixed: {},
 		status: 204,
@@ -3750,7 +3673,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'stacks.getStackUpdates': {
+	'stacks.getUpdates': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/updates',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3761,10 +3684,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'stacks.getStackStarterWorkflow': {
+	'stacks.getStarterWorkflow': {
 		path: '/api/stacks/{orgName}/{projectName}/{stackName}/workflow',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get stack starter workflow for stacks.',
 		fixed: {},
 		status: 200,
@@ -3827,7 +3750,7 @@ export const routes = {
 		reply: 'optional',
 		encoding: 'json',
 	},
-	'user.listUserOrgInvites': {
+	'user.listOrgInvites': {
 		path: '/api/user/pending-invites',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3871,7 +3794,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'user.getUserHasVerifiedEmail': {
+	'user.getHasVerifiedEmail': {
 		path: '/api/user/verified-email',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3882,7 +3805,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'v2.listAgentAutomationsV2': {
+	'automations.listAgentAutomations': {
 		path: '/api/v2/agents/{orgName}/automations',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3893,7 +3816,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'v2.createAgentAutomationV2': {
+	'automations.createAgentAutomation': {
 		path: '/api/v2/agents/{orgName}/automations',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3904,7 +3827,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'v2.deleteAgentAutomationV2': {
+	'automations.deleteAgentAutomation': {
 		path: '/api/v2/agents/{orgName}/automations/{automationID}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3915,7 +3838,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'v2.getAgentAutomationV2': {
+	'automations.getAgentAutomation': {
 		path: '/api/v2/agents/{orgName}/automations/{automationID}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3926,7 +3849,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'v2.updateAgentAutomationV2': {
+	'automations.updateAgentAutomation': {
 		path: '/api/v2/agents/{orgName}/automations/{automationID}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -3937,7 +3860,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'v2.updateAgentAutomationV2Paused': {
+	'automations.updateAgentAutomationPaused': {
 		path: '/api/v2/agents/{orgName}/automations/{automationID}/paused',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -3948,7 +3871,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'v2.runAgentAutomationV2Once': {
+	'automations.runAgentAutomationOnce': {
 		path: '/api/v2/agents/{orgName}/automations/{automationID}/run',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3959,7 +3882,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'v2.listAgentAutomationV2Tasks': {
+	'automations.listAgentAutomationTasks': {
 		path: '/api/v2/agents/{orgName}/automations/{automationID}/tasks',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3970,7 +3893,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'v2.rotateAgentAutomationV2TriggerSecret': {
+	'automations.rotateAgentAutomationTriggerSecret': {
 		path: '/api/v2/agents/{orgName}/automations/{automationID}/trigger-secret',
 		method: 'POST',
 		riskLevel: 'destructive',

@@ -9,6 +9,63 @@ robots: "noindex"
 Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## get
+
+`organizations.get`
+
+Get organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.organizations.get({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatarUrl` | `string \| null` | No | — |
+| `githubLogin` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `repos` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repos full type">
+
+```text
+{
+  name?: string | null,
+  orgName?: string | null,
+  projects?: {
+    description?: string | null,
+    name?: string | null,
+    orgName?: string | null,
+    repoName?: string | null,
+    runtime?: string | null
+  }[] | null,
+  vcsInfo?: {
+    kind?: string | null,
+    owner?: string | null,
+    repoName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## getAgentPool
 
 `organizations.getAgentPool`
@@ -102,73 +159,16 @@ await corsair.pulumi.api.organizations.getDeployUsageReport({ orgName: 'acme' })
 
 ---
 
-## getOrganization
+## getMemberTeams
 
-`organizations.getOrganization`
-
-Get organization.
-
-**Risk:** `read`
-
-```ts
-await corsair.pulumi.api.organizations.getOrganization({ orgName: 'acme' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orgName` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `avatarUrl` | `string \| null` | No | — |
-| `githubLogin` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `repos` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="repos full type">
-
-```text
-{
-  name?: string | null,
-  orgName?: string | null,
-  projects?: {
-    description?: string | null,
-    name?: string | null,
-    orgName?: string | null,
-    repoName?: string | null,
-    runtime?: string | null
-  }[] | null,
-  vcsInfo?: {
-    kind?: string | null,
-    owner?: string | null,
-    repoName?: string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getOrganizationMemberTeams
-
-`organizations.getOrganizationMemberTeams`
+`organizations.getMemberTeams`
 
 Get organization member teams.
 
 **Risk:** `read`
 
 ```ts
-await corsair.pulumi.api.organizations.getOrganizationMemberTeams({ orgName: 'acme', user: 'sample' });
+await corsair.pulumi.api.organizations.getMemberTeams({ orgName: 'acme', user: 'sample' });
 ```
 
 **Input**
@@ -970,65 +970,16 @@ await corsair.pulumi.api.organizations.listAgentPoolStacks({ orgName: 'acme', po
 
 ---
 
-## listOrgAgentPool
+## listMembers
 
-`organizations.listOrgAgentPool`
-
-List org agent pool.
-
-**Risk:** `read`
-
-```ts
-await corsair.pulumi.api.organizations.listOrgAgentPool({ orgName: 'acme' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `orgName` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `agentPools` | `object[] \| null` | No | — |
-| `defaultAgentPoolID` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="agentPools full type">
-
-```text
-{
-  created?: number | string | null,
-  description?: string | null,
-  id?: string | null,
-  isDefault?: boolean | null,
-  lastDeployment?: number | string | null,
-  lastSeen?: number | string | null,
-  name?: string | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listOrganizationMembers
-
-`organizations.listOrganizationMembers`
+`organizations.listMembers`
 
 List organization members.
 
 **Risk:** `read`
 
 ```ts
-await corsair.pulumi.api.organizations.listOrganizationMembers({ orgName: 'acme' });
+await corsair.pulumi.api.organizations.listMembers({ orgName: 'acme' });
 ```
 
 **Input**
@@ -1072,6 +1023,55 @@ await corsair.pulumi.api.organizations.listOrganizationMembers({ orgName: 'acme'
     servicePrincipalKind?: string | null
   } | null,
   virtualAdmin?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgAgentPool
+
+`organizations.listOrgAgentPool`
+
+List org agent pool.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.organizations.listOrgAgentPool({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentPools` | `object[] \| null` | No | — |
+| `defaultAgentPoolID` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agentPools full type">
+
+```text
+{
+  created?: number | string | null,
+  description?: string | null,
+  id?: string | null,
+  isDefault?: boolean | null,
+  lastDeployment?: number | string | null,
+  lastSeen?: number | string | null,
+  name?: string | null,
+  status?: string | null
 }[] | null
 ```
 </Accordion>
@@ -1403,16 +1403,16 @@ await corsair.pulumi.api.organizations.listPolicyPacksOrgs({ orgName: 'acme' });
 
 ---
 
-## listRolesByOrgIDAndUXPurpose
+## listRoles
 
-`organizations.listRolesByOrgIDAndUXPurpose`
+`organizations.listRoles`
 
 List roles by org idand uxpurpose.
 
 **Risk:** `read`
 
 ```ts
-await corsair.pulumi.api.organizations.listRolesByOrgIDAndUXPurpose({ orgName: 'acme', uxPurpose: 'role' });
+await corsair.pulumi.api.organizations.listRoles({ orgName: 'acme', uxPurpose: 'role' });
 ```
 
 **Input**
