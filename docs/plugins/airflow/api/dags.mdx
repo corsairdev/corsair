@@ -1,7 +1,7 @@
 ---
 title: "Apache Airflow API: Dags"
 sidebarTitle: "Dags"
-description: "Apache Airflow API reference for Dags: 61 `airflow.api.*` operations with input and output types."
+description: "Apache Airflow API reference for Dags: 62 `airflow.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -169,7 +169,7 @@ await corsair.airflow.api.dags.bulkTaskInstances({
 
 `dags.clearDagRun`
 
-Clear Dag Run.
+Clear Dag Run. Set dry_run to true for a preview or false to clear and retry.
 
 **Risk:** `destructive`
 
@@ -194,7 +194,7 @@ await corsair.airflow.api.dags.clearDagRun({
 
 ```text
 {
-  dry_run?: boolean,
+  dry_run: boolean,
   only_failed?: boolean,
   only_new?: boolean,
   run_on_latest_version?: boolean | null,
@@ -286,14 +286,14 @@ await corsair.airflow.api.dags.clearDagRunPartitions({
 
 `dags.clearDagRuns`
 
-Clear multiple Dag Runs in a single request.
+Clear multiple Dag Runs in a single request. Set dry_run to true for a preview or false to clear and retry.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.airflow.api.dags.clearDagRuns({
 	dag_id: 'daily_report',
-	body: { partition_key: 'sample' },
+	body: { partition_key: 'sample', dry_run: true },
 });
 ```
 
@@ -312,7 +312,7 @@ await corsair.airflow.api.dags.clearDagRuns({
   partition_key?: string | null,
   partition_date_start?: string | null,
   partition_date_end?: string | null,
-  dry_run?: boolean,
+  dry_run: boolean,
   only_failed?: boolean,
   only_new?: boolean,
   run_on_latest_version?: boolean | null,
@@ -345,7 +345,7 @@ Record<string, JsonValue> | {
 
 `dags.clearTaskInstances`
 
-Clear task instances.
+Clear task instances. Set dry_run to true for a preview or false to clear and retry.
 
 **Risk:** `destructive`
 
@@ -368,7 +368,7 @@ await corsair.airflow.api.dags.clearTaskInstances({
 
 ```text
 {
-  dry_run?: boolean,
+  dry_run: boolean,
   start_date?: string | null,
   end_date?: string | null,
   only_failed?: boolean,
@@ -3428,7 +3428,7 @@ await corsair.airflow.api.dags.listTaskStateStore({
 
 `dags.patchRun`
 
-Modify a Dag Run.
+Change run state and optionally its note. Use dags.updateRunNote for a note alone.
 
 **Risk:** `destructive`
 
@@ -3819,7 +3819,7 @@ await corsair.airflow.api.dags.patchTaskInstanceDryRun({
 
 Update a task instance dry_run mode.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.airflow.api.dags.patchTaskInstanceDryRunByMapIndex({
@@ -4176,6 +4176,75 @@ await corsair.airflow.api.dags.updateHitlDetail({
 | `responded_at` | `string \| null` | No | — |
 | `chosen_options` | `string[] \| null` | No | — |
 | `params_input` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateRunNote
+
+`dags.updateRunNote`
+
+Update just the run note. Use dags.patchRun to change the state.
+
+**Risk:** `write`
+
+```ts
+await corsair.airflow.api.dags.updateRunNote({
+	dag_id: 'daily_report',
+	dag_run_id: 'manual__daily_report',
+	body: { note: 'Checked upstream data' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_id` | `string \| number` | Yes | — |
+| `dag_run_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  note: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dag_run_id` | `string \| number \| null` | No | — |
+| `dag_id` | `string \| number \| null` | No | — |
+| `logical_date` | `string \| null` | No | — |
+| `queued_at` | `string \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `data_interval_start` | `string \| null` | No | — |
+| `data_interval_end` | `string \| null` | No | — |
+| `run_after` | `string \| null` | No | — |
+| `last_scheduling_decision` | `string \| null` | No | — |
+| `run_type` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `triggered_by` | `string \| null` | No | — |
+| `triggering_user_name` | `string \| null` | No | — |
+| `conf` | `Record<string, JsonValue> \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `dag_versions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `bundle_version` | `string \| null` | No | — |
+| `dag_display_name` | `string \| null` | No | — |
+| `partition_key` | `string \| null` | No | — |
+| `partition_date` | `string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
 
 
 

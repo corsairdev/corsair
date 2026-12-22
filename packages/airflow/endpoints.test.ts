@@ -289,7 +289,11 @@ it('appends repeated filters and sends DAG configuration', async () => {
 		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('tags'),
 	).toEqual(['one', 'two']);
 	mock.mockResolvedValueOnce(
-		Response.json({ dag_id: 'daily', conf: { week: 2 } }),
+		Response.json({
+			dag_id: 'daily',
+			dag_run_id: 'manual__daily',
+			conf: { week: 2 },
+		}),
 	);
 	expect(
 		await api.runs.trigger({
