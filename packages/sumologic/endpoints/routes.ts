@@ -5585,7 +5585,7 @@ export const routes = {
 		accept: 'application/json',
 		contentType: null,
 	},
-	'mutingSchedules.mutingSchedulesDeleteById': {
+	'mutingSchedules.delete': {
 		path: '/v1/mutingSchedules/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -5598,7 +5598,7 @@ export const routes = {
 		accept: 'application/json',
 		contentType: null,
 	},
-	'mutingSchedules.getMutingSchedulesFullPath': {
+	'mutingSchedules.getFullPath': {
 		path: '/v1/mutingSchedules/{id}/path',
 		method: 'GET',
 		riskLevel: 'read',
@@ -5611,7 +5611,7 @@ export const routes = {
 		accept: 'application/json',
 		contentType: null,
 	},
-	'mutingSchedules.mutingSchedulesCopy': {
+	'mutingSchedules.copy': {
 		path: '/v1/mutingSchedules/{id}/copy',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -5624,7 +5624,7 @@ export const routes = {
 		accept: 'application/json',
 		contentType: 'application/json',
 	},
-	'mutingSchedules.mutingSchedulesExportItem': {
+	'mutingSchedules.exportItem': {
 		path: '/v1/mutingSchedules/{id}/export',
 		method: 'GET',
 		riskLevel: 'read',
@@ -5637,7 +5637,7 @@ export const routes = {
 		accept: 'application/json',
 		contentType: null,
 	},
-	'mutingSchedules.mutingSchedulesImportItem': {
+	'mutingSchedules.importItem': {
 		path: '/v1/mutingSchedules/{parentId}/import',
 		method: 'POST',
 		riskLevel: 'destructive',

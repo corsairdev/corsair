@@ -528,19 +528,11 @@ export const endpoints = {
 		getLibraryRoot: operation('mutingSchedules.getLibraryRoot'),
 		read: operation('mutingSchedules.read'),
 		update: operation('mutingSchedules.update'),
-		mutingSchedulesDeleteById: operation(
-			'mutingSchedules.mutingSchedulesDeleteById',
-		),
-		getMutingSchedulesFullPath: operation(
-			'mutingSchedules.getMutingSchedulesFullPath',
-		),
-		mutingSchedulesCopy: operation('mutingSchedules.mutingSchedulesCopy'),
-		mutingSchedulesExportItem: operation(
-			'mutingSchedules.mutingSchedulesExportItem',
-		),
-		mutingSchedulesImportItem: operation(
-			'mutingSchedules.mutingSchedulesImportItem',
-		),
+		delete: operation('mutingSchedules.delete'),
+		getFullPath: operation('mutingSchedules.getFullPath'),
+		copy: operation('mutingSchedules.copy'),
+		exportItem: operation('mutingSchedules.exportItem'),
+		importItem: operation('mutingSchedules.importItem'),
 	},
 	dataDeletionRules: {
 		listDeletionRules: operation('dataDeletionRules.listDeletionRules'),

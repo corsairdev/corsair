@@ -442,8 +442,8 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `passwordPolicy.setPasswordPolicy` | destructive | Update password policy. |
 | `oauth.listOAuthScopes` | read | Get all scopes. |
 | `pipelines.disableDataPipeline` | destructive | Disable a data pipeline. |
-| `mutingSchedules.mutingSchedulesDeleteById` | destructive | Delete a mutingschedule or folder. |
-| `mutingSchedules.getMutingSchedulesFullPath` | read | Get the path of a mutingschedule or folder. |
-| `mutingSchedules.mutingSchedulesCopy` | destructive | Copy a mutingschedule or folder. |
-| `mutingSchedules.mutingSchedulesExportItem` | read | Export a mutingschedule or folder. |
-| `mutingSchedules.mutingSchedulesImportItem` | destructive | Import a mutingschedule or folder. |
+| `mutingSchedules.delete` | destructive | Delete a mutingschedule or folder. |
+| `mutingSchedules.getFullPath` | read | Get the path of a mutingschedule or folder. |
+| `mutingSchedules.copy` | destructive | Copy a mutingschedule or folder. |
+| `mutingSchedules.exportItem` | read | Export a mutingschedule or folder. |
+| `mutingSchedules.importItem` | destructive | Import a mutingschedule or folder. |

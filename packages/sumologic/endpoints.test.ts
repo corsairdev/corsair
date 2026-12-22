@@ -503,7 +503,7 @@ it.each([
 	'pipelines.sampleTestDataPipeline',
 	'mutingSchedules.getLibraryRoot',
 	'oauth.listOAuthScopes',
-	'mutingSchedules.getMutingSchedulesFullPath',
+	'mutingSchedules.getFullPath',
 ] as const)('%s rejects a reply missing required collections', (id) => {
 	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
 });

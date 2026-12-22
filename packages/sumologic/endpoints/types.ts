@@ -4230,20 +4230,20 @@ export const sumologicEndpointInputSchemas = {
 	'pipelines.disableDataPipeline': z.strictObject({
 		pipelineId: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'mutingSchedules.mutingSchedulesDeleteById': z.strictObject({
+	'mutingSchedules.delete': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'mutingSchedules.getMutingSchedulesFullPath': z.strictObject({
+	'mutingSchedules.getFullPath': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'mutingSchedules.mutingSchedulesCopy': z.strictObject({
+	'mutingSchedules.copy': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int()]),
 		body: requestContentCopyParams,
 	}),
-	'mutingSchedules.mutingSchedulesExportItem': z.strictObject({
+	'mutingSchedules.exportItem': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'mutingSchedules.mutingSchedulesImportItem': z.strictObject({
+	'mutingSchedules.importItem': z.strictObject({
 		parentId: z.union([z.string().min(1), z.number().int()]),
 		body: requestMutingSchedulesLibraryBaseExport,
 	}),
@@ -5603,18 +5603,15 @@ export const sumologicEndpointOutputSchemas = {
 		'Missing required collection',
 	),
 	'pipelines.disableDataPipeline': z.null(),
-	'mutingSchedules.mutingSchedulesDeleteById': z.null(),
-	'mutingSchedules.getMutingSchedulesFullPath': responsePath.refine(
+	'mutingSchedules.delete': z.null(),
+	'mutingSchedules.getFullPath': responsePath.refine(
 		(v) =>
 			v === null ||
 			(typeof v === 'object' &&
 				['pathItems'].every((name) => Array.isArray(Reflect.get(v, name)))),
 		'Missing required collection',
 	),
-	'mutingSchedules.mutingSchedulesCopy':
-		responseMutingSchedulesLibraryBaseResponse,
-	'mutingSchedules.mutingSchedulesExportItem':
-		responseMutingSchedulesLibraryBaseExport,
-	'mutingSchedules.mutingSchedulesImportItem':
-		responseMutingSchedulesLibraryBaseResponse,
+	'mutingSchedules.copy': responseMutingSchedulesLibraryBaseResponse,
+	'mutingSchedules.exportItem': responseMutingSchedulesLibraryBaseExport,
+	'mutingSchedules.importItem': responseMutingSchedulesLibraryBaseResponse,
 };
