@@ -66,7 +66,8 @@ export const routes = {
 		method: 'GET',
 		path: '/air/partial_offer_requests/{id}/fares',
 		riskLevel: 'read',
-		description: 'Get full offer fares for selected partial offers.',
+		description:
+			'Get full offer fares for selected partial offers. Supply selected_partial_offer[] as a list of offer IDs in slice order.',
 		empty: false,
 	},
 	'search.staysSearch': {
@@ -542,7 +543,8 @@ export const routes = {
 		method: 'GET',
 		path: '/air/partial_offer_requests/{id}',
 		riskLevel: 'read',
-		description: 'Get a single partial offer request.',
+		description:
+			'Get a single partial offer request. Supply selected_partial_offer[] as a list of offer IDs in slice order.',
 		empty: false,
 	},
 	'payments.list': {

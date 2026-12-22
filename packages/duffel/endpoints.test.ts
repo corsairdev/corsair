@@ -169,6 +169,19 @@ it('uses bracketed dates and descending sorts', async () => {
 		}).success,
 	).toBe(true);
 });
+it.each([
+	'partialOfferRequests.get',
+	'partialOfferRequests.getPartialOfferRequestFaresById',
+] as const)('repeats the selection for each slice on %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(id, {
+		id: 'prq_1',
+		'selected_partial_offer[]': ['off_1', 'off_2'],
+	});
+	const query = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(query.getAll('selected_partial_offer[]')).toEqual(['off_1', 'off_2']);
+});
 it('rejects missing response objects unless the API documents an empty success', () => {
 	const allowed = new Set<string>([]);
 	for (const { id } of cases)
@@ -302,10 +315,17 @@ it('R9 exposes both Stays searches as reads', () => {
 		expect(Reflect.get(endpointMeta, k)?.riskLevel).toBe('read');
 });
 it('R9 order metadata edits cannot change who manages an order', () => {
+	const metadata = { source: 'booking' };
 	expect(
 		endpointSchemas['orders.update'].input.safeParse({
 			id: 'ord_1',
-			body: { data: { users: ['u1'] } },
+			body: { data: { metadata } },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['orders.update'].input.safeParse({
+			id: 'ord_1',
+			body: { data: { metadata, users: ['u1'] } },
 		}).success,
 	).toBe(false);
 	expect(Reflect.get(endpointMeta, 'orders.updateUsers')?.riskLevel).toBe(

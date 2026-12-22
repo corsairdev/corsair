@@ -72,7 +72,7 @@ export const duffelEndpointInputSchemas = {
 	}),
 	'partialOfferRequests.getPartialOfferRequestFaresById': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int().transform(String)]),
-		'selected_partial_offer[]': z.string().min(1),
+		'selected_partial_offer[]': z.array(z.string().min(1)).min(1),
 	}),
 	'search.staysSearch': z.strictObject({
 		body: z.strictObject({
@@ -973,7 +973,7 @@ export const duffelEndpointInputSchemas = {
 	}),
 	'partialOfferRequests.get': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int().transform(String)]),
-		'selected_partial_offer[]': z.string().min(1).optional(),
+		'selected_partial_offer[]': z.array(z.string().min(1)).min(1).optional(),
 	}),
 	'payments.list': z.strictObject({
 		after: z.string().min(1).optional(),
