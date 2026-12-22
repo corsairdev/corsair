@@ -1,5 +1,5 @@
 export const routes = {
-	'dags.getDags': {
+	'dags.list': {
 		path: '/api/v2/dags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -10,7 +10,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.getAssets': {
+	'assets.list': {
 		path: '/api/v2/assets',
 		method: 'GET',
 		riskLevel: 'read',
@@ -21,7 +21,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.getAssetAliases': {
+	'assets.getAliases': {
 		path: '/api/v2/assets/aliases',
 		method: 'GET',
 		riskLevel: 'read',
@@ -32,7 +32,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.getAssetEvents': {
+	'assets.getEvents': {
 		path: '/api/v2/assets/events',
 		method: 'GET',
 		riskLevel: 'read',
@@ -43,7 +43,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.getAssetQueuedEvents': {
+	'assets.getQueuedEvents': {
 		path: '/api/v2/assets/{asset_id}/queuedEvents',
 		method: 'GET',
 		riskLevel: 'read',
@@ -54,7 +54,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.getAsset': {
+	'assets.get': {
 		path: '/api/v2/assets/{asset_id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -65,7 +65,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getDagAssetQueuedEvents': {
+	'dags.getAssetQueuedEvents': {
 		path: '/api/v2/dags/{dag_id}/assets/queuedEvents',
 		method: 'GET',
 		riskLevel: 'read',
@@ -76,7 +76,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getDagAssetQueuedEvent': {
+	'dags.getAssetQueuedEvent': {
 		path: '/api/v2/dags/{dag_id}/assets/{asset_id}/queuedEvents',
 		method: 'GET',
 		riskLevel: 'read',
@@ -87,7 +87,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'backfills.listBackfills': {
+	'backfills.list': {
 		path: '/api/v2/backfills',
 		method: 'GET',
 		riskLevel: 'read',
@@ -98,7 +98,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'backfills.getBackfill': {
+	'backfills.get': {
 		path: '/api/v2/backfills/{backfill_id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -109,7 +109,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'backfills.listBackfillDagRuns': {
+	'backfills.listDagRuns': {
 		path: '/api/v2/backfills/{backfill_id}/dag_runs',
 		method: 'GET',
 		riskLevel: 'read',
@@ -120,7 +120,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getDagRun': {
+	'dags.getRun': {
 		path: '/api/v2/dags/{dag_id}/dagRuns/{dag_run_id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -131,7 +131,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getDagRuns': {
+	'dags.getRuns': {
 		path: '/api/v2/dags/{dag_id}/dagRuns',
 		method: 'GET',
 		riskLevel: 'read',
@@ -153,7 +153,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dagBundles.getDagBundles': {
+	'dagBundles.list': {
 		path: '/api/v2/dagBundles',
 		method: 'GET',
 		riskLevel: 'read',
@@ -164,7 +164,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dagBundles.getDagBundle': {
+	'dagBundles.get': {
 		path: '/api/v2/dagBundles/{bundle_name}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -175,7 +175,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dagStats.getDagStats': {
+	'dagStats.list': {
 		path: '/api/v2/dagStats',
 		method: 'GET',
 		riskLevel: 'read',
@@ -186,7 +186,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dagWarnings.listDagWarnings': {
+	'dagWarnings.list': {
 		path: '/api/v2/dagWarnings',
 		method: 'GET',
 		riskLevel: 'read',
@@ -197,7 +197,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getDag': {
+	'dags.get': {
 		path: '/api/v2/dags/{dag_id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -219,7 +219,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'jobs.getJobs': {
+	'jobs.list': {
 		path: '/api/v2/jobs',
 		method: 'GET',
 		riskLevel: 'read',
@@ -230,7 +230,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'pools.getPool': {
+	'pools.get': {
 		path: '/api/v2/pools/{pool_name}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -241,7 +241,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'pools.getPools': {
+	'pools.list': {
 		path: '/api/v2/pools',
 		method: 'GET',
 		riskLevel: 'read',
@@ -252,7 +252,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.listAssetStateStore': {
+	'assets.listStateStore': {
 		path: '/api/v2/assets/{asset_id}/state-store',
 		method: 'GET',
 		riskLevel: 'read',
@@ -263,7 +263,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.getAssetStateStore': {
+	'assets.getStateStore': {
 		path: '/api/v2/assets/{asset_id}/state-store/{key}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -428,7 +428,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dagTags.getDagTags': {
+	'dagTags.list': {
 		path: '/api/v2/dagTags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -439,7 +439,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getDagVersionDiff': {
+	'dags.getVersionDiff': {
 		path: '/api/v2/dags/{dag_id}/dagVersions/diff',
 		method: 'GET',
 		riskLevel: 'read',
@@ -451,7 +451,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getDagVersion': {
+	'dags.getVersion': {
 		path: '/api/v2/dags/{dag_id}/dagVersions/{version_number}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -462,7 +462,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getDagVersions': {
+	'dags.getVersions': {
 		path: '/api/v2/dags/{dag_id}/dagVersions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -528,7 +528,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.getAssetAlias': {
+	'assets.getAlias': {
 		path: '/api/v2/assets/aliases/{asset_alias_id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -539,7 +539,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.createAssetEvent': {
+	'assets.createEvent': {
 		path: '/api/v2/assets/events',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -561,7 +561,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'assets.deleteAssetQueuedEvents': {
+	'assets.deleteQueuedEvents': {
 		path: '/api/v2/assets/{asset_id}/queuedEvents',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -572,7 +572,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'dags.deleteDagAssetQueuedEvents': {
+	'dags.deleteAssetQueuedEvents': {
 		path: '/api/v2/dags/{dag_id}/assets/queuedEvents',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -583,7 +583,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'dags.deleteDagAssetQueuedEvent': {
+	'dags.deleteAssetQueuedEvent': {
 		path: '/api/v2/dags/{dag_id}/assets/{asset_id}/queuedEvents',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -594,7 +594,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'backfills.createBackfill': {
+	'backfills.create': {
 		path: '/api/v2/backfills',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -627,7 +627,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'backfills.cancelBackfill': {
+	'backfills.cancel': {
 		path: '/api/v2/backfills/{backfill_id}/cancel',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -638,10 +638,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'backfills.createBackfillDryRun': {
+	'backfills.createDryRun': {
 		path: '/api/v2/backfills/dry_run',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Create Backfill Dry Run.',
 		fixed: {},
 		status: 200,
@@ -649,7 +649,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.deleteConnection': {
+	'connections.delete': {
 		path: '/api/v2/connections/{connection_id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -660,7 +660,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'connections.patchConnection': {
+	'connections.update': {
 		path: '/api/v2/connections/{connection_id}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -671,10 +671,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.postConnection': {
+	'connections.create': {
 		path: '/api/v2/connections',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Post Connection.',
 		fixed: {},
 		status: 201,
@@ -682,7 +682,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'connections.bulkConnections': {
+	'connections.bulk': {
 		path: '/api/v2/connections',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -704,7 +704,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'dags.deleteDagRun': {
+	'dags.deleteRun': {
 		path: '/api/v2/dags/{dag_id}/dagRuns/{dag_run_id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -715,7 +715,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'dags.patchDagRun': {
+	'dags.patchRun': {
 		path: '/api/v2/dags/{dag_id}/dagRuns/{dag_run_id}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -726,7 +726,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.bulkDagRuns': {
+	'dags.bulkRuns': {
 		path: '/api/v2/dags/{dag_id}/dagRuns',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -748,10 +748,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getListDagRunsBatch': {
+	'dags.listRunsBatch': {
 		path: '/api/v2/dags/{dag_id}/dagRuns/list',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get List Dag Runs Batch.',
 		fixed: {},
 		status: 200,
@@ -781,7 +781,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dagBundles.getDagBundleFiles': {
+	'dagBundles.getFiles': {
 		path: '/api/v2/dagBundles/{bundle_name}/files',
 		method: 'GET',
 		riskLevel: 'read',
@@ -792,7 +792,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.patchDags': {
+	'dags.update': {
 		path: '/api/v2/dags',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -803,18 +803,18 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.deleteDag': {
+	'dags.delete': {
 		path: '/api/v2/dags/{dag_id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
 		description: 'Delete Dag.',
 		fixed: {},
-		status: 200,
+		status: 204,
 		form: false,
-		reply: 'json',
+		reply: 'empty',
 		encoding: 'json',
 	},
-	'dags.getDagDetails': {
+	'dags.getDetails': {
 		path: '/api/v2/dags/{dag_id}/details',
 		method: 'GET',
 		riskLevel: 'read',
@@ -825,7 +825,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.bulkDags': {
+	'dags.bulk': {
 		path: '/api/v2/dags/bulk',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -839,7 +839,7 @@ export const routes = {
 	'dags.favoriteDag': {
 		path: '/api/v2/dags/{dag_id}/favorite',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Favorite Dag.',
 		fixed: {},
 		status: 204,
@@ -850,7 +850,7 @@ export const routes = {
 	'dags.unfavoriteDag': {
 		path: '/api/v2/dags/{dag_id}/unfavorite',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Unfavorite Dag.',
 		fixed: {},
 		status: 204,
@@ -858,7 +858,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'eventLogs.getEventLog': {
+	'eventLogs.get': {
 		path: '/api/v2/eventLogs/{event_log_id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -869,7 +869,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'eventLogs.getEventLogs': {
+	'eventLogs.list': {
 		path: '/api/v2/eventLogs',
 		method: 'GET',
 		riskLevel: 'read',
@@ -880,7 +880,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'importErrors.getImportError': {
+	'importErrors.get': {
 		path: '/api/v2/importErrors/{import_error_id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -891,7 +891,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'importErrors.getImportErrors': {
+	'importErrors.list': {
 		path: '/api/v2/importErrors',
 		method: 'GET',
 		riskLevel: 'read',
@@ -902,7 +902,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'plugins.getPlugins': {
+	'plugins.list': {
 		path: '/api/v2/plugins',
 		method: 'GET',
 		riskLevel: 'read',
@@ -924,7 +924,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'pools.deletePool': {
+	'pools.delete': {
 		path: '/api/v2/pools/{pool_name}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -935,7 +935,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'pools.patchPool': {
+	'pools.update': {
 		path: '/api/v2/pools/{pool_name}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -946,10 +946,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'pools.postPool': {
+	'pools.create': {
 		path: '/api/v2/pools',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Post Pool.',
 		fixed: {},
 		status: 201,
@@ -957,7 +957,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'pools.bulkPools': {
+	'pools.bulk': {
 		path: '/api/v2/pools',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -968,7 +968,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'providers.getProviders': {
+	'providers.list': {
 		path: '/api/v2/providers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -990,10 +990,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'assets.setAssetStateStore': {
+	'assets.setStateStore': {
 		path: '/api/v2/assets/{asset_id}/state-store/{key}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Set Asset State Store.',
 		fixed: {},
 		status: 204,
@@ -1001,7 +1001,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'assets.deleteAssetStateStore': {
+	'assets.deleteStateStore': {
 		path: '/api/v2/assets/{asset_id}/state-store/{key}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1023,21 +1023,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'dags.setTaskStateStore': {
-		path: '/api/v2/dags/{dag_id}/dagRuns/{dag_run_id}/taskInstances/{task_id}/state-store/{key}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Set Task State Store.',
-		fixed: {},
-		status: 204,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
 	'dags.patchTaskStateStore': {
 		path: '/api/v2/dags/{dag_id}/dagRuns/{dag_run_id}/taskInstances/{task_id}/state-store/{key}',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Patch Task State Store.',
 		fixed: {},
 		status: 200,
@@ -1100,10 +1089,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.getTaskInstancesBatch': {
+	'dags.listTaskInstancesBatch': {
 		path: '/api/v2/dags/{dag_id}/dagRuns/{dag_run_id}/taskInstances/list',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get Task Instances Batch.',
 		fixed: {},
 		status: 200,
@@ -1111,7 +1100,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dags.postClearTaskInstances': {
+	'dags.clearTaskInstances': {
 		path: '/api/v2/dags/{dag_id}/clearTaskInstances',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1136,7 +1125,7 @@ export const routes = {
 	'dags.patchTaskGroupInstancesDryRun': {
 		path: '/api/v2/dags/{dag_id}/dagRuns/{dag_run_id}/taskGroupInstances/{group_id}/dry_run',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Patch Task Group Instances Dry Run.',
 		fixed: {},
 		status: 200,
@@ -1158,7 +1147,7 @@ export const routes = {
 	'dags.patchTaskInstanceDryRun': {
 		path: '/api/v2/dags/{dag_id}/dagRuns/{dag_run_id}/taskInstances/{task_id}/dry_run',
 		method: 'PATCH',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Patch Task Instance Dry Run.',
 		fixed: {},
 		status: 200,
@@ -1166,7 +1155,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'variables.deleteVariable': {
+	'variables.delete': {
 		path: '/api/v2/variables/{variable_key}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1177,7 +1166,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'variables.patchVariable': {
+	'variables.update': {
 		path: '/api/v2/variables/{variable_key}',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -1188,10 +1177,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'variables.postVariable': {
+	'variables.create': {
 		path: '/api/v2/variables',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Post Variable.',
 		fixed: {},
 		status: 201,
@@ -1199,7 +1188,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'variables.bulkVariables': {
+	'variables.bulk': {
 		path: '/api/v2/variables',
 		method: 'PATCH',
 		riskLevel: 'destructive',
@@ -1232,7 +1221,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parseDagFile.reparseDagFile': {
+	'dags.reparse': {
 		path: '/api/v2/parseDagFile/{file_token}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1265,7 +1254,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'version.getVersion': {
+	'version.list': {
 		path: '/api/v2/version',
 		method: 'GET',
 		riskLevel: 'read',

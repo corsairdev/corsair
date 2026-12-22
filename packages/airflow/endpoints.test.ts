@@ -163,7 +163,7 @@ it.each(['http://outside.example', 'https://name@host'])(
 			plugins: [airflow({ key, ...settings, baseUrl })],
 		}).airflow;
 		await expect(
-			account.api.dags.getDags({ limit: 1, offset: 0 }),
+			account.api.dags.list({ limit: 1, offset: 0 }),
 		).rejects.toThrow();
 		expect(mock).not.toHaveBeenCalled();
 	},
@@ -182,9 +182,7 @@ it('reads through a temporary stored account and fills missing default fields in
 		await account.keys.set_api_key(key);
 
 		mock.mockResolvedValueOnce(reply(cases[0]!));
-		expect(
-			await account.api.dags.getDags({ limit: 1, offset: 0 }),
-		).toBeDefined();
+		expect(await account.api.dags.list({ limit: 1, offset: 0 })).toBeDefined();
 		expect(
 			new Headers(mock.mock.calls.at(-1)![1]?.headers).get('Authorization'),
 		).toBe('Bearer ' + key);
@@ -208,7 +206,7 @@ it('ignores browser query and hash while preserving a real context path', async 
 		}).airflow;
 
 		mock.mockResolvedValueOnce(reply(c));
-		await account.api.dags.getDags({ limit: 1, offset: 0 });
+		await account.api.dags.list({ limit: 1, offset: 0 });
 		const url = new URL(String(mock.mock.calls.at(-1)![0]));
 		expect(url.origin + url.pathname).toBe(base + c.path);
 		expect(url.searchParams.has('tab')).toBe(false);
@@ -253,7 +251,7 @@ it('shares password exchanges, retries once after a 401 and then fails closed', 
 		.mockResolvedValueOnce(issue())
 		.mockResolvedValueOnce(reply(c))
 		.mockResolvedValueOnce(reply(c));
-	await Promise.all([client.api.dags.getDags({}), client.api.dags.getDags({})]);
+	await Promise.all([client.api.dags.list({}), client.api.dags.list({})]);
 	expect(mock.mock.calls).toHaveLength(3);
 	expect(String(mock.mock.calls[0]![0])).toBe(
 		'https://airflow.example/auth/token',
@@ -266,19 +264,17 @@ it('shares password exchanges, retries once after a 401 and then fails closed', 
 		.mockResolvedValueOnce(new Response(null, { status: 401 }))
 		.mockResolvedValueOnce(issue())
 		.mockResolvedValueOnce(reply(c));
-	await client.api.dags.getDags({});
+	await client.api.dags.list({});
 	mock
 		.mockResolvedValueOnce(new Response(null, { status: 401 }))
 		.mockResolvedValueOnce(issue())
 		.mockResolvedValueOnce(new Response(null, { status: 401 }));
-	await expect(client.api.dags.getDags({})).rejects.toMatchObject({
-		status: 401,
-	});
+	await expect(client.api.dags.list({})).rejects.toMatchObject({ status: 401 });
 	expect(mock.mock.calls).toHaveLength(9);
 });
 it('appends repeated filters and sends DAG configuration', async () => {
 	mock.mockResolvedValueOnce(reply(cases[0]!));
-	await api.dags.getDags({ tags: ['one', 'two'] });
+	await api.dags.list({ tags: ['one', 'two'] });
 	expect(
 		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('tags'),
 	).toEqual(['one', 'two']);

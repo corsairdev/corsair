@@ -1486,7 +1486,7 @@ const responseVersionInfo = z.looseObject({
 });
 
 export const airflowEndpointInputSchemas = {
-	'dags.getDags': z.strictObject({
+	'dags.list': z.strictObject({
 		is_scheduled: z.boolean().optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
@@ -1520,7 +1520,7 @@ export const airflowEndpointInputSchemas = {
 		is_favorite: z.boolean().optional(),
 		timetable_type: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'assets.getAssets': z.strictObject({
+	'assets.list': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		name_pattern: z.string().min(1).optional(),
@@ -1532,14 +1532,14 @@ export const airflowEndpointInputSchemas = {
 		only_active: z.boolean().optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'assets.getAssetAliases': z.strictObject({
+	'assets.getAliases': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		name_pattern: z.string().min(1).optional(),
 		name_prefix_pattern: z.string().min(1).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'assets.getAssetEvents': z.strictObject({
+	'assets.getEvents': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
@@ -1559,40 +1559,38 @@ export const airflowEndpointInputSchemas = {
 		timestamp_lte: z.string().min(1).optional(),
 		timestamp_lt: z.string().min(1).optional(),
 	}),
-	'assets.getAssetQueuedEvents': z.strictObject({
+	'assets.getQueuedEvents': z.strictObject({
 		asset_id: z.number().int(),
 		before: z.string().min(1).optional(),
 	}),
-	'assets.getAsset': z.strictObject({ asset_id: z.number().int() }),
-	'dags.getDagAssetQueuedEvents': z.strictObject({
+	'assets.get': z.strictObject({ asset_id: z.number().int() }),
+	'dags.getAssetQueuedEvents': z.strictObject({
 		dag_id: z.string().min(1),
 		before: z.string().min(1).optional(),
 	}),
-	'dags.getDagAssetQueuedEvent': z.strictObject({
+	'dags.getAssetQueuedEvent': z.strictObject({
 		dag_id: z.string().min(1),
 		asset_id: z.number().int(),
 		before: z.string().min(1).optional(),
 	}),
-	'backfills.listBackfills': z.strictObject({
+	'backfills.list': z.strictObject({
 		dag_id: z.string().min(1),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'backfills.getBackfill': z.strictObject({
-		backfill_id: z.number().int().min(0),
-	}),
-	'backfills.listBackfillDagRuns': z.strictObject({
+	'backfills.get': z.strictObject({ backfill_id: z.number().int().min(0) }),
+	'backfills.listDagRuns': z.strictObject({
 		backfill_id: z.number().int().min(0),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'dags.getDagRun': z.strictObject({
+	'dags.getRun': z.strictObject({
 		dag_id: z.string().min(1),
 		dag_run_id: z.string().min(1),
 	}),
-	'dags.getDagRuns': z.strictObject({
+	'dags.getRuns': z.strictObject({
 		dag_id: z.string().min(1),
 		partition_date_gte: z.string().min(1).optional(),
 		partition_date_lte: z.string().min(1).optional(),
@@ -1646,23 +1644,23 @@ export const airflowEndpointInputSchemas = {
 		dag_id: z.string().min(1),
 		dag_run_id: z.string().min(1),
 	}),
-	'dagBundles.getDagBundles': z.strictObject({
+	'dagBundles.list': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'dagBundles.getDagBundle': z.strictObject({ bundle_name: z.string().min(1) }),
-	'dagStats.getDagStats': z.strictObject({
+	'dagBundles.get': z.strictObject({ bundle_name: z.string().min(1) }),
+	'dagStats.list': z.strictObject({
 		dag_ids: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'dagWarnings.listDagWarnings': z.strictObject({
+	'dagWarnings.list': z.strictObject({
 		dag_id: z.string().min(1).optional(),
 		warning_type: z.string().min(1).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'dags.getDag': z.strictObject({ dag_id: z.string().min(1) }),
+	'dags.get': z.strictObject({ dag_id: z.string().min(1) }),
 	'dags.getExtraLinks': z.strictObject({
 		dag_id: z.string().min(1),
 		dag_run_id: z.string().min(1),
@@ -1672,7 +1670,7 @@ export const airflowEndpointInputSchemas = {
 		region_index: z.number().int().min(-1).optional(),
 		try_number: z.number().int().optional(),
 	}),
-	'jobs.getJobs': z.strictObject({
+	'jobs.list': z.strictObject({
 		start_date_gte: z.string().min(1).optional(),
 		start_date_gt: z.string().min(1).optional(),
 		start_date_lte: z.string().min(1).optional(),
@@ -1692,20 +1690,20 @@ export const airflowEndpointInputSchemas = {
 		teams: z.union([z.string(), z.array(z.string())]).optional(),
 		is_alive: z.boolean().optional(),
 	}),
-	'pools.getPool': z.strictObject({ pool_name: z.string().min(1) }),
-	'pools.getPools': z.strictObject({
+	'pools.get': z.strictObject({ pool_name: z.string().min(1) }),
+	'pools.list': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		pool_name_pattern: z.string().min(1).optional(),
 		pool_name_prefix_pattern: z.string().min(1).optional(),
 	}),
-	'assets.listAssetStateStore': z.strictObject({
+	'assets.listStateStore': z.strictObject({
 		asset_id: z.number().int(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'assets.getAssetStateStore': z.strictObject({
+	'assets.getStateStore': z.strictObject({
 		key: z.string().min(1),
 		asset_id: z.number().int(),
 	}),
@@ -1913,24 +1911,24 @@ export const airflowEndpointInputSchemas = {
 		task_id: z.string().min(1),
 		version_number: z.number().int().optional(),
 	}),
-	'dagTags.getDagTags': z.strictObject({
+	'dagTags.list': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.union([z.string(), z.array(z.string())]).optional(),
 		tag_name_pattern: z.string().min(1).optional(),
 		tag_name_prefix_pattern: z.string().min(1).optional(),
 	}),
-	'dags.getDagVersionDiff': z.strictObject({
+	'dags.getVersionDiff': z.strictObject({
 		dag_id: z.string().min(1),
 		base_version_number: z.number().int(),
 		target_version_number: z.number().int(),
 		max_changes: z.number().int().max(5000).optional(),
 	}),
-	'dags.getDagVersion': z.strictObject({
+	'dags.getVersion': z.strictObject({
 		dag_id: z.string().min(1),
 		version_number: z.number().int(),
 	}),
-	'dags.getDagVersions': z.strictObject({
+	'dags.getVersions': z.strictObject({
 		dag_id: z.string().min(1),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
@@ -1997,64 +1995,54 @@ export const airflowEndpointInputSchemas = {
 		dag_id: z.string().min(1),
 		body: z.strictObject({ is_paused: z.boolean() }),
 	}),
-	'assets.getAssetAlias': z.strictObject({ asset_alias_id: z.number().int() }),
-	'assets.createAssetEvent': z.strictObject({
-		body: requestCreateAssetEventsBody,
-	}),
+	'assets.getAlias': z.strictObject({ asset_alias_id: z.number().int() }),
+	'assets.createEvent': z.strictObject({ body: requestCreateAssetEventsBody }),
 	'assets.materializeAsset': z.strictObject({
 		asset_id: z.number().int(),
 		body: requestMaterializeAssetBody,
 	}),
-	'assets.deleteAssetQueuedEvents': z.strictObject({
+	'assets.deleteQueuedEvents': z.strictObject({
 		asset_id: z.number().int(),
 		before: z.string().optional(),
 	}),
-	'dags.deleteDagAssetQueuedEvents': z.strictObject({
+	'dags.deleteAssetQueuedEvents': z.strictObject({
 		dag_id: z.string().min(1),
 		before: z.string().optional(),
 	}),
-	'dags.deleteDagAssetQueuedEvent': z.strictObject({
+	'dags.deleteAssetQueuedEvent': z.strictObject({
 		dag_id: z.string().min(1),
 		asset_id: z.number().int(),
 		before: z.string().optional(),
 	}),
-	'backfills.createBackfill': z.strictObject({ body: requestBackfillPostBody }),
+	'backfills.create': z.strictObject({ body: requestBackfillPostBody }),
 	'backfills.pauseBackfill': z.strictObject({
 		backfill_id: z.number().int().min(0),
 	}),
 	'backfills.unpauseBackfill': z.strictObject({
 		backfill_id: z.number().int().min(0),
 	}),
-	'backfills.cancelBackfill': z.strictObject({
-		backfill_id: z.number().int().min(0),
-	}),
-	'backfills.createBackfillDryRun': z.strictObject({
-		body: requestBackfillPostBody,
-	}),
-	'connections.deleteConnection': z.strictObject({
-		connection_id: z.string().min(1),
-	}),
-	'connections.patchConnection': z.strictObject({
+	'backfills.cancel': z.strictObject({ backfill_id: z.number().int().min(0) }),
+	'backfills.createDryRun': z.strictObject({ body: requestBackfillPostBody }),
+	'connections.delete': z.strictObject({ connection_id: z.string().min(1) }),
+	'connections.update': z.strictObject({
 		connection_id: z.string().min(1),
 		update_mask: z.array(z.string()).optional(),
 		body: requestConnectionBody,
 	}),
-	'connections.postConnection': z.strictObject({ body: requestConnectionBody }),
-	'connections.bulkConnections': z.strictObject({
-		body: requestBulkBodyConnectionBody,
-	}),
+	'connections.create': z.strictObject({ body: requestConnectionBody }),
+	'connections.bulk': z.strictObject({ body: requestBulkBodyConnectionBody }),
 	'connections.createDefaultConnections': z.strictObject({}),
-	'dags.deleteDagRun': z.strictObject({
+	'dags.deleteRun': z.strictObject({
 		dag_id: z.string().min(1),
 		dag_run_id: z.string().min(1),
 	}),
-	'dags.patchDagRun': z.strictObject({
+	'dags.patchRun': z.strictObject({
 		dag_id: z.string().min(1),
 		dag_run_id: z.string().min(1),
 		update_mask: z.array(z.string()).optional(),
 		body: requestDAGRunPatchBody,
 	}),
-	'dags.bulkDagRuns': z.strictObject({
+	'dags.bulkRuns': z.strictObject({
 		dag_id: z.string().min(1),
 		body: requestBulkBodyBulkDAGRunBody,
 	}),
@@ -2063,7 +2051,7 @@ export const airflowEndpointInputSchemas = {
 		dag_run_id: z.string().min(1),
 		body: requestDAGRunClearBody,
 	}),
-	'dags.getListDagRunsBatch': z.strictObject({
+	'dags.listRunsBatch': z.strictObject({
 		dag_id: z.string().min(1),
 		body: requestDAGRunsBatchBody,
 	}),
@@ -2075,12 +2063,12 @@ export const airflowEndpointInputSchemas = {
 		dag_id: z.string().min(1),
 		body: requestClearPartitionsBody,
 	}),
-	'dagBundles.getDagBundleFiles': z.strictObject({
+	'dagBundles.getFiles': z.strictObject({
 		bundle_name: z.string().min(1),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'dags.patchDags': z.strictObject({
+	'dags.update': z.strictObject({
 		update_mask: z.array(z.string()).optional(),
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
@@ -2093,13 +2081,13 @@ export const airflowEndpointInputSchemas = {
 		paused: z.boolean().optional(),
 		body: requestDAGPatchBody,
 	}),
-	'dags.deleteDag': z.strictObject({ dag_id: z.string().min(1) }),
-	'dags.getDagDetails': z.strictObject({ dag_id: z.string().min(1) }),
-	'dags.bulkDags': z.strictObject({ body: requestBulkBodyBulkDAGBody }),
+	'dags.delete': z.strictObject({ dag_id: z.string().min(1) }),
+	'dags.getDetails': z.strictObject({ dag_id: z.string().min(1) }),
+	'dags.bulk': z.strictObject({ body: requestBulkBodyBulkDAGBody }),
 	'dags.favoriteDag': z.strictObject({ dag_id: z.string().min(1) }),
 	'dags.unfavoriteDag': z.strictObject({ dag_id: z.string().min(1) }),
-	'eventLogs.getEventLog': z.strictObject({ event_log_id: z.number().int() }),
-	'eventLogs.getEventLogs': z.strictObject({
+	'eventLogs.get': z.strictObject({ event_log_id: z.number().int() }),
+	'eventLogs.list': z.strictObject({
 		region_id: z.string().optional(),
 		region_index: z.number().int().min(-1).optional(),
 		cursor: z.string().optional(),
@@ -2132,10 +2120,8 @@ export const airflowEndpointInputSchemas = {
 		event_prefix_pattern: z.string().optional(),
 		teams: z.array(z.string()).optional(),
 	}),
-	'importErrors.getImportError': z.strictObject({
-		import_error_id: z.number().int(),
-	}),
-	'importErrors.getImportErrors': z.strictObject({
+	'importErrors.get': z.strictObject({ import_error_id: z.number().int() }),
+	'importErrors.list': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 		order_by: z.array(z.string()).optional(),
@@ -2144,30 +2130,30 @@ export const airflowEndpointInputSchemas = {
 		filename: z.string().optional(),
 		bundle_name: z.string().optional(),
 	}),
-	'plugins.getPlugins': z.strictObject({
+	'plugins.list': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
 	'plugins.importErrors': z.strictObject({}),
-	'pools.deletePool': z.strictObject({ pool_name: z.string().min(1) }),
-	'pools.patchPool': z.strictObject({
+	'pools.delete': z.strictObject({ pool_name: z.string().min(1) }),
+	'pools.update': z.strictObject({
 		pool_name: z.string().min(1),
 		update_mask: z.array(z.string()).optional(),
 		body: requestPoolPatchBody,
 	}),
-	'pools.postPool': z.strictObject({ body: requestPoolBody }),
-	'pools.bulkPools': z.strictObject({ body: requestBulkBodyPoolBody }),
-	'providers.getProviders': z.strictObject({
+	'pools.create': z.strictObject({ body: requestPoolBody }),
+	'pools.bulk': z.strictObject({ body: requestBulkBodyPoolBody }),
+	'providers.list': z.strictObject({
 		limit: z.number().int().min(0).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
 	'assets.clearAssetStateStore': z.strictObject({ asset_id: z.number().int() }),
-	'assets.setAssetStateStore': z.strictObject({
+	'assets.setStateStore': z.strictObject({
 		key: z.string().min(1),
 		asset_id: z.number().int(),
 		body: requestAssetStateStoreBody,
 	}),
-	'assets.deleteAssetStateStore': z.strictObject({
+	'assets.deleteStateStore': z.strictObject({
 		key: z.string().min(1),
 		asset_id: z.number().int(),
 	}),
@@ -2179,16 +2165,6 @@ export const airflowEndpointInputSchemas = {
 		region_id: z.string().optional(),
 		region_index: z.number().int().min(-1).optional(),
 		all_map_indices: z.boolean().optional(),
-	}),
-	'dags.setTaskStateStore': z.strictObject({
-		key: z.string().min(1),
-		dag_id: z.string().min(1),
-		dag_run_id: z.string().min(1),
-		task_id: z.string().min(1),
-		map_index: z.number().int().optional(),
-		region_id: z.string().optional(),
-		region_index: z.number().int().min(-1).optional(),
-		body: requestTaskStateStoreBody,
 	}),
 	'dags.patchTaskStateStore': z.strictObject({
 		key: z.string().min(1),
@@ -2242,12 +2218,12 @@ export const airflowEndpointInputSchemas = {
 		dag_run_id: z.string().min(1),
 		body: requestBulkBodyBulkTaskInstanceBody,
 	}),
-	'dags.getTaskInstancesBatch': z.strictObject({
+	'dags.listTaskInstancesBatch': z.strictObject({
 		dag_id: z.string().min(1),
 		dag_run_id: z.string().min(1),
 		body: requestTaskInstancesBatchBody,
 	}),
-	'dags.postClearTaskInstances': z.strictObject({
+	'dags.clearTaskInstances': z.strictObject({
 		dag_id: z.string().min(1),
 		body: requestClearTaskInstancesBody,
 	}),
@@ -2288,18 +2264,14 @@ export const airflowEndpointInputSchemas = {
 		region_index: z.number().int().optional(),
 		body: requestPatchTaskInstanceBody,
 	}),
-	'variables.deleteVariable': z.strictObject({
-		variable_key: z.string().min(1),
-	}),
-	'variables.patchVariable': z.strictObject({
+	'variables.delete': z.strictObject({ variable_key: z.string().min(1) }),
+	'variables.update': z.strictObject({
 		variable_key: z.string().min(1),
 		update_mask: z.array(z.string()).optional(),
 		body: requestVariableBody,
 	}),
-	'variables.postVariable': z.strictObject({ body: requestVariableBody }),
-	'variables.bulkVariables': z.strictObject({
-		body: requestBulkBodyVariableBody,
-	}),
+	'variables.create': z.strictObject({ body: requestVariableBody }),
+	'variables.bulk': z.strictObject({ body: requestBulkBodyVariableBody }),
 	'dags.getLog': z.strictObject({
 		dag_id: z.string().min(1),
 		dag_run_id: z.string().min(1),
@@ -2320,9 +2292,7 @@ export const airflowEndpointInputSchemas = {
 		region_id: z.string().optional(),
 		region_index: z.number().int().min(-1).optional(),
 	}),
-	'parseDagFile.reparseDagFile': z.strictObject({
-		file_token: z.string().min(1),
-	}),
+	'dags.reparse': z.strictObject({ file_token: z.string().min(1) }),
 	'dags.updateHitlDetail': z.strictObject({
 		dag_id: z.string().min(1),
 		dag_run_id: z.string().min(1),
@@ -2333,34 +2303,34 @@ export const airflowEndpointInputSchemas = {
 		body: requestUpdateHITLDetailPayload,
 	}),
 	'monitor.getHealth': z.strictObject({}),
-	'version.getVersion': z.strictObject({}),
+	'version.list': z.strictObject({}),
 };
 export const airflowEndpointOutputSchemas = {
-	'dags.getDags': modelDAGCollectionResponse,
-	'assets.getAssets': modelAssetCollectionResponse,
-	'assets.getAssetAliases': modelAssetAliasCollectionResponse,
-	'assets.getAssetEvents': modelAssetEventCollectionResponse,
-	'assets.getAssetQueuedEvents': modelQueuedEventCollectionResponse,
-	'assets.getAsset': modelAssetResponse,
-	'dags.getDagAssetQueuedEvents': modelQueuedEventCollectionResponse,
-	'dags.getDagAssetQueuedEvent': modelQueuedEventResponse,
-	'backfills.listBackfills': modelBackfillCollectionResponse,
-	'backfills.getBackfill': modelBackfillResponse,
-	'backfills.listBackfillDagRuns': modelBackfillDagRunCollectionResponse,
-	'dags.getDagRun': modelDAGRunResponse,
-	'dags.getDagRuns': modelDAGRunCollectionResponse,
+	'dags.list': modelDAGCollectionResponse,
+	'assets.list': modelAssetCollectionResponse,
+	'assets.getAliases': modelAssetAliasCollectionResponse,
+	'assets.getEvents': modelAssetEventCollectionResponse,
+	'assets.getQueuedEvents': modelQueuedEventCollectionResponse,
+	'assets.get': modelAssetResponse,
+	'dags.getAssetQueuedEvents': modelQueuedEventCollectionResponse,
+	'dags.getAssetQueuedEvent': modelQueuedEventResponse,
+	'backfills.list': modelBackfillCollectionResponse,
+	'backfills.get': modelBackfillResponse,
+	'backfills.listDagRuns': modelBackfillDagRunCollectionResponse,
+	'dags.getRun': modelDAGRunResponse,
+	'dags.getRuns': modelDAGRunCollectionResponse,
 	'dags.getUpstreamAssetEvents': modelAssetEventCollectionResponse,
-	'dagBundles.getDagBundles': modelDagBundleCollectionResponse,
-	'dagBundles.getDagBundle': modelDagBundleDetailResponse,
-	'dagStats.getDagStats': modelDagStatsCollectionResponse,
-	'dagWarnings.listDagWarnings': modelDAGWarningCollectionResponse,
-	'dags.getDag': modelDAGResponse,
+	'dagBundles.list': modelDagBundleCollectionResponse,
+	'dagBundles.get': modelDagBundleDetailResponse,
+	'dagStats.list': modelDagStatsCollectionResponse,
+	'dagWarnings.list': modelDAGWarningCollectionResponse,
+	'dags.get': modelDAGResponse,
 	'dags.getExtraLinks': modelExtraLinkCollectionResponse,
-	'jobs.getJobs': modelJobCollectionResponse,
-	'pools.getPool': modelPoolResponse,
-	'pools.getPools': modelPoolCollectionResponse,
-	'assets.listAssetStateStore': modelAssetStateStoreCollectionResponse,
-	'assets.getAssetStateStore': modelAssetStateStoreResponse,
+	'jobs.list': modelJobCollectionResponse,
+	'pools.get': modelPoolResponse,
+	'pools.list': modelPoolCollectionResponse,
+	'assets.listStateStore': modelAssetStateStoreCollectionResponse,
+	'assets.getStateStore': modelAssetStateStoreResponse,
 	'dags.listTaskStateStore': modelTaskStateStoreCollectionResponse,
 	'dags.getTaskStateStore': modelTaskStateStoreResponse,
 	'dags.getTaskInstance': modelTaskInstanceResponse,
@@ -2376,82 +2346,81 @@ export const airflowEndpointOutputSchemas = {
 	'dags.getMappedTaskInstanceTryDetails': modelTaskInstanceHistoryResponse,
 	'dags.getTasks': modelTaskCollectionResponse,
 	'dags.getTask': modelTaskResponse,
-	'dagTags.getDagTags': modelDAGTagCollectionResponse,
-	'dags.getDagVersionDiff': modelDagVersionDiffResponse,
-	'dags.getDagVersion': modelDagVersionResponse,
-	'dags.getDagVersions': modelDAGVersionCollectionResponse,
+	'dagTags.list': modelDAGTagCollectionResponse,
+	'dags.getVersionDiff': modelDagVersionDiffResponse,
+	'dags.getVersion': modelDagVersionResponse,
+	'dags.getVersions': modelDAGVersionCollectionResponse,
 	'dags.getHitlDetail': modelHITLDetail,
 	'dags.getHitlDetailTryDetail': modelHITLDetailHistory,
 	'dags.getHitlDetails': modelHITLDetailCollection,
 	'runs.trigger': modelDAGRunResponse,
 	'dags.setPaused': modelDAGResponse,
-	'assets.getAssetAlias': jsonObject,
-	'assets.createAssetEvent': responseAssetEventResponse,
+	'assets.getAlias': jsonObject,
+	'assets.createEvent': responseAssetEventResponse,
 	'assets.materializeAsset': responseDAGRunResponse,
-	'assets.deleteAssetQueuedEvents': z.null(),
-	'dags.deleteDagAssetQueuedEvents': z.null(),
-	'dags.deleteDagAssetQueuedEvent': z.null(),
-	'backfills.createBackfill': responseBackfillResponse,
+	'assets.deleteQueuedEvents': z.null(),
+	'dags.deleteAssetQueuedEvents': z.null(),
+	'dags.deleteAssetQueuedEvent': z.null(),
+	'backfills.create': responseBackfillResponse,
 	'backfills.pauseBackfill': responseBackfillResponse,
 	'backfills.unpauseBackfill': responseBackfillResponse,
-	'backfills.cancelBackfill': responseBackfillResponse,
-	'backfills.createBackfillDryRun': responseDryRunBackfillCollectionResponse,
-	'connections.deleteConnection': z.null(),
-	'connections.patchConnection': responseConnectionResponse,
-	'connections.postConnection': responseConnectionResponse,
-	'connections.bulkConnections': responseBulkResponse,
+	'backfills.cancel': responseBackfillResponse,
+	'backfills.createDryRun': responseDryRunBackfillCollectionResponse,
+	'connections.delete': z.null(),
+	'connections.update': responseConnectionResponse,
+	'connections.create': responseConnectionResponse,
+	'connections.bulk': responseBulkResponse,
 	'connections.createDefaultConnections': z.null(),
-	'dags.deleteDagRun': z.null(),
-	'dags.patchDagRun': responseDAGRunResponse,
-	'dags.bulkDagRuns': responseBulkResponse,
+	'dags.deleteRun': z.null(),
+	'dags.patchRun': responseDAGRunResponse,
+	'dags.bulkRuns': responseBulkResponse,
 	'dags.clearDagRun': jsonObject,
-	'dags.getListDagRunsBatch': responseDAGRunCollectionResponse,
+	'dags.listRunsBatch': responseDAGRunCollectionResponse,
 	'dags.clearDagRuns': jsonObject,
 	'dags.clearDagRunPartitions': responseClearPartitionsResponse,
-	'dagBundles.getDagBundleFiles': responseDagBundleFileCollectionResponse,
-	'dags.patchDags': responseDAGCollectionResponse,
-	'dags.deleteDag': jsonObject,
-	'dags.getDagDetails': responseDAGDetailsResponse,
-	'dags.bulkDags': responseBulkResponse,
+	'dagBundles.getFiles': responseDagBundleFileCollectionResponse,
+	'dags.update': responseDAGCollectionResponse,
+	'dags.delete': z.null(),
+	'dags.getDetails': responseDAGDetailsResponse,
+	'dags.bulk': responseBulkResponse,
 	'dags.favoriteDag': z.null(),
 	'dags.unfavoriteDag': z.null(),
-	'eventLogs.getEventLog': responseEventLogResponse,
-	'eventLogs.getEventLogs': responseEventLogCollectionResponse,
-	'importErrors.getImportError': responseImportErrorResponse,
-	'importErrors.getImportErrors': responseImportErrorCollectionResponse,
-	'plugins.getPlugins': responsePluginCollectionResponse,
+	'eventLogs.get': responseEventLogResponse,
+	'eventLogs.list': responseEventLogCollectionResponse,
+	'importErrors.get': responseImportErrorResponse,
+	'importErrors.list': responseImportErrorCollectionResponse,
+	'plugins.list': responsePluginCollectionResponse,
 	'plugins.importErrors': responsePluginImportErrorCollectionResponse,
-	'pools.deletePool': z.null(),
-	'pools.patchPool': responsePoolResponse,
-	'pools.postPool': responsePoolResponse,
-	'pools.bulkPools': responseBulkResponse,
-	'providers.getProviders': responseProviderCollectionResponse,
+	'pools.delete': z.null(),
+	'pools.update': responsePoolResponse,
+	'pools.create': responsePoolResponse,
+	'pools.bulk': responseBulkResponse,
+	'providers.list': responseProviderCollectionResponse,
 	'assets.clearAssetStateStore': z.null(),
-	'assets.setAssetStateStore': z.null(),
-	'assets.deleteAssetStateStore': z.null(),
+	'assets.setStateStore': z.null(),
+	'assets.deleteStateStore': z.null(),
 	'dags.clearTaskStateStore': z.null(),
-	'dags.setTaskStateStore': z.null(),
-	'dags.patchTaskStateStore': jsonObject,
+	'dags.patchTaskStateStore': z.null(),
 	'dags.deleteTaskStateStore': z.null(),
 	'dags.patchTaskInstance': responseTaskInstanceCollectionResponse,
-	'dags.deleteTaskInstance': jsonObject,
+	'dags.deleteTaskInstance': z.null(),
 	'dags.patchTaskInstanceByMapIndex': responseTaskInstanceCollectionResponse,
 	'dags.bulkTaskInstances': responseBulkResponse,
-	'dags.getTaskInstancesBatch': responseTaskInstanceCollectionResponse,
-	'dags.postClearTaskInstances': responseTaskInstanceCollectionResponse,
+	'dags.listTaskInstancesBatch': responseTaskInstanceCollectionResponse,
+	'dags.clearTaskInstances': responseTaskInstanceCollectionResponse,
 	'dags.patchTaskGroupInstances': responseTaskInstanceCollectionResponse,
 	'dags.patchTaskGroupInstancesDryRun': responseTaskInstanceCollectionResponse,
 	'dags.patchTaskInstanceDryRunByMapIndex':
 		responseTaskInstanceCollectionResponse,
 	'dags.patchTaskInstanceDryRun': responseTaskInstanceCollectionResponse,
-	'variables.deleteVariable': z.null(),
-	'variables.patchVariable': responseVariableResponse,
-	'variables.postVariable': responseVariableResponse,
-	'variables.bulkVariables': responseBulkResponse,
+	'variables.delete': z.null(),
+	'variables.update': responseVariableResponse,
+	'variables.create': responseVariableResponse,
+	'variables.bulk': responseBulkResponse,
 	'dags.getLog': responseTaskInstancesLogResponse,
 	'dags.getExternalLogUrl': responseExternalLogUrlResponse,
-	'parseDagFile.reparseDagFile': jsonObject,
+	'dags.reparse': z.null(),
 	'dags.updateHitlDetail': responseHITLDetailResponse,
 	'monitor.getHealth': responseHealthInfoResponse,
-	'version.getVersion': responseVersionInfo,
+	'version.list': responseVersionInfo,
 };

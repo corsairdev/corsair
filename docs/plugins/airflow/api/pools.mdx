@@ -9,18 +9,21 @@ robots: "noindex"
 Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## bulkPools
+## bulk
 
-`pools.bulkPools`
+`pools.bulk`
 
 Bulk Pools.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airflow.api.pools.bulkPools({
+await corsair.airflow.api.pools.bulk({
 	body: {
-		actions: [{}],
+		actions: [{
+			action: 'delete',
+			entities: ['daily_report'],
+		}],
 	},
 });
 ```
@@ -56,16 +59,73 @@ await corsair.airflow.api.pools.bulkPools({
 
 ---
 
-## deletePool
+## create
 
-`pools.deletePool`
+`pools.create`
+
+Post Pool.
+
+**Risk:** `write`
+
+```ts
+await corsair.airflow.api.pools.create({
+	body: { name: 'sample', slots: 1, description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  slots: number,
+  description?: string | null,
+  include_deferred?: boolean,
+  team_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `slots` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `include_deferred` | `boolean \| null` | No | — |
+| `occupied_slots` | `number \| string \| null` | No | — |
+| `running_slots` | `number \| string \| null` | No | — |
+| `queued_slots` | `number \| string \| null` | No | — |
+| `scheduled_slots` | `number \| string \| null` | No | — |
+| `open_slots` | `number \| string \| null` | No | — |
+| `deferred_slots` | `number \| string \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`pools.delete`
 
 Delete Pool.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airflow.api.pools.deletePool({ pool_name: 'sample' });
+await corsair.airflow.api.pools.delete({ pool_name: 'sample' });
 ```
 
 **Input**
@@ -81,16 +141,16 @@ await corsair.airflow.api.pools.deletePool({ pool_name: 'sample' });
 
 ---
 
-## getPool
+## get
 
-`pools.getPool`
+`pools.get`
 
 Get Pool.
 
 **Risk:** `read`
 
 ```ts
-await corsair.airflow.api.pools.getPool({ pool_name: 'sample' });
+await corsair.airflow.api.pools.get({ pool_name: 'sample' });
 ```
 
 **Input**
@@ -120,16 +180,16 @@ await corsair.airflow.api.pools.getPool({ pool_name: 'sample' });
 
 ---
 
-## getPools
+## list
 
-`pools.getPools`
+`pools.list`
 
 Get Pools.
 
 **Risk:** `read`
 
 ```ts
-await corsair.airflow.api.pools.getPools({ limit: 1, offset: 0 });
+await corsair.airflow.api.pools.list({ limit: 1, offset: 0 });
 ```
 
 **Input**
@@ -175,16 +235,16 @@ await corsair.airflow.api.pools.getPools({ limit: 1, offset: 0 });
 
 ---
 
-## patchPool
+## update
 
-`pools.patchPool`
+`pools.update`
 
 Patch Pool.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airflow.api.pools.patchPool({
+await corsair.airflow.api.pools.update({
 	pool_name: 'sample',
 	body: { description: 'sample' },
 });
@@ -207,63 +267,6 @@ await corsair.airflow.api.pools.patchPool({
   slots?: number | null,
   description?: string | null,
   include_deferred?: boolean | null,
-  team_name?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string \| null` | No | — |
-| `slots` | `number \| string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `include_deferred` | `boolean \| null` | No | — |
-| `occupied_slots` | `number \| string \| null` | No | — |
-| `running_slots` | `number \| string \| null` | No | — |
-| `queued_slots` | `number \| string \| null` | No | — |
-| `scheduled_slots` | `number \| string \| null` | No | — |
-| `open_slots` | `number \| string \| null` | No | — |
-| `deferred_slots` | `number \| string \| null` | No | — |
-| `team_name` | `string \| null` | No | — |
-
-
-
----
-
-## postPool
-
-`pools.postPool`
-
-Post Pool.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.airflow.api.pools.postPool({
-	body: { name: 'sample', slots: 1, description: 'sample' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string,
-  slots: number,
-  description?: string | null,
-  include_deferred?: boolean,
   team_name?: string | null
 }
 ```

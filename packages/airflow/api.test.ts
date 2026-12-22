@@ -28,7 +28,7 @@ if (!enabled)
 			await account.keys.set_api_key(key!);
 			await account.keys.set_base_url(baseUrl!);
 			expect(
-				await account.api.dags.getDags({ limit: 1, offset: 0 }),
+				await account.api.dags.list({ limit: 1, offset: 0 }),
 			).toBeDefined();
 		} finally {
 			cleanup();

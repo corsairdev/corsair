@@ -9,18 +9,21 @@ robots: "noindex"
 Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## bulkVariables
+## bulk
 
-`variables.bulkVariables`
+`variables.bulk`
 
 Bulk Variables.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airflow.api.variables.bulkVariables({
+await corsair.airflow.api.variables.bulk({
 	body: {
-		actions: [{}],
+		actions: [{
+			action: 'delete',
+			entities: ['daily_report'],
+		}],
 	},
 });
 ```
@@ -56,42 +59,16 @@ await corsair.airflow.api.variables.bulkVariables({
 
 ---
 
-## deleteVariable
+## create
 
-`variables.deleteVariable`
+`variables.create`
 
-Delete Variable.
+Post Variable.
 
-**Risk:** `destructive`
-
-```ts
-await corsair.airflow.api.variables.deleteVariable({ variable_key: 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `variable_key` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## patchVariable
-
-`variables.patchVariable`
-
-Patch Variable.
-
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.airflow.api.variables.patchVariable({
-	variable_key: 'sample',
+await corsair.airflow.api.variables.create({
 	body: {
 		key: 'sample',
 		value: {},
@@ -104,8 +81,6 @@ await corsair.airflow.api.variables.patchVariable({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `variable_key` | `string` | Yes | — |
-| `update_mask` | `string[]` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -138,16 +113,42 @@ await corsair.airflow.api.variables.patchVariable({
 
 ---
 
-## postVariable
+## delete
 
-`variables.postVariable`
+`variables.delete`
 
-Post Variable.
+Delete Variable.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airflow.api.variables.postVariable({
+await corsair.airflow.api.variables.delete({ variable_key: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_key` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`variables.update`
+
+Patch Variable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.variables.update({
+	variable_key: 'sample',
 	body: {
 		key: 'sample',
 		value: {},
@@ -160,6 +161,8 @@ await corsair.airflow.api.variables.postVariable({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `variable_key` | `string` | Yes | — |
+| `update_mask` | `string[]` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

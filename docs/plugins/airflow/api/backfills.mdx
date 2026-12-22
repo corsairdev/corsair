@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## cancelBackfill
+## cancel
 
-`backfills.cancelBackfill`
+`backfills.cancel`
 
 Cancel Backfill.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airflow.api.backfills.cancelBackfill({ backfill_id: 1 });
+await corsair.airflow.api.backfills.cancel({ backfill_id: 1 });
 ```
 
 **Input**
@@ -50,16 +50,16 @@ await corsair.airflow.api.backfills.cancelBackfill({ backfill_id: 1 });
 
 ---
 
-## createBackfill
+## create
 
-`backfills.createBackfill`
+`backfills.create`
 
 Create Backfill.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airflow.api.backfills.createBackfill({
+await corsair.airflow.api.backfills.create({
 	body: { dag_id: 'daily_report', from_date: '2026-01-01T00:00:00Z', to_date: '2026-01-01T00:00:00Z' },
 });
 ```
@@ -112,16 +112,16 @@ await corsair.airflow.api.backfills.createBackfill({
 
 ---
 
-## createBackfillDryRun
+## createDryRun
 
-`backfills.createBackfillDryRun`
+`backfills.createDryRun`
 
 Create Backfill Dry Run.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.airflow.api.backfills.createBackfillDryRun({
+await corsair.airflow.api.backfills.createDryRun({
 	body: { dag_id: 'daily_report', from_date: '2026-01-01T00:00:00Z', to_date: '2026-01-01T00:00:00Z' },
 });
 ```
@@ -164,16 +164,16 @@ await corsair.airflow.api.backfills.createBackfillDryRun({
 
 ---
 
-## getBackfill
+## get
 
-`backfills.getBackfill`
+`backfills.get`
 
 Get Backfill.
 
 **Risk:** `read`
 
 ```ts
-await corsair.airflow.api.backfills.getBackfill({ backfill_id: 1 });
+await corsair.airflow.api.backfills.get({ backfill_id: 1 });
 ```
 
 **Input**
@@ -204,69 +204,16 @@ await corsair.airflow.api.backfills.getBackfill({ backfill_id: 1 });
 
 ---
 
-## listBackfillDagRuns
+## list
 
-`backfills.listBackfillDagRuns`
-
-List Backfill Dag Runs.
-
-**Risk:** `read`
-
-```ts
-await corsair.airflow.api.backfills.listBackfillDagRuns({ backfill_id: 1, limit: 1, offset: 0 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `backfill_id` | `number` | Yes | — |
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
-| `order_by` | `string \| string[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `backfill_dag_runs` | `object[] \| null` | No | — |
-| `total_entries` | `number \| string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="backfill_dag_runs full type">
-
-```text
-{
-  id?: number | string | null,
-  backfill_id?: number | string | null,
-  dag_id?: string | null,
-  dag_run_id?: string | null,
-  logical_date?: string | null,
-  partition_key?: string | null,
-  sort_ordinal?: number | string | null,
-  exception_reason?: string | null,
-  dag_run_state?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listBackfills
-
-`backfills.listBackfills`
+`backfills.list`
 
 List Backfills.
 
 **Risk:** `read`
 
 ```ts
-await corsair.airflow.api.backfills.listBackfills({ dag_id: 'daily_report', limit: 1, offset: 0 });
+await corsair.airflow.api.backfills.list({ dag_id: 'daily_report', limit: 1, offset: 0 });
 ```
 
 **Input**
@@ -303,6 +250,59 @@ await corsair.airflow.api.backfills.listBackfills({ dag_id: 'daily_report', limi
   completed_at?: string | null,
   updated_at?: string | null,
   dag_display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDagRuns
+
+`backfills.listDagRuns`
+
+List Backfill Dag Runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.airflow.api.backfills.listDagRuns({ backfill_id: 1, limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_id` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string \| string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backfill_dag_runs` | `object[] \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backfill_dag_runs full type">
+
+```text
+{
+  id?: number | string | null,
+  backfill_id?: number | string | null,
+  dag_id?: string | null,
+  dag_run_id?: string | null,
+  logical_date?: string | null,
+  partition_key?: string | null,
+  sort_ordinal?: number | string | null,
+  exception_reason?: string | null,
+  dag_run_state?: string | null
 }[] | null
 ```
 </Accordion>

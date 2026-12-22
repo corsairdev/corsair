@@ -9,18 +9,21 @@ robots: "noindex"
 Part of the [Apache Airflow API reference](/plugins/airflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## bulkConnections
+## bulk
 
-`connections.bulkConnections`
+`connections.bulk`
 
 Bulk Connections.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airflow.api.connections.bulkConnections({
+await corsair.airflow.api.connections.bulk({
 	body: {
-		actions: [{}],
+		actions: [{
+			action: 'delete',
+			entities: ['daily_report'],
+		}],
 	},
 });
 ```
@@ -56,62 +59,16 @@ await corsair.airflow.api.connections.bulkConnections({
 
 ---
 
-## createDefaultConnections
+## create
 
-`connections.createDefaultConnections`
+`connections.create`
 
-Create Default Connections.
+Post Connection.
 
-**Risk:** `destructive`
-
-```ts
-await corsair.airflow.api.connections.createDefaultConnections({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `null`
-
-
----
-
-## deleteConnection
-
-`connections.deleteConnection`
-
-Delete Connection.
-
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.airflow.api.connections.deleteConnection({ connection_id: 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connection_id` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## patchConnection
-
-`connections.patchConnection`
-
-Patch Connection.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.airflow.api.connections.patchConnection({
-	connection_id: 'sample',
+await corsair.airflow.api.connections.create({
 	body: { connection_id: 'sample', conn_type: 'sample', description: 'sample' },
 });
 ```
@@ -120,8 +77,6 @@ await corsair.airflow.api.connections.patchConnection({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `connection_id` | `string` | Yes | — |
-| `update_mask` | `string[]` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -164,16 +119,62 @@ await corsair.airflow.api.connections.patchConnection({
 
 ---
 
-## postConnection
+## createDefaultConnections
 
-`connections.postConnection`
+`connections.createDefaultConnections`
 
-Post Connection.
+Create Default Connections.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.airflow.api.connections.postConnection({
+await corsair.airflow.api.connections.createDefaultConnections({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`connections.delete`
+
+Delete Connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.connections.delete({ connection_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`connections.update`
+
+Patch Connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airflow.api.connections.update({
+	connection_id: 'sample',
 	body: { connection_id: 'sample', conn_type: 'sample', description: 'sample' },
 });
 ```
@@ -182,6 +183,8 @@ await corsair.airflow.api.connections.postConnection({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `update_mask` | `string[]` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
