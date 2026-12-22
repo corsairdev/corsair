@@ -75,16 +75,16 @@ await corsair.drata.api.controls.compareControlRequirements({
 
 ---
 
-## createControl
+## create
 
-`controls.createControl`
+`controls.create`
 
 Create Control
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.drata.api.controls.createControl({
+await corsair.drata.api.controls.create({
 	workspaceId: 1,
 	body: {
 		name: 'example',
@@ -152,7 +152,7 @@ await corsair.drata.api.controls.createControl({
 | `archivedAt` | `string \| null` | Yes | — |
 | `rationale` | `string \| null` | Yes | — |
 | `frameworkTags` | `string[] \| null` | No | — |
-| `topics` | `string[] \| null` | No | — |
+| `topics` | `(string \| number)[] \| null` | No | — |
 | `createdAt` | `string` | Yes | — |
 | `updatedAt` | `string` | Yes | — |
 | `controlTemplateId` | `number \| string \| null` | Yes | — |
@@ -269,16 +269,16 @@ await corsair.drata.api.controls.createControl({
 
 ---
 
-## getControlById
+## get
 
-`controls.getControlById`
+`controls.get`
 
 Get Control
 
 **Risk:** `read`
 
 ```ts
-await corsair.drata.api.controls.getControlById({ workspaceId: 1, size: 1, controlId: 1 });
+await corsair.drata.api.controls.get({ workspaceId: 1, size: 1, controlId: 1 });
 ```
 
 **Input**
@@ -309,7 +309,7 @@ await corsair.drata.api.controls.getControlById({ workspaceId: 1, size: 1, contr
 | `archivedAt` | `string \| null` | Yes | — |
 | `rationale` | `string \| null` | Yes | — |
 | `frameworkTags` | `string[] \| null` | No | — |
-| `topics` | `string[] \| null` | No | — |
+| `topics` | `(string \| number)[] \| null` | No | — |
 | `createdAt` | `string` | Yes | — |
 | `updatedAt` | `string` | Yes | — |
 | `controlTemplateId` | `number \| string \| null` | Yes | — |
@@ -418,85 +418,6 @@ await corsair.drata.api.controls.getControlById({ workspaceId: 1, size: 1, contr
     href: string
   }
 } | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getControls
-
-`controls.getControls`
-
-List Controls
-
-**Risk:** `read`
-
-```ts
-await corsair.drata.api.controls.getControls({ workspaceId: 1, size: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `number` | Yes | — |
-| `cursor` | `string` | No | — |
-| `size` | `number` | No | — |
-| `sort` | `createdAt \| updatedAt` | No | — |
-| `sortDir` | `ASC \| DESC` | No | — |
-| `includeTotalCount` | `boolean` | No | — |
-| `expand[]` | `(customFields \| evidenceIds \| flags \| frameworkTags \| owners \| requirements \| testIds \| topics)[]` | No | — |
-| `isMonitored` | `boolean` | No | — |
-| `isReady` | `boolean` | No | — |
-| `hasEvidence` | `boolean` | No | — |
-| `hasPolicy` | `boolean` | No | — |
-| `hasPassingTest` | `boolean` | No | — |
-| `ticketStatus` | `IN_PROGRESS \| ARCHIVED` | No | — |
-| `policyId` | `number` | No | — |
-| `isEnabled` | `boolean` | No | — |
-| `isArchived` | `boolean` | No | — |
-| `requiredApprovals` | `PREPARE_FOR_APPROVERS \| NEEDS_APPROVAL \| APPROVED \| CHANGES_REQUESTED \| NO_REVIEW` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  id: number | string,
-  name: string,
-  code: string,
-  slug: string | null,
-  description: string | null,
-  question: string | null,
-  activity: string | null,
-  archivedAt: string | null,
-  rationale: string | null,
-  createdAt: string,
-  updatedAt: string,
-  controlTemplateId: number | string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```text
-{
-  cursor: string | null,
-  totalCount?: number | string | null
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -581,16 +502,95 @@ await corsair.drata.api.controls.getMappedRequirements({ workspaceId: 1, control
 
 ---
 
-## modifyControl
+## list
 
-`controls.modifyControl`
+`controls.list`
+
+List Controls
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.controls.list({ workspaceId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `expand[]` | `(customFields \| evidenceIds \| flags \| frameworkTags \| owners \| requirements \| testIds \| topics)[]` | No | — |
+| `isMonitored` | `boolean` | No | — |
+| `isReady` | `boolean` | No | — |
+| `hasEvidence` | `boolean` | No | — |
+| `hasPolicy` | `boolean` | No | — |
+| `hasPassingTest` | `boolean` | No | — |
+| `ticketStatus` | `IN_PROGRESS \| ARCHIVED` | No | — |
+| `policyId` | `number` | No | — |
+| `isEnabled` | `boolean` | No | — |
+| `isArchived` | `boolean` | No | — |
+| `requiredApprovals` | `PREPARE_FOR_APPROVERS \| NEEDS_APPROVAL \| APPROVED \| CHANGES_REQUESTED \| NO_REVIEW` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  code: string,
+  slug: string | null,
+  description: string | null,
+  question: string | null,
+  activity: string | null,
+  archivedAt: string | null,
+  rationale: string | null,
+  createdAt: string,
+  updatedAt: string,
+  controlTemplateId: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modify
+
+`controls.modify`
 
 Modify Control
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.drata.api.controls.modifyControl({
+await corsair.drata.api.controls.modify({
 	workspaceId: 1,
 	controlId: 1,
 	body: {},
@@ -646,7 +646,7 @@ await corsair.drata.api.controls.modifyControl({
 | `archivedAt` | `string \| null` | Yes | — |
 | `rationale` | `string \| null` | Yes | — |
 | `frameworkTags` | `string[] \| null` | No | — |
-| `topics` | `string[] \| null` | No | — |
+| `topics` | `(string \| number)[] \| null` | No | — |
 | `createdAt` | `string` | Yes | — |
 | `updatedAt` | `string` | Yes | — |
 | `controlTemplateId` | `number \| string \| null` | Yes | — |
@@ -763,16 +763,16 @@ await corsair.drata.api.controls.modifyControl({
 
 ---
 
-## performControlAction
+## performAction
 
-`controls.performControlAction`
+`controls.performAction`
 
 Perform Control Action
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.drata.api.controls.performControlAction({
+await corsair.drata.api.controls.performAction({
 	workspaceId: 1,
 	controlId: 1,
 	body: { action: 'markInScope' },
@@ -815,7 +815,7 @@ await corsair.drata.api.controls.performControlAction({
 | `archivedAt` | `string \| null` | Yes | — |
 | `rationale` | `string \| null` | Yes | — |
 | `frameworkTags` | `string[] \| null` | No | — |
-| `topics` | `string[] \| null` | No | — |
+| `topics` | `(string \| number)[] \| null` | No | — |
 | `createdAt` | `string` | Yes | — |
 | `updatedAt` | `string` | Yes | — |
 | `controlTemplateId` | `number \| string \| null` | Yes | — |

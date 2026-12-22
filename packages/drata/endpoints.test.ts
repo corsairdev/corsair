@@ -21,18 +21,18 @@ type Case = {
 };
 
 const multipart = new Set<string>([
-	'agentReviews.uploadAgentReviewDocuments',
-	'controls.createControl',
+	'agentReviews.uploadDocuments',
+	'controls.create',
 	'deviceDocuments.uploadDocumentForDevice',
-	'evidenceLibrary.createEvidenceLibrary',
-	'evidenceLibrary.updateEvidenceLibrary',
+	'evidenceLibrary.create',
+	'evidenceLibrary.update',
 	'evidence.uploadArtifactFile',
-	'policies.createPolicy',
-	'policies.createPolicyVersion',
+	'policies.create',
+	'policies.createVersion',
 	'policies.replacePolicyVersionFile',
-	'riskDocuments.uploadRiskDocuments',
-	'userDocuments.uploadUserDocument',
-	'vendorDocuments.uploadVendorDocument',
+	'riskDocuments.upload',
+	'userDocuments.upload',
+	'vendorDocuments.upload',
 	'vendorSecurityReviews.sendSecurityQuestionnaire',
 	'vendorSecurityReviews.sendSecurityQuestionnaireForSecurityReview',
 ]);
@@ -289,9 +289,7 @@ it('exchanges client credentials only at the regional issuer and reuses a valid 
 });
 
 it('sends indexed personnel filters using bracketed keys', async () => {
-	const c = cases.find(
-		(x) => x.id === 'personnel.searchPersonnelAcrossWorkspaces',
-	)!;
+	const c = cases.find((x) => x.id === 'personnel.searchAcrossWorkspaces')!;
 	mock.mockResolvedValueOnce(Response.json(c.response));
 	await call(c.id, {
 		...c.args,
@@ -302,6 +300,22 @@ it('sends indexed personnel filters using bracketed keys', async () => {
 	expect(q.get('customFields[0][value]')).toBe('Engineering');
 });
 
+it('accepts a no-change control response', async () => {
+	const c = cases.find((c) => c.id === 'controls.performAction')!;
+	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	expect(await call(c.id, c.args)).toBeNull();
+});
+it.each([
+	'controls.create',
+	'controls.modify',
+	'controls.performAction',
+] as const)('accepts numeric topic ids for %s', async (id) => {
+	const c = cases.find((c) => c.id === id)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ ...(c.response as object), topics: [1, 2] }),
+	);
+	expect(await call(id, c.args)).toMatchObject({ topics: [1, 2] });
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'accessReview.listApplications')!;
 	const wire = {
@@ -317,18 +331,14 @@ it('drops nested access credentials without changing numeric values', async () =
 it.each([200, 201, 202, 204])(
 	'accepts empty HTTP %i for a documented no-content operation',
 	async (status) => {
-		const c = cases.find(
-			(x) => x.id === 'customConnections.deleteCustomConnection',
-		)!;
+		const c = cases.find((x) => x.id === 'customConnections.delete')!;
 		mock.mockResolvedValueOnce(new Response(null, { status }));
 		expect(await call(c.id, c.args)).toBeNull();
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find(
-		(x) => x.id === 'auditRequests.listAuditRequestControls',
-	)!;
+	const c = cases.find((x) => x.id === 'auditRequests.listControls')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
 	await call(c.id, { ...c.args, auditId: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');

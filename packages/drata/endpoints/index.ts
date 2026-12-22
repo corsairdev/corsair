@@ -72,67 +72,51 @@ export const endpoints = {
 		performPeriodAction: operation('accessReview.performPeriodAction'),
 	},
 	agentReviews: {
-		getAgentReviewObservationSuggestions: operation(
-			'agentReviews.getAgentReviewObservationSuggestions',
+		getObservationSuggestions: operation(
+			'agentReviews.getObservationSuggestions',
 		),
-		getAgentReviewFollowUpQuestionnaire: operation(
-			'agentReviews.getAgentReviewFollowUpQuestionnaire',
+		getFollowUpQuestionnaire: operation(
+			'agentReviews.getFollowUpQuestionnaire',
 		),
-		initiateAgentReviewOnSecurityReview: operation(
-			'agentReviews.initiateAgentReviewOnSecurityReview',
+		initiate: operation('agentReviews.initiate'),
+		confirmCriteria: operation('agentReviews.confirmCriteria'),
+		startAssessment: operation('agentReviews.startAssessment'),
+		stopAssessment: operation('agentReviews.stopAssessment'),
+		generateFollowUpQuestionnaire: operation(
+			'agentReviews.generateFollowUpQuestionnaire',
 		),
-		confirmAgentReviewCriteria: operation(
-			'agentReviews.confirmAgentReviewCriteria',
+		requestObservationSuggestions: operation(
+			'agentReviews.requestObservationSuggestions',
 		),
-		startAgentReviewAssessment: operation(
-			'agentReviews.startAgentReviewAssessment',
+		sendFollowUpQuestionnaire: operation(
+			'agentReviews.sendFollowUpQuestionnaire',
 		),
-		stopAgentReviewAssessment: operation(
-			'agentReviews.stopAgentReviewAssessment',
+		finalize: operation('agentReviews.finalize'),
+		uploadDocuments: operation('agentReviews.uploadDocuments'),
+		collectPublicDocuments: operation('agentReviews.collectPublicDocuments'),
+		getAccessRequestRequirements: operation(
+			'agentReviews.getAccessRequestRequirements',
 		),
-		generateAgentReviewFollowUpQuestionnaire: operation(
-			'agentReviews.generateAgentReviewFollowUpQuestionnaire',
+		requestTrustCenterAccess: operation(
+			'agentReviews.requestTrustCenterAccess',
 		),
-		requestAgentReviewObservationSuggestions: operation(
-			'agentReviews.requestAgentReviewObservationSuggestions',
+		provideTrustCenterAccessLink: operation(
+			'agentReviews.provideTrustCenterAccessLink',
 		),
-		sendAgentReviewFollowUpQuestionnaire: operation(
-			'agentReviews.sendAgentReviewFollowUpQuestionnaire',
-		),
-		finalizeAgentReview: operation('agentReviews.finalizeAgentReview'),
-		uploadAgentReviewDocuments: operation(
-			'agentReviews.uploadAgentReviewDocuments',
-		),
-		collectAgentReviewPublicDocuments: operation(
-			'agentReviews.collectAgentReviewPublicDocuments',
-		),
-		getAgentReviewAccessRequestRequirements: operation(
-			'agentReviews.getAgentReviewAccessRequestRequirements',
-		),
-		requestAgentReviewTrustCenterAccess: operation(
-			'agentReviews.requestAgentReviewTrustCenterAccess',
-		),
-		provideAgentReviewTrustCenterAccessLink: operation(
-			'agentReviews.provideAgentReviewTrustCenterAccessLink',
-		),
-		skipAgentReviewTrustCenterAccessRequest: operation(
-			'agentReviews.skipAgentReviewTrustCenterAccessRequest',
+		skipTrustCenterAccessRequest: operation(
+			'agentReviews.skipTrustCenterAccessRequest',
 		),
 	},
 	assessments: {
 		list: operation('assessments.list'),
 		get: operation('assessments.get'),
-		getAssessmentsStats: operation('assessments.getAssessmentsStats'),
+		getStats: operation('assessments.getStats'),
 	},
 	auditRequests: {
-		listAuditRequestControls: operation(
-			'auditRequests.listAuditRequestControls',
-		),
+		listControls: operation('auditRequests.listControls'),
 		list: operation('auditRequests.list'),
 		get: operation('auditRequests.get'),
-		listAuditRequestEvidence: operation(
-			'auditRequests.listAuditRequestEvidence',
-		),
+		listEvidence: operation('auditRequests.listEvidence'),
 	},
 	auditRequestDcfSuggestions: {
 		listDcfSuggestions: operation(
@@ -163,18 +147,18 @@ export const endpoints = {
 	audits: {
 		list: operation('audits.list'),
 		get: operation('audits.get'),
-		listAuditPersonnel: operation('audits.listAuditPersonnel'),
-		listAuditRequestOwners: operation('audits.listAuditRequestOwners'),
-		createAudit: operation('audits.createAudit'),
+		listPersonnel: operation('audits.listPersonnel'),
+		listRequestOwners: operation('audits.listRequestOwners'),
+		create: operation('audits.create'),
 	},
 	assets: {
 		list: operation('assets.list'),
 		get: operation('assets.get'),
-		createAsset: operation('assets.createAsset'),
-		updateAsset: operation('assets.updateAsset'),
-		deleteAsset: operation('assets.deleteAsset'),
+		create: operation('assets.create'),
+		update: operation('assets.update'),
+		delete: operation('assets.delete'),
 	},
-	companies: { getCompany: operation('companies.getCompany') },
+	companies: { get: operation('companies.get') },
 	complianceCheckExclusions: {
 		list: operation('complianceCheckExclusions.list'),
 		bulkExcludePersonnel: operation(
@@ -185,144 +169,110 @@ export const endpoints = {
 		),
 	},
 	controlNotes: {
-		getControlNotes: operation('controlNotes.getControlNotes'),
+		list: operation('controlNotes.list'),
 		get: operation('controlNotes.get'),
-		createControlNote: operation('controlNotes.createControlNote'),
+		create: operation('controlNotes.create'),
 		updateNote: operation('controlNotes.updateNote'),
 		deleteNote: operation('controlNotes.deleteNote'),
 	},
 	controlTickets: {
-		getControlTickets: operation('controlTickets.getControlTickets'),
-		createControlTicket: operation('controlTickets.createControlTicket'),
-		linkControlTicket: operation('controlTickets.linkControlTicket'),
-		unlinkControlTicket: operation('controlTickets.unlinkControlTicket'),
+		list: operation('controlTickets.list'),
+		create: operation('controlTickets.create'),
+		link: operation('controlTickets.link'),
+		unlink: operation('controlTickets.unlink'),
 	},
 	controlOwners: {
-		getControlOwnersForAControl: operation(
-			'controlOwners.getControlOwnersForAControl',
-		),
-		createControlOwner: operation('controlOwners.createControlOwner'),
-		modifyControlOwners: operation('controlOwners.modifyControlOwners'),
-		deleteControlOwner: operation('controlOwners.deleteControlOwner'),
+		list: operation('controlOwners.list'),
+		create: operation('controlOwners.create'),
+		replace: operation('controlOwners.replace'),
+		delete: operation('controlOwners.delete'),
 	},
 	controlWorkspaceGroups: { get: operation('controlWorkspaceGroups.get') },
 	controls: {
-		getControls: operation('controls.getControls'),
-		getControlById: operation('controls.getControlById'),
+		list: operation('controls.list'),
+		get: operation('controls.get'),
 		getMappedRequirements: operation('controls.getMappedRequirements'),
 		compareControlRequirements: operation(
 			'controls.compareControlRequirements',
 		),
-		createControl: operation('controls.createControl'),
-		modifyControl: operation('controls.modifyControl'),
+		create: operation('controls.create'),
+		modify: operation('controls.modify'),
 		resetControlRequirementMappings: operation(
 			'controls.resetControlRequirementMappings',
 		),
-		performControlAction: operation('controls.performControlAction'),
+		performAction: operation('controls.performAction'),
 	},
 	customFieldDefinitions: {
 		list: operation('customFieldDefinitions.list'),
 		get: operation('customFieldDefinitions.get'),
-		createCustomFieldDefinition: operation(
-			'customFieldDefinitions.createCustomFieldDefinition',
-		),
+		create: operation('customFieldDefinitions.create'),
 	},
 	deviceDocuments: {
-		getDeviceDocuments: operation('deviceDocuments.getDeviceDocuments'),
+		list: operation('deviceDocuments.list'),
 		uploadDocumentForDevice: operation(
 			'deviceDocuments.uploadDocumentForDevice',
 		),
-		getDeviceDocument: operation('deviceDocuments.getDeviceDocument'),
-		deleteDeviceDocument: operation('deviceDocuments.deleteDeviceDocument'),
+		get: operation('deviceDocuments.get'),
+		delete: operation('deviceDocuments.delete'),
 	},
 	devices: {
-		getDevices: operation('devices.getDevices'),
-		getDevicesForPersonnel: operation('devices.getDevicesForPersonnel'),
+		list: operation('devices.list'),
+		listForPerson: operation('devices.listForPerson'),
 		get: operation('devices.get'),
-		getDeviceApps: operation('devices.getDeviceApps'),
-		getDevicesForCustomConnection: operation(
-			'devices.getDevicesForCustomConnection',
-		),
-		createDeviceForCustomConnection: operation(
-			'devices.createDeviceForCustomConnection',
-		),
-		deleteDeviceFromCustomConnection: operation(
-			'devices.deleteDeviceFromCustomConnection',
-		),
+		listApps: operation('devices.listApps'),
+		listForConnection: operation('devices.listForConnection'),
+		createForCustomConnection: operation('devices.createForCustomConnection'),
+		deleteFromCustomConnection: operation('devices.deleteFromCustomConnection'),
 	},
 	events: {
 		list: operation('events.list'),
 		get: operation('events.get'),
-		createEventDownloadJob: operation('events.createEventDownloadJob'),
-		getEventDownloadJobStatus: operation('events.getEventDownloadJobStatus'),
+		createDownloadJob: operation('events.createDownloadJob'),
+		getDownloadJobStatus: operation('events.getDownloadJobStatus'),
 	},
 	evidenceLibrary: {
 		list: operation('evidenceLibrary.list'),
 		get: operation('evidenceLibrary.get'),
-		createEvidenceLibrary: operation('evidenceLibrary.createEvidenceLibrary'),
-		updateEvidenceLibrary: operation('evidenceLibrary.updateEvidenceLibrary'),
-		deleteEvidenceLibrary: operation('evidenceLibrary.deleteEvidenceLibrary'),
-		getEvidenceLibraryVersion: operation(
-			'evidenceLibrary.getEvidenceLibraryVersion',
-		),
+		create: operation('evidenceLibrary.create'),
+		update: operation('evidenceLibrary.update'),
+		delete: operation('evidenceLibrary.delete'),
+		getVersion: operation('evidenceLibrary.getVersion'),
 	},
 	evidence: {
 		list: operation('evidence.list'),
 		get: operation('evidence.get'),
-		createEvidence: operation('evidence.createEvidence'),
+		create: operation('evidence.create'),
 		uploadArtifactFile: operation('evidence.uploadArtifactFile'),
-		updateEvidence: operation('evidence.updateEvidence'),
-		deleteEvidence: operation('evidence.deleteEvidence'),
-		listEvidenceArtifacts: operation('evidence.listEvidenceArtifacts'),
-		updateEvidenceArtifact: operation('evidence.updateEvidenceArtifact'),
-		deleteEvidenceArtifact: operation('evidence.deleteEvidenceArtifact'),
-		createEvidenceArtifactAction: operation(
-			'evidence.createEvidenceArtifactAction',
-		),
+		update: operation('evidence.update'),
+		delete: operation('evidence.delete'),
+		listArtifacts: operation('evidence.listArtifacts'),
+		updateArtifact: operation('evidence.updateArtifact'),
+		deleteArtifact: operation('evidence.deleteArtifact'),
+		createArtifactAction: operation('evidence.createArtifactAction'),
 	},
 	frameworks: {
-		getFrameworks: operation('frameworks.getFrameworks'),
-		getFrameworkRequirementsLegacy: operation(
-			'frameworks.getFrameworkRequirementsLegacy',
-		),
-		listFrameworkRequirements: operation(
-			'frameworks.listFrameworkRequirements',
-		),
-		listFrameworkRequirementControls: operation(
-			'frameworks.listFrameworkRequirementControls',
-		),
-		createFramework: operation('frameworks.createFramework'),
-		updateFrameworkRequirementLegacy: operation(
-			'frameworks.updateFrameworkRequirementLegacy',
-		),
-		createFrameworkRequirements: operation(
-			'frameworks.createFrameworkRequirements',
-		),
-		updateFrameworkRequirement: operation(
-			'frameworks.updateFrameworkRequirement',
-		),
-		updateFramework: operation('frameworks.updateFramework'),
+		list: operation('frameworks.list'),
+		listRequirements: operation('frameworks.listRequirements'),
+		listRequirementControls: operation('frameworks.listRequirementControls'),
+		create: operation('frameworks.create'),
+		createRequirements: operation('frameworks.createRequirements'),
+		updateRequirement: operation('frameworks.updateRequirement'),
+		update: operation('frameworks.update'),
 	},
 	groups: { list: operation('groups.list') },
 	infrastructureUserIdentities: {
 		list: operation('infrastructureUserIdentities.list'),
-		getInfrastructureUserIdentity: operation(
-			'infrastructureUserIdentities.getInfrastructureUserIdentity',
-		),
-		listInfrastructureUserIdentityActions: operation(
-			'infrastructureUserIdentities.listInfrastructureUserIdentityActions',
-		),
+		get: operation('infrastructureUserIdentities.get'),
+		listActions: operation('infrastructureUserIdentities.listActions'),
 		performInfrastructureUserIdentityAction: operation(
 			'infrastructureUserIdentities.performInfrastructureUserIdentityAction',
 		),
 	},
 	inherentRisk: {
-		getInherentRiskClassification: operation(
-			'inherentRisk.getInherentRiskClassification',
-		),
-		getInherentRiskRules: operation('inherentRisk.getInherentRiskRules'),
+		getClassification: operation('inherentRisk.getClassification'),
+		getRules: operation('inherentRisk.getRules'),
 		classifyInherentRisk: operation('inherentRisk.classifyInherentRisk'),
-		updateInherentRisk: operation('inherentRisk.updateInherentRisk'),
+		update: operation('inherentRisk.update'),
 		replaceInherentRiskRules: operation(
 			'inherentRisk.replaceInherentRiskRules',
 		),
@@ -330,12 +280,8 @@ export const endpoints = {
 	},
 	versionControlUserIdentities: {
 		list: operation('versionControlUserIdentities.list'),
-		getVersionControlUserIdentity: operation(
-			'versionControlUserIdentities.getVersionControlUserIdentity',
-		),
-		listVersionControlUserIdentityActions: operation(
-			'versionControlUserIdentities.listVersionControlUserIdentityActions',
-		),
+		get: operation('versionControlUserIdentities.get'),
+		listActions: operation('versionControlUserIdentities.listActions'),
 		performVersionControlUserIdentityAction: operation(
 			'versionControlUserIdentities.performVersionControlUserIdentityAction',
 		),
@@ -343,84 +289,74 @@ export const endpoints = {
 	observations: {
 		list: operation('observations.list'),
 		get: operation('observations.get'),
-		createObservation: operation('observations.createObservation'),
-		updateObservation: operation('observations.updateObservation'),
-		deleteObservation: operation('observations.deleteObservation'),
+		create: operation('observations.create'),
+		update: operation('observations.update'),
+		delete: operation('observations.delete'),
 	},
 	personnel: {
 		list: operation('personnel.list'),
-		searchPersonnelAcrossWorkspaces: operation(
-			'personnel.searchPersonnelAcrossWorkspaces',
-		),
-		searchPersonnel: operation('personnel.searchPersonnel'),
-		getPerson: operation('personnel.getPerson'),
-		modifyPerson: operation('personnel.modifyPerson'),
+		searchAcrossWorkspaces: operation('personnel.searchAcrossWorkspaces'),
+		search: operation('personnel.search'),
+		get: operation('personnel.get'),
+		update: operation('personnel.update'),
 		performPersonnelAction: operation('personnel.performPersonnelAction'),
 	},
 	policies: {
 		list: operation('policies.list'),
-		listPolicyVersions: operation('policies.listPolicyVersions'),
-		getPolicy: operation('policies.getPolicy'),
+		listVersions: operation('policies.listVersions'),
+		get: operation('policies.get'),
 		getApprovalConfiguration: operation('policies.getApprovalConfiguration'),
-		listPolicyActions: operation('policies.listPolicyActions'),
-		getPolicyVersion: operation('policies.getPolicyVersion'),
-		createPolicy: operation('policies.createPolicy'),
-		createPolicyVersion: operation('policies.createPolicyVersion'),
+		listActions: operation('policies.listActions'),
+		getVersion: operation('policies.getVersion'),
+		create: operation('policies.create'),
+		createVersion: operation('policies.createVersion'),
 		replacePolicyVersionFile: operation('policies.replacePolicyVersionFile'),
-		modifyPolicy: operation('policies.modifyPolicy'),
-		assignPolicyOwner: operation('policies.assignPolicyOwner'),
-		addPolicyApprovalConfiguration: operation(
-			'policies.addPolicyApprovalConfiguration',
+		modify: operation('policies.modify'),
+		assignOwner: operation('policies.assignOwner'),
+		addApprovalConfiguration: operation('policies.addApprovalConfiguration'),
+		updateApprovalConfiguration: operation(
+			'policies.updateApprovalConfiguration',
 		),
-		updatePolicyApprovalConfiguration: operation(
-			'policies.updatePolicyApprovalConfiguration',
+		removeApprovalConfiguration: operation(
+			'policies.removeApprovalConfiguration',
 		),
-		removePolicyApprovalConfiguration: operation(
-			'policies.removePolicyApprovalConfiguration',
-		),
-		performPolicyAction: operation('policies.performPolicyAction'),
+		performAction: operation('policies.performAction'),
 	},
 	policyLanguages: {
-		listPolicyLanguageSettings: operation(
-			'policyLanguages.listPolicyLanguageSettings',
-		),
-		listPolicyLanguageVersions: operation(
-			'policyLanguages.listPolicyLanguageVersions',
-		),
+		listSettings: operation('policyLanguages.listSettings'),
+		listVersions: operation('policyLanguages.listVersions'),
 		listPolicyVersionLanguages: operation(
 			'policyLanguages.listPolicyVersionLanguages',
 		),
-		getPolicyLanguageVersion: operation(
-			'policyLanguages.getPolicyLanguageVersion',
-		),
+		getVersion: operation('policyLanguages.getVersion'),
 	},
 	residualRisk: {
 		get: operation('residualRisk.get'),
-		updateResidualRisk: operation('residualRisk.updateResidualRisk'),
+		update: operation('residualRisk.update'),
 	},
 	riskDocuments: {
 		list: operation('riskDocuments.list'),
-		uploadRiskDocuments: operation('riskDocuments.uploadRiskDocuments'),
-		getRiskDocument: operation('riskDocuments.getRiskDocument'),
-		deleteRiskDocument: operation('riskDocuments.deleteRiskDocument'),
+		upload: operation('riskDocuments.upload'),
+		get: operation('riskDocuments.get'),
+		delete: operation('riskDocuments.delete'),
 	},
 	riskLibrary: {
 		list: operation('riskLibrary.list'),
-		getRiskLibraryItem: operation('riskLibrary.getRiskLibraryItem'),
+		get: operation('riskLibrary.get'),
 		copyRiskLibrary: operation('riskLibrary.copyRiskLibrary'),
 	},
 	riskNotes: {
-		getRiskNotes: operation('riskNotes.getRiskNotes'),
+		list: operation('riskNotes.list'),
 		get: operation('riskNotes.get'),
-		createRiskNote: operation('riskNotes.createRiskNote'),
-		updateRiskNote: operation('riskNotes.updateRiskNote'),
-		deleteRiskNote: operation('riskNotes.deleteRiskNote'),
+		create: operation('riskNotes.create'),
+		update: operation('riskNotes.update'),
+		delete: operation('riskNotes.delete'),
 	},
 	riskTickets: {
-		getRiskTickets: operation('riskTickets.getRiskTickets'),
-		createRiskTicket: operation('riskTickets.createRiskTicket'),
-		linkRiskTicket: operation('riskTickets.linkRiskTicket'),
-		unlinkRiskTicket: operation('riskTickets.unlinkRiskTicket'),
+		list: operation('riskTickets.list'),
+		create: operation('riskTickets.create'),
+		link: operation('riskTickets.link'),
+		unlink: operation('riskTickets.unlink'),
 	},
 	securityReviewNotes: {
 		listNotes: operation('securityReviewNotes.listNotes'),
@@ -430,11 +366,11 @@ export const endpoints = {
 		deleteNote: operation('securityReviewNotes.deleteNote'),
 	},
 	riskRegister: {
-		listRiskRegisters: operation('riskRegister.listRiskRegisters'),
+		list: operation('riskRegister.list'),
 		get: operation('riskRegister.get'),
-		createRiskRegister: operation('riskRegister.createRiskRegister'),
-		updateRiskRegister: operation('riskRegister.updateRiskRegister'),
-		deleteRiskRegister: operation('riskRegister.deleteRiskRegister'),
+		create: operation('riskRegister.create'),
+		update: operation('riskRegister.update'),
+		delete: operation('riskRegister.delete'),
 	},
 	riskManagement: {
 		listRisks: operation('riskManagement.listRisks'),
@@ -464,16 +400,16 @@ export const endpoints = {
 	tasks: {
 		list: operation('tasks.list'),
 		get: operation('tasks.get'),
-		createTask: operation('tasks.createTask'),
-		updateTask: operation('tasks.updateTask'),
+		create: operation('tasks.create'),
+		update: operation('tasks.update'),
 		performTaskAction: operation('tasks.performTaskAction'),
 	},
 	upcomingTasks: { list: operation('upcomingTasks.list') },
 	userDocuments: {
 		list: operation('userDocuments.list'),
-		uploadUserDocument: operation('userDocuments.uploadUserDocument'),
-		getUserDocument: operation('userDocuments.getUserDocument'),
-		deleteUserDocument: operation('userDocuments.deleteUserDocument'),
+		upload: operation('userDocuments.upload'),
+		get: operation('userDocuments.get'),
+		delete: operation('userDocuments.delete'),
 	},
 	usersPolicies: {
 		getPolicyVersionsForUser: operation(
@@ -483,48 +419,32 @@ export const endpoints = {
 	},
 	users: { list: operation('users.list'), get: operation('users.get') },
 	monitoringTestTickets: {
-		getMonitoringTestTickets: operation(
-			'monitoringTestTickets.getMonitoringTestTickets',
-		),
+		list: operation('monitoringTestTickets.list'),
 		get: operation('monitoringTestTickets.get'),
-		createMonitoringTestTicket: operation(
-			'monitoringTestTickets.createMonitoringTestTicket',
-		),
-		unlinkMonitoringTestTicket: operation(
-			'monitoringTestTickets.unlinkMonitoringTestTicket',
-		),
-		linkMonitoringTestTicket: operation(
-			'monitoringTestTickets.linkMonitoringTestTicket',
-		),
+		create: operation('monitoringTestTickets.create'),
+		unlink: operation('monitoringTestTickets.unlink'),
+		link: operation('monitoringTestTickets.link'),
 	},
 	monitors: {
 		list: operation('monitors.list'),
 		get: operation('monitors.get'),
-		listMonitorExclusions: operation('monitors.listMonitorExclusions'),
-		listMonitorCodebaseExclusions: operation(
-			'monitors.listMonitorCodebaseExclusions',
-		),
-		listMonitorTestFailures: operation('monitors.listMonitorTestFailures'),
-		listMonitorTestPasses: operation('monitors.listMonitorTestPasses'),
+		listExclusions: operation('monitors.listExclusions'),
+		listCodebaseExclusions: operation('monitors.listCodebaseExclusions'),
+		listTestFailures: operation('monitors.listTestFailures'),
+		listTestPasses: operation('monitors.listTestPasses'),
 		createCustomMonitoringTest: operation(
 			'monitors.createCustomMonitoringTest',
 		),
-		updateMonitor: operation('monitors.updateMonitor'),
-		setMonitorPassRateTolerance: operation(
-			'monitors.setMonitorPassRateTolerance',
-		),
+		update: operation('monitors.update'),
+		setPassRateTolerance: operation('monitors.setPassRateTolerance'),
 		validateCustomTestRecipe: operation('monitors.validateCustomTestRecipe'),
 		updateCustomMonitoringTestRecipe: operation(
 			'monitors.updateCustomMonitoringTestRecipe',
 		),
-		createMonitorExclusions: operation('monitors.createMonitorExclusions'),
-		deleteMonitorExclusions: operation('monitors.deleteMonitorExclusions'),
-		createMonitorCodebaseExclusions: operation(
-			'monitors.createMonitorCodebaseExclusions',
-		),
-		deleteMonitorCodebaseExclusions: operation(
-			'monitors.deleteMonitorCodebaseExclusions',
-		),
+		createExclusions: operation('monitors.createExclusions'),
+		deleteExclusions: operation('monitors.deleteExclusions'),
+		createCodebaseExclusions: operation('monitors.createCodebaseExclusions'),
+		deleteCodebaseExclusions: operation('monitors.deleteCodebaseExclusions'),
 	},
 	vendorAssessmentSecurityReviews: {
 		getVendorSecurityReviewWorkflow: operation(
@@ -533,21 +453,17 @@ export const endpoints = {
 	},
 	vendorCriteriaCreations: { list: operation('vendorCriteriaCreations.list') },
 	vendorDocuments: {
-		getVendorDocuments: operation('vendorDocuments.getVendorDocuments'),
-		uploadVendorDocument: operation('vendorDocuments.uploadVendorDocument'),
-		getVendorDocument: operation('vendorDocuments.getVendorDocument'),
+		list: operation('vendorDocuments.list'),
+		upload: operation('vendorDocuments.upload'),
+		get: operation('vendorDocuments.get'),
 	},
 	vendorQuestionnaireTemplates: {
 		list: operation('vendorQuestionnaireTemplates.list'),
-		listVendorQuestionnaireTemplateQuestions: operation(
-			'vendorQuestionnaireTemplates.listVendorQuestionnaireTemplateQuestions',
-		),
+		listQuestions: operation('vendorQuestionnaireTemplates.listQuestions'),
 	},
 	vendorQuestionnaires: {
 		list: operation('vendorQuestionnaires.list'),
-		listVendorQuestionnaireQuestions: operation(
-			'vendorQuestionnaires.listVendorQuestionnaireQuestions',
-		),
+		listQuestions: operation('vendorQuestionnaires.listQuestions'),
 		get: operation('vendorQuestionnaires.get'),
 		sendQuestionnaireToVendor: operation(
 			'vendorQuestionnaires.sendQuestionnaireToVendor',
@@ -556,28 +472,18 @@ export const endpoints = {
 	vendorRiskLevels: { list: operation('vendorRiskLevels.list') },
 	vendorSecurityReviews: {
 		list: operation('vendorSecurityReviews.list'),
-		listVendorSecurityReviewsAcrossVendors: operation(
-			'vendorSecurityReviews.listVendorSecurityReviewsAcrossVendors',
-		),
+		listAcrossVendors: operation('vendorSecurityReviews.listAcrossVendors'),
 		get: operation('vendorSecurityReviews.get'),
-		getVendorSecurityReviewSummaryStatus: operation(
-			'vendorSecurityReviews.getVendorSecurityReviewSummaryStatus',
-		),
-		listVendorSecurityReviewSecurityQuestionnaires: operation(
-			'vendorSecurityReviews.listVendorSecurityReviewSecurityQuestionnaires',
+		getSummaryStatus: operation('vendorSecurityReviews.getSummaryStatus'),
+		listSecurityQuestionnaires: operation(
+			'vendorSecurityReviews.listSecurityQuestionnaires',
 		),
 		listSecurityReviewActions: operation(
 			'vendorSecurityReviews.listSecurityReviewActions',
 		),
-		createVendorSecurityReview: operation(
-			'vendorSecurityReviews.createVendorSecurityReview',
-		),
-		createVendorSecurityReviewWithFile: operation(
-			'vendorSecurityReviews.createVendorSecurityReviewWithFile',
-		),
-		updateVendorSecurityReview: operation(
-			'vendorSecurityReviews.updateVendorSecurityReview',
-		),
+		create: operation('vendorSecurityReviews.create'),
+		createWithFile: operation('vendorSecurityReviews.createWithFile'),
+		update: operation('vendorSecurityReviews.update'),
 		sendSecurityQuestionnaire: operation(
 			'vendorSecurityReviews.sendSecurityQuestionnaire',
 		),
@@ -590,32 +496,30 @@ export const endpoints = {
 	},
 	vendorTypes: {
 		list: operation('vendorTypes.list'),
-		createVendorType: operation('vendorTypes.createVendorType'),
-		updateVendorType: operation('vendorTypes.updateVendorType'),
-		deleteVendorType: operation('vendorTypes.deleteVendorType'),
+		create: operation('vendorTypes.create'),
+		update: operation('vendorTypes.update'),
+		delete: operation('vendorTypes.delete'),
 	},
 	vendorCriteria: {
 		list: operation('vendorCriteria.list'),
-		getVendorCriterion: operation('vendorCriteria.getVendorCriterion'),
-		createVendorCriterion: operation('vendorCriteria.createVendorCriterion'),
-		updateVendorCriterion: operation('vendorCriteria.updateVendorCriterion'),
-		deleteVendorCriterion: operation('vendorCriteria.deleteVendorCriterion'),
+		get: operation('vendorCriteria.get'),
+		create: operation('vendorCriteria.create'),
+		update: operation('vendorCriteria.update'),
+		delete: operation('vendorCriteria.delete'),
 	},
 	vendors: {
 		list: operation('vendors.list'),
-		searchVendors: operation('vendors.searchVendors'),
-		getVendorStats: operation('vendors.getVendorStats'),
+		search: operation('vendors.search'),
+		getStats: operation('vendors.getStats'),
 		get: operation('vendors.get'),
-		createVendor: operation('vendors.createVendor'),
-		updateVendor: operation('vendors.updateVendor'),
-		deleteVendor: operation('vendors.deleteVendor'),
+		create: operation('vendors.create'),
+		update: operation('vendors.update'),
+		delete: operation('vendors.delete'),
 		bulkUpdateVendors: operation('vendors.bulkUpdateVendors'),
 	},
 	discoveredVendors: {
 		list: operation('discoveredVendors.list'),
-		deleteDiscoveredVendor: operation(
-			'discoveredVendors.deleteDiscoveredVendor',
-		),
+		delete: operation('discoveredVendors.delete'),
 		convertDiscoveredVendor: operation(
 			'discoveredVendors.convertDiscoveredVendor',
 		),
@@ -626,51 +530,35 @@ export const endpoints = {
 			'discoveredVendors.deleteDiscoveredVendors',
 		),
 	},
-	vendorCatalog: {
-		searchVendorCatalog: operation('vendorCatalog.searchVendorCatalog'),
-	},
+	vendorCatalog: { search: operation('vendorCatalog.search') },
 	trustOverview: { get: operation('trustOverview.get') },
 	scopedPersonnelGroups: {
 		list: operation('scopedPersonnelGroups.list'),
 		getScopedPersonnelCounts: operation(
 			'scopedPersonnelGroups.getScopedPersonnelCounts',
 		),
-		addScopedPersonnelGroup: operation(
-			'scopedPersonnelGroups.addScopedPersonnelGroup',
-		),
+		add: operation('scopedPersonnelGroups.add'),
 		putScopedPersonnelGroups: operation(
 			'scopedPersonnelGroups.putScopedPersonnelGroups',
 		),
-		removeScopedPersonnelGroup: operation(
-			'scopedPersonnelGroups.removeScopedPersonnelGroup',
-		),
+		remove: operation('scopedPersonnelGroups.remove'),
 	},
 	workspaces: { list: operation('workspaces.list') },
 	customConnections: {
-		listCustomConnections: operation('customConnections.listCustomConnections'),
-		createCustomConnection: operation(
-			'customConnections.createCustomConnection',
-		),
-		getCustomConnection: operation('customConnections.getCustomConnection'),
-		updateCustomConnection: operation(
-			'customConnections.updateCustomConnection',
-		),
-		deleteCustomConnection: operation(
-			'customConnections.deleteCustomConnection',
-		),
-		getCustomConnectionResourceAttributes: operation(
-			'customConnections.getCustomConnectionResourceAttributes',
-		),
+		list: operation('customConnections.list'),
+		create: operation('customConnections.create'),
+		get: operation('customConnections.get'),
+		update: operation('customConnections.update'),
+		delete: operation('customConnections.delete'),
+		getResourceAttributes: operation('customConnections.getResourceAttributes'),
 	},
 	auditRequestControls: {
 		mapControls: operation('auditRequestControls.mapControls'),
 		unmapControls: operation('auditRequestControls.unmapControls'),
 	},
-	backgroundChecks: {
-		createBackgroundCheck: operation('backgroundChecks.createBackgroundCheck'),
-	},
+	backgroundChecks: { create: operation('backgroundChecks.create') },
 	customDataRecords: {
-		listCustomDataRecords: operation('customDataRecords.listCustomDataRecords'),
+		list: operation('customDataRecords.list'),
 		createCustomData: operation('customDataRecords.createCustomData'),
 		listSessions: operation('customDataRecords.listSessions'),
 		uploadSessionRecords: operation('customDataRecords.uploadSessionRecords'),
@@ -679,38 +567,18 @@ export const endpoints = {
 		deleteCustomData: operation('customDataRecords.deleteCustomData'),
 	},
 	customHrisUserIdentities: {
-		listCustomHrisUserIdentities: operation(
-			'customHrisUserIdentities.listCustomHrisUserIdentities',
-		),
-		createCustomHrisUserIdentities: operation(
-			'customHrisUserIdentities.createCustomHrisUserIdentities',
-		),
-		getCustomHrisUserIdentity: operation(
-			'customHrisUserIdentities.getCustomHrisUserIdentity',
-		),
-		deleteCustomHrisUserIdentity: operation(
-			'customHrisUserIdentities.deleteCustomHrisUserIdentity',
-		),
+		list: operation('customHrisUserIdentities.list'),
+		create: operation('customHrisUserIdentities.create'),
+		get: operation('customHrisUserIdentities.get'),
+		delete: operation('customHrisUserIdentities.delete'),
 	},
 	ticketingConnections: {
-		getTicketingConnections: operation(
-			'ticketingConnections.getTicketingConnections',
-		),
-		getTicketingConnectionProjects: operation(
-			'ticketingConnections.getTicketingConnectionProjects',
-		),
-		getTicketingConnectionIssueTypes: operation(
-			'ticketingConnections.getTicketingConnectionIssueTypes',
-		),
-		getTicketingConnectionIssueTypeFields: operation(
-			'ticketingConnections.getTicketingConnectionIssueTypeFields',
-		),
-		getTicketingConnectionLists: operation(
-			'ticketingConnections.getTicketingConnectionLists',
-		),
-		getTicketingConnectionTeams: operation(
-			'ticketingConnections.getTicketingConnectionTeams',
-		),
+		list: operation('ticketingConnections.list'),
+		getProjects: operation('ticketingConnections.getProjects'),
+		getIssueTypes: operation('ticketingConnections.getIssueTypes'),
+		getIssueTypeFields: operation('ticketingConnections.getIssueTypeFields'),
+		getLists: operation('ticketingConnections.getLists'),
+		getTeams: operation('ticketingConnections.getTeams'),
 	},
 	uploads: { requestUploadUrl: operation('uploads.requestUploadUrl') },
 	procurementConnectionMappings: {
@@ -722,37 +590,31 @@ export const endpoints = {
 		),
 	},
 	awsConnections: {
-		listAwsConnections: operation('awsConnections.listAwsConnections'),
-		createAwsConnection: operation('awsConnections.createAwsConnection'),
-		getAwsConnection: operation('awsConnections.getAwsConnection'),
-		updateAwsConnection: operation('awsConnections.updateAwsConnection'),
-		deleteAwsConnection: operation('awsConnections.deleteAwsConnection'),
+		list: operation('awsConnections.list'),
+		create: operation('awsConnections.create'),
+		get: operation('awsConnections.get'),
+		update: operation('awsConnections.update'),
+		delete: operation('awsConnections.delete'),
 	},
 	azureConnections: {
-		listAzureConnections: operation('azureConnections.listAzureConnections'),
-		createAzureConnection: operation('azureConnections.createAzureConnection'),
-		getAzureConnection: operation('azureConnections.getAzureConnection'),
-		updateAzureConnection: operation('azureConnections.updateAzureConnection'),
-		deleteAzureConnection: operation('azureConnections.deleteAzureConnection'),
+		list: operation('azureConnections.list'),
+		create: operation('azureConnections.create'),
+		get: operation('azureConnections.get'),
+		update: operation('azureConnections.update'),
+		delete: operation('azureConnections.delete'),
 	},
 	gcpConnections: {
-		listGcpConnections: operation('gcpConnections.listGcpConnections'),
-		createGcpConnection: operation('gcpConnections.createGcpConnection'),
-		getGcpConnection: operation('gcpConnections.getGcpConnection'),
-		updateGcpConnection: operation('gcpConnections.updateGcpConnection'),
-		deleteGcpConnection: operation('gcpConnections.deleteGcpConnection'),
+		list: operation('gcpConnections.list'),
+		create: operation('gcpConnections.create'),
+		get: operation('gcpConnections.get'),
+		update: operation('gcpConnections.update'),
+		delete: operation('gcpConnections.delete'),
 	},
 	gitlabConnections: {
-		listGitlabConnections: operation('gitlabConnections.listGitlabConnections'),
-		createGitlabConnection: operation(
-			'gitlabConnections.createGitlabConnection',
-		),
-		getGitlabConnection: operation('gitlabConnections.getGitlabConnection'),
-		updateGitlabConnection: operation(
-			'gitlabConnections.updateGitlabConnection',
-		),
-		deleteGitlabConnection: operation(
-			'gitlabConnections.deleteGitlabConnection',
-		),
+		list: operation('gitlabConnections.list'),
+		create: operation('gitlabConnections.create'),
+		get: operation('gitlabConnections.get'),
+		update: operation('gitlabConnections.update'),
+		delete: operation('gitlabConnections.delete'),
 	},
 };

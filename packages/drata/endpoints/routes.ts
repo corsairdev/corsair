@@ -48,14 +48,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'agentReviews.getAgentReviewObservationSuggestions': {
+	'agentReviews.getObservationSuggestions': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/observation-suggestions',
 		description: 'Get Agent Review Observation Suggestions 🧪',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'agentReviews.getAgentReviewFollowUpQuestionnaire': {
+	'agentReviews.getFollowUpQuestionnaire': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/follow-up-questionnaire',
 		description: 'Get Agent Review Follow-up Questionnaire 🧪',
@@ -76,14 +76,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'assessments.getAssessmentsStats': {
+	'assessments.getStats': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/assessments-stats',
 		description: 'Get Assessments Stats 🧪',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'auditRequests.listAuditRequestControls': {
+	'auditRequests.listControls': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/audits/{auditId}/requests/{requestId}/controls',
 		description: 'List Audit Request Controls',
@@ -125,7 +125,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'auditRequests.listAuditRequestEvidence': {
+	'auditRequests.listEvidence': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/audits/{auditId}/requests/{requestId}/evidence',
 		description: 'List Audit Request Evidence',
@@ -146,14 +146,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'audits.listAuditPersonnel': {
+	'audits.listPersonnel': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/audits/{auditId}/personnel',
 		description: 'List Audit Personnel',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'audits.listAuditRequestOwners': {
+	'audits.listRequestOwners': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/audits/{auditId}/request-owners',
 		description: 'List Audit Request Owners',
@@ -174,7 +174,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'companies.getCompany': {
+	'companies.get': {
 		method: 'GET',
 		path: '/company',
 		description: 'Get Company',
@@ -188,7 +188,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'controlNotes.getControlNotes': {
+	'controlNotes.list': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/notes',
 		description: 'List Control Notes',
@@ -202,14 +202,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'controlTickets.getControlTickets': {
+	'controlTickets.list': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/tickets',
 		description: 'List Control Tickets',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'controlOwners.getControlOwnersForAControl': {
+	'controlOwners.list': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/owners',
 		description: 'List Control Owners',
@@ -223,14 +223,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'controls.getControls': {
+	'controls.list': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/controls',
 		description: 'List Controls',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'controls.getControlById': {
+	'controls.get': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/controls/{controlId}',
 		description: 'Get Control',
@@ -265,21 +265,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'deviceDocuments.getDeviceDocuments': {
+	'deviceDocuments.list': {
 		method: 'GET',
 		path: '/devices/{deviceId}/documents',
 		description: 'List Device Documents',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'devices.getDevices': {
+	'devices.list': {
 		method: 'GET',
 		path: '/devices',
 		description: 'List Devices',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'devices.getDevicesForPersonnel': {
+	'devices.listForPerson': {
 		method: 'GET',
 		path: '/personnel/{personnelId}/devices',
 		description: 'List Devices for Personnel',
@@ -293,7 +293,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'devices.getDeviceApps': {
+	'devices.listApps': {
 		method: 'GET',
 		path: '/devices/{deviceId}/apps',
 		description: 'List Apps for Device',
@@ -342,28 +342,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'frameworks.getFrameworks': {
+	'frameworks.list': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/frameworks',
 		description: 'List Frameworks',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'frameworks.getFrameworkRequirementsLegacy': {
-		method: 'GET',
-		path: '/workspaces/{workspaceId}/framework-requirements',
-		description: 'List Framework Requirements',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'frameworks.listFrameworkRequirements': {
+	'frameworks.listRequirements': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/frameworks/{frameworkId}/requirements',
 		description: 'List Framework Requirements',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'frameworks.listFrameworkRequirementControls': {
+	'frameworks.listRequirementControls': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/frameworks/{frameworkId}/requirements/{requirementId}/controls',
 		description: 'List Controls for a Framework Requirement',
@@ -384,28 +377,28 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'infrastructureUserIdentities.getInfrastructureUserIdentity': {
+	'infrastructureUserIdentities.get': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/infrastructure-user-identities/{identityId}',
 		description: 'Get Infrastructure User Identity',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'infrastructureUserIdentities.listInfrastructureUserIdentityActions': {
+	'infrastructureUserIdentities.listActions': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/infrastructure-user-identities/{identityId}/actions',
 		description: 'List Infrastructure User Identity Actions',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'inherentRisk.getInherentRiskClassification': {
+	'inherentRisk.getClassification': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/inherent-risk/classification',
 		description: 'Get Vendor Inherent Risk Classification 🧪',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'inherentRisk.getInherentRiskRules': {
+	'inherentRisk.getRules': {
 		method: 'GET',
 		path: '/vendor-inherent-risk-rules',
 		description: 'Get Vendor Inherent Risk Rules',
@@ -419,14 +412,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'versionControlUserIdentities.getVersionControlUserIdentity': {
+	'versionControlUserIdentities.get': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/version-control-user-identities/{identityId}',
 		description: 'Get Version Control User Identity',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'versionControlUserIdentities.listVersionControlUserIdentityActions': {
+	'versionControlUserIdentities.listActions': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/version-control-user-identities/{identityId}/actions',
 		description: 'List Version Control User Identity Actions',
@@ -454,21 +447,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'personnel.searchPersonnelAcrossWorkspaces': {
+	'personnel.searchAcrossWorkspaces': {
 		method: 'GET',
 		path: '/personnel-search',
 		description: 'Search Personnel across all workspaces',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'personnel.searchPersonnel': {
+	'personnel.search': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/personnel-search',
 		description: 'Search Personnel within a workspace',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'personnel.getPerson': {
+	'personnel.get': {
 		method: 'GET',
 		path: '/personnel/{personnelId}',
 		description: 'Get Personnel',
@@ -482,14 +475,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policies.listPolicyVersions': {
+	'policies.listVersions': {
 		method: 'GET',
 		path: '/policies/{policyId}/policy-versions',
 		description: 'List Policy Versions',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policies.getPolicy': {
+	'policies.get': {
 		method: 'GET',
 		path: '/policies/{policyId}',
 		description: 'Get Policy',
@@ -503,28 +496,28 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policies.listPolicyActions': {
+	'policies.listActions': {
 		method: 'GET',
 		path: '/policies/{policyId}/actions',
 		description: 'List Policy Actions',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policies.getPolicyVersion': {
+	'policies.getVersion': {
 		method: 'GET',
 		path: '/policies/{policyId}/policy-versions/{policyVersionId}',
 		description: 'Get Policy Version',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policyLanguages.listPolicyLanguageSettings': {
+	'policyLanguages.listSettings': {
 		method: 'GET',
 		path: '/policy-language-settings',
 		description: 'List Policy Language Settings',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policyLanguages.listPolicyLanguageVersions': {
+	'policyLanguages.listVersions': {
 		method: 'GET',
 		path: '/policy-language-versions',
 		description: 'List Policy Language Versions',
@@ -538,7 +531,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'policyLanguages.getPolicyLanguageVersion': {
+	'policyLanguages.getVersion': {
 		method: 'GET',
 		path: '/policy-language-versions/{policyLanguageVersionId}',
 		description: 'Get Policy Language Version',
@@ -566,14 +559,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'riskLibrary.getRiskLibraryItem': {
+	'riskLibrary.get': {
 		method: 'GET',
 		path: '/risk-registers/{riskRegisterId}/risk-library/{riskLibraryId}',
 		description: 'Get Risk Library Item by ID.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'riskNotes.getRiskNotes': {
+	'riskNotes.list': {
 		method: 'GET',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/notes',
 		description: 'List Risk Notes',
@@ -587,7 +580,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'riskTickets.getRiskTickets': {
+	'riskTickets.list': {
 		method: 'GET',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/tickets',
 		description: 'List Risk Tickets',
@@ -608,7 +601,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'riskRegister.listRiskRegisters': {
+	'riskRegister.list': {
 		method: 'GET',
 		path: '/risk-registers',
 		description: 'List Risk Registers',
@@ -762,7 +755,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'monitoringTestTickets.getMonitoringTestTickets': {
+	'monitoringTestTickets.list': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/tickets',
 		description: 'List Monitoring Test Tickets',
@@ -790,28 +783,28 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'monitors.listMonitorExclusions': {
+	'monitors.listExclusions': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/exclusions',
 		description: 'List Monitoring Test Exclusions',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'monitors.listMonitorCodebaseExclusions': {
+	'monitors.listCodebaseExclusions': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/codebase-exclusions',
 		description: 'List Monitoring Test Codebase Exclusions',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'monitors.listMonitorTestFailures': {
+	'monitors.listTestFailures': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/failures',
 		description: 'List Monitoring Test Failures',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'monitors.listMonitorTestPasses': {
+	'monitors.listTestPasses': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/passes',
 		description: 'List Monitoring Test Passes',
@@ -832,7 +825,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorDocuments.getVendorDocuments': {
+	'vendorDocuments.list': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/documents',
 		description: 'List Vendor Documents',
@@ -846,7 +839,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorQuestionnaireTemplates.listVendorQuestionnaireTemplateQuestions': {
+	'vendorQuestionnaireTemplates.listQuestions': {
 		method: 'GET',
 		path: '/vendor-questionnaire-templates/{questionnaireId}/questions',
 		description: 'List Vendor Questionnaire Template Questions',
@@ -860,7 +853,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorQuestionnaires.listVendorQuestionnaireQuestions': {
+	'vendorQuestionnaires.listQuestions': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/questionnaires/{questionnaireId}/questions',
 		description: 'List Vendor Questionnaire Questions',
@@ -888,7 +881,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorSecurityReviews.listVendorSecurityReviewsAcrossVendors': {
+	'vendorSecurityReviews.listAcrossVendors': {
 		method: 'GET',
 		path: '/vendor-security-reviews',
 		description: 'List Vendor Security Reviews Across Vendors',
@@ -902,14 +895,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorSecurityReviews.getVendorSecurityReviewSummaryStatus': {
+	'vendorSecurityReviews.getSummaryStatus': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/summary/status',
 		description: 'Get Vendor Security Review Summary 🧪',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorSecurityReviews.listVendorSecurityReviewSecurityQuestionnaires': {
+	'vendorSecurityReviews.listSecurityQuestionnaires': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/security-questionnaires',
 		description: 'List Security Review Questionnaires 🧪',
@@ -937,7 +930,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorCriteria.getVendorCriterion': {
+	'vendorCriteria.get': {
 		method: 'GET',
 		path: '/vendor-criteria/{criterionId}',
 		description: 'Get Vendor Criterion',
@@ -951,14 +944,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.searchVendors': {
+	'vendors.search': {
 		method: 'GET',
 		path: '/vendors-search',
 		description: 'Search Vendors',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendors.getVendorStats': {
+	'vendors.getStats': {
 		method: 'GET',
 		path: '/vendors-stats',
 		description: 'Get Vendor Statistics',
@@ -979,7 +972,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'vendorCatalog.searchVendorCatalog': {
+	'vendorCatalog.search': {
 		method: 'GET',
 		path: '/vendor-catalog',
 		description: 'Search Vendor Catalog',
@@ -1014,42 +1007,42 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customConnections.listCustomConnections': {
+	'customConnections.list': {
 		method: 'GET',
 		path: '/custom-connections',
 		description: 'List Custom Connections',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customConnections.createCustomConnection': {
+	'customConnections.create': {
 		method: 'POST',
 		path: '/custom-connections',
 		description: 'Create Custom Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'customConnections.getCustomConnection': {
+	'customConnections.get': {
 		method: 'GET',
 		path: '/custom-connections/{connectionId}',
 		description: 'Get Custom Connection',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customConnections.updateCustomConnection': {
+	'customConnections.update': {
 		method: 'PUT',
 		path: '/custom-connections/{connectionId}',
 		description: 'Update Custom Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'customConnections.deleteCustomConnection': {
+	'customConnections.delete': {
 		method: 'DELETE',
 		path: '/custom-connections/{connectionId}',
 		description: 'Delete Custom Connection',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'customConnections.getCustomConnectionResourceAttributes': {
+	'customConnections.getResourceAttributes': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/custom-connections/{connectionId}/resources/{resourceId}/attributes',
 		description: 'Get Custom Connection Resource Attributes',
@@ -1060,14 +1053,14 @@ export const routes = {
 		method: 'POST',
 		path: '/access-review-applications',
 		description: 'Create Access Review Application',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'accessReview.updateApplication': {
 		method: 'PUT',
 		path: '/access-review-applications/{applicationId}',
 		description: 'Update Access Review Application',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'accessReview.deleteApplication': {
@@ -1095,7 +1088,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/access-review-periods/{periodId}/applications/{reviewAppId}',
 		description: 'Update Application Reviewers in Access Review',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'accessReview.getPeriodEvidencePackage': {
@@ -1119,98 +1112,98 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.initiateAgentReviewOnSecurityReview': {
+	'agentReviews.initiate': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/agent',
 		description: 'Start Agent Review on Security Review 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.confirmAgentReviewCriteria': {
+	'agentReviews.confirmCriteria': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/criteria-confirmations',
 		description: 'Confirm Agent Review Criteria 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'agentReviews.startAgentReviewAssessment': {
+	'agentReviews.startAssessment': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/assessment-runs',
 		description: 'Start Agent Review Assessment 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.stopAgentReviewAssessment': {
+	'agentReviews.stopAssessment': {
 		method: 'DELETE',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/assessment-runs/current',
 		description: 'Stop Agent Review Assessment 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.generateAgentReviewFollowUpQuestionnaire': {
+	'agentReviews.generateFollowUpQuestionnaire': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/follow-up-questionnaires',
 		description: 'Generate Agent Review Follow-up Questionnaire 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.requestAgentReviewObservationSuggestions': {
+	'agentReviews.requestObservationSuggestions': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/observation-suggestions',
 		description: 'Suggest Agent Review Observations 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.sendAgentReviewFollowUpQuestionnaire': {
+	'agentReviews.sendFollowUpQuestionnaire': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/follow-up-questionnaire-sends',
 		description: 'Send Agent Review Follow-up Questionnaire 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.finalizeAgentReview': {
+	'agentReviews.finalize': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/finalizations',
 		description: 'Finalize Agent Review 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.uploadAgentReviewDocuments': {
+	'agentReviews.uploadDocuments': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/documents',
 		description: 'Add Agent Review Documents 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'agentReviews.collectAgentReviewPublicDocuments': {
+	'agentReviews.collectPublicDocuments': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/public-document-collections',
 		description: 'Collect Agent Review Public Trust Center Documents 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.getAgentReviewAccessRequestRequirements': {
+	'agentReviews.getAccessRequestRequirements': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/access-request-requirements',
 		description: 'Get Agent Review Trust Center Access Request Requirements 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.requestAgentReviewTrustCenterAccess': {
+	'agentReviews.requestTrustCenterAccess': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/access-requests',
 		description: 'Request Agent Review Trust Center Access 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.provideAgentReviewTrustCenterAccessLink': {
+	'agentReviews.provideTrustCenterAccessLink': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/access-links',
 		description: 'Provide Agent Review Trust Center Access Link 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'agentReviews.skipAgentReviewTrustCenterAccessRequest': {
+	'agentReviews.skipTrustCenterAccessRequest': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/access-request-skips',
 		description: 'Skip Agent Review Trust Center Access Request 🧪',
@@ -1266,35 +1259,35 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'audits.createAudit': {
+	'audits.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/audits',
 		description: 'Create Audit',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'assets.createAsset': {
+	'assets.create': {
 		method: 'POST',
 		path: '/assets',
 		description: 'Create Asset',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'assets.updateAsset': {
+	'assets.update': {
 		method: 'PUT',
 		path: '/assets/{assetId}',
 		description: 'Update Asset',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'assets.deleteAsset': {
+	'assets.delete': {
 		method: 'DELETE',
 		path: '/assets/{assetId}',
 		description: 'Remove Asset',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'backgroundChecks.createBackgroundCheck': {
+	'backgroundChecks.create': {
 		method: 'POST',
 		path: '/background-checks',
 		description: 'Create Manual Background Check',
@@ -1315,18 +1308,18 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'controlNotes.createControlNote': {
+	'controlNotes.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/notes',
 		description: 'Create Control Note',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'controlNotes.updateNote': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/notes/{noteId}',
 		description: 'Update Control Note',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'controlNotes.deleteNote': {
@@ -1336,60 +1329,60 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'controlTickets.createControlTicket': {
+	'controlTickets.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/tickets',
 		description: 'Create Control Ticket',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'controlTickets.linkControlTicket': {
+	'controlTickets.link': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/ticket-links',
 		description: 'Link Control Ticket',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'controlTickets.unlinkControlTicket': {
+	'controlTickets.unlink': {
 		method: 'DELETE',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/tickets/{ticketId}',
 		description: 'Unlink Control Ticket',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'controlOwners.createControlOwner': {
+	'controlOwners.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/owners',
 		description: 'Add Control Owner',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'controlOwners.modifyControlOwners': {
+	'controlOwners.replace': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/owners',
 		description: 'Modify Control Owners',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'controlOwners.deleteControlOwner': {
+	'controlOwners.delete': {
 		method: 'DELETE',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/owners/{ownerId}',
 		description: 'Delete Control Owner',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'controls.createControl': {
+	'controls.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/controls',
 		description: 'Create Control',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'controls.modifyControl': {
+	'controls.modify': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/controls/{controlId}',
 		description: 'Modify Control',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'controls.resetControlRequirementMappings': {
@@ -1399,14 +1392,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'controls.performControlAction': {
+	'controls.performAction': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/controls/{controlId}/actions',
 		description: 'Perform Control Action',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'customDataRecords.listCustomDataRecords': {
+	'customDataRecords.list': {
 		method: 'GET',
 		path: '/custom-connections/{connectionId}/resources/{resourceId}/records',
 		description: 'List Custom Data Records',
@@ -1417,7 +1410,7 @@ export const routes = {
 		method: 'POST',
 		path: '/custom-connections/{connectionId}/resources/{resourceId}/records',
 		description: 'Upsert Custom Data Records',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'customDataRecords.listSessions': {
@@ -1431,7 +1424,7 @@ export const routes = {
 		method: 'POST',
 		path: '/custom-connections/{connectionId}/resources/{resourceId}/sessions/{sessionId}',
 		description: 'Upsert Custom Data Records with Session Management',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'customDataRecords.performSessionAction': {
@@ -1445,7 +1438,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/custom-connections/{connectionId}/resources/{resourceId}/records/{recordId}',
 		description: 'Update Custom Data Record',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'customDataRecords.deleteCustomData': {
@@ -1455,35 +1448,35 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'customFieldDefinitions.createCustomFieldDefinition': {
+	'customFieldDefinitions.create': {
 		method: 'POST',
 		path: '/custom-field-definitions',
 		description: 'Create Custom Field Definition',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'customHrisUserIdentities.listCustomHrisUserIdentities': {
+	'customHrisUserIdentities.list': {
 		method: 'GET',
 		path: '/custom-connections/{connectionId}/hris-user-identities',
 		description: 'List HRIS User Identities',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customHrisUserIdentities.createCustomHrisUserIdentities': {
+	'customHrisUserIdentities.create': {
 		method: 'POST',
 		path: '/custom-connections/{connectionId}/hris-user-identities',
 		description: 'Create or Update HRIS User Identities',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'customHrisUserIdentities.getCustomHrisUserIdentity': {
+	'customHrisUserIdentities.get': {
 		method: 'GET',
 		path: '/custom-connections/{connectionId}/hris-user-identities/{userIdentityId}',
 		description: 'Get HRIS User Identity',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customHrisUserIdentities.deleteCustomHrisUserIdentity': {
+	'customHrisUserIdentities.delete': {
 		method: 'DELETE',
 		path: '/custom-connections/{connectionId}/hris-user-identities/{userIdentityId}',
 		description: 'Delete HRIS User Identity',
@@ -1494,175 +1487,168 @@ export const routes = {
 		method: 'POST',
 		path: '/devices/{deviceId}/documents',
 		description: 'Upload Device Document',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'deviceDocuments.getDeviceDocument': {
+	'deviceDocuments.get': {
 		method: 'GET',
 		path: '/devices/{deviceId}/documents/{documentId}',
 		description: 'Get Device Document',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'deviceDocuments.deleteDeviceDocument': {
+	'deviceDocuments.delete': {
 		method: 'DELETE',
 		path: '/devices/{deviceId}/documents/{documentId}',
 		description: 'Delete Device Document',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'devices.getDevicesForCustomConnection': {
+	'devices.listForConnection': {
 		method: 'GET',
 		path: '/connections/{connectionId}/devices',
 		description: 'List Devices for Connection 🧪',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'devices.createDeviceForCustomConnection': {
+	'devices.createForCustomConnection': {
 		method: 'POST',
 		path: '/custom-connections/{connectionId}/devices',
 		description: 'Create or update Device for Custom Connection 🧪',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'devices.deleteDeviceFromCustomConnection': {
+	'devices.deleteFromCustomConnection': {
 		method: 'DELETE',
 		path: '/custom-connections/{connectionId}/devices/{deviceId}',
 		description: 'Delete Device',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'events.createEventDownloadJob': {
+	'events.createDownloadJob': {
 		method: 'POST',
 		path: '/events/{eventId}/download-jobs',
 		description: 'Create Event PDF Download Job',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'events.getEventDownloadJobStatus': {
+	'events.getDownloadJobStatus': {
 		method: 'GET',
 		path: '/events/{eventId}/download-jobs/{jobId}',
 		description: 'Get Event PDF Export',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'evidenceLibrary.createEvidenceLibrary': {
+	'evidenceLibrary.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/evidence-library',
 		description: 'Create Evidence Library Item',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'evidenceLibrary.updateEvidenceLibrary': {
+	'evidenceLibrary.update': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/evidence-library/{evidenceLibraryId}',
 		description: 'Update Evidence Library Item',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'evidenceLibrary.deleteEvidenceLibrary': {
+	'evidenceLibrary.delete': {
 		method: 'DELETE',
 		path: '/workspaces/{workspaceId}/evidence-library/{evidenceLibraryId}',
 		description: 'Delete Evidence Library Item',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'evidenceLibrary.getEvidenceLibraryVersion': {
+	'evidenceLibrary.getVersion': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/evidence-library/{evidenceLibraryId}/versions/{versionId}',
 		description: 'Get Evidence Library Version',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'evidence.createEvidence': {
+	'evidence.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/evidence',
 		description: 'Create Evidence',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'evidence.uploadArtifactFile': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/evidence-files',
 		description: 'Upload Evidence Artifact File',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'evidence.updateEvidence': {
+	'evidence.update': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/evidence/{evidenceId}',
 		description: 'Update Evidence',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'evidence.deleteEvidence': {
+	'evidence.delete': {
 		method: 'DELETE',
 		path: '/workspaces/{workspaceId}/evidence/{evidenceId}',
 		description: 'Delete Evidence',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'evidence.listEvidenceArtifacts': {
+	'evidence.listArtifacts': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/evidence/{evidenceId}/artifacts',
 		description: 'List Evidence Artifacts',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'evidence.updateEvidenceArtifact': {
+	'evidence.updateArtifact': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/evidence/{evidenceId}/artifacts/{artifactId}',
 		description: 'Update Evidence Artifact',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'evidence.deleteEvidenceArtifact': {
+	'evidence.deleteArtifact': {
 		method: 'DELETE',
 		path: '/workspaces/{workspaceId}/evidence/{evidenceId}/artifacts/{artifactId}',
 		description: 'Delete Evidence Artifact',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'evidence.createEvidenceArtifactAction': {
+	'evidence.createArtifactAction': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/evidence/{evidenceId}/artifacts/{artifactId}/actions',
 		description: 'Perform Evidence Artifact Action',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'frameworks.createFramework': {
+	'frameworks.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/frameworks',
 		description: 'Create Custom Framework',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'frameworks.updateFrameworkRequirementLegacy': {
-		method: 'PUT',
-		path: '/workspaces/{workspaceId}/framework-requirements/{frameworkRequirementId}',
-		description: 'Update Framework Requirement',
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'frameworks.createFrameworkRequirements': {
+	'frameworks.createRequirements': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/frameworks/{frameworkId}/requirements',
 		description: 'Create Framework Requirements',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'frameworks.updateFrameworkRequirement': {
+	'frameworks.updateRequirement': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/frameworks/{frameworkId}/requirements/{requirementId}',
 		description: 'Update Framework Requirement',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'frameworks.updateFramework': {
+	'frameworks.update': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/frameworks/{frameworkId}',
 		description: 'Update Custom Framework',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'infrastructureUserIdentities.performInfrastructureUserIdentityAction': {
@@ -1676,14 +1662,14 @@ export const routes = {
 		method: 'POST',
 		path: '/vendors/{vendorId}/inherent-risk/action-classify',
 		description: 'Classify Vendor Inherent Risk 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'inherentRisk.updateInherentRisk': {
+	'inherentRisk.update': {
 		method: 'PUT',
 		path: '/vendors/{vendorId}/inherent-risk',
 		description: 'Update Vendor Inherent Risk 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
 	'inherentRisk.replaceInherentRiskRules': {
@@ -1707,28 +1693,28 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'observations.createObservation': {
+	'observations.create': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/observations',
 		description: 'Create Observation 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'observations.updateObservation': {
+	'observations.update': {
 		method: 'PUT',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/observations/{observationId}',
 		description: 'Update Observation 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'observations.deleteObservation': {
+	'observations.delete': {
 		method: 'DELETE',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/observations/{observationId}',
 		description: 'Delete Observation 🧪',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'personnel.modifyPerson': {
+	'personnel.update': {
 		method: 'PUT',
 		path: '/personnel/{personnelId}',
 		description: 'Update Personnel',
@@ -1742,18 +1728,18 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'policies.createPolicy': {
+	'policies.create': {
 		method: 'POST',
 		path: '/policies',
 		description: 'Create Policy',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'policies.createPolicyVersion': {
+	'policies.createVersion': {
 		method: 'POST',
 		path: '/policies/{policyId}/policy-versions',
 		description: 'Create Policy Version',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'policies.replacePolicyVersionFile': {
@@ -1763,70 +1749,70 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'policies.modifyPolicy': {
+	'policies.modify': {
 		method: 'PUT',
 		path: '/policies/{policyId}',
 		description: 'Modify Policy',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'policies.assignPolicyOwner': {
+	'policies.assignOwner': {
 		method: 'PUT',
 		path: '/policies/{policyId}/owner',
 		description: 'Assign Policy Owner',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: true,
 	},
-	'policies.addPolicyApprovalConfiguration': {
+	'policies.addApprovalConfiguration': {
 		method: 'POST',
 		path: '/policies/{policyId}/approval-configuration',
 		description: 'Add Review Group Configuration',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'policies.updatePolicyApprovalConfiguration': {
+	'policies.updateApprovalConfiguration': {
 		method: 'PUT',
 		path: '/policies/{policyId}/approval-configuration/{approvalConfigurationTier}',
 		description: 'Update Review Group Configuration',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'policies.removePolicyApprovalConfiguration': {
+	'policies.removeApprovalConfiguration': {
 		method: 'DELETE',
 		path: '/policies/{policyId}/approval-configuration/{approvalConfigurationTier}',
 		description: 'Remove Review Group Configuration',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'policies.performPolicyAction': {
+	'policies.performAction': {
 		method: 'POST',
 		path: '/policies/{policyId}/actions',
 		description: 'Perform Policy Action',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'residualRisk.updateResidualRisk': {
+	'residualRisk.update': {
 		method: 'PUT',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/residual-risk',
 		description: 'Update Security Review Residual Risk 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskDocuments.uploadRiskDocuments': {
+	'riskDocuments.upload': {
 		method: 'POST',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/documents',
 		description: 'Upload Risk Documents',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskDocuments.getRiskDocument': {
+	'riskDocuments.get': {
 		method: 'GET',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/documents/{documentId}',
 		description: 'Get Risk Document',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'riskDocuments.deleteRiskDocument': {
+	'riskDocuments.delete': {
 		method: 'DELETE',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/documents/{documentId}',
 		description: 'Delete Risk Document',
@@ -1837,45 +1823,45 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-library/action-copy',
 		description: 'Copies Risk Library Items to a Risk Register.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskNotes.createRiskNote': {
+	'riskNotes.create': {
 		method: 'POST',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/notes',
 		description: 'Create Risk Note',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskNotes.updateRiskNote': {
+	'riskNotes.update': {
 		method: 'PUT',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/notes/{noteId}',
 		description: 'Update Risk Note',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'riskNotes.deleteRiskNote': {
+	'riskNotes.delete': {
 		method: 'DELETE',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/notes/{noteId}',
 		description: 'Delete Risk Note',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'riskTickets.createRiskTicket': {
+	'riskTickets.create': {
 		method: 'POST',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/tickets',
 		description: 'Create Risk Ticket',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'riskTickets.linkRiskTicket': {
+	'riskTickets.link': {
 		method: 'POST',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/ticket-links',
 		description: 'Link Risk Ticket',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskTickets.unlinkRiskTicket': {
+	'riskTickets.unlink': {
 		method: 'DELETE',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}/tickets/{ticketId}',
 		description: 'Unlink Risk Ticket',
@@ -1886,14 +1872,14 @@ export const routes = {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/notes',
 		description: 'Create Note 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'securityReviewNotes.updateNote': {
 		method: 'PUT',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}/notes/{securityReviewNoteId}',
 		description: 'Update Note 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'securityReviewNotes.deleteNote': {
@@ -1903,21 +1889,21 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'riskRegister.createRiskRegister': {
+	'riskRegister.create': {
 		method: 'POST',
 		path: '/risk-registers',
 		description: 'Create Risk Register',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskRegister.updateRiskRegister': {
+	'riskRegister.update': {
 		method: 'PUT',
 		path: '/risk-registers/{riskRegisterId}',
 		description: 'Update Risk Register',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'riskRegister.deleteRiskRegister': {
+	'riskRegister.delete': {
 		method: 'DELETE',
 		path: '/risk-registers/{riskRegisterId}',
 		description: 'Delete Risk Register',
@@ -1928,14 +1914,14 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-registers/{riskRegisterId}/risks',
 		description: 'Create Risk',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'riskManagement.updateRisk': {
 		method: 'PUT',
 		path: '/risk-registers/{riskRegisterId}/risks/{riskId}',
 		description: 'Update Risk',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'riskManagement.deleteRisk': {
@@ -1956,7 +1942,7 @@ export const routes = {
 		method: 'POST',
 		path: '/risk-categories',
 		description: 'Create Risk Category',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'riskManagement.deleteRiskCategories': {
@@ -1966,18 +1952,18 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'tasks.createTask': {
+	'tasks.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/tasks',
 		description: 'Create Task',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'tasks.updateTask': {
+	'tasks.update': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/tasks/{taskId}',
 		description: 'Update Task',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'tasks.performTaskAction': {
@@ -1987,42 +1973,42 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ticketingConnections.getTicketingConnections': {
+	'ticketingConnections.list': {
 		method: 'GET',
 		path: '/ticketing-connections',
 		description: 'List Ticketing Connections',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ticketingConnections.getTicketingConnectionProjects': {
+	'ticketingConnections.getProjects': {
 		method: 'GET',
 		path: '/ticketing-connections/{connectionId}/projects',
 		description: 'List Ticketing Connection Projects',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ticketingConnections.getTicketingConnectionIssueTypes': {
+	'ticketingConnections.getIssueTypes': {
 		method: 'GET',
 		path: '/ticketing-connections/{connectionId}/issue-types',
 		description: 'List Ticketing Connection Issue Types',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ticketingConnections.getTicketingConnectionIssueTypeFields': {
+	'ticketingConnections.getIssueTypeFields': {
 		method: 'GET',
 		path: '/ticketing-connections/{connectionId}/issue-types/{issueTypeId}/fields',
 		description: 'List Ticketing Connection Issue Type Fields',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ticketingConnections.getTicketingConnectionLists': {
+	'ticketingConnections.getLists': {
 		method: 'GET',
 		path: '/ticketing-connections/{connectionId}/lists',
 		description: 'List Ticketing Connection Lists',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ticketingConnections.getTicketingConnectionTeams': {
+	'ticketingConnections.getTeams': {
 		method: 'GET',
 		path: '/ticketing-connections/{connectionId}/teams',
 		description: 'List Ticketing Connection Teams',
@@ -2033,24 +2019,24 @@ export const routes = {
 		method: 'POST',
 		path: '/upload-urls',
 		description: 'Request Upload URL',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'userDocuments.uploadUserDocument': {
+	'userDocuments.upload': {
 		method: 'POST',
 		path: '/users/{userId}/documents',
 		description: 'Upload User Document',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'userDocuments.getUserDocument': {
+	'userDocuments.get': {
 		method: 'GET',
 		path: '/users/{userId}/documents/{documentId}',
 		description: 'Get User Document',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'userDocuments.deleteUserDocument': {
+	'userDocuments.delete': {
 		method: 'DELETE',
 		path: '/users/{userId}/documents/{documentId}',
 		description: 'Delete User Document',
@@ -2064,42 +2050,42 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'monitoringTestTickets.createMonitoringTestTicket': {
+	'monitoringTestTickets.create': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/tickets',
 		description: 'Create Monitoring Test Ticket',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'monitoringTestTickets.unlinkMonitoringTestTicket': {
+	'monitoringTestTickets.unlink': {
 		method: 'DELETE',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/tickets/{ticketId}',
 		description: 'Unlink Monitoring Test Ticket',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'monitoringTestTickets.linkMonitoringTestTicket': {
+	'monitoringTestTickets.link': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/ticket-links',
 		description: 'Link Monitoring Test Ticket',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'monitors.createCustomMonitoringTest': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/monitoring-tests',
 		description: 'Create Custom Monitoring Test',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'monitors.updateMonitor': {
+	'monitors.update': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}',
 		description: 'Update Monitoring Test',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'monitors.setMonitorPassRateTolerance': {
+	'monitors.setPassRateTolerance': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/pass-rate-tolerance',
 		description: 'Set Monitoring Test Minimum Pass Rate',
@@ -2110,38 +2096,38 @@ export const routes = {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/monitoring-tests/action-validate-recipe',
 		description: 'Validate Custom Monitoring Test Recipe',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
 	'monitors.updateCustomMonitoringTestRecipe': {
 		method: 'PUT',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/recipe',
 		description: 'Update Custom Monitoring Test Recipe',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'monitors.createMonitorExclusions': {
+	'monitors.createExclusions': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/exclusions',
 		description: 'Create Monitoring Test Exclusions',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'monitors.deleteMonitorExclusions': {
+	'monitors.deleteExclusions': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/exclusions/action-delete',
 		description: 'Delete Monitoring Test Exclusions',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'monitors.createMonitorCodebaseExclusions': {
+	'monitors.createCodebaseExclusions': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/codebase-exclusions',
 		description: 'Create Monitoring Test Codebase Exclusions',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'monitors.deleteMonitorCodebaseExclusions': {
+	'monitors.deleteCodebaseExclusions': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/monitoring-tests/{testId}/codebase-exclusions/action-delete',
 		description: 'Delete Monitoring Test Codebase Exclusions',
@@ -2159,17 +2145,17 @@ export const routes = {
 		method: 'PUT',
 		path: '/connections/{connectionId}/vendor-mapping',
 		description: 'Update Vendor Mapping',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorDocuments.uploadVendorDocument': {
+	'vendorDocuments.upload': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/documents',
 		description: 'Upload Vendor Document',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorDocuments.getVendorDocument': {
+	'vendorDocuments.get': {
 		method: 'GET',
 		path: '/vendors/{vendorId}/documents/{documentId}',
 		description: 'Get Vendor Document',
@@ -2183,25 +2169,25 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vendorSecurityReviews.createVendorSecurityReview': {
+	'vendorSecurityReviews.create': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews',
 		description: 'Create Vendor Security Review',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorSecurityReviews.createVendorSecurityReviewWithFile': {
+	'vendorSecurityReviews.createWithFile': {
 		method: 'POST',
 		path: '/vendors/{vendorId}/security-reviews/with-file',
 		description: 'Create Vendor Security Review with File',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorSecurityReviews.updateVendorSecurityReview': {
+	'vendorSecurityReviews.update': {
 		method: 'PUT',
 		path: '/vendors/{vendorId}/security-reviews/{securityReviewId}',
 		description: 'Update Vendor Security Review 🧪',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'vendorSecurityReviews.sendSecurityQuestionnaire': {
@@ -2225,63 +2211,63 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'vendorTypes.createVendorType': {
+	'vendorTypes.create': {
 		method: 'POST',
 		path: '/vendor-types',
 		description: 'Create Vendor Type',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorTypes.updateVendorType': {
+	'vendorTypes.update': {
 		method: 'PUT',
 		path: '/vendor-types/{vendorTypeId}',
 		description: 'Update Vendor Type',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorTypes.deleteVendorType': {
+	'vendorTypes.delete': {
 		method: 'DELETE',
 		path: '/vendor-types/{vendorTypeId}',
 		description: 'Delete Vendor Type',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'vendorCriteria.createVendorCriterion': {
+	'vendorCriteria.create': {
 		method: 'POST',
 		path: '/vendor-criteria',
 		description: 'Create Vendor Criterion',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorCriteria.updateVendorCriterion': {
+	'vendorCriteria.update': {
 		method: 'PUT',
 		path: '/vendor-criteria/{criterionId}',
 		description: 'Update Vendor Criterion',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendorCriteria.deleteVendorCriterion': {
+	'vendorCriteria.delete': {
 		method: 'DELETE',
 		path: '/vendor-criteria/{criterionId}',
 		description: 'Delete Vendor Criterion',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'vendors.createVendor': {
+	'vendors.create': {
 		method: 'POST',
 		path: '/vendors',
 		description: 'Create Vendor',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendors.updateVendor': {
+	'vendors.update': {
 		method: 'PUT',
 		path: '/vendors/{vendorId}',
 		description: 'Update Vendor',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'vendors.deleteVendor': {
+	'vendors.delete': {
 		method: 'DELETE',
 		path: '/vendors/{vendorId}',
 		description: 'Remove Vendor',
@@ -2295,7 +2281,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'discoveredVendors.deleteDiscoveredVendor': {
+	'discoveredVendors.delete': {
 		method: 'DELETE',
 		path: '/discovered-vendors/{discoveredVendorId}',
 		description: 'Delete Discovered Vendor',
@@ -2306,14 +2292,14 @@ export const routes = {
 		method: 'POST',
 		path: '/discovered-vendors/{discoveredVendorId}/conversions',
 		description: 'Convert Discovered Vendor',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'discoveredVendors.convertDiscoveredVendors': {
 		method: 'POST',
 		path: '/discovered-vendors/action-convert',
 		description: 'Convert Discovered Vendors',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'discoveredVendors.deleteDiscoveredVendors': {
@@ -2323,7 +2309,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'scopedPersonnelGroups.addScopedPersonnelGroup': {
+	'scopedPersonnelGroups.add': {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/scoped-personnel-groups',
 		description: 'Add Personnel Group To Workspace Scope 🧪',
@@ -2337,147 +2323,147 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'scopedPersonnelGroups.removeScopedPersonnelGroup': {
+	'scopedPersonnelGroups.remove': {
 		method: 'DELETE',
 		path: '/workspaces/{workspaceId}/scoped-personnel-groups/{groupId}',
 		description: 'Remove Personnel Group From Workspace Scope 🧪',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'awsConnections.listAwsConnections': {
+	'awsConnections.list': {
 		method: 'GET',
 		path: '/aws-connections',
 		description: 'List AWS Connections',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'awsConnections.createAwsConnection': {
+	'awsConnections.create': {
 		method: 'POST',
 		path: '/aws-connections',
 		description: 'Create AWS Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'awsConnections.getAwsConnection': {
+	'awsConnections.get': {
 		method: 'GET',
 		path: '/aws-connections/{connectionId}',
 		description: 'Get AWS Connection',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'awsConnections.updateAwsConnection': {
+	'awsConnections.update': {
 		method: 'PUT',
 		path: '/aws-connections/{connectionId}',
 		description: 'Update AWS Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'awsConnections.deleteAwsConnection': {
+	'awsConnections.delete': {
 		method: 'DELETE',
 		path: '/aws-connections/{connectionId}',
 		description: 'Delete AWS Connection',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'azureConnections.listAzureConnections': {
+	'azureConnections.list': {
 		method: 'GET',
 		path: '/azure-connections',
 		description: 'List Azure Connections',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'azureConnections.createAzureConnection': {
+	'azureConnections.create': {
 		method: 'POST',
 		path: '/azure-connections',
 		description: 'Create Azure Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'azureConnections.getAzureConnection': {
+	'azureConnections.get': {
 		method: 'GET',
 		path: '/azure-connections/{connectionId}',
 		description: 'Get Azure Connection',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'azureConnections.updateAzureConnection': {
+	'azureConnections.update': {
 		method: 'PUT',
 		path: '/azure-connections/{connectionId}',
 		description: 'Update Azure Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'azureConnections.deleteAzureConnection': {
+	'azureConnections.delete': {
 		method: 'DELETE',
 		path: '/azure-connections/{connectionId}',
 		description: 'Delete Azure Connection',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'gcpConnections.listGcpConnections': {
+	'gcpConnections.list': {
 		method: 'GET',
 		path: '/gcp-connections',
 		description: 'List GCP Connections',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gcpConnections.createGcpConnection': {
+	'gcpConnections.create': {
 		method: 'POST',
 		path: '/gcp-connections',
 		description: 'Create GCP Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gcpConnections.getGcpConnection': {
+	'gcpConnections.get': {
 		method: 'GET',
 		path: '/gcp-connections/{connectionId}',
 		description: 'Get GCP Connection',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gcpConnections.updateGcpConnection': {
+	'gcpConnections.update': {
 		method: 'PUT',
 		path: '/gcp-connections/{connectionId}',
 		description: 'Update GCP Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gcpConnections.deleteGcpConnection': {
+	'gcpConnections.delete': {
 		method: 'DELETE',
 		path: '/gcp-connections/{connectionId}',
 		description: 'Delete GCP Connection',
 		riskLevel: 'destructive',
 		empty: true,
 	},
-	'gitlabConnections.listGitlabConnections': {
+	'gitlabConnections.list': {
 		method: 'GET',
 		path: '/gitlab-connections',
 		description: 'List GitLab Connections',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gitlabConnections.createGitlabConnection': {
+	'gitlabConnections.create': {
 		method: 'POST',
 		path: '/gitlab-connections',
 		description: 'Create GitLab Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gitlabConnections.getGitlabConnection': {
+	'gitlabConnections.get': {
 		method: 'GET',
 		path: '/gitlab-connections/{connectionId}',
 		description: 'Get GitLab Connection',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'gitlabConnections.updateGitlabConnection': {
+	'gitlabConnections.update': {
 		method: 'PUT',
 		path: '/gitlab-connections/{connectionId}',
 		description: 'Update GitLab Connection',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'gitlabConnections.deleteGitlabConnection': {
+	'gitlabConnections.delete': {
 		method: 'DELETE',
 		path: '/gitlab-connections/{connectionId}',
 		description: 'Delete GitLab Connection',

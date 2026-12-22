@@ -58,18 +58,18 @@ async function issue(region: string, body: Record<string, string>) {
 }
 
 const multipart = new Set<string>([
-	'agentReviews.uploadAgentReviewDocuments',
-	'controls.createControl',
+	'agentReviews.uploadDocuments',
+	'controls.create',
 	'deviceDocuments.uploadDocumentForDevice',
-	'evidenceLibrary.createEvidenceLibrary',
-	'evidenceLibrary.updateEvidenceLibrary',
+	'evidenceLibrary.create',
+	'evidenceLibrary.update',
 	'evidence.uploadArtifactFile',
-	'policies.createPolicy',
-	'policies.createPolicyVersion',
+	'policies.create',
+	'policies.createVersion',
 	'policies.replacePolicyVersionFile',
-	'riskDocuments.uploadRiskDocuments',
-	'userDocuments.uploadUserDocument',
-	'vendorDocuments.uploadVendorDocument',
+	'riskDocuments.upload',
+	'userDocuments.upload',
+	'vendorDocuments.upload',
 	'vendorSecurityReviews.sendSecurityQuestionnaire',
 	'vendorSecurityReviews.sendSecurityQuestionnaireForSecurityReview',
 ]);
@@ -174,6 +174,7 @@ const ownedMaps = new Set([
 	'properties',
 	'preferences',
 	'custom_fields',
+	'custom_attributes',
 	'customFields',
 	'attributes',
 ]);
@@ -332,10 +333,11 @@ export async function send(
 			return data.length === 0 ? null : undefined;
 		}
 		const bytes = await read(response);
+		if (id === 'controls.performAction' && !bytes.length) return null;
 		const emptyStatus: Partial<Record<keyof typeof routes, number>> = {
 			'controlNotes.deleteNote': 200,
-			'deviceDocuments.deleteDeviceDocument': 200,
-			'userDocuments.deleteUserDocument': 200,
+			'deviceDocuments.delete': 200,
+			'userDocuments.delete': 200,
 		};
 		if (emptyStatus[id] !== undefined)
 			return bytes.length === 0 ? null : undefined;
