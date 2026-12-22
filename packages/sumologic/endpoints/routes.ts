@@ -1268,7 +1268,8 @@ export const routes = {
 		path: '/v1/lookupTables/{id}',
 		method: 'PUT',
 		riskLevel: 'write',
-		description: 'Edit the lookup table data.',
+		description:
+			'Update the lookup table description, time to live and size limit. Use the row operation to change data.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1300,7 +1301,7 @@ export const routes = {
 	'lookupTables.updateTableRow': {
 		path: '/v1/lookupTables/{id}/row',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Insert or update a row of a lookup table with the given identifier.',
 		fixed: {},
@@ -1381,7 +1382,7 @@ export const routes = {
 	'logSearches.updateLogSearch': {
 		path: '/v1/logSearches/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update the saved log search with the specified identifier. Use logSearches.updateScheduled for schedule.',
 		fixed: {},
@@ -2207,7 +2208,7 @@ export const routes = {
 	'dashboards.update': {
 		path: '/v2/dashboards/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a dashboard by the given identifier. Use dashboards.updateWithRefresh for refreshInterval.',
 		fixed: {},
@@ -2347,7 +2348,7 @@ export const routes = {
 	'metricsSearches.update': {
 		path: '/v2/metricsSearches/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update a metrics search page by the given identifier.',
 		fixed: {},
 		status: 200,
@@ -4446,7 +4447,7 @@ export const routes = {
 	'mutingSchedules.update': {
 		path: '/v1/mutingSchedules/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a mutingschedule or folder in the mutingSchedules library.',
 		fixed: {},

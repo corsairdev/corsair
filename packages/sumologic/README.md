@@ -20,7 +20,7 @@ const app = createCorsair({
 const result = await app.sumologic.api.account.status({});
 ```
 
-The account status check reads your plan. Select the scopes you want to grant when registering the client. Use the token from a list response as the next page token. The plugin never follows next-page URLs. For OAuth, set the region option when constructing the plugin. It defaults to US1 for OAuth. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action.
+The account status check reads your plan. Select the scopes you want to grant when registering the client. Use the token from a list response as the next page token. The plugin never follows next-page URLs. For OAuth, set the region option when constructing the plugin. It defaults to US1 for OAuth.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
 
 [API reference](https://help.sumologic.com/docs/api/about-apis/getting-started/)
 
@@ -137,17 +137,17 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `scheduledViews.pauseScheduledView` | destructive | Pause a scheduled view with the given identifier. |
 | `scheduledViews.start` | destructive | Start a scheduled view with the given identifier. |
 | `lookupTables.createTable` | write | Create a new lookup table by providing a schema and specifying its configuration. |
-| `lookupTables.updateTable` | write | Edit the lookup table data. |
+| `lookupTables.updateTable` | write | Update the lookup table description, time to live and size limit. Use the row operation to change data. |
 | `lookupTables.deleteTable` | destructive | Delete a lookup table completely. |
 | `lookupTables.truncateTable` | destructive | Delete all data from a lookup table. |
-| `lookupTables.updateTableRow` | write | Insert or update a row of a lookup table with the given identifier. |
+| `lookupTables.updateTableRow` | destructive | Insert or update a row of a lookup table with the given identifier. |
 | `lookupTables.deleteTableRow` | destructive | Delete a row from lookup table by providing the row's primary keys' values. |
 | `partitions.create` | destructive | Create a new partition. |
 | `partitions.update` | destructive | Update an existing partition in the organization. |
 | `partitions.decommissionPartition` | destructive | Decommission a partition with the given identifier from the organization. |
 | `partitions.cancelRetentionUpdate` | destructive | Cancel a retention update for a partition. |
 | `logSearches.createLogSearch` | write | Save the log search in the content library. Use logSearches.createScheduled for schedule. |
-| `logSearches.updateLogSearch` | write | Update the saved log search with the specified identifier. Use logSearches.updateScheduled for schedule. |
+| `logSearches.updateLogSearch` | destructive | Update the saved log search with the specified identifier. Use logSearches.updateScheduled for schedule. |
 | `logSearches.deleteLogSearch` | destructive | Delete the saved log search from the content library. |
 | `fields.create` | write | Adding a field will define it in the Fields schema allowing it to be assigned as metadata to your logs. |
 | `fields.delete` | destructive | Deleting a field does not delete historical data assigned with that field. |
@@ -219,7 +219,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `logSearches.getLogSearchEstimatedUsageByMeteringType` | read | Gets the estimated volume of data, per metering type, that would be scanned for running a given log search for a given timerange. |
 | `logSearches.estimatedUsageByView` | read | Gets the estimated volume of data, per view, that would be scanned for running a given log search for a given timerange. |
 | `dashboards.create` | write | Creates a new dashboard. Use dashboards.createWithRefresh for refreshInterval. |
-| `dashboards.update` | write | Update a dashboard by the given identifier. Use dashboards.updateWithRefresh for refreshInterval. |
+| `dashboards.update` | destructive | Update a dashboard by the given identifier. Use dashboards.updateWithRefresh for refreshInterval. |
 | `dashboards.delete` | destructive | Delete a dashboard by the given identifier. |
 | `dashboards.generateDashboardReport` | destructive | Schedule an asynchronous job to generate a report from a template. |
 | `dashboards.getAsyncReportGenerationResult` | read | Get the result of an asynchronous report generation request for the given job identifier. Returns a file. |
@@ -231,7 +231,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `metricsSearches.list` | read | List all metrics search pages under the Personal folder created by the user or under folders viewable by user. |
 | `metricsSearches.create` | write | Creates a new metrics search page. |
 | `metricsSearches.get` | read | Get a metrics search page by the given identifier. |
-| `metricsSearches.update` | write | Update a metrics search page by the given identifier. |
+| `metricsSearches.update` | destructive | Update a metrics search page by the given identifier. |
 | `metricsSearches.delete` | destructive | Delete metrics search page by the given identifier. |
 | `slos.sli` | read | Bulk fetch SLI values, error budget remaining and SLI computation status for the current compliance period. |
 | `parsers.search` | read | Search for a folder or parser in the cloud SIEM parsers library structure. |
@@ -415,7 +415,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `mutingSchedules.deleteByIds` | destructive | Bulk delete a mutingschedule or folder by the given identifiers in the mutingSchedules library. |
 | `mutingSchedules.getLibraryRoot` | read | Get the root folder in the mutingSchedules library. |
 | `mutingSchedules.read` | read | Get a mutingschedule or folder from the mutingSchedules library. |
-| `mutingSchedules.update` | write | Update a mutingschedule or folder in the mutingSchedules library. |
+| `mutingSchedules.update` | destructive | Update a mutingschedule or folder in the mutingSchedules library. |
 | `logSearches.createScheduled` | destructive | Save the log search in the content library. Can change schedule. |
 | `logSearches.updateScheduled` | destructive | Update the saved log search with the specified identifier. Can change schedule. |
 | `dashboards.createWithRefresh` | destructive | Creates a new dashboard. Can change refreshInterval. |
