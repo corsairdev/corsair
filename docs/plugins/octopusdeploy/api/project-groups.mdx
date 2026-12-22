@@ -1,7 +1,7 @@
 ---
-title: "Octopus Deploy API: Tagsets"
-sidebarTitle: "Tagsets"
-description: "Octopus Deploy API reference for Tagsets: 7 `octopusdeploy.api.*` operations with input and output types."
+title: "Octopus Deploy API: Project Groups"
+sidebarTitle: "Project Groups"
+description: "Octopus Deploy API reference for Project Groups: 7 `octopusdeploy.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createTagSetBySpace
+## create
 
-`tagsets.createTagSetBySpace`
+`projectGroups.create`
 
-Create a new Tag Set.
+Create a new project group.
 
 **Risk:** `write`
 
 ```ts
-await corsair.octopusdeploy.api.tagsets.createTagSetBySpace({
+await corsair.octopusdeploy.api.projectGroups.create({
 	spaceId: 'Spaces-1',
 	body: { Description: 'sample', Name: 'sample', SpaceId: 'sample' },
 });
@@ -38,11 +38,8 @@ await corsair.octopusdeploy.api.tagsets.createTagSetBySpace({
 {
   Description?: string,
   Name: string,
-  Scopes?: string[],
-  SortOrder?: number,
-  SpaceId: string,
-  Tags?: Record<string, JsonValue>[],
-  Type?: string
+  Slug?: string,
+  SpaceId: string
 }
 ```
 </Accordion>
@@ -55,32 +52,30 @@ await corsair.octopusdeploy.api.tagsets.createTagSetBySpace({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Description` | `string \| null` | No | — |
+| `EnvironmentIds` | `string[] \| null` | No | — |
 | `Id` | `string \| null` | No | — |
-| `IsSystem` | `boolean \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `Name` | `string \| null` | No | — |
-| `Scopes` | `string[] \| null` | No | — |
-| `SortOrder` | `number \| string \| null` | No | — |
+| `RetentionPolicyId` | `string \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
 | `SpaceId` | `string \| null` | No | — |
-| `Tags` | `Record<string, JsonValue>[] \| null` | No | — |
-| `Type` | `string \| null` | No | — |
 
 
 
 ---
 
-## deleteTagSetBySpace
+## delete
 
-`tagsets.deleteTagSetBySpace`
+`projectGroups.delete`
 
-Delete an existing Tag Set.
+Delete an existing Project Group.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.tagsets.deleteTagSetBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+await corsair.octopusdeploy.api.projectGroups.delete({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -99,14 +94,14 @@ await corsair.octopusdeploy.api.tagsets.deleteTagSetBySpace({ spaceId: 'Spaces-1
 
 ## get
 
-`tagsets.get`
+`projectGroups.get`
 
-Get a Tag Set by ID.
+Get a Project Group by ID.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.tagsets.get({ spaceId: 'Spaces-1', id: 'Tagsets-1' });
+await corsair.octopusdeploy.api.projectGroups.get({ spaceId: 'Spaces-1', id: 'Projectgroups-1' });
 ```
 
 **Input**
@@ -125,22 +120,23 @@ await corsair.octopusdeploy.api.tagsets.get({ spaceId: 'Spaces-1', id: 'Tagsets-
 | `Description` | `string \| null` | No | — |
 | `Id` | `string \| null` | No | — |
 | `Name` | `string \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
 | `SpaceId` | `string \| null` | No | — |
 
 
 
 ---
 
-## getAllTagSetsBySpace
+## getAllProjectGroups
 
-`tagsets.getAllTagSetsBySpace`
+`projectGroups.getAllProjectGroups`
 
-Get a list of Tag Sets.
+List Project Groups (unpaginated).
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.tagsets.getAllTagSetsBySpace({ spaceId: 'Spaces-1' });
+await corsair.octopusdeploy.api.projectGroups.getAllProjectGroups({ spaceId: 'Spaces-1' });
 ```
 
 **Input**
@@ -148,7 +144,6 @@ await corsair.octopusdeploy.api.tagsets.getAllTagSetsBySpace({ spaceId: 'Spaces-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `spaceId` | `string` | Yes | — |
-| `scopes` | `string[]` | No | — |
 
 
 
@@ -157,16 +152,63 @@ await corsair.octopusdeploy.api.tagsets.getAllTagSetsBySpace({ spaceId: 'Spaces-
 
 ---
 
-## list
+## getProjects
 
-`tagsets.list`
+`projectGroups.getProjects`
 
-Get a list of Tag Sets.
+Get a paginated list of the Projects that belong to the given Project Group.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.tagsets.list({ spaceId: 'Spaces-1', skip: 0, take: 10 });
+await corsair.octopusdeploy.api.projectGroups.getProjects({
+	spaceId: 'Spaces-1',
+	id: 'sample',
+	skip: 0,
+	take: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | — |
+| `Items` | `Record<string, JsonValue>[] \| null` | No | — |
+| `ItemsPerPage` | `number \| string \| null` | No | — |
+| `ItemType` | `string \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `LastPageNumber` | `number \| string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `NumberOfPages` | `number \| string \| null` | No | — |
+| `TotalResults` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectGroups.list`
+
+List Project Groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.projectGroups.list({ spaceId: 'Spaces-1', skip: 0, take: 10 });
 ```
 
 **Input**
@@ -177,10 +219,8 @@ await corsair.octopusdeploy.api.tagsets.list({ spaceId: 'Spaces-1', skip: 0, tak
 | `ids` | `string[]` | No | — |
 | `name` | `string` | No | — |
 | `partialName` | `string` | No | — |
-| `scopes` | `string[]` | No | — |
 | `skip` | `number` | No | — |
 | `take` | `number` | No | — |
-| `types` | `string[]` | No | — |
 
 
 
@@ -201,6 +241,7 @@ await corsair.octopusdeploy.api.tagsets.list({ spaceId: 'Spaces-1', skip: 0, tak
   Description?: string | null,
   Id?: string | null,
   Name?: string | null,
+  Slug?: string | null,
   SpaceId?: string | null
 }[]
 ```
@@ -211,16 +252,16 @@ await corsair.octopusdeploy.api.tagsets.list({ spaceId: 'Spaces-1', skip: 0, tak
 
 ---
 
-## modifyTagSetBySpace
+## update
 
-`tagsets.modifyTagSetBySpace`
+`projectGroups.update`
 
-Modify an existing Tag Set.
+Modify an existing project group.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.octopusdeploy.api.tagsets.modifyTagSetBySpace({
+await corsair.octopusdeploy.api.projectGroups.update({
 	spaceId: 'Spaces-1',
 	id: 'sample',
 	body: {
@@ -248,11 +289,8 @@ await corsair.octopusdeploy.api.tagsets.modifyTagSetBySpace({
   Description?: string,
   Id: string,
   Name: string,
-  Scopes?: string[],
-  SortOrder?: number,
-  SpaceId: string,
-  Tags?: Record<string, JsonValue>[],
-  Type?: string
+  Slug?: string,
+  SpaceId: string
 }
 ```
 </Accordion>
@@ -265,47 +303,16 @@ await corsair.octopusdeploy.api.tagsets.modifyTagSetBySpace({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Description` | `string \| null` | No | — |
+| `EnvironmentIds` | `string[] \| null` | No | — |
 | `Id` | `string \| null` | No | — |
-| `IsSystem` | `boolean \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `Name` | `string \| null` | No | — |
-| `Scopes` | `string[] \| null` | No | — |
-| `SortOrder` | `number \| string \| null` | No | — |
+| `RetentionPolicyId` | `string \| null` | No | — |
+| `Slug` | `string \| null` | No | — |
 | `SpaceId` | `string \| null` | No | — |
-| `Tags` | `Record<string, JsonValue>[] \| null` | No | — |
-| `Type` | `string \| null` | No | — |
 
-
-
----
-
-## sortTagSetsBySpace
-
-`tagsets.sortTagSetsBySpace`
-
-Set TagSet sort order.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.octopusdeploy.api.tagsets.sortTagSetsBySpace({
-	spaceId: 'Spaces-1',
-	body: ['sample'],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `body` | `string[]` | Yes | — |
-
-
-
-**Output:** `null`
 
 
 ---

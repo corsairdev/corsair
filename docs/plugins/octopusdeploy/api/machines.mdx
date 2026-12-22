@@ -1,7 +1,7 @@
 ---
 title: "Octopus Deploy API: Machines"
 sidebarTitle: "Machines"
-description: "Octopus Deploy API reference for Machines: 13 `octopusdeploy.api.*` operations with input and output types."
+description: "Octopus Deploy API reference for Machines: 12 `octopusdeploy.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createDeploymentTargetBySpace
+## createDeploymentTarget
 
-`machines.createDeploymentTargetBySpace`
+`machines.createDeploymentTarget`
 
 Create a MachineResource.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.machines.createDeploymentTargetBySpace({
+await corsair.octopusdeploy.api.machines.createDeploymentTarget({
 	spaceId: 'Spaces-1',
 	body: {
 		EnvironmentIds: ['sample'],
@@ -98,16 +98,16 @@ await corsair.octopusdeploy.api.machines.createDeploymentTargetBySpace({
 
 ---
 
-## deleteDeploymentTargetBySpace
+## deleteDeploymentTarget
 
-`machines.deleteDeploymentTargetBySpace`
+`machines.deleteDeploymentTarget`
 
 Delete an existing Deployment Target.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.machines.deleteDeploymentTargetBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+await corsair.octopusdeploy.api.machines.deleteDeploymentTarget({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -164,16 +164,16 @@ await corsair.octopusdeploy.api.machines.get({ spaceId: 'Spaces-1', id: 'Machine
 
 ---
 
-## getAllDeploymentTargetsBySpace
+## getAllDeploymentTargets
 
-`machines.getAllDeploymentTargetsBySpace`
+`machines.getAllDeploymentTargets`
 
 Get a list of Deployment Targets.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.machines.getAllDeploymentTargetsBySpace({ spaceId: 'Spaces-1' });
+await corsair.octopusdeploy.api.machines.getAllDeploymentTargets({ spaceId: 'Spaces-1' });
 ```
 
 **Input**
@@ -191,16 +191,16 @@ await corsair.octopusdeploy.api.machines.getAllDeploymentTargetsBySpace({ spaceI
 
 ---
 
-## getAllDeploymentTargetsV1BySpace
+## getConnection
 
-`machines.getAllDeploymentTargetsV1BySpace`
+`machines.getConnection`
 
-Get a list of Deployment Targets.
+Get the status of the network connection between the Octopus server and a machine.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.machines.getAllDeploymentTargetsV1BySpace({ spaceId: 'Spaces-1' });
+await corsair.octopusdeploy.api.machines.getConnection({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -208,8 +208,7 @@ await corsair.octopusdeploy.api.machines.getAllDeploymentTargetsV1BySpace({ spac
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `spaceId` | `string` | Yes | — |
-| `ids` | `string[]` | No | — |
-| `thumbprint` | `string` | No | — |
+| `id` | `string` | Yes | — |
 
 
 
@@ -217,22 +216,30 @@ await corsair.octopusdeploy.api.machines.getAllDeploymentTargetsV1BySpace({ spac
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `DeploymentTargets` | `Record<string, JsonValue>[] \| null` | No | — |
+| `CurrentTentacleVersion` | `string \| null` | No | — |
+| `Id` | `string \| null` | No | — |
+| `LastChecked` | `string \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `Logs` | `Record<string, JsonValue>[] \| null` | No | — |
+| `MachineId` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
 
 
 
 ---
 
-## getDeploymentTargetsSummaryBySpace
+## getDeploymentTargetsSummary
 
-`machines.getDeploymentTargetsSummaryBySpace`
+`machines.getDeploymentTargetsSummary`
 
 Summarise deployment targets and their health by deployment target type.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.machines.getDeploymentTargetsSummaryBySpace({ spaceId: 'Spaces-1' });
+await corsair.octopusdeploy.api.machines.getDeploymentTargetsSummary({ spaceId: 'Spaces-1' });
 ```
 
 **Input**
@@ -269,16 +276,16 @@ await corsair.octopusdeploy.api.machines.getDeploymentTargetsSummaryBySpace({ sp
 
 ---
 
-## getDeploymentTargetsV2BySpace
+## getDeploymentTargetsV
 
-`machines.getDeploymentTargetsV2BySpace`
+`machines.getDeploymentTargetsV`
 
 List machines sorted by health status.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.machines.getDeploymentTargetsV2BySpace({ spaceId: 'Spaces-1', skip: 0, take: 1 });
+await corsair.octopusdeploy.api.machines.getDeploymentTargetsV({ spaceId: 'Spaces-1', skip: 0, take: 1 });
 ```
 
 **Input**
@@ -316,16 +323,16 @@ await corsair.octopusdeploy.api.machines.getDeploymentTargetsV2BySpace({ spaceId
 
 ---
 
-## getLatestDeploymentPerProjectForDeploymentTargetBySpace
+## getLatestDeploymentPerProjectForDeploymentTarget
 
-`machines.getLatestDeploymentPerProjectForDeploymentTargetBySpace`
+`machines.getLatestDeploymentPerProjectForDeploymentTarget`
 
 Get a list of the latest deployments by project for the given Deployment Target.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.machines.getLatestDeploymentPerProjectForDeploymentTargetBySpace({
+await corsair.octopusdeploy.api.machines.getLatestDeploymentPerProjectForDeploymentTarget({
 	spaceId: 'Spaces-1',
 	id: 'sample',
 	skip: 0,
@@ -360,55 +367,16 @@ await corsair.octopusdeploy.api.machines.getLatestDeploymentPerProjectForDeploym
 
 ---
 
-## getMachineConnectionBySpace
+## getTasksForDeploymentTarget
 
-`machines.getMachineConnectionBySpace`
-
-Get the status of the network connection between the Octopus server and a machine.
-
-**Risk:** `read`
-
-```ts
-await corsair.octopusdeploy.api.machines.getMachineConnectionBySpace({ spaceId: 'Spaces-1', id: 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `CurrentTentacleVersion` | `string \| null` | No | — |
-| `Id` | `string \| null` | No | — |
-| `LastChecked` | `string \| null` | No | — |
-| `LastModifiedBy` | `string \| null` | No | — |
-| `LastModifiedOn` | `string \| null` | No | — |
-| `Links` | `Record<string, JsonValue> \| null` | No | — |
-| `Logs` | `Record<string, JsonValue>[] \| null` | No | — |
-| `MachineId` | `string \| null` | No | — |
-| `Status` | `string \| null` | No | — |
-
-
-
----
-
-## getTasksForDeploymentTargetBySpace
-
-`machines.getTasksForDeploymentTargetBySpace`
+`machines.getTasksForDeploymentTarget`
 
 Get a list of Tasks for the given Deployment Target.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.machines.getTasksForDeploymentTargetBySpace({
+await corsair.octopusdeploy.api.machines.getTasksForDeploymentTarget({
 	spaceId: 'Spaces-1',
 	id: 'sample',
 	skip: 0,
@@ -447,16 +415,16 @@ await corsair.octopusdeploy.api.machines.getTasksForDeploymentTargetBySpace({
 
 ---
 
-## getVariablesScopedToSingleDeploymentTargetBySpace
+## getVariablesScopedToSingleDeploymentTarget
 
-`machines.getVariablesScopedToSingleDeploymentTargetBySpace`
+`machines.getVariablesScopedToSingleDeploymentTarget`
 
 List all the variable set names (projects and library variable sets) that have variables that are scoped to only the given machine.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.machines.getVariablesScopedToSingleDeploymentTargetBySpace({ spaceId: 'Spaces-1', machineId: 'sample' });
+await corsair.octopusdeploy.api.machines.getVariablesScopedToSingleDeploymentTarget({ spaceId: 'Spaces-1', machineId: 'sample' });
 ```
 
 **Input**
@@ -546,16 +514,16 @@ await corsair.octopusdeploy.api.machines.list({ spaceId: 'Spaces-1', skip: 0, ta
 
 ---
 
-## modifyDeploymentTargetBySpace
+## updateDeploymentTarget
 
-`machines.modifyDeploymentTargetBySpace`
+`machines.updateDeploymentTarget`
 
 Modify an existing Deployment Target (identified by ID).
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.machines.modifyDeploymentTargetBySpace({
+await corsair.octopusdeploy.api.machines.updateDeploymentTarget({
 	spaceId: 'Spaces-1',
 	machineid: 'sample',
 	body: {

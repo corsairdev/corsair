@@ -52,996 +52,501 @@ export const endpoints = {
 		current: operation('users.current'),
 		list: operation('users.list'),
 		get: operation('users.get'),
-		createInvitationBySpace: operation('users.createInvitationBySpace'),
-		getInvitationByIdBySpace: operation('users.getInvitationByIdBySpace'),
-		getTeamMembershipByUserIdBySpace: operation(
-			'users.getTeamMembershipByUserIdBySpace',
-		),
-		getUserPermissionsBySpace: operation('users.getUserPermissionsBySpace'),
-		generateAccessToken: operation('users.generateAccessToken'),
-		postAzureADUserAuthentication: operation(
-			'users.postAzureADUserAuthentication',
-		),
-		postGenericOidcUserAuthentication: operation(
-			'users.postGenericOidcUserAuthentication',
-		),
-		postGoogleAppsUserAuthentication: operation(
-			'users.postGoogleAppsUserAuthentication',
-		),
-		postOctopusIDUserAuthentication: operation(
-			'users.postOctopusIDUserAuthentication',
-		),
-		postOktaUserAuthentication: operation('users.postOktaUserAuthentication'),
-		getAzureADUserAuthenticatedPkce: operation(
-			'users.getAzureADUserAuthenticatedPkce',
-		),
-		postAzureADUserAuthenticated: operation(
-			'users.postAzureADUserAuthenticated',
-		),
-		getGenericOidcUserAuthenticatedPkce: operation(
-			'users.getGenericOidcUserAuthenticatedPkce',
-		),
-		postGenericOidcUserAuthenticated: operation(
-			'users.postGenericOidcUserAuthenticated',
-		),
-		getGoogleAppsUserAuthenticatedPkce: operation(
-			'users.getGoogleAppsUserAuthenticatedPkce',
-		),
-		postGoogleAppsUserAuthenticated: operation(
-			'users.postGoogleAppsUserAuthenticated',
-		),
-		getOctopusIDUserAuthenticatedPkce: operation(
-			'users.getOctopusIDUserAuthenticatedPkce',
-		),
-		getOktaUserAuthenticatedPkce: operation(
-			'users.getOktaUserAuthenticatedPkce',
-		),
-		postOktaUserAuthenticated: operation('users.postOktaUserAuthenticated'),
+		createInvitation: operation('users.createInvitation'),
+		getInvitation: operation('users.getInvitation'),
+		getTeamMembershipByUserId: operation('users.getTeamMembershipByUserId'),
+		getPermissions: operation('users.getPermissions'),
 	},
-	actiontemplates: {
-		list: operation('actiontemplates.list'),
-		get: operation('actiontemplates.get'),
-		createActionTemplateBySpace: operation(
-			'actiontemplates.createActionTemplateBySpace',
-		),
-		getAllActionTemplatesBySpace: operation(
-			'actiontemplates.getAllActionTemplatesBySpace',
-		),
-		getActionTemplateCategoriesBySpace: operation(
-			'actiontemplates.getActionTemplateCategoriesBySpace',
-		),
-		searchActionTemplatesBySpace: operation(
-			'actiontemplates.searchActionTemplatesBySpace',
-		),
-		modifyActionTemplateBySpace: operation(
-			'actiontemplates.modifyActionTemplateBySpace',
-		),
-		updateActionTemplateActionsBySpace: operation(
-			'actiontemplates.updateActionTemplateActionsBySpace',
-		),
-		getActionTemplateLogoBySpace: operation(
-			'actiontemplates.getActionTemplateLogoBySpace',
-		),
-		modifyActionTemplateLogoBySpace: operation(
-			'actiontemplates.modifyActionTemplateLogoBySpace',
-		),
-		modifyActionTemplateLogoBySpaceUsingPut: operation(
-			'actiontemplates.modifyActionTemplateLogoBySpaceUsingPut',
-		),
-		getActionTemplateUsagesBySpace: operation(
-			'actiontemplates.getActionTemplateUsagesBySpace',
-		),
-		getActionTemplateByIdV1BySpace: operation(
-			'actiontemplates.getActionTemplateByIdV1BySpace',
-		),
-		getAllActionTemplateVersionsBySpace: operation(
-			'actiontemplates.getAllActionTemplateVersionsBySpace',
+	actionTemplates: {
+		list: operation('actionTemplates.list'),
+		get: operation('actionTemplates.get'),
+		create: operation('actionTemplates.create'),
+		getAllActionTemplates: operation('actionTemplates.getAllActionTemplates'),
+		getCategories: operation('actionTemplates.getCategories'),
+		search: operation('actionTemplates.search'),
+		update: operation('actionTemplates.update'),
+		delete: operation('actionTemplates.delete'),
+		updateActions: operation('actionTemplates.updateActions'),
+		getLogo: operation('actionTemplates.getLogo'),
+		updateLogo: operation('actionTemplates.updateLogo'),
+		getUsages: operation('actionTemplates.getUsages'),
+		getAllActionTemplateVersions: operation(
+			'actionTemplates.getAllActionTemplateVersions',
 		),
 	},
 	artifacts: {
 		list: operation('artifacts.list'),
 		get: operation('artifacts.get'),
-		createArtifactBySpace: operation('artifacts.createArtifactBySpace'),
-		modifyArtifactBySpace: operation('artifacts.modifyArtifactBySpace'),
-		deleteArtifactBySpace: operation('artifacts.deleteArtifactBySpace'),
-		getArtifactContentBySpace: operation('artifacts.getArtifactContentBySpace'),
-		updateArtifactContentBySpace: operation(
-			'artifacts.updateArtifactContentBySpace',
-		),
+		create: operation('artifacts.create'),
+		update: operation('artifacts.update'),
+		delete: operation('artifacts.delete'),
+		getContent: operation('artifacts.getContent'),
+		updateContent: operation('artifacts.updateContent'),
 	},
 	certificates: {
 		list: operation('certificates.list'),
 		get: operation('certificates.get'),
-		createCertificateBySpace: operation(
-			'certificates.createCertificateBySpace',
+		create: operation('certificates.create'),
+		getAllCertificates: operation('certificates.getAllCertificates'),
+		createSelfSignedCertificate: operation(
+			'certificates.createSelfSignedCertificate',
 		),
-		getAllCertificatesBySpace: operation(
-			'certificates.getAllCertificatesBySpace',
-		),
-		createSelfSignedCertificateBySpace: operation(
-			'certificates.createSelfSignedCertificateBySpace',
-		),
-		getCertificatesV2BySpace: operation(
-			'certificates.getCertificatesV2BySpace',
-		),
-		modifyCertificateBySpace: operation(
-			'certificates.modifyCertificateBySpace',
-		),
-		deleteCertificateBySpace: operation(
-			'certificates.deleteCertificateBySpace',
-		),
-		archiveCertificateBySpace: operation(
-			'certificates.archiveCertificateBySpace',
-		),
-		exportCertificateBySpace: operation(
-			'certificates.exportCertificateBySpace',
-		),
-		replaceCertificateBySpace: operation(
-			'certificates.replaceCertificateBySpace',
-		),
-		unarchiveCertificateBySpace: operation(
-			'certificates.unarchiveCertificateBySpace',
-		),
-		getCertificateUsagesBySpace: operation(
-			'certificates.getCertificateUsagesBySpace',
-		),
+		getV: operation('certificates.getV'),
+		update: operation('certificates.update'),
+		delete: operation('certificates.delete'),
+		archiveCertificate: operation('certificates.archiveCertificate'),
+		export: operation('certificates.export'),
+		replace: operation('certificates.replace'),
+		unarchiveCertificate: operation('certificates.unarchiveCertificate'),
+		getUsages: operation('certificates.getUsages'),
 	},
 	deploymentprocesses: {
 		list: operation('deploymentprocesses.list'),
 		get: operation('deploymentprocesses.get'),
-		getReleaseSnapshotTemplateBySpace: operation(
-			'deploymentprocesses.getReleaseSnapshotTemplateBySpace',
+		getReleaseSnapshotTemplate: operation(
+			'deploymentprocesses.getReleaseSnapshotTemplate',
 		),
 	},
 	deployments: {
 		list: operation('deployments.list'),
 		get: operation('deployments.get'),
 		create: operation('deployments.create'),
-		createDeploymentFreezeOverrideBySpace: operation(
-			'deployments.createDeploymentFreezeOverrideBySpace',
-		),
-		createDeploymentV1BySpace: operation(
-			'deployments.createDeploymentV1BySpace',
-		),
-		deleteDeploymentBySpace: operation('deployments.deleteDeploymentBySpace'),
+		createFreezeOverride: operation('deployments.createFreezeOverride'),
+		delete: operation('deployments.delete'),
 	},
 	machines: {
 		list: operation('machines.list'),
 		get: operation('machines.get'),
-		createDeploymentTargetBySpace: operation(
-			'machines.createDeploymentTargetBySpace',
+		createDeploymentTarget: operation('machines.createDeploymentTarget'),
+		getAllDeploymentTargets: operation('machines.getAllDeploymentTargets'),
+		getDeploymentTargetsSummary: operation(
+			'machines.getDeploymentTargetsSummary',
 		),
-		getAllDeploymentTargetsBySpace: operation(
-			'machines.getAllDeploymentTargetsBySpace',
+		getDeploymentTargetsV: operation('machines.getDeploymentTargetsV'),
+		deleteDeploymentTarget: operation('machines.deleteDeploymentTarget'),
+		getLatestDeploymentPerProjectForDeploymentTarget: operation(
+			'machines.getLatestDeploymentPerProjectForDeploymentTarget',
 		),
-		getAllDeploymentTargetsV1BySpace: operation(
-			'machines.getAllDeploymentTargetsV1BySpace',
+		getTasksForDeploymentTarget: operation(
+			'machines.getTasksForDeploymentTarget',
 		),
-		getDeploymentTargetsSummaryBySpace: operation(
-			'machines.getDeploymentTargetsSummaryBySpace',
+		updateDeploymentTarget: operation('machines.updateDeploymentTarget'),
+		getVariablesScopedToSingleDeploymentTarget: operation(
+			'machines.getVariablesScopedToSingleDeploymentTarget',
 		),
-		getDeploymentTargetsV2BySpace: operation(
-			'machines.getDeploymentTargetsV2BySpace',
-		),
-		deleteDeploymentTargetBySpace: operation(
-			'machines.deleteDeploymentTargetBySpace',
-		),
-		getLatestDeploymentPerProjectForDeploymentTargetBySpace: operation(
-			'machines.getLatestDeploymentPerProjectForDeploymentTargetBySpace',
-		),
-		getTasksForDeploymentTargetBySpace: operation(
-			'machines.getTasksForDeploymentTargetBySpace',
-		),
-		modifyDeploymentTargetBySpace: operation(
-			'machines.modifyDeploymentTargetBySpace',
-		),
-		getVariablesScopedToSingleDeploymentTargetBySpace: operation(
-			'machines.getVariablesScopedToSingleDeploymentTargetBySpace',
-		),
-		getMachineConnectionBySpace: operation(
-			'machines.getMachineConnectionBySpace',
-		),
+		getConnection: operation('machines.getConnection'),
 	},
 	environments: {
 		list: operation('environments.list'),
 		get: operation('environments.get'),
-		createEnvironmentBySpace: operation(
-			'environments.createEnvironmentBySpace',
+		create: operation('environments.create'),
+		getAllEnvironments: operation('environments.getAllEnvironments'),
+		sortEnvironments: operation('environments.sortEnvironments'),
+		getSummary: operation('environments.getSummary'),
+		getSummaryV: operation('environments.getSummaryV'),
+		getV: operation('environments.getV'),
+		update: operation('environments.update'),
+		getMetadata: operation('environments.getMetadata'),
+		getVariablesScopedToSingleEnvironment: operation(
+			'environments.getVariablesScopedToSingleEnvironment',
 		),
-		getAllEnvironmentsBySpace: operation(
-			'environments.getAllEnvironmentsBySpace',
+		deleteDeploymentEnvironment: operation(
+			'environments.deleteDeploymentEnvironment',
 		),
-		getAllEnvironmentsV1BySpace: operation(
-			'environments.getAllEnvironmentsV1BySpace',
-		),
-		sortEnvironmentsBySpace: operation('environments.sortEnvironmentsBySpace'),
-		getEnvironmentsSummaryBySpace: operation(
-			'environments.getEnvironmentsSummaryBySpace',
-		),
-		getEnvironmentsSummaryV2BySpace: operation(
-			'environments.getEnvironmentsSummaryV2BySpace',
-		),
-		getEnvironmentsV1BySpace: operation(
-			'environments.getEnvironmentsV1BySpace',
-		),
-		getEnvironmentsV2BySpace: operation(
-			'environments.getEnvironmentsV2BySpace',
-		),
-		modifyEnvironmentBySpace: operation(
-			'environments.modifyEnvironmentBySpace',
-		),
-		getEnvironmentMetadataBySpace: operation(
-			'environments.getEnvironmentMetadataBySpace',
-		),
-		getVariablesScopedToSingleEnvironmentBySpace: operation(
-			'environments.getVariablesScopedToSingleEnvironmentBySpace',
-		),
-		deleteDeploymentEnvironmentBySpace: operation(
-			'environments.deleteDeploymentEnvironmentBySpace',
-		),
-		getEnvironmentMachinesBySpace: operation(
-			'environments.getEnvironmentMachinesBySpace',
-		),
-		getDeploymentEnvironmentV2BySpace: operation(
-			'environments.getDeploymentEnvironmentV2BySpace',
+		getMachines: operation('environments.getMachines'),
+		getDeploymentEnvironmentV: operation(
+			'environments.getDeploymentEnvironmentV',
 		),
 	},
 	feeds: {
 		list: operation('feeds.list'),
 		get: operation('feeds.get'),
-		createFeedBySpace: operation('feeds.createFeedBySpace'),
-		getAllFeedsBySpace: operation('feeds.getAllFeedsBySpace'),
-		getFeedStatsBySpace: operation('feeds.getFeedStatsBySpace'),
-		modifyFeedBySpace: operation('feeds.modifyFeedBySpace'),
-		deleteFeedBySpace: operation('feeds.deleteFeedBySpace'),
-		getPackagesBySpace: operation('feeds.getPackagesBySpace'),
+		create: operation('feeds.create'),
+		getAllFeeds: operation('feeds.getAllFeeds'),
+		getStats: operation('feeds.getStats'),
+		update: operation('feeds.update'),
+		delete: operation('feeds.delete'),
+		getPackages: operation('feeds.getPackages'),
 	},
 	interruptions: {
 		list: operation('interruptions.list'),
 		get: operation('interruptions.get'),
-		getInterruptionResponsibleUserBySpace: operation(
-			'interruptions.getInterruptionResponsibleUserBySpace',
-		),
-		takeResponsibilityForInterruptionBySpace: operation(
-			'interruptions.takeResponsibilityForInterruptionBySpace',
-		),
-		submitInterruptionBySpace: operation(
-			'interruptions.submitInterruptionBySpace',
-		),
+		getResponsibleUser: operation('interruptions.getResponsibleUser'),
+		takeResponsibility: operation('interruptions.takeResponsibility'),
+		submitInterruption: operation('interruptions.submitInterruption'),
 	},
-	libraryvariablesets: {
-		list: operation('libraryvariablesets.list'),
-		get: operation('libraryvariablesets.get'),
-		createLibraryVariableSetsBySpace: operation(
-			'libraryvariablesets.createLibraryVariableSetsBySpace',
+	libraryVariableSets: {
+		list: operation('libraryVariableSets.list'),
+		get: operation('libraryVariableSets.get'),
+		create: operation('libraryVariableSets.create'),
+		getAllLibraryVariableSets: operation(
+			'libraryVariableSets.getAllLibraryVariableSets',
 		),
-		getAllLibraryVariableSetsBySpace: operation(
-			'libraryvariablesets.getAllLibraryVariableSetsBySpace',
-		),
-		getAllLibraryVariableSetsV1BySpace: operation(
-			'libraryvariablesets.getAllLibraryVariableSetsV1BySpace',
-		),
-		getAllLibraryVariableSetsV1BySpaceUsingPost: operation(
-			'libraryvariablesets.getAllLibraryVariableSetsV1BySpaceUsingPost',
-		),
-		modifyLibraryVariableSetBySpace: operation(
-			'libraryvariablesets.modifyLibraryVariableSetBySpace',
-		),
-		deleteLibraryVariableSetBySpace: operation(
-			'libraryvariablesets.deleteLibraryVariableSetBySpace',
-		),
-		getLibraryVariableSetUsageBySpace: operation(
-			'libraryvariablesets.getLibraryVariableSetUsageBySpace',
-		),
+		update: operation('libraryVariableSets.update'),
+		delete: operation('libraryVariableSets.delete'),
+		getUsage: operation('libraryVariableSets.getUsage'),
 	},
 	lifecycles: {
 		list: operation('lifecycles.list'),
 		get: operation('lifecycles.get'),
-		createLifecycleBySpace: operation('lifecycles.createLifecycleBySpace'),
-		getAllLifecyclesBySpace: operation('lifecycles.getAllLifecyclesBySpace'),
-		getLifecyclePreviewsBySpace: operation(
-			'lifecycles.getLifecyclePreviewsBySpace',
-		),
-		modifyLifecycleBySpace: operation('lifecycles.modifyLifecycleBySpace'),
-		deleteLifecycleBySpace: operation('lifecycles.deleteLifecycleBySpace'),
-		getLifecyclePreviewBySpace: operation(
-			'lifecycles.getLifecyclePreviewBySpace',
-		),
-		getProjectsByLifecycleBySpace: operation(
-			'lifecycles.getProjectsByLifecycleBySpace',
-		),
+		create: operation('lifecycles.create'),
+		getAllLifecycles: operation('lifecycles.getAllLifecycles'),
+		getPreviews: operation('lifecycles.getPreviews'),
+		update: operation('lifecycles.update'),
+		delete: operation('lifecycles.delete'),
+		getPreview: operation('lifecycles.getPreview'),
+		getProjectsByLifecycle: operation('lifecycles.getProjectsByLifecycle'),
 	},
-	machinepolicies: {
-		list: operation('machinepolicies.list'),
-		get: operation('machinepolicies.get'),
-		createMachinePolicyBySpace: operation(
-			'machinepolicies.createMachinePolicyBySpace',
-		),
-		getAllMachinePoliciesBySpace: operation(
-			'machinepolicies.getAllMachinePoliciesBySpace',
-		),
-		getMachinePolicyTemplateBySpace: operation(
-			'machinepolicies.getMachinePolicyTemplateBySpace',
-		),
-		modifyMachinePolicyBySpace: operation(
-			'machinepolicies.modifyMachinePolicyBySpace',
-		),
-		deleteMachinePolicyBySpace: operation(
-			'machinepolicies.deleteMachinePolicyBySpace',
-		),
-		getMachinePolicyMachinesBySpace: operation(
-			'machinepolicies.getMachinePolicyMachinesBySpace',
-		),
-		deleteMachinePolicyV1BySpace: operation(
-			'machinepolicies.deleteMachinePolicyV1BySpace',
-		),
-		getMachinePolicyWorkersBySpace: operation(
-			'machinepolicies.getMachinePolicyWorkersBySpace',
-		),
+	machinePolicies: {
+		list: operation('machinePolicies.list'),
+		get: operation('machinePolicies.get'),
+		create: operation('machinePolicies.create'),
+		getAllMachinePolicies: operation('machinePolicies.getAllMachinePolicies'),
+		getTemplate: operation('machinePolicies.getTemplate'),
+		update: operation('machinePolicies.update'),
+		delete: operation('machinePolicies.delete'),
+		getMachines: operation('machinePolicies.getMachines'),
+		getWorkers: operation('machinePolicies.getWorkers'),
 	},
 	packages: {
 		list: operation('packages.list'),
 		get: operation('packages.get'),
-		bulkDeletePackagesBySpace: operation('packages.bulkDeletePackagesBySpace'),
-		bulkDeletePackagesV1BySpace: operation(
-			'packages.bulkDeletePackagesV1BySpace',
-		),
-		listPackageNotesBySpace: operation('packages.listPackageNotesBySpace'),
-		deletePackageBySpace: operation('packages.deletePackageBySpace'),
-		deletePackageV1BySpace: operation('packages.deletePackageV1BySpace'),
+		bulkDeletePackages: operation('packages.bulkDeletePackages'),
+		listNotes: operation('packages.listNotes'),
+		delete: operation('packages.delete'),
 	},
-	projectgroups: {
-		list: operation('projectgroups.list'),
-		get: operation('projectgroups.get'),
-		createProjectGroupBySpace: operation(
-			'projectgroups.createProjectGroupBySpace',
-		),
-		getAllProjectGroupsBySpace: operation(
-			'projectgroups.getAllProjectGroupsBySpace',
-		),
-		modifyProjectGroupBySpace: operation(
-			'projectgroups.modifyProjectGroupBySpace',
-		),
-		deleteProjectGroupBySpace: operation(
-			'projectgroups.deleteProjectGroupBySpace',
-		),
-		getProjectGroupProjectsBySpace: operation(
-			'projectgroups.getProjectGroupProjectsBySpace',
-		),
+	projectGroups: {
+		list: operation('projectGroups.list'),
+		get: operation('projectGroups.get'),
+		create: operation('projectGroups.create'),
+		getAllProjectGroups: operation('projectGroups.getAllProjectGroups'),
+		update: operation('projectGroups.update'),
+		delete: operation('projectGroups.delete'),
+		getProjects: operation('projectGroups.getProjects'),
 	},
 	projects: {
 		list: operation('projects.list'),
 		get: operation('projects.get'),
-		getChannelsBySpace: operation('projects.getChannelsBySpace'),
-		createChannelBySpace: operation('projects.createChannelBySpace'),
-		getDeploymentProcessInDatabaseBySpace: operation(
-			'projects.getDeploymentProcessInDatabaseBySpace',
+		getChannels: operation('projects.getChannels'),
+		createChannel: operation('projects.createChannel'),
+		getDeploymentProcess: operation('projects.getDeploymentProcess'),
+		updateDeploymentProcess: operation('projects.updateDeploymentProcess'),
+		getDeploymentSettings: operation('projects.getDeploymentSettings'),
+		updateDeploymentSettings: operation('projects.updateDeploymentSettings'),
+		getEnvironments: operation('projects.getEnvironments'),
+		getProgression: operation('projects.getProgression'),
+		create: operation('projects.create'),
+		getAllProjects: operation('projects.getAllProjects'),
+		getLogo: operation('projects.getLogo'),
+		update: operation('projects.update'),
+		delete: operation('projects.delete'),
+		updateLogo: operation('projects.updateLogo'),
+		getSettingsMetadata: operation('projects.getSettingsMetadata'),
+		getSummary: operation('projects.getSummary'),
+		getByIdOrSlug: operation('projects.getByIdOrSlug'),
+		getTriggers: operation('projects.getTriggers'),
+		createTrigger: operation('projects.createTrigger'),
+		getReleases: operation('projects.getReleases'),
+		getRunbookProcessesWithProjectId: operation(
+			'projects.getRunbookProcessesWithProjectId',
 		),
-		modifyDeploymentProcessInDatabaseBySpace: operation(
-			'projects.modifyDeploymentProcessInDatabaseBySpace',
-		),
-		getDeploymentSettingsInDatabaseBySpace: operation(
-			'projects.getDeploymentSettingsInDatabaseBySpace',
-		),
-		modifyDeploymentSettingsInDatabaseBySpace: operation(
-			'projects.modifyDeploymentSettingsInDatabaseBySpace',
-		),
-		getProjectEnvironmentsBySpace: operation(
-			'projects.getProjectEnvironmentsBySpace',
-		),
-		getProjectProgressionBySpace: operation(
-			'projects.getProjectProgressionBySpace',
-		),
-		createProjectBySpace: operation('projects.createProjectBySpace'),
-		getAllProjectsBySpace: operation('projects.getAllProjectsBySpace'),
-		getProjectLogoBySpace: operation('projects.getProjectLogoBySpace'),
-		modifyProjectBySpace: operation('projects.modifyProjectBySpace'),
-		deleteProjectBySpace: operation('projects.deleteProjectBySpace'),
-		modifyProjectLogoBySpace: operation('projects.modifyProjectLogoBySpace'),
-		modifyProjectLogoBySpaceUsingPut: operation(
-			'projects.modifyProjectLogoBySpaceUsingPut',
-		),
-		getProjectSettingsMetadataBySpace: operation(
-			'projects.getProjectSettingsMetadataBySpace',
-		),
-		getProjectSummaryInDatabaseBySpace: operation(
-			'projects.getProjectSummaryInDatabaseBySpace',
-		),
-		getProjectByIdOrSlugBySpace: operation(
-			'projects.getProjectByIdOrSlugBySpace',
-		),
-		getProjectTriggersForProjectBySpace: operation(
-			'projects.getProjectTriggersForProjectBySpace',
-		),
-		createProjectTriggerBySpace: operation(
-			'projects.createProjectTriggerBySpace',
-		),
-		getReleasesForProjectBySpace: operation(
-			'projects.getReleasesForProjectBySpace',
-		),
-		getRunbookProcessesWithProjectIdBySpace: operation(
-			'projects.getRunbookProcessesWithProjectIdBySpace',
-		),
-		getRunbookRunsBySpace: operation('projects.getRunbookRunsBySpace'),
-		createRunbookRunBySpace: operation('projects.createRunbookRunBySpace'),
-		getRunbooksForProjectInDatabaseBySpace: operation(
-			'projects.getRunbooksForProjectInDatabaseBySpace',
-		),
-		createOrCloneRunbookInDatabaseBySpace: operation(
-			'projects.createOrCloneRunbookInDatabaseBySpace',
-		),
-		getRunbookSnapshotsForProjectBySpace: operation(
-			'projects.getRunbookSnapshotsForProjectBySpace',
-		),
-		createRunbookSnapshotBySpace: operation(
-			'projects.createRunbookSnapshotBySpace',
-		),
-		getProjectVariableSetInDatabaseBySpace: operation(
-			'projects.getProjectVariableSetInDatabaseBySpace',
-		),
-		modifyProjectVariableSetInDatabaseBySpace: operation(
-			'projects.modifyProjectVariableSetInDatabaseBySpace',
-		),
+		getRunbookRuns: operation('projects.getRunbookRuns'),
+		createRunbookRun: operation('projects.createRunbookRun'),
+		getRunbooks: operation('projects.getRunbooks'),
+		createOrCloneRunbook: operation('projects.createOrCloneRunbook'),
+		getRunbookSnapshots: operation('projects.getRunbookSnapshots'),
+		createRunbookSnapshot: operation('projects.createRunbookSnapshot'),
+		getVariableSet: operation('projects.getVariableSet'),
+		updateVariableSet: operation('projects.updateVariableSet'),
 	},
-	projecttriggers: {
-		list: operation('projecttriggers.list'),
-		get: operation('projecttriggers.get'),
-		createProjectTrigger_LegacyInferProjectBySpace: operation(
-			'projecttriggers.createProjectTrigger_LegacyInferProjectBySpace',
-		),
-		modifyProjectTrigger_LegacyInferProjectBySpace: operation(
-			'projecttriggers.modifyProjectTrigger_LegacyInferProjectBySpace',
-		),
-		deleteProjectTrigger_LegacyInferProjectBySpace: operation(
-			'projecttriggers.deleteProjectTrigger_LegacyInferProjectBySpace',
-		),
+	projectTriggers: {
+		list: operation('projectTriggers.list'),
+		get: operation('projectTriggers.get'),
 	},
 	releases: {
 		list: operation('releases.list'),
 		get: operation('releases.get'),
 		create: operation('releases.create'),
-		createReleaseV1BySpace: operation('releases.createReleaseV1BySpace'),
-		modifyReleaseBySpace: operation('releases.modifyReleaseBySpace'),
-		deleteReleaseByIdBySpace: operation('releases.deleteReleaseByIdBySpace'),
-		getReleaseDefectsBySpace: operation('releases.getReleaseDefectsBySpace'),
-		createReleaseDefectBySpace: operation(
-			'releases.createReleaseDefectBySpace',
-		),
-		getReleaseDeploymentsBySpace: operation(
-			'releases.getReleaseDeploymentsBySpace',
-		),
-		getMissingPackagesForReleaseBySpace: operation(
-			'releases.getMissingPackagesForReleaseBySpace',
-		),
-		getReleaseProgressionBySpace: operation(
-			'releases.getReleaseProgressionBySpace',
-		),
-		updateReleaseNotesBySpace: operation('releases.updateReleaseNotesBySpace'),
-		updateReleaseVariablesSnapshotBySpace: operation(
-			'releases.updateReleaseVariablesSnapshotBySpace',
-		),
+		update: operation('releases.update'),
+		delete: operation('releases.delete'),
+		getDefects: operation('releases.getDefects'),
+		createDefect: operation('releases.createDefect'),
+		getDeployments: operation('releases.getDeployments'),
+		getMissingPackages: operation('releases.getMissingPackages'),
+		getProgression: operation('releases.getProgression'),
+		updateNotes: operation('releases.updateNotes'),
+		updateVariablesSnapshot: operation('releases.updateVariablesSnapshot'),
 	},
 	runbookRuns: {
 		list: operation('runbookRuns.list'),
 		get: operation('runbookRuns.get'),
-		createRunbookRunV1BySpace: operation(
-			'runbookRuns.createRunbookRunV1BySpace',
-		),
-		createRunbookRun_LegacyInferProjectBySpace: operation(
-			'runbookRuns.createRunbookRun_LegacyInferProjectBySpace',
-		),
 	},
 	runbooks: {
 		list: operation('runbooks.list'),
 		get: operation('runbooks.get'),
-		createOrCloneRunbookInDatabase_LegacyInferProjectBySpace: operation(
-			'runbooks.createOrCloneRunbookInDatabase_LegacyInferProjectBySpace',
-		),
-		getAllRunbooksBySpace: operation('runbooks.getAllRunbooksBySpace'),
-		modifyRunbookInDatabase_LegacyInferProjectBySpace: operation(
-			'runbooks.modifyRunbookInDatabase_LegacyInferProjectBySpace',
-		),
-		deleteRunbookInDatabase_LegacyInferProjectBySpace: operation(
-			'runbooks.deleteRunbookInDatabase_LegacyInferProjectBySpace',
-		),
-		getRunbookEnvironmentsInDatabase_LegacyInferProjectBySpace: operation(
-			'runbooks.getRunbookEnvironmentsInDatabase_LegacyInferProjectBySpace',
-		),
-		getRunbookTemplateInDatabase_LegacyInferProjectBySpace: operation(
-			'runbooks.getRunbookTemplateInDatabase_LegacyInferProjectBySpace',
-		),
-		runRunbook_LegacyInferProjectBySpace: operation(
-			'runbooks.runRunbook_LegacyInferProjectBySpace',
-		),
-		generateRunbookSnapshotTemplateInDatabase_LegacyInferProjectBySpace:
-			operation(
-				'runbooks.generateRunbookSnapshotTemplateInDatabase_LegacyInferProjectBySpace',
-			),
-		getRunbookSnapshotsForRunbook_LegacyInferProjectBySpace: operation(
-			'runbooks.getRunbookSnapshotsForRunbook_LegacyInferProjectBySpace',
-		),
+		getAllRunbooks: operation('runbooks.getAllRunbooks'),
 	},
 	runbookSnapshots: {
 		list: operation('runbookSnapshots.list'),
 		get: operation('runbookSnapshots.get'),
-		createRunbookSnapshot_LegacyInferProjectBySpace: operation(
-			'runbookSnapshots.createRunbookSnapshot_LegacyInferProjectBySpace',
-		),
-		modifyRunbookSnapshot_LegacyInferProjectBySpace: operation(
-			'runbookSnapshots.modifyRunbookSnapshot_LegacyInferProjectBySpace',
-		),
-		getRunbookSnapshotRunbookRunsBySpace: operation(
-			'runbookSnapshots.getRunbookSnapshotRunbookRunsBySpace',
-		),
-		refreshRunbookSnapshotVariables_LegacyInferProjectBySpace: operation(
-			'runbookSnapshots.refreshRunbookSnapshotVariables_LegacyInferProjectBySpace',
-		),
+		getRunbookRuns: operation('runbookSnapshots.getRunbookRuns'),
 	},
 	spaces: {
 		list: operation('spaces.list'),
 		get: operation('spaces.get'),
-		searchSpaceBySpace: operation('spaces.searchSpaceBySpace'),
-		modifySpaceIconBySpace: operation('spaces.modifySpaceIconBySpace'),
+		search: operation('spaces.search'),
+		updateIcon: operation('spaces.updateIcon'),
 	},
-	tagsets: {
-		list: operation('tagsets.list'),
-		get: operation('tagsets.get'),
-		createTagSetBySpace: operation('tagsets.createTagSetBySpace'),
-		getAllTagSetsBySpace: operation('tagsets.getAllTagSetsBySpace'),
-		sortTagSetsBySpace: operation('tagsets.sortTagSetsBySpace'),
-		modifyTagSetBySpace: operation('tagsets.modifyTagSetBySpace'),
-		deleteTagSetBySpace: operation('tagsets.deleteTagSetBySpace'),
+	tagSets: {
+		list: operation('tagSets.list'),
+		get: operation('tagSets.get'),
+		create: operation('tagSets.create'),
+		getAllTagSets: operation('tagSets.getAllTagSets'),
+		sortTagSets: operation('tagSets.sortTagSets'),
+		update: operation('tagSets.update'),
+		delete: operation('tagSets.delete'),
 	},
 	tasks: {
 		list: operation('tasks.list'),
 		get: operation('tasks.get'),
-		createServerTaskBySpace: operation('tasks.createServerTaskBySpace'),
-		rerunServerTaskBySpace: operation('tasks.rerunServerTaskBySpace'),
-		listServerTaskTypesBySpace: operation('tasks.listServerTaskTypesBySpace'),
-		abandonServerTaskBySpace: operation('tasks.abandonServerTaskBySpace'),
-		cancelServerTaskBySpace: operation('tasks.cancelServerTaskBySpace'),
-		getServerTaskDetailsBySpace: operation('tasks.getServerTaskDetailsBySpace'),
-		prioritizeServerTaskBySpace: operation('tasks.prioritizeServerTaskBySpace'),
-		getServerTaskQueuedBehindBySpace: operation(
-			'tasks.getServerTaskQueuedBehindBySpace',
-		),
-		modifyServerTaskStateBySpace: operation(
-			'tasks.modifyServerTaskStateBySpace',
-		),
+		createServerTask: operation('tasks.createServerTask'),
+		rerunServerTask: operation('tasks.rerunServerTask'),
+		listServerTaskTypes: operation('tasks.listServerTaskTypes'),
+		abandonServerTask: operation('tasks.abandonServerTask'),
+		cancelServerTask: operation('tasks.cancelServerTask'),
+		getServerTaskDetails: operation('tasks.getServerTaskDetails'),
+		prioritizeServerTask: operation('tasks.prioritizeServerTask'),
+		getServerTaskQueuedBehind: operation('tasks.getServerTaskQueuedBehind'),
+		updateServerTaskState: operation('tasks.updateServerTaskState'),
 	},
 	teams: {
 		list: operation('teams.list'),
 		get: operation('teams.get'),
-		createTeamBySpace: operation('teams.createTeamBySpace'),
-		getAllTeamsBySpace: operation('teams.getAllTeamsBySpace'),
-		modifyTeamBySpace: operation('teams.modifyTeamBySpace'),
-		deleteTeamBySpace: operation('teams.deleteTeamBySpace'),
-		getTeamScopedUserRolesBySpace: operation(
-			'teams.getTeamScopedUserRolesBySpace',
-		),
+		getMembershipPreview: operation('teams.getMembershipPreview'),
+		create: operation('teams.create'),
+		getAllTeams: operation('teams.getAllTeams'),
+		update: operation('teams.update'),
+		delete: operation('teams.delete'),
+		getScopedUserRoles: operation('teams.getScopedUserRoles'),
 	},
 	tenants: {
 		list: operation('tenants.list'),
 		get: operation('tenants.get'),
-		createTenantBySpace: operation('tenants.createTenantBySpace'),
-		getAllTenantsBySpace: operation('tenants.getAllTenantsBySpace'),
-		getTenantStatusBySpace: operation('tenants.getTenantStatusBySpace'),
-		testTenantTagBySpace: operation('tenants.testTenantTagBySpace'),
-		getTenantMissingVariablesBySpace: operation(
-			'tenants.getTenantMissingVariablesBySpace',
-		),
-		modifyTenantBySpace: operation('tenants.modifyTenantBySpace'),
-		deleteTenantBySpace: operation('tenants.deleteTenantBySpace'),
-		getTenantLogoBySpace: operation('tenants.getTenantLogoBySpace'),
-		modifyTenantLogoBySpace: operation('tenants.modifyTenantLogoBySpace'),
-		modifyTenantLogoBySpaceUsingPut: operation(
-			'tenants.modifyTenantLogoBySpaceUsingPut',
-		),
-		getVariablesByTenantIdBySpace: operation(
-			'tenants.getVariablesByTenantIdBySpace',
-		),
-		modifyVariablesByTenantIdBySpace: operation(
-			'tenants.modifyVariablesByTenantIdBySpace',
-		),
-		modifyVariablesByTenantIdBySpaceUsingPut: operation(
-			'tenants.modifyVariablesByTenantIdBySpaceUsingPut',
-		),
-		getCommonVariablesByTenantIdBySpace: operation(
-			'tenants.getCommonVariablesByTenantIdBySpace',
-		),
-		modifyCommonVariablesByTenantIdBySpace: operation(
-			'tenants.modifyCommonVariablesByTenantIdBySpace',
-		),
-		modifyCommonVariablesByTenantIdBySpaceUsingPut: operation(
-			'tenants.modifyCommonVariablesByTenantIdBySpaceUsingPut',
-		),
-		getProjectVariablesByTenantIdBySpace: operation(
-			'tenants.getProjectVariablesByTenantIdBySpace',
-		),
-		modifyProjectVariablesByTenantIdBySpace: operation(
-			'tenants.modifyProjectVariablesByTenantIdBySpace',
-		),
-		modifyProjectVariablesByTenantIdBySpaceUsingPut: operation(
-			'tenants.modifyProjectVariablesByTenantIdBySpaceUsingPut',
-		),
+		create: operation('tenants.create'),
+		getAllTenants: operation('tenants.getAllTenants'),
+		getStatus: operation('tenants.getStatus'),
+		testTenantTag: operation('tenants.testTenantTag'),
+		getMissingVariables: operation('tenants.getMissingVariables'),
+		update: operation('tenants.update'),
+		delete: operation('tenants.delete'),
+		getLogo: operation('tenants.getLogo'),
+		updateLogo: operation('tenants.updateLogo'),
+		getVariables: operation('tenants.getVariables'),
+		updateVariables: operation('tenants.updateVariables'),
+		getCommonVariables: operation('tenants.getCommonVariables'),
+		updateCommonVariables: operation('tenants.updateCommonVariables'),
+		getProjectVariables: operation('tenants.getProjectVariables'),
+		updateProjectVariables: operation('tenants.updateProjectVariables'),
 	},
-	workerpools: {
-		list: operation('workerpools.list'),
-		get: operation('workerpools.get'),
-		createWorkerPoolBySpace: operation('workerpools.createWorkerPoolBySpace'),
-		getAllWorkerPoolsBySpace: operation('workerpools.getAllWorkerPoolsBySpace'),
-		getDynamicWorkerTypesBySpace: operation(
-			'workerpools.getDynamicWorkerTypesBySpace',
-		),
-		sortWorkerPoolsBySpace: operation('workerpools.sortWorkerPoolsBySpace'),
-		getWorkerPoolsSummaryBySpace: operation(
-			'workerpools.getWorkerPoolsSummaryBySpace',
-		),
-		getWorkerPoolSupportedTypesBySpace: operation(
-			'workerpools.getWorkerPoolSupportedTypesBySpace',
-		),
-		modifyWorkerPoolBySpace: operation('workerpools.modifyWorkerPoolBySpace'),
-		deleteWorkerPoolBySpace: operation('workerpools.deleteWorkerPoolBySpace'),
-		getWorkersByWorkerPoolBySpace: operation(
-			'workerpools.getWorkersByWorkerPoolBySpace',
-		),
+	workerPools: {
+		list: operation('workerPools.list'),
+		get: operation('workerPools.get'),
+		create: operation('workerPools.create'),
+		getAllWorkerPools: operation('workerPools.getAllWorkerPools'),
+		getDynamicWorkerTypes: operation('workerPools.getDynamicWorkerTypes'),
+		sortWorkerPools: operation('workerPools.sortWorkerPools'),
+		getSummary: operation('workerPools.getSummary'),
+		getSupportedTypes: operation('workerPools.getSupportedTypes'),
+		update: operation('workerPools.update'),
+		delete: operation('workerPools.delete'),
+		getWorkersByWorkerPool: operation('workerPools.getWorkersByWorkerPool'),
 	},
 	workers: {
 		list: operation('workers.list'),
 		get: operation('workers.get'),
-		createWorkerBySpace: operation('workers.createWorkerBySpace'),
-		getAllWorkersBySpace: operation('workers.getAllWorkersBySpace'),
-		getWorkersV2BySpace: operation('workers.getWorkersV2BySpace'),
-		modifyWorkerBySpace: operation('workers.modifyWorkerBySpace'),
-		deleteWorkerBySpace: operation('workers.deleteWorkerBySpace'),
-		getWorkerConnectionStatusBySpace: operation(
-			'workers.getWorkerConnectionStatusBySpace',
-		),
+		create: operation('workers.create'),
+		getAllWorkers: operation('workers.getAllWorkers'),
+		getV: operation('workers.getV'),
+		update: operation('workers.update'),
+		delete: operation('workers.delete'),
+		getConnectionStatus: operation('workers.getConnectionStatus'),
 	},
 	accounts: {
-		getAccountsBySpace: operation('accounts.getAccountsBySpace'),
-		createAccountBySpace: operation('accounts.createAccountBySpace'),
-		getAllAccountsBySpace: operation('accounts.getAllAccountsBySpace'),
-		modifyAccountBySpace: operation('accounts.modifyAccountBySpace'),
-		getAccountByIdBySpace: operation('accounts.getAccountByIdBySpace'),
-		deleteAccountBySpace: operation('accounts.deleteAccountBySpace'),
-		getAccountCertificateBySpace: operation(
-			'accounts.getAccountCertificateBySpace',
+		get: operation('accounts.get'),
+		create: operation('accounts.create'),
+		getAllAccounts: operation('accounts.getAllAccounts'),
+		update: operation('accounts.update'),
+		getById: operation('accounts.getById'),
+		delete: operation('accounts.delete'),
+		getCertificate: operation('accounts.getCertificate'),
+		getAzureResourceGroupsList: operation(
+			'accounts.getAzureResourceGroupsList',
 		),
-		getAzureResourceGroupsListBySpace: operation(
-			'accounts.getAzureResourceGroupsListBySpace',
+		getAzureStorageAccountsList: operation(
+			'accounts.getAzureStorageAccountsList',
 		),
-		getAzureStorageAccountsListBySpace: operation(
-			'accounts.getAzureStorageAccountsListBySpace',
-		),
-		getAccountUsageBySpace: operation('accounts.getAccountUsageBySpace'),
-		deleteAccountV1BySpace: operation('accounts.deleteAccountV1BySpace'),
-		getAzureWebSitesListBySpace: operation(
-			'accounts.getAzureWebSitesListBySpace',
-		),
+		getUsage: operation('accounts.getUsage'),
+		getAzureWebSitesList: operation('accounts.getAzureWebSitesList'),
 	},
-	actionTemplates: {
-		deleteActionTemplateByIdBySpace: operation(
-			'actionTemplates.deleteActionTemplateByIdBySpace',
-		),
-		deleteActionTemplateByIdV1BySpace: operation(
-			'actionTemplates.deleteActionTemplateByIdV1BySpace',
-		),
-	},
-	approvalrules: {
-		listApprovalRulesBySpace: operation(
-			'approvalrules.listApprovalRulesBySpace',
-		),
-		createApprovalRuleBySpace: operation(
-			'approvalrules.createApprovalRuleBySpace',
-		),
-		getApprovalRuleByIdBySpace: operation(
-			'approvalrules.getApprovalRuleByIdBySpace',
-		),
-		modifyApprovalRuleBySpace: operation(
-			'approvalrules.modifyApprovalRuleBySpace',
-		),
-		deleteApprovalRuleBySpace: operation(
-			'approvalrules.deleteApprovalRuleBySpace',
-		),
+	approvalRules: {
+		list: operation('approvalRules.list'),
+		create: operation('approvalRules.create'),
+		get: operation('approvalRules.get'),
+		update: operation('approvalRules.update'),
+		delete: operation('approvalRules.delete'),
 	},
 	servertaskapprovals: {
-		listApprovalsBySpace: operation('servertaskapprovals.listApprovalsBySpace'),
-		createApprovalBySpace: operation(
-			'servertaskapprovals.createApprovalBySpace',
-		),
+		listApprovals: operation('servertaskapprovals.listApprovals'),
+		createApproval: operation('servertaskapprovals.createApproval'),
 	},
 	buildInformation: {
-		getAllBuildInformationBySpace: operation(
-			'buildInformation.getAllBuildInformationBySpace',
+		getAllBuildInformation: operation(
+			'buildInformation.getAllBuildInformation',
 		),
-		createBuildInformationBySpace: operation(
-			'buildInformation.createBuildInformationBySpace',
+		create: operation('buildInformation.create'),
+		bulkDeleteBuildInformation: operation(
+			'buildInformation.bulkDeleteBuildInformation',
 		),
-		bulkDeleteBuildInformationBySpace: operation(
-			'buildInformation.bulkDeleteBuildInformationBySpace',
-		),
-		getBuildInformationByIdBySpace: operation(
-			'buildInformation.getBuildInformationByIdBySpace',
-		),
-		deleteBuildInformationBySpace: operation(
-			'buildInformation.deleteBuildInformationBySpace',
-		),
+		get: operation('buildInformation.get'),
+		delete: operation('buildInformation.delete'),
 	},
 	channels: {
-		createChannel_LegacyInferProjectBySpace: operation(
-			'channels.createChannel_LegacyInferProjectBySpace',
-		),
-		getAllChannelsBySpace: operation('channels.getAllChannelsBySpace'),
-		testChannelVersionRulesBySpace: operation(
-			'channels.testChannelVersionRulesBySpace',
-		),
-		testChannelVersionRulesBySpaceUsingPost: operation(
-			'channels.testChannelVersionRulesBySpaceUsingPost',
-		),
-		testChannelVersionRulesV1BySpace: operation(
-			'channels.testChannelVersionRulesV1BySpace',
-		),
-		testChannelVersionRulesV1BySpaceUsingPost: operation(
-			'channels.testChannelVersionRulesV1BySpaceUsingPost',
-		),
-		modifyChannel_LegacyInferProjectBySpace: operation(
-			'channels.modifyChannel_LegacyInferProjectBySpace',
-		),
-		deleteChannel_LegacyInferProjectBySpace: operation(
-			'channels.deleteChannel_LegacyInferProjectBySpace',
-		),
-		getReleasesForChannel_LegacyInferProjectBySpace: operation(
-			'channels.getReleasesForChannel_LegacyInferProjectBySpace',
-		),
+		getAllChannels: operation('channels.getAllChannels'),
+		testChannelVersionRules: operation('channels.testChannelVersionRules'),
 	},
 	dashboard: {
-		getDashboardBySpace: operation('dashboard.getDashboardBySpace'),
-		getDynamicDashboardBySpace: operation(
-			'dashboard.getDynamicDashboardBySpace',
-		),
+		get: operation('dashboard.get'),
+		getDynamicDashboard: operation('dashboard.getDynamicDashboard'),
 	},
-	dashboardconfiguration: {
-		getDashboardConfigurationBySpace: operation(
-			'dashboardconfiguration.getDashboardConfigurationBySpace',
-		),
-		modifyDashboardConfigurationBySpace: operation(
-			'dashboardconfiguration.modifyDashboardConfigurationBySpace',
-		),
+	dashboardConfiguration: {
+		get: operation('dashboardConfiguration.get'),
+		update: operation('dashboardConfiguration.update'),
 	},
 	deploymenttargettags: {
-		getDeploymentTargetTagsBySpace: operation(
-			'deploymenttargettags.getDeploymentTargetTagsBySpace',
+		getDeploymentTargetTags: operation(
+			'deploymenttargettags.getDeploymentTargetTags',
 		),
-		createDeploymentTargetTagBySpace: operation(
-			'deploymenttargettags.createDeploymentTargetTagBySpace',
+		createDeploymentTargetTag: operation(
+			'deploymenttargettags.createDeploymentTargetTag',
 		),
-		deleteDeploymentTargetTagBySpace: operation(
-			'deploymenttargettags.deleteDeploymentTargetTagBySpace',
+		deleteDeploymentTargetTag: operation(
+			'deploymenttargettags.deleteDeploymentTargetTag',
 		),
 	},
 	deploymentTargetTags: {
-		getDeploymentTargetTagByTagBySpace: operation(
-			'deploymentTargetTags.getDeploymentTargetTagByTagBySpace',
-		),
+		getByTag: operation('deploymentTargetTags.getByTag'),
 	},
 	events: {
-		getEventsBySpace: operation('events.getEventsBySpace'),
-		getEventAgentsBySpace: operation('events.getEventAgentsBySpace'),
-		getEventCategoriesBySpace: operation('events.getEventCategoriesBySpace'),
-		getEventDocumentTypesBySpace: operation(
-			'events.getEventDocumentTypesBySpace',
-		),
-		getEventGroupsBySpace: operation('events.getEventGroupsBySpace'),
-		getEventBySpace: operation('events.getEventBySpace'),
+		get: operation('events.get'),
+		getAgents: operation('events.getAgents'),
+		getCategories: operation('events.getCategories'),
+		getDocumentTypes: operation('events.getDocumentTypes'),
+		getGroups: operation('events.getGroups'),
+		getById: operation('events.getById'),
 	},
 	github: {
-		getGitHubAppConnectionsBySpace: operation(
-			'github.getGitHubAppConnectionsBySpace',
-		),
-		createGitHubAppConnectionBySpace: operation(
-			'github.createGitHubAppConnectionBySpace',
-		),
-		getGitHubAppConnectionByIdBySpace: operation(
-			'github.getGitHubAppConnectionByIdBySpace',
-		),
-		modifyGitHubAppConnectionBySpace: operation(
-			'github.modifyGitHubAppConnectionBySpace',
-		),
-		deleteGitHubAppConnectionByIdBySpace: operation(
-			'github.deleteGitHubAppConnectionByIdBySpace',
-		),
-		getGitHubAppInstallationsForUserBySpace: operation(
-			'github.getGitHubAppInstallationsForUserBySpace',
+		getGitHubAppConnections: operation('github.getGitHubAppConnections'),
+		createGitHubAppConnection: operation('github.createGitHubAppConnection'),
+		getGitHubAppConnection: operation('github.getGitHubAppConnection'),
+		updateGitHubAppConnection: operation('github.updateGitHubAppConnection'),
+		deleteGitHubAppConnection: operation('github.deleteGitHubAppConnection'),
+		getGitHubAppInstallationsForUser: operation(
+			'github.getGitHubAppInstallationsForUser',
 		),
 	},
 	insights: {
-		getInsightsReportsBySpace: operation('insights.getInsightsReportsBySpace'),
-		createInsightsReportBySpace: operation(
-			'insights.createInsightsReportBySpace',
-		),
-		createInsightsReportV1BySpace: operation(
-			'insights.createInsightsReportV1BySpace',
-		),
-		getInsightsReportByIdBySpace: operation(
-			'insights.getInsightsReportByIdBySpace',
-		),
-		modifyInsightsReportBySpace: operation(
-			'insights.modifyInsightsReportBySpace',
-		),
-		deleteInsightsReportBySpace: operation(
-			'insights.deleteInsightsReportBySpace',
-		),
+		getReports: operation('insights.getReports'),
+		createReport: operation('insights.createReport'),
+		getReport: operation('insights.getReport'),
+		updateReport: operation('insights.updateReport'),
+		deleteReport: operation('insights.deleteReport'),
 	},
 	machineroles: {
-		getAllMachineRolesBySpace: operation(
-			'machineroles.getAllMachineRolesBySpace',
-		),
-		getAllMachineRolesV1BySpace: operation(
-			'machineroles.getAllMachineRolesV1BySpace',
-		),
+		getAllMachineRoles: operation('machineroles.getAllMachineRoles'),
 	},
-	nuget: {
-		uploadNugetPackageBySpace: operation('nuget.uploadNugetPackageBySpace'),
-	},
+	nuget: { uploadNugetPackage: operation('nuget.uploadNugetPackage') },
 	observability: {
-		registerKubernetesMonitorBySpace_Legacy0: operation(
-			'observability.registerKubernetesMonitorBySpace_Legacy0',
+		registerKubernetesMonitor: operation(
+			'observability.registerKubernetesMonitor',
 		),
-		registerKubernetesMonitorBySpace: operation(
-			'observability.registerKubernetesMonitorBySpace',
-		),
-		getKubernetesMonitorByIdBySpace: operation(
-			'observability.getKubernetesMonitorByIdBySpace',
-		),
-		deleteKubernetesMonitorByIdBySpace: operation(
-			'observability.deleteKubernetesMonitorByIdBySpace',
-		),
+		getKubernetesMonitor: operation('observability.getKubernetesMonitor'),
+		deleteKubernetesMonitor: operation('observability.deleteKubernetesMonitor'),
 	},
 	parentEnvironments: {
-		createParentEnvironmentBySpace: operation(
-			'parentEnvironments.createParentEnvironmentBySpace',
-		),
-		modifyParentEnvironmentBySpace: operation(
-			'parentEnvironments.modifyParentEnvironmentBySpace',
-		),
-		getParentEnvironmentBySpace: operation(
-			'parentEnvironments.getParentEnvironmentBySpace',
-		),
-		deleteParentEnvironmentBySpace: operation(
-			'parentEnvironments.deleteParentEnvironmentBySpace',
-		),
+		create: operation('parentEnvironments.create'),
+		update: operation('parentEnvironments.update'),
+		get: operation('parentEnvironments.get'),
+		delete: operation('parentEnvironments.delete'),
 	},
 	processtemplates: {
-		getProcessTemplateByVersionMaskBySpace: operation(
-			'processtemplates.getProcessTemplateByVersionMaskBySpace',
+		getProcessTemplateByVersionMask: operation(
+			'processtemplates.getProcessTemplateByVersionMask',
 		),
 	},
 	progression: {
-		getRunbookProgressionTaskRunsBySpace: operation(
-			'progression.getRunbookProgressionTaskRunsBySpace',
+		getRunbookProgressionTaskRuns: operation(
+			'progression.getRunbookProgressionTaskRuns',
 		),
-		getRunbookProgressionBySpace: operation(
-			'progression.getRunbookProgressionBySpace',
-		),
-		getProjectProgressionBySpace_Legacy0: operation(
-			'progression.getProjectProgressionBySpace_Legacy0',
-		),
+		getRunbookProgression: operation('progression.getRunbookProgression'),
 	},
 	proxies: {
-		getProxiesBySpace: operation('proxies.getProxiesBySpace'),
-		createProxyBySpace: operation('proxies.createProxyBySpace'),
-		getAllProxiesBySpace: operation('proxies.getAllProxiesBySpace'),
-		getProxyByIdBySpace: operation('proxies.getProxyByIdBySpace'),
-		modifyProxyBySpace: operation('proxies.modifyProxyBySpace'),
-		deleteProxyBySpace: operation('proxies.deleteProxyBySpace'),
+		get: operation('proxies.get'),
+		create: operation('proxies.create'),
+		getAllProxies: operation('proxies.getAllProxies'),
+		getById: operation('proxies.getById'),
+		update: operation('proxies.update'),
+		delete: operation('proxies.delete'),
 	},
 	reporting: {
-		getDeploymentsXmlReportBySpace: operation(
-			'reporting.getDeploymentsXmlReportBySpace',
-		),
+		getDeploymentsXmlReport: operation('reporting.getDeploymentsXmlReport'),
 	},
-	retentionpolicies: {
-		getDefaultRetentionPolicyByTypeBySpace: operation(
-			'retentionpolicies.getDefaultRetentionPolicyByTypeBySpace',
+	retentionPolicies: {
+		getDefaultRetentionPolicyByType: operation(
+			'retentionPolicies.getDefaultRetentionPolicyByType',
 		),
-		modifyDefaultRetentionPolicyBySpace: operation(
-			'retentionpolicies.modifyDefaultRetentionPolicyBySpace',
+		updateDefaultRetentionPolicy: operation(
+			'retentionPolicies.updateDefaultRetentionPolicy',
 		),
 	},
 	runbookProcesses: {
-		getRunbookProcessesBySpace: operation(
-			'runbookProcesses.getRunbookProcessesBySpace',
-		),
-		getRunbookProcessByIdBySpace: operation(
-			'runbookProcesses.getRunbookProcessByIdBySpace',
-		),
-		modifyRunbookProcessInDatabase_LegacyInferProjectBySpace: operation(
-			'runbookProcesses.modifyRunbookProcessInDatabase_LegacyInferProjectBySpace',
-		),
-		getRunbookProcessSnapshotTemplate_LegacyInferProjectBySpace: operation(
-			'runbookProcesses.getRunbookProcessSnapshotTemplate_LegacyInferProjectBySpace',
-		),
+		get: operation('runbookProcesses.get'),
+		getRunbookProcess: operation('runbookProcesses.getRunbookProcess'),
 	},
-	runbookruns: {
-		deleteRunbookRunBySpace: operation('runbookruns.deleteRunbookRunBySpace'),
-	},
-	runbooksnapshots: {
-		deleteRunbookSnapshot_LegacyInferProjectBySpace: operation(
-			'runbooksnapshots.deleteRunbookSnapshot_LegacyInferProjectBySpace',
-		),
-	},
-	scopeduserroles: {
-		getScopedUserRolesBySpace: operation(
-			'scopeduserroles.getScopedUserRolesBySpace',
-		),
-		createScopedUserRoleBySpace: operation(
-			'scopeduserroles.createScopedUserRoleBySpace',
-		),
-		getScopedUserRoleByIdBySpace: operation(
-			'scopeduserroles.getScopedUserRoleByIdBySpace',
-		),
-		modifyScopedUserRoleBySpace: operation(
-			'scopeduserroles.modifyScopedUserRoleBySpace',
-		),
-		deleteScopedUserRoleBySpace: operation(
-			'scopeduserroles.deleteScopedUserRoleBySpace',
-		),
+	runbookruns: { deleteRunbookRun: operation('runbookruns.deleteRunbookRun') },
+	scopedUserRoles: {
+		get: operation('scopedUserRoles.get'),
+		create: operation('scopedUserRoles.create'),
+		getById: operation('scopedUserRoles.getById'),
+		update: operation('scopedUserRoles.update'),
+		delete: operation('scopedUserRoles.delete'),
 	},
 	subscriptions: {
-		getSubscriptionsBySpace: operation('subscriptions.getSubscriptionsBySpace'),
-		createSubscriptionBySpace: operation(
-			'subscriptions.createSubscriptionBySpace',
-		),
-		getAllSubscriptionsBySpace: operation(
-			'subscriptions.getAllSubscriptionsBySpace',
-		),
-		getSubscriptionByIdBySpace: operation(
-			'subscriptions.getSubscriptionByIdBySpace',
-		),
-		modifySubscriptionBySpace: operation(
-			'subscriptions.modifySubscriptionBySpace',
-		),
-		deleteSubscriptionBySpace: operation(
-			'subscriptions.deleteSubscriptionBySpace',
-		),
-	},
-	teammembership: {
-		getTeamMembershipByUserIdBySpace_Legacy0: operation(
-			'teammembership.getTeamMembershipByUserIdBySpace_Legacy0',
-		),
-		getTeamMembershipPreviewBySpace: operation(
-			'teammembership.getTeamMembershipPreviewBySpace',
-		),
+		get: operation('subscriptions.get'),
+		create: operation('subscriptions.create'),
+		getAllSubscriptions: operation('subscriptions.getAllSubscriptions'),
+		getById: operation('subscriptions.getById'),
+		update: operation('subscriptions.update'),
+		delete: operation('subscriptions.delete'),
 	},
 	tenantvariables: {
-		getAllTenantVariablesBySpace: operation(
-			'tenantvariables.getAllTenantVariablesBySpace',
-		),
+		getAllTenantVariables: operation('tenantvariables.getAllTenantVariables'),
 	},
 	variables: {
-		getAllVariablesBySpace: operation('variables.getAllVariablesBySpace'),
-		getVariableNamesBySpace: operation('variables.getVariableNamesBySpace'),
-		getVariableSetPreviewBySpace: operation(
-			'variables.getVariableSetPreviewBySpace',
-		),
-		getVariableSetBySpace: operation('variables.getVariableSetBySpace'),
-		modifyVariableSetBySpace: operation('variables.modifyVariableSetBySpace'),
+		getAllVariables: operation('variables.getAllVariables'),
+		getNames: operation('variables.getNames'),
+		getSetPreview: operation('variables.getSetPreview'),
+		getSet: operation('variables.getSet'),
+		updateSet: operation('variables.updateSet'),
 	},
 	workertaskleases: {
-		getWorkerTaskLeasesBySpace: operation(
-			'workertaskleases.getWorkerTaskLeasesBySpace',
-		),
+		getWorkerTaskLeases: operation('workertaskleases.getWorkerTaskLeases'),
 	},
-	serverstatus: {
-		getServerStatus: operation('serverstatus.getServerStatus'),
-		getServerDocumentCounts: operation('serverstatus.getServerDocumentCounts'),
+	serverStatus: {
+		get: operation('serverStatus.get'),
+		getServerDocumentCounts: operation('serverStatus.getServerDocumentCounts'),
 		triggerGarbageCollection: operation(
-			'serverstatus.triggerGarbageCollection',
+			'serverStatus.triggerGarbageCollection',
 		),
-		triggerGarbageCollectionV1: operation(
-			'serverstatus.triggerGarbageCollectionV1',
-		),
-		getServerStatusHealth: operation('serverstatus.getServerStatusHealth'),
+		getHealth: operation('serverStatus.getHealth'),
 	},
 };

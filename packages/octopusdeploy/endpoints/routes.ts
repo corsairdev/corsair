@@ -10,7 +10,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.list': {
+	'actionTemplates.list': {
 		path: '/api/{spaceId}/actiontemplates',
 		method: 'GET',
 		riskLevel: 'read',
@@ -21,7 +21,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.get': {
+	'actionTemplates.get': {
 		path: '/api/{spaceId}/actiontemplates/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -209,7 +209,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'libraryvariablesets.list': {
+	'libraryVariableSets.list': {
 		path: '/api/{spaceId}/libraryvariablesets',
 		method: 'GET',
 		riskLevel: 'read',
@@ -220,7 +220,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'libraryvariablesets.get': {
+	'libraryVariableSets.get': {
 		path: '/api/{spaceId}/libraryvariablesets/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -253,7 +253,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machinepolicies.list': {
+	'machinePolicies.list': {
 		path: '/api/{spaceId}/machinepolicies',
 		method: 'GET',
 		riskLevel: 'read',
@@ -264,7 +264,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machinepolicies.get': {
+	'machinePolicies.get': {
 		path: '/api/{spaceId}/machinepolicies/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -297,7 +297,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projectgroups.list': {
+	'projectGroups.list': {
 		path: '/api/{spaceId}/projectgroups',
 		method: 'GET',
 		riskLevel: 'read',
@@ -308,7 +308,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projectgroups.get': {
+	'projectGroups.get': {
 		path: '/api/{spaceId}/projectgroups/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -341,7 +341,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projecttriggers.list': {
+	'projectTriggers.list': {
 		path: '/api/{spaceId}/projecttriggers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -352,7 +352,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projecttriggers.get': {
+	'projectTriggers.get': {
 		path: '/api/{spaceId}/projecttriggers/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -473,7 +473,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tagsets.list': {
+	'tagSets.list': {
 		path: '/api/{spaceId}/tagsets',
 		method: 'GET',
 		riskLevel: 'read',
@@ -484,7 +484,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tagsets.get': {
+	'tagSets.get': {
 		path: '/api/{spaceId}/tagsets/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -584,7 +584,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workerpools.list': {
+	'workerPools.list': {
 		path: '/api/{spaceId}/workerpools',
 		method: 'GET',
 		riskLevel: 'read',
@@ -595,7 +595,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workerpools.get': {
+	'workerPools.get': {
 		path: '/api/{spaceId}/workerpools/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -650,7 +650,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.getAccountsBySpace': {
+	'accounts.get': {
 		path: '/api/{spaceId}/accounts',
 		method: 'GET',
 		riskLevel: 'read',
@@ -661,7 +661,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.createAccountBySpace': {
+	'accounts.create': {
 		path: '/api/{spaceId}/accounts',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -672,7 +672,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.getAllAccountsBySpace': {
+	'accounts.getAllAccounts': {
 		path: '/api/{spaceId}/accounts/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -683,7 +683,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.modifyAccountBySpace': {
+	'accounts.update': {
 		path: '/api/{spaceId}/accounts/{accountId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -694,7 +694,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.getAccountByIdBySpace': {
+	'accounts.getById': {
 		path: '/api/{spaceId}/accounts/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -705,7 +705,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.deleteAccountBySpace': {
+	'accounts.delete': {
 		path: '/api/{spaceId}/accounts/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -716,7 +716,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'accounts.getAccountCertificateBySpace': {
+	'accounts.getCertificate': {
 		path: '/api/{spaceId}/accounts/{id}/pk',
 		method: 'GET',
 		riskLevel: 'read',
@@ -728,7 +728,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.getAzureResourceGroupsListBySpace': {
+	'accounts.getAzureResourceGroupsList': {
 		path: '/api/{spaceId}/accounts/{id}/resourceGroups',
 		method: 'GET',
 		riskLevel: 'read',
@@ -739,7 +739,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.getAzureStorageAccountsListBySpace': {
+	'accounts.getAzureStorageAccountsList': {
 		path: '/api/{spaceId}/accounts/{id}/storageAccounts',
 		method: 'GET',
 		riskLevel: 'read',
@@ -750,7 +750,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.getAccountUsageBySpace': {
+	'accounts.getUsage': {
 		path: '/api/{spaceId}/accounts/{id}/usages',
 		method: 'GET',
 		riskLevel: 'read',
@@ -761,18 +761,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'accounts.deleteAccountV1BySpace': {
-		path: '/api/{spaceId}/accounts/{id}/v1',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Delete an existing Account.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'accounts.getAzureWebSitesListBySpace': {
+	'accounts.getAzureWebSitesList': {
 		path: '/api/{spaceId}/accounts/{id}/websites',
 		method: 'GET',
 		riskLevel: 'read',
@@ -783,10 +772,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.createActionTemplateBySpace': {
+	'actionTemplates.create': {
 		path: '/api/{spaceId}/actiontemplates',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create an Action Template.',
 		fixed: {},
 		status: 201,
@@ -794,7 +783,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.getAllActionTemplatesBySpace': {
+	'actionTemplates.getAllActionTemplates': {
 		path: '/api/{spaceId}/actiontemplates/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -805,7 +794,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.getActionTemplateCategoriesBySpace': {
+	'actionTemplates.getCategories': {
 		path: '/api/{spaceId}/actiontemplates/categories',
 		method: 'GET',
 		riskLevel: 'read',
@@ -816,7 +805,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.searchActionTemplatesBySpace': {
+	'actionTemplates.search': {
 		path: '/api/{spaceId}/actiontemplates/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -827,10 +816,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.modifyActionTemplateBySpace': {
+	'actionTemplates.update': {
 		path: '/api/{spaceId}/actiontemplates/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Modify an existing action template.',
 		fixed: {},
 		status: 200,
@@ -838,7 +827,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actionTemplates.deleteActionTemplateByIdBySpace': {
+	'actionTemplates.delete': {
 		path: '/api/{spaceId}/actionTemplates/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -849,7 +838,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'actiontemplates.updateActionTemplateActionsBySpace': {
+	'actionTemplates.updateActions': {
 		path: '/api/{spaceId}/actiontemplates/{id}/actionsUpdate',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -861,7 +850,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.getActionTemplateLogoBySpace': {
+	'actionTemplates.getLogo': {
 		path: '/api/{spaceId}/actiontemplates/{id}/logo',
 		method: 'GET',
 		riskLevel: 'read',
@@ -873,21 +862,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.modifyActionTemplateLogoBySpace': {
-		path: '/api/{spaceId}/actiontemplates/{id}/logo',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Update the action template logo.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'multipart',
-	},
-	'actiontemplates.modifyActionTemplateLogoBySpaceUsingPut': {
+	'actionTemplates.updateLogo': {
 		path: '/api/{spaceId}/actiontemplates/{id}/logo',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update the action template logo.',
 		fixed: {},
 		status: 200,
@@ -895,7 +873,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'multipart',
 	},
-	'actiontemplates.getActionTemplateUsagesBySpace': {
+	'actionTemplates.getUsages': {
 		path: '/api/{spaceId}/actiontemplates/{id}/usage',
 		method: 'GET',
 		riskLevel: 'read',
@@ -906,29 +884,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'actiontemplates.getActionTemplateByIdV1BySpace': {
-		path: '/api/{spaceId}/actiontemplates/{id}/v1',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get an Action Template by ID.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'actionTemplates.deleteActionTemplateByIdV1BySpace': {
-		path: '/api/{spaceId}/actionTemplates/{id}/v1',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Delete an existing Action Template and all its versions.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'actiontemplates.getAllActionTemplateVersionsBySpace': {
+	'actionTemplates.getAllActionTemplateVersions': {
 		path: '/api/{spaceId}/actiontemplates/{id}/versions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -939,7 +895,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'approvalrules.listApprovalRulesBySpace': {
+	'approvalRules.list': {
 		path: '/api/{spaceId}/approvalrules',
 		method: 'GET',
 		riskLevel: 'read',
@@ -950,7 +906,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'approvalrules.createApprovalRuleBySpace': {
+	'approvalRules.create': {
 		path: '/api/{spaceId}/approvalrules',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -962,7 +918,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'approvalrules.getApprovalRuleByIdBySpace': {
+	'approvalRules.get': {
 		path: '/api/{spaceId}/approvalrules/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -973,7 +929,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'approvalrules.modifyApprovalRuleBySpace': {
+	'approvalRules.update': {
 		path: '/api/{spaceId}/approvalrules/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -985,7 +941,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'approvalrules.deleteApprovalRuleBySpace': {
+	'approvalRules.delete': {
 		path: '/api/{spaceId}/approvalrules/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -996,7 +952,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'servertaskapprovals.listApprovalsBySpace': {
+	'servertaskapprovals.listApprovals': {
 		path: '/api/{spaceId}/servertaskapprovals/{serverTaskApprovalId}/approvals',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1007,7 +963,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'servertaskapprovals.createApprovalBySpace': {
+	'servertaskapprovals.createApproval': {
 		path: '/api/{spaceId}/servertaskapprovals/{serverTaskApprovalId}/approvals',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1018,10 +974,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'artifacts.createArtifactBySpace': {
+	'artifacts.create': {
 		path: '/api/{spaceId}/artifacts',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new artifact.',
 		fixed: {},
 		status: 201,
@@ -1029,10 +985,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'artifacts.modifyArtifactBySpace': {
+	'artifacts.update': {
 		path: '/api/{spaceId}/artifacts/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Modify an existing artifact.',
 		fixed: {},
 		status: 200,
@@ -1040,7 +996,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'artifacts.deleteArtifactBySpace': {
+	'artifacts.delete': {
 		path: '/api/{spaceId}/artifacts/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1051,7 +1007,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'artifacts.getArtifactContentBySpace': {
+	'artifacts.getContent': {
 		path: '/api/{spaceId}/artifacts/{id}/content',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1062,7 +1018,7 @@ export const routes = {
 		reply: 'binary',
 		encoding: 'json',
 	},
-	'artifacts.updateArtifactContentBySpace': {
+	'artifacts.updateContent': {
 		path: '/api/{spaceId}/artifacts/{id}/content',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1071,9 +1027,9 @@ export const routes = {
 		status: 204,
 		form: false,
 		reply: 'empty',
-		encoding: 'json',
+		encoding: 'raw',
 	},
-	'buildInformation.getAllBuildInformationBySpace': {
+	'buildInformation.getAllBuildInformation': {
 		path: '/api/{spaceId}/build-information',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1084,10 +1040,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildInformation.createBuildInformationBySpace': {
+	'buildInformation.create': {
 		path: '/api/{spaceId}/build-information',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Create or update a specific build information record describing the vcs information for a given package.',
 		fixed: {},
@@ -1096,7 +1052,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildInformation.bulkDeleteBuildInformationBySpace': {
+	'buildInformation.bulkDeleteBuildInformation': {
 		path: '/api/{spaceId}/build-information/bulk',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1107,7 +1063,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'buildInformation.getBuildInformationByIdBySpace': {
+	'buildInformation.get': {
 		path: '/api/{spaceId}/build-information/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1119,7 +1075,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'buildInformation.deleteBuildInformationBySpace': {
+	'buildInformation.delete': {
 		path: '/api/{spaceId}/build-information/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1130,7 +1086,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'certificates.createCertificateBySpace': {
+	'certificates.create': {
 		path: '/api/{spaceId}/certificates',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1141,7 +1097,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'certificates.getAllCertificatesBySpace': {
+	'certificates.getAllCertificates': {
 		path: '/api/{spaceId}/certificates/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1152,7 +1108,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'certificates.createSelfSignedCertificateBySpace': {
+	'certificates.createSelfSignedCertificate': {
 		path: '/api/{spaceId}/certificates/generate',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1163,7 +1119,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'certificates.getCertificatesV2BySpace': {
+	'certificates.getV': {
 		path: '/api/{spaceId}/certificates/v2',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1174,7 +1130,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'certificates.modifyCertificateBySpace': {
+	'certificates.update': {
 		path: '/api/{spaceId}/certificates/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1185,7 +1141,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'certificates.deleteCertificateBySpace': {
+	'certificates.delete': {
 		path: '/api/{spaceId}/certificates/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1196,7 +1152,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'certificates.archiveCertificateBySpace': {
+	'certificates.archiveCertificate': {
 		path: '/api/{spaceId}/certificates/{id}/archive',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1207,7 +1163,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'certificates.exportCertificateBySpace': {
+	'certificates.export': {
 		path: '/api/{spaceId}/certificates/{id}/export',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1218,7 +1174,7 @@ export const routes = {
 		reply: 'binary',
 		encoding: 'json',
 	},
-	'certificates.replaceCertificateBySpace': {
+	'certificates.replace': {
 		path: '/api/{spaceId}/certificates/{id}/replace',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1229,7 +1185,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'certificates.unarchiveCertificateBySpace': {
+	'certificates.unarchiveCertificate': {
 		path: '/api/{spaceId}/certificates/{id}/unarchive',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1240,7 +1196,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'certificates.getCertificateUsagesBySpace': {
+	'certificates.getUsages': {
 		path: '/api/{spaceId}/certificates/{id}/usages',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1251,18 +1207,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'channels.createChannel_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/channels',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create a Channel.',
-		fixed: {},
-		status: 201,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'channels.getAllChannelsBySpace': {
+	'channels.getAllChannels': {
 		path: '/api/{spaceId}/channels/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1273,9 +1218,9 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'channels.testChannelVersionRulesBySpace': {
+	'channels.testChannelVersionRules': {
 		path: '/api/{spaceId}/channels/rule-test',
-		method: 'GET',
+		method: 'POST',
 		riskLevel: 'read',
 		description:
 			'Perform Channel version rule test against provided Package version.',
@@ -1285,63 +1230,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'channels.testChannelVersionRulesBySpaceUsingPost': {
-		path: '/api/{spaceId}/channels/rule-test',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description:
-			'Perform Channel version rule test against provided Package version.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'channels.testChannelVersionRulesV1BySpace': {
-		path: '/api/{spaceId}/channels/rule-test/v1',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Test Channel version rules.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'channels.testChannelVersionRulesV1BySpaceUsingPost': {
-		path: '/api/{spaceId}/channels/rule-test/v1',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Test Channel version rules.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'channels.modifyChannel_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/channels/{id}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Update an existing Channel.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'channels.deleteChannel_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/channels/{id}',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Delete a ChannelResource by ID.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'projects.getChannelsBySpace': {
+	'projects.getChannels': {
 		path: '/api/{spaceId}/projects/{projectId}/channels',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1353,10 +1242,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.createChannelBySpace': {
+	'projects.createChannel': {
 		path: '/api/{spaceId}/projects/{projectId}/channels',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a Channel.',
 		fixed: {},
 		status: 200,
@@ -1364,7 +1253,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboard.getDashboardBySpace': {
+	'dashboard.get': {
 		path: '/api/{spaceId}/dashboard',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1375,7 +1264,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboard.getDynamicDashboardBySpace': {
+	'dashboard.getDynamicDashboard': {
 		path: '/api/{spaceId}/dashboard/dynamic',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1387,7 +1276,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboardconfiguration.getDashboardConfigurationBySpace': {
+	'dashboardConfiguration.get': {
 		path: '/api/{spaceId}/dashboardconfiguration',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1398,10 +1287,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'dashboardconfiguration.modifyDashboardConfigurationBySpace': {
+	'dashboardConfiguration.update': {
 		path: '/api/{spaceId}/dashboardconfiguration',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Modify dashboard configuration.',
 		fixed: {},
 		status: 200,
@@ -1409,7 +1298,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'deployments.createDeploymentFreezeOverrideBySpace': {
+	'deployments.createFreezeOverride': {
 		path: '/api/{spaceId}/deployments/override',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1420,7 +1309,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'deploymentprocesses.getReleaseSnapshotTemplateBySpace': {
+	'deploymentprocesses.getReleaseSnapshotTemplate': {
 		path: '/api/{spaceId}/deploymentprocesses/{deploymentProcessId}/template',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1431,7 +1320,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.getDeploymentProcessInDatabaseBySpace': {
+	'projects.getDeploymentProcess': {
 		path: '/api/{spaceId}/projects/{projectId}/deploymentprocesses',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1442,7 +1331,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.modifyDeploymentProcessInDatabaseBySpace': {
+	'projects.updateDeploymentProcess': {
 		path: '/api/{spaceId}/projects/{projectId}/deploymentprocesses',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1453,18 +1342,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'deployments.createDeploymentV1BySpace': {
-		path: '/api/{spaceId}/deployments/v1',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create a Deployment.',
-		fixed: {},
-		status: 201,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'deployments.deleteDeploymentBySpace': {
+	'deployments.delete': {
 		path: '/api/{spaceId}/deployments/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1475,7 +1353,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'projects.getDeploymentSettingsInDatabaseBySpace': {
+	'projects.getDeploymentSettings': {
 		path: '/api/{spaceId}/projects/{projectId}/deploymentsettings',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1486,7 +1364,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.modifyDeploymentSettingsInDatabaseBySpace': {
+	'projects.updateDeploymentSettings': {
 		path: '/api/{spaceId}/projects/{projectId}/deploymentsettings',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1497,7 +1375,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machines.createDeploymentTargetBySpace': {
+	'machines.createDeploymentTarget': {
 		path: '/api/{spaceId}/machines',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1508,7 +1386,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machines.getAllDeploymentTargetsBySpace': {
+	'machines.getAllDeploymentTargets': {
 		path: '/api/{spaceId}/machines/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1519,18 +1397,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machines.getAllDeploymentTargetsV1BySpace': {
-		path: '/api/{spaceId}/machines/all/v1',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get a list of Deployment Targets.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'machines.getDeploymentTargetsSummaryBySpace': {
+	'machines.getDeploymentTargetsSummary': {
 		path: '/api/{spaceId}/machines/summary',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1542,7 +1409,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machines.getDeploymentTargetsV2BySpace': {
+	'machines.getDeploymentTargetsV': {
 		path: '/api/{spaceId}/machines/v2',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1553,7 +1420,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machines.deleteDeploymentTargetBySpace': {
+	'machines.deleteDeploymentTarget': {
 		path: '/api/{spaceId}/machines/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1564,7 +1431,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'machines.getLatestDeploymentPerProjectForDeploymentTargetBySpace': {
+	'machines.getLatestDeploymentPerProjectForDeploymentTarget': {
 		path: '/api/{spaceId}/machines/{id}/latestdeployments',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1576,7 +1443,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machines.getTasksForDeploymentTargetBySpace': {
+	'machines.getTasksForDeploymentTarget': {
 		path: '/api/{spaceId}/machines/{id}/tasks',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1587,7 +1454,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machines.modifyDeploymentTargetBySpace': {
+	'machines.updateDeploymentTarget': {
 		path: '/api/{spaceId}/machines/{machineid}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1598,7 +1465,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machines.getVariablesScopedToSingleDeploymentTargetBySpace': {
+	'machines.getVariablesScopedToSingleDeploymentTarget': {
 		path: '/api/{spaceId}/machines/{machineId}/singlyScopedVariableDetails',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1610,7 +1477,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'deploymenttargettags.getDeploymentTargetTagsBySpace': {
+	'deploymenttargettags.getDeploymentTargetTags': {
 		path: '/api/{spaceId}/deploymenttargettags',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1622,10 +1489,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'deploymenttargettags.createDeploymentTargetTagBySpace': {
+	'deploymenttargettags.createDeploymentTargetTag': {
 		path: '/api/{spaceId}/deploymenttargettags',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new DeploymentTargetTag.',
 		fixed: {},
 		status: 201,
@@ -1633,7 +1500,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'deploymentTargetTags.getDeploymentTargetTagByTagBySpace': {
+	'deploymentTargetTags.getByTag': {
 		path: '/api/{spaceId}/deploymentTargetTags/{tag}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1644,7 +1511,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'deploymenttargettags.deleteDeploymentTargetTagBySpace': {
+	'deploymenttargettags.deleteDeploymentTargetTag': {
 		path: '/api/{spaceId}/deploymenttargettags/{tag}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1655,10 +1522,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'environments.createEnvironmentBySpace': {
+	'environments.create': {
 		path: '/api/{spaceId}/environments',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new environment.',
 		fixed: {},
 		status: 201,
@@ -1666,7 +1533,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'environments.getAllEnvironmentsBySpace': {
+	'environments.getAllEnvironments': {
 		path: '/api/{spaceId}/environments/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1677,21 +1544,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'environments.getAllEnvironmentsV1BySpace': {
-		path: '/api/{spaceId}/environments/all/v1',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get a list of Environments.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'environments.sortEnvironmentsBySpace': {
+	'environments.sortEnvironments': {
 		path: '/api/{spaceId}/environments/sortorder',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Set Environment sort order.',
 		fixed: {},
 		status: 200,
@@ -1699,7 +1555,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'environments.getEnvironmentsSummaryBySpace': {
+	'environments.getSummary': {
 		path: '/api/{spaceId}/environments/summary',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1711,7 +1567,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'environments.getEnvironmentsSummaryV2BySpace': {
+	'environments.getSummaryV': {
 		path: '/api/{spaceId}/environments/summary/v2',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1723,18 +1579,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'environments.getEnvironmentsV1BySpace': {
-		path: '/api/{spaceId}/environments/v1',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get a list of Environments.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'environments.getEnvironmentsV2BySpace': {
+	'environments.getV': {
 		path: '/api/{spaceId}/environments/v2',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1745,7 +1590,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'environments.modifyEnvironmentBySpace': {
+	'environments.update': {
 		path: '/api/{spaceId}/environments/{environmentId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1756,7 +1601,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'environments.getEnvironmentMetadataBySpace': {
+	'environments.getMetadata': {
 		path: '/api/{spaceId}/environments/{environmentId}/metadata',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1768,7 +1613,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'environments.getVariablesScopedToSingleEnvironmentBySpace': {
+	'environments.getVariablesScopedToSingleEnvironment': {
 		path: '/api/{spaceId}/environments/{environmentId}/singlyScopedVariableDetails',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1780,7 +1625,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'environments.deleteDeploymentEnvironmentBySpace': {
+	'environments.deleteDeploymentEnvironment': {
 		path: '/api/{spaceId}/environments/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1791,7 +1636,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'environments.getEnvironmentMachinesBySpace': {
+	'environments.getMachines': {
 		path: '/api/{spaceId}/environments/{id}/machines',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1803,7 +1648,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'environments.getDeploymentEnvironmentV2BySpace': {
+	'environments.getDeploymentEnvironmentV': {
 		path: '/api/{spaceId}/environments/{id}/v2',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1815,7 +1660,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.getProjectEnvironmentsBySpace': {
+	'projects.getEnvironments': {
 		path: '/api/{spaceId}/projects/{projectId}/environments',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1826,7 +1671,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'events.getEventsBySpace': {
+	'events.get': {
 		path: '/api/{spaceId}/events',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1834,10 +1679,10 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'csv',
 		encoding: 'json',
 	},
-	'events.getEventAgentsBySpace': {
+	'events.getAgents': {
 		path: '/api/{spaceId}/events/agents',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1848,7 +1693,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'events.getEventCategoriesBySpace': {
+	'events.getCategories': {
 		path: '/api/{spaceId}/events/categories',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1859,7 +1704,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'events.getEventDocumentTypesBySpace': {
+	'events.getDocumentTypes': {
 		path: '/api/{spaceId}/events/documenttypes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1870,7 +1715,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'events.getEventGroupsBySpace': {
+	'events.getGroups': {
 		path: '/api/{spaceId}/events/groups',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1881,7 +1726,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'events.getEventBySpace': {
+	'events.getById': {
 		path: '/api/{spaceId}/events/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1892,7 +1737,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'feeds.createFeedBySpace': {
+	'feeds.create': {
 		path: '/api/{spaceId}/feeds',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1903,7 +1748,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'feeds.getAllFeedsBySpace': {
+	'feeds.getAllFeeds': {
 		path: '/api/{spaceId}/feeds/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1914,7 +1759,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'feeds.getFeedStatsBySpace': {
+	'feeds.getStats': {
 		path: '/api/{spaceId}/feeds/stats',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1925,7 +1770,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'feeds.modifyFeedBySpace': {
+	'feeds.update': {
 		path: '/api/{spaceId}/feeds/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1936,7 +1781,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'feeds.deleteFeedBySpace': {
+	'feeds.delete': {
 		path: '/api/{spaceId}/feeds/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -1947,7 +1792,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'github.getGitHubAppConnectionsBySpace': {
+	'github.getGitHubAppConnections': {
 		path: '/api/{spaceId}/github/connections',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1958,7 +1803,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'github.createGitHubAppConnectionBySpace': {
+	'github.createGitHubAppConnection': {
 		path: '/api/{spaceId}/github/connections',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -1969,7 +1814,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'github.getGitHubAppConnectionByIdBySpace': {
+	'github.getGitHubAppConnection': {
 		path: '/api/{spaceId}/github/connections/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -1980,7 +1825,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'github.modifyGitHubAppConnectionBySpace': {
+	'github.updateGitHubAppConnection': {
 		path: '/api/{spaceId}/github/connections/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -1992,7 +1837,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'github.deleteGitHubAppConnectionByIdBySpace': {
+	'github.deleteGitHubAppConnection': {
 		path: '/api/{spaceId}/github/connections/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2003,7 +1848,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'github.getGitHubAppInstallationsForUserBySpace': {
+	'github.getGitHubAppInstallationsForUser': {
 		path: '/api/{spaceId}/github/installations',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2015,7 +1860,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'insights.getInsightsReportsBySpace': {
+	'insights.getReports': {
 		path: '/api/{spaceId}/insights/reports',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2026,10 +1871,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'insights.createInsightsReportBySpace': {
+	'insights.createReport': {
 		path: '/api/{spaceId}/insights/reports',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create an Insights Report.',
 		fixed: {},
 		status: 200,
@@ -2037,18 +1882,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'insights.createInsightsReportV1BySpace': {
-		path: '/api/{spaceId}/insights/reports/v1',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create an Insights Report.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'insights.getInsightsReportByIdBySpace': {
+	'insights.getReport': {
 		path: '/api/{spaceId}/insights/reports/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2059,10 +1893,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'insights.modifyInsightsReportBySpace': {
+	'insights.updateReport': {
 		path: '/api/{spaceId}/insights/reports/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update an existing Insights Report.',
 		fixed: {},
 		status: 200,
@@ -2070,7 +1904,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'insights.deleteInsightsReportBySpace': {
+	'insights.deleteReport': {
 		path: '/api/{spaceId}/insights/reports/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2081,7 +1915,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'interruptions.getInterruptionResponsibleUserBySpace': {
+	'interruptions.getResponsibleUser': {
 		path: '/api/{spaceId}/interruptions/{id}/responsible',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2093,10 +1927,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'interruptions.takeResponsibilityForInterruptionBySpace': {
+	'interruptions.takeResponsibility': {
 		path: '/api/{spaceId}/interruptions/{id}/responsible',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Allow the current user to take responsibility for this interruption.',
 		fixed: {},
@@ -2105,7 +1939,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'interruptions.submitInterruptionBySpace': {
+	'interruptions.submitInterruption': {
 		path: '/api/{spaceId}/interruptions/{id}/submit',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2116,7 +1950,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.createInvitationBySpace': {
+	'users.createInvitation': {
 		path: '/api/{spaceId}/users/invitations',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2128,7 +1962,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getInvitationByIdBySpace': {
+	'users.getInvitation': {
 		path: '/api/{spaceId}/users/invitations/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2139,10 +1973,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'libraryvariablesets.createLibraryVariableSetsBySpace': {
+	'libraryVariableSets.create': {
 		path: '/api/{spaceId}/libraryvariablesets',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new library variable set.',
 		fixed: {},
 		status: 201,
@@ -2150,7 +1984,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'libraryvariablesets.getAllLibraryVariableSetsBySpace': {
+	'libraryVariableSets.getAllLibraryVariableSets': {
 		path: '/api/{spaceId}/libraryvariablesets/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2161,29 +1995,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'libraryvariablesets.getAllLibraryVariableSetsV1BySpace': {
-		path: '/api/{spaceId}/libraryvariablesets/all/v1',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get a list of Library Variable Sets (unpaginated).',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'libraryvariablesets.getAllLibraryVariableSetsV1BySpaceUsingPost': {
-		path: '/api/{spaceId}/libraryvariablesets/all/v1',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Get a list of Library Variable Sets (unpaginated).',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'libraryvariablesets.modifyLibraryVariableSetBySpace': {
+	'libraryVariableSets.update': {
 		path: '/api/{spaceId}/libraryvariablesets/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2194,7 +2006,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'libraryvariablesets.deleteLibraryVariableSetBySpace': {
+	'libraryVariableSets.delete': {
 		path: '/api/{spaceId}/libraryvariablesets/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2205,7 +2017,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'libraryvariablesets.getLibraryVariableSetUsageBySpace': {
+	'libraryVariableSets.getUsage': {
 		path: '/api/{spaceId}/libraryvariablesets/{id}/usages',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2217,10 +2029,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'lifecycles.createLifecycleBySpace': {
+	'lifecycles.create': {
 		path: '/api/{spaceId}/lifecycles',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new Lifecycle.',
 		fixed: {},
 		status: 201,
@@ -2228,7 +2040,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'lifecycles.getAllLifecyclesBySpace': {
+	'lifecycles.getAllLifecycles': {
 		path: '/api/{spaceId}/lifecycles/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2240,7 +2052,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'lifecycles.getLifecyclePreviewsBySpace': {
+	'lifecycles.getPreviews': {
 		path: '/api/{spaceId}/lifecycles/previews',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2251,7 +2063,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'lifecycles.modifyLifecycleBySpace': {
+	'lifecycles.update': {
 		path: '/api/{spaceId}/lifecycles/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2262,7 +2074,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'lifecycles.deleteLifecycleBySpace': {
+	'lifecycles.delete': {
 		path: '/api/{spaceId}/lifecycles/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2273,7 +2085,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'lifecycles.getLifecyclePreviewBySpace': {
+	'lifecycles.getPreview': {
 		path: '/api/{spaceId}/lifecycles/{id}/preview',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2284,7 +2096,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'lifecycles.getProjectsByLifecycleBySpace': {
+	'lifecycles.getProjectsByLifecycle': {
 		path: '/api/{spaceId}/lifecycles/{id}/projects',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2295,7 +2107,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machinepolicies.createMachinePolicyBySpace': {
+	'machinePolicies.create': {
 		path: '/api/{spaceId}/machinepolicies',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2306,7 +2118,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machinepolicies.getAllMachinePoliciesBySpace': {
+	'machinePolicies.getAllMachinePolicies': {
 		path: '/api/{spaceId}/machinepolicies/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2317,7 +2129,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machinepolicies.getMachinePolicyTemplateBySpace': {
+	'machinePolicies.getTemplate': {
 		path: '/api/{spaceId}/machinepolicies/template',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2329,7 +2141,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machinepolicies.modifyMachinePolicyBySpace': {
+	'machinePolicies.update': {
 		path: '/api/{spaceId}/machinepolicies/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2340,7 +2152,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machinepolicies.deleteMachinePolicyBySpace': {
+	'machinePolicies.delete': {
 		path: '/api/{spaceId}/machinepolicies/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2351,7 +2163,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'machinepolicies.getMachinePolicyMachinesBySpace': {
+	'machinePolicies.getMachines': {
 		path: '/api/{spaceId}/machinepolicies/{id}/machines',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2363,18 +2175,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machinepolicies.deleteMachinePolicyV1BySpace': {
-		path: '/api/{spaceId}/machinepolicies/{id}/v1',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Delete the specified Machine Policy.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'machinepolicies.getMachinePolicyWorkersBySpace': {
+	'machinePolicies.getWorkers': {
 		path: '/api/{spaceId}/machinepolicies/{id}/workers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2386,7 +2187,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machineroles.getAllMachineRolesBySpace': {
+	'machineroles.getAllMachineRoles': {
 		path: '/api/{spaceId}/machineroles/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2398,19 +2199,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'machineroles.getAllMachineRolesV1BySpace': {
-		path: '/api/{spaceId}/machineroles/all/v1',
-		method: 'GET',
-		riskLevel: 'read',
-		description:
-			'Get all machine roles that have been defined in this Octopus installation.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'machines.getMachineConnectionBySpace': {
+	'machines.getConnection': {
 		path: '/api/{spaceId}/machines/{id}/connection',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2422,7 +2211,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'nuget.uploadNugetPackageBySpace': {
+	'nuget.uploadNugetPackage': {
 		path: '/api/{spaceId}/nuget/packages',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2434,18 +2223,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'multipart',
 	},
-	'observability.registerKubernetesMonitorBySpace_Legacy0': {
-		path: '/api/{spaceId}/observability/agents',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Register and trusts new Kubernetes Monitor.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'observability.registerKubernetesMonitorBySpace': {
+	'observability.registerKubernetesMonitor': {
 		path: '/api/{spaceId}/observability/kubernetes-monitors',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2456,7 +2234,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'observability.getKubernetesMonitorByIdBySpace': {
+	'observability.getKubernetesMonitor': {
 		path: '/api/{spaceId}/observability/kubernetes-monitors/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2467,7 +2245,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'observability.deleteKubernetesMonitorByIdBySpace': {
+	'observability.deleteKubernetesMonitor': {
 		path: '/api/{spaceId}/observability/kubernetes-monitors/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2478,7 +2256,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'feeds.getPackagesBySpace': {
+	'feeds.getPackages': {
 		path: '/api/{spaceId}/feeds/{feedId}/packages',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2489,7 +2267,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'packages.bulkDeletePackagesBySpace': {
+	'packages.bulkDeletePackages': {
 		path: '/api/{spaceId}/packages/bulk',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2500,18 +2278,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'packages.bulkDeletePackagesV1BySpace': {
-		path: '/api/{spaceId}/packages/bulk/v1',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Bulk delete Packages.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'packages.listPackageNotesBySpace': {
+	'packages.listNotes': {
 		path: '/api/{spaceId}/packages/notes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2522,7 +2289,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'packages.deletePackageBySpace': {
+	'packages.delete': {
 		path: '/api/{spaceId}/packages/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2533,18 +2300,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'packages.deletePackageV1BySpace': {
-		path: '/api/{spaceId}/packages/{id}/v1',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Delete the specified Package.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'parentEnvironments.createParentEnvironmentBySpace': {
+	'parentEnvironments.create': {
 		path: '/api/{spaceId}/parentEnvironments',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2555,7 +2311,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parentEnvironments.modifyParentEnvironmentBySpace': {
+	'parentEnvironments.update': {
 		path: '/api/{spaceId}/parentEnvironments/{environmentId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2566,7 +2322,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parentEnvironments.getParentEnvironmentBySpace': {
+	'parentEnvironments.get': {
 		path: '/api/{spaceId}/parentEnvironments/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2577,7 +2333,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'parentEnvironments.deleteParentEnvironmentBySpace': {
+	'parentEnvironments.delete': {
 		path: '/api/{spaceId}/parentEnvironments/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2588,7 +2344,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'processtemplates.getProcessTemplateByVersionMaskBySpace': {
+	'processtemplates.getProcessTemplateByVersionMask': {
 		path: '/api/{spaceId}/processtemplates/{slug}/{versionMask}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2600,7 +2356,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'progression.getRunbookProgressionTaskRunsBySpace': {
+	'progression.getRunbookProgressionTaskRuns': {
 		path: '/api/{spaceId}/progression/runbooks/taskRuns',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2611,7 +2367,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'progression.getRunbookProgressionBySpace': {
+	'progression.getRunbookProgression': {
 		path: '/api/{spaceId}/progression/runbooks/{runbookId}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2622,18 +2378,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'progression.getProjectProgressionBySpace_Legacy0': {
-		path: '/api/{spaceId}/progression/{projectId}',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get the progress of a release in the environment lifecycle.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'projects.getProjectProgressionBySpace': {
+	'projects.getProgression': {
 		path: '/api/{spaceId}/projects/{projectId}/progression',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2644,10 +2389,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projectgroups.createProjectGroupBySpace': {
+	'projectGroups.create': {
 		path: '/api/{spaceId}/projectgroups',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new project group.',
 		fixed: {},
 		status: 201,
@@ -2655,7 +2400,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projectgroups.getAllProjectGroupsBySpace': {
+	'projectGroups.getAllProjectGroups': {
 		path: '/api/{spaceId}/projectgroups/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2666,10 +2411,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projectgroups.modifyProjectGroupBySpace': {
+	'projectGroups.update': {
 		path: '/api/{spaceId}/projectgroups/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Modify an existing project group.',
 		fixed: {},
 		status: 200,
@@ -2677,7 +2422,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projectgroups.deleteProjectGroupBySpace': {
+	'projectGroups.delete': {
 		path: '/api/{spaceId}/projectgroups/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2688,7 +2433,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'projectgroups.getProjectGroupProjectsBySpace': {
+	'projectGroups.getProjects': {
 		path: '/api/{spaceId}/projectgroups/{id}/projects',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2700,10 +2445,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.createProjectBySpace': {
+	'projects.create': {
 		path: '/api/{spaceId}/projects',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new project.',
 		fixed: {},
 		status: 201,
@@ -2711,7 +2456,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.getAllProjectsBySpace': {
+	'projects.getAllProjects': {
 		path: '/api/{spaceId}/projects/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2722,7 +2467,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.getProjectLogoBySpace': {
+	'projects.getLogo': {
 		path: '/api/{spaceId}/projects/{id}/logo',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2733,10 +2478,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.modifyProjectBySpace': {
+	'projects.update': {
 		path: '/api/{spaceId}/projects/{projectId}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Modify an existing Project.',
 		fixed: {},
 		status: 200,
@@ -2744,7 +2489,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.deleteProjectBySpace': {
+	'projects.delete': {
 		path: '/api/{spaceId}/projects/{projectId}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2755,21 +2500,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'projects.modifyProjectLogoBySpace': {
-		path: '/api/{spaceId}/projects/{projectId}/logo',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Update the logo associated with the project.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'multipart',
-	},
-	'projects.modifyProjectLogoBySpaceUsingPut': {
+	'projects.updateLogo': {
 		path: '/api/{spaceId}/projects/{projectId}/logo',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update the logo associated with the project.',
 		fixed: {},
 		status: 200,
@@ -2777,7 +2511,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'multipart',
 	},
-	'projects.getProjectSettingsMetadataBySpace': {
+	'projects.getSettingsMetadata': {
 		path: '/api/{spaceId}/projects/{projectId}/metadata',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2788,7 +2522,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.getProjectSummaryInDatabaseBySpace': {
+	'projects.getSummary': {
 		path: '/api/{spaceId}/projects/{projectId}/summary',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2799,7 +2533,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.getProjectByIdOrSlugBySpace': {
+	'projects.getByIdOrSlug': {
 		path: '/api/{spaceId}/projects/{projectId}/{unusedGitRef}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2810,7 +2544,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.getProjectTriggersForProjectBySpace': {
+	'projects.getTriggers': {
 		path: '/api/{spaceId}/projects/{projectId}/triggers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2821,7 +2555,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.createProjectTriggerBySpace': {
+	'projects.createTrigger': {
 		path: '/api/{spaceId}/projects/{projectId}/triggers',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2832,40 +2566,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projecttriggers.createProjectTrigger_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/projecttriggers',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create a new project trigger.',
-		fixed: {},
-		status: 201,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'projecttriggers.modifyProjectTrigger_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/projecttriggers/{id}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Modify a ProjectTriggerResource by ID.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'projecttriggers.deleteProjectTrigger_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/projecttriggers/{id}',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Delete an existing Project Trigger.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'proxies.getProxiesBySpace': {
+	'proxies.get': {
 		path: '/api/{spaceId}/proxies',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2876,7 +2577,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'proxies.createProxyBySpace': {
+	'proxies.create': {
 		path: '/api/{spaceId}/proxies',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -2887,7 +2588,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'proxies.getAllProxiesBySpace': {
+	'proxies.getAllProxies': {
 		path: '/api/{spaceId}/proxies/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2898,7 +2599,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'proxies.getProxyByIdBySpace': {
+	'proxies.getById': {
 		path: '/api/{spaceId}/proxies/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2909,7 +2610,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'proxies.modifyProxyBySpace': {
+	'proxies.update': {
 		path: '/api/{spaceId}/proxies/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2920,7 +2621,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'proxies.deleteProxyBySpace': {
+	'proxies.delete': {
 		path: '/api/{spaceId}/proxies/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2931,18 +2632,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'channels.getReleasesForChannel_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/channels/{id}/releases',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'List all of the releases that belong to the given Channel.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'projects.getReleasesForProjectBySpace': {
+	'projects.getReleases': {
 		path: '/api/{spaceId}/projects/{projectId}/releases',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2953,18 +2643,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'releases.createReleaseV1BySpace': {
-		path: '/api/{spaceId}/releases/create/v1',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create a Release.',
-		fixed: {},
-		status: 201,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'releases.modifyReleaseBySpace': {
+	'releases.update': {
 		path: '/api/{spaceId}/releases/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -2975,7 +2654,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'releases.deleteReleaseByIdBySpace': {
+	'releases.delete': {
 		path: '/api/{spaceId}/releases/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -2987,7 +2666,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'releases.getReleaseDefectsBySpace': {
+	'releases.getDefects': {
 		path: '/api/{spaceId}/releases/{releaseId}/defects',
 		method: 'GET',
 		riskLevel: 'read',
@@ -2998,10 +2677,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'releases.createReleaseDefectBySpace': {
+	'releases.createDefect': {
 		path: '/api/{spaceId}/releases/{releaseId}/defects',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Record defect in a release.',
 		fixed: {},
 		status: 200,
@@ -3009,7 +2688,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'releases.getReleaseDeploymentsBySpace': {
+	'releases.getDeployments': {
 		path: '/api/{spaceId}/releases/{releaseId}/deployments',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3021,7 +2700,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'releases.getMissingPackagesForReleaseBySpace': {
+	'releases.getMissingPackages': {
 		path: '/api/{spaceId}/releases/{releaseId}/missingPackages',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3033,7 +2712,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'releases.getReleaseProgressionBySpace': {
+	'releases.getProgression': {
 		path: '/api/{spaceId}/releases/{releaseId}/progression',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3045,10 +2724,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'releases.updateReleaseNotesBySpace': {
+	'releases.updateNotes': {
 		path: '/api/{spaceId}/releases/{releaseId}/release-notes',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Update the release notes on an existing Release.',
 		fixed: {},
 		status: 200,
@@ -3056,7 +2735,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'releases.updateReleaseVariablesSnapshotBySpace': {
+	'releases.updateVariablesSnapshot': {
 		path: '/api/{spaceId}/releases/{releaseId}/snapshot-variables',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3067,7 +2746,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'reporting.getDeploymentsXmlReportBySpace': {
+	'reporting.getDeploymentsXmlReport': {
 		path: '/api/{spaceId}/reporting/deployments/xml',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3075,10 +2754,10 @@ export const routes = {
 		fixed: {},
 		status: 200,
 		form: false,
-		reply: 'json',
+		reply: 'text',
 		encoding: 'json',
 	},
-	'retentionpolicies.getDefaultRetentionPolicyByTypeBySpace': {
+	'retentionPolicies.getDefaultRetentionPolicyByType': {
 		path: '/api/{spaceId}/retentionpolicies',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3090,7 +2769,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'retentionpolicies.modifyDefaultRetentionPolicyBySpace': {
+	'retentionPolicies.updateDefaultRetentionPolicy': {
 		path: '/api/{spaceId}/retentionpolicies/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3101,7 +2780,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.getRunbookProcessesWithProjectIdBySpace': {
+	'projects.getRunbookProcessesWithProjectId': {
 		path: '/api/{spaceId}/projects/{projectId}/runbookProcesses',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3112,7 +2791,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'runbookProcesses.getRunbookProcessesBySpace': {
+	'runbookProcesses.get': {
 		path: '/api/{spaceId}/runbookProcesses',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3123,7 +2802,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'runbookProcesses.getRunbookProcessByIdBySpace': {
+	'runbookProcesses.getRunbookProcess': {
 		path: '/api/{spaceId}/runbookProcesses/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3134,31 +2813,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'runbookProcesses.modifyRunbookProcessInDatabase_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbookProcesses/{id}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Modify a Runbook Process.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbookProcesses.getRunbookProcessSnapshotTemplate_LegacyInferProjectBySpace':
-		{
-			path: '/api/{spaceId}/runbookProcesses/{id}/runbookSnapshotTemplate',
-			method: 'GET',
-			riskLevel: 'read',
-			description:
-				'Get all of the information necessary for creating or editing a Runbook Snapshot using this Runbook Process.',
-			fixed: {},
-			status: 200,
-			form: false,
-			reply: 'json',
-			encoding: 'json',
-		},
-	'projects.getRunbookRunsBySpace': {
+	'projects.getRunbookRuns': {
 		path: '/api/{spaceId}/projects/{projectId}/runbookRuns',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3169,7 +2824,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.createRunbookRunBySpace': {
+	'projects.createRunbookRun': {
 		path: '/api/{spaceId}/projects/{projectId}/runbookRuns',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3180,29 +2835,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'runbookRuns.createRunbookRunV1BySpace': {
-		path: '/api/{spaceId}/runbook-runs/create/v1',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create a new runbook run.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbookRuns.createRunbookRun_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbookRuns',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create a new Runbook Run.',
-		fixed: {},
-		status: 201,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbookruns.deleteRunbookRunBySpace': {
+	'runbookruns.deleteRunbookRun': {
 		path: '/api/{spaceId}/runbookruns/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3213,7 +2846,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'projects.getRunbooksForProjectInDatabaseBySpace': {
+	'projects.getRunbooks': {
 		path: '/api/{spaceId}/projects/{projectId}/runbooks',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3225,10 +2858,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.createOrCloneRunbookInDatabaseBySpace': {
+	'projects.createOrCloneRunbook': {
 		path: '/api/{spaceId}/projects/{projectId}/runbooks',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new Runbook or clone an existing Runbook.',
 		fixed: {},
 		status: 201,
@@ -3236,18 +2869,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'runbooks.createOrCloneRunbookInDatabase_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbooks',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create a new Runbook or clone an existing Runbook.',
-		fixed: {},
-		status: 201,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbooks.getAllRunbooksBySpace': {
+	'runbooks.getAllRunbooks': {
 		path: '/api/{spaceId}/runbooks/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3258,77 +2880,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'runbooks.modifyRunbookInDatabase_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbooks/{id}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Update an existing Runbook.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbooks.deleteRunbookInDatabase_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbooks/{id}',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Delete an existing Runbook.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'runbooks.getRunbookEnvironmentsInDatabase_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbooks/{id}/environments',
-		method: 'GET',
-		riskLevel: 'read',
-		description:
-			'Get a list of environments a Runbook can be run within, based on its EnvironmentScope.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbooks.getRunbookTemplateInDatabase_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbooks/{id}/runbookRunTemplate',
-		method: 'GET',
-		riskLevel: 'read',
-		description:
-			'Get all of the information necessary for creating or editing a Runbook Run for this Runbook (when you do not have a snapshot).',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbooks.runRunbook_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbooks/{runbookId}/run',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Run the published version of this Runbook.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'runbooks.generateRunbookSnapshotTemplateInDatabase_LegacyInferProjectBySpace':
-		{
-			path: '/api/{spaceId}/runbooks/{runbookId}/runbookSnapshotTemplate',
-			method: 'GET',
-			riskLevel: 'read',
-			description:
-				'Get all of the information necessary for creating or editing a Snapshot for a Runbook.',
-			fixed: {},
-			status: 200,
-			form: false,
-			reply: 'json',
-			encoding: 'json',
-		},
-	'projects.getRunbookSnapshotsForProjectBySpace': {
+	'projects.getRunbookSnapshots': {
 		path: '/api/{spaceId}/projects/{projectId}/runbookSnapshots',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3340,10 +2892,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.createRunbookSnapshotBySpace': {
+	'projects.createRunbookSnapshot': {
 		path: '/api/{spaceId}/projects/{projectId}/runbookSnapshots',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a Runbook Snapshot.',
 		fixed: {},
 		status: 201,
@@ -3351,52 +2903,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'runbooks.getRunbookSnapshotsForRunbook_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbooks/{id}/runbookSnapshots',
-		method: 'GET',
-		riskLevel: 'read',
-		description:
-			'Get a paginated list of all of the Runbook Snapshots that belong to the given Runbook.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbookSnapshots.createRunbookSnapshot_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbookSnapshots',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create a Runbook Snapshot.',
-		fixed: {},
-		status: 201,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbookSnapshots.modifyRunbookSnapshot_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbookSnapshots/{id}',
-		method: 'PUT',
-		riskLevel: 'destructive',
-		description: 'Modify a Runbook Snapshot.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'runbooksnapshots.deleteRunbookSnapshot_LegacyInferProjectBySpace': {
-		path: '/api/{spaceId}/runbooksnapshots/{id}',
-		method: 'DELETE',
-		riskLevel: 'destructive',
-		description: 'Delete an existing Runbook Snapshot.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'runbookSnapshots.getRunbookSnapshotRunbookRunsBySpace': {
+	'runbookSnapshots.getRunbookRuns': {
 		path: '/api/{spaceId}/runbookSnapshots/{id}/runbookRuns',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3407,19 +2914,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'runbookSnapshots.refreshRunbookSnapshotVariables_LegacyInferProjectBySpace':
-		{
-			path: '/api/{spaceId}/runbookSnapshots/{id}/snapshot-variables',
-			method: 'POST',
-			riskLevel: 'destructive',
-			description: 'Update the variable snapshots for a Runbook Snapshot.',
-			fixed: {},
-			status: 200,
-			form: false,
-			reply: 'json',
-			encoding: 'json',
-		},
-	'scopeduserroles.getScopedUserRolesBySpace': {
+	'scopedUserRoles.get': {
 		path: '/api/{spaceId}/scopeduserroles',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3430,7 +2925,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scopeduserroles.createScopedUserRoleBySpace': {
+	'scopedUserRoles.create': {
 		path: '/api/{spaceId}/scopeduserroles',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3441,7 +2936,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scopeduserroles.getScopedUserRoleByIdBySpace': {
+	'scopedUserRoles.getById': {
 		path: '/api/{spaceId}/scopeduserroles/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3452,7 +2947,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scopeduserroles.modifyScopedUserRoleBySpace': {
+	'scopedUserRoles.update': {
 		path: '/api/{spaceId}/scopeduserroles/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3463,7 +2958,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'scopeduserroles.deleteScopedUserRoleBySpace': {
+	'scopedUserRoles.delete': {
 		path: '/api/{spaceId}/scopeduserroles/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3474,7 +2969,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'spaces.searchSpaceBySpace': {
+	'spaces.search': {
 		path: '/api/{spaceId}/spaces/{id}/search',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3486,7 +2981,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'subscriptions.getSubscriptionsBySpace': {
+	'subscriptions.get': {
 		path: '/api/{spaceId}/subscriptions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3497,7 +2992,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'subscriptions.createSubscriptionBySpace': {
+	'subscriptions.create': {
 		path: '/api/{spaceId}/subscriptions',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3508,7 +3003,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'subscriptions.getAllSubscriptionsBySpace': {
+	'subscriptions.getAllSubscriptions': {
 		path: '/api/{spaceId}/subscriptions/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3519,7 +3014,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'subscriptions.getSubscriptionByIdBySpace': {
+	'subscriptions.getById': {
 		path: '/api/{spaceId}/subscriptions/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3530,7 +3025,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'subscriptions.modifySubscriptionBySpace': {
+	'subscriptions.update': {
 		path: '/api/{spaceId}/subscriptions/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3541,7 +3036,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'subscriptions.deleteSubscriptionBySpace': {
+	'subscriptions.delete': {
 		path: '/api/{spaceId}/subscriptions/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3552,7 +3047,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tagsets.createTagSetBySpace': {
+	'tagSets.create': {
 		path: '/api/{spaceId}/tagsets',
 		method: 'POST',
 		riskLevel: 'write',
@@ -3563,7 +3058,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tagsets.getAllTagSetsBySpace': {
+	'tagSets.getAllTagSets': {
 		path: '/api/{spaceId}/tagsets/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3574,10 +3069,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tagsets.sortTagSetsBySpace': {
+	'tagSets.sortTagSets': {
 		path: '/api/{spaceId}/tagsets/sortorder',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Set TagSet sort order.',
 		fixed: {},
 		status: 200,
@@ -3585,10 +3080,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'tagsets.modifyTagSetBySpace': {
+	'tagSets.update': {
 		path: '/api/{spaceId}/tagsets/{id}',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Modify an existing Tag Set.',
 		fixed: {},
 		status: 200,
@@ -3596,7 +3091,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tagsets.deleteTagSetBySpace': {
+	'tagSets.delete': {
 		path: '/api/{spaceId}/tagsets/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3607,7 +3102,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'tasks.createServerTaskBySpace': {
+	'tasks.createServerTask': {
 		path: '/api/{spaceId}/tasks',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3618,7 +3113,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tasks.rerunServerTaskBySpace': {
+	'tasks.rerunServerTask': {
 		path: '/api/{spaceId}/tasks/rerun/{id}',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3630,7 +3125,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tasks.listServerTaskTypesBySpace': {
+	'tasks.listServerTaskTypes': {
 		path: '/api/{spaceId}/tasks/tasktypes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3641,7 +3136,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tasks.abandonServerTaskBySpace': {
+	'tasks.abandonServerTask': {
 		path: '/api/{spaceId}/tasks/{id}/abandon',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3652,7 +3147,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tasks.cancelServerTaskBySpace': {
+	'tasks.cancelServerTask': {
 		path: '/api/{spaceId}/tasks/{id}/cancel',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3663,7 +3158,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tasks.getServerTaskDetailsBySpace': {
+	'tasks.getServerTaskDetails': {
 		path: '/api/{spaceId}/tasks/{id}/details',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3675,7 +3170,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tasks.prioritizeServerTaskBySpace': {
+	'tasks.prioritizeServerTask': {
 		path: '/api/{spaceId}/tasks/{id}/prioritize',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3686,7 +3181,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'tasks.getServerTaskQueuedBehindBySpace': {
+	'tasks.getServerTaskQueuedBehind': {
 		path: '/api/{spaceId}/tasks/{id}/queued-behind',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3698,7 +3193,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tasks.modifyServerTaskStateBySpace': {
+	'tasks.updateServerTaskState': {
 		path: '/api/{spaceId}/tasks/{id}/state',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3709,21 +3204,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'teammembership.getTeamMembershipByUserIdBySpace_Legacy0': {
-		path: '/api/{spaceId}/teammembership',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get a list of Team Memberships for a user.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'teammembership.getTeamMembershipPreviewBySpace': {
+	'teams.getMembershipPreview': {
 		path: '/api/{spaceId}/teammembership/previewteam',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Preview Users that would belong to the specified Team.',
 		fixed: {},
 		status: 200,
@@ -3731,7 +3215,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getTeamMembershipByUserIdBySpace': {
+	'users.getTeamMembershipByUserId': {
 		path: '/api/{spaceId}/users/{userId}/teams',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3742,7 +3226,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'teams.createTeamBySpace': {
+	'teams.create': {
 		path: '/api/{spaceId}/teams',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -3753,7 +3237,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'teams.getAllTeamsBySpace': {
+	'teams.getAllTeams': {
 		path: '/api/{spaceId}/teams/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3764,7 +3248,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'teams.modifyTeamBySpace': {
+	'teams.update': {
 		path: '/api/{spaceId}/teams/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3775,7 +3259,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'teams.deleteTeamBySpace': {
+	'teams.delete': {
 		path: '/api/{spaceId}/teams/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3786,7 +3270,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'teams.getTeamScopedUserRolesBySpace': {
+	'teams.getScopedUserRoles': {
 		path: '/api/{spaceId}/teams/{id}/scopeduserroles',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3797,10 +3281,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.createTenantBySpace': {
+	'tenants.create': {
 		path: '/api/{spaceId}/tenants',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new Tenant.',
 		fixed: {},
 		status: 201,
@@ -3808,7 +3292,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.getAllTenantsBySpace': {
+	'tenants.getAllTenants': {
 		path: '/api/{spaceId}/tenants/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3819,7 +3303,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.getTenantStatusBySpace': {
+	'tenants.getStatus': {
 		path: '/api/{spaceId}/tenants/status',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3830,7 +3314,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.testTenantTagBySpace': {
+	'tenants.testTenantTag': {
 		path: '/api/{spaceId}/tenants/tag-test',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3841,7 +3325,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.getTenantMissingVariablesBySpace': {
+	'tenants.getMissingVariables': {
 		path: '/api/{spaceId}/tenants/variables-missing',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3852,7 +3336,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.modifyTenantBySpace': {
+	'tenants.update': {
 		path: '/api/{spaceId}/tenants/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3863,7 +3347,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.deleteTenantBySpace': {
+	'tenants.delete': {
 		path: '/api/{spaceId}/tenants/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -3874,7 +3358,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'tenants.getTenantLogoBySpace': {
+	'tenants.getLogo': {
 		path: '/api/{spaceId}/tenants/{id}/logo',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3885,21 +3369,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.modifyTenantLogoBySpace': {
-		path: '/api/{spaceId}/tenants/{id}/logo',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Modify the logo associated with the tenant.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'multipart',
-	},
-	'tenants.modifyTenantLogoBySpaceUsingPut': {
+	'tenants.updateLogo': {
 		path: '/api/{spaceId}/tenants/{id}/logo',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Modify the logo associated with the tenant.',
 		fixed: {},
 		status: 200,
@@ -3907,7 +3380,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'multipart',
 	},
-	'tenants.getVariablesByTenantIdBySpace': {
+	'tenants.getVariables': {
 		path: '/api/{spaceId}/tenants/{id}/variables',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3918,18 +3391,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.modifyVariablesByTenantIdBySpace': {
-		path: '/api/{spaceId}/tenants/{id}/variables',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create or Update the variables associated with the tenant.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'tenants.modifyVariablesByTenantIdBySpaceUsingPut': {
+	'tenants.updateVariables': {
 		path: '/api/{spaceId}/tenants/{id}/variables',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3940,7 +3402,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.getCommonVariablesByTenantIdBySpace': {
+	'tenants.getCommonVariables': {
 		path: '/api/{spaceId}/tenants/{tenantId}/commonvariables',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3951,19 +3413,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.modifyCommonVariablesByTenantIdBySpace': {
-		path: '/api/{spaceId}/tenants/{tenantId}/commonvariables',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description:
-			'Create or Update the common variables associated with the tenant.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'tenants.modifyCommonVariablesByTenantIdBySpaceUsingPut': {
+	'tenants.updateCommonVariables': {
 		path: '/api/{spaceId}/tenants/{tenantId}/commonvariables',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -3975,7 +3425,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.getProjectVariablesByTenantIdBySpace': {
+	'tenants.getProjectVariables': {
 		path: '/api/{spaceId}/tenants/{tenantId}/projectvariables',
 		method: 'GET',
 		riskLevel: 'read',
@@ -3986,19 +3436,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenants.modifyProjectVariablesByTenantIdBySpace': {
-		path: '/api/{spaceId}/tenants/{tenantId}/projectvariables',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description:
-			'Create or Update the project variables associated with the tenant.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'tenants.modifyProjectVariablesByTenantIdBySpaceUsingPut': {
+	'tenants.updateProjectVariables': {
 		path: '/api/{spaceId}/tenants/{tenantId}/projectvariables',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4010,7 +3448,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'tenantvariables.getAllTenantVariablesBySpace': {
+	'tenantvariables.getAllTenantVariables': {
 		path: '/api/{spaceId}/tenantvariables/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4022,7 +3460,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.getUserPermissionsBySpace': {
+	'users.getPermissions': {
 		path: '/api/{spaceId}/users/{id}/permissions',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4033,7 +3471,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.getProjectVariableSetInDatabaseBySpace': {
+	'projects.getVariableSet': {
 		path: '/api/{spaceId}/projects/{projectId}/variables',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4044,7 +3482,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'projects.modifyProjectVariableSetInDatabaseBySpace': {
+	'projects.updateVariableSet': {
 		path: '/api/{spaceId}/projects/{projectId}/variables',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4055,7 +3493,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'variables.getAllVariablesBySpace': {
+	'variables.getAllVariables': {
 		path: '/api/{spaceId}/variables/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4066,7 +3504,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'variables.getVariableNamesBySpace': {
+	'variables.getNames': {
 		path: '/api/{spaceId}/variables/names',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4077,7 +3515,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'variables.getVariableSetPreviewBySpace': {
+	'variables.getSetPreview': {
 		path: '/api/{spaceId}/variables/preview',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4088,7 +3526,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'variables.getVariableSetBySpace': {
+	'variables.getSet': {
 		path: '/api/{spaceId}/variables/{id}',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4099,7 +3537,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'variables.modifyVariableSetBySpace': {
+	'variables.updateSet': {
 		path: '/api/{spaceId}/variables/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4110,10 +3548,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workerpools.createWorkerPoolBySpace': {
+	'workerPools.create': {
 		path: '/api/{spaceId}/workerpools',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new Worker Pool.',
 		fixed: {},
 		status: 201,
@@ -4121,7 +3559,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workerpools.getAllWorkerPoolsBySpace': {
+	'workerPools.getAllWorkerPools': {
 		path: '/api/{spaceId}/workerpools/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4132,7 +3570,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workerpools.getDynamicWorkerTypesBySpace': {
+	'workerPools.getDynamicWorkerTypes': {
 		path: '/api/{spaceId}/workerpools/dynamicworkertypes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4143,10 +3581,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workerpools.sortWorkerPoolsBySpace': {
+	'workerPools.sortWorkerPools': {
 		path: '/api/{spaceId}/workerpools/sortorder',
 		method: 'PUT',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Takes an array of work pool IDs as the request body, uses the order of items in the array to sort the worker pools on the server.',
 		fixed: {},
@@ -4155,7 +3593,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'workerpools.getWorkerPoolsSummaryBySpace': {
+	'workerPools.getSummary': {
 		path: '/api/{spaceId}/workerpools/summary',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4167,7 +3605,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workerpools.getWorkerPoolSupportedTypesBySpace': {
+	'workerPools.getSupportedTypes': {
 		path: '/api/{spaceId}/workerpools/supportedtypes',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4178,7 +3616,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workerpools.modifyWorkerPoolBySpace': {
+	'workerPools.update': {
 		path: '/api/{spaceId}/workerpools/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4189,7 +3627,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workerpools.deleteWorkerPoolBySpace': {
+	'workerPools.delete': {
 		path: '/api/{spaceId}/workerpools/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4200,7 +3638,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'workerpools.getWorkersByWorkerPoolBySpace': {
+	'workerPools.getWorkersByWorkerPool': {
 		path: '/api/{spaceId}/workerpools/{id}/workers',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4212,7 +3650,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workers.createWorkerBySpace': {
+	'workers.create': {
 		path: '/api/{spaceId}/workers',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -4223,7 +3661,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workers.getAllWorkersBySpace': {
+	'workers.getAllWorkers': {
 		path: '/api/{spaceId}/workers/all',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4234,7 +3672,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workers.getWorkersV2BySpace': {
+	'workers.getV': {
 		path: '/api/{spaceId}/workers/v2',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4245,7 +3683,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workers.modifyWorkerBySpace': {
+	'workers.update': {
 		path: '/api/{spaceId}/workers/{id}',
 		method: 'PUT',
 		riskLevel: 'destructive',
@@ -4256,7 +3694,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workers.deleteWorkerBySpace': {
+	'workers.delete': {
 		path: '/api/{spaceId}/workers/{id}',
 		method: 'DELETE',
 		riskLevel: 'destructive',
@@ -4267,7 +3705,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'workers.getWorkerConnectionStatusBySpace': {
+	'workers.getConnectionStatus': {
 		path: '/api/{spaceId}/workers/{id}/connection',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4279,7 +3717,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'workertaskleases.getWorkerTaskLeasesBySpace': {
+	'workertaskleases.getWorkerTaskLeases': {
 		path: '/api/{spaceId}/workertaskleases',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4290,21 +3728,10 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.generateAccessToken': {
-		path: '/api/users/access-token',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Create an access token for the current user.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'spaces.modifySpaceIconBySpace': {
+	'spaces.updateIcon': {
 		path: '/api/spaces/{spaceId}/logo/icon',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Modify the logo of a Space to be a specified icon.',
 		fixed: {},
 		status: 200,
@@ -4312,161 +3739,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'users.postAzureADUserAuthentication': {
-		path: '/api/users/authenticate/AzureAD',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Post azure aduser authentication.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'users.postGenericOidcUserAuthentication': {
-		path: '/api/users/authenticate/GenericOidc',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Post generic oidc user authentication.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'users.postGoogleAppsUserAuthentication': {
-		path: '/api/users/authenticate/GoogleApps',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Post google apps user authentication.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'users.postOctopusIDUserAuthentication': {
-		path: '/api/users/authenticate/OctopusID',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Post octopus iduser authentication.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'users.postOktaUserAuthentication': {
-		path: '/api/users/authenticate/Okta',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Post okta user authentication.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'users.getAzureADUserAuthenticatedPkce': {
-		path: '/api/users/authenticatedToken/AzureAD',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get azure aduser authenticated pkce.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'users.postAzureADUserAuthenticated': {
-		path: '/api/users/authenticatedToken/AzureAD',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Post azure aduser authenticated.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'users.getGenericOidcUserAuthenticatedPkce': {
-		path: '/api/users/authenticatedToken/GenericOidc',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get generic oidc user authenticated pkce.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'users.postGenericOidcUserAuthenticated': {
-		path: '/api/users/authenticatedToken/GenericOidc',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Post generic oidc user authenticated.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'users.getGoogleAppsUserAuthenticatedPkce': {
-		path: '/api/users/authenticatedToken/GoogleApps',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get google apps user authenticated pkce.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'users.postGoogleAppsUserAuthenticated': {
-		path: '/api/users/authenticatedToken/GoogleApps',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Post google apps user authenticated.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'users.getOctopusIDUserAuthenticatedPkce': {
-		path: '/api/users/authenticatedToken/OctopusID',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get octopus iduser authenticated pkce.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'users.getOktaUserAuthenticatedPkce': {
-		path: '/api/users/authenticatedToken/Okta',
-		method: 'GET',
-		riskLevel: 'read',
-		description: 'Get okta user authenticated pkce.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'users.postOktaUserAuthenticated': {
-		path: '/api/users/authenticatedToken/Okta',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Post okta user authenticated.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'empty',
-		encoding: 'json',
-	},
-	'serverstatus.getServerStatus': {
+	'serverStatus.get': {
 		path: '/api/serverstatus',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4477,7 +3750,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'serverstatus.getServerDocumentCounts': {
+	'serverStatus.getServerDocumentCounts': {
 		path: '/api/serverstatus/counts',
 		method: 'GET',
 		riskLevel: 'read',
@@ -4488,7 +3761,7 @@ export const routes = {
 		reply: 'json',
 		encoding: 'json',
 	},
-	'serverstatus.triggerGarbageCollection': {
+	'serverStatus.triggerGarbageCollection': {
 		path: '/api/serverstatus/gc-collect',
 		method: 'POST',
 		riskLevel: 'destructive',
@@ -4499,18 +3772,7 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'serverstatus.triggerGarbageCollectionV1': {
-		path: '/api/serverstatus/gc-collect/v1',
-		method: 'POST',
-		riskLevel: 'destructive',
-		description: 'Force a GC collect.',
-		fixed: {},
-		status: 200,
-		form: false,
-		reply: 'json',
-		encoding: 'json',
-	},
-	'serverstatus.getServerStatusHealth': {
+	'serverStatus.getHealth': {
 		path: '/api/serverstatus/health',
 		method: 'GET',
 		riskLevel: 'read',

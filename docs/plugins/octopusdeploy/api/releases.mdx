@@ -1,7 +1,7 @@
 ---
 title: "Octopus Deploy API: Releases"
 sidebarTitle: "Releases"
-description: "Octopus Deploy API reference for Releases: 13 `octopusdeploy.api.*` operations with input and output types."
+description: "Octopus Deploy API reference for Releases: 12 `octopusdeploy.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -66,16 +66,16 @@ await corsair.octopusdeploy.api.releases.create({
 
 ---
 
-## createReleaseDefectBySpace
+## createDefect
 
-`releases.createReleaseDefectBySpace`
+`releases.createDefect`
 
 Record defect in a release.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.octopusdeploy.api.releases.createReleaseDefectBySpace({
+await corsair.octopusdeploy.api.releases.createDefect({
 	spaceId: 'Spaces-1',
 	releaseId: 'sample',
 	body: { Description: 'sample', ReleaseId: 'sample', SpaceId: 'sample' },
@@ -121,76 +121,16 @@ await corsair.octopusdeploy.api.releases.createReleaseDefectBySpace({
 
 ---
 
-## createReleaseV1BySpace
+## delete
 
-`releases.createReleaseV1BySpace`
-
-Create a Release.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.octopusdeploy.api.releases.createReleaseV1BySpace({
-	spaceId: 'Spaces-1',
-	body: { ProjectName: 'sample', SpaceId: 'sample', SpaceIdOrName: 'sample' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  ChannelName?: string,
-  CustomFields?: Record<string, JsonValue>,
-  GitCommit?: string,
-  GitRef?: string,
-  GitResources?: string[],
-  IgnoreChannelRules?: boolean,
-  IgnoreIfAlreadyExists?: boolean,
-  PackagePrerelease?: string,
-  Packages?: string[],
-  PackageVersion?: string,
-  ProjectName: string,
-  ReleaseNotes?: string,
-  ReleaseVersion?: string,
-  SpaceId: string,
-  SpaceIdOrName: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ReleaseId` | `string \| null` | No | — |
-| `ReleaseVersion` | `string \| null` | No | — |
-
-
-
----
-
-## deleteReleaseByIdBySpace
-
-`releases.deleteReleaseByIdBySpace`
+`releases.delete`
 
 Delete an existing release, along with all of the deployments, tasks and other associated resources belonging to the release.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.releases.deleteReleaseByIdBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+await corsair.octopusdeploy.api.releases.delete({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -243,47 +183,16 @@ await corsair.octopusdeploy.api.releases.get({ spaceId: 'Spaces-1', id: 'Release
 
 ---
 
-## getMissingPackagesForReleaseBySpace
+## getDefects
 
-`releases.getMissingPackagesForReleaseBySpace`
-
-Get the list of Packages that are missing from the built-in feed for a release.
-
-**Risk:** `read`
-
-```ts
-await corsair.octopusdeploy.api.releases.getMissingPackagesForReleaseBySpace({ spaceId: 'Spaces-1', releaseId: 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `releaseId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Packages` | `Record<string, JsonValue>[] \| null` | No | — |
-
-
-
----
-
-## getReleaseDefectsBySpace
-
-`releases.getReleaseDefectsBySpace`
+`releases.getDefects`
 
 Get all defects for a release.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.releases.getReleaseDefectsBySpace({ spaceId: 'Spaces-1', releaseId: 'sample' });
+await corsair.octopusdeploy.api.releases.getDefects({ spaceId: 'Spaces-1', releaseId: 'sample' });
 ```
 
 **Input**
@@ -314,16 +223,16 @@ await corsair.octopusdeploy.api.releases.getReleaseDefectsBySpace({ spaceId: 'Sp
 
 ---
 
-## getReleaseDeploymentsBySpace
+## getDeployments
 
-`releases.getReleaseDeploymentsBySpace`
+`releases.getDeployments`
 
 List all of the Deployments that belong to the given Release.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.releases.getReleaseDeploymentsBySpace({
+await corsair.octopusdeploy.api.releases.getDeployments({
 	spaceId: 'Spaces-1',
 	releaseId: 'sample',
 	skip: 0,
@@ -361,16 +270,47 @@ await corsair.octopusdeploy.api.releases.getReleaseDeploymentsBySpace({
 
 ---
 
-## getReleaseProgressionBySpace
+## getMissingPackages
 
-`releases.getReleaseProgressionBySpace`
+`releases.getMissingPackages`
+
+Get the list of Packages that are missing from the built-in feed for a release.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.releases.getMissingPackages({ spaceId: 'Spaces-1', releaseId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `releaseId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Packages` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getProgression
+
+`releases.getProgression`
 
 Get all of the information necessary for creating or editing a deployment for this release.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.releases.getReleaseProgressionBySpace({ spaceId: 'Spaces-1', releaseId: 'sample' });
+await corsair.octopusdeploy.api.releases.getProgression({ spaceId: 'Spaces-1', releaseId: 'sample' });
 ```
 
 **Input**
@@ -449,16 +389,16 @@ await corsair.octopusdeploy.api.releases.list({ spaceId: 'Spaces-1', skip: 0, ta
 
 ---
 
-## modifyReleaseBySpace
+## update
 
-`releases.modifyReleaseBySpace`
+`releases.update`
 
 Update an existing Release.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.releases.modifyReleaseBySpace({
+await corsair.octopusdeploy.api.releases.update({
 	spaceId: 'Spaces-1',
 	id: 'sample',
 	body: {
@@ -529,16 +469,16 @@ await corsair.octopusdeploy.api.releases.modifyReleaseBySpace({
 
 ---
 
-## updateReleaseNotesBySpace
+## updateNotes
 
-`releases.updateReleaseNotesBySpace`
+`releases.updateNotes`
 
 Update the release notes on an existing Release.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.octopusdeploy.api.releases.updateReleaseNotesBySpace({
+await corsair.octopusdeploy.api.releases.updateNotes({
 	spaceId: 'Spaces-1',
 	releaseId: 'sample',
 	body: { ReleaseId: 'sample', ReleaseNotes: 'sample', SpaceId: 'sample' },
@@ -596,16 +536,16 @@ await corsair.octopusdeploy.api.releases.updateReleaseNotesBySpace({
 
 ---
 
-## updateReleaseVariablesSnapshotBySpace
+## updateVariablesSnapshot
 
-`releases.updateReleaseVariablesSnapshotBySpace`
+`releases.updateVariablesSnapshot`
 
 Update the Variable Snapshot for a Release.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.releases.updateReleaseVariablesSnapshotBySpace({
+await corsair.octopusdeploy.api.releases.updateVariablesSnapshot({
 	spaceId: 'Spaces-1',
 	releaseId: 'sample',
 	body: { ReleaseId: 'sample', SpaceId: 'sample' },

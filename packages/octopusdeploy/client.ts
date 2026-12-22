@@ -76,6 +76,7 @@ export async function send(
 			throw new Error('Invalid path');
 		const parts =
 			name === 'path' ||
+			name === 'fileName' ||
 			name === 'filePath' ||
 			name === 'file_path' ||
 			name === 'subresource'
@@ -95,6 +96,8 @@ export async function send(
 	headers.set('X-Octopus-ApiKey', key);
 	const body = fields.body;
 	fields.body = undefined;
+	if (String(route.encoding) === 'raw')
+		headers.set('Content-Type', 'application/octet-stream');
 	let upload: FormData | undefined;
 	if (String(route.encoding) === 'multipart') {
 		const file = body as { filename: string; base64: string };
@@ -105,7 +108,7 @@ export async function send(
 			file.filename,
 		);
 	}
-	if (!upload && body !== undefined)
+	if (!upload && body !== undefined && String(route.encoding) !== 'raw')
 		headers.set(
 			'Content-Type',
 			String(route.encoding) === 'form'
@@ -126,18 +129,22 @@ export async function send(
 			method,
 			headers,
 			body:
-				upload ??
-				(body === undefined
-					? undefined
-					: ['text', 'xml'].includes(route.encoding)
-						? String(body)
-						: String(route.encoding) === 'form'
-							? new URLSearchParams(
-									Object.entries(body as Record<string, unknown>)
-										.filter(([, v]) => v !== undefined)
-										.map(([k, v]): [string, string] => [k, String(v)]),
-								).toString()
-							: JSON.stringify(body)),
+				String(route.encoding) === 'raw'
+					? Uint8Array.from(
+							Buffer.from((body as { base64: string }).base64, 'base64'),
+						)
+					: (upload ??
+						(body === undefined
+							? undefined
+							: ['text', 'xml'].includes(route.encoding)
+								? String(body)
+								: String(route.encoding) === 'form'
+									? new URLSearchParams(
+											Object.entries(body as Record<string, unknown>)
+												.filter(([, v]) => v !== undefined)
+												.map(([k, v]): [string, string] => [k, String(v)]),
+										).toString()
+									: JSON.stringify(body))),
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(60000),
@@ -178,7 +185,7 @@ export async function send(
 		if (format === 'empty') {
 			return (await read(response)).trim() === '' ? null : undefined;
 		}
-		if (format === 'text') {
+		if (format === 'text' || (format === 'csv' && args.asCsv === true)) {
 			const value = await read(response);
 			if (!value || /^\s*<(?:!doctype|html)/i.test(value)) return;
 			return value;
@@ -199,11 +206,7 @@ export async function send(
 function sanitize(value: unknown, depth = 0): unknown {
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1));
-	if (typeof value === 'string')
-		return value.replace(
-			/((?:password|token|api[_-]?key|secret|authorization)\s*[:=]\s*)[^\r\n]+/gi,
-			'$1[redacted]',
-		);
+
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
 	const sensitive = fields.some(

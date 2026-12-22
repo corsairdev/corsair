@@ -1,7 +1,7 @@
 ---
-title: "Octopus Deploy API: Projecttriggers"
-sidebarTitle: "Projecttriggers"
-description: "Octopus Deploy API reference for Projecttriggers: 5 `octopusdeploy.api.*` operations with input and output types."
+title: "Octopus Deploy API: Library Variable Sets"
+sidebarTitle: "Library Variable Sets"
+description: "Octopus Deploy API reference for Library Variable Sets: 7 `octopusdeploy.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,25 +9,18 @@ robots: "noindex"
 Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createProjectTrigger_LegacyInferProjectBySpace
+## create
 
-`projecttriggers.createProjectTrigger_LegacyInferProjectBySpace`
+`libraryVariableSets.create`
 
-Create a new project trigger.
+Create a new library variable set.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.octopusdeploy.api.projecttriggers.createProjectTrigger_LegacyInferProjectBySpace({
+await corsair.octopusdeploy.api.libraryVariableSets.create({
 	spaceId: 'Spaces-1',
-	body: {
-		Action: {},
-		Description: 'sample',
-		Filter: {},
-		Name: 'sample',
-		ProjectId: 'sample',
-		SpaceId: 'sample',
-	},
+	body: { Description: 'sample', Name: 'sample', SpaceId: 'sample' },
 });
 ```
 
@@ -43,13 +36,11 @@ await corsair.octopusdeploy.api.projecttriggers.createProjectTrigger_LegacyInfer
 
 ```text
 {
-  Action: Record<string, JsonValue>,
+  ContentType?: Variables | ScriptModule,
   Description?: string,
-  Filter: Record<string, JsonValue>,
-  IsDisabled?: boolean,
   Name: string,
-  ProjectId: string,
-  SpaceId: string
+  SpaceId: string,
+  Templates?: Record<string, JsonValue>[]
 }
 ```
 </Accordion>
@@ -61,32 +52,32 @@ await corsair.octopusdeploy.api.projecttriggers.createProjectTrigger_LegacyInfer
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Action` | `Record<string, JsonValue> \| null` | No | — |
+| `ContentType` | `string \| null` | No | — |
 | `Description` | `string \| null` | No | — |
-| `Filter` | `Record<string, JsonValue> \| null` | No | — |
 | `Id` | `string \| null` | No | — |
-| `IsDisabled` | `boolean \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `Name` | `string \| null` | No | — |
-| `ProjectId` | `string \| null` | No | — |
 | `SpaceId` | `string \| null` | No | — |
+| `Templates` | `Record<string, JsonValue>[] \| null` | No | — |
+| `VariableSetId` | `string \| null` | No | — |
+| `Version` | `number \| string \| null` | No | — |
 
 
 
 ---
 
-## deleteProjectTrigger_LegacyInferProjectBySpace
+## delete
 
-`projecttriggers.deleteProjectTrigger_LegacyInferProjectBySpace`
+`libraryVariableSets.delete`
 
-Delete an existing Project Trigger.
+Delete an existing Library Variable Set.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.projecttriggers.deleteProjectTrigger_LegacyInferProjectBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+await corsair.octopusdeploy.api.libraryVariableSets.delete({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -98,21 +89,21 @@ await corsair.octopusdeploy.api.projecttriggers.deleteProjectTrigger_LegacyInfer
 
 
 
-**Output:** `Record<string, JsonValue>`
+**Output:** `null`
 
 
 ---
 
 ## get
 
-`projecttriggers.get`
+`libraryVariableSets.get`
 
-Get a Project Trigger by ID.
+Get a Library Variable Set by ID.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.projecttriggers.get({ spaceId: 'Spaces-1', id: 'Projecttriggers-1' });
+await corsair.octopusdeploy.api.libraryVariableSets.get({ spaceId: 'Spaces-1', id: 'Libraryvariablesets-1' });
 ```
 
 **Input**
@@ -130,25 +121,23 @@ await corsair.octopusdeploy.api.projecttriggers.get({ spaceId: 'Spaces-1', id: '
 |------|------|----------|-------------|
 | `Description` | `string \| null` | No | — |
 | `Id` | `string \| null` | No | — |
-| `IsDisabled` | `boolean \| null` | No | — |
 | `Name` | `string \| null` | No | — |
-| `ProjectId` | `string \| null` | No | — |
 | `SpaceId` | `string \| null` | No | — |
 
 
 
 ---
 
-## list
+## getAllLibraryVariableSets
 
-`projecttriggers.list`
+`libraryVariableSets.getAllLibraryVariableSets`
 
-Get a list of Project Triggers.
+Get a list of Library Variable Sets (unpaginated).
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.projecttriggers.list({ spaceId: 'Spaces-1', skip: 0, take: 10 });
+await corsair.octopusdeploy.api.libraryVariableSets.getAllLibraryVariableSets({ spaceId: 'Spaces-1' });
 ```
 
 **Input**
@@ -156,7 +145,70 @@ await corsair.octopusdeploy.api.projecttriggers.list({ spaceId: 'Spaces-1', skip
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `spaceId` | `string` | Yes | — |
-| `runbooks` | `string[]` | No | — |
+| `contentType` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getUsage
+
+`libraryVariableSets.getUsage`
+
+List projects and deployments which are using an library variable set.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.libraryVariableSets.getUsage({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CountOfProjectsUserCannotSee` | `number \| string \| null` | No | — |
+| `CountOfReleasesUserCannotSee` | `number \| string \| null` | No | — |
+| `CountOfRunbookSnapshotsUserCannotSee` | `number \| string \| null` | No | — |
+| `Projects` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`libraryVariableSets.list`
+
+List Library Variable Sets.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.libraryVariableSets.list({ spaceId: 'Spaces-1', skip: 0, take: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `ids` | `string[]` | No | — |
+| `name` | `string` | No | — |
+| `partialName` | `string` | No | — |
 | `skip` | `number` | No | — |
 | `take` | `number` | No | — |
 
@@ -178,9 +230,7 @@ await corsair.octopusdeploy.api.projecttriggers.list({ spaceId: 'Spaces-1', skip
 {
   Description?: string | null,
   Id?: string | null,
-  IsDisabled?: boolean | null,
   Name?: string | null,
-  ProjectId?: string | null,
   SpaceId?: string | null
 }[]
 ```
@@ -191,23 +241,22 @@ await corsair.octopusdeploy.api.projecttriggers.list({ spaceId: 'Spaces-1', skip
 
 ---
 
-## modifyProjectTrigger_LegacyInferProjectBySpace
+## update
 
-`projecttriggers.modifyProjectTrigger_LegacyInferProjectBySpace`
+`libraryVariableSets.update`
 
-Modify a ProjectTriggerResource by ID.
+Modify an existing library variable set.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.projecttriggers.modifyProjectTrigger_LegacyInferProjectBySpace({
+await corsair.octopusdeploy.api.libraryVariableSets.update({
 	spaceId: 'Spaces-1',
 	id: 'sample',
 	body: {
 		Description: 'sample',
 		Id: 'sample',
 		Name: 'sample',
-		ProjectId: 'sample',
 		SpaceId: 'sample',
 	},
 });
@@ -226,14 +275,12 @@ await corsair.octopusdeploy.api.projecttriggers.modifyProjectTrigger_LegacyInfer
 
 ```text
 {
-  Action?: Record<string, JsonValue>,
   Description?: string,
-  Filter?: Record<string, JsonValue>,
   Id: string,
-  IsDisabled?: boolean,
-  Name?: string,
-  ProjectId: string,
-  SpaceId: string
+  Name: string,
+  SpaceId: string,
+  Templates?: Record<string, JsonValue>[],
+  Version?: number
 }
 ```
 </Accordion>
@@ -245,17 +292,17 @@ await corsair.octopusdeploy.api.projecttriggers.modifyProjectTrigger_LegacyInfer
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Action` | `Record<string, JsonValue> \| null` | No | — |
+| `ContentType` | `string \| null` | No | — |
 | `Description` | `string \| null` | No | — |
-| `Filter` | `Record<string, JsonValue> \| null` | No | — |
 | `Id` | `string \| null` | No | — |
-| `IsDisabled` | `boolean \| null` | No | — |
 | `LastModifiedBy` | `string \| null` | No | — |
 | `LastModifiedOn` | `string \| null` | No | — |
 | `Links` | `Record<string, JsonValue> \| null` | No | — |
 | `Name` | `string \| null` | No | — |
-| `ProjectId` | `string \| null` | No | — |
 | `SpaceId` | `string \| null` | No | — |
+| `Templates` | `Record<string, JsonValue>[] \| null` | No | — |
+| `VariableSetId` | `string \| null` | No | — |
+| `Version` | `number \| string \| null` | No | — |
 
 
 

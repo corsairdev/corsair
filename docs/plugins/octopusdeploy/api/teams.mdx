@@ -1,7 +1,7 @@
 ---
 title: "Octopus Deploy API: Teams"
 sidebarTitle: "Teams"
-description: "Octopus Deploy API reference for Teams: 7 `octopusdeploy.api.*` operations with input and output types."
+description: "Octopus Deploy API reference for Teams: 8 `octopusdeploy.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createTeamBySpace
+## create
 
-`teams.createTeamBySpace`
+`teams.create`
 
 Create a new team.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.teams.createTeamBySpace({
+await corsair.octopusdeploy.api.teams.create({
 	spaceId: 'Spaces-1',
 	body: {
 		Description: 'sample',
@@ -77,16 +77,16 @@ await corsair.octopusdeploy.api.teams.createTeamBySpace({
 
 ---
 
-## deleteTeamBySpace
+## delete
 
-`teams.deleteTeamBySpace`
+`teams.delete`
 
 Delete an existing Team.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.teams.deleteTeamBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+await corsair.octopusdeploy.api.teams.delete({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -138,16 +138,16 @@ await corsair.octopusdeploy.api.teams.get({ spaceId: 'Spaces-1', id: 'Teams-1' }
 
 ---
 
-## getAllTeamsBySpace
+## getAllTeams
 
-`teams.getAllTeamsBySpace`
+`teams.getAllTeams`
 
 Get a list of Teams.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.teams.getAllTeamsBySpace({ spaceId: 'Spaces-1' });
+await corsair.octopusdeploy.api.teams.getAllTeams({ spaceId: 'Spaces-1' });
 ```
 
 **Input**
@@ -163,16 +163,67 @@ await corsair.octopusdeploy.api.teams.getAllTeamsBySpace({ spaceId: 'Spaces-1' }
 
 ---
 
-## getTeamScopedUserRolesBySpace
+## getMembershipPreview
 
-`teams.getTeamScopedUserRolesBySpace`
+`teams.getMembershipPreview`
+
+Preview Users that would belong to the specified Team.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.teams.getMembershipPreview({
+	spaceId: 'Spaces-1',
+	body: {
+		Description: 'sample',
+		ExternalSecurityGroups: [{}],
+		MemberUserIds: ['sample'],
+		Name: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Description?: string,
+  ExternalSecurityGroups: Record<string, JsonValue>[],
+  Id?: string,
+  MemberUserIds: string[],
+  Name: string,
+  Slug?: string,
+  SpaceId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getScopedUserRoles
+
+`teams.getScopedUserRoles`
 
 Get a list of a Team's Scoped User Roles.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.teams.getTeamScopedUserRolesBySpace({
+await corsair.octopusdeploy.api.teams.getScopedUserRoles({
 	spaceId: 'Spaces-1',
 	id: 'sample',
 	skip: 0,
@@ -263,16 +314,16 @@ await corsair.octopusdeploy.api.teams.list({ spaceId: 'Spaces-1', skip: 0, take:
 
 ---
 
-## modifyTeamBySpace
+## update
 
-`teams.modifyTeamBySpace`
+`teams.update`
 
 Modify an existing Team.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.teams.modifyTeamBySpace({
+await corsair.octopusdeploy.api.teams.update({
 	spaceId: 'Spaces-1',
 	id: 'sample',
 	body: { Description: 'sample', Id: 'sample', Name: 'sample' },

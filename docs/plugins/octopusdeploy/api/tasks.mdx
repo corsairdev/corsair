@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## abandonServerTaskBySpace
+## abandonServerTask
 
-`tasks.abandonServerTaskBySpace`
+`tasks.abandonServerTask`
 
 Abandon a task that has stopped responding to cancellation.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.tasks.abandonServerTaskBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+await corsair.octopusdeploy.api.tasks.abandonServerTask({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -68,16 +68,16 @@ await corsair.octopusdeploy.api.tasks.abandonServerTaskBySpace({ spaceId: 'Space
 
 ---
 
-## cancelServerTaskBySpace
+## cancelServerTask
 
-`tasks.cancelServerTaskBySpace`
+`tasks.cancelServerTask`
 
 Mark the given task as canceled.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.tasks.cancelServerTaskBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+await corsair.octopusdeploy.api.tasks.cancelServerTask({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -127,16 +127,16 @@ await corsair.octopusdeploy.api.tasks.cancelServerTaskBySpace({ spaceId: 'Spaces
 
 ---
 
-## createServerTaskBySpace
+## createServerTask
 
-`tasks.createServerTaskBySpace`
+`tasks.createServerTask`
 
 Create a new Task.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.tasks.createServerTaskBySpace({
+await corsair.octopusdeploy.api.tasks.createServerTask({
 	spaceId: 'Spaces-1',
 	body: { Description: 'sample', Name: 'sample' },
 });
@@ -243,16 +243,16 @@ await corsair.octopusdeploy.api.tasks.get({ spaceId: 'Spaces-1', id: 'Tasks-1' }
 
 ---
 
-## getServerTaskDetailsBySpace
+## getServerTaskDetails
 
-`tasks.getServerTaskDetailsBySpace`
+`tasks.getServerTaskDetails`
 
 Get a single task by ID, including the full task log as a tree of activity elements.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.tasks.getServerTaskDetailsBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+await corsair.octopusdeploy.api.tasks.getServerTaskDetails({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -284,16 +284,16 @@ await corsair.octopusdeploy.api.tasks.getServerTaskDetailsBySpace({ spaceId: 'Sp
 
 ---
 
-## getServerTaskQueuedBehindBySpace
+## getServerTaskQueuedBehind
 
-`tasks.getServerTaskQueuedBehindBySpace`
+`tasks.getServerTaskQueuedBehind`
 
 Get a list of tasks that this task is currently queued behind.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.tasks.getServerTaskQueuedBehindBySpace({
+await corsair.octopusdeploy.api.tasks.getServerTaskQueuedBehind({
 	spaceId: 'Spaces-1',
 	id: 'sample',
 	skip: 0,
@@ -388,16 +388,16 @@ await corsair.octopusdeploy.api.tasks.list({ spaceId: 'Spaces-1', skip: 0, take:
 
 ---
 
-## listServerTaskTypesBySpace
+## listServerTaskTypes
 
-`tasks.listServerTaskTypesBySpace`
+`tasks.listServerTaskTypes`
 
 List supported task types.
 
 **Risk:** `read`
 
 ```ts
-await corsair.octopusdeploy.api.tasks.listServerTaskTypesBySpace({ spaceId: 'Spaces-1' });
+await corsair.octopusdeploy.api.tasks.listServerTaskTypes({ spaceId: 'Spaces-1' });
 ```
 
 **Input**
@@ -413,20 +413,16 @@ await corsair.octopusdeploy.api.tasks.listServerTaskTypesBySpace({ spaceId: 'Spa
 
 ---
 
-## modifyServerTaskStateBySpace
+## prioritizeServerTask
 
-`tasks.modifyServerTaskStateBySpace`
+`tasks.prioritizeServerTask`
 
-Change the state of a task.
+Prioritize given task to the top of the Task Queue.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.tasks.modifyServerTaskStateBySpace({
-	spaceId: 'Spaces-1',
-	id: 'sample',
-	body: { Id: 'sample', Reason: 'sample', State: 'Queued' },
-});
+await corsair.octopusdeploy.api.tasks.prioritizeServerTask({ spaceId: 'Spaces-1', id: 'sample' });
 ```
 
 **Input**
@@ -435,21 +431,32 @@ await corsair.octopusdeploy.api.tasks.modifyServerTaskStateBySpace({
 |------|------|----------|-------------|
 | `spaceId` | `string` | Yes | — |
 | `id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
 
-<AccordionGroup>
-<Accordion title="body full type">
 
-```text
-{
-  Id: string,
-  Reason: string,
-  SpaceId?: string,
-  State: Queued | Executing | Failed | Canceled | TimedOut | Success | Cancelling
-}
+
+**Output:** `null`
+
+
+---
+
+## rerunServerTask
+
+`tasks.rerunServerTask`
+
+Create a new task and execute it, using a given task as the input.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.tasks.rerunServerTask({ spaceId: 'Spaces-1', id: 'sample' });
 ```
-</Accordion>
-</AccordionGroup>
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
 
 
 
@@ -491,16 +498,20 @@ await corsair.octopusdeploy.api.tasks.modifyServerTaskStateBySpace({
 
 ---
 
-## prioritizeServerTaskBySpace
+## updateServerTaskState
 
-`tasks.prioritizeServerTaskBySpace`
+`tasks.updateServerTaskState`
 
-Prioritize given task to the top of the Task Queue.
+Change the state of a task.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.octopusdeploy.api.tasks.prioritizeServerTaskBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+await corsair.octopusdeploy.api.tasks.updateServerTaskState({
+	spaceId: 'Spaces-1',
+	id: 'sample',
+	body: { Id: 'sample', Reason: 'sample', State: 'Queued' },
+});
 ```
 
 **Input**
@@ -509,32 +520,21 @@ await corsair.octopusdeploy.api.tasks.prioritizeServerTaskBySpace({ spaceId: 'Sp
 |------|------|----------|-------------|
 | `spaceId` | `string` | Yes | — |
 | `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
 
+<AccordionGroup>
+<Accordion title="body full type">
 
-
-**Output:** `null`
-
-
----
-
-## rerunServerTaskBySpace
-
-`tasks.rerunServerTaskBySpace`
-
-Create a new task and execute it, using a given task as the input.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.octopusdeploy.api.tasks.rerunServerTaskBySpace({ spaceId: 'Spaces-1', id: 'sample' });
+```text
+{
+  Id: string,
+  Reason: string,
+  SpaceId?: string,
+  State: Queued | Executing | Failed | Canceled | TimedOut | Success | Cancelling
+}
 ```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `spaceId` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
+</Accordion>
+</AccordionGroup>
 
 
 
