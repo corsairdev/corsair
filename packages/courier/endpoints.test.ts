@@ -230,19 +230,40 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-it('omits signed links and one-time codes in vendor text', async () => {
-	const c = cases.find((c) => c.id === 'messages.list')!;
+
+it('preserves customer text verbatim, including reset templates and codes', async () => {
+	const c = cases.find((v) => v.id === 'messages.list')!;
+	const text =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
 	mock.mockResolvedValueOnce(
-		reply(
-			{
-				...(c.response as object),
-				testUrl: 'https://example.org/f?X-Amz-Signature=privatevalue',
-				detail: 'Your OTP is 642398',
+		reply({ ...(c.response as object), detail: text }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+it('round trips a password reset template through read and save', async () => {
+	const text =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const read = cases.find((c) => c.id === 'notifications.retrieve')!,
+		save = cases.find((c) => c.id === 'notifications.replace')!;
+	const content = {
+		version: '2022-01-01',
+		elements: [{ type: 'text', content: text }],
+	};
+	mock.mockResolvedValueOnce(
+		reply({ ...(read.response as object), content }, 200),
+	);
+	const template = await api.notifications.retrieve({ id: 'template' });
+	mock.mockResolvedValueOnce(reply(save.response, 200));
+	await call(save.id, {
+		id: 'template',
+		body: {
+			notification: {
+				...(save.args.body as { notification: object }).notification,
+				content: template.content,
 			},
-			200,
-		),
-	);
-	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
-		/privatevalue|642398/,
-	);
+		},
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls[1]![1]?.body)).notification.content,
+	).toEqual(content);
 });
