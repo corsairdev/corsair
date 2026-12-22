@@ -2,6 +2,16 @@ import { z } from 'zod';
 
 const text = z.string().min(1);
 const build = z.looseObject({
+	error: z
+		.looseObject({
+			errorCode: text.nullish(),
+			message: z.string().nullish(),
+			docsUrl: text.nullish(),
+		})
+		.nullish(),
+	buildProfile: text.nullish(),
+	appVersion: text.nullish(),
+	gitCommitHash: text.nullish(),
 	id: text,
 	status: text,
 	platform: text,
@@ -12,8 +22,9 @@ const failure = z.looseObject({
 	status: z.literal('error'),
 	details: z.looseObject({ error: z.string().nullish() }).nullish(),
 });
+const recipient = text.regex(/^(Expo|Exponent)PushToken\[[^\]\s]+\]$/);
 const push = z.strictObject({
-	to: text.regex(/^(Expo|Exponent)PushToken\[[^\]\s]+\]$/),
+	to: z.union([recipient, z.array(recipient).min(1).max(100)]),
 	title: z.string().optional(),
 	body: z.string().optional(),
 	subtitle: z.string().optional(),
@@ -26,7 +37,14 @@ const push = z.strictObject({
 		.enum(['active', 'critical', 'passive', 'time-sensitive'])
 		.optional(),
 	richContent: z.strictObject({ image: z.url() }).optional(),
-	sound: z.literal('default').nullish(),
+	sound: text.nullish(),
+	contentAvailable: z.boolean().optional(),
+	tag: text.optional(),
+	threadId: text.optional(),
+	icon: text.optional(),
+	targetContentId: text.optional(),
+	relevanceScore: z.number().min(0).max(1).optional(),
+	filterCriteria: text.optional(),
 	badge: z.number().int().nonnegative().optional(),
 	channelId: text.optional(),
 	ttl: z.number().int().nonnegative().optional(),
@@ -83,7 +101,16 @@ export const expoEndpointInputSchemas = {
 		offset: z.number().int().nonnegative(),
 		limit: z.number().int().min(1).max(50),
 	}),
-	'push.send': z.strictObject({ body: z.array(push).min(1).max(100) }),
+	'push.send': z
+		.strictObject({ body: z.array(push).min(1).max(100) })
+		.refine(
+			(v) =>
+				v.body.reduce(
+					(n, m) => n + (Array.isArray(m.to) ? m.to.length : 1),
+					0,
+				) <= 100,
+			{ message: 'Send up to 100 recipients at a time', path: ['body'] },
+		),
 	'push.receipts': z.strictObject({
 		body: z.strictObject({ ids: z.array(text).min(1).max(1000) }),
 	}),
@@ -116,6 +143,14 @@ export const expoEndpointInputSchemas = {
 			sdkVersion: text.optional(),
 			launchArgs: z.array(text).optional(),
 			openUrl: text.optional(),
+			frameAncestors: z.array(text).optional(),
+			corsOrigins: z.array(text).optional(),
+			networkCapture: z.boolean().optional(),
+			networkCaptureRecording: z.boolean().optional(),
+			networkCaptureFields: z
+				.array(z.enum(['header', 'query', 'request-body', 'response-body']))
+				.optional(),
+			android: z.strictObject({ logSources: z.array(text) }).optional(),
 			publicPreview: z.boolean().optional(),
 		}),
 	}),
@@ -131,6 +166,27 @@ export const expoEndpointInputSchemas = {
 		name: text.optional(),
 	}),
 	'simulators.stop': z.strictObject({ id: text }),
+	'projects.list': z.strictObject({
+		accountName: text,
+		offset: z.int().nonnegative(),
+		limit: z.int().min(1).max(100),
+	}),
+	'channels.list': z.strictObject({
+		appId: text,
+		offset: z.int().nonnegative(),
+		limit: z.int().min(1).max(100),
+	}),
+	'submissions.list': z.strictObject({
+		appId: text,
+		offset: z.int().nonnegative(),
+		limit: z.int().min(1).max(100),
+	}),
+	'workflows.listRuns': z.strictObject({
+		appId: text,
+		limit: z.int().min(1).max(100),
+	}),
+	'builds.cancel': z.strictObject({ buildId: text }),
+	'workflows.cancel': z.strictObject({ workflowRunId: text }),
 };
 export const expoEndpointOutputSchemas = {
 	'account.current': z.looseObject({
@@ -191,4 +247,72 @@ export const expoEndpointOutputSchemas = {
 			'Missing collection response',
 		),
 	'simulators.stop': z.looseObject({ data: session }),
+	'projects.list': z.looseObject({
+		data: z.looseObject({
+			account: z.looseObject({
+				byName: z.looseObject({
+					id: text,
+					name: text,
+					apps: z.array(z.looseObject({ id: text, slug: text })),
+				}),
+			}),
+		}),
+	}),
+	'channels.list': z.looseObject({
+		data: z.looseObject({
+			app: z.looseObject({
+				byId: z.looseObject({
+					id: text,
+					updateChannels: z.array(
+						z.looseObject({
+							id: text,
+							name: text,
+							isPaused: z.boolean().optional(),
+							isProtected: z.boolean().optional(),
+						}),
+					),
+				}),
+			}),
+		}),
+	}),
+	'submissions.list': z.looseObject({
+		data: z.looseObject({
+			app: z.looseObject({
+				byId: z.looseObject({
+					id: text,
+					submissions: z.array(
+						z.looseObject({ id: text, status: text, platform: text }),
+					),
+				}),
+			}),
+		}),
+	}),
+	'workflows.listRuns': z.looseObject({
+		data: z.looseObject({
+			app: z.looseObject({
+				byId: z.looseObject({
+					id: text,
+					runs: z.looseObject({
+						edges: z.array(
+							z.looseObject({
+								node: z.looseObject({ id: text, status: text }),
+							}),
+						),
+					}),
+				}),
+			}),
+		}),
+	}),
+	'builds.cancel': z.looseObject({
+		data: z.looseObject({
+			build: z.looseObject({ cancelBuild: z.looseObject({ id: text }) }),
+		}),
+	}),
+	'workflows.cancel': z.looseObject({
+		data: z.looseObject({
+			workflowRun: z.looseObject({
+				cancelWorkflowRun: z.looseObject({ id: text }),
+			}),
+		}),
+	}),
 };

@@ -21,6 +21,8 @@
       "query": "query CurrentUser { meActor { id __typename } }",
       "variables": {}
     },
+    "accept": "application/json",
+    "contentType": "application/json",
     "reply": "json",
     "encoding": "json"
   },
@@ -52,6 +54,8 @@
         "appId": "app-id"
       }
     },
+    "accept": "application/json",
+    "contentType": "application/json",
     "reply": "json",
     "encoding": "json"
   },
@@ -79,11 +83,13 @@
     "form": false,
     "location": null,
     "payload": {
-      "query": "query Build($buildId: ID!) { builds { byId(buildId: $buildId) { id status platform createdAt completedAt } } }",
+      "query": "query Build($buildId: ID!) { builds { byId(buildId: $buildId) { id status platform createdAt completedAt error { errorCode message docsUrl } buildProfile appVersion gitCommitHash } } }",
       "variables": {
         "buildId": "build-id"
       }
     },
+    "accept": "application/json",
+    "contentType": "application/json",
     "reply": "json",
     "encoding": "json"
   },
@@ -118,13 +124,15 @@
     "form": false,
     "location": null,
     "payload": {
-      "query": "query ListBuilds($appId: String!, $offset: Int!, $limit: Int!) { app { byId(appId: $appId) { id builds(offset: $offset, limit: $limit) { id status platform createdAt completedAt } } } }",
+      "query": "query ListBuilds($appId: String!, $offset: Int!, $limit: Int!) { app { byId(appId: $appId) { id builds(offset: $offset, limit: $limit) { id status platform createdAt completedAt error { errorCode message docsUrl } buildProfile appVersion gitCommitHash } } } }",
       "variables": {
         "appId": "app-id",
         "offset": 0,
         "limit": 10
       }
     },
+    "accept": "application/json",
+    "contentType": "application/json",
     "reply": "json",
     "encoding": "json"
   },
@@ -134,8 +142,21 @@
     "args": {
       "body": [
         {
-          "to": "ExpoPushToken[recipient]",
-          "body": "Your order is ready"
+          "to": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+          "sound": "default",
+          "body": "Hello world!"
+        },
+        {
+          "to": "ExponentPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+          "badge": 1,
+          "body": "You've got mail"
+        },
+        {
+          "to": [
+            "ExponentPushToken[zzzzzzzzzzzzzzzzzzzzzz]",
+            "ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]"
+          ],
+          "body": "Breaking news!"
         }
       ]
     },
@@ -165,6 +186,8 @@
     "query": {},
     "form": false,
     "location": null,
+    "accept": "application/json",
+    "contentType": "application/json",
     "reply": "json",
     "encoding": "json"
   },
@@ -192,6 +215,8 @@
     "query": {},
     "form": false,
     "location": null,
+    "accept": "application/json",
+    "contentType": "application/json",
     "reply": "json",
     "encoding": "json"
   },
@@ -217,6 +242,8 @@
     "query": {},
     "form": false,
     "location": null,
+    "accept": "application/json",
+    "contentType": "application/json",
     "reply": "json",
     "encoding": "json"
   },
@@ -262,6 +289,8 @@
     "query": {},
     "form": false,
     "location": null,
+    "accept": "application/json",
+    "contentType": null,
     "reply": "json",
     "encoding": "json"
   },
@@ -305,6 +334,8 @@
     "query": {},
     "form": false,
     "location": null,
+    "accept": "application/json",
+    "contentType": "application/json",
     "reply": "json",
     "encoding": "json"
   },
@@ -346,6 +377,8 @@
     "query": {},
     "form": false,
     "location": null,
+    "accept": "application/json",
+    "contentType": null,
     "reply": "json",
     "encoding": "json"
   },
@@ -394,6 +427,8 @@
     },
     "form": false,
     "location": null,
+    "accept": "application/json",
+    "contentType": null,
     "reply": "json",
     "encoding": "json"
   },
@@ -433,6 +468,244 @@
     "query": {},
     "form": false,
     "location": null,
+    "accept": "application/json",
+    "contentType": null,
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "projects.list",
+    "path": "/graphql",
+    "args": {
+      "accountName": "acme",
+      "offset": 0,
+      "limit": 10
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "account": {
+          "byName": {
+            "id": "acc",
+            "name": "acme",
+            "apps": [
+              {
+                "id": "demo",
+                "slug": "demo"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query AccountProjects($accountName:String!,$offset:Int!,$limit:Int!){account{byName(accountName:$accountName){id name apps(offset:$offset,limit:$limit){id slug}}}}",
+      "variables": {
+        "accountName": "acme",
+        "offset": 0,
+        "limit": 10
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "channels.list",
+    "path": "/graphql",
+    "args": {
+      "appId": "demo",
+      "offset": 0,
+      "limit": 10
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "app": {
+          "byId": {
+            "id": "demo",
+            "updateChannels": [
+              {
+                "id": "channel",
+                "name": "staging"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query ProjectUpdatechannels($appId:String!,$offset:Int!,$limit:Int!){app{byId(appId:$appId){id updateChannels(offset:$offset,limit:$limit){id name isPaused isProtected updatedAt createdAt}}}}",
+      "variables": {
+        "appId": "demo",
+        "offset": 0,
+        "limit": 10
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "submissions.list",
+    "path": "/graphql",
+    "args": {
+      "appId": "demo",
+      "offset": 0,
+      "limit": 10
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "app": {
+          "byId": {
+            "id": "demo",
+            "submissions": [
+              {
+                "id": "submission",
+                "platform": "IOS",
+                "status": "FINISHED"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query ProjectSubmissions($appId:String!,$offset:Int!,$limit:Int!){app{byId(appId:$appId){id submissions(filter:{},offset:$offset,limit:$limit){id status platform createdAt completedAt}}}}",
+      "variables": {
+        "appId": "demo",
+        "offset": 0,
+        "limit": 10
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "workflows.listRuns",
+    "path": "/graphql",
+    "args": {
+      "appId": "demo",
+      "limit": 10
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "app": {
+          "byId": {
+            "id": "demo",
+            "runs": {
+              "edges": [
+                {
+                  "node": {
+                    "id": "run",
+                    "status": "FINISHED"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query ProjectRuns($appId:String!,$limit:Int!){app{byId(appId:$appId){id runs:workflowRunsPaginated(first:$limit){edges{node{id status createdAt gitCommitHash requestedGitRef}}}}}}",
+      "variables": {
+        "appId": "demo",
+        "limit": 10
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "builds.cancel",
+    "path": "/graphql",
+    "args": {
+      "buildId": "id"
+    },
+    "method": "POST",
+    "risk": "destructive",
+    "response": {
+      "data": {
+        "build": {
+          "cancelBuild": {
+            "id": "id"
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "mutation cancelBuild($buildId:ID!){build{cancelBuild(buildId:$buildId){id status}}}",
+      "variables": {
+        "buildId": "id"
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "workflows.cancel",
+    "path": "/graphql",
+    "args": {
+      "workflowRunId": "id"
+    },
+    "method": "POST",
+    "risk": "destructive",
+    "response": {
+      "data": {
+        "workflowRun": {
+          "cancelWorkflowRun": {
+            "id": "id"
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "mutation cancelWorkflowRun($workflowRunId:ID!){workflowRun{cancelWorkflowRun(workflowRunId:$workflowRunId){id}}}",
+      "variables": {
+        "workflowRunId": "id"
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
     "reply": "json",
     "encoding": "json"
   }

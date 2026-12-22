@@ -51,11 +51,56 @@ await corsair.expo.api.account.current({});
 
 ## Builds
 
+### cancel
+
+`builds.cancel`
+
+Cancel a running build.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expo.api.builds.cancel({ buildId: 'id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  build: {
+    cancelBuild: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### get
 
 `builds.get`
 
-Read the state of a build.
+Read the state of a build. Includes failure details and the build profile. Open the Expo project dashboard for logs and artifacts.
 
 **Risk:** `read`
 
@@ -84,6 +129,14 @@ await corsair.expo.api.builds.get({ buildId: 'build-id' });
 {
   builds: {
     byId: {
+      error?: {
+        errorCode?: string | null,
+        message?: string | null,
+        docsUrl?: string | null
+      } | null,
+      buildProfile?: string | null,
+      appVersion?: string | null,
+      gitCommitHash?: string | null,
       id: string,
       status: string,
       platform: string,
@@ -104,7 +157,7 @@ await corsair.expo.api.builds.get({ buildId: 'build-id' });
 
 `builds.list`
 
-List builds by project with a zero-based offset.
+List builds by project with a zero-based offset. Includes failure details and the build profile. Open the Expo project dashboard for logs and artifacts.
 
 **Risk:** `read`
 
@@ -137,11 +190,74 @@ await corsair.expo.api.builds.list({ appId: 'app-id', offset: 0, limit: 10 });
     byId: {
       id: string,
       builds: {
+        error?: {
+          errorCode?: string | null,
+          message?: string | null,
+          docsUrl?: string | null
+        } | null,
+        buildProfile?: string | null,
+        appVersion?: string | null,
+        gitCommitHash?: string | null,
         id: string,
         status: string,
         platform: string,
         createdAt?: string | null,
         completedAt?: string | null
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Channels
+
+### list
+
+`channels.list`
+
+List recent update channels for a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.channels.list({ appId: 'demo', offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      updateChannels: {
+        id: string,
+        name: string,
+        isPaused?: boolean,
+        isProtected?: boolean
       }[]
     }
   }
@@ -191,6 +307,58 @@ await corsair.expo.api.projects.get({ appId: 'app-id' });
     byId: {
       id: string,
       slug: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+Find project IDs using the account name, offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.projects.list({ accountName: 'acme', offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account: {
+    byName: {
+      id: string,
+      name: string,
+      apps: {
+        id: string,
+        slug: string
+      }[]
     }
   }
 }
@@ -269,13 +437,16 @@ Record<string, {
 
 `push.send`
 
-Send a batch of notifications for a single project.
+Send up to 100 push notifications, counting each recipient. Check each ticket for delivery errors.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.expo.api.push.send({
-	body: [{ to: 'ExpoPushToken[recipient]', body: 'Your order is ready' }],
+	body: [{ to: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]', sound: 'default', body: 'Hello world!' }, { to: 'ExponentPushToken[yyyyyyyyyyyyyyyyyyyyyy]', badge: 1, body: 'You\'ve got mail' }, {
+		to: ['ExponentPushToken[zzzzzzzzzzzzzzzzzzzzzz]', 'ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]'],
+		body: 'Breaking news!',
+	}],
 });
 ```
 
@@ -290,7 +461,7 @@ await corsair.expo.api.push.send({
 
 ```text
 {
-  to: string,
+  to: string | string[],
   title?: string,
   body?: string,
   subtitle?: string,
@@ -303,7 +474,14 @@ await corsair.expo.api.push.send({
   richContent?: {
     image: string
   },
-  sound?: default | null,
+  sound?: string | null,
+  contentAvailable?: boolean,
+  tag?: string,
+  threadId?: string,
+  icon?: string,
+  targetContentId?: string,
+  relevanceScore?: number,
+  filterCriteria?: string,
   badge?: number,
   channelId?: string,
   ttl?: number,
@@ -351,7 +529,7 @@ await corsair.expo.api.push.send({
 
 `simulators.create`
 
-Create a metered simulator session.
+Create a metered simulator session. For iOS only, network capture can record sensitive request data. Open the returned url with /preview appended.
 
 **Risk:** `destructive`
 
@@ -388,6 +566,14 @@ await corsair.expo.api.simulators.create({
   sdkVersion?: string,
   launchArgs?: string[],
   openUrl?: string,
+  frameAncestors?: string[],
+  corsOrigins?: string[],
+  networkCapture?: boolean,
+  networkCaptureRecording?: boolean,
+  networkCaptureFields?: (header | query | request-body | response-body)[],
+  android?: {
+    logSources: string[]
+  },
   publicPreview?: boolean
 }
 ```
@@ -618,7 +804,106 @@ await corsair.expo.api.simulators.stop({ id: '147a3212-49fd-446f-b4e3-a6519acf26
 
 ---
 
+## Submissions
+
+### list
+
+`submissions.list`
+
+List recent submissions for a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.submissions.list({ appId: 'demo', offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      submissions: {
+        id: string,
+        status: string,
+        platform: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Workflows
+
+### cancel
+
+`workflows.cancel`
+
+Cancel a running workflow run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expo.api.workflows.cancel({ workflowRunId: 'id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowRunId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workflowRun: {
+    cancelWorkflowRun: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ### dispatch
 
@@ -720,6 +1005,60 @@ await corsair.expo.api.workflows.get({ id: '147a3212-49fd-446f-b4e3-a6519acf264a
     status?: string | null,
     name?: string | null
   }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRuns
+
+`workflows.listRuns`
+
+List recent workflow runs for a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.workflows.listRuns({ appId: 'demo', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      runs: {
+        edges: {
+          node: {
+            id: string,
+            status: string
+          }
+        }[]
+      }
+    }
+  }
 }
 ```
 </Accordion>

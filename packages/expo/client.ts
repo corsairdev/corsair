@@ -58,7 +58,7 @@ export async function send(
 	const { key }: { key: string } = JSON.parse(resolved);
 
 	const route = routes[id];
-	checkDestinations(args, id);
+
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
 	const target = path.replace(/\{([\w.-]+)\}/g, (_, name: string) => {
@@ -87,9 +87,21 @@ export async function send(
 		'projects.get':
 			'query Project($appId: String!) { app { byId(appId: $appId) { id slug } } }',
 		'builds.get':
-			'query Build($buildId: ID!) { builds { byId(buildId: $buildId) { id status platform createdAt completedAt } } }',
+			'query Build($buildId: ID!) { builds { byId(buildId: $buildId) { id status platform createdAt completedAt error { errorCode message docsUrl } buildProfile appVersion gitCommitHash } } }',
 		'builds.list':
-			'query ListBuilds($appId: String!, $offset: Int!, $limit: Int!) { app { byId(appId: $appId) { id builds(offset: $offset, limit: $limit) { id status platform createdAt completedAt } } } }',
+			'query ListBuilds($appId: String!, $offset: Int!, $limit: Int!) { app { byId(appId: $appId) { id builds(offset: $offset, limit: $limit) { id status platform createdAt completedAt error { errorCode message docsUrl } buildProfile appVersion gitCommitHash } } } }',
+		'projects.list':
+			'query AccountProjects($accountName:String!,$offset:Int!,$limit:Int!){account{byName(accountName:$accountName){id name apps(offset:$offset,limit:$limit){id slug}}}}',
+		'channels.list':
+			'query ProjectUpdatechannels($appId:String!,$offset:Int!,$limit:Int!){app{byId(appId:$appId){id updateChannels(offset:$offset,limit:$limit){id name isPaused isProtected updatedAt createdAt}}}}',
+		'submissions.list':
+			'query ProjectSubmissions($appId:String!,$offset:Int!,$limit:Int!){app{byId(appId:$appId){id submissions(filter:{},offset:$offset,limit:$limit){id status platform createdAt completedAt}}}}',
+		'workflows.listRuns':
+			'query ProjectRuns($appId:String!,$limit:Int!){app{byId(appId:$appId){id runs:workflowRunsPaginated(first:$limit){edges{node{id status createdAt gitCommitHash requestedGitRef}}}}}}',
+		'builds.cancel':
+			'mutation cancelBuild($buildId:ID!){build{cancelBuild(buildId:$buildId){id status}}}',
+		'workflows.cancel':
+			'mutation cancelWorkflowRun($workflowRunId:ID!){workflowRun{cancelWorkflowRun(workflowRunId:$workflowRunId){id}}}',
 	};
 	const url = new URL(
 		(!target.startsWith('/--/') ? 'https://api.expo.dev' : 'https://exp.host') +
@@ -101,17 +113,7 @@ export async function send(
 	headers.set('Authorization', 'Bearer ' + key);
 	const body = graph ? { query: queries[id], variables: args } : fields.body;
 	fields.body = undefined;
-	if (body !== undefined)
-		headers.set(
-			'Content-Type',
-			String(route.encoding) === 'form'
-				? 'application/x-www-form-urlencoded'
-				: String(route.encoding) === 'xml'
-					? 'application/xml'
-					: String(route.encoding) === 'text'
-						? 'text/plain'
-						: 'application/json',
-		);
+
 	if (!graph)
 		for (const [k, v] of Object.entries(fields))
 			if (v != null)
@@ -130,6 +132,7 @@ export async function send(
 					info?.errorcode ??
 					info?.errorCode ??
 					info?.type ??
+					info?.extensions?.errorCode ??
 					info?.extensions?.code);
 		if (
 			(typeof code === 'string' || typeof code === 'number') &&
@@ -145,7 +148,7 @@ export async function send(
 			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
-		const effective = bad ? 401 : status;
+		const effective = response.ok && bad ? 401 : status;
 		const hint =
 			effective >= 500 && route.riskLevel !== 'read'
 				? '. Check the outcome before retrying.'
@@ -192,6 +195,9 @@ export async function send(
 		}
 		return data;
 	}
+	headers.set('Accept', route.accept);
+	if (route.contentType) headers.set('Content-Type', route.contentType);
+	else headers.delete('Content-Type');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -269,12 +275,12 @@ export async function send(
 		if (graph && Array.isArray(decoded?.errors) && decoded.errors.length)
 			throw failure(400, codeOf(decoded));
 		if (
-			id === 'push.send' &&
-			Array.isArray(decoded?.data) &&
-			decoded.data.length &&
-			decoded.data.every((v: { status: string }) => v.status === 'error')
+			id.startsWith('push.') &&
+			!decoded?.data &&
+			Array.isArray(decoded?.errors) &&
+			decoded.errors.length
 		)
-			throw failure(400, codeOf(decoded.data[0]?.details));
+			throw failure(400, codeOf(decoded));
 		return sanitize(decoded, 0, id);
 	} catch (error) {
 		if (error instanceof OversizeError || error instanceof ApiError)
@@ -283,63 +289,25 @@ export async function send(
 	}
 }
 
-// Drop credential-bearing fields even in nested vendor extensions.
 function sanitize(value: unknown, depth = 0, op = ''): unknown {
+	if (!op.startsWith('simulators.') && !op.startsWith('builds.')) return value;
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
-	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, op));
-	if (value === null || typeof value !== 'object') return value;
-	const fields = Object.entries(value);
-
+	if (Array.isArray(value))
+		return value.map((item) => sanitize(item, depth + 1, op));
+	if (!value || typeof value !== 'object') return value;
+	const hidden = op.startsWith('simulators.')
+		? [
+				'remoteConfig',
+				'agentDeviceRemoteSessionToken',
+				'webPreviewToken',
+				'previewApiUrl',
+				'authToken',
+				'artifacts',
+			]
+		: ['artifacts', 'logFileUrls', 'logFiles'];
 	return Object.fromEntries(
-		fields
-			.filter(([k, v]) => {
-				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
-				if (v === null || typeof v === 'boolean' || typeof v === 'number')
-					return true;
-
-				return !/^(?:remoteConfig|accessToken|appPassword|token|pushToken|credentials|password|secret|privateKey|webPreviewToken|authToken|agentDeviceRemoteSessionToken)$/i.test(
-					k,
-				);
-			})
-			.map(([k, v]) => [
-				k,
-				sanitize(protectDestination(k, v, op), depth + 1, op),
-			]),
+		Object.entries(value)
+			.filter(([field]) => !hidden.includes(field))
+			.map(([name, item]) => [name, sanitize(item, depth + 1, op)]),
 	);
-}
-
-const destinationFields = new Set(['webhookUrl', 'callbackUrl']);
-function destination(name: string, op: string) {
-	return (
-		destinationFields.has(name) ||
-		(name === 'url' &&
-			/^(?:webhooks|connections|repositories|subscriptions|hooks)\./.test(op))
-	);
-}
-function checkDestinations(value: unknown, op: string, depth = 0) {
-	if (depth > 40) throw new Error('Request nesting limit exceeded');
-	if (!value || typeof value !== 'object') return;
-	for (const [field, item] of Object.entries(value)) {
-		if (
-			destination(field, op) &&
-			typeof item === 'string' &&
-			/^https?:\/\/[^/@]*:(?:\*|%2a){3}@/i.test(item)
-		)
-			throw new Error('Enter the real password for ' + field);
-		if (
-			![
-				'labels',
-				'tags',
-				'properties',
-				'metadata',
-				'attributes',
-				'preferences',
-			].includes(field)
-		)
-			checkDestinations(item, op, depth + 1);
-	}
-}
-function protectDestination(name: string, value: unknown, op: string): unknown {
-	if (typeof value !== 'string' || !destination(name, op)) return value;
-	return value.replace(/^(https?:\/\/[^/:@]*:)[^/@]*@/i, '$1***@');
 }

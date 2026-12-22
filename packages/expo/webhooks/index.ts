@@ -18,6 +18,14 @@ const normalized = z.object({
 	parentBuildId: z.string().optional().catch(undefined),
 	parentSubmissionId: z.string().optional().catch(undefined),
 	turtleBuildId: z.string().optional().catch(undefined),
+	buildProfile: z.string().nullish(),
+	appVersion: z.string().nullish(),
+	error: z
+		.object({
+			errorCode: z.string().optional(),
+			message: z.string().optional(),
+		})
+		.nullish(),
 	id: z.string().min(1),
 	platform: z.enum(['android', 'ios']),
 	status: z.enum(['errored', 'finished', 'canceled']),

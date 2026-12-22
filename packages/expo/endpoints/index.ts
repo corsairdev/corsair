@@ -20,14 +20,18 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args);
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			if (issue?.code === 'custom' && issue.message.startsWith('Use '))
+				throw new Error(issue.message);
 			const path =
 				issue?.path
-					.map((part) =>
+					.map((part, index) =>
 						typeof part === 'number'
 							? String(part)
-							: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
-								? String(part)
-								: 'field',
+							: index > 0
+								? 'field'
+								: /^[a-zA-Z0-9_.-]{1,80}$/.test(String(part))
+									? String(part)
+									: 'field',
 					)
 					.join('.') || 'request';
 			throw new Error('Invalid ' + id + ' input at ' + path);
@@ -61,12 +65,21 @@ export const endpointSchemas = Object.fromEntries(
 
 export const endpoints = {
 	account: { current: operation('account.current') },
-	projects: { get: operation('projects.get') },
-	builds: { get: operation('builds.get'), list: operation('builds.list') },
+	projects: {
+		get: operation('projects.get'),
+		list: operation('projects.list'),
+	},
+	builds: {
+		get: operation('builds.get'),
+		list: operation('builds.list'),
+		cancel: operation('builds.cancel'),
+	},
 	push: { send: operation('push.send'), receipts: operation('push.receipts') },
 	workflows: {
 		dispatch: operation('workflows.dispatch'),
 		get: operation('workflows.get'),
+		listRuns: operation('workflows.listRuns'),
+		cancel: operation('workflows.cancel'),
 	},
 	simulators: {
 		create: operation('simulators.create'),
@@ -74,4 +87,6 @@ export const endpoints = {
 		list: operation('simulators.list'),
 		stop: operation('simulators.stop'),
 	},
+	channels: { list: operation('channels.list') },
+	submissions: { list: operation('submissions.list') },
 };

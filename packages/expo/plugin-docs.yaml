@@ -4,7 +4,8 @@ description: Dispatch Expo workflows, manage simulator sessions, inspect EAS bui
   signed Build and Submit events.
 category: developer
 readmeAuthLine: Create an Expo access token under account settings, Access Tokens. Use a robot account with the roles
-  needed for your projects.
+  needed for your projects. The project, build, workflow history, submission and channel operations use the EAS CLI GraphQL
+  schema. Expo does not publish it as a stable API.
 recommendedAuth: api_key
 connect:
   fields:
@@ -15,15 +16,18 @@ connect:
     op: account.current
     args: {}
 overviewNote: Create an Expo access token under account settings, Access Tokens. Use a robot account with the roles needed
-  for your projects. Enable enhanced push security for each project. Send up to 100 messages for one project per request.
-  A ticket means Expo accepted a message. Save successful ticket IDs, check receipts later and stop sending to devices
-  reported as unregistered. The GraphQL reads use the queries in [EAS CLI](https://github.com/expo/eas-cli/tree/main/packages/eas-cli/src/graphql/queries).
+  for your projects. The project, build, workflow history, submission and channel operations use the EAS CLI GraphQL
+  schema. Expo does not publish it as a stable API. Enable enhanced push security for each project. Send up to 100 messages
+  for one project per request. A ticket means Expo accepted a message. Save successful ticket IDs, check receipts later
+  and stop sending to devices reported as unregistered. The GraphQL reads use the queries in [EAS CLI](https://github.com/expo/eas-cli/tree/main/packages/eas-cli/src/graphql/queries).
   [Dispatch a workflow](https://docs.expo.dev/eas/workflows/rest-api/) with its file name and Git ref. [Simulator sessions](https://docs.expo.dev/eas/simulators/reference/rest-api/)
   consume usage until stopped. Set a duration limit and always call simulators.stop in cleanup. For simulator sessions,
-  pass data.nextCursor as cursor on the next request. For builds, advance offset by the number returned. See the [Expo
-  API reference](https://docs.expo.dev/push-notifications/sending-notifications/). Configure [EAS webhooks](https://docs.expo.dev/eas/webhooks/)
-  with a unique secret per receiver. Save it as `webhook_signature` or use `webhookSecret` locally. Expo signs the raw
-  body with HMAC-SHA1. Deduplicate by ID. Events exclude artifact links and submission details.
+  pass data.nextCursor as cursor on the next request. For builds, advance offset by the number returned. Open the build
+  in the Expo dashboard for logs and artifacts. Links may grant access, so this integration omits them. Deduplicate Build
+  and Submit events by ID and status. See the [Expo API reference](https://docs.expo.dev/push-notifications/sending-notifications/).
+  Configure [EAS webhooks](https://docs.expo.dev/eas/webhooks/) with a unique secret per receiver. Save it as `webhook_signature`
+  or use `webhookSecret` locally. Expo signs the raw body with HMAC-SHA1. Deduplicate by ID. Events exclude artifact
+  links and submission details.
 examples:
   read:
     path: account.current
@@ -46,8 +50,16 @@ apiExamples:
   push.send:
     args:
       body:
-      - to: ExpoPushToken[recipient]
-        body: Your order is ready
+      - to: ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]
+        sound: default
+        body: Hello world!
+      - to: ExponentPushToken[yyyyyyyyyyyyyyyyyyyyyy]
+        badge: 1
+        body: You've got mail
+      - to:
+        - ExponentPushToken[zzzzzzzzzzzzzzzzzzzzzz]
+        - ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]
+        body: Breaking news!
   push.receipts:
     args:
       body:
@@ -78,3 +90,28 @@ apiExamples:
   simulators.stop:
     args:
       id: 147a3212-49fd-446f-b4e3-a6519acf264a
+  projects.list:
+    args:
+      accountName: acme
+      offset: 0
+      limit: 10
+  channels.list:
+    args:
+      appId: demo
+      offset: 0
+      limit: 10
+  submissions.list:
+    args:
+      appId: demo
+      offset: 0
+      limit: 10
+  workflows.listRuns:
+    args:
+      appId: demo
+      limit: 10
+  builds.cancel:
+    args:
+      buildId: id
+  workflows.cancel:
+    args:
+      workflowRunId: id

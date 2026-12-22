@@ -10,6 +10,8 @@ import { expo } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -94,6 +96,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	expect(
 		init?.body
 			? ['xml', 'text'].includes(c.encoding)
@@ -243,10 +247,7 @@ it('distinguishes partial push failures from a fully rejected batch', async () =
 		data: [{ id: 'ticket-1' }, rejected],
 	});
 	mock.mockResolvedValueOnce(Response.json({ data: [rejected] }));
-	await expect(call(c.id, c.args)).rejects.toMatchObject({
-		status: 400,
-		code: 'DeviceNotRegistered',
-	});
+	expect(await call(c.id, c.args)).toMatchObject({ data: [rejected] });
 });
 
 it('keeps a provider error code and status without echoing its message', async () => {
@@ -275,7 +276,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -294,10 +295,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(item).toMatchObject({
-		...fields,
-		webhookUrl: 'https://name:***@example.org/hook',
-	});
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'push.send')!;
 	const body = [{ to: 'ExpoPushToken[recipient]', body: item.description }];
@@ -348,4 +346,69 @@ it('sends the continuation value from the previous response unchanged', async ()
 	expect(
 		new URL(String(mock.mock.calls.at(-1)![0])).searchParams.get('cursor'),
 	).toBe(marker);
+});
+
+const requests: { id: Id; body: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
+);
+it.each(requests)(
+	'$id accepts the provider request example',
+	({ id, body }) => {
+		const sample = cases.find((c) => c.id === id)!;
+		expect(
+			endpointSchemas[id].input.parse({ ...sample.args, body }),
+		).toBeDefined();
+	},
+);
+
+const customerFields = {
+	secret: 'secret-label',
+	token: 'template',
+	authorization: 'label',
+	webhook_url: 'https://example.org/endpoint',
+};
+function fixture(id: Id) {
+	return cases.find((c) => c.id === id)!;
+}
+async function receive(id: Id, value: unknown, args?: object) {
+	mock.mockResolvedValueOnce(Response.json(value));
+	return call(id, args ?? fixture(id).args);
+}
+async function saveBody(id: Id, body: object) {
+	const c = fixture(id);
+
+	mock.mockResolvedValueOnce(reply(c));
+	await call(id, { ...c.args, body });
+	return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+}
+
+it('keeps every failed ticket and exposes only a request error code', async () => {
+	const data = ['DeviceNotRegistered', 'MessageTooBig'].map((error) => ({
+		status: 'error',
+		details: { error },
+	}));
+	expect(await receive('push.send', { data })).toEqual({ data });
+	for (const id of ['push.send', 'push.receipts', 'projects.list'] as const) {
+		await expect(
+			receive(id, {
+				errors: [{ extensions: { errorCode: 'INVALID_INPUT' }, message: key }],
+			}),
+		).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+	}
+});
+it('keeps workflow output names and accepts simulator controls', async () => {
+	const c = fixture('workflows.get');
+	const value = await receive(c.id, {
+		data: { id: 'run', jobs: [{ id: 'job', outputs: customerFields }] },
+	});
+	expect(value).toMatchObject({
+		data: { jobs: [{ outputs: customerFields }] },
+	});
+	expect(
+		await saveBody('simulators.create', {
+			...(fixture('simulators.create').args.body as object),
+			android: { logSources: ['main'] },
+			frameAncestors: ['https://example.org'],
+		}),
+	).toHaveProperty('android');
 });
