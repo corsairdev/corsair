@@ -3,7 +3,7 @@ import { blogPostMarkdown } from '@/lib/blog-markdown';
 import type { PortableBlock } from '@/lib/llms-full';
 
 // Served at /blog/<slug>.md through a rewrite in next.config.ts. Built at
-// deploy time; the Sanity webhook revalidates the 'blog' tag on publish.
+// deploy time, and again when the post is published (blog-refresh.ts).
 export const dynamic = 'force-static';
 export const dynamicParams = true;
 

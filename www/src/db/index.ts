@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 
 import * as authSchema from './auth-schema';
+import * as blogSchema from './blog-schema';
 import * as catalogSchema from './catalog-schema';
 import * as corsairSchema from './corsair-schema';
 import * as schema from './schema';
@@ -12,6 +13,7 @@ const fullSchema = {
 	...authSchema,
 	...corsairSchema,
 	...catalogSchema,
+	...blogSchema,
 };
 
 const globalForDb = globalThis as unknown as {

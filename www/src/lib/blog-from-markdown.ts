@@ -1,0 +1,178 @@
+import type { PortableTextBlock } from '@portabletext/types';
+import type { Token, Tokens } from 'marked';
+import { marked } from 'marked';
+
+import type { BlogBlock } from '@/lib/blog-blocks';
+
+type Span = { _type: 'span'; _key: string; text: string; marks: string[] };
+type Link = { _type: 'link'; _key: string; href: string };
+
+/** Something in the Markdown that a post page has no design for. */
+export class BlogMarkdownError extends Error {}
+
+function unsupported(token: Token): BlogMarkdownError {
+	const hint =
+		token.type === 'html'
+			? ' Put a tag or placeholder like <this> in backticks.'
+			: '';
+	return new BlogMarkdownError(
+		`Posts can't show ${token.type}: "${token.raw.trim().slice(0, 80)}".${hint}`,
+	);
+}
+
+function inline(tokens: Token[], key: string) {
+	const spans: Span[] = [];
+	const links: Link[] = [];
+
+	const add = (text: string, marks: string[]) => {
+		const last = spans.at(-1);
+		if (last && last.marks.join() === marks.join()) last.text += text;
+		else
+			spans.push({
+				_type: 'span',
+				_key: `${key}s${spans.length}`,
+				text,
+				marks,
+			});
+	};
+
+	const walk = (list: Token[], marks: string[]) => {
+		for (const token of list) {
+			if (token.type === 'text' && 'tokens' in token && token.tokens) {
+				walk(token.tokens, marks);
+			} else if (token.type === 'text' || token.type === 'escape') {
+				add((token as Tokens.Text).text, marks);
+			} else if (token.type === 'br') {
+				add('\n', marks);
+			} else if (token.type === 'codespan') {
+				add((token as Tokens.Codespan).text, [...marks, 'code']);
+			} else if (token.type === 'strong' || token.type === 'em') {
+				walk((token as Tokens.Strong).tokens, [...marks, token.type]);
+			} else if (token.type === 'link') {
+				const { href, tokens: inner } = token as Tokens.Link;
+				if (!/^(https?:|mailto:|\/|#)/.test(href)) {
+					throw new BlogMarkdownError(
+						`Link "${href}" must start with https://, /, # or mailto:.`,
+					);
+				}
+				const link: Link = {
+					_type: 'link',
+					_key: `${key}l${links.length}`,
+					href,
+				};
+				links.push(link);
+				walk(inner, [...marks, link._key]);
+			} else {
+				throw unsupported(token);
+			}
+		}
+	};
+	walk(tokens, []);
+
+	return { children: spans, markDefs: links };
+}
+
+/** ```toml title="~/.codex/config.toml" -> toml, ~/.codex/config.toml */
+function codeInfo(info: string | undefined) {
+	const language = /^[^\s=]+(?=\s|$)/.exec(info ?? '')?.[0];
+	const filename = /\btitle="([^"]+)"/.exec(info ?? '')?.[1];
+	return { ...(language && { language }), ...(filename && { filename }) };
+}
+
+/**
+ * A post written in Markdown, as blocks. Takes what a post page can show: H2,
+ * H3, paragraphs, lists, quotes, code, images and links. Anything else (a
+ * table, raw HTML) throws, so it can't be dropped without a word.
+ */
+export function blocksFromMarkdown(markdown: string): BlogBlock[] {
+	const blocks: BlogBlock[] = [];
+	const nextKey = () => `b${blocks.length}`;
+
+	const addText = (
+		tokens: Token[],
+		style: string,
+		list?: { listItem: 'bullet' | 'number'; level: number },
+	) => {
+		const _key = nextKey();
+		const block: PortableTextBlock = {
+			_type: 'block',
+			_key,
+			style,
+			...inline(tokens, _key),
+			...list,
+		};
+		blocks.push(block);
+	};
+
+	const addList = (list: Tokens.List, level: number) => {
+		const listItem = list.ordered ? 'number' : 'bullet';
+		for (const item of list.items) {
+			if (item.task) throw unsupported(item);
+			let texts = 0;
+			for (const token of item.tokens) {
+				if (token.type === 'space') continue;
+				if (token.type === 'list') {
+					addList(token as Tokens.List, level + 1);
+				} else if (
+					(token.type === 'text' || token.type === 'paragraph') &&
+					// A second paragraph would show as an item of its own.
+					texts++ === 0
+				) {
+					addText(
+						[token.type === 'text' ? token : { ...token, type: 'text' }],
+						'normal',
+						{
+							listItem,
+							level,
+						},
+					);
+				} else {
+					throw unsupported(token);
+				}
+			}
+		}
+	};
+
+	for (const token of marked.lexer(markdown)) {
+		if (token.type === 'space') continue;
+		if (token.type === 'heading' && (token.depth === 2 || token.depth === 3)) {
+			addText(token.tokens ?? [], `h${token.depth}`);
+		} else if (token.type === 'paragraph') {
+			const [first, ...rest] = token.tokens ?? [];
+			if (first?.type === 'image' && rest.length === 0) {
+				const { href, title, text } = first as Tokens.Image;
+				if (!text) {
+					throw new BlogMarkdownError(`Image ${href} needs alt text.`);
+				}
+				blocks.push({
+					_type: 'image',
+					_key: nextKey(),
+					src: href,
+					alt: text,
+					...(title && { caption: title }),
+				});
+			} else {
+				addText(token.tokens ?? [], 'normal');
+			}
+		} else if (token.type === 'list') {
+			addList(token as Tokens.List, 1);
+		} else if (token.type === 'code') {
+			blocks.push({
+				_type: 'codeBlock',
+				_key: nextKey(),
+				code: token.text,
+				...codeInfo(token.lang),
+			});
+		} else if (token.type === 'blockquote') {
+			for (const inner of token.tokens ?? []) {
+				if (inner.type === 'space') continue;
+				if (inner.type !== 'paragraph') throw unsupported(inner);
+				addText((inner as Tokens.Paragraph).tokens, 'blockquote');
+			}
+		} else {
+			throw unsupported(token);
+		}
+	}
+
+	return blocks;
+}

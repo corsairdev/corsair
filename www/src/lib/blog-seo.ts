@@ -159,7 +159,9 @@ export function buildBlogPostJsonLd(post: BlogJsonLdInput) {
 				url: SITE_URL,
 				logo: { '@type': 'ImageObject', url: `${SITE_URL}/corsair-logo.png` },
 			},
-			...(post.imageUrl ? { image: post.imageUrl } : {}),
+			...(post.imageUrl
+				? { image: new URL(post.imageUrl, SITE_URL).href }
+				: {}),
 			...(post.keywords.length > 0
 				? { keywords: post.keywords.join(', ') }
 				: {}),

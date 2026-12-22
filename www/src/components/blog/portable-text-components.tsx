@@ -5,24 +5,8 @@ import type {
 import type { PortableTextBlock } from '@portabletext/types';
 import Image from 'next/image';
 import { BlogCodeBlock } from '@/components/blog/blog-code-block';
+import type { CodeBlock, ImageBlock } from '@/lib/blog-blocks';
 import { blockText, headingId } from '@/lib/blog-outline';
-import { urlForImage } from '@/lib/sanity/client';
-
-type CodeBlockValue = {
-	_type: 'codeBlock';
-	code?: string;
-	filename?: string;
-	language?: string;
-};
-
-type SanityImageValue = {
-	_type: 'image';
-	asset?: {
-		_ref?: string;
-	};
-	alt?: string;
-	caption?: string;
-};
 
 // Type, spacing and colour come from .reading-prose (reading.css), so a
 // post reads like every other reading page.
@@ -73,7 +57,7 @@ const baseComponents: PortableTextComponents = {
 	},
 	types: {
 		codeBlock: ({ value }) => {
-			const block = value as CodeBlockValue | undefined;
+			const block = value as Partial<CodeBlock> | undefined;
 
 			if (!block?.code) {
 				return null;
@@ -88,27 +72,26 @@ const baseComponents: PortableTextComponents = {
 			);
 		},
 		image: ({ value }) => {
-			const imageValue = value as SanityImageValue | undefined;
+			const image = value as Partial<ImageBlock> | undefined;
 
-			if (!imageValue?.asset?._ref) {
+			if (!image?.src) {
 				return null;
 			}
 
-			const imageUrl = urlForImage(imageValue).width(1200).auto('format').url();
-			const alt = imageValue.alt ?? '';
+			const alt = image.alt ?? '';
 
 			return (
 				<figure>
 					<Image
-						src={imageUrl}
+						src={image.src}
 						alt={alt}
 						width={1200}
 						height={675}
 						className="h-auto w-full rounded-[2px] border border-border"
 						sizes="(max-width: 768px) 100vw, 768px"
 					/>
-					{imageValue.caption ? (
-						<figcaption>{imageValue.caption}</figcaption>
+					{image.caption ? (
+						<figcaption>{image.caption}</figcaption>
 					) : alt ? (
 						<figcaption>{alt}</figcaption>
 					) : null}

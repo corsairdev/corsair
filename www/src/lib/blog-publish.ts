@@ -1,0 +1,75 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import type { PortableTextBlock } from '@portabletext/types';
+import { z } from 'zod';
+
+import type { ImageBlock } from '@/lib/blog-blocks';
+import { blocksFromMarkdown } from '@/lib/blog-from-markdown';
+
+/** True when the request carries BLOG_PUBLISH_TOKEN. False when none is set. */
+export function mayPublish(
+	request: Request,
+	token = process.env.BLOG_PUBLISH_TOKEN,
+): boolean {
+	if (!token) return false;
+	const digest = (text: string) => createHash('sha256').update(text).digest();
+	// Hashed first: timingSafeEqual needs both sides to be the same length.
+	return timingSafeEqual(
+		digest(request.headers.get('authorization') ?? ''),
+		digest(`Bearer ${token}`),
+	);
+}
+
+const IMAGE_TYPES: Record<string, string> = {
+	'image/png': 'png',
+	'image/jpeg': 'jpg',
+	'image/webp': 'webp',
+	'image/gif': 'gif',
+};
+
+/** The name to store an image under, or null for a type the blog doesn't take. */
+export function imageName(bytes: Buffer, contentType: string): string | null {
+	const extension = IMAGE_TYPES[contentType];
+	if (!extension) return null;
+	const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 40);
+	return `${hash}.${extension}`;
+}
+
+const imagePath = z
+	.string()
+	.regex(/^\/blog-images\/[\w.-]+$/, 'must be an uploaded /blog-images/ path');
+const text = z.string().trim().min(1);
+
+/** What a post is published from. The body is Markdown. */
+export const postInput = z
+	.object({
+		slug: z
+			.string()
+			.max(96)
+			.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use lowercase words joined by -'),
+		title: text,
+		description: text.max(300),
+		author: text.default('Corsair Team'),
+		status: z.enum(['draft', 'published']).default('published'),
+		publishedAt: z.coerce.date().optional(),
+		metaTitle: text.optional(),
+		metaDescription: text.optional(),
+		keywords: z.array(text).default([]),
+		faqs: z.array(z.object({ question: text, answer: text })).default([]),
+		coverImage: imagePath.optional(),
+		coverAlt: text.optional(),
+		shareImage: imagePath.optional(),
+		markdown: text,
+	})
+	// A misspelled field in a post's front matter is an error, not ignored.
+	.strict();
+
+/** The checked post, its body as blocks. Throws ZodError or BlogMarkdownError. */
+export function parsePostInput(input: unknown) {
+	const { markdown, ...post } = postInput.parse(input);
+	const body = blocksFromMarkdown(markdown);
+	for (const block of body) {
+		if (block._type === 'image') imagePath.parse((block as ImageBlock).src);
+	}
+	// Readers of a body type every block as text, and check for the other two.
+	return { ...post, body: body as PortableTextBlock[] };
+}

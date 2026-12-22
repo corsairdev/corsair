@@ -2,7 +2,7 @@
 
 https://www.corsair.dev
 
-Landing page heavily inspired by twenty.com. Blog content is managed in [Sanity CMS](https://www.sanity.io/) with Portable Text.
+Landing page heavily inspired by twenty.com. Blog posts live in the site's own database.
 
 ## Setup
 
@@ -12,9 +12,46 @@ pnpm install
 pnpm dev
 ```
 
-## Sanity CMS (blog)
+## Blog
 
-Blog posts live in Sanity. Editors use the embedded Studio at `/studio`.
+Posts are rows in `blog_post`, their images rows in `blog_image` (`src/db/blog-schema.ts`). A trigger keeps the old row in `blog_post_version` on every change, and refuses to delete a published post or change its slug.
+
+### Publish a post
+
+Write it in Markdown, with its images next to it:
+
+```markdown
+---
+slug: oura-mcp
+title: How to connect Oura to Claude
+description: One or two sentences, at most 300 characters.
+metaTitle: Oura MCP for Claude
+metaDescription: About 155 characters.
+keywords: [oura mcp, oura claude]
+shareImage: ./share.png # 1200 x 630
+faqs:
+  - question: Is it free?
+    answer: Yes.
+---
+
+The first paragraph.
+
+## A heading
+
+![What the picture shows](./setup.png "An optional caption")
+```
+
+```bash
+BLOG_PUBLISH_TOKEN=... pnpm blog:publish path/to/post.md
+```
+
+The post is live a few seconds later. Publishing the same slug again replaces it. `status: draft` saves it without showing it. A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````) and images; anything else is refused with a message that names it.
+
+`BLOG_PUBLISH_TOKEN` is set on the site too. `BLOG_SITE_URL` publishes to another address, such as a preview.
+
+## Sanity (the blog's old home)
+
+The site no longer reads Sanity. The Studio at `/studio` and the project stay until the move is proven, and are then removed.
 
 ### First-time Sanity setup
 
