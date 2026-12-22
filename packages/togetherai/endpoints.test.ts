@@ -87,7 +87,11 @@ it.each(cases)(
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
-		expect(url.origin + url.pathname).toBe('https://api.together.ai' + c.path);
+		expect(url.origin + url.pathname).toBe(
+			(c.id === 'chat.complete'
+				? 'https://api-inference.together.ai'
+				: 'https://api.together.ai') + c.path,
+		);
 		// Identify path variables from the template, independent of the query
 		// the transport sent. The full path is checked against the fixture above.
 		const pathNames = new Set(
@@ -95,7 +99,13 @@ it.each(cases)(
 		);
 		const expected = new URLSearchParams();
 		for (const [name, value] of Object.entries(c.args)) {
-			if (name === 'body' || value == null || pathNames.has(name)) continue;
+			if (
+				name === 'idempotencyKey' ||
+				name === 'body' ||
+				value == null ||
+				pathNames.has(name)
+			)
+				continue;
 			for (const item of Array.isArray(value) ? value : [value])
 				expected.append(
 					name,
@@ -110,7 +120,11 @@ it.each(cases)(
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		if (multipart.has(c.id) && init?.body instanceof FormData) {
+		if (c.args.idempotencyKey)
+			expect(new Headers(init?.headers).get('idempotency-key')).toBe(
+				c.args.idempotencyKey,
+			);
+		if (multipart.has(c.id)) {
 			const form = init?.body;
 			if (!(form instanceof FormData))
 				throw new Error('Missing multipart body');
@@ -365,6 +379,91 @@ it('returns inline images as files and removes remote URL signatures', async () 
 	});
 });
 
+it.each([
+	'rl.forwardBackward',
+	'rl.customForwardBackward',
+	'rl.optimStep',
+	'rl.weightsSync',
+	'rl.sample',
+	'rl.createInferenceCheckpoint',
+	'rl.createTrainingCheckpoint',
+] as const)('requires a retry key before submitting %s', async (id) => {
+	const c = cases.find((v) => v.id === id)!;
+	await expect(
+		call(id, { ...c.args, idempotencyKey: undefined }),
+	).rejects.toThrow('idempotencyKey');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('keeps user messages intact and sends structured inference options to the chat host', async () => {
+	const c = cases.find((v) => v.id === 'chat.complete')!;
+	const body = {
+		model: 'example',
+		messages: [
+			{
+				role: 'user',
+				content:
+					'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456',
+			},
+		],
+		reasoning_effort: 'medium',
+		stop: ['END'],
+		top_p: 0.9,
+	};
+	mock.mockResolvedValueOnce(Response.json(c.response));
+	await call(c.id, { body });
+	expect(mock.mock.calls[0]?.[0]).toBe(
+		'https://api-inference.together.ai/v1/chat/completions',
+	);
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual(body);
+});
+
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of [
+		'projects.listEndpoints',
+		'projects.listRollouts',
+		'projects.listAbExperiments',
+		'projects.listShadowExperiments',
+		'projects.listTargets',
+		'projects.listEndpointEvents',
+		'projects.listModels',
+		'projects.listPlacementProfiles',
+		'projects.listModelRevisions',
+		'public.listEndpoints',
+		'public.listInferenceInstanceTypes',
+		'supportedModels.list',
+		'voices.list',
+		'files.list',
+		'fineTunes.list',
+		'fineTunes.listJobEvents',
+		'fineTunes.listCheckpoints',
+		'fineTunes.listSupportedModels',
+		'shaping.listJobs',
+		'compute.listClusters',
+		'compute.listRegions',
+		'compute.listVolumes',
+		'batches.list',
+		'rl.listModelResources',
+		'rl.listTrainingSessions',
+		'rl.listSupportedModels',
+		'rl.listCheckpoints',
+		'compute.listAddons',
+		'compute.listPassiveHealthCheckAlerts',
+		'projects.list',
+		'organizations.listEndpoints',
+		'organizations.listModels',
+		'projects.listDeployments',
+		'projects.listAdapters',
+		'projects.listModelFiles',
+		'projects.listRemoteModelUploads',
+		'projects.listRemoteModelUploadEvents',
+		'deployments.listVolumes',
+		'compute.listRemediations',
+		'deployments.list',
+		'deployments.listRevisions',
+		'deployments.listLogs',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'projects.listEndpoints')!;
 	const wire = {
@@ -431,4 +530,28 @@ it('preserves customer map keys and content but strips credential fields', async
 		details: { body: 'content', has_password: true, headers: { count: 1 } },
 	});
 	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'account.getIdentity')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'projects.listEndpoints')!;
+	const error = await call(c.id, {
+		...c.args,
+		['projectId']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('projectId');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });

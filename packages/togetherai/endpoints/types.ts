@@ -320,6 +320,50 @@ export const togetheraiEndpointInputSchemas = {
 				.min(1),
 			max_tokens: z.number().int().positive().optional(),
 			temperature: z.number().nonnegative().optional(),
+			stop: z.array(z.string()).optional(),
+			top_p: z.number().optional(),
+			top_k: z.number().int().optional(),
+			context_length_exceeded_behavior: z
+				.enum(['truncate', 'error'])
+				.optional(),
+			repetition_penalty: z.number().optional(),
+			logprobs: z.number().int().min(0).max(20).optional(),
+			echo: z.boolean().optional(),
+			n: z.number().int().min(1).max(128).optional(),
+			min_p: z.number().optional(),
+			presence_penalty: z.number().optional(),
+			frequency_penalty: z.number().optional(),
+			logit_bias: z.record(z.string(), z.number()).optional(),
+			seed: z.number().int().optional(),
+			function_call: z
+				.union([z.string(), z.looseObject({ name: z.string() })])
+				.optional(),
+			response_format: z
+				.looseObject({
+					type: z.enum(['text', 'json_object', 'json_schema']),
+					json_schema: z.record(z.string(), z.unknown()).optional(),
+				})
+				.optional(),
+			tools: z
+				.array(
+					z.looseObject({
+						type: z.literal('function'),
+						function: z.looseObject({
+							name: z.string(),
+							description: z.string().optional(),
+							parameters: z.record(z.string(), z.unknown()).optional(),
+						}),
+					}),
+				)
+				.optional(),
+			tool_choice: z
+				.union([z.string(), z.record(z.string(), z.unknown())])
+				.optional(),
+			compliance: z.literal('hipaa').optional(),
+			chat_template_kwargs: z.record(z.string(), z.unknown()).optional(),
+			safety_model: z.string().optional(),
+			reasoning_effort: z.enum(['low', 'medium', 'high']).optional(),
+			reasoning: z.looseObject({ enabled: z.boolean().optional() }).optional(),
 			stream: z.literal(false).optional(),
 		}),
 	}),
@@ -1955,6 +1999,7 @@ export const togetheraiEndpointInputSchemas = {
 		operation_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'rl.forwardBackward': z.strictObject({
+		idempotencyKey: z.string().regex(/^[!-~]+$/),
 		session_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			samples: z.array(
@@ -2061,6 +2106,7 @@ export const togetheraiEndpointInputSchemas = {
 		}),
 	}),
 	'rl.customForwardBackward': z.strictObject({
+		idempotencyKey: z.string().regex(/^[!-~]+$/),
 		session_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			samples: z.array(
@@ -2105,6 +2151,7 @@ export const togetheraiEndpointInputSchemas = {
 		operation_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'rl.optimStep': z.strictObject({
+		idempotencyKey: z.string().regex(/^[!-~]+$/),
 		session_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			adam_params: z
@@ -2139,6 +2186,7 @@ export const togetheraiEndpointInputSchemas = {
 		}),
 	}),
 	'rl.weightsSync': z.strictObject({
+		idempotencyKey: z.string().regex(/^[!-~]+$/),
 		session_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			weight_sync_type: z.enum([
@@ -2149,6 +2197,7 @@ export const togetheraiEndpointInputSchemas = {
 		}),
 	}),
 	'rl.sample': z.strictObject({
+		idempotencyKey: z.string().regex(/^[!-~]+$/),
 		session_id: z.union([pathId, z.number().int().nonnegative()]),
 		body: z.strictObject({
 			model_inputs: z.array(
@@ -2178,6 +2227,7 @@ export const togetheraiEndpointInputSchemas = {
 		}),
 	}),
 	'rl.createInferenceCheckpoint': z.strictObject({
+		idempotencyKey: z.string().regex(/^[!-~]+$/),
 		session_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'rl.getInferenceCheckpointOperation': z.strictObject({
@@ -2185,6 +2235,7 @@ export const togetheraiEndpointInputSchemas = {
 		operation_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'rl.createTrainingCheckpoint': z.strictObject({
+		idempotencyKey: z.string().regex(/^[!-~]+$/),
 		session_id: z.union([pathId, z.number().int().nonnegative()]),
 	}),
 	'rl.getTrainingCheckpointOperation': z.strictObject({
@@ -2528,38 +2579,41 @@ export const togetheraiEndpointInputSchemas = {
 	}),
 };
 export const togetheraiEndpointOutputSchemas = {
-	'projects.listEndpoints': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				name: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				etag: z.string(),
-				trafficSplit: z.array(
-					z.looseObject({ deploymentId: z.string(), weight: numeric }),
-				),
-				visibility: z.string(),
-				endpointType: z.string(),
-				deployments: z.array(
-					z.looseObject({
-						id: z.string(),
-						modelId: z.string(),
-						trafficMode: z.string(),
-						state: z.string(),
-						name: z.string(),
-						createdAt: z.string(),
-						autoscaling: z.unknown().and(z.unknown()),
-						model: z.string(),
-						estimatedEffectiveTrafficShare: numeric,
-					}),
-				),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'projects.listEndpoints': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					etag: z.string(),
+					trafficSplit: z.array(
+						z.looseObject({ deploymentId: z.string(), weight: numeric }),
+					),
+					visibility: z.string(),
+					endpointType: z.string(),
+					deployments: z.array(
+						z.looseObject({
+							id: z.string(),
+							modelId: z.string(),
+							trafficMode: z.string(),
+							state: z.string(),
+							name: z.string(),
+							createdAt: z.string(),
+							autoscaling: z.unknown().and(z.unknown()),
+							model: z.string(),
+							estimatedEffectiveTrafficShare: numeric,
+						}),
+					),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.getEndpoint': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2593,25 +2647,28 @@ export const togetheraiEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'projects.listRollouts': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				endpointId: z.string(),
-				sourceDeploymentId: z.string(),
-				targetDeploymentId: z.string(),
-				strategy: z.string(),
-				state: z.string(),
-				createdAt: z.string(),
-				status: z.looseObject({
-					totalSteps: numeric,
-					steps: z.array(z.record(z.string(), z.unknown())),
+	'projects.listRollouts': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					endpointId: z.string(),
+					sourceDeploymentId: z.string(),
+					targetDeploymentId: z.string(),
+					strategy: z.string(),
+					state: z.string(),
+					createdAt: z.string(),
+					status: z.looseObject({
+						totalSteps: numeric,
+						steps: z.array(z.record(z.string(), z.unknown())),
+					}),
 				}),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.getRollout': z.looseObject({
 		id: z.string(),
 		endpointId: z.string(),
@@ -2633,29 +2690,32 @@ export const togetheraiEndpointOutputSchemas = {
 		maxSurge: numeric.optional().nullable(),
 		maxUnavailable: numeric.optional().nullable(),
 	}),
-	'projects.listAbExperiments': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				endpointId: z.string(),
-				name: z.string(),
-				members: z.array(
-					z.looseObject({
-						deploymentId: z.string(),
-						role: z.string(),
-						percent: numeric,
-					}),
-				),
-				createdBy: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				etag: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'projects.listAbExperiments': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					endpointId: z.string(),
+					name: z.string(),
+					members: z.array(
+						z.looseObject({
+							deploymentId: z.string(),
+							role: z.string(),
+							percent: numeric,
+						}),
+					),
+					createdBy: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					etag: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.getAbExperiment': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2674,37 +2734,40 @@ export const togetheraiEndpointOutputSchemas = {
 		updatedAt: z.string(),
 		etag: z.string(),
 	}),
-	'projects.listShadowExperiments': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				endpointId: z.string(),
-				name: z.string(),
-				source: z.looseObject({
-					endpoint: z.looseObject({ sampling: z.unknown().optional() }),
-				}),
-				targets: z.array(
-					z.looseObject({
-						id: z.string(),
-						experimentId: z.string(),
-						name: z.string(),
-						targetDeploymentId: z.string(),
-						createdAt: z.string(),
-						updatedAt: z.string(),
-						etag: z.string(),
+	'projects.listShadowExperiments': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					endpointId: z.string(),
+					name: z.string(),
+					source: z.looseObject({
+						endpoint: z.looseObject({ sampling: z.unknown().optional() }),
 					}),
-				),
-				createdBy: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				etag: z.string(),
-				state: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+					targets: z.array(
+						z.looseObject({
+							id: z.string(),
+							experimentId: z.string(),
+							name: z.string(),
+							targetDeploymentId: z.string(),
+							createdAt: z.string(),
+							updatedAt: z.string(),
+							etag: z.string(),
+						}),
+					),
+					createdBy: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					etag: z.string(),
+					state: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.getShadowExperiment': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2733,21 +2796,24 @@ export const togetheraiEndpointOutputSchemas = {
 		etag: z.string(),
 		state: z.string(),
 	}),
-	'projects.listTargets': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				experimentId: z.string(),
-				name: z.string(),
-				targetDeploymentId: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				etag: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'projects.listTargets': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					experimentId: z.string(),
+					name: z.string(),
+					targetDeploymentId: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					etag: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.getTarget': z.looseObject({
 		id: z.string(),
 		experimentId: z.string(),
@@ -2779,35 +2845,41 @@ export const togetheraiEndpointOutputSchemas = {
 				.nullable(),
 		})
 		.extend({ endpointId: z.string() }),
-	'projects.listEndpointEvents': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				createdAt: z.string(),
-				level: z.string(),
-				type: z.string(),
-				source: z.string(),
-				sourceKind: z.string(),
-				endpointId: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
-	'projects.listModels': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				organizationId: z.string(),
-				name: z.string(),
-				weights: z.record(z.string(), z.unknown()),
-				visibility: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'projects.listEndpointEvents': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					createdAt: z.string(),
+					level: z.string(),
+					type: z.string(),
+					source: z.string(),
+					sourceKind: z.string(),
+					endpointId: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
+	'projects.listModels': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					organizationId: z.string(),
+					name: z.string(),
+					weights: z.record(z.string(), z.unknown()),
+					visibility: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.getModel': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2836,19 +2908,22 @@ export const togetheraiEndpointOutputSchemas = {
 		createdAt: z.string().optional().nullable(),
 		updatedAt: z.string().optional().nullable(),
 	}),
-	'projects.listPlacementProfiles': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				organizationId: z.string(),
-				name: z.string(),
-				preferredRegions: z.array(z.string()),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'projects.listPlacementProfiles': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					organizationId: z.string(),
+					name: z.string(),
+					preferredRegions: z.array(z.string()),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.getPlacementProfile': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2856,20 +2931,25 @@ export const togetheraiEndpointOutputSchemas = {
 		name: z.string(),
 		preferredRegions: z.array(z.string()),
 	}),
-	'projects.listModelRevisions': z
-		.looseObject({
-			data: z
-				.array(z.looseObject({ revisionId: z.string(), createdAt: z.string() }))
-				.optional()
-				.nullable(),
-			next_cursor: z.string().optional().nullable(),
-			object: z.unknown().optional().nullable(),
-		})
-		.extend({
-			data: z.array(
-				z.looseObject({ revisionId: z.string(), createdAt: z.string() }),
-			),
-		}),
+	'projects.listModelRevisions': z.union([
+		z
+			.looseObject({
+				data: z
+					.array(
+						z.looseObject({ revisionId: z.string(), createdAt: z.string() }),
+					)
+					.optional()
+					.nullable(),
+				next_cursor: z.string().optional().nullable(),
+				object: z.unknown().optional().nullable(),
+			})
+			.extend({
+				data: z.array(
+					z.looseObject({ revisionId: z.string(), createdAt: z.string() }),
+				),
+			}),
+		z.strictObject({}),
+	]),
 	'projects.getRevisionByModelType': z.looseObject({
 		revisionId: z.string(),
 		createdAt: z.string(),
@@ -2880,36 +2960,42 @@ export const togetheraiEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'public.listEndpoints': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				name: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				visibility: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
-	'public.listInferenceInstanceTypes': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				name: z.string(),
-				description: z.string(),
-				gpuType: z.string(),
-				gpuCount: numeric,
-				gpuMemoryGib: numeric,
-				priceCentsPerHour: numeric,
-				regions: z.array(z.looseObject({ name: z.string() })),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'public.listEndpoints': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					visibility: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
+	'public.listInferenceInstanceTypes': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					description: z.string(),
+					gpuType: z.string(),
+					gpuCount: numeric,
+					gpuMemoryGib: numeric,
+					priceCentsPerHour: numeric,
+					regions: z.array(z.looseObject({ name: z.string() })),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'public.getInferenceInstanceType': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -2920,43 +3006,46 @@ export const togetheraiEndpointOutputSchemas = {
 		priceCentsPerHour: numeric,
 		regions: z.array(z.looseObject({ name: z.string() })),
 	}),
-	'supportedModels.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				name: z.string(),
-				displayName: z.string(),
-				inputModalities: z.array(z.string()),
-				outputModalities: z.array(z.string()),
-				products: z.array(z.string()),
-				capabilities: z.array(z.string()),
-				publisher: z.string(),
-				status: z.string(),
-				displayType: z.string(),
-				baseModelId: z.string(),
-				baseModel: z.string(),
-				deploymentProfiles: z.array(
-					z.looseObject({
-						profileId: z.string(),
-						certifiedConfigRevisionId: z.string(),
-						certifiedModelRevisionId: z.string(),
-						gpuType: z.string(),
-						gpuCount: numeric,
-						quantization: z.string(),
-						performanceBenchmarks: z.record(z.string(), z.unknown()),
-						config: z.string(),
-						model: z.string(),
-						parallelism: z.string(),
-						modelName: z.string(),
-					}),
-				),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'supportedModels.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					name: z.string(),
+					displayName: z.string(),
+					inputModalities: z.array(z.string()),
+					outputModalities: z.array(z.string()),
+					products: z.array(z.string()),
+					capabilities: z.array(z.string()),
+					publisher: z.string(),
+					status: z.string(),
+					displayType: z.string(),
+					baseModelId: z.string(),
+					baseModel: z.string(),
+					deploymentProfiles: z.array(
+						z.looseObject({
+							profileId: z.string(),
+							certifiedConfigRevisionId: z.string(),
+							certifiedModelRevisionId: z.string(),
+							gpuType: z.string(),
+							gpuCount: numeric,
+							quantization: z.string(),
+							performanceBenchmarks: z.record(z.string(), z.unknown()),
+							config: z.string(),
+							model: z.string(),
+							parallelism: z.string(),
+							modelName: z.string(),
+						}),
+					),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'supportedModels.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -3015,14 +3104,17 @@ export const togetheraiEndpointOutputSchemas = {
 		createdAt: z.string(),
 		updatedAt: z.string(),
 	}),
-	'voices.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				model: z.string(),
-				voices: z.array(z.looseObject({ id: z.string(), name: z.string() })),
-			}),
-		),
-	}),
+	'voices.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					model: z.string(),
+					voices: z.array(z.looseObject({ id: z.string(), name: z.string() })),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'videos.get': z.looseObject({
 		id: z.string(),
 		object: z.unknown().optional().nullable(),
@@ -3096,19 +3188,22 @@ export const togetheraiEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'files.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				object: z.unknown().optional(),
-				created_at: numeric,
-				filename: z.string(),
-				bytes: numeric,
-				purpose: z.string(),
-				FileType: z.string(),
-			}),
-		),
-	}),
+	'files.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					object: z.unknown().optional(),
+					created_at: numeric,
+					filename: z.string(),
+					bytes: numeric,
+					purpose: z.string(),
+					FileType: z.string(),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'files.get': z.looseObject({
 		id: z.string(),
 		object: z.unknown().optional(),
@@ -3142,17 +3237,20 @@ export const togetheraiEndpointOutputSchemas = {
 			deleted: z.boolean().optional().nullable(),
 		})
 		.extend({ deleted: z.boolean() }),
-	'fineTunes.list': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				status: z.string(),
-				created_at: z.string(),
-				updated_at: z.string(),
-				user_id: z.string(),
-			}),
-		),
-	}),
+	'fineTunes.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					status: z.string(),
+					created_at: z.string(),
+					updated_at: z.string(),
+					user_id: z.string(),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'fineTunes.get': z.looseObject({
 		id: z.string(),
 		training_file: z.string().optional().nullable(),
@@ -3256,26 +3354,32 @@ export const togetheraiEndpointOutputSchemas = {
 		early_stopping_best_step: numeric.optional().nullable(),
 		early_stopping_best_metric: numeric.optional().nullable(),
 	}),
-	'fineTunes.listJobEvents': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				object: z.unknown().optional(),
-				created_at: z.string(),
-				message: z.string(),
-				type: z.string(),
-			}),
-		),
-	}),
-	'fineTunes.listCheckpoints': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				step: numeric,
-				created_at: z.string(),
-				path: z.string(),
-				checkpoint_type: z.string(),
-			}),
-		),
-	}),
+	'fineTunes.listJobEvents': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					object: z.unknown().optional(),
+					created_at: z.string(),
+					message: z.string(),
+					type: z.string(),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
+	'fineTunes.listCheckpoints': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					step: numeric,
+					created_at: z.string(),
+					path: z.string(),
+					checkpoint_type: z.string(),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'fineTunes.cancelJob': z.looseObject({
 		id: z.string(),
 		status: z.string(),
@@ -3368,12 +3472,15 @@ export const togetheraiEndpointOutputSchemas = {
 			metrics: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		})
 		.extend({ metrics: z.array(z.record(z.string(), z.unknown())) }),
-	'fineTunes.listSupportedModels': z.looseObject({
-		models: z.array(z.string()),
-		detailed_models: z.array(
-			z.looseObject({ name: z.string(), parent_model: z.string() }),
-		),
-	}),
+	'fineTunes.listSupportedModels': z.union([
+		z.looseObject({
+			models: z.array(z.string()),
+			detailed_models: z.array(
+				z.looseObject({ name: z.string(), parent_model: z.string() }),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'fineTunes.getModelLimits': z.looseObject({
 		model_name: z.string(),
 		full_training: z
@@ -3407,15 +3514,18 @@ export const togetheraiEndpointOutputSchemas = {
 		max_seq_length_sft: numeric,
 		max_seq_length_dpo: numeric,
 	}),
-	'shaping.listJobs': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string().nullish(),
-				params: z.record(z.string(), z.unknown()).nullish(),
-			}),
-		),
-		next_cursor: z.string().nullish(),
-	}),
+	'shaping.listJobs': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string().nullish(),
+					params: z.record(z.string(), z.unknown()).nullish(),
+				}),
+			),
+			next_cursor: z.string().nullish(),
+		}),
+		z.strictObject({}),
+	]),
 	'shaping.getJob': z
 		.looseObject({
 			id: z.string(),
@@ -3477,81 +3587,84 @@ export const togetheraiEndpointOutputSchemas = {
 		),
 		model: z.string().nullish(),
 	}),
-	'compute.listClusters': z.looseObject({
-		clusters: z.array(
-			z.looseObject({
-				cluster_id: z.string(),
-				cluster_type: z.string(),
-				region: z.string(),
-				gpu_type: z.string(),
-				cluster_name: z.string(),
-				volumes: z.array(
-					z.looseObject({
-						volume_id: z.string(),
-						volume_name: z.string(),
-						size_tib: numeric,
-						status: z.string(),
-					}),
-				),
-				status: z.string(),
-				control_plane_nodes: z.array(
-					z.looseObject({
-						node_id: z.string(),
-						status: z.string(),
-						host_name: z.string(),
-						num_cpu_cores: numeric,
-						memory_gib: numeric,
-						network: z.string(),
-						phase_transitions: z.array(
-							z.looseObject({
-								phase: z.unknown().optional(),
-								transition_time: z.unknown().optional(),
-							}),
-						),
-					}),
-				),
-				gpu_worker_nodes: z.array(
-					z.looseObject({
-						node_id: z.string(),
-						status: z.string(),
-						host_name: z.string(),
-						num_cpu_cores: numeric,
-						num_gpus: numeric,
-						memory_gib: numeric,
-						networks: z.array(z.string()),
-						phase_transitions: z.array(
-							z.looseObject({
-								phase: z.unknown().optional(),
-								transition_time: z.unknown().optional(),
-							}),
-						),
-					}),
-				),
-				kube_config: z.string(),
-				num_gpus: numeric,
-				cuda_version: z.string(),
-				nvidia_driver_version: z.string(),
-				project_id: z.string(),
-				num_cpu_workers: numeric,
-				phase_transitions: z.array(
-					z.looseObject({ phase: z.string(), transition_time: z.string() }),
-				),
-				desired_preemptible_gpus: numeric,
-				allocated_preemptible_gpus: numeric,
-				billing_type: z.string(),
-				add_ons: z.array(
-					z.looseObject({
-						name: z.string(),
-						add_on_type: z.string(),
-						config: z.record(z.string(), z.unknown()),
-						state: z.record(z.string(), z.unknown()),
-					}),
-				),
-				num_capacity_pool_gpus: numeric,
-				num_reserved_gpus: numeric,
-			}),
-		),
-	}),
+	'compute.listClusters': z.union([
+		z.looseObject({
+			clusters: z.array(
+				z.looseObject({
+					cluster_id: z.string(),
+					cluster_type: z.string(),
+					region: z.string(),
+					gpu_type: z.string(),
+					cluster_name: z.string(),
+					volumes: z.array(
+						z.looseObject({
+							volume_id: z.string(),
+							volume_name: z.string(),
+							size_tib: numeric,
+							status: z.string(),
+						}),
+					),
+					status: z.string(),
+					control_plane_nodes: z.array(
+						z.looseObject({
+							node_id: z.string(),
+							status: z.string(),
+							host_name: z.string(),
+							num_cpu_cores: numeric,
+							memory_gib: numeric,
+							network: z.string(),
+							phase_transitions: z.array(
+								z.looseObject({
+									phase: z.unknown().optional(),
+									transition_time: z.unknown().optional(),
+								}),
+							),
+						}),
+					),
+					gpu_worker_nodes: z.array(
+						z.looseObject({
+							node_id: z.string(),
+							status: z.string(),
+							host_name: z.string(),
+							num_cpu_cores: numeric,
+							num_gpus: numeric,
+							memory_gib: numeric,
+							networks: z.array(z.string()),
+							phase_transitions: z.array(
+								z.looseObject({
+									phase: z.unknown().optional(),
+									transition_time: z.unknown().optional(),
+								}),
+							),
+						}),
+					),
+					kube_config: z.string(),
+					num_gpus: numeric,
+					cuda_version: z.string(),
+					nvidia_driver_version: z.string(),
+					project_id: z.string(),
+					num_cpu_workers: numeric,
+					phase_transitions: z.array(
+						z.looseObject({ phase: z.string(), transition_time: z.string() }),
+					),
+					desired_preemptible_gpus: numeric,
+					allocated_preemptible_gpus: numeric,
+					billing_type: z.string(),
+					add_ons: z.array(
+						z.looseObject({
+							name: z.string(),
+							add_on_type: z.string(),
+							config: z.record(z.string(), z.unknown()),
+							state: z.record(z.string(), z.unknown()),
+						}),
+					),
+					num_capacity_pool_gpus: numeric,
+					num_reserved_gpus: numeric,
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'compute.getCluster': z.looseObject({
 		cluster_id: z.string(),
 		cluster_type: z.string(),
@@ -3700,56 +3813,65 @@ export const togetheraiEndpointOutputSchemas = {
 		preemptible_eligible: z.boolean(),
 		preemptible_gpu_capacity: numeric,
 	}),
-	'compute.listRegions': z.looseObject({
-		regions: z.array(
-			z.looseObject({
-				name: z.string(),
-				driver_versions: z.array(
-					z.looseObject({
-						cuda_version: z.string(),
-						nvidia_driver_version: z.string(),
-						id: z.string(),
-						os: z.string(),
-					}),
-				),
-				supported_instance_types: z.array(z.string()),
-			}),
-		),
-	}),
-	'compute.listVolumes': z.looseObject({
-		volumes: z.array(
-			z.looseObject({
-				volume_id: z.string(),
-				volume_name: z.string(),
-				size_tib: numeric,
-				status: z.string(),
-			}),
-		),
-	}),
+	'compute.listRegions': z.union([
+		z.looseObject({
+			regions: z.array(
+				z.looseObject({
+					name: z.string(),
+					driver_versions: z.array(
+						z.looseObject({
+							cuda_version: z.string(),
+							nvidia_driver_version: z.string(),
+							id: z.string(),
+							os: z.string(),
+						}),
+					),
+					supported_instance_types: z.array(z.string()),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
+	'compute.listVolumes': z.union([
+		z.looseObject({
+			volumes: z.array(
+				z.looseObject({
+					volume_id: z.string(),
+					volume_name: z.string(),
+					size_tib: numeric,
+					status: z.string(),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'compute.getVolume': z.looseObject({
 		volume_id: z.string(),
 		volume_name: z.string(),
 		size_tib: numeric,
 		status: z.string(),
 	}),
-	'batches.list': z.array(
-		z.looseObject({
-			id: z.string().optional().nullable(),
-			user_id: z.string().optional().nullable(),
-			input_file_id: z.string().optional().nullable(),
-			file_size_bytes: numeric.optional().nullable(),
-			status: z.string().optional().nullable(),
-			job_deadline: z.string().optional().nullable(),
-			created_at: z.string().optional().nullable(),
-			endpoint: z.string().optional().nullable(),
-			progress: numeric.optional().nullable(),
-			model_id: z.string().optional().nullable(),
-			output_file_id: z.string().optional().nullable(),
-			error_file_id: z.string().optional().nullable(),
-			error: z.string().optional().nullable(),
-			completed_at: z.string().optional().nullable(),
-		}),
-	),
+	'batches.list': z.union([
+		z.array(
+			z.looseObject({
+				id: z.string().optional().nullable(),
+				user_id: z.string().optional().nullable(),
+				input_file_id: z.string().optional().nullable(),
+				file_size_bytes: numeric.optional().nullable(),
+				status: z.string().optional().nullable(),
+				job_deadline: z.string().optional().nullable(),
+				created_at: z.string().optional().nullable(),
+				endpoint: z.string().optional().nullable(),
+				progress: numeric.optional().nullable(),
+				model_id: z.string().optional().nullable(),
+				output_file_id: z.string().optional().nullable(),
+				error_file_id: z.string().optional().nullable(),
+				error: z.string().optional().nullable(),
+				completed_at: z.string().optional().nullable(),
+			}),
+		),
+		z.strictObject({}).transform(() => []),
+	]),
 	'batches.create': z
 		.looseObject({
 			job: z
@@ -3829,31 +3951,34 @@ export const togetheraiEndpointOutputSchemas = {
 		status: z.string(),
 		warnings: z.array(z.string()).optional().nullable(),
 	}),
-	'rl.listModelResources': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				status: z.string(),
-				status_details: z.record(z.string(), z.unknown()),
-				base_model: z.string(),
-				compute_config: z.looseObject({
-					num_generator_replicas: numeric,
-					num_trainer_replicas: numeric,
+	'rl.listModelResources': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					status: z.string(),
+					status_details: z.record(z.string(), z.unknown()),
+					base_model: z.string(),
+					compute_config: z.looseObject({
+						num_generator_replicas: numeric,
+						num_trainer_replicas: numeric,
+					}),
+					lora_enabled: z.boolean(),
+					created_at: z.string(),
+					updated_at: z.string(),
+					optimizer_config: z.record(z.string(), z.unknown()),
+					created_by: z.string(),
+					inactive_timeout: numeric,
 				}),
-				lora_enabled: z.boolean(),
-				created_at: z.string(),
-				updated_at: z.string(),
-				optimizer_config: z.record(z.string(), z.unknown()),
-				created_by: z.string(),
-				inactive_timeout: numeric,
+			),
+			meta: z.looseObject({
+				limit: numeric.optional().nullable(),
+				has_more: z.boolean().optional().nullable(),
+				next_cursor: z.string().optional().nullable(),
 			}),
-		),
-		meta: z.looseObject({
-			limit: numeric.optional().nullable(),
-			has_more: z.boolean().optional().nullable(),
-			next_cursor: z.string().optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'rl.getModelResources': z.looseObject({
 		id: z.string(),
 		status: z.string(),
@@ -3886,61 +4011,67 @@ export const togetheraiEndpointOutputSchemas = {
 		inactive_timeout: numeric,
 		expires_at: z.string().optional().nullable(),
 	}),
-	'rl.listTrainingSessions': z
-		.looseObject({
-			data: z
-				.array(
-					z.looseObject({
-						id: z.string(),
-						metadata: z.record(z.string(), z.unknown()),
-						status: z.string(),
-						inference_checkpoints: z.array(
-							z.looseObject({
-								id: z.string(),
-								step: z.union([z.string(), numeric]),
-								created_at: z.string(),
+	'rl.listTrainingSessions': z.union([
+		z
+			.looseObject({
+				data: z
+					.array(
+						z.looseObject({
+							id: z.string(),
+							metadata: z.record(z.string(), z.unknown()),
+							status: z.string(),
+							inference_checkpoints: z.array(
+								z.looseObject({
+									id: z.string(),
+									step: z.union([z.string(), numeric]),
+									created_at: z.string(),
+								}),
+							),
+							training_checkpoints: z.array(
+								z.looseObject({
+									id: z.string(),
+									step: z.union([z.string(), numeric]),
+									created_at: z.string(),
+								}),
+							),
+							step: z.union([z.string(), numeric]),
+							created_at: z.string(),
+							updated_at: z.string(),
+							model_resources_id: z.string(),
+							base_model: z.string(),
+							created_by: z.string(),
+							policy_state: z.looseObject({
+								trainer_step: z.union([z.string(), numeric]),
+								target_weights_version: z.union([z.string(), numeric]),
+								applied_weights_version: z.union([z.string(), numeric]),
+								pending_publish: z.boolean(),
 							}),
-						),
-						training_checkpoints: z.array(
-							z.looseObject({
-								id: z.string(),
-								step: z.union([z.string(), numeric]),
-								created_at: z.string(),
-							}),
-						),
-						step: z.union([z.string(), numeric]),
-						created_at: z.string(),
-						updated_at: z.string(),
-						model_resources_id: z.string(),
-						base_model: z.string(),
-						created_by: z.string(),
-						policy_state: z.looseObject({
-							trainer_step: z.union([z.string(), numeric]),
-							target_weights_version: z.union([z.string(), numeric]),
-							applied_weights_version: z.union([z.string(), numeric]),
-							pending_publish: z.boolean(),
 						}),
-					}),
-				)
-				.optional()
-				.nullable(),
-			meta: z
-				.looseObject({
-					limit: numeric.optional().nullable(),
-					has_more: z.boolean().optional().nullable(),
-					next_cursor: z.string().optional().nullable(),
-				})
-				.optional()
-				.nullable(),
-		})
-		.extend({
-			data: z.array(z.looseObject({ id: z.string(), status: z.string() })),
+					)
+					.optional()
+					.nullable(),
+				meta: z
+					.looseObject({
+						limit: numeric.optional().nullable(),
+						has_more: z.boolean().optional().nullable(),
+						next_cursor: z.string().optional().nullable(),
+					})
+					.optional()
+					.nullable(),
+			})
+			.extend({
+				data: z.array(z.looseObject({ id: z.string(), status: z.string() })),
+			}),
+		z.strictObject({}),
+	]),
+	'rl.listSupportedModels': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({ base_model: z.string(), default_gpu_type: z.string() }),
+			),
 		}),
-	'rl.listSupportedModels': z.looseObject({
-		data: z.array(
-			z.looseObject({ base_model: z.string(), default_gpu_type: z.string() }),
-		),
-	}),
+		z.strictObject({}),
+	]),
 	'rl.getTrainingSession': z.looseObject({
 		id: z.string(),
 		display_name: z.string().optional().nullable(),
@@ -3994,23 +4125,26 @@ export const togetheraiEndpointOutputSchemas = {
 			pending_publish: z.boolean(),
 		}),
 	}),
-	'rl.listCheckpoints': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				session_id: z.string(),
-				base_model: z.string(),
-				type: z.string(),
-				step: z.union([z.string(), numeric]),
-				created_at: z.string(),
+	'rl.listCheckpoints': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					session_id: z.string(),
+					base_model: z.string(),
+					type: z.string(),
+					step: z.union([z.string(), numeric]),
+					created_at: z.string(),
+				}),
+			),
+			meta: z.looseObject({
+				limit: numeric.optional().nullable(),
+				has_more: z.boolean().optional().nullable(),
+				next_cursor: z.string().optional().nullable(),
 			}),
-		),
-		meta: z.looseObject({
-			limit: numeric.optional().nullable(),
-			has_more: z.boolean().optional().nullable(),
-			next_cursor: z.string().optional().nullable(),
 		}),
-	}),
+		z.strictObject({}),
+	]),
 	'rl.getCheckpoint': z.looseObject({
 		id: z.string(),
 		session_id: z.string(),
@@ -4037,16 +4171,19 @@ export const togetheraiEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'compute.listAddons': z.looseObject({
-		add_ons: z.array(
-			z.looseObject({
-				name: z.string(),
-				add_on_type: z.string(),
-				config: z.record(z.string(), z.unknown()),
-				state: z.record(z.string(), z.unknown()),
-			}),
-		),
-	}),
+	'compute.listAddons': z.union([
+		z.looseObject({
+			add_ons: z.array(
+				z.looseObject({
+					name: z.string(),
+					add_on_type: z.string(),
+					config: z.record(z.string(), z.unknown()),
+					state: z.record(z.string(), z.unknown()),
+				}),
+			),
+		}),
+		z.strictObject({}),
+	]),
 	'compute.getAddon': z.looseObject({
 		name: z.string(),
 		add_on_type: z.string(),
@@ -4063,31 +4200,37 @@ export const togetheraiEndpointOutputSchemas = {
 			headlamp: z.record(z.string(), z.unknown()).optional().nullable(),
 		}),
 	}),
-	'compute.listPassiveHealthCheckAlerts': z.looseObject({
-		alerts: z.array(
-			z.looseObject({
-				passive_health_check_alert_id: z.string(),
-				cluster_id: z.string(),
-				target_vm: z.string(),
-				alert_name: z.string(),
-				severity: z.string(),
-				annotations: z.record(z.string(), z.unknown()),
-				started_at: z.string(),
-				annotation: z.looseObject({
-					title: z.string(),
-					description: z.string(),
-					summary_line: z.string(),
+	'compute.listPassiveHealthCheckAlerts': z.union([
+		z.looseObject({
+			alerts: z.array(
+				z.looseObject({
+					passive_health_check_alert_id: z.string(),
+					cluster_id: z.string(),
+					target_vm: z.string(),
+					alert_name: z.string(),
+					severity: z.string(),
+					annotations: z.record(z.string(), z.unknown()),
+					started_at: z.string(),
+					annotation: z.looseObject({
+						title: z.string(),
+						description: z.string(),
+						summary_line: z.string(),
+					}),
 				}),
-			}),
-		),
-		next_page_token: z.string(),
-	}),
-	'projects.list': z.looseObject({
-		data: z.array(
-			z.looseObject({ id: z.string(), name: z.string().nullish() }),
-		),
-		next_cursor: z.string().nullish(),
-	}),
+			),
+			next_page_token: z.string(),
+		}),
+		z.strictObject({}),
+	]),
+	'projects.list': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({ id: z.string(), name: z.string().nullish() }),
+			),
+			next_cursor: z.string().nullish(),
+		}),
+		z.strictObject({}),
+	]),
 	'account.getIdentity': z.looseObject({
 		type: z.string(),
 		organization: z
@@ -4097,52 +4240,58 @@ export const togetheraiEndpointOutputSchemas = {
 			.looseObject({ id: z.string().nullish(), slug: z.string().nullish() })
 			.nullish(),
 	}),
-	'organizations.listEndpoints': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				name: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				etag: z.string(),
-				trafficSplit: z.array(
-					z.looseObject({ deploymentId: z.string(), weight: numeric }),
-				),
-				visibility: z.string(),
-				endpointType: z.string(),
-				deployments: z.array(
-					z.looseObject({
-						id: z.string(),
-						modelId: z.string(),
-						trafficMode: z.string(),
-						state: z.string(),
-						name: z.string(),
-						createdAt: z.string(),
-						autoscaling: z.unknown().and(z.unknown()),
-						model: z.string(),
-						estimatedEffectiveTrafficShare: numeric,
-					}),
-				),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
-	'organizations.listModels': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				organizationId: z.string(),
-				name: z.string(),
-				weights: z.record(z.string(), z.unknown()),
-				visibility: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'organizations.listEndpoints': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					etag: z.string(),
+					trafficSplit: z.array(
+						z.looseObject({ deploymentId: z.string(), weight: numeric }),
+					),
+					visibility: z.string(),
+					endpointType: z.string(),
+					deployments: z.array(
+						z.looseObject({
+							id: z.string(),
+							modelId: z.string(),
+							trafficMode: z.string(),
+							state: z.string(),
+							name: z.string(),
+							createdAt: z.string(),
+							autoscaling: z.unknown().and(z.unknown()),
+							model: z.string(),
+							estimatedEffectiveTrafficShare: numeric,
+						}),
+					),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
+	'organizations.listModels': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					organizationId: z.string(),
+					name: z.string(),
+					weights: z.record(z.string(), z.unknown()),
+					visibility: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'organizations.getModel': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -4238,32 +4387,35 @@ export const togetheraiEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'projects.deleteEndpoint': z.record(z.string(), z.unknown()),
-	'projects.listDeployments': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				endpointId: z.string(),
-				name: z.string(),
-				createdAt: z.string(),
-				updatedAt: z.string(),
-				modelId: z.string(),
-				modelRevisionId: z.string(),
-				model: z.string(),
-				autoscaling: z
-					.record(z.string(), z.unknown())
-					.and(z.record(z.string(), z.unknown())),
-				configId: z.string(),
-				config: z.string(),
-				etag: z.string(),
-				hardware: z.string(),
-				trafficMode: z.string(),
-				status: z.looseObject({ state: z.string(), message: z.string() }),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'projects.listDeployments': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					endpointId: z.string(),
+					name: z.string(),
+					createdAt: z.string(),
+					updatedAt: z.string(),
+					modelId: z.string(),
+					modelRevisionId: z.string(),
+					model: z.string(),
+					autoscaling: z
+						.record(z.string(), z.unknown())
+						.and(z.record(z.string(), z.unknown())),
+					configId: z.string(),
+					config: z.string(),
+					etag: z.string(),
+					hardware: z.string(),
+					trafficMode: z.string(),
+					status: z.looseObject({ state: z.string(), message: z.string() }),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.createDeployment': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -4370,29 +4522,32 @@ export const togetheraiEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'projects.deleteDeployment': z.record(z.string(), z.unknown()),
-	'projects.listAdapters': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				adapterModelId: z.string(),
-				desiredRevisionId: z.string(),
-				perCluster: z.array(
-					z.looseObject({
-						adapterModelId: z.string(),
-						clusterId: z.string(),
-						state: z.string(),
-						readyPodCount: numeric,
-						failedPodCount: numeric,
-						totalPodCount: numeric,
-					}),
-				),
-				etag: z.string(),
-				id: z.string(),
-				servingState: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'projects.listAdapters': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					adapterModelId: z.string(),
+					desiredRevisionId: z.string(),
+					perCluster: z.array(
+						z.looseObject({
+							adapterModelId: z.string(),
+							clusterId: z.string(),
+							state: z.string(),
+							readyPodCount: numeric,
+							failedPodCount: numeric,
+							totalPodCount: numeric,
+						}),
+					),
+					etag: z.string(),
+					id: z.string(),
+					servingState: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.addAdapter': z.looseObject({
 		adapterModelId: z.string(),
 		desiredRevisionId: z.string(),
@@ -4766,28 +4921,34 @@ export const togetheraiEndpointOutputSchemas = {
 		createdAt: z.string().optional().nullable(),
 		updatedAt: z.string().optional().nullable(),
 	}),
-	'projects.listModelFiles': z.looseObject({
-		data: z.array(z.record(z.string(), z.unknown())),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-		revisionId: z.string().optional().nullable(),
-		revisionCreatedAt: z.string().optional().nullable(),
-		totalSizeBytes: z.string().optional().nullable(),
-	}),
-	'projects.listRemoteModelUploads': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				projectId: z.string(),
-				modelId: z.string(),
-				remoteUrl: z.string(),
-				status: z.string(),
-				createdAt: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
+	'projects.listModelFiles': z.union([
+		z.looseObject({
+			data: z.array(z.record(z.string(), z.unknown())),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+			revisionId: z.string().optional().nullable(),
+			revisionCreatedAt: z.string().optional().nullable(),
+			totalSizeBytes: z.string().optional().nullable(),
+		}),
+		z.strictObject({}),
+	]),
+	'projects.listRemoteModelUploads': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					projectId: z.string(),
+					modelId: z.string(),
+					remoteUrl: z.string(),
+					status: z.string(),
+					createdAt: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'projects.createRemoteModelUpload': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -4812,23 +4973,29 @@ export const togetheraiEndpointOutputSchemas = {
 		createdAt: z.string(),
 		updatedAt: z.string().optional().nullable(),
 	}),
-	'projects.listRemoteModelUploadEvents': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				id: z.string(),
-				createdAt: z.string(),
-				level: z.string(),
-				type: z.string(),
-				message: z.string(),
-			}),
-		),
-		next_cursor: z.string().optional().nullable(),
-		object: z.unknown().optional(),
-	}),
-	'deployments.listVolumes': z.looseObject({
-		data: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		object: z.unknown().optional().nullable(),
-	}),
+	'projects.listRemoteModelUploadEvents': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					id: z.string(),
+					createdAt: z.string(),
+					level: z.string(),
+					type: z.string(),
+					message: z.string(),
+				}),
+			),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
+	'deployments.listVolumes': z.union([
+		z.looseObject({
+			data: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+			object: z.unknown().optional().nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'deployments.createVolume': z.looseObject({
 		content: z
 			.looseObject({
@@ -6029,20 +6196,23 @@ export const togetheraiEndpointOutputSchemas = {
 		}),
 	}),
 	'compute.deleteAddon': z.record(z.string(), z.unknown()),
-	'compute.listRemediations': z.looseObject({
-		remediations: z.array(
-			z.looseObject({
-				id: z.string(),
-				cluster_id: z.string(),
-				instance_id: z.string(),
-				mode: z.string(),
-				trigger: z.string(),
-				state: z.string(),
-			}),
-		),
-		next_page_token: z.string(),
-		has_next: z.boolean(),
-	}),
+	'compute.listRemediations': z.union([
+		z.looseObject({
+			remediations: z.array(
+				z.looseObject({
+					id: z.string(),
+					cluster_id: z.string(),
+					instance_id: z.string(),
+					mode: z.string(),
+					trigger: z.string(),
+					state: z.string(),
+				}),
+			),
+			next_page_token: z.string(),
+			has_next: z.boolean(),
+		}),
+		z.strictObject({}),
+	]),
 	'compute.createRemediation': z.looseObject({
 		id: z.string(),
 		cluster_id: z.string(),
@@ -6315,10 +6485,13 @@ export const togetheraiEndpointOutputSchemas = {
 		),
 		next_cursor: z.string().nullable(),
 	}),
-	'deployments.list': z.looseObject({
-		data: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
-		object: z.unknown().optional().nullable(),
-	}),
+	'deployments.list': z.union([
+		z.looseObject({
+			data: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
+			object: z.unknown().optional().nullable(),
+		}),
+		z.strictObject({}),
+	]),
 	'deployments.create': z.looseObject({
 		args: z.array(z.string()).optional().nullable(),
 		autoscaling: z
@@ -6458,20 +6631,23 @@ export const togetheraiEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'deployments.listRevisions': z.looseObject({
-		data: z.array(
-			z.looseObject({
-				object: z.unknown().optional(),
-				event_number: numeric,
-				revision_id: z.string(),
-				revision_number: numeric,
-				image: z.string(),
-				action: z.string(),
-				activated_at: z.string(),
-			}),
-		),
-		object: z.unknown().optional(),
-	}),
+	'deployments.listRevisions': z.union([
+		z.looseObject({
+			data: z.array(
+				z.looseObject({
+					object: z.unknown().optional(),
+					event_number: numeric,
+					revision_id: z.string(),
+					revision_number: numeric,
+					image: z.string(),
+					action: z.string(),
+					activated_at: z.string(),
+				}),
+			),
+			object: z.unknown().optional(),
+		}),
+		z.strictObject({}),
+	]),
 	'deployments.getRevision': z.looseObject({
 		object: z.unknown().optional(),
 		revision_id: z.string(),
@@ -6554,7 +6730,8 @@ export const togetheraiEndpointOutputSchemas = {
 	'deployments.getDownloadUrl': z.looseObject({
 		url: z.string().optional().nullable(),
 	}),
-	'deployments.listLogs': z.looseObject({
-		lines: z.array(z.string()).optional().nullable(),
-	}),
+	'deployments.listLogs': z.union([
+		z.looseObject({ lines: z.array(z.string()).optional().nullable() }),
+		z.strictObject({}),
+	]),
 };

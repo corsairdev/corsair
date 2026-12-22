@@ -18,7 +18,9 @@ overviewNote: 'Create an API key in Together AI and grant it access to the proje
   after a timeout before resubmitting. Downloads up to 96 MiB return a Corsair file. Use assistant messages with tool_calls
   to continue a tool conversation. Provisioning, deployments, rollouts and training can incur ongoing costs. Approval is required
   before they run. Images supplied as base64 are returned as Corsair files. The query and fragment of private remote upload
-  links are removed. File inputs accept a public URL, {url, filename, contentType} or {base64, filename, contentType}.
+  links are removed. Use the same idempotencyKey when retrying an unchanged RL training operation. Use a fresh key if its
+  body changes. Chat completions use the inference API host. File inputs accept a public URL, {url, filename, contentType}
+  or {base64, filename, contentType}.
 
 
   See the [Together AI API reference](https://docs.together.ai/openapi.yaml).'
@@ -708,6 +710,7 @@ apiExamples:
           loss_fn_inputs: {}
         loss:
           type: LOSS_TYPE_UNSPECIFIED
+      idempotencyKey: test-retry-key
   rl.customForwardBackward:
     args:
       session_id: example
@@ -721,6 +724,7 @@ apiExamples:
         gradients:
         - data:
           - 1
+      idempotencyKey: test-retry-key
   rl.getCustomForwardBackwardOperation:
     args:
       session_id: example
@@ -729,11 +733,13 @@ apiExamples:
     args:
       session_id: example
       body: {}
+      idempotencyKey: test-retry-key
   rl.weightsSync:
     args:
       session_id: example
       body:
         weight_sync_type: WEIGHT_SYNC_TYPE_SYNCHRONOUS
+      idempotencyKey: test-retry-key
   rl.sample:
     args:
       session_id: example
@@ -743,9 +749,11 @@ apiExamples:
           - encoded_text:
               tokens:
               - {}
+      idempotencyKey: test-retry-key
   rl.createInferenceCheckpoint:
     args:
       session_id: example
+      idempotencyKey: test-retry-key
   rl.getInferenceCheckpointOperation:
     args:
       session_id: example
@@ -753,6 +761,7 @@ apiExamples:
   rl.createTrainingCheckpoint:
     args:
       session_id: example
+      idempotencyKey: test-retry-key
   rl.getTrainingCheckpointOperation:
     args:
       session_id: example

@@ -18,13 +18,14 @@ Submits an operation that will asynchronously save the current LoRA adapter as a
 **Risk:** `destructive`
 
 ```ts
-await corsair.togetherai.api.rl.createInferenceCheckpoint({ session_id: 'example' });
+await corsair.togetherai.api.rl.createInferenceCheckpoint({ session_id: 'example', idempotencyKey: 'test-retry-key' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | — |
 | `session_id` | `string \| number` | Yes | — |
 
 
@@ -189,13 +190,14 @@ Submits an operation that will asynchronously save the full training state (adap
 **Risk:** `destructive`
 
 ```ts
-await corsair.togetherai.api.rl.createTrainingCheckpoint({ session_id: 'example' });
+await corsair.togetherai.api.rl.createTrainingCheckpoint({ session_id: 'example', idempotencyKey: 'test-retry-key' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | — |
 | `session_id` | `string \| number` | Yes | — |
 
 
@@ -264,6 +266,7 @@ await corsair.togetherai.api.rl.customForwardBackward({
 			data: [1],
 		}],
 	},
+	idempotencyKey: 'test-retry-key',
 });
 ```
 
@@ -271,6 +274,7 @@ await corsair.togetherai.api.rl.customForwardBackward({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | — |
 | `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -636,6 +640,7 @@ await corsair.togetherai.api.rl.forwardBackward({
 		}],
 		loss: { type: 'LOSS_TYPE_UNSPECIFIED' },
 	},
+	idempotencyKey: 'test-retry-key',
 });
 ```
 
@@ -643,6 +648,7 @@ await corsair.togetherai.api.rl.forwardBackward({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | — |
 | `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -1436,40 +1442,31 @@ await corsair.togetherai.api.rl.listCheckpoints({ limit: 1 });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id: string,
-  session_id: string,
-  base_model: string,
-  type: string,
-  step: string | number | string,
-  created_at: string
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  limit?: number | string | null,
-  has_more?: boolean | null,
-  next_cursor?: string | null
+  data: {
+    id: string,
+    session_id: string,
+    base_model: string,
+    type: string,
+    step: string | number | string,
+    created_at: string
+  }[],
+  meta: {
+    limit?: number | string | null,
+    has_more?: boolean | null,
+    next_cursor?: string | null
+  }
+} | {
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1497,48 +1494,39 @@ await corsair.togetherai.api.rl.listModelResources({ limit: 1 });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id: string,
-  status: string,
-  status_details: Record<string, any>,
-  base_model: string,
-  compute_config: {
-    num_generator_replicas: number | string,
-    num_trainer_replicas: number | string
-  },
-  lora_enabled: boolean,
-  created_at: string,
-  updated_at: string,
-  optimizer_config: Record<string, any>,
-  created_by: string,
-  inactive_timeout: number | string
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  limit?: number | string | null,
-  has_more?: boolean | null,
-  next_cursor?: string | null
+  data: {
+    id: string,
+    status: string,
+    status_details: Record<string, any>,
+    base_model: string,
+    compute_config: {
+      num_generator_replicas: number | string,
+      num_trainer_replicas: number | string
+    },
+    lora_enabled: boolean,
+    created_at: string,
+    updated_at: string,
+    optimizer_config: Record<string, any>,
+    created_by: string,
+    inactive_timeout: number | string
+  }[],
+  meta: {
+    limit?: number | string | null,
+    has_more?: boolean | null,
+    next_cursor?: string | null
+  }
+} | {
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1558,24 +1546,22 @@ await corsair.togetherai.api.rl.listSupportedModels({});
 **Input:** _empty object_
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  base_model: string,
-  default_gpu_type: string
-}[]
+  data: {
+    base_model: string,
+    default_gpu_type: string
+  }[]
+} | {
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1605,36 +1591,27 @@ await corsair.togetherai.api.rl.listTrainingSessions({ limit: 1 });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `meta` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id: string,
-  status: string
-}[]
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```text
-{
-  limit?: number | string | null,
-  has_more?: boolean | null,
-  next_cursor?: string | null
-} | null
+  data: {
+    id: string,
+    status: string
+  }[],
+  meta?: {
+    limit?: number | string | null,
+    has_more?: boolean | null,
+    next_cursor?: string | null
+  } | null
+} | {
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1651,6 +1628,7 @@ Submits an optimizer step operation that will asynchronously apply accumulated g
 await corsair.togetherai.api.rl.optimStep({
 	session_id: 'example',
 	body: {},
+	idempotencyKey: 'test-retry-key',
 });
 ```
 
@@ -1658,6 +1636,7 @@ await corsair.togetherai.api.rl.optimStep({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | — |
 | `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -1750,6 +1729,7 @@ await corsair.togetherai.api.rl.sample({
 			}],
 		}],
 	},
+	idempotencyKey: 'test-retry-key',
 });
 ```
 
@@ -1757,6 +1737,7 @@ await corsair.togetherai.api.rl.sample({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | — |
 | `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
@@ -2335,6 +2316,7 @@ Submits a weights-sync operation that makes the session's current trained parame
 await corsair.togetherai.api.rl.weightsSync({
 	session_id: 'example',
 	body: { weight_sync_type: 'WEIGHT_SYNC_TYPE_SYNCHRONOUS' },
+	idempotencyKey: 'test-retry-key',
 });
 ```
 
@@ -2342,6 +2324,7 @@ await corsair.togetherai.api.rl.weightsSync({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | — |
 | `session_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
