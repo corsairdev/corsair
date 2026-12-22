@@ -34,20 +34,28 @@ export const events = {
 type Event = keyof typeof events;
 const eventSchema = z.object({
 	event_type: z.enum(Object.keys(events) as Event[]),
+	idempotencyKey: z.string().optional().catch(undefined),
+	quoteId: z.string().optional().catch(undefined),
+	offerId: z.string().optional().catch(undefined),
 	eventId: z
 		.string()
 		.regex(/^[A-Za-z0-9_-]{1,150}$/)
-		.optional(),
+		.optional()
+		.catch(undefined),
 	objectId: z
 		.string()
 		.regex(/^[A-Za-z0-9_-]{1,150}$/)
-		.optional(),
+		.optional()
+		.catch(undefined),
 });
 function parse(body: unknown) {
 	try {
 		const x = typeof body === 'string' ? JSON.parse(body) : body;
 		return eventSchema.safeParse({
 			event_type: x?.type,
+			idempotencyKey: x?.idempotency_key,
+			offerId: x?.data?.object?.offer_id ?? x?.data?.offer_id,
+			quoteId: x?.data?.object?.quote_id ?? x?.data?.quote_id,
 			eventId: x?.id,
 			objectId: x?.data?.object?.id,
 		}).data;
@@ -146,10 +154,14 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: z.looseObject({
+				type: z.literal(event),
+				id: z.string().optional(),
+				idempotency_key: z.string().optional(),
+				data: z.looseObject({}),
+			}),
 			response: eventSchema,
-			description:
-				'Duffel ' + event + ' notification with sensitive fields omitted.',
+			description: 'Duffel ' + event + ' notification.',
 		},
 	]),
 );

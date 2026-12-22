@@ -11,7 +11,7 @@ connect:
     op: airlines.list
     args: {"limit": 1}
 overviewNote: |
-  Create a test token in the Duffel dashboard and set key to that token. Keep test and live accounts separate. Connect lists airlines. Use the meta.after cursor for subsequent pages. Search and book only for your own authorized business. Duffel prohibits metasearch and redirection to third-party search results. Search-to-order limits may apply. Confirm the final fare and passenger details before booking. Verify the order in Duffel before retrying any interrupted operation. Configure a webhook in Duffel. Store its secret as webhook_signature, unique to the account. The receiver verifies the raw body and timestamp with HMAC-SHA256 and a five-minute window. Handlers receive the event type, event ID and object ID when present. Deduplicate retries. See the [API reference](https://duffel.com/docs/api/overview).
+  Create a test token in the Duffel dashboard and set key to that token. Keep test and live accounts separate. Connect lists airlines. Use the meta.after cursor for subsequent pages. Search and book only for your own authorized business. Duffel prohibits metasearch and redirection to third-party search results. Search-to-order limits may apply. Confirm the final fare and passenger details before booking. Verify the order in Duffel before retrying any interrupted operation. Use search.staysSearch, searchResult.fetchAllRates and quotes.create before bookings.create. Run bookings alone. Hub may stop a script at 25 seconds while the airline is still processing. Check the outcome before retrying. Never resubmit a confirmed or pending booking. Use your own Duffel token for your own business. Configure a webhook in Duffel. Store its secret as webhook_signature, unique to the account. The receiver verifies the raw body and timestamp with HMAC-SHA256 and a five-minute window. Handlers receive the event type, event ID and object ID when present. Deduplicate retries. Deduplicate by idempotencyKey when present. See the [API reference](https://duffel.com/docs/api/overview).
 examples:
   read:
     path: airlines.list
@@ -28,10 +28,20 @@ apiExamples:
     args: {"id": "acc_0000AWr2VsUNIF1Vl91xg0"}
   accommodation.list:
     args: {"limit": 1, "latitude": 51.5071, "longitude": -0.1416, "radius": 5}
+  accommodationLoyaltyProgrammes.listLoyaltyProgrammes:
+    args: {}
+  accommodationReviews.list:
+    args: {"limit": 1, "id": "acc_0000AWr2VsUNIF1Vl91xg0"}
   aircraft.list:
     args: {"limit": 1}
   aircraft.get:
     args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo"}
+  airlineCredits.list:
+    args: {"limit": 1}
+  airlineCredits.create:
+    args: {"body": {"data": {"user_id": "icu_00009hj8USM7Ncg31cBCLL", "type": "eticket", "issued_on": "2020-04-11", "given_name": "John", "family_name": "Smith", "expires_at": "2024-04-11T15:48:11.642Z", "code": "1234567890123", "amount_currency": "GBP", "amount": "90.80", "airline_iata_code": "AA"}}}
+  airlineCredits.get:
+    args: {"id": "acd_00009UhD4ongolulWd91Ky"}
   airlineInitiatedChanges.update:
     args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo", "body": {"data": {"action_taken": "accepted"}}}
   airlineInitiatedChanges.list:
@@ -42,6 +52,10 @@ apiExamples:
     args: {"limit": 1}
   airports.get:
     args: {"id": "arp_lhr_gb"}
+  batchOfferRequests.create:
+    args: {"body": {"data": {"slices": [{"origin": "LHR", "destination": "JFK", "departure_time": {"to": "17:00", "from": "09:45"}, "departure_date": "2020-04-24", "arrival_time": {"to": "17:00", "from": "09:45"}}], "private_fares": {"QF": [{"corporate_code": "FLX53", "tracking_reference": "ABN:2345678"}], "UA": [{"corporate_code": "1234", "tour_code": "578DFL"}]}, "passengers": [{"family_name": "Earhart", "given_name": "Amelia", "loyalty_programme_accounts": [{"account_number": "12901014", "airline_iata_code": "BA"}], "type": "adult"}, {"age": 14}, {"fare_type": "student"}, {"age": 5, "fare_type": "contract_bulk_child"}], "max_connections": 0, "include_split_ticket": true, "cabin_class": "economy", "airline_credit_ids": ["acd_00009hthhsUZ8W4LxQgkjo", "acd_0000thhsUZ8W4LxQgkjo00"]}}}
+  batchOfferRequests.get:
+    args: {"id": "orq_00009hjdomFOCJyxHG7k7k"}
   bookings.list:
     args: {"limit": 1}
   bookings.create:
@@ -52,10 +66,58 @@ apiExamples:
     args: {"id": "bok_0000BTVRuKZTavzrZDJ4cb"}
   bookings.update:
     args: {"id": "bok_0000BTVRuKZTavzrZDJ4cb", "body": {"data": {"users": ["icu_00009htyDGjIfajdNBZRlw"]}}}
+  brands.getBrand:
+    args: {"id": "bra_0000Alr8BYNsbmDMThHSbI"}
+  brands.list:
+    args: {}
+  carsBookings.get:
+    args: {"id": "boo_0000Cx4Af0b5l45AT50eqO"}
+  carsBookings.update:
+    args: {"id": "boo_0000Cx4Af0b5l45AT50eqO", "body": {"data": {"users": ["icu_0000B0nwceAOyWuOFJ23NJ"]}}}
+  carsBookings.cancel:
+    args: {"id": "boo_0000Cx4Af0b5l45AT50eqO"}
+  carsBookings.list:
+    args: {"limit": 1}
+  carsBookings.create:
+    args: {"body": {"data": {"users": ["icu_0000B0nwceAOyWuOFJ23NJ"], "quote_id": "qut_0000Bx4Af0b5l45AT50eqO", "payment": {"three_d_secure_session_id": "3ds_0000A3t2sL46m5eDF45kWW", "method": "card"}, "metadata": {"custom_field": "custom_value_123"}, "inbound_flight_number": "BA123", "driver": {"user_id": "icu_0000B0nwceAOyWuOF3pz1M", "phone_number": "+442080160509", "given_name": "Amelia", "family_name": "Earheart", "email": "amelia.earheart@duffel.com", "date_of_birth": "1990-01-01"}}}}
+  carsQuotes.create:
+    args: {"body": {"data": {"rate_id": "rae_0000Bx4Af0b5l45AT50eqO"}}}
+  carsSearch.create:
+    args: {"body": {"data": {"pickup_time": "10:30", "pickup_location": {"radius": 5, "geographic_coordinates": {"longitude": -0.1278, "latitude": 51.5074}}, "pickup_date": "2024-01-15", "dropoff_time": "15:00", "dropoff_location": {"radius": 5, "geographic_coordinates": {"longitude": -0.1278, "latitude": 51.5074}}, "dropoff_date": "2024-01-20", "driver": {"residence_country_code": "US", "age": 30}}}}
+  cities.list:
+    args: {"limit": 1}
+  cities.getCityById:
+    args: {"id": "cit_lon_gb"}
+  customerUserGroups.list:
+    args: {}
+  customerUserGroups.create:
+    args: {"body": {"data": {"user_ids": ["icu_0000AgZitpOnQtd3NQxjwX"], "name": "Northwind Solutions"}}}
+  customerUserGroups.get:
+    args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo"}
+  customerUserGroups.update:
+    args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo", "body": {"data": {"user_ids": ["icu_00009zg3q4J9z4z3"], "name": "Northwind Solutions"}}}
+  customerUsers.get:
+    args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo"}
+  customerUsers.update:
+    args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo", "body": {"data": {"preferred_language": "en", "phone_number": "+442080160509", "group_id": "usg_0000AgZitpOnQtd3NQxjwO", "given_name": "Amelia", "family_name": "Earhart", "email": "amelia@duffel.com"}}}
+  customerUsers.listCustomerUser:
+    args: {"limit": 1}
+  customerUsers.create:
+    args: {"body": {"data": {"preferred_language": "en", "phone_number": "+442080160509", "group_id": "usg_0000AgZitpOnQtd3NQxjwO", "given_name": "Amelia", "family_name": "Earhart", "email": "amelia@duffel.com"}}}
   loyaltyProgrammes.get:
     args: {"id": "loy_00001876aqC8c5umZmrRds"}
   loyaltyProgrammes.list:
     args: {"limit": 1}
+  negotiatedRates.deleteNegotiatedRate:
+    args: {"id": "nre_0000AvtkNoC81yBytDM9PE"}
+  negotiatedRates.getNegotiatedRate:
+    args: {"id": "nre_0000AvtkNoC81yBytDM9PE"}
+  negotiatedRates.updateNegotiatedRate:
+    args: {"id": "nre_0000AvtkNoC81yBytDM9PE", "body": {"data": {"display_name": "2025 Negotiated Rate", "chain_id": "chn_0000B6QFxO9EOY5cqw5kYK", "accommodation_ids": ["acc_0000AWr2VsUNIF1Vl91xg0"]}}}
+  negotiatedRates.list:
+    args: {"limit": 1}
+  negotiatedRates.create:
+    args: {"body": {"data": {"rate_access_code": "DUFFEL", "display_name": "2025 Negotiated Rate", "chain_id": "chn_0000B6QFxO9EOY5cqw5kYK", "accommodation_ids": ["acc_0000AWr2VsUNIF1Vl91xg0"]}}}
   offerRequests.get:
     args: {"id": "orq_00009hjdomFOCJyxHG7k7k"}
   offerRequests.list:
@@ -97,7 +159,7 @@ apiExamples:
   orders.get:
     args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo"}
   orders.update:
-    args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo", "body": {"data": {"users": ["icu_00009htyDGjIfajdNBZRlw"], "metadata": {"customer_prefs": "window seat", "payment_intent_id": "pit_00009htYpSCXrwaB9DnUm2"}}}}
+    args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo", "body": {"data": {"metadata": {"customer_prefs": "window seat", "payment_intent_id": "pit_00009htYpSCXrwaB9DnUm2"}}}}
   orders.list:
     args: {"limit": 1}
   orders.create:
@@ -108,6 +170,12 @@ apiExamples:
     args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo", "body": {"data": {"intended_payment_methods": [{"type": "card", "card_id": "tcd_0000A3t2sL46m5eDF45kWW"}, {"type": "airline_credit", "airline_credit_id": "acd_0000A3t2sL46m5eDF45kWW"}]}}}
   orders.listAvailableServices:
     args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo"}
+  partialOfferRequests.getPartialOfferRequestFaresById:
+    args: {"id": "prq_0000AJyeTHVxxt8uMvXRaK", "selected_partial_offer[]": "?selected_partial_offer[]=off_0000AJyeTUCEoY5PhVPN8k_0&selected_partial_offer[]=off_0000AJyeTUCEoY5PhVPN8k_1"}
+  partialOfferRequests.create:
+    args: {"body": {"data": {"slices": [{"origin": "LHR", "destination": "JFK", "departure_time": {"to": "17:00", "from": "09:45"}, "departure_date": "2020-04-24", "arrival_time": {"to": "17:00", "from": "09:45"}}], "private_fares": {"QF": [{"corporate_code": "FLX53", "tracking_reference": "ABN:2345678"}], "UA": [{"corporate_code": "1234", "tour_code": "578DFL"}]}, "passengers": [{"family_name": "Earhart", "given_name": "Amelia", "loyalty_programme_accounts": [{"account_number": "12901014", "airline_iata_code": "BA"}], "type": "adult"}, {"age": 14}, {"fare_type": "student"}, {"age": 5, "fare_type": "contract_bulk_child"}], "max_connections": 0, "include_split_ticket": true, "cabin_class": "economy", "airline_credit_ids": ["acd_00009hthhsUZ8W4LxQgkjo", "acd_0000thhsUZ8W4LxQgkjo00"]}}}
+  partialOfferRequests.get:
+    args: {"id": "prq_0000AJyeTHVxxt8uMvXRaK"}
   payments.list:
     args: {"limit": 1, "order_id": "ord_00009hthhsUZ8W4LxQgkjo"}
   payments.create:
@@ -120,11 +188,33 @@ apiExamples:
     args: {"body": {"data": {"rate_id": "rat_0000ARxBI85qTkbVapZDD2"}}}
   quotes.get:
     args: {"id": "quo_0000AS0NZdKjjnnHZmSUbI"}
+  search.staysSearch:
+    args: {"body": {"data": {"accommodation_type_includes": ["hotel", "apartment"], "check_in_date": "2023-06-04", "check_out_date": "2023-06-07", "free_cancellation_only": false, "guests": [{"type": "adult"}, {"age": 7, "type": "child"}], "instant_payment": false, "location": {"geographic_coordinates": {"latitude": 51.5071, "longitude": -0.1416}, "radius": 5}, "mobile": false, "negotiated_rate_ids": ["nre_0000ATOwpuYnZohiSmlmym"], "rooms": 1}}}
+  searchResult.fetchAllRates:
+    args: {"search_result_id": "srr_0000ARxBI85qTkbVapZMO2"}
   seatMaps.list:
     args: {"offer_id": "xxx_00009hthhsUZ8W4LxQgkjo"}
+  webhookDeliveries.getWebhookDelivery:
+    args: {"limit": 1}
+  webhookDeliveries.getWebhookDeliveryById:
+    args: {"id": "wev_0000A3tQSmKyqOrcySrGbo"}
+  webhookEvents.get:
+    args: {"id": "wev_0000A3tQSmKyqOrcySrGbo"}
+  webhookEvents.getWebhookEvent:
+    args: {"limit": 1}
   webhooks.list:
     args: {"limit": 1}
   webhooks.create:
     args: {"body": {"data": {"url": "https://www.example.com/webhooks", "events": ["order.created", "order.airline_initiated_change_detected"]}}}
   webhooks.update:
     args: {"id": "end_0000A3tQSmKyqOrcySrGbo", "body": {"data": {"url": "https://example.com/duffel/webhook", "events": ["order.created", "order.airline_initiated_change_detected"], "active": true}}}
+  orders.updateUsers:
+    args: {"id": "xxx_00009hthhsUZ8W4LxQgkjo", "body": {"data": {"users": ["icu_00009htyDGjIfajdNBZRlw"]}}}
+  customerUserGroups.delete:
+    args: {"id": "resource_1"}
+  webhooks.delete:
+    args: {"id": "resource_1"}
+  webhooks.ping:
+    args: {"id": "resource_1"}
+  webhookEvents.redeliver:
+    args: {"id": "resource_1"}

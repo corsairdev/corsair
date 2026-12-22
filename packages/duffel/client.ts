@@ -2,7 +2,9 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
-	const header = response.headers.get('Retry-After');
+	const header =
+		response.headers.get('ratelimit-reset') ??
+		response.headers.get('Retry-After');
 	if (!header) return undefined;
 	const ms = Number.isFinite(Number(header))
 		? Number(header) * 1000
@@ -47,7 +49,7 @@ async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
 }
 const privateField =
-	/^(?:client_key|client_secret|access_token|token|secret|credit_code|card_number|security_code|password|private_key|__proto__|constructor|prototype)$/i;
+	/^(?:client_key|client_secret|access_token|token|secret|rate_access_code|credit_code|card_number|security_code|password|private_key|__proto__|constructor|prototype)$/i;
 const userMap =
 	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
@@ -126,7 +128,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await errorCode(response);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -141,9 +143,10 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
-					? ''
-					: '. Check the outcome before retrying.'),
+				(code ? ' ' + code : '') +
+				(route.riskLevel !== 'read' && response.status === 500
+					? '. Check the outcome before retrying.'
+					: ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -155,11 +158,79 @@ export async function send(
 			return scrub(JSON.parse(data));
 		}
 		const text = await read(response);
+		const booking = [
+			'orders.create',
+			'bookings.create',
+			'carsBookings.create',
+		].includes(id);
+		if (booking && response.status === 202 && !text.trim())
+			return { status: 'pending', data: {} };
 		const value = JSON.parse(text);
+		if (booking && response.status === 202)
+			return { status: 'pending', data: scrub(value?.data ?? {}) };
+		if (
+			booking &&
+			response.status === 200 &&
+			!value?.data?.id &&
+			typeof value?.data?.message === 'string'
+		)
+			return { status: 'confirmed', data: scrub(value.data) };
+		if (Array.isArray(value?.errors) && value.errors.length)
+			throw new DuffelFailure(
+				'Duffel ' + id + ' failed (' + response.status + ') ' + details(value),
+			);
 		if (id === 'webhooks.create') return value;
+		if (id.startsWith('airlineCredits.')) {
+			const omitCode = (row: Record<string, unknown>) => {
+				const copy = { ...row };
+				delete copy.code;
+				return copy;
+			};
+			if (value?.data)
+				value.data = Array.isArray(value.data)
+					? value.data.map(omitCode)
+					: omitCode(value.data);
+		}
 		return scrub(value);
 	} catch (error) {
-		if (error instanceof ResponseTooLarge) throw error;
+		if (error instanceof DuffelFailure || error instanceof ResponseTooLarge)
+			throw error;
 		return undefined;
 	}
 }
+function fixedCode(value: unknown): string | undefined {
+	return (typeof value === 'string' || typeof value === 'number') &&
+		/^[a-zA-Z0-9_.:-]{1,96}$/.test(String(value))
+		? String(value)
+		: undefined;
+}
+function details(payload: unknown) {
+	const obj =
+		payload && typeof payload === 'object'
+			? (payload as Record<string, unknown>)
+			: {};
+	const item = Array.isArray(obj.errors) ? obj.errors[0] : undefined;
+	const error =
+		obj.error && typeof obj.error === 'object'
+			? (obj.error as Record<string, unknown>)
+			: undefined;
+	const code = fixedCode(
+		obj.errorcode ??
+			obj.code ??
+			obj.errorCode ??
+			obj['error-code'] ??
+			item?.code ??
+			error?.code ??
+			obj.type,
+	);
+	const type = fixedCode(item?.type);
+	return [...new Set([code, type].filter(Boolean))].join(' ');
+}
+async function errorCode(response: Response) {
+	try {
+		return details(JSON.parse(await read(response)));
+	} catch {
+		return '';
+	}
+}
+class DuffelFailure extends Error {}

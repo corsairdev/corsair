@@ -169,6 +169,22 @@ it('uses bracketed dates and descending sorts', async () => {
 		}).success,
 	).toBe(true);
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'airlines.list')!;
 	const content = {
@@ -194,6 +210,11 @@ it('encodes punctuation in a single resource ID', async () => {
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
 	await call(c.id, { ...c.args, id: 'part%?#' });
 	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');
+});
+it('accepts an empty 200 on a no-content operation', async () => {
+	const c = cases.find((x) => x.status === 204)!;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(await call(c.id, c.args)).toBeNull();
 });
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
@@ -222,7 +243,15 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'airlines.list')!;
 	const text =
@@ -231,4 +260,96 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+
+it('R9 creates a hold with no payments and refuses an empty instant order', async () => {
+	const c = cases.find((x) => x.id === 'orders.create')!;
+	const data = { ...(c.args.body as { data: Record<string, unknown> }).data };
+	delete data.payments;
+	const schema = endpointSchemas[c.id].input;
+	expect(
+		schema.safeParse({ body: { data: { ...data, type: 'instant' } } }).success,
+	).toBe(false);
+	data.type = 'hold';
+	expect(
+		schema.safeParse({ body: { data: { ...data, payments: [] } } }).success,
+	).toBe(false);
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(c.id, { body: { data } });
+	expect(
+		JSON.parse(String(mock.mock.calls[0]![1]?.body)).data,
+	).not.toHaveProperty('payments');
+});
+it.each(['orders.create', 'bookings.create'] as const)(
+	'R9 treats a confirmed or pending %s as a success',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		const data = {
+			message:
+				'The booking has been confirmed. It will appear in the system soon.',
+		};
+		mock
+			.mockResolvedValueOnce(reply({ data }, 200))
+			.mockResolvedValueOnce(new Response(null, { status: 202 }));
+		expect(await call(id, c.args)).toEqual({ data, status: 'confirmed' });
+		expect(await call(id, c.args)).toMatchObject({ status: 'pending' });
+		expect(mock).toHaveBeenCalledTimes(2);
+	},
+);
+it('R9 exposes both Stays searches as reads', () => {
+	for (const k of ['search.staysSearch', 'searchResult.fetchAllRates'])
+		expect(Reflect.get(endpointMeta, k)?.riskLevel).toBe('read');
+});
+it('R9 order metadata edits cannot change who manages an order', () => {
+	expect(
+		endpointSchemas['orders.update'].input.safeParse({
+			id: 'ord_1',
+			body: { data: { users: ['u1'] } },
+		}).success,
+	).toBe(false);
+	expect(Reflect.get(endpointMeta, 'orders.updateUsers')?.riskLevel).toBe(
+		'destructive',
+	);
+});
+it('R9 returns the rejection type and code without passenger data', async () => {
+	const c = cases.find((x) => x.id === 'orders.create')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				errors: [
+					{
+						type: 'validation_error',
+						code: 'offer_expired',
+						message: 'private name',
+					},
+				],
+			},
+			422,
+		),
+	);
+	const err = String(await call(c.id, c.args).catch((e: unknown) => e));
+	expect(err).toContain('offer_expired');
+	expect(err).toContain('validation_error');
+	expect(err).not.toMatch(/private name|Check the outcome/);
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });
