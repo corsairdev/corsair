@@ -31,6 +31,16 @@ const file = z.strictObject({
 	contentBase64: z.string().min(4).max(32000000).base64(),
 });
 
+const mediaFile = file.extend({
+	contentType: z.enum([
+		'video/mp4',
+		'video/quicktime',
+		'audio/mpeg',
+		'audio/wav',
+		'audio/x-wav',
+	]),
+});
+
 export const leonardoEndpointInputSchemas = {
 	'models.listAvailable': z.strictObject({}),
 	'generations.submit': z.strictObject({
@@ -475,14 +485,21 @@ export const leonardoEndpointInputSchemas = {
 			maskExtension: z.string().min(1),
 		}),
 	}),
-	'uploads.prepareMedia': z.strictObject({
-		body: z.strictObject({
-			extension: z.string().min(1),
-			originalFilename: z.string().min(1).optional().nullable(),
-			teamId: z.string().min(1).optional().nullable(),
-		}),
-		file: file.optional(),
-	}),
+	'uploads.prepareMedia': z
+		.strictObject({
+			body: z.strictObject({
+				extension: z.enum(['mp3', 'mp4', 'mov', 'wav']),
+				originalFilename: z.string().min(1).optional().nullable(),
+				teamId: z.string().min(1).optional().nullable(),
+			}),
+			file: mediaFile.optional(),
+		})
+		.refine(
+			(v) =>
+				!['mp3', 'wav'].includes(v.body.extension) ||
+				Boolean(v.body.originalFilename),
+			'Audio needs an original file name',
+		),
 	'variations.refine': z.strictObject({
 		body: z.strictObject({
 			imageDataUrl: z.string().min(1),
@@ -580,31 +597,39 @@ export const leonardoEndpointInputSchemas = {
 	}),
 	'variations.unzoom': z.strictObject({
 		body: z.strictObject({
-			id: z.string().min(1).optional(),
+			id: pathId,
 			isVariation: z.boolean().optional().nullable(),
 		}),
 	}),
-	'variations.upscaleUniversal': z.strictObject({
-		body: z.strictObject({
-			creativityStrength: z.number().int().optional().nullable(),
-			detailContrast: z.number().int().optional().nullable(),
-			generatedImageId: z.string().min(1).optional().nullable(),
-			initImageId: z.string().min(1).optional().nullable(),
-			prompt: z.string().min(1).optional().nullable(),
-			similarity: z.number().int().optional().nullable(),
-			ultraUpscaleStyle: z.enum(['ARTISTIC', 'REALISTIC']).optional(),
-			upscaleMultiplier: z.number().optional().nullable(),
-			upscalerStyle: z
-				.enum([
-					'GENERAL',
-					'CINEMATIC',
-					'2D ART & ILLUSTRATION',
-					'CG ART & GAME ASSETS',
-				])
-				.optional(),
-			variationId: z.string().min(1).optional().nullable(),
-		}),
-	}),
+	'variations.upscaleUniversal': z
+		.strictObject({
+			body: z.strictObject({
+				creativityStrength: z.number().int().optional().nullable(),
+				detailContrast: z.number().int().optional().nullable(),
+				generatedImageId: z.string().min(1).optional().nullable(),
+				initImageId: z.string().min(1).optional().nullable(),
+				prompt: z.string().min(1).optional().nullable(),
+				similarity: z.number().int().optional().nullable(),
+				ultraUpscaleStyle: z.enum(['ARTISTIC', 'REALISTIC']).optional(),
+				upscaleMultiplier: z.number().optional().nullable(),
+				upscalerStyle: z
+					.enum([
+						'GENERAL',
+						'CINEMATIC',
+						'2D ART & ILLUSTRATION',
+						'CG ART & GAME ASSETS',
+					])
+					.optional(),
+				variationId: z.string().min(1).optional().nullable(),
+			}),
+		})
+		.refine(
+			(v) =>
+				Boolean(
+					v.body.generatedImageId || v.body.initImageId || v.body.variationId,
+				),
+			'Provide a source image',
+		),
 };
 export const leonardoEndpointOutputSchemas = {
 	'models.listAvailable': z.looseObject({

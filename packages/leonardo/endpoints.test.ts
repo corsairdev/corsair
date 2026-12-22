@@ -259,6 +259,37 @@ it('never sends the API key or follows redirects during storage transfers', asyn
 	}
 });
 
+it('validates media types and requires source images for transformations', () => {
+	const file = {
+		contentBase64: 'dGVzdA==',
+		fileName: 'movie.mp4',
+		contentType: 'video/mp4',
+	};
+	const media = endpointSchemas['uploads.prepareMedia'].input;
+	expect(media.safeParse({ body: { extension: 'mp4' }, file }).success).toBe(
+		true,
+	);
+	expect(
+		media.safeParse({
+			body: { extension: 'mp3', originalFilename: 'track.mp3' },
+			file: { ...file, contentType: 'audio/mpeg' },
+		}).success,
+	).toBe(true);
+	expect(
+		media.safeParse({
+			body: { extension: 'png' },
+			file: { ...file, contentType: 'image/png' },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['variations.unzoom'].input.safeParse({ body: {} }).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['variations.upscaleUniversal'].input.safeParse({ body: {} })
+			.success,
+	).toBe(false);
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'models.listAvailable')!;
 	const wire = {
