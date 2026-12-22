@@ -101,7 +101,16 @@ export async function send(
 	const headers = new Headers({ Accept: 'application/json' });
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('haveibeenpwned', 'api_key');
-	headers.set('hibp-api-key', '' + key);
+	if (
+		!new Set<string>([
+			'breaches.list',
+			'breaches.get',
+			'breaches.getLatest',
+			'dataClasses.list',
+			'dataClasses.listDescriptions',
+		]).has(id)
+	)
+		headers.set('hibp-api-key', key);
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
@@ -125,10 +134,11 @@ export async function send(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
 		});
-	} catch {
+	} catch (error) {
 		throw new Error(
 			'HaveIBeenPwned connection failed.' +
-				(route.riskLevel === 'read'
+				(route.riskLevel === 'read' ||
+				!(error instanceof Error && error.name === 'TimeoutError')
 					? ''
 					: ' Check the outcome before retrying.'),
 		);
@@ -141,7 +151,7 @@ export async function send(
 		return [];
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await failureCode(response, key, headers);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -153,10 +163,10 @@ export async function send(
 			},
 			'HaveIBeenPwned ' +
 				id +
-				' failed (' +
+				(code ? ' failed with ' + code + ' (' : ' failed (') +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
+				(route.riskLevel === 'read' || response.status < 500
 					? ''
 					: '. Check the outcome before retrying.'),
 			{ retryAfter: retryAfter(response) },
@@ -177,5 +187,72 @@ export async function send(
 		if (error instanceof Error && error.message === 'Response too large')
 			throw error;
 		return undefined;
+	}
+}
+
+// Only short machine codes are safe to expose. The server may echo credentials in free text.
+function providerCode(
+	value: unknown,
+	key: string,
+	headers: Headers,
+): string | undefined {
+	if (!value || typeof value !== 'object') return;
+	const record = value as Record<string, unknown>;
+	const detail =
+		record.error ??
+		(Array.isArray(record.errors) ? record.errors[0] : undefined);
+	const error =
+		detail && typeof detail === 'object'
+			? (detail as Record<string, unknown>)
+			: record;
+	const code =
+		error.code ??
+		error.errorcode ??
+		error.errorCode ??
+		error.type ??
+		record.code;
+	if (typeof code !== 'string' && typeof code !== 'number') return;
+	const token = String(code);
+	if (!/^[A-Za-z0-9_.:-]{1,96}$/.test(token) || key === token) return;
+	if (
+		Object.values(Object.fromEntries(headers.entries())).some(
+			(v) => v === token || v === 'Bearer ' + token,
+		)
+	)
+		return;
+	if (key.startsWith('{')) {
+		try {
+			if (Object.values(JSON.parse(key)).includes(token)) return;
+		} catch {
+			return;
+		}
+	}
+	return token;
+}
+async function failureCode(response: Response, key: string, headers: Headers) {
+	if (!response.body) return;
+	const reader = response.body.getReader();
+	try {
+		let size = 0;
+		const parts: Uint8Array[] = [];
+		while (true) {
+			const chunk = await reader.read();
+			if (chunk.done) break;
+			size += chunk.value.byteLength;
+			if (size > 16384) {
+				await reader.cancel();
+				return;
+			}
+			parts.push(chunk.value);
+		}
+		return providerCode(
+			JSON.parse(Buffer.concat(parts).toString('utf8')),
+			key,
+			headers,
+		);
+	} catch {
+		return;
+	} finally {
+		reader.releaseLock();
 	}
 }

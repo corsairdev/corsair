@@ -19,7 +19,12 @@ function operation<K extends Id>(
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
 		if (!input.success)
-			throw new Error('Invalid HaveIBeenPwned ' + id + ' input');
+			throw new Error(
+				'Invalid HaveIBeenPwned ' +
+					id +
+					' input at ' +
+					(input.error.issues[0]?.path.join('.') || 'request'),
+			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);

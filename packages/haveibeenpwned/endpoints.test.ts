@@ -99,7 +99,16 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
-		expect(h.get('hibp-api-key')).toBe(key);
+		expect(h.get('hibp-api-key')).toBe(
+			[
+				'/breaches',
+				'/latestbreach',
+				'/dataclasses',
+				'/dataclasses/descriptions',
+			].includes(c.path) || c.path.startsWith('/breach/')
+				? null
+				: key,
+		);
 		expect(h.get('user-agent')).toContain('Corsair-HIBP');
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		mock.mockResolvedValueOnce(new Response('invalid JSON'));
@@ -268,6 +277,19 @@ it.each(['accounts.listBreaches', 'accounts.listPastes'] as const)(
 	},
 );
 
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of [
+		'domains.list',
+		'breaches.list',
+		'dataClasses.list',
+		'dataClasses.listDescriptions',
+		'accounts.listBreaches',
+		'accounts.listPastes',
+		'domains.listBreaches',
+		'accounts.searchRange',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'subscription.getStatus')!;
 	const wire = {
@@ -328,4 +350,28 @@ it('preserves customer map keys and content but strips credential fields', async
 		details: { body: 'content', has_password: true, headers: { count: 1 } },
 	});
 	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'subscription.getStatus')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'breaches.get')!;
+	const error = await call(c.id, {
+		...c.args,
+		['name']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('name');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });
