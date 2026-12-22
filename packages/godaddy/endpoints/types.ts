@@ -1,7 +1,8 @@
+import { FileOutputSchema } from 'corsair/http';
 // https://developer.godaddy.com/en/docs/references/rest
 import { z } from 'zod';
 
-const pathId = z
+const segment = z
 	.string()
 	.trim()
 	.min(1)
@@ -14,6 +15,7 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 
+const pathId = z.union([segment, z.number().int()]);
 export const godaddyEndpointInputSchemas = {
 	'domains.suggest': z.strictObject({
 		query: z.string().optional(),
@@ -42,7 +44,7 @@ export const godaddyEndpointInputSchemas = {
 		body: z.strictObject({
 			domain: z.string(),
 			period: z.number().int().optional(),
-			profileId: z.string().optional(),
+			profileId: z.union([z.string(), z.number().int()]).optional(),
 			profile: z
 				.strictObject({
 					contacts: z
@@ -148,7 +150,7 @@ export const godaddyEndpointInputSchemas = {
 		body: z.strictObject({
 			domain: z.string(),
 			period: z.number().int().optional(),
-			profileId: z.string().optional(),
+			profileId: z.union([z.string(), z.number().int()]).optional(),
 			profile: z
 				.strictObject({
 					contacts: z
@@ -665,7 +667,7 @@ export const godaddyEndpointInputSchemas = {
 		body: z.array(z.string()),
 	}),
 	'domainsV1.validateContacts': z.strictObject({
-		marketId: z.string().optional(),
+		marketId: z.union([z.string(), z.number().int()]).optional(),
 		body: z.strictObject({
 			contactAdmin: z
 				.strictObject({
@@ -4445,7 +4447,7 @@ export const godaddyEndpointInputSchemas = {
 			locked: z.boolean().optional(),
 			nameServers: z.array(z.json()).optional(),
 			renewAuto: z.boolean().optional(),
-			subaccountId: z.string().optional(),
+			subaccountId: z.union([z.string(), z.number().int()]).optional(),
 			exposeRegistrantOrganization: z.boolean().optional(),
 			exposeWhois: z.boolean().optional(),
 			consent: z
@@ -6718,7 +6720,7 @@ export const godaddyEndpointInputSchemas = {
 			period: z.number().int().optional(),
 			renewAuto: z.boolean().optional(),
 			privacy: z.boolean().optional(),
-			identityDocumentId: z.string().optional(),
+			identityDocumentId: z.union([z.string(), z.number().int()]).optional(),
 			consent: z.strictObject({
 				agreementKeys: z.array(z.string()),
 				price: z.number().int(),
@@ -6997,7 +6999,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					adminId: z.string().optional(),
+					adminId: z.union([z.string(), z.number().int()]).optional(),
 					billing: z
 						.strictObject({
 							encoding: z.enum(['ASCII', 'UTF-8']),
@@ -7265,7 +7267,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					billingId: z.string().optional(),
+					billingId: z.union([z.string(), z.number().int()]).optional(),
 					registrant: z
 						.strictObject({
 							encoding: z.enum(['ASCII', 'UTF-8']),
@@ -7533,7 +7535,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					registrantId: z.string().optional(),
+					registrantId: z.union([z.string(), z.number().int()]).optional(),
 					tech: z
 						.strictObject({
 							encoding: z.enum(['ASCII', 'UTF-8']),
@@ -7801,7 +7803,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					techId: z.string().optional(),
+					techId: z.union([z.string(), z.number().int()]).optional(),
 				})
 				.optional(),
 			metadata: z.record(z.string(), z.json()).optional(),
@@ -8250,7 +8252,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					adminId: z.string().optional(),
+					adminId: z.union([z.string(), z.number().int()]).optional(),
 					billing: z
 						.strictObject({
 							encoding: z.enum(['ASCII', 'UTF-8']),
@@ -8518,7 +8520,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					billingId: z.string().optional(),
+					billingId: z.union([z.string(), z.number().int()]).optional(),
 					registrant: z
 						.strictObject({
 							encoding: z.enum(['ASCII', 'UTF-8']),
@@ -8786,7 +8788,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					registrantId: z.string().optional(),
+					registrantId: z.union([z.string(), z.number().int()]).optional(),
 					tech: z
 						.strictObject({
 							encoding: z.enum(['ASCII', 'UTF-8']),
@@ -9054,7 +9056,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					techId: z.string().optional(),
+					techId: z.union([z.string(), z.number().int()]).optional(),
 				})
 				.optional(),
 			metadata: z.record(z.string(), z.json()).optional(),
@@ -9350,7 +9352,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					adminId: z.string().optional(),
+					adminId: z.union([z.string(), z.number().int()]).optional(),
 					billing: z
 						.strictObject({
 							encoding: z.enum(['ASCII', 'UTF-8']),
@@ -9618,7 +9620,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					billingId: z.string().optional(),
+					billingId: z.union([z.string(), z.number().int()]).optional(),
 					registrant: z
 						.strictObject({
 							encoding: z.enum(['ASCII', 'UTF-8']),
@@ -9886,7 +9888,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					registrantId: z.string().optional(),
+					registrantId: z.union([z.string(), z.number().int()]).optional(),
 					tech: z
 						.strictObject({
 							encoding: z.enum(['ASCII', 'UTF-8']),
@@ -10154,7 +10156,7 @@ export const godaddyEndpointInputSchemas = {
 							metadata: z.record(z.string(), z.json()).optional(),
 						})
 						.optional(),
-					techId: z.string().optional(),
+					techId: z.union([z.string(), z.number().int()]).optional(),
 				})
 				.optional(),
 			metadata: z.record(z.string(), z.json()).optional(),
@@ -10165,8 +10167,10 @@ export const godaddyEndpointInputSchemas = {
 		includes: z.array(z.enum(['details'])).optional(),
 	}),
 	'channels.list': z.strictObject({
-		externalChannelId: z.string().optional(),
-		'registeredStores.storeId': z.string().optional(),
+		externalChannelId: z.union([z.string(), z.number().int()]).optional(),
+		'registeredStores.storeId': z
+			.union([z.string(), z.number().int()])
+			.optional(),
 		'registeredStores.default': z.boolean().optional(),
 		pageSize: z.number().int().optional(),
 		page: z.number().int().optional(),
@@ -10202,7 +10206,7 @@ export const godaddyEndpointInputSchemas = {
 		storeId: pathId,
 		body: z.strictObject({
 			customer: z.strictObject({
-				customerId: z.string().optional(),
+				customerId: z.union([z.string(), z.number().int()]).optional(),
 				firstName: z.string(),
 				lastName: z.string(),
 				organization: z.string().optional(),
@@ -10261,7 +10265,10 @@ export const godaddyEndpointInputSchemas = {
 					)
 					.optional(),
 				externalIdentifier: z
-					.strictObject({ externalId: z.string(), source: z.string() })
+					.strictObject({
+						externalId: z.union([z.string(), z.number().int()]),
+						source: z.string(),
+					})
 					.optional(),
 				listKeys: z.array(z.string()),
 			}),
@@ -10287,7 +10294,7 @@ export const godaddyEndpointInputSchemas = {
 		storeId: pathId,
 		body: z.strictObject({
 			customer: z.strictObject({
-				customerId: z.string().optional(),
+				customerId: z.union([z.string(), z.number().int()]).optional(),
 				firstName: z.string(),
 				lastName: z.string(),
 				organization: z.string().optional(),
@@ -10346,7 +10353,10 @@ export const godaddyEndpointInputSchemas = {
 					)
 					.optional(),
 				externalIdentifier: z
-					.strictObject({ externalId: z.string(), source: z.string() })
+					.strictObject({
+						externalId: z.union([z.string(), z.number().int()]),
+						source: z.string(),
+					})
 					.optional(),
 				listKeys: z.array(z.string()),
 				updatedAt: z.string(),
@@ -10383,7 +10393,7 @@ export const godaddyEndpointInputSchemas = {
 		status: z
 			.enum(['RECEIVED', 'QUEUED', 'IN_PROGRESS', 'FAILED', 'COMPLETED'])
 			.optional(),
-		deviceId: z.string().optional(),
+		deviceId: z.union([z.string(), z.number().int()]).optional(),
 		type: z.string().optional(),
 		sortBy: z.enum(['updatedAt']).optional(),
 		sortOrder: z.enum(['ASC', 'DESC']).optional(),
@@ -10391,12 +10401,12 @@ export const godaddyEndpointInputSchemas = {
 	'payments.create': z.strictObject({
 		storeId: pathId,
 		body: z.strictObject({
-			paymentRequestId: z.string().optional(),
+			paymentRequestId: z.union([z.string(), z.number().int()]).optional(),
 			type: z.enum(['SALE', 'REFUND']),
 			transactionRefNum: z.string().optional(),
-			originalTransactionId: z.string().optional(),
-			storeId: z.string().optional(),
-			deviceId: z.string().optional(),
+			originalTransactionId: z.union([z.string(), z.number().int()]).optional(),
+			storeId: z.union([z.string(), z.number().int()]).optional(),
+			deviceId: z.union([z.string(), z.number().int()]).optional(),
 			amount: z
 				.strictObject({
 					amount: z.number().int(),
@@ -10565,7 +10575,7 @@ export const godaddyEndpointOutputSchemas = {
 		error: z
 			.looseObject({
 				name: z.string().nullish(),
-				correlationId: z.string().nullish(),
+				correlationId: z.union([z.string(), z.number()]).nullish(),
 				message: z.string().nullish(),
 				informationLink: z.string().nullish(),
 				details: z.array(z.json()).nullish(),
@@ -10601,7 +10611,7 @@ export const godaddyEndpointOutputSchemas = {
 		period: numeric.nullish(),
 		resolved: z
 			.looseObject({
-				profileId: z.string().nullish(),
+				profileId: z.union([z.string(), z.number()]).nullish(),
 				contactSource: z.string().nullish(),
 				registrantSummary: z.string().nullish(),
 				autoRenew: z.boolean().nullish(),
@@ -10615,10 +10625,10 @@ export const godaddyEndpointOutputSchemas = {
 		fees: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
 	}),
 	'registrations.create': z.looseObject({
-		registrationId: z.string().nullish(),
+		registrationId: z.union([z.string(), z.number()]).nullish(),
 		domain: z.string().nullish(),
 		period: numeric.nullish(),
-		profileId: z.string().nullish(),
+		profileId: z.union([z.string(), z.number()]).nullish(),
 		profile: z
 			.looseObject({
 				contacts: z.looseObject({}).nullish(),
@@ -10646,17 +10656,17 @@ export const godaddyEndpointOutputSchemas = {
 			.nullish(),
 		fees: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
 		status: z.string(),
-		operationId: z.string().nullish(),
+		operationId: z.union([z.string(), z.number()]).nullish(),
 		expiresAt: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 		links: z.array(z.looseObject({})).nullish(),
 	}),
 	'registrations.get': z.looseObject({
-		registrationId: z.string().nullish(),
+		registrationId: z.union([z.string(), z.number()]).nullish(),
 		domain: z.string().nullish(),
 		period: numeric.nullish(),
-		profileId: z.string().nullish(),
+		profileId: z.union([z.string(), z.number()]).nullish(),
 		profile: z
 			.looseObject({
 				contacts: z.looseObject({}).nullish(),
@@ -10684,7 +10694,7 @@ export const godaddyEndpointOutputSchemas = {
 			.nullish(),
 		fees: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
 		status: z.string(),
-		operationId: z.string().nullish(),
+		operationId: z.union([z.string(), z.number()]).nullish(),
 		expiresAt: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
@@ -10707,9 +10717,9 @@ export const godaddyEndpointOutputSchemas = {
 		irreversible: z.boolean().nullish(),
 	}),
 	'renewals.create': z.looseObject({
-		renewalId: z.string().nullish(),
+		renewalId: z.union([z.string(), z.number()]).nullish(),
 		domain: z.string().nullish(),
-		orderId: z.string().nullish(),
+		orderId: z.union([z.string(), z.number()]).nullish(),
 		period: numeric.nullish(),
 		price: z
 			.looseObject({
@@ -10727,16 +10737,16 @@ export const godaddyEndpointOutputSchemas = {
 			})
 			.nullish(),
 		status: z.string(),
-		operationId: z.string().nullish(),
+		operationId: z.union([z.string(), z.number()]).nullish(),
 		expiresAt: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 		links: z.array(z.looseObject({})).nullish(),
 	}),
 	'renewals.get': z.looseObject({
-		renewalId: z.string().nullish(),
+		renewalId: z.union([z.string(), z.number()]).nullish(),
 		domain: z.string().nullish(),
-		orderId: z.string().nullish(),
+		orderId: z.union([z.string(), z.number()]).nullish(),
 		period: numeric.nullish(),
 		price: z
 			.looseObject({
@@ -10754,7 +10764,7 @@ export const godaddyEndpointOutputSchemas = {
 			})
 			.nullish(),
 		status: z.string(),
-		operationId: z.string().nullish(),
+		operationId: z.union([z.string(), z.number()]).nullish(),
 		expiresAt: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
@@ -10784,21 +10794,21 @@ export const godaddyEndpointOutputSchemas = {
 		links: z.array(z.looseObject({})).nullish(),
 	}),
 	'domains.updateNameservers': z.looseObject({
-		operationId: z.string().nullish(),
+		operationId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		domain: z.string().nullish(),
 		status: z.string(),
 		result: z
 			.looseObject({
 				expiresAt: z.string().nullish(),
-				orderId: z.string().nullish(),
+				orderId: z.union([z.string(), z.number()]).nullish(),
 				updatedAt: z.string().nullish(),
 			})
 			.nullish(),
 		error: z
 			.looseObject({
 				name: z.string().nullish(),
-				correlationId: z.string().nullish(),
+				correlationId: z.union([z.string(), z.number()]).nullish(),
 				message: z.string().nullish(),
 				informationLink: z.string().nullish(),
 				details: z.array(z.json()).nullish(),
@@ -10810,21 +10820,21 @@ export const godaddyEndpointOutputSchemas = {
 		updatedAt: z.string().nullish(),
 	}),
 	'domains.setAutoRenew': z.looseObject({
-		operationId: z.string().nullish(),
+		operationId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		domain: z.string().nullish(),
 		status: z.string(),
 		result: z
 			.looseObject({
 				expiresAt: z.string().nullish(),
-				orderId: z.string().nullish(),
+				orderId: z.union([z.string(), z.number()]).nullish(),
 				updatedAt: z.string().nullish(),
 			})
 			.nullish(),
 		error: z
 			.looseObject({
 				name: z.string().nullish(),
-				correlationId: z.string().nullish(),
+				correlationId: z.union([z.string(), z.number()]).nullish(),
 				message: z.string().nullish(),
 				informationLink: z.string().nullish(),
 				details: z.array(z.json()).nullish(),
@@ -10836,21 +10846,21 @@ export const godaddyEndpointOutputSchemas = {
 		updatedAt: z.string().nullish(),
 	}),
 	'domains.setTransferLock': z.looseObject({
-		operationId: z.string().nullish(),
+		operationId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		domain: z.string().nullish(),
 		status: z.string(),
 		result: z
 			.looseObject({
 				expiresAt: z.string().nullish(),
-				orderId: z.string().nullish(),
+				orderId: z.union([z.string(), z.number()]).nullish(),
 				updatedAt: z.string().nullish(),
 			})
 			.nullish(),
 		error: z
 			.looseObject({
 				name: z.string().nullish(),
-				correlationId: z.string().nullish(),
+				correlationId: z.union([z.string(), z.number()]).nullish(),
 				message: z.string().nullish(),
 				informationLink: z.string().nullish(),
 				details: z.array(z.json()).nullish(),
@@ -10874,10 +10884,10 @@ export const godaddyEndpointOutputSchemas = {
 		links: z.array(z.looseObject({})).nullish(),
 	}),
 	'zones.createRecord': z.looseObject({
-		recordId: z.string().nullish(),
+		recordId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		type: z.string().nullish(),
-		data: z.string(),
+		data: z.string().nullish(),
 		ttl: numeric.nullish(),
 		priority: numeric.nullish(),
 		service: z.string().nullish(),
@@ -10888,10 +10898,10 @@ export const godaddyEndpointOutputSchemas = {
 		tag: z.string().nullish(),
 	}),
 	'zones.replaceRecord': z.looseObject({
-		recordId: z.string().nullish(),
+		recordId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		type: z.string().nullish(),
-		data: z.string(),
+		data: z.string().nullish(),
 		ttl: numeric.nullish(),
 		priority: numeric.nullish(),
 		service: z.string().nullish(),
@@ -10903,21 +10913,21 @@ export const godaddyEndpointOutputSchemas = {
 	}),
 	'zones.deleteRecord': z.null(),
 	'operations.get': z.looseObject({
-		operationId: z.string().nullish(),
+		operationId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		domain: z.string().nullish(),
 		status: z.string(),
 		result: z
 			.looseObject({
 				expiresAt: z.string().nullish(),
-				orderId: z.string().nullish(),
+				orderId: z.union([z.string(), z.number()]).nullish(),
 				updatedAt: z.string().nullish(),
 			})
 			.nullish(),
 		error: z
 			.looseObject({
 				name: z.string().nullish(),
-				correlationId: z.string().nullish(),
+				correlationId: z.union([z.string(), z.number()]).nullish(),
 				message: z.string().nullish(),
 				informationLink: z.string().nullish(),
 				details: z.array(z.json()).nullish(),
@@ -10938,7 +10948,7 @@ export const godaddyEndpointOutputSchemas = {
 			deletedAt: z.string().nullish(),
 			transferAwayEligibleAt: z.string().nullish(),
 			domain: z.string().nullish(),
-			domainId: numeric.nullish(),
+			domainId: z.union([z.string(), z.number()]).nullish(),
 			expirationProtected: z.boolean().nullish(),
 			expires: z.string().nullish(),
 			exposeWhois: z.boolean().nullish(),
@@ -10975,13 +10985,13 @@ export const godaddyEndpointOutputSchemas = {
 	}),
 	'domainsV1.validateContacts': z.null(),
 	'domainsV1.purchase': z.looseObject({
-		currency: z.string(),
+		currency: z.string().nullish(),
 		itemCount: numeric.nullish(),
-		orderId: numeric.nullish(),
+		orderId: z.union([z.string(), z.number()]).nullish(),
 		total: numeric.nullish(),
 	}),
 	'domainsV1.getPurchaseSchema': z.looseObject({
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		models: z.array(z.record(z.string(), z.json())).nullish(),
 		properties: z
 			.array(z.looseObject({ type: z.string().nullish() }))
@@ -11064,7 +11074,7 @@ export const godaddyEndpointOutputSchemas = {
 		deletedAt: z.string().nullish(),
 		transferAwayEligibleAt: z.string().nullish(),
 		domain: z.string().nullish(),
-		domainId: numeric.nullish(),
+		domainId: z.union([z.string(), z.number()]).nullish(),
 		expirationProtected: z.boolean().nullish(),
 		expires: z.string().nullish(),
 		exposeRegistrantOrganization: z.boolean().nullish(),
@@ -11077,7 +11087,7 @@ export const godaddyEndpointOutputSchemas = {
 		renewAuto: z.boolean().nullish(),
 		renewDeadline: z.string().nullish(),
 		status: z.string(),
-		subaccountId: z.string().nullish(),
+		subaccountId: z.union([z.string(), z.number()]).nullish(),
 		transferProtected: z.boolean().nullish(),
 		verifications: z
 			.looseObject({
@@ -11107,15 +11117,15 @@ export const godaddyEndpointOutputSchemas = {
 	'domainsV1.deleteRecordsByName': z.null(),
 	'domainsV1.replaceRecordsByType': z.null(),
 	'domainsV1.renew': z.looseObject({
-		currency: z.string(),
+		currency: z.string().nullish(),
 		itemCount: numeric.nullish(),
-		orderId: numeric.nullish(),
+		orderId: z.union([z.string(), z.number()]).nullish(),
 		total: numeric.nullish(),
 	}),
 	'domainsV1.transferIn': z.looseObject({
-		currency: z.string(),
+		currency: z.string().nullish(),
 		itemCount: numeric.nullish(),
-		orderId: numeric.nullish(),
+		orderId: z.union([z.string(), z.number()]).nullish(),
 		total: numeric.nullish(),
 	}),
 	'domainsV1.verifyEmail': z.null(),
@@ -11148,9 +11158,9 @@ export const godaddyEndpointOutputSchemas = {
 	'domainsV2.restartTransferIn': z.null(),
 	'domainsV2.retryTransferIn': z.null(),
 	'domainsV2.get': z.looseObject({
-		domainId: z.string().nullish(),
+		domainId: z.union([z.string(), z.number()]).nullish(),
 		domain: z.string().nullish(),
-		subaccountId: z.string().nullish(),
+		subaccountId: z.union([z.string(), z.number()]).nullish(),
 		status: z.string(),
 		expiresAt: z.string().nullish(),
 		expirationProtected: z.boolean().nullish(),
@@ -11219,7 +11229,7 @@ export const godaddyEndpointOutputSchemas = {
 			modifiedAt: z.string().nullish(),
 			status: z.string().nullish(),
 			reason: z.looseObject({}).nullish(),
-			requestId: z.string().nullish(),
+			requestId: z.union([z.string(), z.number()]).nullish(),
 		}),
 	),
 	'domainsV2.cancelAction': z.null(),
@@ -11238,7 +11248,7 @@ export const godaddyEndpointOutputSchemas = {
 				fields: z.array(z.json()).nullish(),
 			})
 			.nullish(),
-		requestId: z.string().nullish(),
+		requestId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'domainsV2.deleteForwarding': z.null(),
 	'domainsV2.getForwarding': z.array(
@@ -11252,30 +11262,30 @@ export const godaddyEndpointOutputSchemas = {
 	'domainsV2.replaceForwarding': z.null(),
 	'domainsV2.createForwarding': z.null(),
 	'domainsV2.listNotifications': z.looseObject({
-		notificationId: z.string().nullish(),
+		notificationId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		resource: z.string().nullish(),
 		resourceType: z.string().nullish(),
 		status: z.string(),
 		addedAt: z.string().nullish(),
-		requestId: z.string().nullish(),
+		requestId: z.union([z.string(), z.number()]).nullish(),
 		metadata: z.record(z.string(), z.json()).nullish(),
 	}),
 	'domainsV2.getNotificationPreferences': z.array(
 		z.looseObject({
-			notificationId: z.string().nullish(),
+			notificationId: z.union([z.string(), z.number()]).nullish(),
 			type: z.string().nullish(),
 			resource: z.string().nullish(),
 			resourceType: z.string().nullish(),
 			status: z.string().nullish(),
 			addedAt: z.string().nullish(),
-			requestId: z.string().nullish(),
+			requestId: z.union([z.string(), z.number()]).nullish(),
 			metadata: z.record(z.string(), z.json()).nullish(),
 		}),
 	),
 	'domainsV2.setNotificationPreferences': z.null(),
 	'domainsV2.getNotificationSchema': z.looseObject({
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		models: z.array(z.record(z.string(), z.json())).nullish(),
 		properties: z
 			.array(z.looseObject({ type: z.string().nullish() }))
@@ -11286,7 +11296,7 @@ export const godaddyEndpointOutputSchemas = {
 	'domainsV2.acknowledgeNotification': z.null(),
 	'domainsV2.register': z.null(),
 	'domainsV2.getRegistrationSchema': z.looseObject({
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		models: z.array(z.record(z.string(), z.json())).nullish(),
 		properties: z
 			.array(z.looseObject({ type: z.string().nullish() }))
@@ -11314,11 +11324,11 @@ export const godaddyEndpointOutputSchemas = {
 		links: z.array(z.looseObject({})).nullish(),
 	}),
 	'channels.get': z.looseObject({
-		channelId: z.string().nullish(),
+		channelId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		type: z.string().nullish(),
-		channelProviderId: z.string().nullish(),
-		externalChannelId: z.string().nullish(),
+		channelProviderId: z.union([z.string(), z.number()]).nullish(),
+		externalChannelId: z.union([z.string(), z.number()]).nullish(),
 		subType: z.string().nullish(),
 		status: z.string(),
 		registeredStores: z
@@ -11349,7 +11359,7 @@ export const godaddyEndpointOutputSchemas = {
 	}),
 	'customers.get': z.looseObject({
 		customer: z.looseObject({
-			customerId: z.string().nullish(),
+			customerId: z.union([z.string(), z.number()]).nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
 			organization: z.string().nullish(),
@@ -11386,12 +11396,12 @@ export const godaddyEndpointOutputSchemas = {
 		links: z.array(z.looseObject({})).nullish(),
 	}),
 	'payments.create': z.looseObject({
-		paymentRequestId: z.string().nullish(),
+		paymentRequestId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		transactionRefNum: z.string().nullish(),
-		originalTransactionId: z.string().nullish(),
-		storeId: z.string().nullish(),
-		deviceId: z.string().nullish(),
+		originalTransactionId: z.union([z.string(), z.number()]).nullish(),
+		storeId: z.union([z.string(), z.number()]).nullish(),
+		deviceId: z.union([z.string(), z.number()]).nullish(),
 		amount: z
 			.looseObject({
 				amount: numeric.nullish(),
@@ -11429,12 +11439,12 @@ export const godaddyEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'payments.get': z.looseObject({
-		paymentRequestId: z.string().nullish(),
+		paymentRequestId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 		transactionRefNum: z.string().nullish(),
-		originalTransactionId: z.string().nullish(),
-		storeId: z.string().nullish(),
-		deviceId: z.string().nullish(),
+		originalTransactionId: z.union([z.string(), z.number()]).nullish(),
+		storeId: z.union([z.string(), z.number()]).nullish(),
+		deviceId: z.union([z.string(), z.number()]).nullish(),
 		amount: z
 			.looseObject({
 				amount: numeric.nullish(),
@@ -11473,12 +11483,16 @@ export const godaddyEndpointOutputSchemas = {
 	}),
 	'orders.execute': z.union([
 		z.looseObject({ data: z.record(z.string(), z.json()).nullable() }),
-		z.looseObject({ errors: z.array(z.looseObject({ message: z.string() })) }),
+		z.looseObject({
+			errors: z.array(z.looseObject({ message: z.string().nullish() })),
+		}),
 	]),
-	'certificates.create': z.looseObject({ certificateId: z.string().nullish() }),
+	'certificates.create': z.looseObject({
+		certificateId: z.union([z.string(), z.number()]).nullish(),
+	}),
 	'certificates.validate': z.null(),
 	'certificates.get': z.looseObject({
-		certificateId: z.string().nullish(),
+		certificateId: z.union([z.string(), z.number()]).nullish(),
 		commonName: z.string().nullish(),
 		contact: z
 			.looseObject({
@@ -11548,8 +11562,8 @@ export const godaddyEndpointOutputSchemas = {
 	),
 	'certificates.resendEmail': z.null(),
 	'certificates.addEmail': z.looseObject({
-		id: numeric,
-		accountId: numeric.nullish(),
+		id: z.union([z.string(), z.number()]),
+		accountId: z.union([z.string(), z.number()]).nullish(),
 		templateType: z.string().nullish(),
 		fromType: z.string().nullish(),
 		recipients: z.string().nullish(),
@@ -11559,8 +11573,8 @@ export const godaddyEndpointOutputSchemas = {
 	}),
 	'certificates.resendToAddress': z.null(),
 	'certificates.getEmailHistory': z.looseObject({
-		id: numeric,
-		accountId: numeric.nullish(),
+		id: z.union([z.string(), z.number()]),
+		accountId: z.union([z.string(), z.number()]).nullish(),
 		templateType: z.string().nullish(),
 		fromType: z.string().nullish(),
 		recipients: z.string().nullish(),
@@ -11572,15 +11586,8 @@ export const godaddyEndpointOutputSchemas = {
 	'certificates.setCallback': z.null(),
 	'certificates.cancel': z.null(),
 	'certificates.download': z.looseObject({
-		pems: z
-			.looseObject({
-				certificate: z.string().nullish(),
-				cross: z.string().nullish(),
-				intermediate: z.string().nullish(),
-				root: z.string().nullish(),
-			})
-			.nullish(),
-		serialNumber: z.string().nullish(),
+		pems: z.record(z.string(), FileOutputSchema),
+		serialNumber: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'certificates.reissue': z.null(),
 	'certificates.renew': z.null(),

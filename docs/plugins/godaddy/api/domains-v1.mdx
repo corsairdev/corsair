@@ -13,7 +13,7 @@ Part of the [GoDaddy API reference](/plugins/godaddy/api), which lists every ope
 
 `domainsV1.addRecords`
 
-Add the specified DNS Records to the specified Domain.
+Appends DNS records to the domain's zone without removing existing records.
 
 **Risk:** `destructive`
 
@@ -28,7 +28,7 @@ await corsair.godaddy.api.domainsV1.addRecords({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -61,7 +61,7 @@ await corsair.godaddy.api.domainsV1.addRecords({
 
 `domainsV1.cancel`
 
-Cancel a purchased domain.
+Cancels a purchased domain and initiates a refund if within the cancellation window.
 
 **Risk:** `destructive`
 
@@ -73,7 +73,7 @@ await corsair.godaddy.api.domainsV1.cancel({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -86,7 +86,7 @@ await corsair.godaddy.api.domainsV1.cancel({ domain: 'example.com' });
 
 `domainsV1.checkAvailability`
 
-Check availability of a domain.
+Checks whether a single domain is available to register and returns the current price in currency-micro-unit format.
 
 **Risk:** `read`
 
@@ -123,7 +123,7 @@ await corsair.godaddy.api.domainsV1.checkAvailability({ domain: 'example.com' })
 
 `domainsV1.checkBulkAvailability`
 
-Check availability of multiple domains.
+Checks availability for multiple domains in a single request.
 
 **Risk:** `read`
 
@@ -166,7 +166,7 @@ await corsair.godaddy.api.domainsV1.checkBulkAvailability({
 
 `domainsV1.deleteRecordsByName`
 
-Delete DNS records by type and name.
+Deletes all DNS records matching the specified type and name.
 
 **Risk:** `destructive`
 
@@ -178,9 +178,9 @@ await corsair.godaddy.api.domainsV1.deleteRecordsByName({ domain: 'example.com',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `name` | `string \| number` | Yes | — |
 
 
 
@@ -193,7 +193,7 @@ await corsair.godaddy.api.domainsV1.deleteRecordsByName({ domain: 'example.com',
 
 `domainsV1.get`
 
-Retrieve details for the specified Domain.
+Returns the full DomainDetail object including status, contacts, nameservers, lock state, privacy flag, and expiration timestamp.
 
 **Risk:** `read`
 
@@ -205,7 +205,7 @@ await corsair.godaddy.api.domainsV1.get({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 
@@ -221,7 +221,7 @@ await corsair.godaddy.api.domainsV1.get({ domain: 'example.com' });
 | `deletedAt` | `string \| null` | No | — |
 | `transferAwayEligibleAt` | `string \| null` | No | — |
 | `domain` | `string \| null` | No | — |
-| `domainId` | `number \| string \| null` | No | — |
+| `domainId` | `string \| number \| null` | No | — |
 | `expirationProtected` | `boolean \| null` | No | — |
 | `expires` | `string \| null` | No | — |
 | `exposeRegistrantOrganization` | `boolean \| null` | No | — |
@@ -234,7 +234,7 @@ await corsair.godaddy.api.domainsV1.get({ domain: 'example.com' });
 | `renewAuto` | `boolean \| null` | No | — |
 | `renewDeadline` | `string \| null` | No | — |
 | `status` | `string` | Yes | — |
-| `subaccountId` | `string \| null` | No | — |
+| `subaccountId` | `string \| number \| null` | No | — |
 | `transferProtected` | `boolean \| null` | No | — |
 | `verifications` | `object \| null` | No | — |
 
@@ -338,7 +338,7 @@ await corsair.godaddy.api.domainsV1.get({ domain: 'example.com' });
 
 `domainsV1.getAgreement`
 
-Get required legal agreements for a TLD.
+Returns the TLD-specific legal agreements that must be accepted before purchase or transfer.
 
 **Risk:** `read`
 
@@ -382,7 +382,7 @@ await corsair.godaddy.api.domainsV1.getAgreement({
 
 `domainsV1.getPurchaseSchema`
 
-Get the registration schema for a TLD.
+Returns the JSON schema for the domain purchase request body for the specified TLD.
 
 **Risk:** `read`
 
@@ -394,7 +394,7 @@ await corsair.godaddy.api.domainsV1.getPurchaseSchema({ tld: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `tld` | `string` | Yes | — |
+| `tld` | `string \| number` | Yes | — |
 
 
 
@@ -402,7 +402,7 @@ await corsair.godaddy.api.domainsV1.getPurchaseSchema({ tld: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `models` | `Record<string, JsonValue>[] \| null` | No | — |
 | `properties` | `object[] \| null` | No | — |
 | `required` | `string[] \| null` | No | — |
@@ -427,7 +427,7 @@ await corsair.godaddy.api.domainsV1.getPurchaseSchema({ tld: 'example' });
 
 `domainsV1.list`
 
-Retrieve a list of Domains for the specified Shopper.
+Returns a paginated list of domains owned by the authenticated account.
 
 **Risk:** `read`
 
@@ -467,7 +467,7 @@ await corsair.godaddy.api.domainsV1.list({ limit: 1 });
   deletedAt?: string | null,
   transferAwayEligibleAt?: string | null,
   domain?: string | null,
-  domainId?: number | string | null,
+  domainId?: string | number | null,
   expirationProtected?: boolean | null,
   expires?: string | null,
   exposeWhois?: boolean | null,
@@ -493,7 +493,7 @@ await corsair.godaddy.api.domainsV1.list({ limit: 1 });
 
 `domainsV1.listRecords`
 
-List DNS records for a domain.
+Returns DNS records for the domain.
 
 **Risk:** `read`
 
@@ -511,9 +511,9 @@ await corsair.godaddy.api.domainsV1.listRecords({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `name` | `string \| number` | Yes | — |
 | `offset` | `number` | No | — |
 | `limit` | `number` | No | — |
 
@@ -547,7 +547,7 @@ await corsair.godaddy.api.domainsV1.listRecords({
 
 `domainsV1.listTlds`
 
-Retrieves a list of TLDs supported and enabled for sale.
+Returns all TLDs currently available for registration, including pricing and any eligibility requirements.
 
 **Risk:** `read`
 
@@ -580,7 +580,7 @@ await corsair.godaddy.api.domainsV1.listTlds({});
 
 `domainsV1.purchase`
 
-Purchase and register the specified Domain.
+Registers the specified domain.
 
 **Risk:** `destructive`
 
@@ -701,9 +701,9 @@ await corsair.godaddy.api.domainsV1.purchase({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `currency` | `string` | Yes | — |
+| `currency` | `string \| null` | No | — |
 | `itemCount` | `number \| string \| null` | No | — |
-| `orderId` | `number \| string \| null` | No | — |
+| `orderId` | `string \| number \| null` | No | — |
 | `total` | `number \| string \| null` | No | — |
 
 
@@ -714,7 +714,7 @@ await corsair.godaddy.api.domainsV1.purchase({
 
 `domainsV1.renew`
 
-Renew the specified Domain.
+Renews the domain for the specified period, extending the expiration date.
 
 **Risk:** `destructive`
 
@@ -729,7 +729,7 @@ await corsair.godaddy.api.domainsV1.renew({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -749,9 +749,9 @@ await corsair.godaddy.api.domainsV1.renew({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `currency` | `string` | Yes | — |
+| `currency` | `string \| null` | No | — |
 | `itemCount` | `number \| string \| null` | No | — |
-| `orderId` | `number \| string \| null` | No | — |
+| `orderId` | `string \| number \| null` | No | — |
 | `total` | `number \| string \| null` | No | — |
 
 
@@ -762,7 +762,7 @@ await corsair.godaddy.api.domainsV1.renew({
 
 `domainsV1.replaceRecords`
 
-Replace all DNS Records for the specified Domain.
+Replaces the entire DNS record set for the domain.
 
 **Risk:** `destructive`
 
@@ -777,7 +777,7 @@ await corsair.godaddy.api.domainsV1.replaceRecords({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -810,7 +810,7 @@ await corsair.godaddy.api.domainsV1.replaceRecords({
 
 `domainsV1.replaceRecordsByName`
 
-Replace DNS records by type and name.
+Replaces all DNS records of the specified type and name.
 
 **Risk:** `destructive`
 
@@ -827,9 +827,9 @@ await corsair.godaddy.api.domainsV1.replaceRecordsByName({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+| `name` | `string \| number` | Yes | — |
 | `body` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -860,7 +860,7 @@ await corsair.godaddy.api.domainsV1.replaceRecordsByName({
 
 `domainsV1.replaceRecordsByType`
 
-Replace DNS records by type.
+Replaces all DNS records of the specified type across all names.
 
 **Risk:** `destructive`
 
@@ -876,8 +876,8 @@ await corsair.godaddy.api.domainsV1.replaceRecordsByType({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
 | `body` | `object[]` | Yes | — |
 
 <AccordionGroup>
@@ -909,7 +909,7 @@ await corsair.godaddy.api.domainsV1.replaceRecordsByType({
 
 `domainsV1.suggest`
 
-Suggest alternate domain names.
+Returns domain name suggestions based on a seed domain, keywords, or purchase history.
 
 **Risk:** `read`
 
@@ -953,7 +953,7 @@ await corsair.godaddy.api.domainsV1.suggest({ limit: 1 });
 
 `domainsV1.transferIn`
 
-Purchase and start or restart transfer process.
+Initiates an inbound domain transfer from another registrar.
 
 **Risk:** `destructive`
 
@@ -975,7 +975,7 @@ await corsair.godaddy.api.domainsV1.transferIn({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1075,9 +1075,9 @@ await corsair.godaddy.api.domainsV1.transferIn({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `currency` | `string` | Yes | — |
+| `currency` | `string \| null` | No | — |
 | `itemCount` | `number \| string \| null` | No | — |
-| `orderId` | `number \| string \| null` | No | — |
+| `orderId` | `string \| number \| null` | No | — |
 | `total` | `number \| string \| null` | No | — |
 
 
@@ -1088,7 +1088,7 @@ await corsair.godaddy.api.domainsV1.transferIn({
 
 `domainsV1.update`
 
-Update details for the specified Domain.
+Updates one or more fields on the domain.
 
 **Risk:** `destructive`
 
@@ -1103,7 +1103,7 @@ await corsair.godaddy.api.domainsV1.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1114,7 +1114,7 @@ await corsair.godaddy.api.domainsV1.update({
   locked?: boolean,
   nameServers?: JsonValue[],
   renewAuto?: boolean,
-  subaccountId?: string,
+  subaccountId?: string | number,
   exposeRegistrantOrganization?: boolean,
   exposeWhois?: boolean,
   consent?: {
@@ -1138,7 +1138,7 @@ await corsair.godaddy.api.domainsV1.update({
 
 `domainsV1.updateContacts`
 
-Update domain.
+Updates domain settings.
 
 **Risk:** `destructive`
 
@@ -1167,7 +1167,7 @@ await corsair.godaddy.api.domainsV1.updateContacts({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1263,7 +1263,7 @@ await corsair.godaddy.api.domainsV1.updateContacts({
 
 `domainsV1.validateContacts`
 
-Validate a domain contact request body.
+Validates contact information against the domain-level rules for each domain in the domains list.
 
 **Risk:** `read`
 
@@ -1279,7 +1279,7 @@ await corsair.godaddy.api.domainsV1.validateContacts({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `marketId` | `string` | No | — |
+| `marketId` | `string \| number` | No | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -1395,7 +1395,7 @@ await corsair.godaddy.api.domainsV1.validateContacts({
 
 `domainsV1.validatePurchase`
 
-Validate a domain purchase request body.
+Validates a purchase request body against the TLD schema with no side effects and no charge.
 
 **Risk:** `read`
 
@@ -1521,7 +1521,7 @@ await corsair.godaddy.api.domainsV1.validatePurchase({
 
 `domainsV1.verifyEmail`
 
-Re-send Contact E-mail Verification for specified Domain.
+Re-sends the ICANN registrant email verification to the domain's registrant contact.
 
 **Risk:** `destructive`
 
@@ -1533,7 +1533,7 @@ await corsair.godaddy.api.domainsV1.verifyEmail({ domain: 'example.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
+| `domain` | `string \| number` | Yes | — |
 
 
 

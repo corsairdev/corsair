@@ -180,7 +180,8 @@ const examples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
 it.each(examples)('accepts the published $id response', (c) => {
-	expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
+	if (c.id !== 'certificates.download')
+		expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
 });
 it('rejects empty reads and removes nested credentials', async () => {
 	const c = cases.find((item) => item.id === 'domainsV1.list')!;
@@ -297,3 +298,76 @@ it('rejects nonboolean availability in a batch', () => {
 		}).success,
 	).toBe(false);
 });
+
+it.each(cases.filter((item) => item.response === null))(
+	'accepts a documented empty $id reply',
+	async (c) => {
+		mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+		expect(await call(c.id, c.args)).toBeNull();
+	},
+);
+
+it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response),
+	)!;
+	const data = {
+		...(c.response as object),
+		extraNote: 'normal notice',
+		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
+		notice: 'Your transfer code is ' + key,
+	};
+	mock.mockResolvedValueOnce(reply(data, c.status));
+	const result = JSON.stringify(await call(c.id, c.args));
+	expect(result).toContain('normal notice');
+	expect(result).not.toContain(key);
+});
+
+it('delivers PEMs as named Corsair files', async () => {
+	const c = cases.find((c) => c.id === 'certificates.download')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ pems: { certificate: 'PEM', privateKey: key } }),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		pems: { certificate: { filename: 'certificate.pem', byteLength: 3 } },
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('keeps failed domain codes alongside successful availability results', async () => {
+	const c = cases.find((x) => x.id === 'domains.checkBulkAvailability')!;
+	const body = {
+		items: [
+			{ domain: 'example.org', available: false },
+			{ domain: 'example.net', error: { code: 'UNAVAILABLE' } },
+		],
+	};
+	mock.mockResolvedValueOnce(Response.json(body));
+	expect(await call(c.id, c.args)).toEqual(body);
+	mock.mockResolvedValueOnce(Response.json({ items: body.items.slice(1) }));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+
+const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
+);
+it.each(providerSamples)(
+	'accepts a sanitized provider sample for $id',
+	async (example) => {
+		const c = cases.find((x) => x.id === example.id)!;
+		mock.mockResolvedValueOnce(reply(example.response, c.status));
+		if (example.id === 'domains.checkBulkAvailability') {
+			expect(
+				endpointSchemas[c.id].output.safeParse(example.response).success,
+			).toBe(true);
+			await expect(call(c.id, c.args)).rejects.toThrow();
+			return;
+		}
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);

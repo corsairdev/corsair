@@ -1,5 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, toFileOutput } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 function retryAfter(response: Response) {
@@ -23,7 +23,7 @@ async function read(response: Response) {
 			size += chunk.value.length;
 			if (size > 25 * 1024 * 1024) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new RangeError('Response too large (25 MiB limit)');
 			}
 			parts.push(chunk.value);
 		}
@@ -39,6 +39,13 @@ const privateField =
 	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|authInfo|authCode|eppCode|transferCode|transferAuthCode|secretKey|apiSecret|callbackUrl|privateKey|accessToken|refreshToken|token|privateLabelKey|apiKey)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0, parent = ''): unknown {
+	if (
+		typeof value === 'string' &&
+		/(?:https?:\/\/[^\s]+(?:[?&](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=|\/(?:activate|invitation|accept-invite|reset-password|magic-link|login|auth)\/)|https?:\/\/[^/\s:@]+:[^/\s@]+@|(?:transfer|validation|activation|verification|one.time|recovery|login)\s+(?:code|password|token)\s*(?:is|:|=)\s*\S+)/i.test(
+			value,
+		)
+	)
+		return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -188,8 +195,54 @@ export async function send(
 			return null;
 		}
 		const text = await read(response);
-		return scrub(JSON.parse(text));
-	} catch {
+		const value = scrub(JSON.parse(text));
+		if (
+			id === 'certificates.download' &&
+			value &&
+			typeof value === 'object' &&
+			'pems' in value &&
+			value.pems &&
+			typeof value.pems === 'object'
+		) {
+			const pems = Object.fromEntries(
+				Object.entries(value.pems)
+					.filter(
+						([name, body]) =>
+							['certificate', 'root', 'intermediate', 'cross'].includes(name) &&
+							typeof body === 'string',
+					)
+					.map(([name, body]) => [
+						name,
+						toFileOutput(Buffer.from(String(body)), 'application/x-pem-file', {
+							filename: name + '.pem',
+							includeContent: true,
+							maxBytes: 25 * 1024 * 1024,
+						}),
+					]),
+			);
+			return { ...value, pems };
+		}
+		if (
+			(id === 'domains.checkBulkAvailability' ||
+				id === 'domainsV1.checkBulkAvailability') &&
+			value &&
+			typeof value === 'object'
+		) {
+			const items = Array.isArray(value)
+				? value
+				: 'items' in value
+					? value.items
+					: undefined;
+			if (
+				Array.isArray(items) &&
+				items.length &&
+				items.every((x) => x && typeof x === 'object' && x.error)
+			)
+				throw new Error('No domain results');
+		}
+		return value;
+	} catch (error) {
+		if (error instanceof RangeError) throw error;
 		return undefined;
 	}
 }
