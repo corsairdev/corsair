@@ -62,40 +62,43 @@ async function read(response: Response) {
 	}
 }
 
-// Provider responses can include configuration credentials. Strip them even
-// in nested objects and undocumented fields before handing data to a caller.
-const privateField =
-	/^(?:api_key|kube_?config|kubernetes_config|connection_?string|connection_?uri|connection_?url|database_?url|database_?uri|postgres_?url|redis_?url|mongodb_?uri|private_key|root_password|password|authorization|__proto__|constructor|prototype|panel_password|auth_key|rest_auth_key|superuser_password|rootPassword|accessToken|login_url|install_script|post_install_script|vnc_password|recovery_key|transfer_code|epp_code|secret|api_token|token|access_token|refresh_token|privateKey|signing_secret|ssh_private_key|webhook_secret|database_password|credential|auth_code|env|environment_variables)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
-	if (depth > 48) throw new Error('Response too deep');
-	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
-	if (!value || typeof value !== 'object') return value;
-	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([k, v]) =>
-					!privateField.test(k) ||
-					v === null ||
-					typeof v === 'number' ||
-					typeof v === 'boolean',
-			)
-			.map(([k, x]) => [
-				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'properties',
-					'attributes',
-					'preferences',
-					'fileInfo',
-					'bucketInfo',
-				].includes(k)
-					? x
-					: scrub(x, depth + 1),
-			]),
-	);
+// Only these response paths contain provider credentials. Array entries follow the
+// same contract. Do not search customer-defined maps, headers or text for secrets.
+const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
+	{
+		'ecommerce.getWebhook': ['endpoint.secret', 'secret'],
+		'ecommerce.listWebhooks': ['endpoints.secret'],
+		'ecommerce.updateWebhook': ['endpoint.secret', 'secret'],
+		'hosting.getPocketBase': ['superuser_password'],
+		'hosting.listPocketBaseBackends': ['superuser_password'],
+		'hosting.setPocketBaseSuperuser': ['superuser_password'],
+		'vps.get': ['root_password', 'vnc_password'],
+		'vps.list': ['root_password', 'vnc_password'],
+	};
+function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
+	function omit(
+		node: unknown,
+		parts: string[],
+		index: number,
+		depth: number,
+	): void {
+		if (depth > 48) throw new Error('Response too deep');
+		if (Array.isArray(node)) {
+			for (const item of node) omit(item, parts, index, depth + 1);
+			return;
+		}
+		const key = parts[index];
+		if (!node || typeof node !== 'object' || !key || !Object.hasOwn(node, key))
+			return;
+		if (index === parts.length - 1) {
+			Reflect.deleteProperty(node, key);
+			return;
+		}
+		omit(Reflect.get(node, key), parts, index + 1, depth + 1);
+	}
+	for (const path of credentialPaths[id] ?? [])
+		omit(value, path.split('.'), 0, 0);
+	return value;
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
@@ -226,7 +229,7 @@ export async function send(
 		) {
 			const { content, ...meta } = decoded;
 			return {
-				...(scrub(meta) as object),
+				...(omitCredentials(id, meta) as object),
 				file: output(
 					Buffer.from(content),
 					'text/plain',
@@ -266,32 +269,23 @@ export async function send(
 				throw new RangeError(
 					'No images downloaded. Check the link expiry and 32 MiB per-image limit.',
 				);
-			return { ...(scrub(decoded) as object), result: { images, failed } };
+			return {
+				...(omitCredentials(id, decoded) as object),
+				result: { images, failed },
+			};
 		}
-		const safe = scrub(decoded);
 		if (
-			decoded &&
-			safe &&
-			typeof decoded === 'object' &&
-			typeof safe === 'object'
-		) {
-			const once =
-				id === 'hosting.createPocketBase' ||
-				(id === 'hosting.setPocketBaseSuperuser' &&
-					!(
-						args.body &&
-						typeof args.body === 'object' &&
-						'superuser_password' in args.body &&
-						typeof args.body.superuser_password === 'string'
-					))
-					? ['superuser_password']
-					: [];
-			for (const field of once) {
-				const value = Reflect.get(decoded, field);
-				if (typeof value === 'string') Object.assign(safe, { [field]: value });
-			}
-		}
-		return safe;
+			id === 'hosting.createPocketBase' ||
+			(id === 'hosting.setPocketBaseSuperuser' &&
+				!(
+					args.body &&
+					typeof args.body === 'object' &&
+					'superuser_password' in args.body &&
+					typeof args.body.superuser_password === 'string'
+				))
+		)
+			return decoded;
+		return omitCredentials(id, decoded);
 	} catch (error) {
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;
