@@ -1,7 +1,7 @@
 ---
 title: "PrestaShop API: Product Options"
 sidebarTitle: "Product Options"
-description: "PrestaShop API reference for Product Options: 7 `prestashop.api.*` operations with input and output types."
+description: "PrestaShop API reference for Product Options: 5 `prestashop.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -20,7 +20,7 @@ Create a product option. Supply the writable fields from the shop schema.
 ```ts
 await corsair.prestashop.api.productOptions.create({
 	body: {
-		group_type: 'Store',
+		group_type: 'select',
 		name: { 1: 'Travel mug' },
 		public_name: { 1: 'Store' },
 	},
@@ -31,7 +31,7 @@ await corsair.prestashop.api.productOptions.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -48,60 +48,7 @@ await corsair.prestashop.api.productOptions.create({
 {
   id: number | string,
   name?: string | {
-    value: string
-  }[] | null,
-  date_add?: string | null,
-  date_upd?: string | null,
-  active?: boolean | number | string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createWithStatus
-
-`productOptions.createWithStatus`
-
-Change pricing, associations or visibility on a product option.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.prestashop.api.productOptions.createWithStatus({
-	body: {
-		group_type: 'Store',
-		name: { 1: 'Travel mug' },
-		public_name: { 1: 'Store' },
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product_option` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="product_option full type">
-
-```text
-{
-  id: number | string,
-  name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,
@@ -150,7 +97,7 @@ await corsair.prestashop.api.productOptions.get({ id: 1 });
 {
   id: number | string,
   name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,
@@ -200,7 +147,7 @@ await corsair.prestashop.api.productOptions.list({ limit: '0,20', display: 'full
   product_options: {
     id?: number | string,
     name?: string | {
-      value: string
+      value: string | null
     }[] | null,
     date_add?: string | null,
     date_upd?: string | null,
@@ -259,7 +206,7 @@ await corsair.prestashop.api.productOptions.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -276,58 +223,7 @@ await corsair.prestashop.api.productOptions.update({
 {
   id: number | string,
   name?: string | {
-    value: string
-  }[] | null,
-  date_add?: string | null,
-  date_upd?: string | null,
-  active?: boolean | number | string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## updateWithStatus
-
-`productOptions.updateWithStatus`
-
-Change pricing, associations or visibility on a product option.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.prestashop.api.productOptions.updateWithStatus({
-	id: 1,
-	body: { group_type: 'Store' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `product_option` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="product_option full type">
-
-```text
-{
-  id: number | string,
-  name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,

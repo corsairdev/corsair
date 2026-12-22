@@ -19,7 +19,11 @@ Create a product. Supply the writable fields from the shop schema. Use products.
 
 ```ts
 await corsair.prestashop.api.products.create({
-	body: { reference: 'Example' },
+	body: {
+		reference: 'Example',
+		price: '12.50',
+		name: { 1: 'Travel mug' },
+	},
 });
 ```
 
@@ -30,7 +34,7 @@ await corsair.prestashop.api.products.create({
 
 ```text
 {
-  body: Record<string, string | number | boolean | Record<string, string | number | boolean> | Record<cart_rows | product_option_values | categories | products | images | combinations | product_features | tags | accessories | groups | attachments, Record<string, string | number | boolean>[]>>
+  body: Record<string, string | number | boolean | Record<string, string | number | boolean> | Record<cart_rows | product_option_values | categories | products | images | combinations | product_features | tags | accessories | groups | attachments | product_bundle | stock_availables | customizations, Record<string, string | number | boolean>[]>>
 }
 ```
 </Accordion>
@@ -50,7 +54,7 @@ await corsair.prestashop.api.products.create({
 {
   id: number | string,
   name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,
@@ -72,7 +76,7 @@ await corsair.prestashop.api.products.create({
 
 `products.createWithStatus`
 
-Create a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+Create a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. Sending categories replaces the whole category set.
 
 **Risk:** `destructive`
 
@@ -90,7 +94,7 @@ await corsair.prestashop.api.products.createWithStatus({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -107,7 +111,7 @@ await corsair.prestashop.api.products.createWithStatus({
 {
   id: number | string,
   name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,
@@ -160,7 +164,7 @@ await corsair.prestashop.api.products.get({ id: 1 });
 {
   id: number | string,
   name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,
@@ -214,7 +218,7 @@ await corsair.prestashop.api.products.list({ limit: '0,20', display: 'full' });
   products: {
     id?: number | string,
     name?: string | {
-      value: string
+      value: string | null
     }[] | null,
     date_add?: string | null,
     date_upd?: string | null,
@@ -277,7 +281,7 @@ await corsair.prestashop.api.products.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -294,7 +298,7 @@ await corsair.prestashop.api.products.update({
 {
   id: number | string,
   name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,
@@ -316,7 +320,7 @@ await corsair.prestashop.api.products.update({
 
 `products.updateWithStatus`
 
-Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.
+Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. Sending categories replaces the whole category set.
 
 **Risk:** `destructive`
 
@@ -332,7 +336,7 @@ await corsair.prestashop.api.products.updateWithStatus({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -349,7 +353,7 @@ await corsair.prestashop.api.products.updateWithStatus({
 {
   id: number | string,
   name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,

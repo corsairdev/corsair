@@ -29,16 +29,18 @@ pnpm add @corsair-dev/prestashop
 | `cartRules.list` | `prestashop.api.cartRules.list` | `read` | List cart rules by page or ID range. |
 | `cartRules.remove` | `prestashop.api.cartRules.remove` | `destructive` | Delete a cart rule. |
 | `cartRules.update` | `prestashop.api.cartRules.update` | `destructive` | Update a cart rule. Supply the writable fields from the shop schema. |
-| `carts.create` | `prestashop.api.carts.create` | `destructive` | Create a cart. Supply the writable fields from the shop schema. |
+| `carts.create` | `prestashop.api.carts.create` | `destructive` | Create a cart. Supply the writable fields from the shop schema. Sending cart_rows replaces all rows. |
 | `carts.get` | `prestashop.api.carts.get` | `read` | Read a single cart by ID. |
 | `carts.list` | `prestashop.api.carts.list` | `read` | List carts by page or ID range. |
 | `carts.remove` | `prestashop.api.carts.remove` | `destructive` | Delete a cart. |
-| `carts.update` | `prestashop.api.carts.update` | `destructive` | Update a cart. Supply the writable fields from the shop schema. |
-| `categories.create` | `prestashop.api.categories.create` | `destructive` | Create a category. Supply the writable fields from the shop schema. |
+| `carts.update` | `prestashop.api.carts.update` | `destructive` | Update a cart. Supply the writable fields from the shop schema. Sending cart_rows replaces all rows. |
+| `categories.create` | `prestashop.api.categories.create` | `write` | Edit category text. Use categories.createWithStatus to change visibility or links. |
+| `categories.createWithStatus` | `prestashop.api.categories.createWithStatus` | `destructive` | Change category visibility, parent or associations. A supplied category list replaces the whole set. |
 | `categories.get` | `prestashop.api.categories.get` | `read` | Read a single category by ID. |
 | `categories.list` | `prestashop.api.categories.list` | `read` | List categories by page or ID range. |
 | `categories.remove` | `prestashop.api.categories.remove` | `destructive` | Delete a category. |
-| `categories.update` | `prestashop.api.categories.update` | `destructive` | Update a category. Supply the writable fields from the shop schema. |
+| `categories.update` | `prestashop.api.categories.update` | `write` | Edit category text. Use categories.updateWithStatus to change visibility or links. |
+| `categories.updateWithStatus` | `prestashop.api.categories.updateWithStatus` | `destructive` | Change category visibility, parent or associations. A supplied category list replaces the whole set. |
 | `combinations.create` | `prestashop.api.combinations.create` | `write` | Create a combination. Supply the writable fields from the shop schema. |
 | `combinations.createWithStatus` | `prestashop.api.combinations.createWithStatus` | `destructive` | Change pricing, associations or visibility on a combination. |
 | `combinations.get` | `prestashop.api.combinations.get` | `read` | Read a single combination by ID. |
@@ -47,12 +49,10 @@ pnpm add @corsair-dev/prestashop
 | `combinations.update` | `prestashop.api.combinations.update` | `write` | Update a combination. Supply the writable fields from the shop schema. |
 | `combinations.updateWithStatus` | `prestashop.api.combinations.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a combination. |
 | `contacts.create` | `prestashop.api.contacts.create` | `write` | Create a contact. Supply the writable fields from the shop schema. |
-| `contacts.createWithStatus` | `prestashop.api.contacts.createWithStatus` | `destructive` | Change pricing, associations or visibility on a contact. |
 | `contacts.get` | `prestashop.api.contacts.get` | `read` | Read a single contact by ID. |
 | `contacts.list` | `prestashop.api.contacts.list` | `read` | List contacts by page or ID range. |
 | `contacts.remove` | `prestashop.api.contacts.remove` | `destructive` | Delete a contact. |
 | `contacts.update` | `prestashop.api.contacts.update` | `write` | Update a contact. Supply the writable fields from the shop schema. |
-| `contacts.updateWithStatus` | `prestashop.api.contacts.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a contact. |
 | `contentManagementSystem.create` | `prestashop.api.contentManagementSystem.create` | `write` | Create a content. Supply the writable fields from the shop schema. Use contentManagementSystem.createWithStatus to change live settings. |
 | `contentManagementSystem.createWithStatus` | `prestashop.api.contentManagementSystem.createWithStatus` | `destructive` | Create a content. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `contentManagementSystem.get` | `prestashop.api.contentManagementSystem.get` | `read` | Read a single content by ID. |
@@ -67,7 +67,7 @@ pnpm add @corsair-dev/prestashop
 | `countries.remove` | `prestashop.api.countries.remove` | `destructive` | Delete a country. |
 | `countries.update` | `prestashop.api.countries.update` | `write` | Update a country. Supply the writable fields from the shop schema. Use countries.updateWithStatus to change live settings. |
 | `countries.updateWithStatus` | `prestashop.api.countries.updateWithStatus` | `destructive` | Update a country. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
-| `currencies.create` | `prestashop.api.currencies.create` | `destructive` | Create a currency. Supply the writable fields from the shop schema. Use currencies.createWithStatus to change live settings. |
+| `currencies.create` | `prestashop.api.currencies.create` | `destructive` | Create a currency and set its conversion rate. |
 | `currencies.get` | `prestashop.api.currencies.get` | `read` | Read a single currency by ID. |
 | `currencies.list` | `prestashop.api.currencies.list` | `read` | List currencies by page or ID range. |
 | `currencies.remove` | `prestashop.api.currencies.remove` | `destructive` | Delete a currency. |
@@ -107,21 +107,17 @@ pnpm add @corsair-dev/prestashop
 | `groups.update` | `prestashop.api.groups.update` | `write` | Update a group. Supply the writable fields from the shop schema. |
 | `groups.updateWithStatus` | `prestashop.api.groups.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a group. |
 | `guests.create` | `prestashop.api.guests.create` | `write` | Create a guest. Supply the writable fields from the shop schema. |
-| `guests.createWithStatus` | `prestashop.api.guests.createWithStatus` | `destructive` | Change pricing, associations or visibility on a guest. |
 | `guests.get` | `prestashop.api.guests.get` | `read` | Read a single guest by ID. |
 | `guests.list` | `prestashop.api.guests.list` | `read` | List guests by page or ID range. |
 | `guests.remove` | `prestashop.api.guests.remove` | `destructive` | Delete a guest. |
 | `guests.update` | `prestashop.api.guests.update` | `write` | Update a guest. Supply the writable fields from the shop schema. |
-| `guests.updateWithStatus` | `prestashop.api.guests.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a guest. |
 | `images.addProductImage` | `prestashop.api.images.addProductImage` | `write` | Attach a product image that can appear immediately on the storefront. |
 | `images.getProductImage` | `prestashop.api.images.getProductImage` | `read` | Download a product image at its original size. |
 | `imageTypes.create` | `prestashop.api.imageTypes.create` | `write` | Create a image type. Supply the writable fields from the shop schema. |
-| `imageTypes.createWithStatus` | `prestashop.api.imageTypes.createWithStatus` | `destructive` | Change pricing, associations or visibility on a image type. |
 | `imageTypes.get` | `prestashop.api.imageTypes.get` | `read` | Read a single image type by ID. |
 | `imageTypes.list` | `prestashop.api.imageTypes.list` | `read` | List image types by page or ID range. |
 | `imageTypes.remove` | `prestashop.api.imageTypes.remove` | `destructive` | Delete a image type. |
 | `imageTypes.update` | `prestashop.api.imageTypes.update` | `write` | Update a image type. Supply the writable fields from the shop schema. |
-| `imageTypes.updateWithStatus` | `prestashop.api.imageTypes.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a image type. |
 | `languages.create` | `prestashop.api.languages.create` | `write` | Create a language. Supply the writable fields from the shop schema. Use languages.createWithStatus to change live settings. |
 | `languages.createWithStatus` | `prestashop.api.languages.createWithStatus` | `destructive` | Create a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `languages.get` | `prestashop.api.languages.get` | `read` | Read a single language by ID. |
@@ -187,61 +183,47 @@ pnpm add @corsair-dev/prestashop
 | `orderStates.remove` | `prestashop.api.orderStates.remove` | `destructive` | Delete a order state. |
 | `orderStates.update` | `prestashop.api.orderStates.update` | `destructive` | Update a order state. Supply the writable fields from the shop schema. |
 | `priceRanges.create` | `prestashop.api.priceRanges.create` | `write` | Create a price range. Supply the writable fields from the shop schema. |
-| `priceRanges.createWithStatus` | `prestashop.api.priceRanges.createWithStatus` | `destructive` | Change pricing, associations or visibility on a price range. |
 | `priceRanges.get` | `prestashop.api.priceRanges.get` | `read` | Read a single price range by ID. |
 | `priceRanges.list` | `prestashop.api.priceRanges.list` | `read` | List price ranges by page or ID range. |
 | `priceRanges.remove` | `prestashop.api.priceRanges.remove` | `destructive` | Delete a price range. |
 | `priceRanges.update` | `prestashop.api.priceRanges.update` | `write` | Update a price range. Supply the writable fields from the shop schema. |
-| `priceRanges.updateWithStatus` | `prestashop.api.priceRanges.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a price range. |
 | `productCustomizationFields.create` | `prestashop.api.productCustomizationFields.create` | `write` | Create a customization field. Supply the writable fields from the shop schema. |
-| `productCustomizationFields.createWithStatus` | `prestashop.api.productCustomizationFields.createWithStatus` | `destructive` | Change pricing, associations or visibility on a customization field. |
 | `productCustomizationFields.get` | `prestashop.api.productCustomizationFields.get` | `read` | Read a single customization field by ID. |
 | `productCustomizationFields.list` | `prestashop.api.productCustomizationFields.list` | `read` | List product customization fields by page or ID range. |
 | `productCustomizationFields.remove` | `prestashop.api.productCustomizationFields.remove` | `destructive` | Delete a customization field. |
 | `productCustomizationFields.update` | `prestashop.api.productCustomizationFields.update` | `write` | Update a customization field. Supply the writable fields from the shop schema. |
-| `productCustomizationFields.updateWithStatus` | `prestashop.api.productCustomizationFields.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a customization field. |
 | `productFeatures.create` | `prestashop.api.productFeatures.create` | `write` | Create a product feature. Supply the writable fields from the shop schema. |
-| `productFeatures.createWithStatus` | `prestashop.api.productFeatures.createWithStatus` | `destructive` | Change pricing, associations or visibility on a product feature. |
 | `productFeatures.get` | `prestashop.api.productFeatures.get` | `read` | Read a single product feature by ID. |
 | `productFeatures.list` | `prestashop.api.productFeatures.list` | `read` | List product features by page or ID range. |
 | `productFeatures.remove` | `prestashop.api.productFeatures.remove` | `destructive` | Delete a product feature. |
 | `productFeatures.update` | `prestashop.api.productFeatures.update` | `write` | Update a product feature. Supply the writable fields from the shop schema. |
-| `productFeatures.updateWithStatus` | `prestashop.api.productFeatures.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a product feature. |
 | `productFeatureValues.create` | `prestashop.api.productFeatureValues.create` | `write` | Create a product feature value. Supply the writable fields from the shop schema. |
-| `productFeatureValues.createWithStatus` | `prestashop.api.productFeatureValues.createWithStatus` | `destructive` | Change pricing, associations or visibility on a product feature value. |
 | `productFeatureValues.get` | `prestashop.api.productFeatureValues.get` | `read` | Read a single product feature value by ID. |
 | `productFeatureValues.list` | `prestashop.api.productFeatureValues.list` | `read` | List product feature values by page or ID range. |
 | `productFeatureValues.remove` | `prestashop.api.productFeatureValues.remove` | `destructive` | Delete a product feature value. |
 | `productFeatureValues.update` | `prestashop.api.productFeatureValues.update` | `write` | Update a product feature value. Supply the writable fields from the shop schema. |
-| `productFeatureValues.updateWithStatus` | `prestashop.api.productFeatureValues.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a product feature value. |
 | `productOptions.create` | `prestashop.api.productOptions.create` | `write` | Create a product option. Supply the writable fields from the shop schema. |
-| `productOptions.createWithStatus` | `prestashop.api.productOptions.createWithStatus` | `destructive` | Change pricing, associations or visibility on a product option. |
 | `productOptions.get` | `prestashop.api.productOptions.get` | `read` | Read a single product option by ID. |
 | `productOptions.list` | `prestashop.api.productOptions.list` | `read` | List product options by page or ID range. |
 | `productOptions.remove` | `prestashop.api.productOptions.remove` | `destructive` | Delete a product option. |
 | `productOptions.update` | `prestashop.api.productOptions.update` | `write` | Update a product option. Supply the writable fields from the shop schema. |
-| `productOptions.updateWithStatus` | `prestashop.api.productOptions.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a product option. |
 | `productOptionValues.create` | `prestashop.api.productOptionValues.create` | `write` | Create a product option value. Supply the writable fields from the shop schema. |
-| `productOptionValues.createWithStatus` | `prestashop.api.productOptionValues.createWithStatus` | `destructive` | Change pricing, associations or visibility on a product option value. |
 | `productOptionValues.get` | `prestashop.api.productOptionValues.get` | `read` | Read a single product option value by ID. |
 | `productOptionValues.list` | `prestashop.api.productOptionValues.list` | `read` | List product option values by page or ID range. |
 | `productOptionValues.remove` | `prestashop.api.productOptionValues.remove` | `destructive` | Delete a product option value. |
 | `productOptionValues.update` | `prestashop.api.productOptionValues.update` | `write` | Update a product option value. Supply the writable fields from the shop schema. |
-| `productOptionValues.updateWithStatus` | `prestashop.api.productOptionValues.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a product option value. |
 | `products.create` | `prestashop.api.products.create` | `write` | Create a product. Supply the writable fields from the shop schema. Use products.createWithStatus to change live settings. |
-| `products.createWithStatus` | `prestashop.api.products.createWithStatus` | `destructive` | Create a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `products.createWithStatus` | `prestashop.api.products.createWithStatus` | `destructive` | Create a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. Sending categories replaces the whole category set. |
 | `products.get` | `prestashop.api.products.get` | `read` | Read a single product by ID. |
 | `products.list` | `prestashop.api.products.list` | `read` | List products by page or ID range. |
 | `products.remove` | `prestashop.api.products.remove` | `destructive` | Delete a product. |
 | `products.update` | `prestashop.api.products.update` | `write` | Update a product. Supply the writable fields from the shop schema. Use products.updateWithStatus to change live settings. |
-| `products.updateWithStatus` | `prestashop.api.products.updateWithStatus` | `destructive` | Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
+| `products.updateWithStatus` | `prestashop.api.products.updateWithStatus` | `destructive` | Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. Sending categories replaces the whole category set. |
 | `productSuppliers.create` | `prestashop.api.productSuppliers.create` | `write` | Create a product supplier. Supply the writable fields from the shop schema. |
-| `productSuppliers.createWithStatus` | `prestashop.api.productSuppliers.createWithStatus` | `destructive` | Change pricing, associations or visibility on a product supplier. |
 | `productSuppliers.get` | `prestashop.api.productSuppliers.get` | `read` | Read a single product supplier by ID. |
 | `productSuppliers.list` | `prestashop.api.productSuppliers.list` | `read` | List product suppliers by page or ID range. |
 | `productSuppliers.remove` | `prestashop.api.productSuppliers.remove` | `destructive` | Delete a product supplier. |
 | `productSuppliers.update` | `prestashop.api.productSuppliers.update` | `write` | Update a product supplier. Supply the writable fields from the shop schema. |
-| `productSuppliers.updateWithStatus` | `prestashop.api.productSuppliers.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a product supplier. |
 | `shopGroups.create` | `prestashop.api.shopGroups.create` | `destructive` | Create a shop group. Supply the writable fields from the shop schema. |
 | `shopGroups.get` | `prestashop.api.shopGroups.get` | `read` | Read a single shop group by ID. |
 | `shopGroups.list` | `prestashop.api.shopGroups.list` | `read` | List shop groups by page or ID range. |
@@ -278,12 +260,10 @@ pnpm add @corsair-dev/prestashop
 | `stockAvailables.list` | `prestashop.api.stockAvailables.list` | `read` | List stock availables by page or ID range. |
 | `stockAvailables.update` | `prestashop.api.stockAvailables.update` | `destructive` | Update a stock available. Supply the writable fields from the shop schema. |
 | `stockMovementReasons.create` | `prestashop.api.stockMovementReasons.create` | `write` | Create a stock movement reason. Supply the writable fields from the shop schema. |
-| `stockMovementReasons.createWithStatus` | `prestashop.api.stockMovementReasons.createWithStatus` | `destructive` | Change pricing, associations or visibility on a stock movement reason. |
 | `stockMovementReasons.get` | `prestashop.api.stockMovementReasons.get` | `read` | Read a single stock movement reason by ID. |
 | `stockMovementReasons.list` | `prestashop.api.stockMovementReasons.list` | `read` | List stock movement reasons by page or ID range. |
 | `stockMovementReasons.remove` | `prestashop.api.stockMovementReasons.remove` | `destructive` | Delete a stock movement reason. |
 | `stockMovementReasons.update` | `prestashop.api.stockMovementReasons.update` | `write` | Update a stock movement reason. Supply the writable fields from the shop schema. |
-| `stockMovementReasons.updateWithStatus` | `prestashop.api.stockMovementReasons.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a stock movement reason. |
 | `stockMovements.get` | `prestashop.api.stockMovements.get` | `read` | Read a single stock mvt by ID. |
 | `stockMovements.list` | `prestashop.api.stockMovements.list` | `read` | List stock movements by page or ID range. |
 | `stocks.get` | `prestashop.api.stocks.get` | `read` | Read a single stock by ID. |
@@ -302,12 +282,10 @@ pnpm add @corsair-dev/prestashop
 | `suppliers.update` | `prestashop.api.suppliers.update` | `write` | Update a supplier. Supply the writable fields from the shop schema. Use suppliers.updateWithStatus to change live settings. |
 | `suppliers.updateWithStatus` | `prestashop.api.suppliers.updateWithStatus` | `destructive` | Update a supplier. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `tags.create` | `prestashop.api.tags.create` | `write` | Create a tag. Supply the writable fields from the shop schema. |
-| `tags.createWithStatus` | `prestashop.api.tags.createWithStatus` | `destructive` | Change pricing, associations or visibility on a tag. |
 | `tags.get` | `prestashop.api.tags.get` | `read` | Read a single tag by ID. |
 | `tags.list` | `prestashop.api.tags.list` | `read` | List tags by page or ID range. |
 | `tags.remove` | `prestashop.api.tags.remove` | `destructive` | Delete a tag. |
 | `tags.update` | `prestashop.api.tags.update` | `write` | Update a tag. Supply the writable fields from the shop schema. |
-| `tags.updateWithStatus` | `prestashop.api.tags.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a tag. |
 | `taxes.create` | `prestashop.api.taxes.create` | `destructive` | Create a tax. Supply the writable fields from the shop schema. |
 | `taxes.get` | `prestashop.api.taxes.get` | `read` | Read a single tax by ID. |
 | `taxes.list` | `prestashop.api.taxes.list` | `read` | List taxes by page or ID range. |
@@ -324,18 +302,14 @@ pnpm add @corsair-dev/prestashop
 | `taxRules.remove` | `prestashop.api.taxRules.remove` | `destructive` | Delete a tax rule. |
 | `taxRules.update` | `prestashop.api.taxRules.update` | `destructive` | Update a tax rule. Supply the writable fields from the shop schema. |
 | `warehouses.create` | `prestashop.api.warehouses.create` | `write` | Create a warehouse. Supply the writable fields from the shop schema. |
-| `warehouses.createWithStatus` | `prestashop.api.warehouses.createWithStatus` | `destructive` | Change pricing, associations or visibility on a warehouse. |
 | `warehouses.get` | `prestashop.api.warehouses.get` | `read` | Read a single warehouse by ID. |
 | `warehouses.list` | `prestashop.api.warehouses.list` | `read` | List warehouses by page or ID range. |
 | `warehouses.update` | `prestashop.api.warehouses.update` | `write` | Update a warehouse. Supply the writable fields from the shop schema. |
-| `warehouses.updateWithStatus` | `prestashop.api.warehouses.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a warehouse. |
 | `weightRanges.create` | `prestashop.api.weightRanges.create` | `write` | Create a weight range. Supply the writable fields from the shop schema. |
-| `weightRanges.createWithStatus` | `prestashop.api.weightRanges.createWithStatus` | `destructive` | Change pricing, associations or visibility on a weight range. |
 | `weightRanges.get` | `prestashop.api.weightRanges.get` | `read` | Read a single weight range by ID. |
 | `weightRanges.list` | `prestashop.api.weightRanges.list` | `read` | List weight ranges by page or ID range. |
 | `weightRanges.remove` | `prestashop.api.weightRanges.remove` | `destructive` | Delete a weight range. |
 | `weightRanges.update` | `prestashop.api.weightRanges.update` | `write` | Update a weight range. Supply the writable fields from the shop schema. |
-| `weightRanges.updateWithStatus` | `prestashop.api.weightRanges.updateWithStatus` | `destructive` | Change pricing, associations or visibility on a weight range. |
 | `zones.create` | `prestashop.api.zones.create` | `write` | Create a zone. Supply the writable fields from the shop schema. Use zones.createWithStatus to change live settings. |
 | `zones.createWithStatus` | `prestashop.api.zones.createWithStatus` | `destructive` | Create a zone. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications. |
 | `zones.get` | `prestashop.api.zones.get` | `read` | Read a single zone by ID. |

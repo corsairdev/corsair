@@ -1,7 +1,7 @@
 ---
 title: "PrestaShop API: Categories"
 sidebarTitle: "Categories"
-description: "PrestaShop API reference for Categories: 5 `prestashop.api.*` operations with input and output types."
+description: "PrestaShop API reference for Categories: 7 `prestashop.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,12 +13,74 @@ Part of the [PrestaShop API reference](/plugins/prestashop/api), which lists eve
 
 `categories.create`
 
-Create a category. Supply the writable fields from the shop schema.
+Edit category text. Use categories.createWithStatus to change visibility or links.
+
+**Risk:** `write`
+
+```ts
+await corsair.prestashop.api.categories.create({
+	body: {
+		name: { 1: 'Drinkware' },
+		link_rewrite: { 1: 'drinkware' },
+	},
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  body: Record<string, string | number | boolean | Record<string, string | number | boolean> | Record<cart_rows | product_option_values | categories | products | images | combinations | product_features | tags | accessories | groups | attachments | product_bundle | stock_availables | customizations, Record<string, string | number | boolean>[]>>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id_parent?: string | number | null,
+  description?: string | {
+    value: string | null
+  }[] | null,
+  id: number | string,
+  name?: string | {
+    value: string | null
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithStatus
+
+`categories.createWithStatus`
+
+Change category visibility, parent or associations. A supplied category list replaces the whole set.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.prestashop.api.categories.create({
+await corsair.prestashop.api.categories.createWithStatus({
 	body: {
 		active: 1,
 		name: { 1: 'Travel mug' },
@@ -31,7 +93,7 @@ await corsair.prestashop.api.categories.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -46,9 +108,13 @@ await corsair.prestashop.api.categories.create({
 
 ```text
 {
+  id_parent?: string | number | null,
+  description?: string | {
+    value: string | null
+  }[] | null,
   id: number | string,
   name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,
@@ -95,9 +161,13 @@ await corsair.prestashop.api.categories.get({ id: 1 });
 
 ```text
 {
+  id_parent?: string | number | null,
+  description?: string | {
+    value: string | null
+  }[] | null,
   id: number | string,
   name?: string | {
-    value: string
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,
@@ -145,9 +215,13 @@ await corsair.prestashop.api.categories.list({ limit: '0,20', display: 'full' })
 ```text
 {
   categories: {
+    id_parent?: string | number | null,
+    description?: string | {
+      value: string | null
+    }[] | null,
     id?: number | string,
     name?: string | {
-      value: string
+      value: string | null
     }[] | null,
     date_add?: string | null,
     date_upd?: string | null,
@@ -190,14 +264,17 @@ await corsair.prestashop.api.categories.remove({ id: 1 });
 
 `categories.update`
 
-Update a category. Supply the writable fields from the shop schema.
+Edit category text. Use categories.updateWithStatus to change visibility or links.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.prestashop.api.categories.update({
 	id: 1,
-	body: { active: 1 },
+	body: {
+		name: { 1: 'Drinkware' },
+		link_rewrite: { 1: 'drinkware' },
+	},
 });
 ```
 
@@ -206,7 +283,7 @@ await corsair.prestashop.api.categories.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -221,9 +298,68 @@ await corsair.prestashop.api.categories.update({
 
 ```text
 {
+  id_parent?: string | number | null,
+  description?: string | {
+    value: string | null
+  }[] | null,
   id: number | string,
   name?: string | {
-    value: string
+    value: string | null
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithStatus
+
+`categories.updateWithStatus`
+
+Change category visibility, parent or associations. A supplied category list replaces the whole set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.categories.updateWithStatus({
+	id: 1,
+	body: { active: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments \| product_bundle \| stock_availables \| customizations, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id_parent?: string | number | null,
+  description?: string | {
+    value: string | null
+  }[] | null,
+  id: number | string,
+  name?: string | {
+    value: string | null
   }[] | null,
   date_add?: string | null,
   date_upd?: string | null,
