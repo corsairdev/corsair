@@ -16,17 +16,12 @@ const PACKAGE_NAME_RE = /^@corsair-dev\/[a-z0-9][a-z0-9._-]*$/;
 /**
  * What npm should say for one plugin package, or null when it isn't
  * deprecated. `replacementPackage` is the npm name of `replacedBy`, if any.
- * `shutDownOn` (YYYY-MM-DD) means the vendor's service is gone, so the message
- * can't say connections keep working.
  */
 export function deprecationMessage(docs, replacementPackage) {
 	if (docs?.deprecated !== true) return null;
 	const instead = replacementPackage
 		? `Deprecated: use ${replacementPackage} instead.`
 		: 'Deprecated.';
-	if (/^\d{4}-\d{2}-\d{2}$/.test(docs.shutDownOn ?? '')) {
-		return `${instead} The service behind this package shut down on ${docs.shutDownOn}, so its calls fail.`;
-	}
 	return `${instead} This package stays published so existing connections keep working.`;
 }
 

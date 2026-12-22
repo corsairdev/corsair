@@ -18,7 +18,11 @@ overviewNote: |
   - The [TwittrAPI plugin](/plugins/twittrapi/overview) reads posts, profiles, lists, communities and trends, and sends new posts from accounts you watch to a webhook. It needs a TwittrAPI key, not an X developer account.
   - The [X plugin](/plugins/twitter/overview) uses the official X API. Use it to post, like, repost and follow.
 
-  Page with `nextCursor` in TwittrAPI instead of `next_cursor`. Responses have different shapes in both plugins.
+  Responses change too:
+
+  - **TwittrAPI.** Results are in `data`, not `tweets`, `users`, `replies`, `members` or `trends`. Read `hasNextPage` and `nextCursor` instead of `has_next_page` and `next_cursor`, and send the cursor back as `cursor`.
+  - **X.** Results are in `data`. Read `meta.next_token` for the next page. Calls that act as you take no `loginCookie`: sign in with OAuth, and get your own user ID from `users.me`.
+  - **X stream rules** need the app's bearer token, not a user sign-in. They use X's rule syntax.
 
   | This plugin | Use | Operation | What changes |
   |-------------|-----|-----------|--------------|
@@ -47,21 +51,21 @@ overviewNote: |
   | `communities.getMembers` | TwittrAPI | `communities.getMembers` |  |
   | `communities.getModerators` | TwittrAPI | `communities.getModerators` |  |
   | `trends.get` | TwittrAPI | `trends.getByLocation` | `woeid` → `locationId`, a string |
-  | `stream.addUser` | TwittrAPI | `monitors.addAccounts` | needs a monitoring plan |
+  | `stream.addUser` | TwittrAPI | `monitors.addAccounts` | `userName` → `username`; needs a monitoring plan |
   | `stream.removeUser` | TwittrAPI | `monitors.removeAccount` | `userName` → `usernameOrId` |
   | `stream.listUsers` | TwittrAPI | `monitors.listAccounts` |  |
-  | `users.search` | X (Twitter) | `users.search` |  |
-  | `users.getMe` | X (Twitter) | `users.me` |  |
-  | `users.follow` | X (Twitter) | `users.following.follow` |  |
-  | `users.unfollow` | X (Twitter) | `users.following.unfollow` |  |
-  | `tweets.create` | X (Twitter) | `posts.create` |  |
-  | `tweets.delete` | X (Twitter) | `posts.delete` |  |
-  | `tweets.like` | X (Twitter) | `users.likes.like` |  |
-  | `tweets.unlike` | X (Twitter) | `users.likes.unlike` |  |
-  | `tweets.retweet` | X (Twitter) | `users.reposts.create` |  |
-  | `api.webhooks.addRule` | X (Twitter) | `posts.streamRules.update` | filtered-stream rules |
-  | `api.webhooks.updateRule` | X (Twitter) | `posts.streamRules.update` | delete the rule and add the new one |
-  | `api.webhooks.deleteRule` | X (Twitter) | `posts.streamRules.update` |  |
+  | `users.search` | X (Twitter) | `users.search` | `keyword` → `query`, `cursor` → `next_token` |
+  | `users.getMe` | X (Twitter) | `users.me` | no `loginCookie` |
+  | `users.follow` | X (Twitter) | `users.following.follow` | `followId` → `target_user_id`, plus your own user ID as `id` |
+  | `users.unfollow` | X (Twitter) | `users.following.unfollow` | `followId` → `target_user_id`, plus your own user ID as `source_user_id` |
+  | `tweets.create` | X (Twitter) | `posts.create` | `tweet` → `text`, `replyToTweetId` → `reply.in_reply_to_tweet_id`, `mediaIds` → `media.media_ids` |
+  | `tweets.delete` | X (Twitter) | `posts.delete` | `tweetId` → `id` |
+  | `tweets.like` | X (Twitter) | `users.likes.like` | `tweetId` → `tweet_id`, plus your own user ID as `id` |
+  | `tweets.unlike` | X (Twitter) | `users.likes.unlike` | `tweetId` → `tweet_id`, plus your own user ID as `id` |
+  | `tweets.retweet` | X (Twitter) | `users.reposts.create` | `tweetId` → `tweet_id`, plus your own user ID as `id` |
+  | `api.webhooks.addRule` | X (Twitter) | `posts.streamRules.update` | `add: [{ value, tag }]`; no `intervalSeconds` |
+  | `api.webhooks.updateRule` | X (Twitter) | `posts.streamRules.update` | rules can't be edited: `add` the new rule, then `delete` the old one in a second call |
+  | `api.webhooks.deleteRule` | X (Twitter) | `posts.streamRules.update` | `ruleId` → `delete: { ids: [ruleId] }` |
   | `api.webhooks.getRules` | X (Twitter) | `posts.streamRules.list` |  |
   | `users.login` | None |  | the X plugin signs in with OAuth, so there is no login cookie |
   | `communities.searchTweets` | None |  |  |

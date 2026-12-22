@@ -77,14 +77,26 @@ describe('deprecation', () => {
 		expect(missing).toEqual([]);
 	});
 
-	it('puts every operation in the docs table', () => {
-		const docs = read('plugin-docs.yaml');
-		for (const [op, to] of Object.entries(REPLACEMENTS)) {
-			const row = docs
-				.split('\n')
-				.find((line) => line.startsWith(`  | \`${op}\` |`));
-			expect(row).toContain(to ? `\`${to[1]}\`` : '| None |');
-		}
+	it('has the same replacement for every operation in the docs table', () => {
+		const names: Record<string, string> = {
+			twittrapi: 'TwittrAPI',
+			twitter: 'X (Twitter)',
+		};
+		const rows = read('plugin-docs.yaml')
+			.split('\n')
+			.filter((line) => line.startsWith('  | `'))
+			.map((line) =>
+				line
+					.split('|')
+					.slice(1, 4)
+					.map((cell) => cell.trim()),
+			);
+		const expected = Object.entries(REPLACEMENTS).map(([op, to]) => [
+			`\`${op}\``,
+			to ? names[to[0]] : 'None',
+			to ? `\`${to[1]}\`` : '',
+		]);
+		expect(rows.sort()).toEqual(expected.sort());
 	});
 
 	it('keeps the plugin id existing connections use', () => {
