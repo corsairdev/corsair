@@ -98,7 +98,7 @@ Use HTTPS or loopback HTTP. The plugin exchanges client credentials for a short-
 | `groups.delete` | destructive | Delete a group and remove all associated memberships. |
 | `groups.addMember` | destructive | Add a user to a group. |
 | `groups.removeMember` | destructive | Remove a user from a group. |
-| `groups.createPermission` | destructive | Assign a permission to a group. |
+| `groups.createPermission` | destructive | Assign a permission to a group. Supply exactly one scope, either workspaceId or organizationId. |
 | `groups.deletePermission` | destructive | Remove a permission from a group. |
 | `tags.create` | write | Create a tag. |
 | `tags.delete` | destructive | Delete a tag. |

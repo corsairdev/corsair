@@ -804,7 +804,8 @@ export const routes = {
 		path: '/groups/{groupId}/permissions',
 		method: 'POST',
 		riskLevel: 'destructive',
-		description: 'Assign a permission to a group.',
+		description:
+			'Assign a permission to a group. Supply exactly one scope, either workspaceId or organizationId.',
 		fixed: {},
 		status: 201,
 		form: false,

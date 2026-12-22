@@ -442,3 +442,25 @@ it('warns before retrying a disconnected write', async () => {
 		/check the outcome before retrying/i,
 	);
 });
+
+it('keeps the required permission type alongside exactly one documented scope', () => {
+	const schema = endpointSchemas['groups.createPermission'].input;
+	const id = '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826';
+	const accepts = (body: object) =>
+		schema.safeParse({ groupId: id, body }).success;
+	expect(
+		accepts({ organizationId: id, permissionType: 'organization_reader' }),
+	).toBe(true);
+	expect(accepts({ workspaceId: id, permissionType: 'workspace_reader' })).toBe(
+		true,
+	);
+	expect(accepts({ permissionType: 'workspace_reader' })).toBe(false);
+	expect(
+		accepts({
+			organizationId: id,
+			workspaceId: id,
+			permissionType: 'workspace_reader',
+		}),
+	).toBe(false);
+	expect(accepts({ organizationId: id })).toBe(false);
+});

@@ -935,7 +935,14 @@ export const airbyteEndpointInputSchemas = {
 	}),
 	'groups.createPermission': z.strictObject({
 		groupId: z.union([z.string().min(1), z.number().int()]),
-		body: requestGroupPermissionCreateRequest,
+		body: requestGroupPermissionCreateRequest.refine(
+			(v) =>
+				(v.workspaceId != null) !== (v.organizationId != null) &&
+				!(
+					Object.hasOwn(v, 'workspaceId') && Object.hasOwn(v, 'organizationId')
+				),
+			{ message: 'Choose one permission scope', path: ['workspaceId'] },
+		),
 	}),
 	'groups.deletePermission': z.strictObject({
 		groupId: z.union([z.string().min(1), z.number().int()]),
@@ -959,30 +966,120 @@ export const airbyteEndpointInputSchemas = {
 	}),
 };
 export const airbyteEndpointOutputSchemas = {
-	'workspaces.list': modelWorkspacesResponse,
-	'jobs.list': modelJobsResponse,
+	'workspaces.list': modelWorkspacesResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'jobs.list': modelJobsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'jobs.get': modelJobResponse,
-	'regions.list': modelRegionsResponse,
+	'regions.list': modelRegionsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'regions.get': modelRegionResponse,
-	'dataplanes.list': modelDataplanesResponse,
+	'dataplanes.list': modelDataplanesResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'dataplanes.get': modelDataplaneResponse,
-	'connectorDefinitions.list': modelConnectorDefinitionsResponse,
-	'sources.list': modelSourcesResponse,
+	'connectorDefinitions.list': modelConnectorDefinitionsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
+	'sources.list': modelSourcesResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'sources.get': modelSourceResponse,
-	'destinations.list': modelDestinationsResponse,
+	'destinations.list': modelDestinationsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'destinations.get': modelDestinationResponse,
-	'connections.list': modelConnectionsResponse,
+	'connections.list': modelConnectionsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'connections.get': modelConnectionResponse,
 	'workspaces.get': modelWorkspaceResponse,
 	'permissions.get': modelPermissionResponse,
-	'permissions.list': modelPermissionsResponse,
-	'organizations.listForUser': modelOrganizationsResponse,
-	'users.listWithinAnOrganization': modelUsersResponse,
-	'groups.list': modelGroupsResponse,
+	'permissions.list': modelPermissionsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
+	'organizations.listForUser': modelOrganizationsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
+	'users.listWithinAnOrganization': modelUsersResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
+	'groups.list': modelGroupsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'groups.get': modelGroupResponse,
-	'groups.listMembers': modelGroupMembersResponse,
-	'groups.listPermissions': modelGroupPermissionsResponse,
-	'tags.list': modelTagsResponse,
+	'groups.listMembers': modelGroupMembersResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
+	'groups.listPermissions': modelGroupPermissionsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
+	'tags.list': modelTagsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'tags.get': modelTagResponse,
 	'jobs.create': modelJobResponse,
 	'jobs.cancel': modelJobResponse,
@@ -995,7 +1092,13 @@ export const airbyteEndpointOutputSchemas = {
 	'dataplanes.update': responseDataplaneResponse,
 	'dataplanes.delete': responseDataplaneResponse,
 	'workspaces.listDeclarativeSourceDefinitions':
-		responseDeclarativeSourceDefinitionsResponse,
+		responseDeclarativeSourceDefinitionsResponse.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'data') != null,
+			'Missing data list',
+		),
 	'workspaces.createDeclarativeSourceDefinition': z.union([
 		responseDeclarativeSourceDefinitionResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -1006,7 +1109,13 @@ export const airbyteEndpointOutputSchemas = {
 		responseDeclarativeSourceDefinitionResponse,
 	'workspaces.deleteDeclarativeSourceDefinition':
 		responseDeclarativeSourceDefinitionResponse,
-	'workspaces.listSourceDefinitions': responseDefinitionsResponse,
+	'workspaces.listSourceDefinitions': responseDefinitionsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'workspaces.createSourceDefinition': z.union([
 		responseDefinitionResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -1014,7 +1123,13 @@ export const airbyteEndpointOutputSchemas = {
 	'workspaces.getSourceDefinition': responseDefinitionResponse,
 	'workspaces.updateSourceDefinition': responseDefinitionResponse,
 	'workspaces.deleteSourceDefinition': responseDefinitionResponse,
-	'workspaces.listDestinationDefinitions': responseDefinitionsResponse,
+	'workspaces.listDestinationDefinitions': responseDefinitionsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'data') != null,
+		'Missing data list',
+	),
 	'workspaces.createDestinationDefinition': z.union([
 		responseDefinitionResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -1067,7 +1182,13 @@ export const airbyteEndpointOutputSchemas = {
 	'tags.create': responseTagResponse,
 	'tags.delete': z.null(),
 	'tags.update': responseTagResponse,
-	'embedded.listOrganizationsByUser': responseEmbeddedOrganizationsList,
+	'embedded.listOrganizationsByUser': responseEmbeddedOrganizationsList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'regions.changeAvailability': responseRegionResponse,
 	'workspaces.createWithNotifications': z.union([
 		responseWorkspaceResponse,
