@@ -1,0 +1,237 @@
+---
+title: "Drata API: Audit Request Evidence Analysis"
+sidebarTitle: "Audit Request Evidence Analysis"
+description: "Drata API reference for Audit Request Evidence Analysis: 3 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## decideEvidenceAnalysis
+
+`auditRequestEvidenceAnalysis.decideEvidenceAnalysis`
+
+ACCEPT_AS_IS overrides the AI verdict to SATISFIED.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.auditRequestEvidenceAnalysis.decideEvidenceAnalysis({
+	workspaceId: 1,
+	auditId: 'example',
+	requestId: 1,
+	body: { action: 'ACCEPT_AS_IS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `auditId` | `string \| number` | Yes | — |
+| `requestId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: ACCEPT_AS_IS,
+  reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `analyzedAt` | `string \| null` | Yes | — |
+| `fulfillment` | `string \| null` | Yes | — |
+| `acceptedAsIs` | `boolean` | Yes | — |
+| `rationale` | `string \| null` | Yes | — |
+| `evidence` | `object[] \| null` | Yes | — |
+| `override` | `object \| null` | Yes | — |
+| `lastRun` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+  relevance: string,
+  rationale: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="override full type">
+
+```text
+{
+  decidedById: number | string,
+  decidedAt: string,
+  reason: string | null,
+  judgeFulfillment: string
+} | null
+```
+</Accordion>
+
+<Accordion title="lastRun full type">
+
+```text
+{
+  startedAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## evaluateEvidence
+
+`auditRequestEvidenceAnalysis.evaluateEvidence`
+
+Starts a new AI evidence evaluation for each Audit Request and returns without waiting for it to finish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.drata.api.auditRequestEvidenceAnalysis.evaluateEvidence({
+	workspaceId: 1,
+	auditId: 'example',
+	body: {
+		requestIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `auditId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  requestIds: number[],
+  replaceAcceptedResults?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  requestId: number | string,
+  status: string,
+  reason: string | null,
+  error: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvidenceAnalysis
+
+`auditRequestEvidenceAnalysis.getEvidenceAnalysis`
+
+Returns the AI evaluation of the Request's evidence: its status, the verdict in effect, any person's override of the AI verdict, the AI's narrative and its per-evidence findings.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.auditRequestEvidenceAnalysis.getEvidenceAnalysis({ workspaceId: 1, auditId: 'example', requestId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `number \| string` | Yes | — |
+| `auditId` | `string \| number` | Yes | — |
+| `requestId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `analyzedAt` | `string \| null` | Yes | — |
+| `fulfillment` | `string \| null` | Yes | — |
+| `acceptedAsIs` | `boolean` | Yes | — |
+| `rationale` | `string \| null` | Yes | — |
+| `evidence` | `object[] \| null` | Yes | — |
+| `override` | `object \| null` | Yes | — |
+| `lastRun` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+  relevance: string,
+  rationale: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="override full type">
+
+```text
+{
+  decidedById: number | string,
+  decidedAt: string,
+  reason: string | null,
+  judgeFulfillment: string
+} | null
+```
+</Accordion>
+
+<Accordion title="lastRun full type">
+
+```text
+{
+  startedAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
