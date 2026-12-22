@@ -978,7 +978,12 @@ export const airbyteEndpointOutputSchemas = {
 			(v) =>
 				v === null ||
 				(typeof v === 'object' &&
-					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+					['data'].every(
+						(name) =>
+							Array.isArray(Reflect.get(v, name)) ||
+							(Reflect.get(v, name) != null &&
+								typeof Reflect.get(v, name) === 'object'),
+					)),
 			'Missing required collection',
 		),
 	'jobs.list': modelJobsResponse
@@ -1056,7 +1061,12 @@ export const airbyteEndpointOutputSchemas = {
 			(v) =>
 				v === null ||
 				(typeof v === 'object' &&
-					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+					['data'].every(
+						(name) =>
+							Array.isArray(Reflect.get(v, name)) ||
+							(Reflect.get(v, name) != null &&
+								typeof Reflect.get(v, name) === 'object'),
+					)),
 			'Missing required collection',
 		),
 	'sources.get': modelSourceResponse,
@@ -1072,7 +1082,12 @@ export const airbyteEndpointOutputSchemas = {
 			(v) =>
 				v === null ||
 				(typeof v === 'object' &&
-					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
+					['data'].every(
+						(name) =>
+							Array.isArray(Reflect.get(v, name)) ||
+							(Reflect.get(v, name) != null &&
+								typeof Reflect.get(v, name) === 'object'),
+					)),
 			'Missing required collection',
 		),
 	'destinations.get': modelDestinationResponse,
