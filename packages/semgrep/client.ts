@@ -52,6 +52,7 @@ const ownedMaps = new Set([
 	'properties',
 	'preferences',
 	'custom_fields',
+	'custom_attributes',
 	'customFields',
 	'attributes',
 ]);
@@ -105,6 +106,10 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('semgrep', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
+	if (typeof fields.ifMatch === 'string') {
+		headers.set('If-Match', fields.ifMatch);
+		fields.ifMatch = undefined;
+	}
 	const body = fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');

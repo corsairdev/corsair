@@ -14,9 +14,10 @@ connect:
     args: {}
 overviewNote: 'Create a token with Web API access in Settings → Tokens. Call deployments.list to find the numeric ID and slug.
   Use the slug for project lookups and the ID for policy and scan history. Search requests read existing results. Use the
-  cursor from the response to request another page. Use findings.listFindings with issue_type for Code or Supply Chain. Secret
-  findings include status and location only. Bulk triage can change every matching finding. Verify your filters before approving.
-  Policy, permissions and reporting calls use the v2 beta API. Project names accept owner/repo.
+  cursor from the response to request another page. Use findings.list with issue_type for Code or Supply Chain. Secret findings
+  include status and location only. Bulk triage can change every matching finding. Verify your filters before approving. Policy,
+  permissions and reporting calls use the v2 beta API. Project names accept owner/repo. Both policy apply operations replace
+  the current bundle. Get or dry-run the policy first and pass its state_version as ifMatch. Refetch and review after a conflict.
 
 
   See the [Semgrep API reference](https://docs.semgrep.dev/api-reference/v1/).'
@@ -28,20 +29,16 @@ examples:
 apiExamples:
   deployments.list:
     args: {}
-  projects.getProject:
+  projects.get:
     args:
       deploymentSlug: example
       projectName: team/repo
-  projects.listProjects:
+  projects.list:
     args:
       deploymentSlug: example
       page: 1
       page_size: 1
-  scans.getScan:
-    args:
-      deploymentId: 120
-      scanId: example
-  scans.searchScans:
+  scans.search:
     args:
       deploymentId: 120
       body: {}
@@ -49,65 +46,65 @@ apiExamples:
     args:
       deploymentId: 120
       body: {}
-  supplyChain.listLockfilesForDependencies:
+  supplyChain.listLockfiles:
     args:
       deploymentId: 120
       repositoryId: example
       body: {}
-  supplyChain.listRepositoriesForDependencies:
+  supplyChain.listRepositories:
     args:
       deploymentId: 120
       body: {}
   teams.checkRbacStatus:
     args:
       deploymentId: 120
-  teams.getDeploymentTeam:
+  teams.get:
     args:
       deploymentId: 120
       teamId: 1
-  teams.listTeamUsers:
-    args:
-      deploymentId: 120
-      teamId: 1
-      limit: 1
-  teams.listTeamRepos:
+  teams.listUsers:
     args:
       deploymentId: 120
       teamId: 1
       limit: 1
-  findings.listFindings:
+  teams.listRepos:
+    args:
+      deploymentId: 120
+      teamId: 1
+      limit: 1
+  findings.list:
     args:
       deploymentSlug: example
       page: 1
       page_size: 100.0
-  projects.addProjectTags:
+  projects.addTags:
     args:
       deploymentSlug: example
       projectName: team/repo
       body:
         tags:
         - production
-  projects.deleteProjectTags:
+  projects.deleteTags:
     args:
       deploymentSlug: example
       projectName: team/repo
       tags:
       - production
-  projects.deleteProject:
+  projects.delete:
     args:
       deploymentSlug: example
       projectName: team/repo
-  projects.updateProject:
-    args:
-      deploymentSlug: example
-      projectName: team/repo
-      body: {}
-  projects.toggleProjectManagedScan:
+  projects.update:
     args:
       deploymentSlug: example
       projectName: team/repo
       body: {}
-  secrets.listSecretsPath:
+  projects.toggleManagedScan:
+    args:
+      deploymentSlug: example
+      projectName: team/repo
+      body: {}
+  secrets.list:
     args:
       deploymentId: 120
       limit: 1
@@ -141,34 +138,34 @@ apiExamples:
       body:
         issue_ids:
         - example
-  triage.bulkTriage:
+  triage.apply:
     args:
       deploymentSlug: example
       body:
         issue_type: sast
         new_note: Reviewed by the security team
-  projects.bulkArchiveProjects:
+  projects.archiveMany:
     args:
       deploymentId: 120
       body: {}
-  projects.archiveProject:
+  projects.archive:
     args:
       deploymentId: 120
       repoId: example
       body: {}
-  teams.createDeploymentTeam:
+  teams.create:
     args:
       deploymentId: 120
       body: {}
-  teams.listDeploymentTeams:
+  teams.list:
     args:
       deploymentId: 120
       body: {}
-  teams.deleteDeploymentTeam:
+  teams.delete:
     args:
       deploymentId: 120
       teamId: 1
-  teams.updateDeploymentTeam:
+  teams.update:
     args:
       deploymentId: 120
       teamId: 1
@@ -186,6 +183,7 @@ apiExamples:
       product: example
       body:
         bundle: {}
+      ifMatch: d4c3b2a1
   policies.dryRunDetectionPolicy:
     args:
       deploymentId: 120
@@ -200,6 +198,7 @@ apiExamples:
       deploymentId: 120
       body:
         bundle: {}
+      ifMatch: d4c3b2a1
   policies.dryRunRemediationPolicies:
     args:
       deploymentId: 120
@@ -208,84 +207,84 @@ apiExamples:
   policies.getVocab:
     args:
       deploymentId: 120
-  reports.getReportFindings:
+  reports.getFindings:
     args:
       deploymentId: 120
       body: {}
-  reports.getFindingsActivityReport:
+  reports.getFindingsActivity:
     args:
       deploymentId: 120
       body: {}
-  reports.getBacklogByProductReport:
+  reports.getBacklogByProduct:
     args:
       deploymentId: 120
       body: {}
-  reports.getBacklogByRuleReport:
+  reports.getBacklogByRule:
     args:
       deploymentId: 120
       body: {}
-  reports.getBacklogBySeverityReport:
+  reports.getBacklogBySeverity:
     args:
       deploymentId: 120
       body: {}
-  reports.getFindingsByProjectAndProductReport:
+  reports.getFindingsByProjectAndProduct:
     args:
       deploymentId: 120
       body: {}
-  reports.getFindingsByProjectAndSeverityReport:
+  reports.getFindingsByProjectAndSeverity:
     args:
       deploymentId: 120
       body: {}
-  reports.getFindingsFunnelReport:
+  reports.getFindingsFunnel:
     args:
       deploymentId: 120
       body: {}
-  reports.getGuardrailsActivityReport:
+  reports.getGuardrailsActivity:
     args:
       deploymentId: 120
       body: {}
-  reports.getGuardrailsAdoptionReport:
+  reports.getGuardrailsAdoption:
     args:
       deploymentId: 120
       body: {}
-  reports.getMalwareFirewallBlockedMalDepsByAdvisoryReport:
+  reports.getMalwareFirewallBlockedMalDepsByAdvisory:
     args:
       deploymentId: 120
       body: {}
-  reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystemReport:
+  reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystem:
     args:
       deploymentId: 120
       body: {}
-  reports.getMalwareFirewallBlockedMalDepsByEcosystemReport:
+  reports.getMalwareFirewallBlockedMalDepsByEcosystem:
     args:
       deploymentId: 120
       body: {}
-  reports.getMalwareFirewallScanActivityReport:
+  reports.getMalwareFirewallScanActivity:
     args:
       deploymentId: 120
       body: {}
-  reports.getMalwareFirewallSummaryReport:
+  reports.getMalwareFirewallSummary:
     args:
       deploymentId: 120
       body: {}
-  reports.getMedianOpenAgeByProductReport:
+  reports.getMedianOpenAgeByProduct:
     args:
       deploymentId: 120
       body: {}
-  reports.getMedianOpenAgeBySeverityReport:
+  reports.getMedianOpenAgeBySeverity:
     args:
       deploymentId: 120
       body: {}
-  scans.listScans:
+  scans.list:
     args:
       deploymentId: 120
       projectId: example
       body: {}
-  scans.retryScans:
+  scans.retry:
     args:
       deploymentId: 120
       body: {}
-  scans.getScanV2:
+  scans.get:
     args:
       deploymentId: 120
       scanId: example

@@ -75,6 +75,7 @@ it.each(cases)(
 		);
 		const expected = new URLSearchParams();
 		for (const [name, value] of Object.entries(c.args)) {
+			if (name === 'ifMatch') continue;
 			if (name === 'body' || value == null || pathNames.has(name)) continue;
 			for (const item of Array.isArray(value) ? value : [value])
 				expected.append(
@@ -94,6 +95,7 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		if (c.args.ifMatch) expect(h.get('If-Match')).toBe(c.args.ifMatch);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		mock.mockResolvedValueOnce(new Response('invalid JSON'));
@@ -189,9 +191,18 @@ it('keeps secret metadata while dropping matched values and snippets', async () 
 			],
 		}),
 	);
-	expect(await api.secrets.listSecretsPath({ deploymentId: 120 })).toEqual({
+	expect(await api.secrets.list({ deploymentId: 120 })).toEqual({
 		findings: [{ id: 120, status: 'open' }],
 	});
+});
+
+it.each([
+	'policies.applyDetectionPolicy',
+	'policies.applyRemediationPolicies',
+] as const)('refuses unversioned %s', async (id) => {
+	const c = cases.find((c) => c.id === id)!;
+	await expect(call(id, { ...c.args, ifMatch: undefined })).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
 });
 
 it('drops nested access credentials without changing numeric values', async () => {
@@ -222,7 +233,7 @@ it.each(['123', '!!!'])(
 );
 
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'projects.getProject')!;
+	const c = cases.find((x) => x.id === 'projects.get')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
 	await call(c.id, { ...c.args, deploymentSlug: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');

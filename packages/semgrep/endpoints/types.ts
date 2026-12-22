@@ -23,20 +23,16 @@ const repositoryPath = z
 
 export const semgrepEndpointInputSchemas = {
 	'deployments.list': z.strictObject({}),
-	'projects.getProject': z.strictObject({
+	'projects.get': z.strictObject({
 		deploymentSlug: pathId,
 		projectName: repositoryPath,
 	}),
-	'projects.listProjects': z.strictObject({
+	'projects.list': z.strictObject({
 		deploymentSlug: pathId,
 		page: z.number().optional(),
 		page_size: z.number().optional(),
 	}),
-	'scans.getScan': z.strictObject({
-		deploymentId: identifier,
-		scanId: identifier,
-	}),
-	'scans.searchScans': z.strictObject({
+	'scans.search': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			branch: z.string().min(1).optional(),
@@ -137,7 +133,7 @@ export const semgrepEndpointInputSchemas = {
 			pageSize: z.number().int().min(1.0).max(10000.0).optional(),
 		}),
 	}),
-	'supplyChain.listLockfilesForDependencies': z.strictObject({
+	'supplyChain.listLockfiles': z.strictObject({
 		deploymentId: identifier,
 		repositoryId: identifier,
 		body: z.strictObject({
@@ -200,7 +196,7 @@ export const semgrepEndpointInputSchemas = {
 			pageSize: z.number().int().min(1.0).max(100.0).optional(),
 		}),
 	}),
-	'supplyChain.listRepositoriesForDependencies': z.strictObject({
+	'supplyChain.listRepositories': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			cursor: z.number().optional(),
@@ -263,23 +259,23 @@ export const semgrepEndpointInputSchemas = {
 		}),
 	}),
 	'teams.checkRbacStatus': z.strictObject({ deploymentId: z.number().int() }),
-	'teams.getDeploymentTeam': z.strictObject({
+	'teams.get': z.strictObject({
 		deploymentId: z.number().int(),
 		teamId: z.number().int(),
 	}),
-	'teams.listTeamUsers': z.strictObject({
-		deploymentId: z.number().int(),
-		teamId: z.number().int(),
-		limit: z.number().int().optional(),
-		cursor: z.string().min(1).optional(),
-	}),
-	'teams.listTeamRepos': z.strictObject({
+	'teams.listUsers': z.strictObject({
 		deploymentId: z.number().int(),
 		teamId: z.number().int(),
 		limit: z.number().int().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
-	'findings.listFindings': z.strictObject({
+	'teams.listRepos': z.strictObject({
+		deploymentId: z.number().int(),
+		teamId: z.number().int(),
+		limit: z.number().int().optional(),
+		cursor: z.string().min(1).optional(),
+	}),
+	'findings.list': z.strictObject({
 		deploymentSlug: pathId,
 		issue_type: z.enum(['sast', 'sca', 'ai_sast']).optional(),
 		since: z.number().optional(),
@@ -337,21 +333,21 @@ export const semgrepEndpointInputSchemas = {
 		is_malicious: z.boolean().optional(),
 		click_to_fix_pr_state: z.array(z.enum(['open', 'merged'])).optional(),
 	}),
-	'projects.addProjectTags': z.strictObject({
+	'projects.addTags': z.strictObject({
 		deploymentSlug: pathId,
 		projectName: repositoryPath,
 		body: z.strictObject({ tags: z.array(z.string().min(1)).optional() }),
 	}),
-	'projects.deleteProjectTags': z.strictObject({
+	'projects.deleteTags': z.strictObject({
 		deploymentSlug: pathId,
 		projectName: repositoryPath,
 		tags: z.array(z.string().min(1)).optional(),
 	}),
-	'projects.deleteProject': z.strictObject({
+	'projects.delete': z.strictObject({
 		deploymentSlug: pathId,
 		projectName: repositoryPath,
 	}),
-	'projects.updateProject': z.strictObject({
+	'projects.update': z.strictObject({
 		deploymentSlug: pathId,
 		projectName: repositoryPath,
 		body: z.strictObject({
@@ -369,7 +365,7 @@ export const semgrepEndpointInputSchemas = {
 			tags: z.string().min(1).optional(),
 		}),
 	}),
-	'projects.toggleProjectManagedScan': z.strictObject({
+	'projects.toggleManagedScan': z.strictObject({
 		deploymentSlug: pathId,
 		projectName: repositoryPath,
 		body: z.strictObject({
@@ -377,7 +373,7 @@ export const semgrepEndpointInputSchemas = {
 			full_scan: z.strictObject({ enabled: z.boolean().optional() }).optional(),
 		}),
 	}),
-	'secrets.listSecretsPath': z.strictObject({
+	'secrets.list': z.strictObject({
 		deploymentId: identifier,
 		cursor: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
@@ -590,7 +586,7 @@ export const semgrepEndpointInputSchemas = {
 		deploymentId: identifier,
 		body: z.strictObject({ issue_ids: z.array(z.string().min(1)) }),
 	}),
-	'triage.bulkTriage': z
+	'triage.apply': z
 		.strictObject({
 			deploymentSlug: pathId,
 			body: z.strictObject({
@@ -697,7 +693,7 @@ export const semgrepEndpointInputSchemas = {
 				x.body?.new_triage_state !== undefined ||
 				x.body?.new_note !== undefined,
 		),
-	'projects.bulkArchiveProjects': z.strictObject({
+	'projects.archiveMany': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -744,12 +740,12 @@ export const semgrepEndpointInputSchemas = {
 			isArchived: z.boolean().optional(),
 		}),
 	}),
-	'projects.archiveProject': z.strictObject({
+	'projects.archive': z.strictObject({
 		deploymentId: identifier,
 		repoId: pathId,
 		body: z.strictObject({ isArchived: z.boolean().optional() }),
 	}),
-	'teams.createDeploymentTeam': z.strictObject({
+	'teams.create': z.strictObject({
 		deploymentId: z.number().int(),
 		body: z.strictObject({
 			team: z
@@ -775,7 +771,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'teams.listDeploymentTeams': z.strictObject({
+	'teams.list': z.strictObject({
 		deploymentId: z.number().int(),
 		body: z.strictObject({
 			limit: z.string().min(1).optional(),
@@ -783,11 +779,11 @@ export const semgrepEndpointInputSchemas = {
 			filter: z.strictObject({ name: z.string().min(1).optional() }).optional(),
 		}),
 	}),
-	'teams.deleteDeploymentTeam': z.strictObject({
+	'teams.delete': z.strictObject({
 		deploymentId: z.number().int(),
 		teamId: z.number().int(),
 	}),
-	'teams.updateDeploymentTeam': z.strictObject({
+	'teams.update': z.strictObject({
 		deploymentId: z.number().int(),
 		teamId: z.number().int(),
 		body: z.strictObject({
@@ -841,6 +837,7 @@ export const semgrepEndpointInputSchemas = {
 		product: pathId,
 	}),
 	'policies.applyDetectionPolicy': z.strictObject({
+		ifMatch: z.string().regex(/^[!-~]+$/),
 		deploymentId: z.number().int(),
 		product: pathId,
 		body: z.strictObject({
@@ -892,6 +889,7 @@ export const semgrepEndpointInputSchemas = {
 		deploymentId: z.number().int(),
 	}),
 	'policies.applyRemediationPolicies': z.strictObject({
+		ifMatch: z.string().regex(/^[!-~]+$/),
 		deploymentId: z.number().int(),
 		body: z.strictObject({
 			bundle: z.strictObject({
@@ -951,7 +949,7 @@ export const semgrepEndpointInputSchemas = {
 		deploymentId: z.number().int(),
 		product: z.string().min(1).optional(),
 	}),
-	'reports.getReportFindings': z.strictObject({
+	'reports.getFindings': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			reportType: z
@@ -1093,7 +1091,7 @@ export const semgrepEndpointInputSchemas = {
 			guardrailsState: z.string().min(1).optional(),
 		}),
 	}),
-	'reports.getFindingsActivityReport': z.strictObject({
+	'reports.getFindingsActivity': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -1206,7 +1204,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getBacklogByProductReport': z.strictObject({
+	'reports.getBacklogByProduct': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -1319,7 +1317,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getBacklogByRuleReport': z.strictObject({
+	'reports.getBacklogByRule': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -1432,7 +1430,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getBacklogBySeverityReport': z.strictObject({
+	'reports.getBacklogBySeverity': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -1545,7 +1543,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getFindingsByProjectAndProductReport': z.strictObject({
+	'reports.getFindingsByProjectAndProduct': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -1658,7 +1656,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getFindingsByProjectAndSeverityReport': z.strictObject({
+	'reports.getFindingsByProjectAndSeverity': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -1771,7 +1769,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getFindingsFunnelReport': z.strictObject({
+	'reports.getFindingsFunnel': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -1884,7 +1882,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getGuardrailsActivityReport': z.strictObject({
+	'reports.getGuardrailsActivity': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -1997,7 +1995,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getGuardrailsAdoptionReport': z.strictObject({
+	'reports.getGuardrailsAdoption': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -2110,7 +2108,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getMalwareFirewallBlockedMalDepsByAdvisoryReport': z.strictObject({
+	'reports.getMalwareFirewallBlockedMalDepsByAdvisory': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -2134,7 +2132,7 @@ export const semgrepEndpointInputSchemas = {
 			limit: z.number().int().optional(),
 		}),
 	}),
-	'reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystemReport':
+	'reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystem':
 		z.strictObject({
 			deploymentId: identifier,
 			body: z.strictObject({
@@ -2159,7 +2157,7 @@ export const semgrepEndpointInputSchemas = {
 				limit: z.number().int().optional(),
 			}),
 		}),
-	'reports.getMalwareFirewallBlockedMalDepsByEcosystemReport': z.strictObject({
+	'reports.getMalwareFirewallBlockedMalDepsByEcosystem': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -2183,7 +2181,7 @@ export const semgrepEndpointInputSchemas = {
 			limit: z.number().int().optional(),
 		}),
 	}),
-	'reports.getMalwareFirewallScanActivityReport': z.strictObject({
+	'reports.getMalwareFirewallScanActivity': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -2205,7 +2203,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getMalwareFirewallSummaryReport': z.strictObject({
+	'reports.getMalwareFirewallSummary': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -2227,120 +2225,7 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'reports.getMedianOpenAgeByProductReport': z.strictObject({
-		deploymentId: identifier,
-		body: z.strictObject({
-			filters: z
-				.strictObject({
-					timePeriod: z
-						.strictObject({
-							since: z.string().min(1).optional(),
-							until: z.string().min(1).optional(),
-						})
-						.optional(),
-					timeBucketSize: z
-						.enum([
-							'TIME_BUCKET_SIZE_DAY',
-							'TIME_BUCKET_SIZE_WEEK',
-							'TIME_BUCKET_SIZE_MONTH',
-						])
-						.optional(),
-					findingTypes: z
-						.array(
-							z.enum([
-								'FINDING_TYPE_CODE',
-								'FINDING_TYPE_SCA',
-								'FINDING_TYPE_SECRETS',
-							]),
-						)
-						.optional(),
-					findingSeverities: z
-						.array(
-							z.enum([
-								'FINDING_SEVERITY_LOW',
-								'FINDING_SEVERITY_MEDIUM',
-								'FINDING_SEVERITY_HIGH',
-								'FINDING_SEVERITY_CRITICAL',
-							]),
-						)
-						.optional(),
-					projects: z.array(z.string().min(1)).optional(),
-					tags: z.array(z.string().min(1)).optional(),
-					confidence: z
-						.array(
-							z.enum([
-								'FINDING_CONFIDENCE_LOW',
-								'FINDING_CONFIDENCE_MEDIUM',
-								'FINDING_CONFIDENCE_HIGH',
-							]),
-						)
-						.optional(),
-					reachability: z
-						.array(
-							z.enum([
-								'FINDING_REACHABILITY_REACHABLE',
-								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
-								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
-								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
-								'FINDING_REACHABILITY_UNREACHABLE',
-								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
-							]),
-						)
-						.optional(),
-					validity: z
-						.array(
-							z.enum([
-								'FINDING_VALIDITY_VALID',
-								'FINDING_VALIDITY_INVALID',
-								'FINDING_VALIDITY_ERROR',
-								'FINDING_VALIDITY_NO_VALIDATOR',
-							]),
-						)
-						.optional(),
-					teams: z.array(z.string().min(1)).optional(),
-					ruleIds: z.array(z.string().min(1)).optional(),
-					aiVerdicts: z
-						.array(
-							z.enum([
-								'VERDICT_TRUE_POSITIVE',
-								'VERDICT_FALSE_POSITIVE',
-								'VERDICT_NO_VERDICT',
-							]),
-						)
-						.optional(),
-					deploymentStatuses: z
-						.array(
-							z.enum([
-								'DEPLOYMENT_STATUS_UNKNOWN',
-								'DEPLOYMENT_STATUS_DEPLOYED',
-								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
-							]),
-						)
-						.optional(),
-					publicExposures: z
-						.array(
-							z.enum([
-								'PUBLIC_EXPOSURE_UNKNOWN',
-								'PUBLIC_EXPOSURE_PUBLIC',
-								'PUBLIC_EXPOSURE_NOT_PUBLIC',
-							]),
-						)
-						.optional(),
-					findingCategories: z.array(z.string().min(1)).optional(),
-					projectIds: z.array(z.string().min(1)).optional(),
-					detectionTypes: z
-						.array(
-							z.enum([
-								'DETECTION_TYPE_AI_POWERED',
-								'DETECTION_TYPE_RULE_BASED',
-							]),
-						)
-						.optional(),
-				})
-				.optional(),
-		}),
-	}),
-	'reports.getMedianOpenAgeBySeverityReport': z.strictObject({
+	'reports.getMedianOpenAgeByProduct': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({
 			filters: z
@@ -2453,7 +2338,120 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'scans.listScans': z.strictObject({
+	'reports.getMedianOpenAgeBySeverity': z.strictObject({
+		deploymentId: identifier,
+		body: z.strictObject({
+			filters: z
+				.strictObject({
+					timePeriod: z
+						.strictObject({
+							since: z.string().min(1).optional(),
+							until: z.string().min(1).optional(),
+						})
+						.optional(),
+					timeBucketSize: z
+						.enum([
+							'TIME_BUCKET_SIZE_DAY',
+							'TIME_BUCKET_SIZE_WEEK',
+							'TIME_BUCKET_SIZE_MONTH',
+						])
+						.optional(),
+					findingTypes: z
+						.array(
+							z.enum([
+								'FINDING_TYPE_CODE',
+								'FINDING_TYPE_SCA',
+								'FINDING_TYPE_SECRETS',
+							]),
+						)
+						.optional(),
+					findingSeverities: z
+						.array(
+							z.enum([
+								'FINDING_SEVERITY_LOW',
+								'FINDING_SEVERITY_MEDIUM',
+								'FINDING_SEVERITY_HIGH',
+								'FINDING_SEVERITY_CRITICAL',
+							]),
+						)
+						.optional(),
+					projects: z.array(z.string().min(1)).optional(),
+					tags: z.array(z.string().min(1)).optional(),
+					confidence: z
+						.array(
+							z.enum([
+								'FINDING_CONFIDENCE_LOW',
+								'FINDING_CONFIDENCE_MEDIUM',
+								'FINDING_CONFIDENCE_HIGH',
+							]),
+						)
+						.optional(),
+					reachability: z
+						.array(
+							z.enum([
+								'FINDING_REACHABILITY_REACHABLE',
+								'FINDING_REACHABILITY_ALWAYS_REACHABLE',
+								'FINDING_REACHABILITY_CONDITIONALLY_REACHABLE',
+								'FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS',
+								'FINDING_REACHABILITY_UNREACHABLE',
+								'FINDING_REACHABILITY_UNPINNED_DEPENDENCY',
+							]),
+						)
+						.optional(),
+					validity: z
+						.array(
+							z.enum([
+								'FINDING_VALIDITY_VALID',
+								'FINDING_VALIDITY_INVALID',
+								'FINDING_VALIDITY_ERROR',
+								'FINDING_VALIDITY_NO_VALIDATOR',
+							]),
+						)
+						.optional(),
+					teams: z.array(z.string().min(1)).optional(),
+					ruleIds: z.array(z.string().min(1)).optional(),
+					aiVerdicts: z
+						.array(
+							z.enum([
+								'VERDICT_TRUE_POSITIVE',
+								'VERDICT_FALSE_POSITIVE',
+								'VERDICT_NO_VERDICT',
+							]),
+						)
+						.optional(),
+					deploymentStatuses: z
+						.array(
+							z.enum([
+								'DEPLOYMENT_STATUS_UNKNOWN',
+								'DEPLOYMENT_STATUS_DEPLOYED',
+								'DEPLOYMENT_STATUS_NOT_DEPLOYED',
+							]),
+						)
+						.optional(),
+					publicExposures: z
+						.array(
+							z.enum([
+								'PUBLIC_EXPOSURE_UNKNOWN',
+								'PUBLIC_EXPOSURE_PUBLIC',
+								'PUBLIC_EXPOSURE_NOT_PUBLIC',
+							]),
+						)
+						.optional(),
+					findingCategories: z.array(z.string().min(1)).optional(),
+					projectIds: z.array(z.string().min(1)).optional(),
+					detectionTypes: z
+						.array(
+							z.enum([
+								'DETECTION_TYPE_AI_POWERED',
+								'DETECTION_TYPE_RULE_BASED',
+							]),
+						)
+						.optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'scans.list': z.strictObject({
 		deploymentId: identifier,
 		projectId: identifier,
 		body: z.strictObject({
@@ -2499,14 +2497,11 @@ export const semgrepEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'scans.retryScans': z.strictObject({
+	'scans.retry': z.strictObject({
 		deploymentId: identifier,
 		body: z.strictObject({ scanIds: z.array(z.string().min(1)).optional() }),
 	}),
-	'scans.getScanV2': z.strictObject({
-		deploymentId: identifier,
-		scanId: identifier,
-	}),
+	'scans.get': z.strictObject({ deploymentId: identifier, scanId: identifier }),
 };
 export const semgrepEndpointOutputSchemas = {
 	'deployments.list': z.looseObject({
@@ -2518,7 +2513,7 @@ export const semgrepEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'projects.getProject': z.looseObject({
+	'projects.get': z.looseObject({
 		project: z
 			.looseObject({
 				created_at: z.string().optional().nullable(),
@@ -2537,44 +2532,12 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'projects.listProjects': z.looseObject({
+	'projects.list': z.looseObject({
 		projects: z.array(
 			z.looseObject({ id: numeric, name: z.string(), tags: z.string() }),
 		),
 	}),
-	'scans.getScan': z.looseObject({
-		completed_at: z.string().optional().nullable(),
-		deployment_id: numeric.optional().nullable(),
-		enabled_products: z.array(z.string()).optional().nullable(),
-		exit_code: numeric.optional().nullable(),
-		has_logs: z.boolean().optional().nullable(),
-		id: numeric.optional().nullable(),
-		meta: z
-			.looseObject({
-				true: z.string().optional().nullable(),
-				branch: z.string().optional().nullable(),
-				commit: z.string().optional().nullable(),
-				config: z.string().optional().nullable(),
-				repo_url: z.string().optional().nullable(),
-				ci_job_url: z.string().optional().nullable(),
-				repository: z.string().optional().nullable(),
-				commit_title: z.string().optional().nullable(),
-				pull_request_id: z.string().optional().nullable(),
-				pull_request_title: z.string().optional().nullable(),
-				commit_author_name: z.string().optional().nullable(),
-				commit_author_image_url: z.string().optional().nullable(),
-				commit_author_email: z.string().optional().nullable(),
-				commit_author_username: z.string().optional().nullable(),
-				pull_request_author_username: z.string().optional().nullable(),
-				pull_request_author_image_url: z.string().optional().nullable(),
-			})
-			.optional()
-			.nullable(),
-		repository_id: numeric.optional().nullable(),
-		started_at: z.string().optional().nullable(),
-		stats: z.record(z.string(), z.unknown()).optional().nullable(),
-	}),
-	'scans.searchScans': z.looseObject({
+	'scans.search': z.looseObject({
 		cursor: z.string().optional().nullable(),
 		scans: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
@@ -2583,7 +2546,7 @@ export const semgrepEndpointOutputSchemas = {
 		dependencies: z.array(z.record(z.string(), z.unknown())),
 		hasMore: z.boolean().optional().nullable(),
 	}),
-	'supplyChain.listLockfilesForDependencies': z.looseObject({
+	'supplyChain.listLockfiles': z.looseObject({
 		cursor: z.string().optional().nullable(),
 		hasMore: z.boolean().optional().nullable(),
 		lockfileSummaries: z
@@ -2591,7 +2554,7 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'supplyChain.listRepositoriesForDependencies': z.looseObject({
+	'supplyChain.listRepositories': z.looseObject({
 		cursor: numeric.optional().nullable(),
 		hasMore: z.boolean().optional().nullable(),
 		repositorySummaries: z
@@ -2604,7 +2567,7 @@ export const semgrepEndpointOutputSchemas = {
 		enabled: z.boolean().optional().nullable(),
 		selfServeEnabled: z.boolean().optional().nullable(),
 	}),
-	'teams.getDeploymentTeam': z.looseObject({
+	'teams.get': z.looseObject({
 		team: z
 			.looseObject({
 				id: z.string().optional().nullable(),
@@ -2623,21 +2586,21 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'teams.listTeamUsers': z.looseObject({
+	'teams.listUsers': z.looseObject({
 		deploymentId: z.string().optional().nullable(),
 		teamId: z.string().optional().nullable(),
 		users: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		limit: z.string().optional().nullable(),
 		cursor: z.string().optional().nullable(),
 	}),
-	'teams.listTeamRepos': z.looseObject({
+	'teams.listRepos': z.looseObject({
 		deploymentId: z.string().optional().nullable(),
 		teamId: z.string().optional().nullable(),
 		repositoryIds: z.array(z.string()).optional().nullable(),
 		limit: z.string().optional().nullable(),
 		cursor: z.string().optional().nullable(),
 	}),
-	'findings.listFindings': z.looseObject({
+	'findings.list': z.looseObject({
 		findings: z.array(
 			z.looseObject({
 				id: z.union([z.string(), numeric]).nullish(),
@@ -2646,7 +2609,7 @@ export const semgrepEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'projects.addProjectTags': z.looseObject({
+	'projects.addTags': z.looseObject({
 		project: z
 			.looseObject({
 				created_at: z.string().optional().nullable(),
@@ -2665,7 +2628,7 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'projects.deleteProjectTags': z.looseObject({
+	'projects.deleteTags': z.looseObject({
 		project: z
 			.looseObject({
 				created_at: z.string().optional().nullable(),
@@ -2684,10 +2647,10 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'projects.deleteProject': z.looseObject({
+	'projects.delete': z.looseObject({
 		project_name: z.string().optional().nullable(),
 	}),
-	'projects.updateProject': z.looseObject({
+	'projects.update': z.looseObject({
 		project: z
 			.looseObject({
 				created_at: z.string().optional().nullable(),
@@ -2706,7 +2669,7 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'projects.toggleProjectManagedScan': z.looseObject({
+	'projects.toggleManagedScan': z.looseObject({
 		project: z
 			.looseObject({
 				created_at: z.string().optional().nullable(),
@@ -2725,7 +2688,7 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'secrets.listSecretsPath': z.looseObject({
+	'secrets.list': z.looseObject({
 		findings: z.array(
 			z.object({
 				id: numeric.or(z.string()).nullish(),
@@ -2769,15 +2732,15 @@ export const semgrepEndpointOutputSchemas = {
 	'ticketing.unlinkTicket': z.looseObject({
 		unlinked_issue_ids: z.array(z.string()).optional().nullable(),
 	}),
-	'triage.bulkTriage': z.looseObject({
+	'triage.apply': z.looseObject({
 		num_triaged: numeric,
 		triaged_issues: z.array(numeric),
 	}),
-	'projects.bulkArchiveProjects': z.looseObject({
+	'projects.archiveMany': z.looseObject({
 		updatedRepoIds: z.array(z.string()).optional().nullable(),
 		errors: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'projects.archiveProject': z.looseObject({
+	'projects.archive': z.looseObject({
 		repo: z
 			.looseObject({
 				id: z.string().optional().nullable(),
@@ -2833,15 +2796,15 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'teams.createDeploymentTeam': z.looseObject({
+	'teams.create': z.looseObject({
 		team: z.record(z.string(), z.unknown()).optional().nullable(),
 	}),
-	'teams.listDeploymentTeams': z.looseObject({
+	'teams.list': z.looseObject({
 		teams: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		cursor: z.string().optional().nullable(),
 	}),
-	'teams.deleteDeploymentTeam': z.record(z.string(), z.unknown()),
-	'teams.updateDeploymentTeam': z.looseObject({
+	'teams.delete': z.record(z.string(), z.unknown()),
+	'teams.update': z.looseObject({
 		team: z.record(z.string(), z.unknown()).optional().nullable(),
 	}),
 	'policies.getDetectionPolicySummary': z.looseObject({
@@ -2902,7 +2865,7 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'reports.getReportFindings': z.looseObject({
+	'reports.getFindings': z.looseObject({
 		findings: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		cursor: z.string().optional().nullable(),
 		total: numeric.optional().nullable(),
@@ -2913,7 +2876,7 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'reports.getFindingsActivityReport': z.looseObject({
+	'reports.getFindingsActivity': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		totalNew: numeric.optional().nullable(),
 		totalFixed: numeric.optional().nullable(),
@@ -2941,55 +2904,55 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'reports.getBacklogByProductReport': z.looseObject({
+	'reports.getBacklogByProduct': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'reports.getBacklogByRuleReport': z.looseObject({
+	'reports.getBacklogByRule': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'reports.getBacklogBySeverityReport': z.looseObject({
+	'reports.getBacklogBySeverity': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'reports.getFindingsByProjectAndProductReport': z.looseObject({
+	'reports.getFindingsByProjectAndProduct': z.looseObject({
 		byProject: z.record(z.string(), z.unknown()).optional().nullable(),
 	}),
-	'reports.getFindingsByProjectAndSeverityReport': z.looseObject({
+	'reports.getFindingsByProjectAndSeverity': z.looseObject({
 		byProject: z.record(z.string(), z.unknown()).optional().nullable(),
 	}),
-	'reports.getFindingsFunnelReport': z.looseObject({
+	'reports.getFindingsFunnel': z.looseObject({
 		allFindings: numeric.optional().nullable(),
 		possiblyExploitable: numeric.optional().nullable(),
 		internetExposed: numeric.optional().nullable(),
 		priorityFindings: numeric.optional().nullable(),
 		byProduct: z.record(z.string(), z.unknown()).optional().nullable(),
 	}),
-	'reports.getGuardrailsActivityReport': z.looseObject({
+	'reports.getGuardrailsActivity': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		totalFixed: numeric.optional().nullable(),
 		totalOpened: numeric.optional().nullable(),
 	}),
-	'reports.getGuardrailsAdoptionReport': z.looseObject({
+	'reports.getGuardrailsAdoption': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		totalShownToDeveloper: numeric.optional().nullable(),
 		totalOpened: numeric.optional().nullable(),
 	}),
-	'reports.getMalwareFirewallBlockedMalDepsByAdvisoryReport': z.looseObject({
+	'reports.getMalwareFirewallBlockedMalDepsByAdvisory': z.looseObject({
 		rows: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		cursor: z.string().optional().nullable(),
 	}),
-	'reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystemReport':
+	'reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystem':
 		z.looseObject({
 			rows: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 			cursor: z.string().optional().nullable(),
 		}),
-	'reports.getMalwareFirewallBlockedMalDepsByEcosystemReport': z.looseObject({
+	'reports.getMalwareFirewallBlockedMalDepsByEcosystem': z.looseObject({
 		rows: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		cursor: z.string().optional().nullable(),
 	}),
-	'reports.getMalwareFirewallScanActivityReport': z.looseObject({
+	'reports.getMalwareFirewallScanActivity': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'reports.getMalwareFirewallSummaryReport': z.looseObject({
+	'reports.getMalwareFirewallSummary': z.looseObject({
 		thisPeriod: z
 			.looseObject({
 				totalScans: numeric.optional().nullable(),
@@ -3007,21 +2970,21 @@ export const semgrepEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'reports.getMedianOpenAgeByProductReport': z.looseObject({
+	'reports.getMedianOpenAgeByProduct': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'reports.getMedianOpenAgeBySeverityReport': z.looseObject({
+	'reports.getMedianOpenAgeBySeverity': z.looseObject({
 		buckets: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'scans.listScans': z.looseObject({
+	'scans.list': z.looseObject({
 		scans: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		cursor: z.string().optional().nullable(),
 	}),
-	'scans.retryScans': z.looseObject({
+	'scans.retry': z.looseObject({
 		tasks: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		errors: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 	}),
-	'scans.getScanV2': z.looseObject({
+	'scans.get': z.looseObject({
 		scan: z
 			.looseObject({
 				id: z.string().optional().nullable(),

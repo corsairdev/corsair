@@ -6,28 +6,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'projects.getProject': {
+	'projects.get': {
 		method: 'GET',
 		path: '/api/v1/deployments/{deploymentSlug}/projects/{projectName}',
 		description: 'Get project details',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'projects.listProjects': {
+	'projects.list': {
 		method: 'GET',
 		path: '/api/v1/deployments/{deploymentSlug}/projects',
 		description: 'List all projects',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'scans.getScan': {
-		method: 'GET',
-		path: '/api/v1/deployments/{deploymentId}/scan/{scanId}',
-		description: 'Get scan details',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'scans.searchScans': {
+	'scans.search': {
 		method: 'POST',
 		path: '/api/v1/deployments/{deploymentId}/scans/search',
 		description: 'List scans (beta)',
@@ -41,14 +34,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'supplyChain.listLockfilesForDependencies': {
+	'supplyChain.listLockfiles': {
 		method: 'POST',
 		path: '/api/v1/deployments/{deploymentId}/dependencies/repositories/{repositoryId}/lockfiles',
 		description: 'List lockfiles in a given repository with dependencies',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'supplyChain.listRepositoriesForDependencies': {
+	'supplyChain.listRepositories': {
 		method: 'POST',
 		path: '/api/v1/deployments/{deploymentId}/dependencies/repositories',
 		description: 'List repositories with dependencies',
@@ -62,70 +55,70 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.getDeploymentTeam': {
+	'teams.get': {
 		method: 'GET',
 		path: '/api/permissions/v2/deployments/{deploymentId}/teams/{teamId}',
 		description: 'Get a deployment RBAC team',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.listTeamUsers': {
+	'teams.listUsers': {
 		method: 'GET',
 		path: '/api/permissions/v2/deployments/{deploymentId}/teams/{teamId}/members',
 		description: "List an RBAC team's users",
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.listTeamRepos': {
+	'teams.listRepos': {
 		method: 'GET',
 		path: '/api/permissions/v2/deployments/{deploymentId}/teams/{teamId}/repos',
 		description: "List an RBAC team's projects",
 		riskLevel: 'read',
 		empty: false,
 	},
-	'findings.listFindings': {
+	'findings.list': {
 		method: 'GET',
 		path: '/api/v1/deployments/{deploymentSlug}/findings',
 		description: 'List code, supply chain, or AI-powered detection findings',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'projects.addProjectTags': {
+	'projects.addTags': {
 		method: 'PUT',
 		path: '/api/v1/deployments/{deploymentSlug}/projects/{projectName}/tags',
 		description: 'Add tags to project',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'projects.deleteProjectTags': {
+	'projects.deleteTags': {
 		method: 'DELETE',
 		path: '/api/v1/deployments/{deploymentSlug}/projects/{projectName}/tags',
 		description: 'Remove tags from project',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'projects.deleteProject': {
+	'projects.delete': {
 		method: 'DELETE',
 		path: '/api/v1/deployments/{deploymentSlug}/projects/{projectName}',
 		description: 'Delete project',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'projects.updateProject': {
+	'projects.update': {
 		method: 'PATCH',
 		path: '/api/v1/deployments/{deploymentSlug}/projects/{projectName}',
 		description: 'Update project details',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'projects.toggleProjectManagedScan': {
+	'projects.toggleManagedScan': {
 		method: 'PATCH',
 		path: '/api/v1/deployments/{deploymentSlug}/projects/{projectName}/managed-scan',
 		description: 'Toggle Managed Scans for a project',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'secrets.listSecretsPath': {
+	'secrets.list': {
 		method: 'GET',
 		path: '/api/v1/deployments/{deploymentId}/secrets',
 		description: 'List secrets',
@@ -174,49 +167,49 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'triage.bulkTriage': {
+	'triage.apply': {
 		method: 'POST',
 		path: '/api/v1/deployments/{deploymentSlug}/triage',
 		description: 'Bulk triage',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'projects.bulkArchiveProjects': {
+	'projects.archiveMany': {
 		method: 'POST',
 		path: '/api/agent/deployments/{deploymentId}/repos/_archive',
 		description: 'Bulk archive projects',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'projects.archiveProject': {
+	'projects.archive': {
 		method: 'POST',
 		path: '/api/agent/deployments/{deploymentId}/repos/{repoId}/archive',
 		description: 'Archive project',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'teams.createDeploymentTeam': {
+	'teams.create': {
 		method: 'POST',
 		path: '/api/permissions/v2/deployments/{deploymentId}/teams',
 		description: 'Create a deployment RBAC team',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'teams.listDeploymentTeams': {
+	'teams.list': {
 		method: 'POST',
 		path: '/api/permissions/v2/deployments/{deploymentId}/teams/list',
 		description: 'List deployment teams',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'teams.deleteDeploymentTeam': {
+	'teams.delete': {
 		method: 'DELETE',
 		path: '/api/permissions/v2/deployments/{deploymentId}/teams/{teamId}',
 		description: 'Delete a deployment RBAC team',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'teams.updateDeploymentTeam': {
+	'teams.update': {
 		method: 'PATCH',
 		path: '/api/permissions/v2/deployments/{deploymentId}/teams/{teamId}',
 		description: 'Update a deployment RBAC team',
@@ -279,77 +272,77 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getReportFindings': {
+	'reports.getFindings': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/findings',
 		description: 'Get report findings',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getFindingsActivityReport': {
+	'reports.getFindingsActivity': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/activity',
 		description: 'Get findings activity report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getBacklogByProductReport': {
+	'reports.getBacklogByProduct': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/backlog/by-product',
 		description: 'Get backlog by product report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getBacklogByRuleReport': {
+	'reports.getBacklogByRule': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/backlog/by-rule',
 		description: 'Get backlog by rule report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getBacklogBySeverityReport': {
+	'reports.getBacklogBySeverity': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/backlog/by-severity',
 		description: 'Get backlog by severity report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getFindingsByProjectAndProductReport': {
+	'reports.getFindingsByProjectAndProduct': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/by-project/by-product',
 		description: 'Get findings by project and product report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getFindingsByProjectAndSeverityReport': {
+	'reports.getFindingsByProjectAndSeverity': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/by-project/by-severity',
 		description: 'Get findings by project and severity report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getFindingsFunnelReport': {
+	'reports.getFindingsFunnel': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/funnel',
 		description: 'Get findings funnel report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getGuardrailsActivityReport': {
+	'reports.getGuardrailsActivity': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/guardrails-activity',
 		description: 'Get guardrails activity report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getGuardrailsAdoptionReport': {
+	'reports.getGuardrailsAdoption': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/guardrails-adoption',
 		description: 'Get guardrails adoption report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getMalwareFirewallBlockedMalDepsByAdvisoryReport': {
+	'reports.getMalwareFirewallBlockedMalDepsByAdvisory': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/malware-firewall/blocked-mal-deps/by-advisory',
 		description:
@@ -357,7 +350,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystemReport': {
+	'reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystem': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/malware-firewall/blocked-mal-deps/by-dep-version-and-ecosystem',
 		description:
@@ -365,7 +358,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getMalwareFirewallBlockedMalDepsByEcosystemReport': {
+	'reports.getMalwareFirewallBlockedMalDepsByEcosystem': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/malware-firewall/blocked-mal-deps/by-ecosystem',
 		description:
@@ -373,49 +366,49 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getMalwareFirewallScanActivityReport': {
+	'reports.getMalwareFirewallScanActivity': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/malware-firewall/scan-activity',
 		description: 'Get Malware Firewall scan activity report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getMalwareFirewallSummaryReport': {
+	'reports.getMalwareFirewallSummary': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/malware-firewall/summary',
 		description: 'Get Malware Firewall summary report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getMedianOpenAgeByProductReport': {
+	'reports.getMedianOpenAgeByProduct': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/median-open-age/by-product',
 		description: 'Get median open age by product report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'reports.getMedianOpenAgeBySeverityReport': {
+	'reports.getMedianOpenAgeBySeverity': {
 		method: 'POST',
 		path: '/api/reporting/{deploymentId}/reports/median-open-age/by-severity',
 		description: 'Get median open age by severity report',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'scans.listScans': {
+	'scans.list': {
 		method: 'POST',
 		path: '/api/v2/deployments/{deploymentId}/projects/{projectId}/scans/list',
 		description: 'List scans',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'scans.retryScans': {
+	'scans.retry': {
 		method: 'POST',
 		path: '/api/v2/deployments/{deploymentId}/scans/retry',
 		description: 'Retry failed Managed Scans',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'scans.getScanV2': {
+	'scans.get': {
 		method: 'GET',
 		path: '/api/v2/deployments/{deploymentId}/scans/{scanId}',
 		description: 'Get scan',
