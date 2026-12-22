@@ -19,7 +19,7 @@ const app = createCorsair({
 const result = await app.octopusdeploy.api.users.current({});
 ```
 
-Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginated resources, advance skip by take. Supply IDs from the same space when deploying. A deployment can run production scripts. Inspect tasks before retrying a timed-out deployment. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action.
+Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginated resources, advance skip by take. Supply IDs from the same space when deploying. A deployment can run production scripts. Inspect tasks before retrying a timed-out deployment.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
 
 [API reference](https://octopus.com/docs/api-and-integration/api/how-to-create-an-api-key)
 
@@ -72,7 +72,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `tagSets.get` | read | Get a Tag Set by ID. |
 | `tasks.list` | read | List all of the tasks in the supplied Octopus Deploy Space. |
 | `tasks.get` | read | Get a single Task by ID. |
-| `teams.list` | read | Lists all of the Teams in the system or Octopus Deploy Space (if provided). |
+| `teams.list` | read | List teams in the specified space. |
 | `teams.get` | read | Get a Team by ID. |
 | `tenants.list` | read | Lists all of the tenants in the supplied Octopus Deploy Space. |
 | `tenants.get` | read | Get a tenant by it's Id. |
@@ -114,7 +114,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `servertaskapprovals.listApprovals` | read | Get a list of all approvals for a server task approval. |
 | `servertaskapprovals.createApproval` | destructive | Create a new Approval. |
 | `artifacts.create` | write | Creates a new artifact. |
-| `artifacts.update` | write | Modify an existing artifact. |
+| `artifacts.update` | destructive | Modify an existing artifact. |
 | `artifacts.delete` | destructive | Delete an existing Artifact. |
 | `artifacts.getContent` | read | Get the content associated with an artifact. Returns a file. |
 | `artifacts.updateContent` | destructive | Sets the content associated with an artifact. |
@@ -164,7 +164,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `deploymenttargettags.deleteDeploymentTargetTag` | destructive | Delete a DeploymentTargetTag. |
 | `environments.create` | destructive | Create a new environment. |
 | `environments.getAllEnvironments` | read | Lists the name and ID of all of the environments in the supplied Space. |
-| `environments.sortEnvironments` | write | Takes an array of environment IDs as the request body, uses the order of items in the array to sort the environments on the server. |
+| `environments.sortEnvironments` | destructive | Takes an array of environment IDs as the request body, uses the order of items in the array to sort the environments on the server. |
 | `environments.getSummary` | read | List all environments, including a summary of machine information. |
 | `environments.getSummaryV` | read | List all environments, including a summary of machine information. |
 | `environments.getV` | read | List Static, Parent and Ephemeral Environments in the supplied Octopus Deploy Space. |
@@ -195,7 +195,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `insights.getReports` | read | Returns a paginated list of the Insights Reports in the supplied Octopus Deploy Space. |
 | `insights.createReport` | write | Creates a new Insights Report. |
 | `insights.getReport` | read | Get an Insights Report by ID. |
-| `insights.updateReport` | write | Updates an existing Insights Report. |
+| `insights.updateReport` | destructive | Updates an existing Insights Report. |
 | `insights.deleteReport` | destructive | Deletes an existing Insights Report. |
 | `interruptions.getResponsibleUser` | read | Get the User that is currently responsible for this Interruption (if any). |
 | `interruptions.takeResponsibility` | write | Only users in one of the responsible teams on this interruption can take responsibility for it. |
@@ -300,8 +300,8 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `subscriptions.delete` | destructive | Delete an existing Subscription. |
 | `tagSets.create` | write | Create a new Tag Set. |
 | `tagSets.getAllTagSets` | read | Lists the details of all of the Tag Sets in the supplied Octopus Deploy Space. |
-| `tagSets.sortTagSets` | write | Takes an array of tag set IDs as the request body, uses the order of items in the array to sort the tag sets on the server. |
-| `tagSets.update` | write | Modify an existing Tag Set. |
+| `tagSets.sortTagSets` | destructive | Takes an array of tag set IDs as the request body, uses the order of items in the array to sort the tag sets on the server. |
+| `tagSets.update` | destructive | Modify an existing Tag Set. |
 | `tagSets.delete` | destructive | Delete an existing Tag Set. |
 | `tasks.createServerTask` | destructive | Create a new Task. |
 | `tasks.rerunServerTask` | destructive | Note that deployment tasks cannot be re-run. |
@@ -319,7 +319,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `teams.update` | destructive | The Everyone Team is treated as a special case and its members and external groups may not be changed. |
 | `teams.delete` | destructive | Delete an existing Team. |
 | `teams.getScopedUserRoles` | read | List all the Scoped User Roles for the Team. |
-| `tenants.create` | write | Creates a new Tenant, optionally cloning an existing tenant if the clone query string parameter is provided. |
+| `tenants.create` | write | Create a tenant in the specified space. |
 | `tenants.getAllTenants` | read | Lists all of the tenants in the supplied Octopus Deploy Space. |
 | `tenants.getStatus` | read | If multi-tenancy is enabled, \"Enabled\" will be true, otherwise it will be false. |
 | `tenants.testTenantTag` | read | Check tenants for matching tags. |
@@ -346,7 +346,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `workerPools.create` | destructive | Create a new Worker Pool. |
 | `workerPools.getAllWorkerPools` | read | Lists the name and ID of of the Worker Pools in the supplied Octopus Deploy Space. |
 | `workerPools.getDynamicWorkerTypes` | read | Returns a list of the available Worker Types for the Dynamic Worker Pool. |
-| `workerPools.sortWorkerPools` | write | Takes an array of work pool IDs as the request body, uses the order of items in the array to sort the worker pools on the server. |
+| `workerPools.sortWorkerPools` | destructive | Takes an array of work pool IDs as the request body, uses the order of items in the array to sort the worker pools on the server. |
 | `workerPools.getSummary` | read | Lists all worker pools, including a summary of machine information. |
 | `workerPools.getSupportedTypes` | read | Lists the available Worker Pool types. |
 | `workerPools.update` | destructive | Updates an existing worker pool. |

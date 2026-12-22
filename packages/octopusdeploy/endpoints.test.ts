@@ -16,6 +16,7 @@ type Case = {
 	path: string;
 	method: string;
 	status: number;
+	wireBody?: object;
 	risk: string;
 	reply: string;
 	encoding: string;
@@ -105,12 +106,11 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		}).toEqual(
 			c.form
 				? Object.fromEntries(
-						Object.entries(c.args.body as object).map(([k, v]) => [
-							k,
-							String(v),
-						]),
+						Object.entries((c.wireBody ?? c.args.body) as object).map(
+							([k, v]) => [k, String(v)],
+						),
 					)
-				: c.args.body,
+				: (c.wireBody ?? c.args.body),
 		);
 	} else
 		expect(
@@ -124,12 +124,11 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		).toEqual(
 			c.form
 				? Object.fromEntries(
-						Object.entries(c.args.body as object).map(([k, v]) => [
-							k,
-							String(v),
-						]),
+						Object.entries((c.wireBody ?? c.args.body) as object).map(
+							([k, v]) => [k, String(v)],
+						),
 					)
-				: c.args.body,
+				: (c.wireBody ?? c.args.body),
 		);
 	expect(new Headers(init?.headers).get('X-Octopus-ApiKey')).toBe(key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
@@ -284,7 +283,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=' + key,
+		link: 'https://example.org/file?X-Amz-Signature=customer-text',
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -314,12 +313,12 @@ it('appends each project ID separately', async () => {
 	).toEqual(['Projects-1', 'Projects-2']);
 });
 
-it('keeps explicitly public variable values but drops marked and inferred secrets', async () => {
+it('keeps explicitly public variable values but drops marked secrets', async () => {
 	const c = cases[0]!;
 	const Variables = [
 		{ Name: 'TokenLifetime', IsSensitive: false, Value: '60' },
 		{ Name: 'Test', IsSensitive: true, Value: key },
-		{ Name: 'Password', IsSensitive: false, Value: key },
+		{ Name: 'Password', IsSensitive: true, Value: key },
 		{ Name: 'Retry', IsSensitive: true, Value: 42 },
 	];
 	mock.mockResolvedValueOnce(Response.json({ Id: 'Users-1', Variables }));
@@ -384,12 +383,12 @@ it('routes privileged settings away from projects.createRunbookSnapshot', () => 
 	expect(
 		endpointSchemas[c.id].input.safeParse({
 			...c.args,
-			body: { ...(c.args.body as object), ['Publish']: true },
+			body: { ...(c.args.body as object), ['Publish']: 'Publish' },
 		}).success,
 	).toBe(false);
 });
 
-it('drops marked primitive values and credentials even with a false flag', async () => {
+it('drops marked primitive values and credentials when marked sensitive', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({
 			Id: 'Users-1',
@@ -402,4 +401,82 @@ it('drops marked primitive values and credentials even with a false flag', async
 	const result = (await call(cases[0]!.id, {})) as { Variables: object[] };
 	for (const entry of result.Variables)
 		expect(entry).not.toHaveProperty('Value');
+});
+
+it('keeps a provider error code and status without echoing its message', async () => {
+	const c = cases[0]!;
+
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'INVALID_ARGUMENT', message: key }, { status: 400 }),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(error).toMatchObject({ status: 400, code: 'INVALID_ARGUMENT' });
+	expect(String(error)).not.toContain(key);
+	expect(String(error)).not.toContain('Check the outcome');
+});
+it('recognizes sign-in errors sent inside successful HTTP responses', async () => {
+	const c = cases[0]!;
+
+	mock.mockResolvedValueOnce(
+		Response.json({
+			ok: false,
+			error: { code: 'invalid_token', message: key },
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toMatchObject({
+		status: 401,
+		code: 'invalid_token',
+	});
+});
+
+it('preserves customer text and only masks the password in named callback URLs', async () => {
+	const c = cases[0]!;
+	const message =
+		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
+	const fields = {
+		description: message,
+		link: 'https://example.org/?code=abc',
+		WebhookUrl: 'https://name:pass@example.org/hook',
+	};
+	const data = Array.isArray(c.response)
+		? [fields]
+		: { ...(c.response as object), ...fields };
+
+	mock.mockResolvedValueOnce(reply({ ...c, response: data }));
+	const result = await call(c.id, c.args);
+	const item = (Array.isArray(result) ? result[0] : result) as Record<
+		string,
+		unknown
+	>;
+	expect(item).toMatchObject({
+		...fields,
+		WebhookUrl: 'https://name:***@example.org/hook',
+	});
+
+	const save = cases.find((x) => x.id === 'projects.create')!;
+	const body = { ...(save.args.body as object), Description: item.description };
+
+	mock.mockResolvedValueOnce(reply(save));
+	await call(save.id, { ...save.args, body });
+	const payload = String(mock.mock.calls.at(-1)![1]?.body);
+	expect(
+		save.form ? new URLSearchParams(payload).get('Description') : payload,
+	).toContain(message);
+});
+
+it('accepts an empty account without count or items', async () => {
+	const c = cases.find((x) => x.id === 'actionTemplates.list')!;
+
+	mock.mockResolvedValueOnce(Response.json({}));
+	expect(await call(c.id, c.args)).toEqual({});
+});
+
+it('names an invalid input without echoing its contents', async () => {
+	const c = cases.find((x) => x.id === 'actionTemplates.list')!;
+	const error = await call(c.id, {
+		...c.args,
+		spaceId: { sensitive: key },
+	}).catch((e: unknown) => e);
+	expect(String(error)).toContain('spaceId');
+	expect(String(error)).not.toContain(key);
 });

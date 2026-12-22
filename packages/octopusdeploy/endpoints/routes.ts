@@ -538,8 +538,7 @@ export const routes = {
 		path: '/api/{spaceId}/teams',
 		method: 'GET',
 		riskLevel: 'read',
-		description:
-			'Lists all of the Teams in the system or Octopus Deploy Space (if provided).',
+		description: 'List teams in the specified space.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1016,7 +1015,7 @@ export const routes = {
 	'artifacts.update': {
 		path: '/api/{spaceId}/artifacts/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Modify an existing artifact.',
 		fixed: {},
 		status: 200,
@@ -1581,7 +1580,7 @@ export const routes = {
 	'environments.sortEnvironments': {
 		path: '/api/{spaceId}/environments/sortorder',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Takes an array of environment IDs as the request body, uses the order of items in the array to sort the environments on the server.',
 		fixed: {},
@@ -1936,7 +1935,7 @@ export const routes = {
 	'insights.updateReport': {
 		path: '/api/{spaceId}/insights/reports/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Updates an existing Insights Report.',
 		fixed: {},
 		status: 200,
@@ -3126,7 +3125,7 @@ export const routes = {
 	'tagSets.sortTagSets': {
 		path: '/api/{spaceId}/tagsets/sortorder',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Takes an array of tag set IDs as the request body, uses the order of items in the array to sort the tag sets on the server.',
 		fixed: {},
@@ -3138,7 +3137,7 @@ export const routes = {
 	'tagSets.update': {
 		path: '/api/{spaceId}/tagsets/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Modify an existing Tag Set.',
 		fixed: {},
 		status: 200,
@@ -3342,8 +3341,7 @@ export const routes = {
 		path: '/api/{spaceId}/tenants',
 		method: 'POST',
 		riskLevel: 'write',
-		description:
-			'Creates a new Tenant, optionally cloning an existing tenant if the clone query string parameter is provided.',
+		description: 'Create a tenant in the specified space.',
 		fixed: {},
 		status: 201,
 		form: false,
@@ -3647,7 +3645,7 @@ export const routes = {
 	'workerPools.sortWorkerPools': {
 		path: '/api/{spaceId}/workerpools/sortorder',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Takes an array of work pool IDs as the request body, uses the order of items in the array to sort the worker pools on the server.',
 		fixed: {},
