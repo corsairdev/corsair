@@ -202,7 +202,14 @@ export async function send(
 		if (acceptsEmpty.includes(id)) {
 			if (response.status === 204 || !response.body) return null;
 			const raw = await read(response);
-			return raw.trim() ? sanitize(JSON.parse(raw)) : null;
+			if (!raw.trim()) return null;
+			const parsed = JSON.parse(raw);
+			if (
+				(parsed?.failed > 0 && parsed.succeeded === 0) ||
+				(parsed?.failures > 0 && parsed.success === 0)
+			)
+				return;
+			return sanitize(parsed);
 		}
 		const format = String(route.reply);
 		if (

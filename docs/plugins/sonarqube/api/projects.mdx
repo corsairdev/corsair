@@ -1,7 +1,7 @@
 ---
 title: "SonarQube API: Projects"
 sidebarTitle: "Projects"
-description: "SonarQube API reference for Projects: 10 `sonarqube.api.*` operations with input and output types."
+description: "SonarQube API reference for Projects: 11 `sonarqube.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every
 
 `projects.bulkDelete`
 
-Bulk delete.
+Delete one or several projects.
 
 **Risk:** `destructive`
 
@@ -56,7 +56,7 @@ await corsair.sonarqube.api.projects.bulkDelete({
 
 `projects.create`
 
-Create for projects.
+Create a project. Use projects.createWithVisibility for visibility.
 
 **Risk:** `write`
 
@@ -95,11 +95,54 @@ await corsair.sonarqube.api.projects.create({
 
 ---
 
+## createWithVisibility
+
+`projects.createWithVisibility`
+
+Create a project. Can change visibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.projects.createWithVisibility({
+	body: { name: 'sample', project: 'sample', visibility: 'private' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mainBranch?: string,
+  name: string,
+  newCodeDefinitionType?: string,
+  newCodeDefinitionValue?: string,
+  project: string,
+  visibility?: private | public
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
 ## delete
 
 `projects.delete`
 
-Delete for projects.
+Delete a project.
 
 **Risk:** `destructive`
 
@@ -137,7 +180,7 @@ await corsair.sonarqube.api.projects.delete({
 
 `projects.exportFindings`
 
-Export findings.
+Export all findings (issues and hotspots) of a specific project branch.
 
 **Risk:** `read`
 
@@ -164,7 +207,7 @@ await corsair.sonarqube.api.projects.exportFindings({ project: 'sample' });
 
 `projects.getContainsAiCode`
 
-Get contains ai code.
+Get whether a project contains AI code or not.
 
 **Risk:** `read`
 
@@ -189,7 +232,7 @@ await corsair.sonarqube.api.projects.getContainsAiCode({ project: 'sample' });
 
 `projects.licenseUsage`
 
-License usage.
+Help admins to understand how much each project affects the total number of lines of code.
 
 **Risk:** `read`
 
@@ -209,7 +252,7 @@ await corsair.sonarqube.api.projects.licenseUsage({});
 
 `projects.search`
 
-Search for projects.
+Search for projects or views to administrate them.
 
 **Risk:** `read`
 
@@ -276,9 +319,9 @@ await corsair.sonarqube.api.projects.search({ organization: 'confirm', p: 1, ps:
 
 `projects.setContainsAiCode`
 
-Set contains ai code.
+Sets if the project passed as parameter contains or not AI code according to the value of the contains_ai_code parameter.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sonarqube.api.projects.setContainsAiCode({
@@ -315,7 +358,7 @@ await corsair.sonarqube.api.projects.setContainsAiCode({
 
 `projects.updateKey`
 
-Update key.
+Update a project all its sub-components keys.
 
 **Risk:** `write`
 
@@ -354,7 +397,7 @@ await corsair.sonarqube.api.projects.updateKey({
 
 `projects.updateVisibility`
 
-Update visibility.
+Updates visibility of a project, application or a portfolio.
 
 **Risk:** `destructive`
 

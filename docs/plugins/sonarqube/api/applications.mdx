@@ -1,7 +1,7 @@
 ---
 title: "SonarQube API: Applications"
 sidebarTitle: "Applications"
-description: "SonarQube API reference for Applications: 10 `sonarqube.api.*` operations with input and output types."
+description: "SonarQube API reference for Applications: 11 `sonarqube.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every
 
 `applications.addProject`
 
-Add project.
+Add a project to an application.
 
 **Risk:** `write`
 
@@ -52,7 +52,7 @@ await corsair.sonarqube.api.applications.addProject({
 
 `applications.create`
 
-Create for applications.
+Create a new application. Use applications.createWithVisibility for visibility.
 
 **Risk:** `write`
 
@@ -93,9 +93,9 @@ await corsair.sonarqube.api.applications.create({
 
 `applications.createBranch`
 
-Create branch.
+Create a new branch on a given application.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sonarqube.api.applications.createBranch({
@@ -135,11 +135,52 @@ await corsair.sonarqube.api.applications.createBranch({
 
 ---
 
+## createWithVisibility
+
+`applications.createWithVisibility`
+
+Create a new application. Can change visibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.applications.createWithVisibility({
+	body: { description: 'sample', name: 'sample', visibility: 'private' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  key?: string,
+  name: string,
+  visibility?: private | public
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
 ## delete
 
 `applications.delete`
 
-Delete for applications.
+Delete an application definition.
 
 **Risk:** `destructive`
 
@@ -177,7 +218,7 @@ await corsair.sonarqube.api.applications.delete({
 
 `applications.deleteBranch`
 
-Delete branch.
+Delete a branch on a given application.
 
 **Risk:** `destructive`
 
@@ -216,7 +257,7 @@ await corsair.sonarqube.api.applications.deleteBranch({
 
 `applications.removeProject`
 
-Remove project.
+Remove a project from an application Requires 'Administrator' permission on the application.
 
 **Risk:** `destructive`
 
@@ -255,7 +296,7 @@ await corsair.sonarqube.api.applications.removeProject({
 
 `applications.setTags`
 
-Set tags.
+Set tags on a application.
 
 **Risk:** `destructive`
 
@@ -294,7 +335,7 @@ await corsair.sonarqube.api.applications.setTags({
 
 `applications.show`
 
-Show for applications.
+Returns an application and its associated projects.
 
 **Risk:** `read`
 
@@ -320,7 +361,7 @@ await corsair.sonarqube.api.applications.show({ application: 'sample' });
 
 `applications.update`
 
-Update for applications.
+Update an application.
 
 **Risk:** `write`
 
@@ -360,7 +401,7 @@ await corsair.sonarqube.api.applications.update({
 
 `applications.updateBranch`
 
-Update branch.
+Update a branch on a given application.
 
 **Risk:** `write`
 
