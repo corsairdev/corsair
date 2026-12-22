@@ -1,11 +1,4 @@
 export const routes = {
-	'bot.getBotInfo': {
-		method: 'GET',
-		path: '/v2/bot/info',
-		riskLevel: 'read',
-		description: 'Get bot info.',
-		empty: false,
-	},
 	'bot.getWebhookEndpoint': {
 		method: 'GET',
 		path: '/v2/bot/channel/webhook/endpoint',
@@ -25,21 +18,6 @@ export const routes = {
 		path: '/v2/bot/channel/webhook/test',
 		riskLevel: 'destructive',
 		description: 'Test webhook endpoint.',
-		empty: false,
-	},
-	'messages.replyMessage': {
-		method: 'POST',
-		path: '/v2/bot/message/reply',
-		riskLevel: 'destructive',
-		description: 'Send reply message.',
-		empty: false,
-	},
-	'messages.pushMessage': {
-		method: 'POST',
-		path: '/v2/bot/message/push',
-		riskLevel: 'destructive',
-		description:
-			'Sends a message to a user, group chat, or multi-person chat at any time.',
 		empty: false,
 	},
 	'messages.multicast': {
@@ -368,14 +346,6 @@ export const routes = {
 		description: 'Unlink rich menus from multiple users.',
 		empty: false,
 	},
-	'bot.richMenuBatch': {
-		method: 'POST',
-		path: '/v2/bot/richmenu/batch',
-		riskLevel: 'destructive',
-		description:
-			'You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.',
-		empty: false,
-	},
 	'menus.validateRichMenuBatchRequest': {
 		method: 'POST',
 		path: '/v2/bot/richmenu/validate/batch',
@@ -395,7 +365,7 @@ export const routes = {
 	'messages.markMessagesAsRead': {
 		method: 'POST',
 		path: '/v2/bot/message/markAsRead',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Mark messages from users as read.',
 		empty: false,
 	},
@@ -430,7 +400,7 @@ export const routes = {
 	'bot.createCoupon': {
 		method: 'POST',
 		path: '/v2/bot/coupon',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Create a new coupon. Define coupon details such as type, title, and validity period.',
 		empty: false,
@@ -460,7 +430,7 @@ export const routes = {
 	'bot.markMessagesAsReadByToken': {
 		method: 'POST',
 		path: '/v2/bot/chat/markAsRead',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Mark messages from users as read by token.',
 		empty: false,
 	},
@@ -489,7 +459,7 @@ export const routes = {
 	'files.uploadRichMenu': {
 		method: 'POST',
 		path: '/v2/bot/richmenu/{richMenuId}/content',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Upload PNG or JPEG artwork for a rich menu.',
 		empty: false,
 	},
@@ -498,6 +468,36 @@ export const routes = {
 		path: '/v2/bot/message/{messageId}/content/transcoding',
 		riskLevel: 'read',
 		description: 'Check media preparation status.',
+		empty: false,
+	},
+	'bot.getInfo': {
+		method: 'GET',
+		path: '/v2/bot/info',
+		riskLevel: 'read',
+		description: 'Get bot info.',
+		empty: false,
+	},
+	'messages.reply': {
+		method: 'POST',
+		path: '/v2/bot/message/reply',
+		riskLevel: 'destructive',
+		description: 'Send reply message.',
+		empty: false,
+	},
+	'messages.push': {
+		method: 'POST',
+		path: '/v2/bot/message/push',
+		riskLevel: 'destructive',
+		description:
+			'Sends a message to a user, group chat, or multi-person chat at any time.',
+		empty: false,
+	},
+	'menus.applyBatch': {
+		method: 'POST',
+		path: '/v2/bot/richmenu/batch',
+		riskLevel: 'destructive',
+		description:
+			'You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.',
 		empty: false,
 	},
 } as const;

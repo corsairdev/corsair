@@ -120,7 +120,7 @@ it.each(cases)(
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'bot.getBotInfo') =>
+	const resolve = (s: object, keys?: object, op = 'bot.getInfo') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -183,7 +183,7 @@ it('returns the LINE request ID for progress checks', async () => {
 	expect(await call(c.id, c.args)).toMatchObject({ requestId: 'req-1' });
 });
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
-	const c = cases.find((x) => x.id === 'bot.getBotInfo')!;
+	const c = cases.find((x) => x.id === 'bot.getInfo')!;
 	const content = {
 		description: 'sample',
 		request_body: 'request',
@@ -220,7 +220,7 @@ it('runs the Connect read with a temporary stored account', async () => {
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
 		mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
-		expect(await account.api.bot.getBotInfo({})).toBeDefined();
+		expect(await account.api.bot.getInfo({})).toBeDefined();
 	} finally {
 		cleanup();
 	}
@@ -228,7 +228,7 @@ it('runs the Connect read with a temporary stored account', async () => {
 it('rejects a malformed credential without echoing it', async () => {
 	const bad = key + '\ninvalid';
 	const account = createCorsair({ plugins: [line({ key: bad })] }).line;
-	const error = await account.api.bot.getBotInfo({}).catch((e: unknown) => e);
+	const error = await account.api.bot.getInfo({}).catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();

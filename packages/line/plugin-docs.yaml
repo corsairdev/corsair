@@ -8,27 +8,27 @@ connect:
   fields:
     api_key: {"required": true, "label": "Channel access token from LINE Developers, Messaging API"}
   check:
-    op: bot.getBotInfo
+    op: bot.getInfo
     args: {}
 overviewNote: |
-  Open your Messaging API channel in LINE Developers. Copy its channel access token into key. Connect calls getBotInfo for the channel. Use the returned continuation token in start for follower and membership pages. Use channel-specific user IDs. Broadcast targets all eligible followers. Only send to users who have consented. Save requestId from send and rich menu operations to poll their progress. Downloads use base64 and preserve the content type. The media endpoint limits downloads to 25 MiB. Set webhook_signature to the channel secret in Basic settings. The receiver verifies X-Line-Signature using HMAC-SHA256 on the raw bytes. A batch may contain several event types or no events for a URL check. The handler reports the batch size, event types and opaque webhook, source and message IDs. Deduplicate retries before acting. See the [API reference](https://developers.line.biz/en/reference/messaging-api/).
+  Open your Messaging API channel in LINE Developers. Copy its channel access token into key. Connect calls bot.getInfo for the channel. Use the returned continuation token in start for follower and membership pages. Use channel-specific user IDs. Broadcast targets all eligible followers. Only send to users who have consented. Save requestId from send and rich menu operations to poll their progress. Downloads use base64 and preserve the content type. The media endpoint limits downloads to 25 MiB. Set webhook_signature to the channel secret in Basic settings. The receiver verifies X-Line-Signature using HMAC-SHA256 on the raw bytes. A batch may contain several event types or no events for a URL check. The handler reports the batch size, event types and opaque webhook, source and message IDs. Deduplicate retries before acting. See the [API reference](https://developers.line.biz/en/reference/messaging-api/).
 examples:
   read:
-    path: bot.getBotInfo
+    path: bot.getInfo
     title: "Get bot info."
     args: {}
 apiExamples:
-  bot.getBotInfo:
+  bot.getInfo:
     args: {}
   bot.getWebhookEndpoint:
     args: {}
   bot.setWebhookEndpoint:
-    args: {"body": {"endpoint": "sample"}}
+    args: {"body": {"endpoint": "https://example.org/line/events"}}
   bot.testWebhookEndpoint:
     args: {"body": {}}
-  messages.replyMessage:
-    args: {"body": {"replyToken": "sample", "messages": [{"type": "sample"}]}}
-  messages.pushMessage:
+  messages.reply:
+    args: {"body": {"replyToken": "sample", "messages": [{"type": "text", "text": "Your order is ready."}]}}
+  messages.push:
     args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}], "to": "U0123456789abcdef0123456789abcdef"}}
   messages.multicast:
     args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}], "to": ["U0123456789abcdef0123456789abcdef"]}}
@@ -51,15 +51,15 @@ apiExamples:
   messages.getNumberOfSentBroadcastMessages:
     args: {"date": "20261201"}
   messages.validateReply:
-    args: {"body": {"messages": [{"type": "sample"}]}}
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
   messages.validatePush:
-    args: {"body": {"messages": [{"type": "sample"}]}}
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
   messages.validateMulticast:
-    args: {"body": {"messages": [{"type": "sample"}]}}
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
   messages.validateNarrowcast:
-    args: {"body": {"messages": [{"type": "sample"}]}}
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
   messages.validateBroadcast:
-    args: {"body": {"messages": [{"type": "sample"}]}}
+    args: {"body": {"messages": [{"type": "text", "text": "Your order is ready."}]}}
   messages.getAggregationUnitUsage:
     args: {}
   messages.getAggregationUnitNameList:
@@ -87,9 +87,9 @@ apiExamples:
   bot.getRoomMemberCount:
     args: {"roomId": "123456789"}
   menus.createRichMenu:
-    args: {"body": {}}
+    args: {"body": {"name": "Opening hours", "size": {"width": 2500, "height": 843}, "selected": false, "chatBarText": "Hours", "areas": [{"bounds": {"x": 0, "y": 0, "width": 2500, "height": 843}, "action": {"type": "message", "text": "Opening hours"}}]}}
   menus.validateRichMenuObject:
-    args: {"body": {}}
+    args: {"body": {"name": "Opening hours", "size": {"width": 2500, "height": 843}, "selected": false, "chatBarText": "Hours", "areas": [{"bounds": {"x": 0, "y": 0, "width": 2500, "height": 843}, "action": {"type": "message", "text": "Opening hours"}}]}}
   menus.getRichMenu:
     args: {"richMenuId": "123456789"}
   menus.deleteRichMenu:
@@ -122,10 +122,10 @@ apiExamples:
     args: {"body": {"richMenuId": "123456789", "userIds": ["123456789"]}}
   menus.unlinkRichMenuIdFromUsers:
     args: {"body": {"userIds": ["123456789"]}}
-  bot.richMenuBatch:
-    args: {"body": {"operations": [{"type": "sample"}]}}
+  menus.applyBatch:
+    args: {"body": {"operations": [{"type": "link", "from": "richmenu-0123456789abcdef0123456789abcdef", "to": "richmenu-abcdef0123456789abcdef0123456789"}]}}
   menus.validateRichMenuBatchRequest:
-    args: {"body": {"operations": [{"type": "sample"}]}}
+    args: {"body": {"operations": [{"type": "link", "from": "richmenu-0123456789abcdef0123456789abcdef", "to": "richmenu-abcdef0123456789abcdef0123456789"}]}}
   menus.getRichMenuBatchProgress:
     args: {"requestId": "123456789"}
   messages.markMessagesAsRead:
@@ -139,7 +139,7 @@ apiExamples:
   bot.listCoupon:
     args: {"limit": 1}
   bot.createCoupon:
-    args: {"body": {"acquisitionCondition": {"type": "sample"}, "maxUseCountPerTicket": 1, "startTimestamp": 1, "title": "sample", "visibility": "UNLISTED", "timezone": "ETC_GMT_MINUS_12"}}
+    args: {"body": {"acquisitionCondition": {"type": "normal"}, "maxUseCountPerTicket": 1, "startTimestamp": 1893456000000, "title": "Welcome discount", "visibility": "UNLISTED", "timezone": "ETC_GMT_MINUS_12", "endTimestamp": 1896134400000}}
   bot.getCouponDetail:
     args: {"couponId": "123456789"}
   bot.closeCoupon:

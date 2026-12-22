@@ -1,40 +1,12 @@
 import { z } from 'zod';
 
 export const lineEndpointInputSchemas = {
-	'bot.getBotInfo': z.strictObject({}),
 	'bot.getWebhookEndpoint': z.strictObject({}),
 	'bot.setWebhookEndpoint': z.strictObject({
 		body: z.strictObject({ endpoint: z.string().min(1) }),
 	}),
 	'bot.testWebhookEndpoint': z.strictObject({
 		body: z.strictObject({ endpoint: z.string().min(1).optional() }).optional(),
-	}),
-	'messages.replyMessage': z.strictObject({
-		body: z.strictObject({
-			replyToken: z.string().min(1),
-			messages: z.array(
-				z.looseObject({
-					type: z.string().min(1),
-					quickReply: z.record(z.string(), z.json()).optional(),
-					sender: z.record(z.string(), z.json()).optional(),
-				}),
-			),
-			notificationDisabled: z.boolean().optional(),
-		}),
-	}),
-	'messages.pushMessage': z.strictObject({
-		body: z.strictObject({
-			to: z.string().min(1),
-			messages: z.array(
-				z.looseObject({
-					type: z.string().min(1),
-					quickReply: z.record(z.string(), z.json()).optional(),
-					sender: z.record(z.string(), z.json()).optional(),
-				}),
-			),
-			notificationDisabled: z.boolean().optional(),
-			customAggregationUnits: z.array(z.string().min(1)).optional(),
-		}),
 	}),
 	'messages.multicast': z.strictObject({
 		body: z.strictObject({
@@ -276,12 +248,6 @@ export const lineEndpointInputSchemas = {
 	'menus.unlinkRichMenuIdFromUsers': z.strictObject({
 		body: z.strictObject({ userIds: z.array(z.string().min(1)) }),
 	}),
-	'bot.richMenuBatch': z.strictObject({
-		body: z.strictObject({
-			operations: z.array(z.looseObject({ type: z.string().min(1) })),
-			resumeRequestKey: z.string().min(1).optional(),
-		}),
-	}),
 	'menus.validateRichMenuBatchRequest': z.strictObject({
 		body: z.strictObject({
 			operations: z.array(z.looseObject({ type: z.string().min(1) })),
@@ -386,18 +352,42 @@ export const lineEndpointInputSchemas = {
 		}),
 	}),
 	'files.transcoding': z.strictObject({ messageId: z.string().min(1) }),
+	'bot.getInfo': z.strictObject({}),
+	'messages.reply': z.strictObject({
+		body: z.strictObject({
+			replyToken: z.string().min(1),
+			messages: z.array(
+				z.looseObject({
+					type: z.string().min(1),
+					quickReply: z.record(z.string(), z.json()).optional(),
+					sender: z.record(z.string(), z.json()).optional(),
+				}),
+			),
+			notificationDisabled: z.boolean().optional(),
+		}),
+	}),
+	'messages.push': z.strictObject({
+		body: z.strictObject({
+			to: z.string().min(1),
+			messages: z.array(
+				z.looseObject({
+					type: z.string().min(1),
+					quickReply: z.record(z.string(), z.json()).optional(),
+					sender: z.record(z.string(), z.json()).optional(),
+				}),
+			),
+			notificationDisabled: z.boolean().optional(),
+			customAggregationUnits: z.array(z.string().min(1)).optional(),
+		}),
+	}),
+	'menus.applyBatch': z.strictObject({
+		body: z.strictObject({
+			operations: z.array(z.looseObject({ type: z.string().min(1) })),
+			resumeRequestKey: z.string().min(1).optional(),
+		}),
+	}),
 };
 export const lineEndpointOutputSchemas = {
-	'bot.getBotInfo': z.looseObject({
-		requestId: z.string().optional(),
-		userId: z.string(),
-		basicId: z.string(),
-		premiumId: z.string().nullish(),
-		displayName: z.string(),
-		pictureUrl: z.string().nullish(),
-		chatMode: z.string(),
-		markAsReadMode: z.string(),
-	}),
 	'bot.getWebhookEndpoint': z.looseObject({
 		requestId: z.string().optional(),
 		endpoint: z.string(),
@@ -413,14 +403,6 @@ export const lineEndpointOutputSchemas = {
 		statusCode: z.union([z.string(), z.number()]),
 		reason: z.string(),
 		detail: z.string(),
-	}),
-	'messages.replyMessage': z.looseObject({
-		requestId: z.string().optional(),
-		sentMessages: z.array(z.looseObject({ id: z.string().nullish() })),
-	}),
-	'messages.pushMessage': z.looseObject({
-		requestId: z.string().optional(),
-		sentMessages: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
 	'messages.multicast': z.record(z.string(), z.json()),
 	'messages.narrowcast': z.record(z.string(), z.json()),
@@ -606,7 +588,6 @@ export const lineEndpointOutputSchemas = {
 	'menus.unlinkRichMenuIdFromUsers': z.strictObject({
 		requestId: z.string().optional(),
 	}),
-	'bot.richMenuBatch': z.strictObject({ requestId: z.string().optional() }),
 	'menus.validateRichMenuBatchRequest': z.strictObject({
 		requestId: z.string().optional(),
 	}),
@@ -691,4 +672,23 @@ export const lineEndpointOutputSchemas = {
 		requestId: z.string().optional(),
 		status: z.string(),
 	}),
+	'bot.getInfo': z.looseObject({
+		requestId: z.string().optional(),
+		userId: z.string(),
+		basicId: z.string(),
+		premiumId: z.string().nullish(),
+		displayName: z.string(),
+		pictureUrl: z.string().nullish(),
+		chatMode: z.string(),
+		markAsReadMode: z.string(),
+	}),
+	'messages.reply': z.looseObject({
+		requestId: z.string().optional(),
+		sentMessages: z.array(z.looseObject({ id: z.string().nullish() })),
+	}),
+	'messages.push': z.looseObject({
+		requestId: z.string().optional(),
+		sentMessages: z.array(z.looseObject({ id: z.string().nullish() })),
+	}),
+	'menus.applyBatch': z.strictObject({ requestId: z.string().optional() }),
 };

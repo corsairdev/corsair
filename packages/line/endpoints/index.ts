@@ -48,7 +48,7 @@ export const endpointSchemas = Object.fromEntries(
 
 export const endpoints = {
 	bot: {
-		getBotInfo: operation('bot.getBotInfo'),
+		getInfo: operation('bot.getInfo'),
 		getWebhookEndpoint: operation('bot.getWebhookEndpoint'),
 		setWebhookEndpoint: operation('bot.setWebhookEndpoint'),
 		testWebhookEndpoint: operation('bot.testWebhookEndpoint'),
@@ -63,7 +63,6 @@ export const endpoints = {
 		getGroupSummary: operation('bot.getGroupSummary'),
 		getGroupMemberCount: operation('bot.getGroupMemberCount'),
 		getRoomMemberCount: operation('bot.getRoomMemberCount'),
-		richMenuBatch: operation('bot.richMenuBatch'),
 		getMembershipSubscription: operation('bot.getMembershipSubscription'),
 		getMembershipList: operation('bot.getMembershipList'),
 		getJoinedMembershipUsers: operation('bot.getJoinedMembershipUsers'),
@@ -75,8 +74,8 @@ export const endpoints = {
 		markMessagesAsReadByToken: operation('bot.markMessagesAsReadByToken'),
 	},
 	messages: {
-		replyMessage: operation('messages.replyMessage'),
-		pushMessage: operation('messages.pushMessage'),
+		reply: operation('messages.reply'),
+		push: operation('messages.push'),
 		multicast: operation('messages.multicast'),
 		narrowcast: operation('messages.narrowcast'),
 		getNarrowcastProgress: operation('messages.getNarrowcastProgress'),
@@ -127,6 +126,7 @@ export const endpoints = {
 		linkRichMenuIdToUser: operation('menus.linkRichMenuIdToUser'),
 		linkRichMenuIdToUsers: operation('menus.linkRichMenuIdToUsers'),
 		unlinkRichMenuIdFromUsers: operation('menus.unlinkRichMenuIdFromUsers'),
+		applyBatch: operation('menus.applyBatch'),
 		validateRichMenuBatchRequest: operation(
 			'menus.validateRichMenuBatchRequest',
 		),

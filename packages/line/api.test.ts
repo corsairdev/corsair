@@ -23,7 +23,7 @@ if (!enabled)
 			}).line;
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
-			expect(await account.api.bot.getBotInfo({})).toBeDefined();
+			expect(await account.api.bot.getInfo({})).toBeDefined();
 		} finally {
 			cleanup();
 		}

@@ -35,7 +35,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:channelSecret|accessToken|linkToken|channelAccessToken|replyToken|__proto__|constructor|prototype)$/i;
 const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields)$/;
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
@@ -188,12 +188,12 @@ export async function send(
 				'menus.linkRichMenuIdToUser',
 				'menus.linkRichMenuIdToUsers',
 				'menus.unlinkRichMenuIdFromUsers',
-				'bot.richMenuBatch',
 				'menus.validateRichMenuBatchRequest',
 				'messages.markMessagesAsRead',
 				'bot.closeCoupon',
 				'bot.markMessagesAsReadByToken',
 				'files.uploadRichMenu',
+				'menus.applyBatch',
 			].includes(id)
 		)
 			return requestId ? { requestId } : {};
