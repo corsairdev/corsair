@@ -13,13 +13,19 @@ Part of the [Sinch API reference](/plugins/sinch/api), which lists every operati
 
 `voice.callouts`
 
-Callout Request.
+Dial a destination with text to speech, a custom call flow or a conference. Call charges apply.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.sinch.api.voice.callouts({
-	body: {},
+	body: {
+		method: 'ttsCallout',
+		ttsCallout: {
+			destination: { type: 'number', endpoint: '+12025550100' },
+			text: 'Your order is ready.',
+		},
+	},
 });
 ```
 
@@ -27,7 +33,51 @@ await corsair.sinch.api.voice.callouts({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, JsonValue>` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  method: ttsCallout,
+  ttsCallout: {
+    destination: {
+      type: string,
+      endpoint: string
+    },
+    cli?: string,
+    text?: string,
+    prompts?: string,
+    locale?: string
+  }
+} | {
+  method: customCallout,
+  customCallout: {
+    destination: {
+      type: string,
+      endpoint: string
+    },
+    cli?: string,
+    ice?: Record<string, any>,
+    ace?: Record<string, any>,
+    pie?: Record<string, any>,
+    dice?: Record<string, any>
+  }
+} | {
+  method: conferenceCallout,
+  conferenceCallout: {
+    destination: {
+      type: string,
+      endpoint: string
+    },
+    cli?: string,
+    conferenceId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -191,7 +241,7 @@ await corsair.sinch.api.voice.getConferenceInfo({ conferenceId: '123456789' });
 
 `voice.getNumbers`
 
-Get Numbers.
+List phone numbers assigned to the application and their calling capabilities.
 
 **Risk:** `read`
 
@@ -268,7 +318,7 @@ await corsair.sinch.api.voice.kickConferenceParticipant({ callId: '123456789', c
 
 
 
-**Output:** `Record<string, JsonValue>`
+**Output:** `Record<string, JsonValue> \| string \| null`
 
 
 ---
@@ -311,7 +361,7 @@ await corsair.sinch.api.voice.manageCallWithCallLeg({
 
 
 
-**Output:** `Record<string, JsonValue>`
+**Output:** `Record<string, JsonValue> \| string \| null`
 
 
 ---
@@ -354,7 +404,7 @@ await corsair.sinch.api.voice.manageConferenceParticipant({
 
 
 
-**Output:** `Record<string, JsonValue>`
+**Output:** `Record<string, JsonValue> \| string \| null`
 
 
 ---

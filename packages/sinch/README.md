@@ -47,12 +47,12 @@ pnpm add @corsair-dev/sinch
 | `fax.deleteDomain` | `sinch.api.fax.deleteDomain` | `destructive` | Delete domain. |
 | `fax.deleteEmail` | `sinch.api.fax.deleteEmail` | `destructive` | Remove email. |
 | `fax.download` | `sinch.api.fax.download` | `read` | Download a fax PDF up to 128 MiB as a file. |
+| `fax.get` | `sinch.api.fax.get` | `read` | Get fax. |
 | `fax.getBlockRule` | `sinch.api.fax.getBlockRule` | `read` | Get a number blocking rule. |
 | `fax.getCoverPage` | `sinch.api.fax.getCoverPage` | `read` | Get a cover page. |
 | `fax.getDomain` | `sinch.api.fax.getDomain` | `read` | Get domain. |
 | `fax.getEmailsForNumber` | `sinch.api.fax.getEmailsForNumber` | `read` | List emails for a number. |
 | `fax.getEmailsForProject` | `sinch.api.fax.getEmailsForProject` | `read` | List emails. |
-| `fax.getInfoPerId` | `sinch.api.fax.getInfoPerId` | `read` | Get fax. |
 | `fax.getNumbersByEmail` | `sinch.api.fax.getNumbersByEmail` | `read` | Get numbers for email. |
 | `fax.getService` | `sinch.api.fax.getService` | `read` | Get a service. |
 | `fax.getTemplate` | `sinch.api.fax.getTemplate` | `read` | Get template. |
@@ -63,7 +63,7 @@ pnpm add @corsair-dev/sinch
 | `fax.listNumbersForService` | `sinch.api.fax.listNumbersForService` | `read` | List numbers for service. |
 | `fax.listServices` | `sinch.api.fax.listServices` | `read` | List services. |
 | `fax.listTemplates` | `sinch.api.fax.listTemplates` | `read` | List templates for domain. |
-| `fax.patchUpdateFaxBlockRule` | `sinch.api.fax.patchUpdateFaxBlockRule` | `destructive` | Update a number blocking rule. |
+| `fax.patchBlockRule` | `sinch.api.fax.patchBlockRule` | `destructive` | Update a number blocking rule. |
 | `fax.removeService` | `sinch.api.fax.removeService` | `destructive` | Remove a service. |
 | `fax.send` | `sinch.api.fax.send` | `destructive` | Send a fax. |
 | `fax.suspendNumber` | `sinch.api.fax.suspendNumber` | `destructive` | Suspend a number on the service. |
@@ -113,24 +113,25 @@ pnpm add @corsair-dev/sinch
 | `sms.listBatches` | `sinch.api.sms.listBatches` | `read` | List Batches. |
 | `sms.listGroups` | `sinch.api.sms.listGroups` | `read` | List Groups. |
 | `sms.listInboundMessages` | `sinch.api.sms.listInboundMessages` | `read` | List incoming messages. |
-| `sms.preview` | `sinch.api.sms.preview` | `read` | Dry run. |
+| `sms.previewBatch` | `sinch.api.sms.previewBatch` | `read` | Dry run. |
 | `sms.replaceBatch` | `sinch.api.sms.replaceBatch` | `destructive` | Replace a batch. |
 | `sms.replaceGroup` | `sinch.api.sms.replaceGroup` | `destructive` | Replace a group. |
 | `sms.retrieveGroup` | `sinch.api.sms.retrieveGroup` | `read` | Retrieve a group. |
 | `sms.retrieveInboundMessage` | `sinch.api.sms.retrieveInboundMessage` | `read` | Retrieve inbound message. |
-| `sms.send` | `sinch.api.sms.send` | `destructive` | Send. |
+| `sms.send` | `sinch.api.sms.send` | `destructive` | Send a text or binary batch to one or more phone numbers or groups. SMS charges apply. |
 | `sms.updateBatchMessage` | `sinch.api.sms.updateBatchMessage` | `destructive` | Update a Batch message. |
 | `sms.updateGroup` | `sinch.api.sms.updateGroup` | `destructive` | Update a group. |
 | `transcoding.transcodeMessage` | `sinch.api.transcoding.transcodeMessage` | `read` | Transcode a message. |
+| `verification.check` | `sinch.api.verification.check` | `destructive` | Check a recipient-supplied code or flash call number. Failed attempts count toward the limit. |
 | `verification.getStatusById` | `sinch.api.verification.getStatusById` | `read` | Get verification by ID. |
 | `verification.getStatusByIdentity` | `sinch.api.verification.getStatusByIdentity` | `read` | Get verification by Identity. |
 | `verification.getStatusByReference` | `sinch.api.verification.getStatusByReference` | `read` | Get verification by Reference. |
-| `verification.startVerification` | `sinch.api.verification.startVerification` | `destructive` | Start verification. |
-| `voice.callouts` | `sinch.api.voice.callouts` | `destructive` | Callout Request. |
+| `verification.startVerification` | `sinch.api.verification.startVerification` | `destructive` | Start a verification for a phone number or email address. Save the ID for verification.check. |
+| `voice.callouts` | `sinch.api.voice.callouts` | `destructive` | Dial a destination with text to speech, a custom call flow or a conference. Call charges apply. |
 | `voice.getCallbackUrls` | `sinch.api.voice.getCallbackUrls` | `read` | Get Callback URLs. |
 | `voice.getCallResult` | `sinch.api.voice.getCallResult` | `read` | Get information about a call. |
 | `voice.getConferenceInfo` | `sinch.api.voice.getConferenceInfo` | `read` | Get Conference Info. |
-| `voice.getNumbers` | `sinch.api.voice.getNumbers` | `read` | Get Numbers. |
+| `voice.getNumbers` | `sinch.api.voice.getNumbers` | `read` | List phone numbers assigned to the application and their calling capabilities. |
 | `voice.kickConferenceAll` | `sinch.api.voice.kickConferenceAll` | `destructive` | Kick Conference All. |
 | `voice.kickConferenceParticipant` | `sinch.api.voice.kickConferenceParticipant` | `destructive` | Kick Conference Participant. |
 | `voice.manageCallWithCallLeg` | `sinch.api.voice.manageCallWithCallLeg` | `destructive` | Manage Call with `callLeg`. |

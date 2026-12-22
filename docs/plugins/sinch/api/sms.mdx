@@ -512,16 +512,16 @@ await corsair.sinch.api.sms.listInboundMessages({ page: 1, page_size: 1 });
 
 ---
 
-## preview
+## previewBatch
 
-`sms.preview`
+`sms.previewBatch`
 
 Dry run.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sinch.api.sms.preview({
+await corsair.sinch.api.sms.previewBatch({
 	body: {
 		to: ['sample'],
 		body: 'sample',
@@ -754,13 +754,16 @@ await corsair.sinch.api.sms.retrieveInboundMessage({ inbound_id: '123456789' });
 
 `sms.send`
 
-Send.
+Send a text or binary batch to one or more phone numbers or groups. SMS charges apply.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.sinch.api.sms.send({
-	body: {},
+	body: {
+		to: ['12025550100'],
+		body: 'Your order is ready.',
+	},
 });
 ```
 
@@ -768,7 +771,24 @@ await corsair.sinch.api.sms.send({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, JsonValue>` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string[],
+  body: string,
+  from?: string,
+  type?: mt_text | mt_binary | mt_media,
+  udh?: string,
+  send_at?: string,
+  delivery_report?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
