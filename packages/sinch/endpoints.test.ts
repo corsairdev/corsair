@@ -357,14 +357,14 @@ it('shares concurrent cold grants', async () => {
 		],
 	}).sinch;
 	mock.mockImplementation(async (target) =>
-		String(target) === 'https://auth.sinch.com/oauth2/token'
+		new URL(String(target)).hostname === 'auth.sinch.com'
 			? reply({ access_token: key, expires_in: 3600 }, 200)
 			: reply({ apps: [] }, 200),
 	);
 	await Promise.all([account.api.apps.list({}), account.api.apps.list({})]);
 	expect(
 		mock.mock.calls.filter(
-			([url]) => String(url) === 'https://auth.sinch.com/oauth2/token',
+			([url]) => new URL(String(url)).hostname === 'auth.sinch.com',
 		),
 	).toHaveLength(1);
 });
