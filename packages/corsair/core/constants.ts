@@ -1564,6 +1564,7 @@ export const BaseProviders = [
 	'userstack',
 	'usgsearthquakes',
 	'valyu',
+	'vanta',
 	'vapi',
 	'vaquill',
 	'vectorshift',
@@ -3240,6 +3241,7 @@ export const ProviderDisplayNames = {
 	userstack: 'Userstack',
 	usgsearthquakes: 'USGS Earthquakes',
 	valyu: 'Valyu',
+	vanta: 'Vanta',
 	vapi: 'Vapi',
 	vaquill: 'Vaquill',
 	vectorshift: 'VectorShift',
@@ -4923,6 +4925,7 @@ export type AllProviders =
 	| 'userstack'
 	| 'usgsearthquakes'
 	| 'valyu'
+	| 'vanta'
 	| 'vapi'
 	| 'vaquill'
 	| 'vectorshift'
