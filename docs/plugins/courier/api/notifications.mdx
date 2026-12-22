@@ -15,7 +15,7 @@ Part of the [Courier API reference](/plugins/courier/api), which lists every ope
 
 Archive Notification Template.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.courier.api.notifications.archive({ id: '123456789' });
@@ -40,7 +40,7 @@ await corsair.courier.api.notifications.archive({ id: '123456789' });
 
 Cancel submission.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.courier.api.notifications.cancelSubmission({ id: '123456789', submissionId: '123456789' });
@@ -72,15 +72,16 @@ Create Notification Template.
 await corsair.courier.api.notifications.create({
 	body: {
 		notification: {
-			name: 'sample',
+			name: 'Order confirmation',
 			tags: ['sample'],
-			brand: { id: '123456789' },
-			subscription: { topic_id: '123456789' },
-			routing: { strategy_id: '123456789' },
+			brand: null,
+			subscription: null,
+			routing: null,
 			content: {
 				version: 'sample',
 				elements: [{}],
 			},
+			alias: null,
 		},
 	},
 });
@@ -98,18 +99,18 @@ await corsair.courier.api.notifications.create({
 ```text
 {
   notification: {
-    alias?: string,
+    alias?: string | null,
     name: string,
     tags: string[],
     brand: {
       id: string
-    },
+    } | null,
     subscription: {
       topic_id: string
-    },
+    } | null,
     routing: {
       strategy_id: string
-    },
+    } | null,
     content: {
       version: string,
       elements: JsonValue[]
@@ -190,7 +191,7 @@ await corsair.courier.api.notifications.create({
 
 ```text
 {
-  from?: string | null,
+  from?: string | number | null,
   reply_to?: string | null,
   cc?: string[] | null,
   bcc?: string[] | null
@@ -198,6 +199,61 @@ await corsair.courier.api.notifications.create({
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## createPreview
+
+`notifications.createPreview`
+
+Create Preview Run.
+
+**Risk:** `write`
+
+```ts
+await corsair.courier.api.notifications.createPreview({
+	id: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  device_set_id?: string,
+  device_ids?: string[],
+  template_version?: string,
+  locale?: string,
+  data?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | — |
+| `template_version` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `device_ids` | `string[]` | Yes | — |
+| `failure_reason` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
 
 
 
@@ -242,6 +298,55 @@ await corsair.courier.api.notifications.getMetrics({ id: '123456789' });
 
 ```text
 {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPreview
+
+`notifications.getPreview`
+
+Get Preview Run.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.notifications.getPreview({ id: '123456789', previewRunId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `previewRunId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | — |
+| `template_version` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `device_ids` | `string[]` | Yes | — |
+| `failure_reason` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  status?: string | null
 }[]
 ```
 </Accordion>
@@ -342,124 +447,16 @@ await corsair.courier.api.notifications.list({ limit: 1 });
 
 ---
 
-## listVersions
+## listPreviews
 
-`notifications.listVersions`
-
-List Notification Template Versions.
-
-**Risk:** `read`
-
-```ts
-await corsair.courier.api.notifications.listVersions({ id: '123456789', limit: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `cursor` | `string` | No | — |
-| `limit` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `versions` | `object[]` | Yes | — |
-| `paging` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="versions full type">
-
-```text
-{
-}[]
-```
-</Accordion>
-
-<Accordion title="paging full type">
-
-```text
-{
-  cursor?: string | null,
-  more?: boolean | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## previewsRunsCreate
-
-`notifications.previewsRunsCreate`
-
-Create Preview Run.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.courier.api.notifications.previewsRunsCreate({
-	id: '123456789',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  device_set_id?: string,
-  device_ids?: string[],
-  template_version?: string,
-  locale?: string,
-  data?: Record<string, JsonValue>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `template_id` | `string` | Yes | — |
-| `template_version` | `string \| null` | No | — |
-| `status` | `string` | Yes | — |
-| `device_ids` | `string[]` | Yes | — |
-| `failure_reason` | `string \| null` | No | — |
-| `created_at` | `string` | Yes | — |
-
-
-
----
-
-## previewsRunsList
-
-`notifications.previewsRunsList`
+`notifications.listPreviews`
 
 List Preview Runs.
 
 **Risk:** `read`
 
 ```ts
-await corsair.courier.api.notifications.previewsRunsList({ id: '123456789', limit: 1 });
+await corsair.courier.api.notifications.listPreviews({ id: '123456789', limit: 1 });
 ```
 
 **Input**
@@ -506,16 +503,16 @@ await corsair.courier.api.notifications.previewsRunsList({ id: '123456789', limi
 
 ---
 
-## previewsRunsRetrieve
+## listVersions
 
-`notifications.previewsRunsRetrieve`
+`notifications.listVersions`
 
-Get Preview Run.
+List Notification Template Versions.
 
 **Risk:** `read`
 
 ```ts
-await corsair.courier.api.notifications.previewsRunsRetrieve({ id: '123456789', previewRunId: '123456789' });
+await corsair.courier.api.notifications.listVersions({ id: '123456789', limit: 1 });
 ```
 
 **Input**
@@ -523,7 +520,8 @@ await corsair.courier.api.notifications.previewsRunsRetrieve({ id: '123456789', 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
-| `previewRunId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
 
 
 
@@ -531,22 +529,25 @@ await corsair.courier.api.notifications.previewsRunsRetrieve({ id: '123456789', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `template_id` | `string` | Yes | — |
-| `template_version` | `string \| null` | No | — |
-| `status` | `string` | Yes | — |
-| `device_ids` | `string[]` | Yes | — |
-| `failure_reason` | `string \| null` | No | — |
-| `created_at` | `string` | Yes | — |
-| `results` | `object[]` | Yes | — |
+| `versions` | `object[]` | Yes | — |
+| `paging` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="results full type">
+<Accordion title="versions full type">
 
 ```text
 {
-  status?: string | null
 }[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -601,7 +602,7 @@ await corsair.courier.api.notifications.publish({
 
 Replace Notification Element.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.courier.api.notifications.putElement({
@@ -668,7 +669,7 @@ await corsair.courier.api.notifications.putElement({
 
 Replace Notification Locale.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.courier.api.notifications.putLocale({
@@ -747,15 +748,16 @@ await corsair.courier.api.notifications.replace({
 	id: '123456789',
 	body: {
 		notification: {
-			name: 'sample',
+			name: 'Order confirmation',
 			tags: ['sample'],
-			brand: { id: '123456789' },
-			subscription: { topic_id: '123456789' },
-			routing: { strategy_id: '123456789' },
+			brand: null,
+			subscription: null,
+			routing: null,
 			content: {
 				version: 'sample',
 				elements: [{}],
 			},
+			alias: null,
 		},
 	},
 });
@@ -774,18 +776,18 @@ await corsair.courier.api.notifications.replace({
 ```text
 {
   notification: {
-    alias?: string,
+    alias?: string | null,
     name: string,
     tags: string[],
     brand: {
       id: string
-    },
+    } | null,
     subscription: {
       topic_id: string
-    },
+    } | null,
     routing: {
       strategy_id: string
-    },
+    } | null,
     content: {
       version: string,
       elements: JsonValue[]
@@ -866,7 +868,7 @@ await corsair.courier.api.notifications.replace({
 
 ```text
 {
-  from?: string | null,
+  from?: string | number | null,
   reply_to?: string | null,
   cc?: string[] | null,
   bcc?: string[] | null
@@ -1027,7 +1029,7 @@ await corsair.courier.api.notifications.retrieve({ id: '123456789' });
 
 ```text
 {
-  from?: string | null,
+  from?: string | number | null,
   reply_to?: string | null,
   cc?: string[] | null,
   bcc?: string[] | null

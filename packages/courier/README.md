@@ -29,7 +29,7 @@ pnpm add @corsair-dev/courier
 | `brands.get` | `courier.api.brands.get` | `read` | Get a Brand. |
 | `brands.list` | `courier.api.brands.list` | `read` | List Brands. |
 | `brands.replace` | `courier.api.brands.replace` | `destructive` | Replace a Brand. |
-| `broadcasts.archive` | `courier.api.broadcasts.archive` | `destructive` | Archive Broadcast. |
+| `broadcasts.archive` | `courier.api.broadcasts.archive` | `write` | Archive Broadcast. |
 | `broadcasts.cancel` | `courier.api.broadcasts.cancel` | `destructive` | Cancel Broadcast schedule. |
 | `broadcasts.create` | `courier.api.broadcasts.create` | `write` | Create Broadcast. |
 | `broadcasts.duplicate` | `courier.api.broadcasts.duplicate` | `write` | Duplicate Broadcast. |
@@ -42,11 +42,12 @@ pnpm add @corsair-dev/courier
 | `bulk.getJob` | `courier.api.bulk.getJob` | `read` | Get a job. |
 | `bulk.getUsers` | `courier.api.bulk.getUsers` | `read` | Get users. |
 | `bulk.ingestUsers` | `courier.api.bulk.ingestUsers` | `destructive` | Add users. |
+| `bulk.runJob` | `courier.api.bulk.runJob` | `destructive` | Run a job. |
 | `digests.listInstances` | `courier.api.digests.listInstances` | `read` | List digest instances. |
 | `digests.release` | `courier.api.digests.release` | `destructive` | Release a digest early. |
 | `inbound.track` | `courier.api.inbound.track` | `destructive` | Track an event. |
-| `journeys.archive` | `courier.api.journeys.archive` | `destructive` | Archive a Journey. |
-| `journeys.archiveTemplate` | `courier.api.journeys.archiveTemplate` | `destructive` | Archive a Journey-scoped Notification Template. |
+| `journeys.archive` | `courier.api.journeys.archive` | `write` | Archive a Journey. |
+| `journeys.archiveTemplate` | `courier.api.journeys.archiveTemplate` | `write` | Archive a Journey-scoped Notification Template. |
 | `journeys.cancel` | `courier.api.journeys.cancel` | `destructive` | Cancel Journey runs. |
 | `journeys.create` | `courier.api.journeys.create` | `write` | Create a Journey. |
 | `journeys.createTemplate` | `courier.api.journeys.createTemplate` | `write` | Create a Notification Template scoped to a Journey. |
@@ -65,35 +66,39 @@ pnpm add @corsair-dev/courier
 | `journeys.replace` | `courier.api.journeys.replace` | `destructive` | Replace a Journey. |
 | `journeys.replaceTemplate` | `courier.api.journeys.replaceTemplate` | `destructive` | Replace a Journey-scoped Notification Template. |
 | `journeys.replaceTemplateLocale` | `courier.api.journeys.replaceTemplateLocale` | `destructive` | Replace a locale of a Journey-scoped Notification Template. |
+| `lists.addSubscribers` | `courier.api.lists.addSubscribers` | `write` | Add subscribers to a List. |
 | `lists.delete` | `courier.api.lists.delete` | `destructive` | Delete a List. |
 | `lists.get` | `courier.api.lists.get` | `read` | Get a List. |
 | `lists.getSubscribers` | `courier.api.lists.getSubscribers` | `read` | List subscriptions for a List. |
 | `lists.list` | `courier.api.lists.list` | `read` | List Lists. |
 | `lists.restore` | `courier.api.lists.restore` | `destructive` | Restore a List. |
-| `lists.subscribe` | `courier.api.lists.subscribe` | `destructive` | Subscribe a user Profile to a List. |
+| `lists.subscribe` | `courier.api.lists.subscribe` | `write` | Subscribe a user Profile to a List. |
 | `lists.unsubscribe` | `courier.api.lists.unsubscribe` | `destructive` | Unsubscribe a user Profile from a List. |
 | `lists.update` | `courier.api.lists.update` | `write` | Update a List. |
+| `lists.updateSubscribers` | `courier.api.lists.updateSubscribers` | `destructive` | Subscribe users to a List. |
+| `messages.archive` | `courier.api.messages.archive` | `write` | Archive message. |
 | `messages.cancel` | `courier.api.messages.cancel` | `destructive` | Cancel message. |
 | `messages.get` | `courier.api.messages.get` | `read` | Get message. |
 | `messages.list` | `courier.api.messages.list` | `read` | List messages. |
 | `messages.resend` | `courier.api.messages.resend` | `destructive` | Resend message. |
-| `notifications.archive` | `courier.api.notifications.archive` | `destructive` | Archive Notification Template. |
-| `notifications.cancelSubmission` | `courier.api.notifications.cancelSubmission` | `destructive` | Cancel submission. |
+| `messages.send` | `courier.api.messages.send` | `destructive` | Send a message. |
+| `notifications.archive` | `courier.api.notifications.archive` | `write` | Archive Notification Template. |
+| `notifications.cancelSubmission` | `courier.api.notifications.cancelSubmission` | `write` | Cancel submission. |
 | `notifications.create` | `courier.api.notifications.create` | `write` | Create Notification Template. |
+| `notifications.createPreview` | `courier.api.notifications.createPreview` | `write` | Create Preview Run. |
 | `notifications.getMetrics` | `courier.api.notifications.getMetrics` | `read` | Get Notification Template Metrics. |
+| `notifications.getPreview` | `courier.api.notifications.getPreview` | `read` | Get Preview Run. |
 | `notifications.getSubmissionChecks` | `courier.api.notifications.getSubmissionChecks` | `read` | Get submission checks. |
 | `notifications.list` | `courier.api.notifications.list` | `read` | List Notification Templates. |
+| `notifications.listPreviews` | `courier.api.notifications.listPreviews` | `read` | List Preview Runs. |
 | `notifications.listVersions` | `courier.api.notifications.listVersions` | `read` | List Notification Template Versions. |
-| `notifications.previewsRunsCreate` | `courier.api.notifications.previewsRunsCreate` | `destructive` | Create Preview Run. |
-| `notifications.previewsRunsList` | `courier.api.notifications.previewsRunsList` | `read` | List Preview Runs. |
-| `notifications.previewsRunsRetrieve` | `courier.api.notifications.previewsRunsRetrieve` | `read` | Get Preview Run. |
 | `notifications.publish` | `courier.api.notifications.publish` | `destructive` | Publish Notification Template. |
-| `notifications.putElement` | `courier.api.notifications.putElement` | `destructive` | Replace Notification Element. |
-| `notifications.putLocale` | `courier.api.notifications.putLocale` | `destructive` | Replace Notification Locale. |
+| `notifications.putElement` | `courier.api.notifications.putElement` | `write` | Replace Notification Element. |
+| `notifications.putLocale` | `courier.api.notifications.putLocale` | `write` | Replace Notification Locale. |
 | `notifications.replace` | `courier.api.notifications.replace` | `destructive` | Replace Notification Template. |
 | `notifications.replaceSubmissionChecks` | `courier.api.notifications.replaceSubmissionChecks` | `destructive` | Replace submission checks. |
 | `notifications.retrieve` | `courier.api.notifications.retrieve` | `read` | Get Notification Template. |
-| `previews.archiveDeviceSet` | `courier.api.previews.archiveDeviceSet` | `destructive` | Archive Device Set. |
+| `previews.archiveDeviceSet` | `courier.api.previews.archiveDeviceSet` | `write` | Archive Device Set. |
 | `previews.createDeviceSet` | `courier.api.previews.createDeviceSet` | `write` | Create Device Set. |
 | `previews.listDevices` | `courier.api.previews.listDevices` | `read` | List Preview Devices. |
 | `previews.listDeviceSets` | `courier.api.previews.listDeviceSets` | `read` | List Device Sets. |
@@ -106,52 +111,51 @@ pnpm add @corsair-dev/courier
 | `profiles.getListSubscriptions` | `courier.api.profiles.getListSubscriptions` | `read` | Get List subscriptions. |
 | `profiles.mergeProfile` | `courier.api.profiles.mergeProfile` | `destructive` | Update a Profile. |
 | `profiles.replace` | `courier.api.profiles.replace` | `destructive` | Replace a Profile. |
-| `profiles.subscribeToList` | `courier.api.profiles.subscribeToList` | `destructive` | Subscribe to one or more Lists. |
+| `profiles.subscribeToList` | `courier.api.profiles.subscribeToList` | `write` | Subscribe to one or more Lists. |
 | `routingStrategies.archive` | `courier.api.routingStrategies.archive` | `destructive` | Archive Routing Strategy. |
 | `routingStrategies.create` | `courier.api.routingStrategies.create` | `write` | Create Routing Strategy. |
 | `routingStrategies.list` | `courier.api.routingStrategies.list` | `read` | List Routing Strategies. |
 | `routingStrategies.listNotifications` | `courier.api.routingStrategies.listNotifications` | `read` | List notifications for a Routing Strategy. |
 | `routingStrategies.replace` | `courier.api.routingStrategies.replace` | `destructive` | Replace Routing Strategy. |
 | `routingStrategies.retrieve` | `courier.api.routingStrategies.retrieve` | `read` | Get Routing Strategy. |
-| `send.send` | `courier.api.send.send` | `destructive` | Send a message. |
 | `tenants.createOrReplace` | `courier.api.tenants.createOrReplace` | `destructive` | Create or replace a Tenant. |
 | `tenants.createOrReplaceDefaultPreferencesForTopic` | `courier.api.tenants.createOrReplaceDefaultPreferencesForTopic` | `destructive` | Create or replace default Preferences for Topic. |
 | `tenants.delete` | `courier.api.tenants.delete` | `destructive` | Delete a Tenant. |
 | `tenants.deleteTemplate` | `courier.api.tenants.deleteTemplate` | `destructive` | Delete a Tenant Template. |
 | `tenants.get` | `courier.api.tenants.get` | `read` | Get a Tenant. |
-| `tenants.getTemplateByTenant` | `courier.api.tenants.getTemplateByTenant` | `read` | Get a Template in Tenant. |
-| `tenants.getTemplateListByTenant` | `courier.api.tenants.getTemplateListByTenant` | `read` | List Templates in Tenant. |
+| `tenants.getTemplate` | `courier.api.tenants.getTemplate` | `read` | Get a Template in Tenant. |
 | `tenants.getTemplateVersion` | `courier.api.tenants.getTemplateVersion` | `read` | Get a Template version. |
-| `tenants.getUsersByTenant` | `courier.api.tenants.getUsersByTenant` | `read` | Get users in Tenant. |
 | `tenants.list` | `courier.api.tenants.list` | `read` | List Tenants. |
+| `tenants.listTemplates` | `courier.api.tenants.listTemplates` | `read` | List Templates in Tenant. |
+| `tenants.listUsers` | `courier.api.tenants.listUsers` | `read` | Get users in Tenant. |
 | `tenants.publishTemplate` | `courier.api.tenants.publishTemplate` | `destructive` | Publish a Tenant Template. |
 | `tenants.removeDefaultPreferencesForTopic` | `courier.api.tenants.removeDefaultPreferencesForTopic` | `destructive` | Remove default Preferences for Topic. |
 | `tenants.replaceTemplate` | `courier.api.tenants.replaceTemplate` | `destructive` | Create or update a Tenant Template. |
-| `users.preferencesBulkReplace` | `courier.api.users.preferencesBulkReplace` | `destructive` | Replace user Preferences in bulk. |
-| `users.preferencesBulkUpdate` | `courier.api.users.preferencesBulkUpdate` | `destructive` | Update user Preferences in bulk. |
-| `users.preferencesDelete` | `courier.api.users.preferencesDelete` | `destructive` | Delete user Subscription Topic. |
-| `users.preferencesGet` | `courier.api.users.preferencesGet` | `read` | Get user Subscription Topic. |
-| `users.preferencesList` | `courier.api.users.preferencesList` | `read` | Get user's Preferences. |
-| `users.preferencesUpdate` | `courier.api.users.preferencesUpdate` | `write` | Update or create user Preferences for a Subscription Topic. |
-| `users.tenantsAdd` | `courier.api.users.tenantsAdd` | `destructive` | Add a user to a Tenant. |
-| `users.tenantsAddMultiple` | `courier.api.users.tenantsAddMultiple` | `destructive` | Add a user to multiple Tenants. |
-| `users.tenantsList` | `courier.api.users.tenantsList` | `read` | List a user's Tenants. |
-| `users.tenantsRemove` | `courier.api.users.tenantsRemove` | `destructive` | Remove user from a Tenant. |
-| `users.tenantsRemoveAll` | `courier.api.users.tenantsRemoveAll` | `destructive` | Remove a user from all Tenants. |
+| `users.addTenant` | `courier.api.users.addTenant` | `destructive` | Add a user to a Tenant. |
+| `users.addTenants` | `courier.api.users.addTenants` | `destructive` | Add a user to multiple Tenants. |
+| `users.deletePreference` | `courier.api.users.deletePreference` | `destructive` | Delete user Subscription Topic. |
+| `users.getPreference` | `courier.api.users.getPreference` | `read` | Get user Subscription Topic. |
+| `users.listPreferences` | `courier.api.users.listPreferences` | `read` | Get user's Preferences. |
+| `users.listTenants` | `courier.api.users.listTenants` | `read` | List a user's Tenants. |
+| `users.removeAllTenants` | `courier.api.users.removeAllTenants` | `destructive` | Remove a user from all Tenants. |
+| `users.removeTenant` | `courier.api.users.removeTenant` | `destructive` | Remove user from a Tenant. |
+| `users.replacePreferences` | `courier.api.users.replacePreferences` | `destructive` | Replace user Preferences in bulk. |
+| `users.updatePreference` | `courier.api.users.updatePreference` | `write` | Update or create user Preferences for a Subscription Topic. |
+| `users.updatePreferences` | `courier.api.users.updatePreferences` | `write` | Update user Preferences in bulk. |
 | `workspacePreferences.archive` | `courier.api.workspacePreferences.archive` | `destructive` | Archive a Preference Section. |
+| `workspacePreferences.archiveTopic` | `courier.api.workspacePreferences.archiveTopic` | `write` | Archive Topic in Section. |
 | `workspacePreferences.create` | `courier.api.workspacePreferences.create` | `write` | Create a Preference Section. |
+| `workspacePreferences.createTopic` | `courier.api.workspacePreferences.createTopic` | `write` | Create Topic in Section. |
+| `workspacePreferences.deleteTopicDigest` | `courier.api.workspacePreferences.deleteTopicDigest` | `destructive` | Delete a topic's digest. |
+| `workspacePreferences.getTopic` | `courier.api.workspacePreferences.getTopic` | `read` | Get Topic in Section. |
 | `workspacePreferences.list` | `courier.api.workspacePreferences.list` | `read` | List Preference Sections. |
 | `workspacePreferences.listLogs` | `courier.api.workspacePreferences.listLogs` | `read` | List preference changes. |
+| `workspacePreferences.listTopics` | `courier.api.workspacePreferences.listTopics` | `read` | List Topics in Section. |
 | `workspacePreferences.publish` | `courier.api.workspacePreferences.publish` | `destructive` | Publish Preferences page. |
+| `workspacePreferences.releaseTopicDigest` | `courier.api.workspacePreferences.releaseTopicDigest` | `destructive` | Release a recipient's digest. |
 | `workspacePreferences.replace` | `courier.api.workspacePreferences.replace` | `destructive` | Replace a Preference Section. |
+| `workspacePreferences.replaceTopic` | `courier.api.workspacePreferences.replaceTopic` | `destructive` | Replace Topic in Section. |
 | `workspacePreferences.retrieve` | `courier.api.workspacePreferences.retrieve` | `read` | Get a Preference Section. |
-| `workspacePreferences.topicsArchive` | `courier.api.workspacePreferences.topicsArchive` | `destructive` | Archive Topic in Section. |
-| `workspacePreferences.topicsCreate` | `courier.api.workspacePreferences.topicsCreate` | `write` | Create Topic in Section. |
-| `workspacePreferences.topicsDigestDelete` | `courier.api.workspacePreferences.topicsDigestDelete` | `destructive` | Delete a topic's digest. |
-| `workspacePreferences.topicsDigestRelease` | `courier.api.workspacePreferences.topicsDigestRelease` | `destructive` | Release a recipient's digest. |
-| `workspacePreferences.topicsList` | `courier.api.workspacePreferences.topicsList` | `read` | List Topics in Section. |
-| `workspacePreferences.topicsReplace` | `courier.api.workspacePreferences.topicsReplace` | `destructive` | Replace Topic in Section. |
-| `workspacePreferences.topicsRetrieve` | `courier.api.workspacePreferences.topicsRetrieve` | `read` | Get Topic in Section. |
 
 ## Auth
 

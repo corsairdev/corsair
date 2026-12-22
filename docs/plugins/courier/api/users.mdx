@@ -9,16 +9,335 @@ robots: "noindex"
 Part of the [Courier API reference](/plugins/courier/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## preferencesBulkReplace
+## addTenant
 
-`users.preferencesBulkReplace`
+`users.addTenant`
+
+Add a user to a Tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.users.addTenant({
+	user_id: '123456789',
+	tenant_id: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  profile?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## addTenants
+
+`users.addTenants`
+
+Add a user to multiple Tenants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.users.addTenants({
+	user_id: '123456789',
+	body: {
+		tenants: [{ tenant_id: '123456789' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tenants: {
+    user_id?: string,
+    type?: user,
+    tenant_id: string,
+    profile?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePreference
+
+`users.deletePreference`
+
+Delete user Subscription Topic.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.users.deletePreference({ user_id: '123456789', topic_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `topic_id` | `string` | Yes | — |
+| `tenant_id` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getPreference
+
+`users.getPreference`
+
+Get user Subscription Topic.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.users.getPreference({ user_id: '123456789', topic_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `topic_id` | `string` | Yes | — |
+| `tenant_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="topic full type">
+
+```text
+{
+  custom_routing?: string[] | null,
+  default_status?: string | null,
+  has_custom_routing?: boolean | null,
+  section_id?: string | null,
+  section_name?: string | null,
+  status?: string | null,
+  topic_id?: string | null,
+  topic_name?: string | null,
+  digest_schedule_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPreferences
+
+`users.listPreferences`
+
+Get user's Preferences.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.users.listPreferences({ user_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `tenant_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  cursor?: string | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTenants
+
+`users.listTenants`
+
+List a user's Tenants.
+
+**Risk:** `read`
+
+```ts
+await corsair.courier.api.users.listTenants({ user_id: '123456789', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean` | Yes | — |
+| `url` | `string` | Yes | — |
+| `next_url` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `type` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAllTenants
+
+`users.removeAllTenants`
+
+Remove a user from all Tenants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.users.removeAllTenants({ user_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeTenant
+
+`users.removeTenant`
+
+Remove user from a Tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.courier.api.users.removeTenant({ user_id: '123456789', tenant_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `tenant_id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replacePreferences
+
+`users.replacePreferences`
 
 Replace user Preferences in bulk.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.courier.api.users.preferencesBulkReplace({
+await corsair.courier.api.users.replacePreferences({
 	user_id: '123456789',
 	body: {
 		topics: [{ topic_id: '123456789', status: 'OPTED_IN' }],
@@ -74,16 +393,71 @@ await corsair.courier.api.users.preferencesBulkReplace({
 
 ---
 
-## preferencesBulkUpdate
+## updatePreference
 
-`users.preferencesBulkUpdate`
+`users.updatePreference`
+
+Update or create user Preferences for a Subscription Topic.
+
+**Risk:** `write`
+
+```ts
+await corsair.courier.api.users.updatePreference({
+	user_id: '123456789',
+	topic_id: '123456789',
+	body: {
+		topic: { status: 'OPTED_IN' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `topic_id` | `string` | Yes | — |
+| `tenant_id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  topic: {
+    digest_schedule_id?: string,
+    status: OPTED_IN | OPTED_OUT | REQUIRED,
+    custom_routing?: (direct_message | email | push | sms | webhook | inbox)[],
+    has_custom_routing?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## updatePreferences
+
+`users.updatePreferences`
 
 Update user Preferences in bulk.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.courier.api.users.preferencesBulkUpdate({
+await corsair.courier.api.users.updatePreferences({
 	user_id: '123456789',
 	body: {
 		topics: [{ topic_id: '123456789', status: 'OPTED_IN' }],
@@ -143,380 +517,6 @@ await corsair.courier.api.users.preferencesBulkUpdate({
 </Accordion>
 </AccordionGroup>
 
-
-
----
-
-## preferencesDelete
-
-`users.preferencesDelete`
-
-Delete user Subscription Topic.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.courier.api.users.preferencesDelete({ user_id: '123456789', topic_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-| `topic_id` | `string` | Yes | — |
-| `tenant_id` | `string` | No | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## preferencesGet
-
-`users.preferencesGet`
-
-Get user Subscription Topic.
-
-**Risk:** `read`
-
-```ts
-await corsair.courier.api.users.preferencesGet({ user_id: '123456789', topic_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-| `topic_id` | `string` | Yes | — |
-| `tenant_id` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `topic` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="topic full type">
-
-```text
-{
-  custom_routing?: string[] | null,
-  default_status?: string | null,
-  has_custom_routing?: boolean | null,
-  section_id?: string | null,
-  section_name?: string | null,
-  status?: string | null,
-  topic_id?: string | null,
-  topic_name?: string | null,
-  digest_schedule_id?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## preferencesList
-
-`users.preferencesList`
-
-Get user's Preferences.
-
-**Risk:** `read`
-
-```ts
-await corsair.courier.api.users.preferencesList({ user_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-| `tenant_id` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `paging` | `object` | Yes | — |
-| `items` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="paging full type">
-
-```text
-{
-  cursor?: string | null,
-  more?: boolean | null
-}
-```
-</Accordion>
-
-<Accordion title="items full type">
-
-```text
-{
-  status?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## preferencesUpdate
-
-`users.preferencesUpdate`
-
-Update or create user Preferences for a Subscription Topic.
-
-**Risk:** `write`
-
-```ts
-await corsair.courier.api.users.preferencesUpdate({
-	user_id: '123456789',
-	topic_id: '123456789',
-	body: {
-		topic: { status: 'OPTED_IN' },
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-| `topic_id` | `string` | Yes | — |
-| `tenant_id` | `string` | No | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  topic: {
-    digest_schedule_id?: string,
-    status: OPTED_IN | OPTED_OUT | REQUIRED,
-    custom_routing?: (direct_message | email | push | sms | webhook | inbox)[],
-    has_custom_routing?: boolean
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `message` | `string` | Yes | — |
-
-
-
----
-
-## tenantsAdd
-
-`users.tenantsAdd`
-
-Add a user to a Tenant.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.courier.api.users.tenantsAdd({
-	user_id: '123456789',
-	tenant_id: '123456789',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-| `tenant_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  profile?: Record<string, JsonValue>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
-## tenantsAddMultiple
-
-`users.tenantsAddMultiple`
-
-Add a user to multiple Tenants.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.courier.api.users.tenantsAddMultiple({
-	user_id: '123456789',
-	body: {
-		tenants: [{ tenant_id: '123456789' }],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  tenants: {
-    user_id?: string,
-    type?: user,
-    tenant_id: string,
-    profile?: Record<string, JsonValue>
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
-## tenantsList
-
-`users.tenantsList`
-
-List a user's Tenants.
-
-**Risk:** `read`
-
-```ts
-await corsair.courier.api.users.tenantsList({ user_id: '123456789', limit: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-| `limit` | `number` | No | — |
-| `cursor` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-| `has_more` | `boolean` | Yes | — |
-| `url` | `string` | Yes | — |
-| `next_url` | `string \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-| `type` | `string` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  type?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## tenantsRemove
-
-`users.tenantsRemove`
-
-Remove user from a Tenant.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.courier.api.users.tenantsRemove({ user_id: '123456789', tenant_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-| `tenant_id` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## tenantsRemoveAll
-
-`users.tenantsRemoveAll`
-
-Remove a user from all Tenants.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.courier.api.users.tenantsRemoveAll({ user_id: '123456789' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `user_id` | `string` | Yes | — |
-
-
-
-**Output:** `null`
 
 
 ---
