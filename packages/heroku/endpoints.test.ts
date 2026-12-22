@@ -165,7 +165,14 @@ it('rejects empty reads and removes nested credentials', async () => {
 			labels: { env: 'prod', token: 'label' },
 			root_password: key,
 			api_key: key,
-			nested: { private_key: key, log_input_url: key },
+			nested: {
+				kube_config: key,
+				kubeconfig: key,
+				connectionString: key,
+				connection_uri: key,
+				private_key: key,
+				log_input_url: key,
+			},
 		});
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const received = JSON.stringify(await call(c.id, c.args));
@@ -274,4 +281,24 @@ it('hides callback passwords on webhook reads but leaves customer text alone', a
 		url: 'https://user:***@example.org/hook',
 		note: link,
 	});
+});
+
+it('rejects an empty object in place of a resource or collection', () => {
+	const acknowledgements: string[] = [];
+	for (const c of cases) {
+		if (acknowledgements.includes(c.id)) continue;
+		if (endpointSchemas[c.id].output.safeParse({}).success)
+			throw new Error(c.id + ' accepted an empty object');
+	}
+});
+it('warns about an uncertain write after a connection reset', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockRejectedValueOnce(new Error('ECONNRESET'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
 });

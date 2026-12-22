@@ -58,7 +58,7 @@ async function read(response: Response) {
 // Provider responses can include configuration credentials. Strip them even
 // in nested objects and undocumented fields before handing data to a caller.
 const privateField =
-	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|log_input_url|credential_url|attach_url|output_stream_url|logplex_token|webhook_secret|config_vars|auth_token|signed_url|download_url|blob)$/i;
+	/^(?:api_key|kube_?config|kubernetes_config|connection_?string|connection_?uri|connection_?url|database_?url|database_?uri|postgres_?url|redis_?url|mongodb_?uri|private_key|root_password|password|authorization|__proto__|constructor|prototype|log_input_url|credential_url|attach_url|output_stream_url|logplex_token|webhook_secret|config_vars|auth_token|signed_url|download_url|blob)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
 function scrub(value: unknown, depth = 0): unknown {
 	if (depth > 48) throw new Error('Response too deep');

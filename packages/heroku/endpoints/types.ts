@@ -15,6 +15,14 @@ const numeric = z.union([
 ]);
 
 const pathId = z.union([segment, z.number().int()]);
+function hasResult(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
 export const herokuEndpointInputSchemas = {
 	'account.get': z.strictObject({}),
 	'accountDelinquency.get': z.strictObject({}),
@@ -592,10 +600,12 @@ export const herokuEndpointOutputSchemas = {
 		default_organization: z.json().nullish(),
 		default_team: z.json().nullish(),
 	}),
-	'accountDelinquency.get': z.looseObject({
-		scheduled_suspension_time: z.string().nullish(),
-		scheduled_deletion_time: z.string().nullish(),
-	}),
+	'accountDelinquency.get': z
+		.looseObject({
+			scheduled_suspension_time: z.string().nullish(),
+			scheduled_deletion_time: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'accountFeature.get': z.looseObject({
 		created_at: z.string().nullish(),
 		description: z.string().nullish(),
@@ -2489,14 +2499,16 @@ export const herokuEndpointOutputSchemas = {
 			eligible_for_rollback: z.boolean().nullish(),
 		}),
 	),
-	'pipelineStack.getDefault': z.looseObject({
-		stack: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]),
-				name: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+	'pipelineStack.getDefault': z
+		.looseObject({
+			stack: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]),
+					name: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'plan.get': z.looseObject({
 		addon_service: z
 			.looseObject({
@@ -2828,23 +2840,25 @@ export const herokuEndpointOutputSchemas = {
 			pr_number: numeric.nullish(),
 		}),
 	),
-	'reviewApp.getConfiguration': z.looseObject({
-		repo: z
-			.looseObject({ id: z.union([z.string(), z.number().int()]) })
-			.nullish(),
-		automatic_review_apps: z.boolean().nullish(),
-		deploy_target: z
-			.looseObject({
-				id: z.union([z.string(), z.number()]),
-				type: z.string().nullish(),
-			})
-			.nullish(),
-		destroy_stale_apps: z.boolean().nullish(),
-		stale_days: z.union([z.string(), z.number().int()]).nullish(),
-		pipeline_id: z.union([z.string(), z.number()]).nullish(),
-		wait_for_ci: z.boolean().nullish(),
-		base_name: z.string().nullish(),
-	}),
+	'reviewApp.getConfiguration': z
+		.looseObject({
+			repo: z
+				.looseObject({ id: z.union([z.string(), z.number().int()]) })
+				.nullish(),
+			automatic_review_apps: z.boolean().nullish(),
+			deploy_target: z
+				.looseObject({
+					id: z.union([z.string(), z.number()]),
+					type: z.string().nullish(),
+				})
+				.nullish(),
+			destroy_stale_apps: z.boolean().nullish(),
+			stale_days: z.union([z.string(), z.number().int()]).nullish(),
+			pipeline_id: z.union([z.string(), z.number()]).nullish(),
+			wait_for_ci: z.boolean().nullish(),
+			base_name: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'sniEndpoint.get': z.looseObject({
 		certificate_chain: z.string().nullish(),
 		created_at: z.string().nullish(),
@@ -2961,18 +2975,20 @@ export const herokuEndpointOutputSchemas = {
 		state: z.string().nullish(),
 		updated_at: z.string().nullish(),
 	}),
-	'spaceTopology.get': z.looseObject({
-		version: numeric.nullish(),
-		apps: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					domains: z.array(z.string()).nullish(),
-					formation: z.array(z.looseObject({})).nullish(),
-				}),
-			)
-			.nullish(),
-	}),
+	'spaceTopology.get': z
+		.looseObject({
+			version: numeric.nullish(),
+			apps: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						domains: z.array(z.string()).nullish(),
+						formation: z.array(z.looseObject({})).nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'stack.get': z.looseObject({
 		default: z.boolean().nullish(),
 		created_at: z.string().nullish(),
@@ -3210,10 +3226,12 @@ export const herokuEndpointOutputSchemas = {
 	'teamAppPermission.list': z.array(
 		z.looseObject({ name: z.string(), description: z.string().nullish() }),
 	),
-	'teamDelinquency.get': z.looseObject({
-		scheduled_suspension_time: z.string().nullish(),
-		scheduled_deletion_time: z.string().nullish(),
-	}),
+	'teamDelinquency.get': z
+		.looseObject({
+			scheduled_suspension_time: z.string().nullish(),
+			scheduled_deletion_time: z.string().nullish(),
+		})
+		.refine(hasResult, 'Missing response fields'),
 	'teamFeature.get': z.looseObject({
 		created_at: z.string().nullish(),
 		description: z.string().nullish(),
