@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
 import { hackerone } from './index';
-import { webhookContract, webhooks } from './webhooks';
+import { webhookContract, webhookSchemas, webhooks } from './webhooks';
 
 it('requires an intact signed raw delivery and suppresses customer content', async () => {
 	const rawBody = JSON.stringify({
@@ -15,6 +15,10 @@ it('requires an intact signed raw delivery and suppresses customer content', asy
 			report: { type: 'report', id: '548' },
 		},
 	});
+	expect(
+		webhookSchemas['events.received'].payload.safeParse(JSON.parse(rawBody))
+			.success,
+	).toBe(true);
 	const key = randomBytes(32);
 	const secret = key.toString('hex');
 	const headers = {

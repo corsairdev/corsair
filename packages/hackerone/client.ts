@@ -7,6 +7,7 @@ import {
 } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+// Values from the wire are untrusted until the response or event schema validates them.
 async function filePart(input: unknown) {
 	const file =
 		input && typeof input === 'object' && 'contentBase64' in input
@@ -196,11 +197,10 @@ export async function send(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
 		});
-	} catch (error) {
+	} catch {
 		throw new Error(
 			'HackerOne connection failed.' +
-				(route.riskLevel === 'read' ||
-				!(error instanceof Error && error.name === 'TimeoutError')
+				(route.riskLevel === 'read'
 					? ''
 					: ' Check the outcome before retrying.'),
 		);

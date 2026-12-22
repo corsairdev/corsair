@@ -360,7 +360,9 @@ it('preserves links and example codes when reusing report text in a private note
 		JSON.parse(String(mock.mock.calls[1]?.[1]?.body)).data.attributes.message,
 	).toEqual(text);
 });
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://api.hackerone.com/customer-resources/
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([]);
 	for (const id of [
 		'organizations.list',
 		'organizations.listEligibilitySettings',
@@ -389,8 +391,24 @@ it('accepts empty accounts with no result collection or count', () => {
 		'findings.listWorkboards',
 		'findings.listViews',
 		'reports.listBountySuggestions',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
+});
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['programs.awardBounty', 'programs.list'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'programs.awardBounty',
+		);
+	}
 });
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'organizations.list')!;
