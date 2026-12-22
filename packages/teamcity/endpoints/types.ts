@@ -3247,15 +3247,20 @@ export const teamcityEndpointOutputSchemas = {
 		id: z.union([z.string().min(1), z.number().int()]),
 		username: z.string(),
 	}),
-	'agentPools.list': z.union([
-		z.looseObject({
+	'agentPools.list': z
+		.looseObject({
 			agentPool: z.array(agentPoolInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'agentPools.get': agentPoolInfo,
 	'agentPools.agents': z.looseObject({
 		agent: z.array(agentInfo).nullish(),
@@ -3270,15 +3275,20 @@ export const teamcityEndpointOutputSchemas = {
 		prevHref: z.string().nullish(),
 	}),
 	'agentTypes.get': agentTypeInfo,
-	'agents.list': z.union([
-		z.looseObject({
+	'agents.list': z
+		.looseObject({
 			agent: z.array(agentInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'agents.get': agentInfo,
 	'agents.compatibleBuildTypes': z.looseObject({
 		buildType: z.array(buildTypeInfo).nullish(),
@@ -3287,15 +3297,20 @@ export const teamcityEndpointOutputSchemas = {
 		prevHref: z.string().nullish(),
 	}),
 	'agents.pool': agentPoolInfo,
-	'buildQueue.list': z.union([
-		z.looseObject({
+	'buildQueue.list': z
+		.looseObject({
 			build: z.array(buildInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'buildQueue.get': buildInfo,
 	'buildQueue.compatibleAgents': z.looseObject({
 		agent: z.array(agentInfo).nullish(),
@@ -3303,15 +3318,20 @@ export const teamcityEndpointOutputSchemas = {
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'buildTypes.list': z.union([
-		z.looseObject({
+	'buildTypes.list': z
+		.looseObject({
 			buildType: z.array(buildTypeInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'buildTypes.get': buildTypeInfo,
 	'buildTypes.builds': z.looseObject({
 		build: z.array(buildInfo).nullish(),
@@ -3331,75 +3351,110 @@ export const teamcityEndpointOutputSchemas = {
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'builds.list': z.union([
-		z.looseObject({
+	'builds.list': z
+		.looseObject({
 			build: z.array(buildInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'builds.get': buildInfo,
-	'changes.list': z.union([
-		z.looseObject({
+	'changes.list': z
+		.looseObject({
 			change: z.array(changeInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'changes.get': changeInfo,
-	'investigations.list': z.union([
-		z.looseObject({
+	'investigations.list': z
+		.looseObject({
 			investigation: z.array(investigationInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'investigations.get': investigationInfo,
-	'mutes.list': z.union([
-		z.looseObject({
+	'mutes.list': z
+		.looseObject({
 			mute: z.array(muteInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'mutes.get': muteInfo,
-	'problemOccurrences.list': z.union([
-		z.looseObject({
+	'problemOccurrences.list': z
+		.looseObject({
 			problemOccurrence: z.array(problemOccurrenceInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'problemOccurrences.get': problemOccurrenceInfo,
-	'problems.list': z.union([
-		z.looseObject({
+	'problems.list': z
+		.looseObject({
 			problem: z.array(problemInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'problems.get': problemInfo,
-	'projects.list': z.union([
-		z.looseObject({
+	'projects.list': z
+		.looseObject({
 			project: z.array(projectInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'projects.get': projectInfo,
 	'projects.parentProject': projectInfo,
 	'projects.templates': z.looseObject({
@@ -3408,15 +3463,20 @@ export const teamcityEndpointOutputSchemas = {
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'roles.list': z.union([
-		z.looseObject({
+	'roles.list': z
+		.looseObject({
 			role: z.array(roleInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'roles.get': roleInfo,
 	'server.get': serverInfo,
 	'server.nodes': z.looseObject({
@@ -3431,35 +3491,50 @@ export const teamcityEndpointOutputSchemas = {
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'testOccurrences.list': z.union([
-		z.looseObject({
+	'testOccurrences.list': z
+		.looseObject({
 			testOccurrence: z.array(testOccurrenceInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'testOccurrences.get': testOccurrenceInfo,
-	'tests.list': z.union([
-		z.looseObject({
+	'tests.list': z
+		.looseObject({
 			test: z.array(testInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'tests.get': testInfo,
-	'userGroups.list': z.union([
-		z.looseObject({
+	'userGroups.list': z
+		.looseObject({
 			group: z.array(groupInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'userGroups.get': groupInfo,
 	'userGroups.roles': z.looseObject({
 		role: z.array(roleAssignmentInfo).nullish(),
@@ -3467,15 +3542,20 @@ export const teamcityEndpointOutputSchemas = {
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'users.list': z.union([
-		z.looseObject({
+	'users.list': z
+		.looseObject({
 			user: z.array(userInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'users.get': userInfo,
 	'users.groups': z.looseObject({
 		group: z.array(groupInfo).nullish(),
@@ -3489,25 +3569,35 @@ export const teamcityEndpointOutputSchemas = {
 		nextHref: z.string().nullish(),
 		prevHref: z.string().nullish(),
 	}),
-	'vcsRootInstances.list': z.union([
-		z.looseObject({
+	'vcsRootInstances.list': z
+		.looseObject({
 			'vcs-root-instance': z.array(vcsRootInstanceInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'vcsRootInstances.get': vcsRootInstanceInfo,
-	'vcsRoots.list': z.union([
-		z.looseObject({
+	'vcsRoots.list': z
+		.looseObject({
 			'vcs-root': z.array(vcsRootInfo).nullish(),
 			count: z.number().nullish(),
 			nextHref: z.string().nullish(),
 			prevHref: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'vcsRoots.get': vcsRootInfo,
 	'vcsRoots.instances': z.looseObject({
 		'vcs-root-instance': z.array(vcsRootInstanceInfo).nullish(),
@@ -3543,7 +3633,13 @@ export const teamcityEndpointOutputSchemas = {
 	'agents.setPool': responseagentPool,
 	'agents.setField': z.string(),
 	'apiVersion.get': z.string(),
-	'audit.getAllAuditEvents': z.union([responseauditEvents, z.strictObject({})]),
+	'audit.getAllAuditEvents': responseauditEvents.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'audit.getEvent': responseauditEvent,
 	'avatars.replace': z.null(),
 	'avatars.delete': z.null(),
@@ -3569,10 +3665,13 @@ export const teamcityEndpointOutputSchemas = {
 	'buildQueue.getCompatibilitiesForQueuedBuild': responsecompatibilities,
 	'buildTypes.create': responsebuildType,
 	'buildTypes.delete': z.null(),
-	'buildTypes.getAllAgentRequirements': z.union([
-		responseagentrequirements,
-		z.strictObject({}),
-	]),
+	'buildTypes.getAllAgentRequirements': responseagentrequirements.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.addAgentRequirement': z.union([
 		responseagentrequirement,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -3584,10 +3683,13 @@ export const teamcityEndpointOutputSchemas = {
 	'buildTypes.getAgentRequirementParameter': z.string(),
 	'buildTypes.setAgentRequirementParameter': z.string(),
 	'buildTypes.getAliases': responseitems,
-	'buildTypes.getAllArtifactDependencies': z.union([
-		responseartifactdependencies,
-		z.strictObject({}),
-	]),
+	'buildTypes.getAllArtifactDependencies': responseartifactdependencies.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.addArtifactDependency': z.union([
 		responseartifactdependency,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -3598,12 +3700,21 @@ export const teamcityEndpointOutputSchemas = {
 	'buildTypes.deleteArtifactDependency': z.null(),
 	'buildTypes.getArtifactDependencyParameter': z.string(),
 	'buildTypes.setArtifactDependencyParameter': z.string(),
-	'buildTypes.getAllBranches': z.union([responsebranches, z.strictObject({})]),
+	'buildTypes.getAllBranches': responsebranches.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.getBuildTags': responsetags,
-	'buildTypes.getAllBuildFeatures': z.union([
-		responsefeatures,
-		z.strictObject({}),
-	]),
+	'buildTypes.getAllBuildFeatures': responsefeatures.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.addBuildFeature': z.union([
 		responsefeature,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -3612,10 +3723,13 @@ export const teamcityEndpointOutputSchemas = {
 	'buildTypes.getBuildFeature': responsefeature,
 	'buildTypes.replaceBuildFeature': responsefeature,
 	'buildTypes.deleteFeature': z.null(),
-	'buildTypes.getAllBuildFeatureParameters': z.union([
-		responseproperties,
-		z.strictObject({}),
-	]),
+	'buildTypes.getAllBuildFeatureParameters': responseproperties.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.replaceBuildFeatureParameters': responseproperties,
 	'buildTypes.addParameterToBuildFeature': z.string(),
 	'buildTypes.getBuildFeatureSetting': z.string(),
@@ -3647,10 +3761,13 @@ export const teamcityEndpointOutputSchemas = {
 	'buildTypes.getBuildParameterSpecification': z.string(),
 	'buildTypes.updateBuildParameterSpecification': z.string(),
 	'buildTypes.getSettingsFile': z.string(),
-	'buildTypes.getAllSnapshotDependencies': z.union([
-		responsesnapshotdependencies,
-		z.strictObject({}),
-	]),
+	'buildTypes.getAllSnapshotDependencies': responsesnapshotdependencies.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.addSnapshotDependency': z.union([
 		responsesnapshotdependency,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -3659,7 +3776,13 @@ export const teamcityEndpointOutputSchemas = {
 	'buildTypes.getSnapshotDependency': responsesnapshotdependency,
 	'buildTypes.replaceSnapshotDependency': responsesnapshotdependency,
 	'buildTypes.deleteSnapshotDependency': z.null(),
-	'buildTypes.getAllBuildSteps': z.union([responsesteps, z.strictObject({})]),
+	'buildTypes.getAllBuildSteps': responsesteps.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.addBuildStep': z.union([
 		responsestep,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -3668,10 +3791,13 @@ export const teamcityEndpointOutputSchemas = {
 	'buildTypes.getBuildStep': responsestep,
 	'buildTypes.replaceBuildStep': responsestep,
 	'buildTypes.deleteBuildStep': z.null(),
-	'buildTypes.getAllBuildStepParameters': z.union([
-		responseproperties,
-		z.strictObject({}),
-	]),
+	'buildTypes.getAllBuildStepParameters': responseproperties.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.deleteBuildStepParameters': responseproperties,
 	'buildTypes.addParameterToBuildStep': z.string(),
 	'buildTypes.getBuildStepSetting': z.string(),
@@ -3684,7 +3810,13 @@ export const teamcityEndpointOutputSchemas = {
 	'buildTypes.removeAllTemplates': z.null(),
 	'buildTypes.getBuildTemplate': responsebuildType,
 	'buildTypes.removeTemplate': z.null(),
-	'buildTypes.getAllTriggers': z.union([responsetriggers, z.strictObject({})]),
+	'buildTypes.getAllTriggers': responsetriggers.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.addTrigger': z.union([
 		responsetrigger,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -3695,10 +3827,13 @@ export const teamcityEndpointOutputSchemas = {
 	'buildTypes.deleteTrigger': z.null(),
 	'buildTypes.getTriggerParameter': z.string(),
 	'buildTypes.setTriggerParameter': z.string(),
-	'buildTypes.getAllVcsRoots': z.union([
-		responsevcsrootentries,
-		z.strictObject({}),
-	]),
+	'buildTypes.getAllVcsRoots': responsevcsrootentries.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'buildTypes.addVcsRoot': z.union([
 		responsevcsrootentry,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -3777,26 +3912,41 @@ export const teamcityEndpointOutputSchemas = {
 	'changes.getParentChanges': responsechanges,
 	'changes.getParentRevisions': responseitems,
 	'changes.getVcsRoot': responsevcsrootinstance,
-	'cloud.getAllCloudImages': z.union([responsecloudImages, z.strictObject({})]),
+	'cloud.getAllCloudImages': responsecloudImages.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'cloud.getImage': responsecloudImage,
-	'cloud.getAllCloudInstances': z.union([
-		responsecloudInstances,
-		z.strictObject({}),
-	]),
+	'cloud.getAllCloudInstances': responsecloudInstances.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'cloud.startInstance': z.null(),
 	'cloud.getInstance': responsecloudInstance,
 	'cloud.stopInstance': z.null(),
 	'cloud.forceTerminateInstance': z.null(),
 	'cloud.terminateInstance': z.null(),
-	'cloud.getAllCloudProfiles': z.union([
-		responsecloudProfiles,
-		z.strictObject({}),
-	]),
+	'cloud.getAllCloudProfiles': responsecloudProfiles.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'cloud.getProfile': responsecloudProfile,
-	'deploymentDashboards.getAllDashboards': z.union([
-		responsedeploymentDashboards,
-		z.strictObject({}),
-	]),
+	'deploymentDashboards.getAllDashboards': responsedeploymentDashboards.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'deploymentDashboards.createDashboard': responsedeploymentDashboard,
 	'deploymentDashboards.getDashboard': responsedeploymentDashboard,
 	'deploymentDashboards.deleteDashboard': z.null(),
@@ -3854,7 +4004,13 @@ export const teamcityEndpointOutputSchemas = {
 	]),
 	'projects.setAgentPoolsProject': responseagentPools,
 	'projects.removeFromAgentPool': z.null(),
-	'projects.getAllBranches': z.union([responsebranches, z.strictObject({})]),
+	'projects.getAllBranches': responsebranches.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'projects.addBuildType': z.union([
 		responsebuildType,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -3865,15 +4021,21 @@ export const teamcityEndpointOutputSchemas = {
 	'projects.getDefaultValueSets': responsetypedValueSets,
 	'projects.getDeploymentDashboardsInProject': responsedeploymentDashboards,
 	'projects.getDeploymentDashboardInProject': responsedeploymentDashboard,
-	'projects.getAllBuildTypesOrdered': z.union([
-		responsebuildTypes,
-		z.strictObject({}),
-	]),
+	'projects.getAllBuildTypesOrdered': responsebuildTypes.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'projects.setBuildTypesOrder': responsebuildTypes,
-	'projects.getAllSubprojectsOrdered': z.union([
-		responseprojects,
-		z.strictObject({}),
-	]),
+	'projects.getAllSubprojectsOrdered': responseprojects.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'projects.setSubprojectsOrder': responseprojects,
 	'projects.getBuildParameters': responseproperties,
 	'projects.createBuildParameter': z.union([
@@ -3918,7 +4080,13 @@ export const teamcityEndpointOutputSchemas = {
 	'server.getCleanupSettings': responsecleanup,
 	'server.setCleanupSettings': responsecleanup,
 	'server.getLicensingData': responselicensingData,
-	'server.getAllMetrics': z.union([responsemetrics, z.strictObject({})]),
+	'server.getAllMetrics': responsemetrics.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'server.getNode': responsenode,
 	'server.getDisabledResponsibilities': responsedisabledResponsibilities,
 	'server.getEffectiveResponsibilities': responseeffectiveResponsibilities,
@@ -3987,10 +4155,13 @@ export const teamcityEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'vcsRoots.delete': z.null(),
-	'vcsRoots.getAllVcsRootProperties': z.union([
-		responseproperties,
-		z.strictObject({}),
-	]),
+	'vcsRoots.getAllVcsRootProperties': responseproperties.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'vcsRoots.setProperties': responseproperties,
 	'vcsRoots.deleteAllVcsRootProperties': z.null(),
 	'vcsRoots.setProperty': z.string(),
