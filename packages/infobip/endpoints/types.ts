@@ -957,7 +957,7 @@ export const infobipEndpointInputSchemas = {
 					.union([z.string().min(1), z.number().int().transform(String)])
 					.optional(),
 				industry: z.string().min(1).optional(),
-				name: z.string().min(1),
+				name: z.string().min(1).optional(),
 				notes: z.string().min(1).optional(),
 				region: z.string().min(1).optional(),
 				segment: z.string().min(1).optional(),
@@ -1722,8 +1722,8 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'voice.connectWithNewCall': z.strictObject({
 		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
-		body: z.strictObject({
-			callRequest: z.strictObject({
+		body: z.looseObject({
+			callRequest: z.looseObject({
 				endpoint: z.looseObject({
 					type: z
 						.enum(['PHONE', 'SIP', 'WEBRTC', 'VIBER', 'WHATSAPP', 'WEBSOCKET'])
@@ -1733,7 +1733,7 @@ export const infobipEndpointInputSchemas = {
 				fromDisplayName: z.string().min(1).optional(),
 				connectTimeout: z.number().int().optional(),
 				recording: z
-					.strictObject({
+					.looseObject({
 						recordingType: z.enum(['AUDIO', 'AUDIO_AND_VIDEO']),
 						customData: z.record(z.string(), z.json()).optional(),
 						filePrefix: z.string().min(1).optional(),
@@ -1742,7 +1742,7 @@ export const infobipEndpointInputSchemas = {
 					})
 					.optional(),
 				machineDetection: z
-					.strictObject({
+					.looseObject({
 						enabled: z.boolean(),
 						messageDetectionTimeout: z.number().int().optional(),
 						detectionTime: z.number().optional(),
@@ -1753,13 +1753,13 @@ export const infobipEndpointInputSchemas = {
 			}),
 			connectOnEarlyMedia: z.boolean().optional(),
 			ringbackGeneration: z
-				.strictObject({ enabled: z.boolean().optional() })
+				.looseObject({ enabled: z.boolean().optional() })
 				.optional(),
 			conferenceRequest: z
-				.strictObject({
+				.looseObject({
 					name: z.string().min(1).optional(),
 					recording: z
-						.strictObject({
+						.looseObject({
 							recordingType: z.enum(['AUDIO', 'AUDIO_AND_VIDEO']),
 							conferenceComposition: z.record(z.string(), z.json()).optional(),
 							customData: z.record(z.string(), z.json()).optional(),
@@ -4276,12 +4276,12 @@ export const infobipEndpointInputSchemas = {
 			.optional(),
 	}),
 	'voice.sendVoiceMessagesWithAnIvrScenario': z.strictObject({
-		body: z.strictObject({
+		body: z.looseObject({
 			bulkId: z
 				.union([z.string().min(1), z.number().int().transform(String)])
 				.optional(),
 			messages: z.array(
-				z.strictObject({
+				z.looseObject({
 					scenarioId: z.union([
 						z.string().min(1),
 						z.number().int().transform(String),
@@ -4502,15 +4502,15 @@ export const infobipEndpointInputSchemas = {
 		]),
 	}),
 	'voice.connectCalls': z.strictObject({
-		body: z.strictObject({
+		body: z.looseObject({
 			callIds: z.array(
 				z.union([z.string().min(1), z.number().int().transform(String)]),
 			),
 			conferenceRequest: z
-				.strictObject({
+				.looseObject({
 					name: z.string().min(1).optional(),
 					recording: z
-						.strictObject({
+						.looseObject({
 							recordingType: z.enum(['AUDIO', 'AUDIO_AND_VIDEO']),
 							conferenceComposition: z.record(z.string(), z.json()).optional(),
 							customData: z.record(z.string(), z.json()).optional(),
@@ -4959,6 +4959,7 @@ export const infobipEndpointInputSchemas = {
 			stage: z.enum(['DRAFT', 'SUBMITTED']).optional(),
 			website: z.string().min(1),
 			type: z.enum([
+				'TOLL_FREE_NUMBER',
 				'TENDLC_NON_PROFIT',
 				'TENDLC_PRIVATE_COMPANY',
 				'TENDLC_PUBLIC_COMPANY',
@@ -4982,6 +4983,7 @@ export const infobipEndpointInputSchemas = {
 			stage: z.enum(['DRAFT', 'SUBMITTED']).optional(),
 			website: z.string().min(1),
 			type: z.enum([
+				'TOLL_FREE_NUMBER',
 				'TENDLC_NON_PROFIT',
 				'TENDLC_PRIVATE_COMPANY',
 				'TENDLC_PUBLIC_COMPANY',
@@ -15401,7 +15403,7 @@ export const infobipEndpointInputSchemas = {
 				.union([z.string().min(1), z.number().int().transform(String)])
 				.optional(),
 			industry: z.string().min(1).optional(),
-			name: z.string().min(1),
+			name: z.string().min(1).optional(),
 			notes: z.string().min(1).optional(),
 			region: z.string().min(1).optional(),
 			segment: z.string().min(1).optional(),
@@ -15450,6 +15452,151 @@ export const infobipEndpointInputSchemas = {
 	'email.uploadContent': z.strictObject({
 		contentId: z.string().min(1),
 		body: FileInputSchema,
+	}),
+	'numbers.addCampaignNumbers': z
+		.strictObject({
+			campaignId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
+			body: z.strictObject({
+				numberKeys: z.array(z.string().min(1)).optional(),
+				numbers: z.array(z.string().min(1)).optional(),
+			}),
+		})
+		.refine((x) =>
+			Boolean(x.body?.numberKeys?.length || x.body?.numbers?.length),
+		),
+	'numbers.removeCampaignNumbers': z
+		.strictObject({
+			campaignId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
+			body: z.strictObject({
+				numberKeys: z.array(z.string().min(1)).optional(),
+				numbers: z.array(z.string().min(1)).optional(),
+			}),
+		})
+		.refine((x) =>
+			Boolean(x.body?.numberKeys?.length || x.body?.numbers?.length),
+		),
+	'twoFactor.verifyPin': z.strictObject({
+		pinId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		body: z.strictObject({ pin: z.string().min(1) }),
+	}),
+	'email.sendMultipart': z.strictObject({
+		body: z.strictObject({
+			from: z.string().min(1).optional(),
+			to: z.array(z.string().min(1)),
+			cc: z.array(z.string().min(1)).optional(),
+			bcc: z.array(z.string().min(1)).optional(),
+			subject: z.string().min(1).optional(),
+			text: z.string().min(1).optional(),
+			html: z.string().min(1).optional(),
+			ampHtml: z.string().min(1).optional(),
+			templateId: z
+				.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				])
+				.optional(),
+			attachment: z.array(FileInputSchema).optional(),
+			inlineImage: z.array(FileInputSchema).optional(),
+			intermediateReport: z.boolean().optional(),
+			notifyUrl: z.string().min(1).optional(),
+			notifyContentType: z.string().min(1).optional(),
+			callbackData: z.string().min(1).optional(),
+			track: z.boolean().optional(),
+			trackClicks: z.boolean().optional(),
+			trackOpens: z.boolean().optional(),
+			trackingPixelPosition: z.string().min(1).optional(),
+			trackingUrl: z.string().min(1).optional(),
+			bulkId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			campaignReferenceId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			replyTo: z.string().min(1).optional(),
+			defaultPlaceholders: z.string().min(1).optional(),
+			preserveRecipients: z.boolean().optional(),
+			sendAt: z.string().min(1).optional(),
+			landingPagePlaceholders: z.string().min(1).optional(),
+			landingPageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			templateLanguageVersion: z.string().min(1).optional(),
+			clientPriority: z.string().min(1).optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			headers: z.string().min(1).optional(),
+			ipPoolId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			skipPassiveStorage: z.boolean().optional(),
+			skipActiveStorage: z.boolean().optional(),
+		}),
+	}),
+	'email.createTemplate': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			from: z.string().min(1).optional(),
+			replyTo: z.string().min(1).optional(),
+			subject: z.string().min(1).optional(),
+			preheader: z.string().min(1).optional(),
+			html: z.string().min(1),
+			attachments: z.string().min(1).optional(),
+			landingPage: z.string().min(1).optional(),
+		}),
+	}),
+	'email.updateTemplate': z.strictObject({
+		templateId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			from: z.string().min(1).optional(),
+			replyTo: z.string().min(1).optional(),
+			subject: z.string().min(1).optional(),
+			preheader: z.string().min(1).optional(),
+			html: z.string().min(1),
+			attachments: z.string().min(1).optional(),
+			landingPage: z.string().min(1).optional(),
+		}),
+	}),
+	'email.replaceTemplate': z.strictObject({
+		templateId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		body: z.strictObject({
+			name: z.string().min(1).optional(),
+			from: z.string().min(1).optional(),
+			replyTo: z.string().min(1).optional(),
+			subject: z.string().min(1).optional(),
+			preheader: z.string().min(1).optional(),
+			html: z.string().min(1),
+			attachments: z.string().min(1).optional(),
+			landingPage: z.string().min(1).optional(),
+		}),
 	}),
 };
 export const infobipEndpointOutputSchemas = {
@@ -15983,7 +16130,7 @@ export const infobipEndpointOutputSchemas = {
 	'people.batchAddPersonsToCompany': z
 		.union([z.null(), z.looseObject({})])
 		.nullable(),
-	'people.removeTagFromPeopleBatch': z.string(),
+	'people.removeTagFromPeopleBatch': z.string().nullable(),
 	'people.addTagToPeopleBatch': z
 		.union([z.null(), z.looseObject({})])
 		.nullable(),
@@ -17094,10 +17241,13 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'numbers.listOwnedNumbers': z.looseObject({
-		numbers: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
-		numberCount: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'numbers.listOwnedNumbers': z.union([
+		z.strictObject({}),
+		z.looseObject({
+			numbers: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
+			numberCount: z.union([z.string(), z.number()]).nullish(),
+		}),
+	]),
 	'numbers.purchaseNumber': z
 		.looseObject({
 			numberKey: z.string().nullish(),
@@ -17837,19 +17987,22 @@ export const infobipEndpointOutputSchemas = {
 		certificateStatus: z.string().nullish(),
 		serialNumber: z.string().nullish(),
 	}),
-	'sms.listLogs': z.looseObject({
-		results: z
-			.array(
-				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-			)
-			.nullish(),
-		cursor: z
-			.looseObject({
-				limit: z.union([z.string(), z.number()]).nullish(),
-				nextCursor: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+	'sms.listLogs': z.union([
+		z.strictObject({}),
+		z.looseObject({
+			results: z
+				.array(
+					z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+				)
+				.nullish(),
+			cursor: z
+				.looseObject({
+					limit: z.union([z.string(), z.number()]).nullish(),
+					nextCursor: z.string().nullish(),
+				})
+				.nullish(),
+		}),
+	]),
 	'sms.listInbound': z.looseObject({
 		results: z.array(z.looseObject({ text: z.string().nullish() })).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
@@ -18852,9 +19005,10 @@ export const infobipEndpointOutputSchemas = {
 		content: z.looseObject({ type: z.string().nullish() }).nullish(),
 		lastUpdate: z.string().nullish(),
 	}),
-	'rcs.listTemplateProviders': z.looseObject({
-		providers: z.array(z.string()).nullish(),
-	}),
+	'rcs.listTemplateProviders': z.union([
+		z.strictObject({}),
+		z.looseObject({ providers: z.array(z.string()).nullish() }),
+	]),
 	'rcs.sendEvents': z.looseObject({
 		bulkId: z.union([z.string(), z.number()]).nullish(),
 		messages: z
@@ -19077,54 +19231,57 @@ export const infobipEndpointOutputSchemas = {
 	'twoFactor.getVerificationStatus': z.looseObject({
 		verifications: z.array(z.looseObject({})).nullish(),
 	}),
-	'people.list': z.looseObject({
-		address: z.string().nullish(),
-		birthDate: z.string().nullish(),
-		city: z.string().nullish(),
-		computedAttributes: z.record(z.string(), z.json()).nullish(),
-		contactInformation: z
-			.looseObject({
-				appleBusinessChat: z.array(z.record(z.string(), z.json())).nullish(),
-				email: z.array(z.record(z.string(), z.json())).nullish(),
-				facebook: z.array(z.record(z.string(), z.json())).nullish(),
-				instagram: z.array(z.record(z.string(), z.json())).nullish(),
-				instagramDm: z.array(z.record(z.string(), z.json())).nullish(),
-				kakaoSangdam: z.array(z.record(z.string(), z.json())).nullish(),
-				kakaoTalk: z.array(z.record(z.string(), z.json())).nullish(),
-				line: z.array(z.record(z.string(), z.json())).nullish(),
-				liveChat: z.array(z.record(z.string(), z.json())).nullish(),
-				openChannel: z.array(z.record(z.string(), z.json())).nullish(),
-				phone: z.array(z.record(z.string(), z.json())).nullish(),
-				push: z.array(z.record(z.string(), z.json())).nullish(),
-				telegram: z.array(z.record(z.string(), z.json())).nullish(),
-				tiktokBm: z.array(z.record(z.string(), z.json())).nullish(),
-				twitter: z.array(z.record(z.string(), z.json())).nullish(),
-				viberBots: z.array(z.record(z.string(), z.json())).nullish(),
-				webpush: z.array(z.record(z.string(), z.json())).nullish(),
-				whatsapp: z.array(z.record(z.string(), z.json())).nullish(),
-				zaloFollower: z.array(z.record(z.string(), z.json())).nullish(),
-			})
-			.nullish(),
-		country: z.string().nullish(),
-		createdAt: z.string().nullish(),
-		customAttributes: z.record(z.string(), z.json()).nullish(),
-		externalId: z.union([z.string(), z.number()]).nullish(),
-		firstName: z.string().nullish(),
-		gender: z.string().nullish(),
-		id: z.union([z.string(), z.number()]).nullish(),
-		integrations: z
-			.looseObject({ salesforce: z.looseObject({}).nullish() })
-			.nullish(),
-		lastName: z.string().nullish(),
-		middleName: z.string().nullish(),
-		modifiedAt: z.string().nullish(),
-		modifiedFrom: z.string().nullish(),
-		origin: z.string().nullish(),
-		preferredLanguage: z.string().nullish(),
-		profilePicture: z.string().nullish(),
-		tags: z.array(z.string()).nullish(),
-		type: z.string().nullish(),
-	}),
+	'people.list': z.union([
+		z.strictObject({}),
+		z.looseObject({
+			address: z.string().nullish(),
+			birthDate: z.string().nullish(),
+			city: z.string().nullish(),
+			computedAttributes: z.record(z.string(), z.json()).nullish(),
+			contactInformation: z
+				.looseObject({
+					appleBusinessChat: z.array(z.record(z.string(), z.json())).nullish(),
+					email: z.array(z.record(z.string(), z.json())).nullish(),
+					facebook: z.array(z.record(z.string(), z.json())).nullish(),
+					instagram: z.array(z.record(z.string(), z.json())).nullish(),
+					instagramDm: z.array(z.record(z.string(), z.json())).nullish(),
+					kakaoSangdam: z.array(z.record(z.string(), z.json())).nullish(),
+					kakaoTalk: z.array(z.record(z.string(), z.json())).nullish(),
+					line: z.array(z.record(z.string(), z.json())).nullish(),
+					liveChat: z.array(z.record(z.string(), z.json())).nullish(),
+					openChannel: z.array(z.record(z.string(), z.json())).nullish(),
+					phone: z.array(z.record(z.string(), z.json())).nullish(),
+					push: z.array(z.record(z.string(), z.json())).nullish(),
+					telegram: z.array(z.record(z.string(), z.json())).nullish(),
+					tiktokBm: z.array(z.record(z.string(), z.json())).nullish(),
+					twitter: z.array(z.record(z.string(), z.json())).nullish(),
+					viberBots: z.array(z.record(z.string(), z.json())).nullish(),
+					webpush: z.array(z.record(z.string(), z.json())).nullish(),
+					whatsapp: z.array(z.record(z.string(), z.json())).nullish(),
+					zaloFollower: z.array(z.record(z.string(), z.json())).nullish(),
+				})
+				.nullish(),
+			country: z.string().nullish(),
+			createdAt: z.string().nullish(),
+			customAttributes: z.record(z.string(), z.json()).nullish(),
+			externalId: z.union([z.string(), z.number()]).nullish(),
+			firstName: z.string().nullish(),
+			gender: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
+			integrations: z
+				.looseObject({ salesforce: z.looseObject({}).nullish() })
+				.nullish(),
+			lastName: z.string().nullish(),
+			middleName: z.string().nullish(),
+			modifiedAt: z.string().nullish(),
+			modifiedFrom: z.string().nullish(),
+			origin: z.string().nullish(),
+			preferredLanguage: z.string().nullish(),
+			profilePicture: z.string().nullish(),
+			tags: z.array(z.string()).nullish(),
+			type: z.string().nullish(),
+		}),
+	]),
 	'people.updatePersonRecord': z.looseObject({
 		address: z.string().nullish(),
 		birthDate: z.string().nullish(),
@@ -19291,20 +19448,23 @@ export const infobipEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'people.listCompanies': z.looseObject({
-		companies: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limit: z.union([z.string(), z.number()]).nullish(),
-		orderBy: z.string().nullish(),
-		page: z.union([z.string(), z.number()]).nullish(),
-		totalCount: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'people.listCompanies': z.union([
+		z.strictObject({}),
+		z.looseObject({
+			companies: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			limit: z.union([z.string(), z.number()]).nullish(),
+			orderBy: z.string().nullish(),
+			page: z.union([z.string(), z.number()]).nullish(),
+			totalCount: z.union([z.string(), z.number()]).nullish(),
+		}),
+	]),
 	'people.createTag': z.looseObject({
 		createdAt: z.string().nullish(),
 		description: z.string().nullish(),
@@ -19319,16 +19479,19 @@ export const infobipEndpointOutputSchemas = {
 		modifiedAt: z.string().nullish(),
 		name: z.string().nullish(),
 	}),
-	'people.deleteTag': z.string(),
-	'people.listCustomAttributes': z.looseObject({
-		customAttributes: z
-			.array(z.looseObject({ name: z.string().nullish() }))
-			.nullish(),
-		limit: z.union([z.string(), z.number()]).nullish(),
-		orderBy: z.string().nullish(),
-		page: z.union([z.string(), z.number()]).nullish(),
-		totalCount: z.union([z.string(), z.number()]).nullish(),
-	}),
+	'people.deleteTag': z.string().nullable(),
+	'people.listCustomAttributes': z.union([
+		z.strictObject({}),
+		z.looseObject({
+			customAttributes: z
+				.array(z.looseObject({ name: z.string().nullish() }))
+				.nullish(),
+			limit: z.union([z.string(), z.number()]).nullish(),
+			orderBy: z.string().nullish(),
+			page: z.union([z.string(), z.number()]).nullish(),
+			totalCount: z.union([z.string(), z.number()]).nullish(),
+		}),
+	]),
 	'people.createCustomAttribute': z.looseObject({
 		createdAt: z.string().nullish(),
 		dataType: z.string().nullish(),
@@ -19345,7 +19508,7 @@ export const infobipEndpointOutputSchemas = {
 		name: z.string().nullish(),
 		objectSchema: z.record(z.string(), z.json()).nullish(),
 	}),
-	'people.deleteCustomAttribute': z.string(),
+	'people.deleteCustomAttribute': z.string().nullable(),
 	'forms.getParticipantReport': z.looseObject({
 		operationId: z.union([z.string(), z.number()]).nullish(),
 		campaignId: z.union([z.string(), z.number()]).nullish(),
@@ -19548,4 +19711,72 @@ export const infobipEndpointOutputSchemas = {
 	}),
 	'whatsapp.downloadMedia': FileOutputSchema,
 	'email.uploadContent': z.looseObject({ uploadedContentId: z.string() }),
+	'numbers.addCampaignNumbers': z.union([z.null(), z.looseObject({})]),
+	'numbers.removeCampaignNumbers': z.union([z.null(), z.looseObject({})]),
+	'twoFactor.verifyPin': z.looseObject({
+		attemptsRemaining: z.union([z.string(), z.number()]).nullish(),
+		msisdn: z.string().nullish(),
+		pinError: z.string().nullish(),
+		pinId: z.union([z.string(), z.number()]).nullish(),
+		verified: z.boolean().nullish(),
+	}),
+	'email.sendMultipart': z.looseObject({
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
+	}),
+	'email.createTemplate': z.looseObject({
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
+		from: z.union([z.string(), z.number()]).nullish(),
+		replyTo: z.string().nullish(),
+		subject: z.string().nullish(),
+		preheader: z.string().nullish(),
+		html: z.string().nullish(),
+		isHtmlEditable: z.boolean().nullish(),
+		attachments: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
+		landingPageId: z.union([z.string(), z.number()]).nullish(),
+		imagePreviewUrl: z.string().nullish(),
+		createdAt: z.string().nullish(),
+		updatedAt: z.string().nullish(),
+	}),
+	'email.updateTemplate': z.looseObject({
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
+		from: z.union([z.string(), z.number()]).nullish(),
+		replyTo: z.string().nullish(),
+		subject: z.string().nullish(),
+		preheader: z.string().nullish(),
+		html: z.string().nullish(),
+		isHtmlEditable: z.boolean().nullish(),
+		attachments: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
+		landingPageId: z.union([z.string(), z.number()]).nullish(),
+		imagePreviewUrl: z.string().nullish(),
+		createdAt: z.string().nullish(),
+		updatedAt: z.string().nullish(),
+	}),
+	'email.replaceTemplate': z.looseObject({
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
+		from: z.union([z.string(), z.number()]).nullish(),
+		replyTo: z.string().nullish(),
+		subject: z.string().nullish(),
+		preheader: z.string().nullish(),
+		html: z.string().nullish(),
+		isHtmlEditable: z.boolean().nullish(),
+		attachments: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
+		landingPageId: z.union([z.string(), z.number()]).nullish(),
+		imagePreviewUrl: z.string().nullish(),
+		createdAt: z.string().nullish(),
+		updatedAt: z.string().nullish(),
+	}),
 };

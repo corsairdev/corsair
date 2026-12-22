@@ -18,7 +18,11 @@ function operation<K extends Id>(
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid Infobip ' + id + ' input');
+		if (!input.success) {
+			const path =
+				input.error.issues[0]?.path.map(String).join('.') || 'request';
+			throw new Error('Invalid Infobip ' + id + ' input at ' + path);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
@@ -266,6 +270,10 @@ export const endpoints = {
 		updateDomainPoolPriority: operation('email.updateDomainPoolPriority'),
 		removeIpPoolFromDomain: operation('email.removeIpPoolFromDomain'),
 		uploadContent: operation('email.uploadContent'),
+		sendMultipart: operation('email.sendMultipart'),
+		createTemplate: operation('email.createTemplate'),
+		updateTemplate: operation('email.updateTemplate'),
+		replaceTemplate: operation('email.replaceTemplate'),
 	},
 	twoFactor: {
 		getMessageTemplates: operation('twoFactor.getMessageTemplates'),
@@ -295,6 +303,7 @@ export const endpoints = {
 		updateApplicationWithSettings: operation(
 			'twoFactor.updateApplicationWithSettings',
 		),
+		verifyPin: operation('twoFactor.verifyPin'),
 	},
 	people: {
 		list: operation('people.list'),
@@ -523,6 +532,8 @@ export const endpoints = {
 		deleteCampaign: operation('numbers.deleteCampaign'),
 		registerCampaign: operation('numbers.registerCampaign'),
 		getCampaignNetworkStatuses: operation('numbers.getCampaignNetworkStatuses'),
+		addCampaignNumbers: operation('numbers.addCampaignNumbers'),
+		removeCampaignNumbers: operation('numbers.removeCampaignNumbers'),
 	},
 	subscriptions: {
 		getSubscriptions: operation('subscriptions.getSubscriptions'),

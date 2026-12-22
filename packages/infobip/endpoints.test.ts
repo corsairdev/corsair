@@ -100,7 +100,24 @@ it.each(cases)(
 		});
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('App ' + key);
-		if (c.id === 'email.uploadContent') {
+		if (
+			[
+				'email.sendMultipart',
+				'email.createTemplate',
+				'email.updateTemplate',
+				'email.replaceTemplate',
+			].includes(c.id)
+		) {
+			const form = init?.body as FormData;
+			expect([...form.entries()].sort()).toEqual(
+				Object.entries(c.args.body as object)
+					.flatMap(([k, v]) =>
+						(Array.isArray(v) ? v : [v]).map((x) => [k, String(x)]),
+					)
+					.sort(),
+			);
+			expect(url.search).toBe('');
+		} else if (c.id === 'email.uploadContent') {
 			expect(h.get('X-Content-Id')).toBe('inline_1');
 			expect(init?.body).toEqual(
 				Buffer.from((c.args.body as { base64: string }).base64, 'base64'),
@@ -125,7 +142,11 @@ it.each(cases)(
 			expect([...url.searchParams]).toEqual(query);
 		}
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		mock.mockResolvedValueOnce(new Response(mime ? null : 'invalid JSON'));
+		mock.mockResolvedValueOnce(
+			new Response(mime ? null : 'invalid JSON', {
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		expect(mock).toHaveBeenCalledTimes(2);
 	},
@@ -304,7 +325,15 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'sms.listLogs')!;
 	const text =
@@ -313,4 +342,58 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+
+it.each([
+	'numbers.updateBrand',
+	'numbers.updateBrandVet',
+	'whatsapp.editTemplate',
+	'people.updatePersonRecord',
+	'people.updateSegment',
+] as const)('R7 protects %s', (id) =>
+	expect(endpointMeta[id].riskLevel).toBe('destructive'),
+);
+it('R7 uses the pasted regional origin only', async () => {
+	const app = createCorsair({
+		plugins: [
+			infobip({
+				key,
+				baseUrl: 'https://abc12.api-us.infobip.com/sms/3/messages?tab=1#panel',
+			}),
+		],
+	}).infobip;
+	mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
+	await app.api.sms.listLogs({ limit: 1 });
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://abc12.api-us.infobip.com/sms/3/logs?limit=1',
+	);
+});
+it('R7 accepts text and empty deletion receipts', async () => {
+	const c = cases.find((c) => c.id === 'people.deleteTag')!;
+	for (const data of [null, 'deleted']) {
+		mock.mockResolvedValueOnce(new Response(data));
+		expect(await call(c.id, c.args)).toBe(data);
+	}
+});
+
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });

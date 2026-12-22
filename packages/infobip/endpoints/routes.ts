@@ -353,7 +353,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/people/2/persons/contactInformation',
 		riskLevel: 'write',
-		description: 'Add contact information to person.',
+		description:
+			'Use this method to add emails and mobile phones to a particular person.',
 		empty: false,
 	},
 	'people.matchPeopleIds': {
@@ -381,7 +382,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/people/3/persons/upsert',
 		riskLevel: 'write',
-		description: 'Batch partial people upsert.',
+		description:
+			'Use this method to create or partially update person profiles by matching on identifiers such as external ID, email, or phone.',
 		empty: false,
 	},
 	'people.batchRemovePersonsFromCompany': {
@@ -430,7 +432,7 @@ export const routes = {
 		method: 'POST',
 		path: '/people/2/companies',
 		riskLevel: 'write',
-		description: 'Create a new company.',
+		description: 'Use this method to create a new company.',
 		empty: false,
 	},
 	'people.deleteCompany': {
@@ -480,7 +482,8 @@ export const routes = {
 		method: 'POST',
 		path: '/people/2/customAttributes/{name}/append',
 		riskLevel: 'write',
-		description: 'Append item to custom attribute.',
+		description:
+			'Custom attributes with `LIST_OF_OBJECTS` type contain an array of items as a value.',
 		empty: false,
 	},
 	'people.getListItems': {
@@ -494,7 +497,8 @@ export const routes = {
 		method: 'POST',
 		path: '/people/3/lists/{listName}/items',
 		riskLevel: 'write',
-		description: 'Append items.',
+		description:
+			'Adds new items to a list attribute and returns all items of the updated list.',
 		empty: false,
 	},
 	'people.deleteListItems': {
@@ -515,7 +519,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/people/3/lists/{listName}/items/{itemId}',
 		riskLevel: 'write',
-		description: 'Update an item.',
+		description:
+			'Updates the fields of a list item that are passed in the request.',
 		empty: false,
 	},
 	'people.getLists': {
@@ -543,7 +548,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/people/3/lists/{listName}',
 		riskLevel: 'write',
-		description: 'Update a list.',
+		description: 'Updates the fields of list items passed in the request.',
 		empty: false,
 	},
 	'people.sendCustomEvents': {
@@ -564,7 +569,8 @@ export const routes = {
 		method: 'POST',
 		path: '/peopleevents/2/definitions',
 		riskLevel: 'write',
-		description: 'Create Event Definition.',
+		description:
+			'Create a new custom event definition either from scratch or from a template.',
 		empty: false,
 	},
 	'people.getEventDefinition': {
@@ -578,7 +584,8 @@ export const routes = {
 		method: 'POST',
 		path: '/peopleevents/2/definitions/{definitionId}',
 		riskLevel: 'write',
-		description: 'Update Event Definition.',
+		description:
+			'Update an existing custom event definition by adding new fields or modifying the title and description.',
 		empty: false,
 	},
 	'people.createEventsExportRequest': {
@@ -613,7 +620,7 @@ export const routes = {
 		method: 'POST',
 		path: '/people/3/segments',
 		riskLevel: 'write',
-		description: 'Create a segment.',
+		description: 'Use this method to create a segment.',
 		empty: false,
 	},
 	'people.getSegment': {
@@ -626,8 +633,8 @@ export const routes = {
 	'people.updateSegment': {
 		method: 'PUT',
 		path: '/people/3/segments/{segmentId}',
-		riskLevel: 'write',
-		description: 'Update a segment.',
+		riskLevel: 'destructive',
+		description: 'Replace the segment rules. Omitted rules are removed.',
 		empty: false,
 	},
 	'people.deleteSegment': {
@@ -669,7 +676,8 @@ export const routes = {
 		method: 'POST',
 		path: '/forms/1/forms/{id}/views',
 		riskLevel: 'write',
-		description: 'Increment form view count.',
+		description:
+			'Use this method to increase the view counter of a specific form.',
 		empty: false,
 	},
 	'forms.submitFormData': {
@@ -1243,7 +1251,7 @@ export const routes = {
 		method: 'POST',
 		path: '/number-registration/1/brands',
 		riskLevel: 'write',
-		description: 'Create Brand.',
+		description: 'Creates a brand within the Infobip platform.',
 		empty: false,
 	},
 	'numbers.getBrand': {
@@ -1256,8 +1264,9 @@ export const routes = {
 	'numbers.updateBrand': {
 		method: 'PUT',
 		path: '/number-registration/1/brands/{brandId}',
-		riskLevel: 'write',
-		description: 'Update Brand.',
+		riskLevel: 'destructive',
+		description:
+			'Change brand details and submit the update for processing on registered brands.',
 		empty: false,
 	},
 	'numbers.deleteBrand': {
@@ -1326,8 +1335,9 @@ export const routes = {
 	'numbers.updateBrandVet': {
 		method: 'PUT',
 		path: '/number-registration/1/brands/{brandId}/vets/{vetId}',
-		riskLevel: 'write',
-		description: 'Update Brand Vet.',
+		riskLevel: 'destructive',
+		description:
+			'Upgrade an existing brand vet. The vetting provider can charge for the upgrade.',
 		empty: false,
 	},
 	'numbers.importExistingBrandVet': {
@@ -1348,7 +1358,7 @@ export const routes = {
 		method: 'POST',
 		path: '/number-registration/1/campaigns',
 		riskLevel: 'write',
-		description: 'Create Campaign.',
+		description: 'Creates a campaign within the Infobip platform.',
 		empty: false,
 	},
 	'numbers.createTollFreeCampaign': {
@@ -1369,7 +1379,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/number-registration/1/campaigns/{campaignId}',
 		riskLevel: 'write',
-		description: 'Update Campaign.',
+		description:
+			'Updates a campaign that has not yet been registered within the Infobip platform or has been rejected by Infobip.',
 		empty: false,
 	},
 	'numbers.deleteCampaign': {
@@ -1649,7 +1660,7 @@ export const routes = {
 		method: 'POST',
 		path: '/whatsapp/2/senders/{sender}/templates',
 		riskLevel: 'write',
-		description: 'Create WhatsApp Template.',
+		description: 'Create a WhatsApp template.',
 		empty: false,
 	},
 	'whatsapp.deleteTemplate': {
@@ -1669,8 +1680,9 @@ export const routes = {
 	'whatsapp.editTemplate': {
 		method: 'PATCH',
 		path: '/whatsapp/2/senders/{sender}/templates/{id}',
-		riskLevel: 'write',
-		description: 'Edit WhatsApp Template.',
+		riskLevel: 'destructive',
+		description:
+			'Submit changes to a WhatsApp template. The template cannot be sent until approved again.',
 		empty: false,
 	},
 	'whatsapp.getAccountTemplates': {
@@ -2070,7 +2082,7 @@ export const routes = {
 		method: 'POST',
 		path: '/viber/1/senders/{sender}/templates',
 		riskLevel: 'write',
-		description: 'Create Viber template.',
+		description: 'Create a new Viber template for a given sender.',
 		empty: false,
 	},
 	'viber.getTemplate': {
@@ -2091,7 +2103,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/viber/1/senders/{sender}/templates/{templateId}',
 		riskLevel: 'write',
-		description: 'Update Viber template name.',
+		description: 'Update the human-readable name of a Viber template.',
 		empty: false,
 	},
 	'viber.sendBotMessage': {
@@ -2231,7 +2243,7 @@ export const routes = {
 		method: 'POST',
 		path: '/rcs/1/senders/{sender}/templates',
 		riskLevel: 'write',
-		description: 'Create an RCS template.',
+		description: 'Create an RCS template for a specified sender.',
 		empty: false,
 	},
 	'rcs.getTemplate': {
@@ -2315,7 +2327,8 @@ export const routes = {
 		method: 'POST',
 		path: '/2fa/2/applications/{appId}/messages',
 		riskLevel: 'write',
-		description: 'Create 2FA SMS or Voice message template.',
+		description:
+			'Once you have your 2FA application, create one or more message templates where your PIN will be dynamically included when you send the PIN message over SMS or Voice.',
 		empty: false,
 	},
 	'twoFactor.getMessageTemplate': {
@@ -2329,21 +2342,24 @@ export const routes = {
 		method: 'PUT',
 		path: '/2fa/2/applications/{appId}/messages/{msgId}',
 		riskLevel: 'write',
-		description: 'Update 2FA SMS or Voice message template.',
+		description:
+			'Change configuration options for your existing 2FA application SMS or Voice message template.',
 		empty: false,
 	},
 	'twoFactor.createEmailMessageTemplate': {
 		method: 'POST',
 		path: '/2fa/2/applications/{appId}/email/messages',
 		riskLevel: 'write',
-		description: 'Create 2FA Email message template.',
+		description:
+			'Once you have your 2FA application, create one or more Email message templates where your PIN will be dynamically included when you send the PIN message over Email.',
 		empty: false,
 	},
 	'twoFactor.updateEmailMessageTemplate': {
 		method: 'PUT',
 		path: '/2fa/2/applications/{appId}/email/messages/{msgId}',
 		riskLevel: 'write',
-		description: 'Update 2FA Email message template.',
+		description:
+			'Change configuration options for your existing 2FA application Email message template.',
 		empty: false,
 	},
 	'twoFactor.getApplications': {
@@ -2435,15 +2451,16 @@ export const routes = {
 	'people.updatePersonRecord': {
 		method: 'PUT',
 		path: '/people/2/persons',
-		riskLevel: 'write',
-		description: 'Update a person.',
+		riskLevel: 'destructive',
+		description:
+			'Replace a person\u2019s contact details, tags and profile. Omitted attributes and tags are cleared.',
 		empty: false,
 	},
 	'people.create': {
 		method: 'POST',
 		path: '/people/2/persons',
 		riskLevel: 'write',
-		description: 'Create a new person.',
+		description: 'Use this method to create a new person.',
 		empty: false,
 	},
 	'people.deletePerson': {
@@ -2492,7 +2509,7 @@ export const routes = {
 		method: 'POST',
 		path: '/people/2/tags',
 		riskLevel: 'write',
-		description: 'Create a new tag.',
+		description: 'Use this method to create a new tag.',
 		empty: false,
 	},
 	'people.getTag': {
@@ -2520,7 +2537,7 @@ export const routes = {
 		method: 'POST',
 		path: '/people/2/customAttributes',
 		riskLevel: 'write',
-		description: 'Create a custom attribute.',
+		description: 'Create a new custom attribute by using this method.',
 		empty: false,
 	},
 	'people.getCustomAttribute': {
@@ -2797,6 +2814,56 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Upload binary content for inline use in an email. This does not send a message.',
+		empty: false,
+	},
+	'numbers.addCampaignNumbers': {
+		method: 'POST',
+		path: '/number-registration/1/campaigns/{campaignId}/add-numbers',
+		riskLevel: 'destructive',
+		description: 'Add Numbers to Registered Campaign.',
+		empty: true,
+	},
+	'numbers.removeCampaignNumbers': {
+		method: 'POST',
+		path: '/number-registration/1/campaigns/{campaignId}/remove-numbers',
+		riskLevel: 'destructive',
+		description: 'Remove Numbers from Registered Campaign.',
+		empty: true,
+	},
+	'twoFactor.verifyPin': {
+		method: 'POST',
+		path: '/2fa/2/pin/{pinId}/verify',
+		riskLevel: 'destructive',
+		description:
+			'Check a PIN supplied by the recipient. A failed attempt can count against the attempt limit.',
+		empty: false,
+	},
+	'email.sendMultipart': {
+		method: 'POST',
+		path: '/email/3/send',
+		riskLevel: 'destructive',
+		description: 'Send fully featured email.',
+		empty: false,
+	},
+	'email.createTemplate': {
+		method: 'POST',
+		path: '/email/1/templates',
+		riskLevel: 'write',
+		description: 'Create email template.',
+		empty: false,
+	},
+	'email.updateTemplate': {
+		method: 'PATCH',
+		path: '/email/1/templates/{templateId}',
+		riskLevel: 'destructive',
+		description: 'Patch email template.',
+		empty: false,
+	},
+	'email.replaceTemplate': {
+		method: 'PUT',
+		path: '/email/1/templates/{templateId}',
+		riskLevel: 'write',
+		description: 'Update email template.',
 		empty: false,
 	},
 } as const;
