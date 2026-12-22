@@ -107,6 +107,15 @@ it('reads the avatar address from the redirect without following it', async () =
 	).toBe('manual');
 });
 
+it('reports an avatar answer it could not read', async () => {
+	const broken = new Response(null, { status: 302 });
+	jest.spyOn(broken, 'text').mockRejectedValue(new Error('socket closed'));
+	jest.mocked(fetch).mockResolvedValueOnce(broken);
+	await expect(api().blogs.getAvatar(blog)).rejects.toThrow(
+		'Unable to read the Tumblr response.',
+	);
+});
+
 it('still treats a redirect as an error on every other route', async () => {
 	jest
 		.mocked(fetch)
@@ -261,6 +270,66 @@ describe('Tumblr user OAuth requests', () => {
 			'mock image',
 		]);
 		expect(await (form.get('file-1') as File).text()).toBe('mock video');
+	});
+
+	it.each([
+		['update', 'PUT', '/posts/42', { 'post-id': '42' }],
+		[
+			'reblog',
+			'POST',
+			'/posts',
+			{ parent_tumblelog_uuid: 't:abc', parent_post_id: '7', reblog_key: 'k' },
+		],
+	] as const)(
+		'uploads a file on %s and keeps its other fields',
+		async (verb, method, path, fields) => {
+			mocked({ meta, response: { id: '42' } });
+			const { posts } = getTenant().api;
+			await posts[verb]({
+				...blog,
+				...fields,
+				tags: 'one,two',
+				content: [
+					{
+						type: 'image',
+						media: [
+							{ file: new File(['mock'], 'a.gif', { type: 'image/gif' }) },
+						],
+					},
+				],
+			} as never);
+			const init = wire(
+				method,
+				`/v2/blog/staff.tumblr.com${path}`,
+				'mock-editor',
+			);
+			const form = init?.body as FormData;
+			const { 'post-id': _, ...sent } = fields as Record<string, string>;
+			expect(JSON.parse(String(form.get('json')))).toEqual({
+				...sent,
+				tags: 'one,two',
+				content: [
+					{
+						type: 'image',
+						media: [{ type: 'image/gif', identifier: 'file-0' }],
+					},
+				],
+			});
+			expect(await (form.get('file-0') as File).text()).toBe('mock');
+		},
+	);
+
+	it('holds all the files in a post to one limit', async () => {
+		const file = new File([new Uint8Array(60 * 1024 * 1024)], 'big.png', {
+			type: 'image/png',
+		});
+		await expect(
+			getTenant().api.posts.create({
+				...blog,
+				content: [{ type: 'image', media: [{ file }, { file }] }],
+			}),
+		).rejects.toThrow('The files in one post can be 100 MB together.');
+		expect(fetch).not.toHaveBeenCalled();
 	});
 
 	it.each([

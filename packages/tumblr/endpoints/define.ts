@@ -86,7 +86,7 @@ export function define<S extends z.ZodRawShape, O extends z.ZodType>(
 		const res = await requestTumblr(method, path, query, ctx.key, {
 			body: upload?.form ?? body,
 			// Error messages are searched for what was sent, never for file bytes.
-			sent: upload ? { ...values, content: upload.json.content } : values,
+			sent: upload ? { ...values, content: upload.content } : values,
 			redirects: options.redirects,
 		});
 		if (res.data === undefined) return { ok: true, status: res.status };

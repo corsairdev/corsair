@@ -63,8 +63,9 @@ export async function requestTumblr(
 		}
 		break;
 	}
+	const accepted = response.ok || (redirects && response.status === 302);
 	const raw = await response.text().catch(() => {
-		if (response.ok && method === 'GET')
+		if (accepted && method === 'GET')
 			throw new Error('Unable to read the Tumblr response.');
 		return undefined;
 	});
@@ -76,7 +77,7 @@ export async function requestTumblr(
 			data = raw;
 		}
 	}
-	if (response.ok || (redirects && response.status === 302))
+	if (accepted)
 		return { status: response.status, data: cleanTumblrOutput(data, [token]) };
 	const info = record(data);
 	const meta = record(info.meta);
