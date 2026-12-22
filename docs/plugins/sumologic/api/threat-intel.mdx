@@ -1,0 +1,254 @@
+---
+title: "Sumo Logic API: Threat Intel"
+sidebarTitle: "Threat Intel"
+description: "Sumo Logic API reference for Threat Intel: 6 `sumologic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dataSourcePropertiesUpdate
+
+`threatIntel.dataSourcePropertiesUpdate`
+
+Updates source properties.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.threatIntel.dataSourcePropertiesUpdate({
+	dataSourceName: 'sample',
+	body: { description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## datastoreGet
+
+`threatIntel.datastoreGet`
+
+Get threat intel indicators DB information, such as storage utilization and indicator counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.threatIntel.datastoreGet({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `indicatorCount` | `number \| string \| null` | No | — |
+| `indicatorLimit` | `number \| string \| null` | No | — |
+| `sourceStatus` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sourceStatus full type">
+
+```text
+{
+  source?: string | null,
+  indicatorCount?: number | string | null,
+  sumoProvided?: boolean | null,
+  supportsCat?: boolean | null,
+  enabled?: boolean | null,
+  health?: string | null,
+  collectionSourceId?: string | number | null,
+  lastSuccessfulPullAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDatastore
+
+`threatIntel.removeDatastore`
+
+Removes the entire database and all indicators associated with this tenant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.threatIntel.removeDatastore({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+## removeIndicators
+
+`threatIntel.removeIndicators`
+
+Removes indicators by specifying a list of indicator IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.threatIntel.removeIndicators({
+	body: {
+		source: 'sample',
+		indicatorIds: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source: string,
+  indicatorIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## uploadNormalizedIndicators
+
+`threatIntel.uploadNormalizedIndicators`
+
+Uploads a list indicators in a Sumo normalized format.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.threatIntel.uploadNormalizedIndicators({
+	body: {
+		indicators: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  indicators: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## uploadStixIndicators
+
+`threatIntel.uploadStixIndicators`
+
+Uploads a list indicators in in a STIX 2.x json format.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.threatIntel.uploadStixIndicators({
+	body: {
+		source: 'sample',
+		indicators: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  source: string,
+  indicators: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invalidIndicators?: string[] | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
