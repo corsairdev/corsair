@@ -1,3 +1,5 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
+
 import { createHmac } from 'node:crypto';
 import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 
@@ -63,7 +65,7 @@ async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
 }
 const privateField =
-	/^(?:turnPassword|turn_password|access_key|account_key|session_token|assumeRoleExternalId|assume_role_external_id|authPassword|auth_password|password|apiKey|accessKey|secret|sessionToken|credentials|streamKey|stream_key|streamResults|stream|streamOutputs|webhooks|storage|pin|authToken|sasToken|accountKey|secretKey|__proto__|constructor|prototype)$/i;
+	/^(?:turnPassword|turn_password|access_key|account_key|session_token|assumeRoleExternalId|assume_role_external_id|authPassword|auth_password|password|apiKey|accessKey|secret|sessionToken|credentials|streamKey|stream_key|stream|streamOutputs|webhooks|storage|pin|authToken|sasToken|accountKey|secretKey|__proto__|constructor|prototype)$/i;
 const userMap =
 	/^(?:headers|headersToAttributes|attributesToHeaders|participantAttributes|metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
@@ -79,11 +81,33 @@ function scrub(value: unknown): unknown {
 			)
 			.map(([k, v]) => [
 				k,
-				userMap.test(k)
-					? v
-					: callbackField.test(k) && typeof v === 'string'
-						? callback(v, false)
-						: scrub(v),
+				k === 'streamResults' && Array.isArray(v)
+					? v.map(
+							({
+								id,
+								status,
+								error,
+								startedAt,
+								endedAt,
+								duration,
+								lastRetryAt,
+								retries,
+							}) => ({
+								id,
+								status,
+								error,
+								startedAt,
+								endedAt,
+								duration,
+								lastRetryAt,
+								retries,
+							}),
+						)
+					: userMap.test(k)
+						? v
+						: callbackField.test(k) && typeof v === 'string'
+							? callback(v, false)
+							: scrub(v),
 			]),
 	);
 }

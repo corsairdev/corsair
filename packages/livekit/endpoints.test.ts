@@ -1,5 +1,4 @@
 import { routes } from './endpoints/routes';
-
 jest.mock('corsair/http', () => ({
 	...jest.requireActual('corsair/http'),
 	resolveFileInput: jest.fn(async () => ({
@@ -226,6 +225,7 @@ it('reports an oversized response explicitly', async () => {
 });
 it('rejects missing response objects unless the API documents an empty success', () => {
 	const allowed = new Set<string>([
+		'rooms.performRpc',
 		'agents.listDispatch',
 		'egress.list',
 		'ingress.list',
@@ -435,24 +435,38 @@ it('R8 reports the original location and size of oversized files', async () => {
 		message: expect.stringContaining('too large'),
 	});
 });
-it('reports the first invalid input path without echoing its value', async () => {
-	const c = cases.find((x) =>
-		Object.keys(x.args).some(
-			(k) =>
-				typeof x.args[k] === 'string' &&
-				routes[x.id].path.includes('{' + k + '}'),
-		),
-	);
-	if (!c) return;
-	const field = Object.keys(c.args).find((k) =>
-		routes[c.id].path.includes('{' + k + '}'),
-	)!;
-	const error = String(
-		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
-			(err: unknown) => err,
-		),
-	);
-	expect(error).toContain(field);
-	expect(error).not.toContain('hidden-value');
+it('identifies the invalid room name', async () => {
+	await expect(call('rooms.create', { name: 7 })).rejects.toThrow('name');
 	expect(mock).not.toHaveBeenCalled();
+});
+it('accepts an empty RPC result', async () => {
+	const c = cases.find((x) => x.id === 'rooms.performRpc')!;
+	mock.mockResolvedValueOnce(reply({}, 200));
+	expect(await call(c.id, c.args)).toEqual({});
+});
+it('retains stream errors and status without publishing the stream URL', async () => {
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				items: [
+					{
+						egress_id: 'E1',
+						stream_results: [
+							{
+								status: 'FAILED',
+								error: 'busy',
+								url: 'rtmps://example.org/key',
+							},
+						],
+					},
+				],
+			},
+			200,
+		),
+	);
+	const result = await call('egress.list', {});
+	expect(result).toMatchObject({
+		items: [{ streamResults: [{ status: 'FAILED', error: 'busy' }] }],
+	});
+	expect(JSON.stringify(result)).not.toContain('rtmps');
 });

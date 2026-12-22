@@ -1,3 +1,4 @@
+// The vendor supplies different record shapes per operation. Validate each at the boundary before using its fields.
 // The provider leaves plugin-specific properties and customer-defined data open. Keep their values intact.
 
 import { FileOutputSchema } from 'corsair/http';
@@ -433,9 +434,7 @@ export const livekitEndpointOutputSchemas = {
 		.refine(hasPayload),
 	'tracks.updateSubscriptions': z.strictObject({}),
 	'rooms.sendData': z.strictObject({}),
-	'rooms.performRpc': z
-		.looseObject({ payload: z.string().nullish() })
-		.refine(hasPayload),
+	'rooms.performRpc': z.looseObject({ payload: z.string().nullish() }),
 	'egress.startRoomCompositeEgress': z
 		.looseObject({
 			egressId: z.string(),

@@ -306,7 +306,8 @@ export const routes = {
 		method: 'POST',
 		path: '/twirp/livekit.SIP/UpdateSIPDispatchRule',
 		riskLevel: 'destructive',
-		description: 'Change how incoming calls are assigned to rooms.',
+		description:
+			'Change how incoming calls are assigned to rooms. A read omits the PIN. Use update for partial changes or supply the PIN again when replacing the rule.',
 		empty: false,
 	},
 	'sip.listDispatchRule': {
@@ -336,7 +337,7 @@ export const routes = {
 		path: '/twirp/livekit.SIP/CreateSIPParticipant',
 		riskLevel: 'destructive',
 		description:
-			'Dial a SIP number into a room. Charges apply. With waitUntilAnswered the call may still be ringing after a timeout. Check participants.list before trying again.',
+			'Dial a SIP number into a room. Charges apply. With waitUntilAnswered the call may still be ringing after a timeout. Check participants.list before trying again. Set ringingTimeout and maxCallDuration as durations such as 30s.',
 		empty: false,
 	},
 	'sip.transferParticipant': {
