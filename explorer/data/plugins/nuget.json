@@ -1,0 +1,778 @@
+{
+  "id": "nuget",
+  "displayName": "NuGet",
+  "description": "Search NuGet.org, inspect .NET releases and dependencies, follow catalog activity, and unlist or relist package versions.",
+  "npmPackageName": "@corsair-dev/nuget",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "NuGet.org scoped API key",
+        "needed_for": "unlisting or relisting a version"
+      }
+    },
+    "check": {
+      "none": "NuGet.org metadata reads are public and cannot verify an Unlist key"
+    }
+  },
+  "api": [
+    {
+      "path": "nuget.api.catalog.entry",
+      "shortPath": "catalog.entry",
+      "description": "Read a catalog record using the exact URL from a version or catalog page. Includes framework dependencies and file metadata for published releases.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "@id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "authors",
+            "optional": true,
+            "type": "string | string[] | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | string[] | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "projectUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "licenseExpression",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "licenseUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "iconUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "minClientVersion",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "listed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "packageContent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requireLicenseAcceptance",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "dependencyGroups",
+            "optional": true,
+            "type": "{ targetFramework?: string | null, dependencies?: { id: string, range?: string | null, registration?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "deprecation",
+            "optional": true,
+            "type": "{ reasons: string[], message?: string | null, alternatePackage?: { id: string, range?: string | null } | null } | null"
+          },
+          {
+            "key": "@type",
+            "optional": false,
+            "type": "string | string[]"
+          },
+          {
+            "key": "catalog:commitId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalog:commitTimeStamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "packageHash",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "packageHashAlgorithm",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "packageSize",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "packageEntries",
+            "optional": true,
+            "type": "{ fullName: string, name: string, length: number, compressedLength?: number }[] | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastEdited",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isPrerelease",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "repository",
+            "optional": true,
+            "type": "string | { type?: string | null, url?: string | null, commit?: string | null, branch?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.catalog.index",
+      "shortPath": "catalog.index",
+      "description": "Page through the registry change index, optionally filtering on a commit timestamp. Returns pages in upstream order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "commitId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commitTimeStamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ @id: string, count: number, commitTimeStamp: string, commitId?: string | null }[]"
+          },
+          {
+            "key": "nextOffset",
+            "optional": false,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.catalog.page",
+      "shortPath": "catalog.page",
+      "description": "Get package change and deletion records on a numbered catalog page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "commitId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commitTimeStamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ @id: string, @type: string, commitId?: string | null, commitTimeStamp: string, nuget:id: string, nuget:version: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.packages.search",
+      "shortPath": "packages.search",
+      "description": "Search listed NuGet packages by query, package type and prerelease status. Includes version downloads and ownership.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "prerelease",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "packageType",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalHits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, version: string, registration?: string | null, title?: string | null, description?: string | null, summary?: string | null, iconUrl?: string | null, licenseUrl?: string | null, projectUrl?: string | null, tags?: string | string[] | null, authors?: string | string[] | null, owners?: string | string[] | null, totalDownloads: number, verified?: boolean, packageTypes?: { name: string, version?: string | null }[], versions?: { version: string, downloads: number, @id?: string | null }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.packages.suggest",
+      "shortPath": "packages.suggest",
+      "description": "Find package IDs matching a prefix, optionally including prereleases.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "prerelease",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "packageType",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalHits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.registrations.index",
+      "shortPath": "registrations.index",
+      "description": "Read the registration page ranges, with embedded version and dependency details when provided.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ @id?: string | null, count: number, lower: string, upper: string, items?: { @id?: string | null, catalogEntry: { id: string, version: string, @id?: string | null, authors?: string | string[] | null, title?: string | null, tags?: string | string[] | null, description?: string | null, summary?: string | null, projectUrl?: string | null, licenseExpression?: string | null, licenseUrl?: string | null, iconUrl?: string | null, minClientVersion?: string | null, listed?: boolean | null, published?: string | null, packageContent?: string | null, requireLicenseAcceptance?: boolean | null, dependencyGroups?: { targetFramework?: string | null, dependencies?: { id: string, range?: string | null, registration?: string | null }[] | null }[] | null, deprecation?: { reasons: string[], message?: string | null, alternatePackage?: { id: string, range?: string | null } | null } | null }, packageContent?: string | null, commitId?: string | null, commitTimeStamp?: string | null }[], commitId?: string | null, commitTimeStamp?: string | null }[]"
+          },
+          {
+            "key": "commitId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commitTimeStamp",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.registrations.page",
+      "shortPath": "registrations.page",
+      "description": "Load a separate version page using the exact bounds returned by registrations.index.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lower",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "upper",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "lower",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "upper",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ @id?: string | null, catalogEntry: { id: string, version: string, @id?: string | null, authors?: string | string[] | null, title?: string | null, tags?: string | string[] | null, description?: string | null, summary?: string | null, projectUrl?: string | null, licenseExpression?: string | null, licenseUrl?: string | null, iconUrl?: string | null, minClientVersion?: string | null, listed?: boolean | null, published?: string | null, packageContent?: string | null, requireLicenseAcceptance?: boolean | null, dependencyGroups?: { targetFramework?: string | null, dependencies?: { id: string, range?: string | null, registration?: string | null }[] | null }[] | null, deprecation?: { reasons: string[], message?: string | null, alternatePackage?: { id: string, range?: string | null } | null } | null }, packageContent?: string | null, commitId?: string | null, commitTimeStamp?: string | null }[]"
+          },
+          {
+            "key": "commitId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commitTimeStamp",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.registry.services",
+      "shortPath": "registry.services",
+      "description": "Discover the API resources and supported protocol versions advertised by NuGet.org.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resources",
+            "optional": false,
+            "type": "{ @id: string, @type: string | string[], comment?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.registry.signatures",
+      "shortPath": "registry.signatures",
+      "description": "Read public repository signing certificate metadata and fingerprints. This lookup does not verify a package.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allRepositorySigned",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "signingCertificates",
+            "optional": false,
+            "type": "{ fingerprints: Record<string, string>, subject: string, issuer: string, notBefore: string, notAfter: string, contentUrl?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.tools.list",
+      "shortPath": "tools.list",
+      "description": "List NuGet CLI releases, stages and download URLs without fetching any executable.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nuget.exe",
+            "optional": false,
+            "type": "{ version: string, url: string, stage: string, uploaded: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.versions.get",
+      "shortPath": "versions.get",
+      "description": "Find a specific normalized version, its listing status and its catalog detail URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "@id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "catalogEntry",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "packageContent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "listed",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "Get normalized versions from the flat container including unlisted packages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.versions.relist",
+      "shortPath": "versions.relist",
+      "description": "Make one package version visible in NuGet.org searches again. This also succeeds for an already listed version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.versions.suggest",
+      "shortPath": "versions.suggest",
+      "description": "Get listed versions for autocomplete with skip, take and prerelease options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "prerelease",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "packageType",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalHits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nuget.api.versions.unlist",
+      "shortPath": "versions.unlist",
+      "description": "Hide one package version from NuGet.org searches. Consumers can still restore that exact version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -282,3 +282,308 @@ it('uses factory credentials for an empty default key manager only', async () =>
 		),
 	).rejects.toThrow();
 });
+
+it('creates a server threat protection policy with scanning exclusions in one request', async () => {
+	const settings = {
+		'endpoint.threat-protection.exclusions.scanning': {
+			value: [
+				{ type: 'path', value: 'D:\\SQLData\\' },
+				{ type: 'process', value: 'C:\\Tools\\backup.exe' },
+			],
+		},
+	};
+	const created = {
+		id: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b',
+		name: 'SQL servers',
+		type: 'server-threat-protection',
+		enabled: true,
+		priority: 1,
+		settings,
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(created, { status: 201 }));
+	expect(
+		await createSophosCentralOperation('policies.create')(ctx, {
+			name: 'SQL servers',
+			type: 'server-threat-protection',
+			appliesTo: { endpointGroups: ['01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04'] },
+			settings,
+		}),
+	).toEqual(created);
+	const [url, request] = fetcher.mock.calls[0] ?? [];
+	expect(String(url)).toBe(`${host}/endpoint/v1/policies`);
+	expect(JSON.parse(String(request?.body))).toEqual({
+		name: 'SQL servers',
+		type: 'server-threat-protection',
+		appliesTo: { endpointGroups: ['01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04'] },
+		settings,
+	});
+});
+
+it('sends a settings update as the whole request body and keeps every setting key in the reply', async () => {
+	const settings = {
+		'endpoint.threat-protection.exclusions.scanning': {
+			value: [{ type: 'path', value: 'D:\\SQLData\\' }],
+		},
+	};
+	const reply = {
+		...settings,
+		'endpoint.threat-protection.malware-protection.on-access.enabled': {
+			value: true,
+			recommendedValue: true,
+		},
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(reply));
+	expect(
+		await createSophosCentralOperation('policies.updateSettings')(ctx, {
+			policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b',
+			settings,
+		}),
+	).toEqual(reply);
+	const [url, request] = fetcher.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		`${host}/endpoint/v1/policies/7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b/settings`,
+	);
+	expect(request?.method).toBe('PATCH');
+	expect(JSON.parse(String(request?.body))).toEqual(settings);
+});
+
+it('leaves the names of people who changed a policy out of the reply', async () => {
+	const policy = {
+		id: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b',
+		name: 'SQL servers',
+		createdBy: { id: 'admin-1', type: 'user', accountType: 'tenant' },
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			...policy,
+			createdBy: { ...policy.createdBy, name: 'Example Admin' },
+		}),
+	);
+	expect(
+		await createSophosCentralOperation('policies.get')(ctx, {
+			policyId: policy.id,
+		}),
+	).toEqual(policy);
+});
+
+it('checks setting keys, group removals and empty updates before sending', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const policyId = '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b';
+	await expect(
+		createSophosCentralOperation('policies.getSetting')(ctx, {
+			policyId,
+			settingKey: '..',
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+			groupId: policyId,
+		} as never),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+			groupId: policyId,
+			ids: [],
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('policies.update')(ctx, { policyId }),
+	).rejects.toThrow('Set at least one field to change');
+	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('returns the actions an alert allows', async () => {
+	const alert = {
+		id: 'f66ee5e1-9f23-5b14-8031-84fec432eaf1',
+		severity: 'high',
+		allowedActions: ['acknowledge', 'clearThreat'],
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(alert));
+	expect(
+		await createSophosCentralOperation('alerts.get')(ctx, {
+			alertId: alert.id,
+		}),
+	).toEqual(alert);
+});
+
+it('enforces the documented bulk limits and rejects an empty settings update', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const ids = (count: number) =>
+		Array.from(
+			{ length: count },
+			(_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+		);
+	await expect(
+		createSophosCentralOperation('endpoints.updateIsolationMany')(ctx, {
+			ids: ids(501),
+			enabled: true,
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+			groupId: tenantId,
+			ids: ids(51),
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('intrusionPreventionExclusions.create')(ctx, {
+			direction: 'inbound',
+			localPorts: [1433, 1434],
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('policies.updateSettings')(ctx, {
+			policyId: tenantId,
+			settings: {},
+		}),
+	).rejects.toThrow('Set at least one field to change');
+	expect(fetcher).not.toHaveBeenCalled();
+	fetcher.mockResolvedValueOnce(
+		Response.json({ items: [], pages: { size: 0, maxSize: 50 } }),
+	);
+	await createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+		groupId: tenantId,
+		ids: ids(50),
+	});
+	expect(String(fetcher.mock.calls[0]?.[0])).toContain(
+		`ids=${encodeURIComponent(ids(50).join(','))}`,
+	);
+});
+
+it('clears a scheduled disable time with null', async () => {
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ id: tenantId, name: 'SQL servers' }),
+		);
+	await createSophosCentralOperation('policies.update')(ctx, {
+		policyId: tenantId,
+		disableAt: null,
+	});
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+		disableAt: null,
+	});
+});
+
+it('keeps the extra details Sophos gives for each setting property', async () => {
+	const metadata = {
+		version: '2026-12-01',
+		schemas: {
+			scanningExclusion: {
+				type: 'object',
+				description: 'Scanning exclusion',
+				properties: {
+					type: {
+						type: 'string',
+						description: 'Exclusion type.',
+						enum: ['path', 'process'],
+					},
+				},
+				required: ['type'],
+			},
+		},
+		items: [],
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(metadata));
+	expect(
+		await createSophosCentralOperation('policies.getSettingsMetadata')(ctx, {
+			policyType: 'server-threat-protection',
+		}),
+	).toEqual(metadata);
+});
+
+it('rejects setting values JSON would change and endpoint ID lists Sophos would misread', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const key =
+		'endpoint.threat-protection.malware-protection.scheduled-scan.interval';
+	await expect(
+		createSophosCentralOperation('policies.updateSettings')(ctx, {
+			policyId: tenantId,
+			settings: { [key]: { value: Number.NaN } },
+		}),
+	).rejects.toThrow('Invalid input');
+	const id = '4f725e46-a174-45a7-a352-49ed15840ab1';
+	for (const ids of [[id, id], [`${id},${id}`], ['not-an-id']])
+		await expect(
+			createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+				groupId: tenantId,
+				ids,
+			}),
+		).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('endpointGroups.addEndpoints')(ctx, {
+			groupId: tenantId,
+			ids: [],
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(fetcher).not.toHaveBeenCalled();
+	fetcher.mockResolvedValueOnce(Response.json({ value: 24, unit: 'hours' }));
+	await createSophosCentralOperation('policies.updateBaseSetting')(ctx, {
+		policyType: 'server-threat-protection',
+		settingKey: key,
+		value: 24,
+		unit: 'hours',
+	});
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+		value: 24,
+		unit: 'hours',
+	});
+});
+
+it('reports bulk isolation results per endpoint and never hides them behind a bare success', async () => {
+	const accepted = '4f725e46-a174-45a7-a352-49ed15840ab1';
+	const rejected = '5f725e46-a174-45a7-a352-49ed15840ab2';
+	const reply = {
+		items: [{ id: accepted, isolation: { enabled: true } }],
+		errors: [
+			{
+				id: rejected,
+				errorCode: 'notFound',
+				errorMessage: 'Endpoint not found',
+			},
+		],
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(reply, { status: 202 }))
+		.mockResolvedValueOnce(new Response(null, { status: 202 }))
+		.mockResolvedValueOnce(
+			Response.json({ items: 'unexpected' }, { status: 202 }),
+		)
+		.mockResolvedValueOnce(Response.json({}, { status: 202 }))
+		.mockResolvedValueOnce(
+			Response.json({ errors: reply.errors }, { status: 202 }),
+		);
+	const isolate = createSophosCentralOperation('endpoints.updateIsolationMany');
+	const args = { ids: [accepted, rejected], enabled: true };
+	expect(await isolate(ctx, args)).toEqual(reply);
+	await expect(isolate(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	await expect(isolate(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	await expect(isolate(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	expect(await isolate(ctx, args)).toEqual({ errors: reply.errors });
+	expect(fetcher).toHaveBeenCalledTimes(5);
+});
+
+it('fails a single isolation change whose reply lacks the requested state', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 200 }))
+		.mockResolvedValueOnce(Response.json({ enabled: 'yes' }))
+		.mockResolvedValueOnce(
+			Response.json({ enabled: true, comment: 'Contain' }),
+		);
+	const update = createSophosCentralOperation('endpoints.updateIsolation');
+	const args = { endpointId: tenantId, enabled: true };
+	await expect(update(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	await expect(update(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	expect(await update(ctx, args)).toEqual({
+		enabled: true,
+		comment: 'Contain',
+	});
+});

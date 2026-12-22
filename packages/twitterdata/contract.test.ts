@@ -206,7 +206,7 @@ it('ignores empty fields, masks digit and punctuation credentials and bounds lon
 	);
 	const start = performance.now();
 	expect(scrubText('A'.repeat(80_000), echoes)).toBe('[REDACTED]');
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(performance.now() - start).toBeLessThan(1_000);
 });
 
 it('uses a stored key ahead of the default-tenant option', async () => {

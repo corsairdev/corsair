@@ -16,11 +16,14 @@ import {
 	listAccountSummaries,
 	resolveIntegrationAccountIds,
 } from '../account-lookup';
+import { AuthMissingError } from '../auth/errors/auth-missing';
+import { ReconnectRequiredError } from '../auth/errors/reconnect-required';
 import type { AccountBinding } from '../auth/key-manager';
 import {
 	createAccountKeyManager,
 	createIntegrationKeyManager,
 } from '../auth/key-manager';
+import { setAccountRevoke } from '../auth/revoke';
 import type {
 	AccountKeyManagerFor,
 	IntegrationKeyManagerFor,
@@ -448,23 +451,11 @@ function guardEntityClients(
 	return guarded;
 }
 
-function createEntityClient(
-	database: CorsairDatabase | undefined,
-	getAccountId: () => Promise<string>,
+function createDatabaseFreeEntityClient(
 	entityTypeName: string,
 	version: string,
-	dataSchema: ZodTypeAny,
+	checkAccountId?: string,
 ): PluginEntityClient<ZodTypeAny> {
-	if (database) {
-		return createKyselyEntityClient(
-			database.db,
-			getAccountId,
-			entityTypeName,
-			version,
-			dataSchema,
-		);
-	}
-
 	return {
 		findByEntityId: async () => null,
 		existsByEntityId: async () => false,
@@ -473,8 +464,21 @@ function createEntityClient(
 		findManyByEntityIds: async () => [],
 		list: async () => [],
 		search: async () => [],
-		upsertByEntityId: async () => {
-			throw new Error('Database not configured');
+		upsertByEntityId: async (entityId, data) => {
+			if (!checkAccountId) throw new Error('Database not configured');
+			// Some reads cache each result. A credential check can acknowledge
+			// the upsert without keeping any of the provider's data.
+			const now = new Date();
+			return {
+				id: entityId,
+				account_id: checkAccountId,
+				entity_id: entityId,
+				entity_type: entityTypeName,
+				version,
+				data,
+				created_at: now,
+				updated_at: now,
+			};
 		},
 		deleteById: async () => false,
 		deleteByEntityId: async () => false,
@@ -490,6 +494,11 @@ export type BuildCorsairClientOptions = {
 	database: CorsairDatabase | undefined;
 	tenantId: string | undefined;
 	kek: string | undefined;
+	/** Only the isolated, database-free client for a submitted key uses this. */
+	credentialCheck?: {
+		plugin: CorsairPlugin;
+		keys: AccountKeyManagerFor<'api_key'> | AccountKeyManagerFor<'bot_token'>;
+	};
 	rootErrorHandlers?: CorsairErrorHandler;
 	/** Global permissions config from createCorsair({ permissions: ... }). */
 	permissionsOptions?: CorsairPermissionsOptions;
@@ -583,6 +592,12 @@ export function buildCorsairClient<
 
 	for (const plugin of plugins) {
 		const schema = plugin.schema;
+		const checkKeys =
+			!database && options.credentialCheck?.plugin === plugin
+				? options.credentialCheck.keys
+				: undefined;
+		// Each check has a fresh tenant UUID and no stored account.
+		const checkAccountId = checkKeys ? effectiveTenantId : undefined;
 
 		// One binding per plugin of this client: the key manager and the entity
 		// resolver both stay on whatever identity the bound name first resolved to.
@@ -647,12 +662,10 @@ export function buildCorsairClient<
 							dataSchema,
 							atRest,
 						)
-					: createEntityClient(
-							undefined,
-							getAccountId,
+					: createDatabaseFreeEntityClient(
 							entityTypeName,
 							schema.version,
-							dataSchema,
+							checkAccountId,
 						);
 				dbClients[entityTypeName] = entityClient;
 				apiClients[entityTypeName] =
@@ -685,7 +698,7 @@ export function buildCorsairClient<
 			| { authType?: AuthTypes }
 			| undefined;
 		const authConfig = plugin.authConfig as PluginAuthConfig | undefined;
-		let accountKeyManager: AccountKeyManagerFor<AuthTypes> | undefined;
+		let accountKeyManager = checkKeys;
 		if (database && kek && pluginOptions?.authType) {
 			// Extract extra account fields from plugin authConfig
 			const extraAccountFields =
@@ -711,7 +724,7 @@ export function buildCorsairClient<
 		const ctxForPlugin: Record<string, unknown> = {
 			database,
 			db: pluginEntitiesUnsafe[plugin.id]?.db ?? {},
-			$getAccountId: getAccountId,
+			$getAccountId: checkAccountId ? async () => checkAccountId : getAccountId,
 			...(plugin.options ? { options: plugin.options } : {}),
 			// Include keys manager and authType in context so keyBuilder can access and narrow types
 			...(accountKeyManager
@@ -848,6 +861,43 @@ export function buildCorsairClient<
 					? async (subscription: { vendorId: string; resource: string }) =>
 							contract.unsubscribe!(await withKey(), subscription)
 					: undefined,
+			});
+		}
+
+		// Disconnect's provider sign-out: the key is built as for an endpoint
+		// call on this client, so it is held to the client's account and a
+		// managed or OAuth token is refreshed first.
+		const revokeAccount = plugin.revokeAccount;
+		if (revokeAccount) {
+			const keyBuilder = plugin.keyBuilder as CorsairKeyBuilderBase | undefined;
+			setAccountRevoke(apiUnsafe[plugin.id]!, async (signal) => {
+				let key: string | undefined;
+				try {
+					key = keyBuilder
+						? await keyBuilder(ctxForPlugin, 'endpoint')
+						: undefined;
+				} catch (error) {
+					// No credentials, or the provider already refused the refresh
+					// token: there is no grant left to end.
+					if (
+						error instanceof AuthMissingError ||
+						error instanceof ReconnectRequiredError
+					) {
+						return 'noToken';
+					}
+					throw error;
+				}
+				// Cut off while the key was built: the disconnect has moved on.
+				signal.throwIfAborted();
+				return revokeAccount(
+					{
+						key,
+						tenantId: effectiveTenantId,
+						...(plugin.options ? { options: plugin.options } : {}),
+						...(hubConfig ? { hub: hubConfig } : {}),
+					},
+					{ signal },
+				);
 			});
 		}
 	}

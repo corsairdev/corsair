@@ -1,0 +1,292 @@
+---
+title: "Lark API: Room Levels"
+sidebarTitle: "Room Levels"
+description: "Lark API reference for Room Levels: 7 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roomLevels.create`
+
+Create room level. This API is used to create meeting room level. Scopes (any one): `vc:room`. Rate limit: 20 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.roomLevels.create({ name: 'TestRoomLevel', parent_id: 'omb_4ad1a2c7a2fbc5fc9570f38456931293', custom_group_id: '10000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Room level name |
+| `parent_id` | `string` | Yes | Parent room level ID |
+| `custom_group_id` | `string` | No | Custom room level ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_level` | `object \| null` | No | Room level details |
+
+<AccordionGroup>
+<Accordion title="room_level full type">
+
+```text
+{
+  room_level_id?: string | null,
+  name?: string | null,
+  parent_id?: string | null,
+  path?: string[] | null,
+  has_child?: boolean | null,
+  custom_group_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`roomLevels.delete`
+
+Delete room level. This API is used to delete a specified meeting room level. Scopes (any one): `vc:room`. Rate limit: 20 per minute.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.roomLevels.delete({ room_level_id: 'omb_4ad1a2c7a2fbc5fc9570f38456931293', delete_child: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_level_id` | `string` | Yes | Room level ID |
+| `delete_child` | `boolean` | No | Whether delete child room levels |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`roomLevels.get`
+
+Query room level details. This API is used to query a specified meeting room level details by room level ID. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.roomLevels.get({ room_level_id: 'omb_4ad1a2c7a2fbc5fc9570f38456931293' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_level_id` | `string` | Yes | Queries the ID of specifed meeting room level. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_level` | `object \| null` | No | Room level details |
+
+<AccordionGroup>
+<Accordion title="room_level full type">
+
+```text
+{
+  room_level_id?: string | null,
+  name?: string | null,
+  parent_id?: string | null,
+  path?: string[] | null,
+  has_child?: boolean | null,
+  custom_group_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`roomLevels.getMany`
+
+Batch query room level details. This API is used to query multi specified meeting room level details by room level IDs. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.roomLevels.getMany({
+	level_ids: ['omb_4ad1a2c7a2fbc5fc9570f38456931293'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `level_ids` | `string[]` | Yes | Room level IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Room level list |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  room_level_id?: string | null,
+  name?: string | null,
+  parent_id?: string | null,
+  path?: string[] | null,
+  has_child?: boolean | null,
+  custom_group_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roomLevels.list`
+
+Query room level list. This API is used to query meeting room level list at a specified meeting room level. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.roomLevels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_level_id` | `string` | No | Queries the ID of specifed meeting room level. |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Returned meeting room level list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  room_level_id?: string | null,
+  name?: string | null,
+  parent_id?: string | null,
+  path?: string[] | null,
+  has_child?: boolean | null,
+  custom_group_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`roomLevels.search`
+
+Search room level. This API is used to search meeting room level. Support custom room level ID to search. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.roomLevels.search({ custom_level_ids: '1000,1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_level_ids` | `string` | Yes | Custom room level IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `level_ids` | `string[] \| null` | No | Room level ID list |
+
+
+
+---
+
+## update
+
+`roomLevels.update`
+
+Update room level. This API is used to update a specified meeting room level details. Scopes (any one): `vc:room`. Rate limit: 20 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.roomLevels.update({
+	room_level_id: 'omb_4ad1a2c7a2fbc5fc9570f38456931293',
+	name: 'TestRoomLevel',
+	parent_id: 'omb_4ad1a2c7a2fbc5fc9570f38456931293',
+	custom_group_id: '10000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_level_id` | `string` | Yes | Room level ID |
+| `name` | `string` | Yes | Room level name |
+| `parent_id` | `string` | Yes | Parent room level ID |
+| `custom_group_id` | `string` | No | Custom room level ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+

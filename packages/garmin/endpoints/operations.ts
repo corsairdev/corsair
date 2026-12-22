@@ -19,6 +19,7 @@ import type {
 	GarminOperationInputs,
 	GarminOperationOutputs,
 } from './operation-types';
+import { isGarminSignInAccount, personalApiOnSignInMessage } from './summaries';
 
 export type GarminOperationEndpoint<Id extends GarminOperationId> =
 	CorsairEndpoint<
@@ -137,6 +138,11 @@ export function createGarminOperation<Id extends GarminOperationId>(
 	id: Id,
 ): GarminOperationEndpoint<Id> {
 	return async (ctx, input) => {
+		// A Garmin sign-in token can't call the Personal API: those accounts
+		// read what Garmin pushed to Hub through summaries.list instead.
+		if (isGarminSignInAccount(ctx)) {
+			throw new Error(personalApiOnSignInMessage(id));
+		}
 		const operation = garminOperationFor(id);
 		const parsedInput = getGarminInputSchema(id).safeParse(input ?? {});
 		if (!parsedInput.success) {

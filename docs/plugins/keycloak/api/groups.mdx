@@ -1,0 +1,933 @@
+---
+title: "Keycloak API: Groups"
+sidebarTitle: "Groups"
+description: "Keycloak API reference for Groups: 22 `keycloak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Keycloak API reference](/plugins/keycloak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+This will update the group and set the parent if it exists.
+
+**Risk:** `write`
+
+```ts
+await corsair.keycloak.api.groups.create({
+	realm: 'acme',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  description?: string,
+  path?: string,
+  parentId?: string | number,
+  subGroupCount?: number,
+  subGroups?: Record<string, JsonValue>[],
+  attributes?: Record<string, JsonValue>,
+  realmRoles?: string[],
+  clientRoles?: Record<string, JsonValue>,
+  access?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+
+
+
+---
+
+## createChildren
+
+`groups.createChildren`
+
+This will just set the parent if it exists.
+
+**Risk:** `write`
+
+```ts
+await corsair.keycloak.api.groups.createChildren({
+	realm: 'acme',
+	'group-id': 'sample',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  description?: string,
+  path?: string,
+  parentId?: string | number,
+  subGroupCount?: number,
+  subGroups?: Record<string, JsonValue>[],
+  attributes?: Record<string, JsonValue>,
+  realmRoles?: string[],
+  clientRoles?: Record<string, JsonValue>,
+  access?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+
+
+
+---
+
+## createRoleMappingsClients
+
+`groups.createRoleMappingsClients`
+
+Add client-level roles to the user or group role mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.groups.createRoleMappingsClients({
+	realm: 'acme',
+	'group-id': 'sample',
+	'client-id': 'sample',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createRoleMappingsRealm
+
+`groups.createRoleMappingsRealm`
+
+Add realm-level role mappings to the user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.groups.createRoleMappingsRealm({
+	realm: 'acme',
+	'group-id': 'sample',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Get.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.get({ realm: 'acme', 'group-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `subGroupCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getCount
+
+`groups.getCount`
+
+Returns the groups counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.getCount({ realm: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `search` | `string` | No | — |
+| `top` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getManagementPermissions
+
+`groups.getManagementPermissions`
+
+Return object stating whether client Authorization permissions have been initialized or not and a reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.getManagementPermissions({ realm: 'acme', 'group-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+| `scopePermissions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getRoleMappingsClients
+
+`groups.getRoleMappingsClients`
+
+Get client-level role mappings for the user or group, and the app.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.getRoleMappingsClients({ realm: 'acme', 'group-id': 'sample', 'client-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`groups.list`
+
+Get group hierarchy.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.list({ realm: 'acme', first: 0, max: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `exact` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+| `populateHierarchy` | `boolean` | No | — |
+| `q` | `string` | No | — |
+| `search` | `string` | No | — |
+| `subGroupsCount` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  path?: string | null,
+  parentId?: string | number | null,
+  subGroupCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChildren
+
+`groups.listChildren`
+
+Return a paginated list of subgroups that have a parent group corresponding to the group on the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.listChildren({
+	realm: 'acme',
+	'group-id': 'sample',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `exact` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+| `search` | `string` | No | — |
+| `subGroupsCount` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  path?: string | null,
+  parentId?: string | number | null,
+  subGroupCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+List users, filtered according to query parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.listMembers({
+	realm: 'acme',
+	'group-id': 'sample',
+	first: 0,
+	max: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  username?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  emailVerified?: boolean | null,
+  enabled?: boolean | null,
+  createdTimestamp?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoleMappings
+
+`groups.listRoleMappings`
+
+Get role mappings.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.listRoleMappings({ realm: 'acme', 'group-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmMappings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="realmMappings full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoleMappingsClientsAvailable
+
+`groups.listRoleMappingsClientsAvailable`
+
+Get available client-level roles that can be mapped to the user or group.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.listRoleMappingsClientsAvailable({ realm: 'acme', 'group-id': 'sample', 'client-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoleMappingsClientsComposite
+
+`groups.listRoleMappingsClientsComposite`
+
+Get effective client-level role mappings This recurses any composite roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.listRoleMappingsClientsComposite({ realm: 'acme', 'group-id': 'sample', 'client-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoleMappingsRealm
+
+`groups.listRoleMappingsRealm`
+
+Get realm-level role mappings.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.listRoleMappingsRealm({ realm: 'acme', 'group-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoleMappingsRealmAvailable
+
+`groups.listRoleMappingsRealmAvailable`
+
+Get realm-level roles that can be mapped.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.listRoleMappingsRealmAvailable({ realm: 'acme', 'group-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoleMappingsRealmComposite
+
+`groups.listRoleMappingsRealmComposite`
+
+Get effective realm-level role mappings This will recurse all composite roles to get the result.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.groups.listRoleMappingsRealmComposite({ realm: 'acme', 'group-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  composite?: boolean | null,
+  clientRole?: boolean | null,
+  containerId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`groups.remove`
+
+Remove groups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.groups.remove({ realm: 'acme', 'group-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeRoleMappingsClients
+
+`groups.removeRoleMappingsClients`
+
+Delete client-level roles from user or group role mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.groups.removeRoleMappingsClients({
+	realm: 'acme',
+	'group-id': 'sample',
+	'client-id': 'sample',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `client-id` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeRoleMappingsRealm
+
+`groups.removeRoleMappingsRealm`
+
+Delete realm-level role mappings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.groups.removeRoleMappingsRealm({
+	realm: 'acme',
+	'group-id': 'sample',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `body` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`groups.update`
+
+Update group, ignores subgroups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.groups.update({
+	realm: 'acme',
+	'group-id': 'sample',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  description?: string,
+  path?: string,
+  parentId?: string | number,
+  subGroupCount?: number,
+  subGroups?: Record<string, JsonValue>[],
+  attributes?: Record<string, JsonValue>,
+  realmRoles?: string[],
+  clientRoles?: Record<string, JsonValue>,
+  access?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateManagementPermissions
+
+`groups.updateManagementPermissions`
+
+Return object stating whether client Authorization permissions have been initialized or not and a reference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.groups.updateManagementPermissions({
+	realm: 'acme',
+	'group-id': 'sample',
+	body: { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `group-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  resource?: string,
+  scopePermissions?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+| `scopePermissions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

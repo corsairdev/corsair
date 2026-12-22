@@ -1,0 +1,797 @@
+displayName: Adobe Commerce
+domain: adobe.com
+category: commerce
+description: "Manage products, categories and inventory, read orders and invoices, and process signed Adobe Commerce notifications."
+recommendedAuth: api_key
+readmeAuthLine: "Use Magento Open Source or Adobe Commerce on premises."
+connect:
+  fields:
+    api_key: {"required": true, "label": "Integration access token. Bearer alone requires Allow OAuth Access Tokens to be used as standalone Bearer tokens in Services, OAuth."}
+    base_url: {"required": true, "label": "Adobe Commerce site URL from your browser, including any installation subfolder", "example": "https://shop.example.org/sub/"}
+    consumer_key: {"needed_for": "OAuth 1.0a", "label": "Integration consumer key"}
+    consumer_secret: {"needed_for": "OAuth 1.0a", "label": "Integration consumer secret"}
+    token_secret: {"needed_for": "OAuth 1.0a", "label": "Integration access token secret"}
+    store_code: {"needed_for": "overriding the store from the URL", "label": "Store view code, including all", "example": "default"}
+  check:
+    op: products.list
+    args: {"searchCriteria[pageSize]": 1}
+overviewNote: |
+  Use Magento Open Source or Adobe Commerce on premises. In System, Integrations, activate an integration with Catalog read access. Set key to its access token. Provide consumerKey, consumerSecret and tokenSecret for OAuth 1.0a HMAC-SHA256. Bearer authentication with the access token alone requires the standalone bearer option under Services, OAuth. Admin tokens expire. Supply the installation URL, including any subfolder. A pasted /rest/code/V1 URL sets the store view. Set storeCode to override it, including all. Without a code Magento selects its default store. Adobe Commerce as a Cloud Service requires a separate IMS integration. Pass filterGroups as an array of filter arrays to combine search conditions. For optional notifications in Adobe Commerce, enable signature verification under Stores, Configuration, Adobe Services, Webhooks. Store the public PEM as webhook_signature. Each RSA-SHA256 signature covers the base64 request body. The handler exposes only a notification and cannot return Commerce validation commands or patches. Deduplicate retries. Magento Open Source does not include the Adobe webhook module. Set required="false" on notification webhooks so a delivery failure cannot interrupt checkout or a save. See the [API reference](https://developer.adobe.com/commerce/webapi/rest/).
+examples:
+  read:
+    path: products.list
+    title: "Get product list."
+    args: {"searchCriteria[pageSize]": 1}
+apiExamples:
+  products.list:
+    args: {"searchCriteria[pageSize]": 1}
+  products.create:
+    args: {"body": {"product": {"sku": "MUG-BLUE", "name": "Blue mug", "type_id": "simple", "price": 14.95, "attribute_set_id": 4}}}
+  addresses.delete:
+    args: {"addressId": 1}
+  attributeMetadata.listCustomerFields:
+    args: {}
+  attributeMetadata.getCustomerField:
+    args: {"attributeCode": "color"}
+  attributeMetadata.listCustomCustomerFields:
+    args: {}
+  attributeMetadata.getCustomerForm:
+    args: {"formCode": "storefront"}
+  attributeMetadata.listAddressFields:
+    args: {}
+  attributeMetadata.getAddressField:
+    args: {"attributeCode": "color"}
+  attributeMetadata.listCustomAddressFields:
+    args: {}
+  attributeMetadata.getAddressForm:
+    args: {"formCode": "storefront"}
+  bundleProducts.addOption:
+    args: {"body": {"option": {}}}
+  bundleProducts.listOptionTypes:
+    args: {}
+  bundleProducts.updateOption:
+    args: {"optionId": "123456789", "body": {"option": {}}}
+  bundleProducts.listChildren:
+    args: {"productSku": "MUG-BLUE"}
+  bundleProducts.updateLink:
+    args: {"sku": "MUG-BLUE", "id": "123456789", "body": {"linkedProduct": {"is_default": true, "price": 1, "price_type": 1}}}
+  bundleProducts.addLink:
+    args: {"sku": "MUG-BLUE", "optionId": 1, "body": {"linkedProduct": {"is_default": true, "price": 1, "price_type": 1}}}
+  bundleProducts.listOptions:
+    args: {"sku": "MUG-BLUE"}
+  bundleProducts.getOption:
+    args: {"sku": "MUG-BLUE", "optionId": 1}
+  bundleProducts.deleteOption:
+    args: {"sku": "MUG-BLUE", "optionId": 1}
+  bundleProducts.removeChild:
+    args: {"sku": "MUG-BLUE", "optionId": 1, "childSku": "Standard"}
+  carts.create:
+    args: {}
+  carts.search:
+    args: {"searchCriteria[pageSize]": 20}
+  carts.get:
+    args: {"cartId": 1}
+  carts.assignCustomer:
+    args: {"cartId": 1, "body": {"customerId": 1, "storeId": 1}}
+  carts.applyBalance:
+    args: {"cartId": 1}
+  carts.unapplyBalance:
+    args: {"cartId": 1}
+  carts.getBillingAddress:
+    args: {"cartId": 1}
+  carts.setBillingAddress:
+    args: {"cartId": 1, "body": {"address": {"region": "Washington", "region_id": 1, "region_code": "WA", "country_id": "US", "street": ["123 Pine Street"], "telephone": "2065550100", "postcode": "98101", "city": "Seattle", "firstname": "Alex", "lastname": "Smith", "email": "customer@example.org"}}}
+  carts.getCoupon:
+    args: {"cartId": 1}
+  carts.removeCoupon:
+    args: {"cartId": 1}
+  carts.applyCoupon:
+    args: {"cartId": 1, "couponCode": "storefront"}
+  carts.estimateShippingMethods:
+    args: {"cartId": "123456789", "body": {"address": {"region": "Washington", "region_id": 1, "region_code": "WA", "country_id": "US", "street": ["123 Pine Street"], "telephone": "2065550100", "postcode": "98101", "city": "Seattle", "firstname": "Alex", "lastname": "Smith", "email": "customer@example.org"}}}
+  carts.estimateShippingMethodsByAddress:
+    args: {"cartId": 1, "body": {"addressId": 1}}
+  carts.getGiftMessage:
+    args: {"cartId": 1}
+  carts.setGiftMessage:
+    args: {"cartId": 1, "body": {"giftMessage": {"sender": "Standard", "recipient": "Standard", "message": "Standard"}}}
+  carts.getItemGiftMessage:
+    args: {"cartId": 1, "itemId": 1}
+  carts.setItemGiftMessage:
+    args: {"cartId": 1, "itemId": 1, "body": {"giftMessage": {"sender": "Standard", "recipient": "Standard", "message": "Standard"}}}
+  carts.listItems:
+    args: {"cartId": 1}
+  carts.updateItem:
+    args: {"cartId": "123456789", "itemId": "123456789", "body": {"cartItem": {"qty": 1, "quote_id": "123456789"}}}
+  carts.deleteItem:
+    args: {"cartId": 1, "itemId": 1}
+  carts.placeOrder:
+    args: {"cartId": 1, "body": {}}
+  carts.setShippingInformation:
+    args: {"cartId": 1, "body": {"addressInformation": {"shipping_address": {"region": "Washington", "region_id": 1, "region_code": "WA", "country_id": "US", "street": ["123 Pine Street"], "telephone": "2065550100", "postcode": "98101", "city": "Seattle", "firstname": "Alex", "lastname": "Smith", "email": "customer@example.org"}, "shipping_method_code": "flatrate", "shipping_carrier_code": "flatrate"}}}
+  carts.listShippingMethods:
+    args: {"cartId": 1}
+  carts.getTotals:
+    args: {"cartId": 1}
+  carts.calculateTotals:
+    args: {"cartId": 1, "body": {"addressInformation": {"address": {"region": "Washington", "region_id": 1, "region_code": "WA", "country_id": "US", "street": ["123 Pine Street"], "telephone": "2065550100", "postcode": "98101", "city": "Seattle", "firstname": "Alex", "lastname": "Smith", "email": "customer@example.org"}}}}
+  carts.addItem:
+    args: {"quoteId": "123456789", "body": {"cartItem": {"qty": 1, "quote_id": "123456789"}}}
+  categories.create:
+    args: {"body": {"category": {"name": "Example", "parent_id": 2}}}
+  categories.getTree:
+    args: {}
+  categories.listAttributes:
+    args: {"searchCriteria[pageSize]": 20}
+  categories.getAttribute:
+    args: {"attributeCode": "color"}
+  categories.listAttributeOptions:
+    args: {"attributeCode": "color"}
+  categories.list:
+    args: {"searchCriteria[pageSize]": 20}
+  categories.delete:
+    args: {"categoryId": 1}
+  categories.get:
+    args: {"categoryId": 1}
+  categories.move:
+    args: {"categoryId": 1, "body": {"parentId": 1}}
+  categories.listProducts:
+    args: {"categoryId": 1}
+  categories.addProduct:
+    args: {"categoryId": "123456789", "body": {"productLink": {"category_id": "123456789"}}}
+  categories.updateProduct:
+    args: {"categoryId": "123456789", "body": {"productLink": {"category_id": "123456789"}}}
+  categories.removeProduct:
+    args: {"categoryId": 1, "sku": "MUG-BLUE"}
+  categories.update:
+    args: {"id": "123456789", "body": {"category": {}}}
+  cmsBlocks.create:
+    args: {"body": {"block": {"identifier": "store-hours", "title": "Example", "content": "Text"}}}
+  cmsBlocks.search:
+    args: {"searchCriteria[pageSize]": 20}
+  cmsBlocks.get:
+    args: {"blockId": "123456789"}
+  cmsBlocks.delete:
+    args: {"blockId": "123456789"}
+  cmsBlocks.update:
+    args: {"id": "123456789", "body": {"block": {"identifier": "store-hours"}}}
+  cmsPages.create:
+    args: {"body": {"page": {"identifier": "store-hours", "title": "Example", "content": "Text"}}}
+  cmsPages.search:
+    args: {"searchCriteria[pageSize]": 20}
+  cmsPages.update:
+    args: {"id": "123456789", "body": {"page": {"identifier": "store-hours"}}}
+  cmsPages.get:
+    args: {"pageId": 1}
+  cmsPages.delete:
+    args: {"pageId": 1}
+  companies.list:
+    args: {"searchCriteria[pageSize]": 20}
+  companies.create:
+    args: {"body": {"company": {"street": ["123 Pine Street"], "customer_group_id": 1, "sales_representative_id": 1, "reject_reason": "Standard", "rejected_at": "Standard", "super_user_id": 1}}}
+  companies.assignRoles:
+    args: {"body": {"userId": 1, "roles": [{"permissions": [{"resource_id": {}, "permission": {}}]}]}}
+  companies.listRelations:
+    args: {"searchCriteria[pageSize]": 20}
+  companies.listRoles:
+    args: {"searchCriteria[pageSize]": 20}
+  companies.createRole:
+    args: {"body": {"role": {"permissions": [{"resource_id": "123456789", "permission": "Standard"}]}}}
+  companies.updateRole:
+    args: {"id": "123456789", "body": {"role": {"permissions": [{"resource_id": "123456789", "permission": "Standard"}]}}}
+  companies.getRole:
+    args: {"roleId": 1}
+  companies.deleteRole:
+    args: {"roleId": 1}
+  companies.listRoleUsers:
+    args: {"roleId": 1}
+  companies.get:
+    args: {"companyId": 1}
+  companies.delete:
+    args: {"companyId": 1}
+  companies.update:
+    args: {"companyId": "123456789", "body": {"company": {"street": ["123 Pine Street"], "customer_group_id": 1, "sales_representative_id": 1, "reject_reason": "Standard", "rejected_at": "Standard", "super_user_id": 1}}}
+  companyCredits.list:
+    args: {"searchCriteria[pageSize]": 20}
+  companyCredits.getForCompany:
+    args: {"companyId": 1}
+  companyCredits.listHistory:
+    args: {"searchCriteria[pageSize]": 20}
+  companyCredits.updateHistory:
+    args: {"historyId": 1, "body": {}}
+  companyCredits.get:
+    args: {"creditId": 1}
+  companyCredits.decreaseBalance:
+    args: {"creditId": 1, "body": {"value": 1, "currency": "USD", "operationType": 1}}
+  companyCredits.increaseBalance:
+    args: {"creditId": 1, "body": {"value": 1, "currency": "USD", "operationType": 1}}
+  companyCredits.update:
+    args: {"id": "123456789", "body": {"creditLimit": {"exceed_limit": true}}}
+  configurableProducts.generateVariation:
+    args: {"body": {"product": {"sku": "MUG-BLUE"}, "options": [{}]}}
+  configurableProducts.addChild:
+    args: {"sku": "MUG-BLUE", "body": {"childSku": "Standard"}}
+  configurableProducts.listChildren:
+    args: {"sku": "MUG-BLUE"}
+  configurableProducts.removeChild:
+    args: {"sku": "MUG-BLUE", "childSku": "Standard"}
+  configurableProducts.addOption:
+    args: {"sku": "MUG-BLUE", "body": {"option": {}}}
+  configurableProducts.listOptions:
+    args: {"sku": "MUG-BLUE"}
+  configurableProducts.getOption:
+    args: {"sku": "MUG-BLUE", "id": 1}
+  configurableProducts.updateOption:
+    args: {"sku": "MUG-BLUE", "id": "123456789", "body": {"option": {}}}
+  configurableProducts.deleteOption:
+    args: {"sku": "MUG-BLUE", "id": 1}
+  coupons.create:
+    args: {"body": {"coupon": {"rule_id": 1, "times_used": 1, "is_primary": true}}}
+  coupons.deleteByCodes:
+    args: {"body": {"codes": ["storefront"]}}
+  coupons.deleteByIds:
+    args: {"body": {"ids": [1]}}
+  coupons.generate:
+    args: {"body": {"couponSpec": {"rule_id": 1, "format": "Standard", "quantity": 1, "length": 1}}}
+  coupons.search:
+    args: {"searchCriteria[pageSize]": 20}
+  coupons.get:
+    args: {"couponId": 1}
+  coupons.update:
+    args: {"couponId": "123456789", "body": {"coupon": {"rule_id": 1, "times_used": 1, "is_primary": true}}}
+  coupons.delete:
+    args: {"couponId": 1}
+  creditMemos.create:
+    args: {"body": {"entity": {"order_id": 1, "items": [{"base_cost": 1, "base_price": 1, "entity_id": 1, "order_item_id": 1, "qty": 1}]}}}
+  creditMemos.refund:
+    args: {"body": {"creditmemo": {"order_id": 1, "items": [{"base_cost": 1, "base_price": 1, "entity_id": 1, "order_item_id": 1, "qty": 1}]}}}
+  creditMemos.cancel:
+    args: {"id": 1}
+  creditMemos.get:
+    args: {"id": 1}
+  creditMemos.listComments:
+    args: {"id": 1}
+  creditMemos.addComment:
+    args: {"id": "123456789", "body": {"entity": {"comment": "Standard", "is_customer_notified": 1, "is_visible_on_front": 1, "parent_id": 1}}}
+  creditMemos.list:
+    args: {"searchCriteria[pageSize]": 20}
+  customerGroups.create:
+    args: {"body": {"group": {"code": "WELCOME10", "tax_class_id": 1}}}
+  customerGroups.getDefault:
+    args: {}
+  customerGroups.setDefault:
+    args: {"id": 1}
+  customerGroups.getStoreDefault:
+    args: {"storeId": 1}
+  customerGroups.search:
+    args: {"searchCriteria[pageSize]": 20}
+  customerGroups.get:
+    args: {"id": 1}
+  customerGroups.update:
+    args: {"id": "123456789", "body": {"group": {"code": "WELCOME10", "tax_class_id": 1}}}
+  customerGroups.delete:
+    args: {"id": 1}
+  customerGroups.listPermissions:
+    args: {"id": 1}
+  customers.create:
+    args: {"body": {"customer": {"email": "customer@example.org", "firstname": "Alex", "lastname": "Smith"}}}
+  customers.activate:
+    args: {"body": {"email": "customer@example.org", "confirmationKey": "Standard"}}
+  customers.getAddress:
+    args: {"addressId": 1}
+  customers.listCompanies:
+    args: {}
+  customers.resendConfirmation:
+    args: {"body": {"email": "customer@example.org", "websiteId": 1}}
+  customers.search:
+    args: {"searchCriteria[pageSize]": 20}
+  customers.validate:
+    args: {"body": {"customer": {"email": "customer@example.org", "firstname": "Alex", "lastname": "Smith"}}}
+  customers.get:
+    args: {"customerId": 1}
+  customers.update:
+    args: {"customerId": "123456789", "body": {"customer": {"email": "customer@example.org", "firstname": "Alex", "lastname": "Smith"}}}
+  customers.delete:
+    args: {"customerId": 1}
+  customers.getBalance:
+    args: {"customerId": 1, "websiteId": 1}
+  customers.getBillingAddress:
+    args: {"customerId": 1}
+  customers.createCart:
+    args: {"customerId": 1}
+  customers.listAssignedCompanies:
+    args: {"customerId": 1}
+  customers.getAssignedCompany:
+    args: {"customerId": 1, "companyId": 1}
+  customers.getConfirmationStatus:
+    args: {"customerId": 1}
+  customers.getReadOnlyPermissions:
+    args: {"customerId": 1}
+  customers.getShippingAddress:
+    args: {"customerId": 1}
+  directory.listCountries:
+    args: {}
+  directory.getCountry:
+    args: {"countryId": "123456789"}
+  directory.getCurrency:
+    args: {}
+  eav.createAttributeSet:
+    args: {"body": {"entityTypeCode": "catalog_product", "attributeSet": {"attribute_set_name": "Standard", "sort_order": 1}, "skeletonId": 1}}
+  eav.listAttributeSets:
+    args: {"searchCriteria[pageSize]": 20}
+  eav.getAttributeSet:
+    args: {"attributeSetId": 1}
+  eav.deleteAttributeSet:
+    args: {"attributeSetId": 1}
+  eav.updateAttributeSet:
+    args: {"attributeSetId": "123456789", "body": {"attributeSet": {"attribute_set_name": "Standard", "sort_order": 1}}}
+  giftWrappings.create:
+    args: {"body": {"data": {"wrapping_id": 1, "design": "Standard", "status": 1, "base_price": 1}}}
+  giftWrappings.list:
+    args: {"searchCriteria[pageSize]": 20}
+  giftWrappings.get:
+    args: {"id": 1}
+  giftWrappings.delete:
+    args: {"id": 1}
+  giftWrappings.update:
+    args: {"wrappingId": "123456789", "body": {"data": {"wrapping_id": 1, "design": "Standard", "status": 1, "base_price": 1}}}
+  hierarchy.get:
+    args: {"id": 1}
+  inventory.checkRequestedQuantities:
+    args: {"stockId": 1}
+  inventory.checkSalability:
+    args: {"skus": ["Standard"], "stockId": 1}
+  inventory.assignSources:
+    args: {"body": {"skus": ["Standard"], "sourceCodes": ["storefront"]}}
+  inventory.transferSources:
+    args: {"body": {"skus": ["Standard"], "originSource": "Standard", "destinationSource": "Standard", "unassignFromOrigin": true}}
+  inventory.unassignSources:
+    args: {"body": {"skus": ["Standard"], "sourceCodes": ["storefront"]}}
+  inventory.getStockIndex:
+    args: {"salesChannelType": "Standard", "salesChannelCode": "storefront"}
+  inventory.exportSalableQuantity:
+    args: {"salesChannelType": "Standard", "salesChannelCode": "storefront", "searchCriteria[pageSize]": 20}
+  inventory.getDistance:
+    args: {}
+  inventory.getDistanceProvider:
+    args: {}
+  inventory.geocodeAddress:
+    args: {}
+  inventory.geocodeAddresses:
+    args: {}
+  inventory.getSalableQuantity:
+    args: {"sku": "MUG-BLUE", "stockId": 1}
+  inventory.listSourcesByPriority:
+    args: {"stockId": 1}
+  inventory.listPickupLocations:
+    args: {}
+  inventory.searchPickupLocations:
+    args: {"body": {"searchRequest": {"current_page": 1, "scope_type": "Standard", "scope_code": "storefront"}}}
+  inventory.checkRequestedQuantity:
+    args: {"sku": "MUG-BLUE", "stockId": 1, "requestedQty": 1}
+  inventory.checkProduct:
+    args: {"sku": "MUG-BLUE", "stockId": 1}
+  inventory.getLowStockThreshold:
+    args: {"sourceCode": "storefront", "sku": "MUG-BLUE"}
+  inventory.listSourceItems:
+    args: {"searchCriteria[pageSize]": 20}
+  inventory.listSelectionAlgorithms:
+    args: {}
+  inventory.selectSources:
+    args: {"body": {"inventoryRequest": {"stock_id": 1, "items": [{"sku": "MUG-BLUE", "qty": 1}]}, "algorithmCode": "storefront"}}
+  inventory.listSources:
+    args: {"searchCriteria[pageSize]": 20}
+  inventory.getSource:
+    args: {"sourceCode": "storefront"}
+  inventory.resolveStock:
+    args: {"type": "Standard", "code": "WELCOME10"}
+  inventory.listSourceLinks:
+    args: {"searchCriteria[pageSize]": 20}
+  inventory.listStocks:
+    args: {"searchCriteria[pageSize]": 20}
+  inventory.createStock:
+    args: {"body": {"stock": {}}}
+  inventory.getStock:
+    args: {"stockId": 1}
+  inventory.updateStock:
+    args: {"stockId": "123456789", "body": {"stock": {}}}
+  invoices.refundInvoice:
+    args: {"invoiceId": 1, "body": {}}
+  invoices.list:
+    args: {"searchCriteria[pageSize]": 20}
+  invoices.create:
+    args: {"body": {"entity": {"order_id": 1, "total_qty": 1, "items": [{"sku": "MUG-BLUE", "order_item_id": 1, "qty": 1}]}}}
+  invoices.addComment:
+    args: {"body": {"entity": {"is_customer_notified": 1, "parent_id": 1, "comment": "Standard", "is_visible_on_front": 1}}}
+  invoices.get:
+    args: {"id": 1}
+  invoices.capture:
+    args: {"id": 1}
+  invoices.listComments:
+    args: {"id": 1}
+  invoices.void:
+    args: {"id": 1}
+  negotiableCarts.getBillingAddress:
+    args: {"cartId": 1}
+  negotiableCarts.setBillingAddress:
+    args: {"cartId": 1, "body": {"address": {"region": "Washington", "region_id": 1, "region_code": "WA", "country_id": "US", "street": ["123 Pine Street"], "telephone": "2065550100", "postcode": "98101", "city": "Seattle", "firstname": "Alex", "lastname": "Smith", "email": "customer@example.org"}}}
+  negotiableCarts.removeCoupon:
+    args: {"cartId": 1}
+  negotiableCarts.applyCoupon:
+    args: {"cartId": 1, "couponCode": "storefront"}
+  negotiableCarts.estimateShippingMethods:
+    args: {"cartId": "123456789", "body": {"address": {"region": "Washington", "region_id": 1, "region_code": "WA", "country_id": "US", "street": ["123 Pine Street"], "telephone": "2065550100", "postcode": "98101", "city": "Seattle", "firstname": "Alex", "lastname": "Smith", "email": "customer@example.org"}}}
+  negotiableCarts.estimateShippingMethodsByAddress:
+    args: {"cartId": 1, "body": {"addressId": 1}}
+  negotiableCarts.setShippingInformation:
+    args: {"cartId": 1, "body": {"addressInformation": {"shipping_address": {"region": "Washington", "region_id": 1, "region_code": "WA", "country_id": "US", "street": ["123 Pine Street"], "telephone": "2065550100", "postcode": "98101", "city": "Seattle", "firstname": "Alex", "lastname": "Smith", "email": "customer@example.org"}, "shipping_method_code": "flatrate", "shipping_carrier_code": "flatrate"}}}
+  negotiableCarts.getTotals:
+    args: {"cartId": 1}
+  negotiableQuote.decline:
+    args: {"body": {"quoteId": 1, "reason": "Standard"}}
+  negotiableQuote.createDraft:
+    args: {"body": {"customerId": 1}}
+  negotiableQuote.refreshPrices:
+    args: {"body": {"quoteIds": [1]}}
+  negotiableQuote.request:
+    args: {"body": {"quoteId": 1, "quoteName": "Standard"}}
+  negotiableQuote.submitToCustomer:
+    args: {"body": {"quoteId": 1}}
+  negotiableQuote.duplicate:
+    args: {"negotiableQuoteId": 1}
+  negotiableQuote.listComments:
+    args: {"quoteId": 1}
+  negotiableQuote.setShippingMethod:
+    args: {"quoteId": 1, "body": {"shippingMethod": "Standard"}}
+  negotiableQuoteTemplate.list:
+    args: {"searchCriteria[pageSize]": 20}
+  negotiableQuoteTemplate.createDraft:
+    args: {"body": {"customerId": 1}}
+  negotiableQuoteTemplate.generateQuote:
+    args: {"body": {"templateId": 1}}
+  negotiableQuoteTemplate.listReferenceLinks:
+    args: {"searchCriteria[pageSize]": 20}
+  negotiableQuoteTemplate.getReferenceLink:
+    args: {"linkId": 1}
+  negotiableQuoteTemplate.request:
+    args: {"body": {"quoteId": 1}}
+  negotiableQuoteTemplate.get:
+    args: {"templateId": 1}
+  orders.notifyReadyForPickup:
+    args: {"body": {"orderIds": [1]}}
+  orders.createInvoice:
+    args: {"orderId": 1, "body": {}}
+  orders.refund:
+    args: {"orderId": 1, "body": {}}
+  orders.ship:
+    args: {"orderId": 1, "body": {}}
+  orders.list:
+    args: {"searchCriteria[pageSize]": 20}
+  orders.create:
+    args: {"body": {"entity": {"base_grand_total": 1, "customer_email": "Standard", "grand_total": 1, "items": [{"sku": "MUG-BLUE"}]}}}
+  orders.place:
+    args: {"body": {"entity": {"base_grand_total": 1, "customer_email": "Standard", "grand_total": 1, "items": [{"sku": "MUG-BLUE"}]}}}
+  orders.listItems:
+    args: {"searchCriteria[pageSize]": 20}
+  orders.getItem:
+    args: {"id": 1}
+  orders.get:
+    args: {"id": 1}
+  orders.cancel:
+    args: {"id": 1}
+  orders.addComment:
+    args: {"id": 1, "body": {"statusHistory": {"comment": "Standard", "is_customer_notified": 1, "is_visible_on_front": 1, "parent_id": 1}}}
+  orders.listComments:
+    args: {"id": 1}
+  orders.hold:
+    args: {"id": 1}
+  orders.listStatuses:
+    args: {"id": 1}
+  orders.unhold:
+    args: {"id": 1}
+  orders.updateAddress:
+    args: {"parent_id": "123456789", "body": {"entity": {"address_type": "Standard", "city": "Seattle", "country_id": "US", "firstname": "Alex", "lastname": "Smith", "postcode": "98101", "telephone": "2065550100"}}}
+  productsRenderInfo.list:
+    args: {"storeId": 1, "currencyCode": "storefront", "searchCriteria[pageSize]": 20}
+  products.createAttributeSet:
+    args: {"body": {"attributeSet": {"attribute_set_name": "Standard", "sort_order": 1}, "skeletonId": 1}}
+  products.assignAttribute:
+    args: {"body": {"attributeSetId": 1, "attributeGroupId": 1, "attributeCode": "color", "sortOrder": 1}}
+  products.createAttributeGroup:
+    args: {"body": {"group": {}}}
+  products.listAttributeGroups:
+    args: {"searchCriteria[pageSize]": 20}
+  products.deleteAttributeGroup:
+    args: {"groupId": 1}
+  products.listAttributeSets:
+    args: {"searchCriteria[pageSize]": 20}
+  products.getAttributeSet:
+    args: {"attributeSetId": 1}
+  products.deleteAttributeSet:
+    args: {"attributeSetId": 1}
+  products.updateAttributeSet:
+    args: {"attributeSetId": "123456789", "body": {"attributeSet": {"attribute_set_name": "Standard", "sort_order": 1}}}
+  products.listSetAttributes:
+    args: {"attributeSetId": "123456789"}
+  products.removeAttributeFromSet:
+    args: {"attributeSetId": "123456789", "attributeCode": "color"}
+  products.updateAttributeGroup:
+    args: {"attributeSetId": "123456789", "body": {"group": {}}}
+  products.listAttributes:
+    args: {"searchCriteria[pageSize]": 20}
+  products.createAttribute:
+    args: {"body": {"attribute": {"attribute_code": "color", "frontend_input": "Standard", "entity_type_id": "123456789", "is_required": true, "frontend_labels": [{}]}}}
+  products.listAttributeTypes:
+    args: {}
+  products.getAttribute:
+    args: {"attributeCode": "color"}
+  products.updateAttribute:
+    args: {"attributeCode": "color", "body": {"attribute": {"attribute_code": "color", "frontend_input": "Standard", "entity_type_id": "123456789", "is_required": true, "frontend_labels": [{}]}}}
+  products.deleteAttribute:
+    args: {"attributeCode": "color"}
+  products.getFilterability:
+    args: {"attributeCode": "color"}
+  products.setFilterability:
+    args: {"attributeCode": "color", "isFilterable": 1}
+  products.listAttributeOptions:
+    args: {"attributeCode": "color"}
+  products.addAttributeOption:
+    args: {"attributeCode": "color", "body": {"option": {"label": "Standard", "value": "Standard"}}}
+  products.deleteAttributeOption:
+    args: {"attributeCode": "color", "optionId": "123456789"}
+  products.updateAttributeOption:
+    args: {"attributeCode": "color", "optionId": 1, "body": {"option": {"label": "Standard", "value": "Standard"}}}
+  products.setBasePrices:
+    args: {"body": {"prices": [{"price": 1, "store_id": 1, "sku": "MUG-BLUE"}]}}
+  products.getBasePrices:
+    args: {"body": {"skus": ["Standard"]}}
+  products.setCosts:
+    args: {"body": {"prices": [{"cost": 1, "store_id": 1, "sku": "MUG-BLUE"}]}}
+  products.deleteCosts:
+    args: {"body": {"skus": ["Standard"]}}
+  products.getCosts:
+    args: {"body": {"skus": ["Standard"]}}
+  products.listLinkTypes:
+    args: {}
+  products.listLinkAttributes:
+    args: {"type": "Standard"}
+  products.createOption:
+    args: {"body": {"option": {"product_sku": "Standard", "title": "Store hours", "type": "Standard", "sort_order": 1, "is_require": true}}}
+  products.listOptionTypes:
+    args: {}
+  products.updateOption:
+    args: {"optionId": "123456789", "body": {"option": {"product_sku": "Standard", "title": "Store hours", "type": "Standard", "sort_order": 1, "is_require": true}}}
+  products.setSpecialPrices:
+    args: {"body": {"prices": [{"price": 1, "store_id": 1, "sku": "MUG-BLUE", "price_from": "Standard", "price_to": "Standard"}]}}
+  products.deleteSpecialPrices:
+    args: {"body": {"prices": [{"price": 1, "store_id": 1, "sku": "MUG-BLUE", "price_from": "Standard", "price_to": "Standard"}]}}
+  products.getSpecialPrices:
+    args: {"body": {"skus": ["Standard"]}}
+  products.setTierPrices:
+    args: {"body": {"prices": [{"price": 1, "price_type": "Standard", "website_id": 1, "sku": "MUG-BLUE", "customer_group": "Standard", "quantity": 1}]}}
+  products.replaceTierPrices:
+    args: {"body": {"prices": [{"price": 1, "price_type": "Standard", "website_id": 1, "sku": "MUG-BLUE", "customer_group": "Standard", "quantity": 1}]}}
+  products.deleteTierPrices:
+    args: {"body": {"prices": [{"price": 1, "price_type": "Standard", "website_id": 1, "sku": "MUG-BLUE", "customer_group": "Standard", "quantity": 1}]}}
+  products.getTierPrices:
+    args: {"body": {"skus": ["Standard"]}}
+  products.listTypes:
+    args: {}
+  products.updateStockItem:
+    args: {"productSku": "MUG-BLUE", "itemId": 1, "body": {"stockItem": {"qty": 5, "is_in_stock": true}}}
+  products.update:
+    args: {"sku": "MUG-BLUE", "body": {"product": {"sku": "MUG-BLUE"}}}
+  products.delete:
+    args: {"sku": "MUG-BLUE"}
+  products.get:
+    args: {"sku": "MUG-BLUE"}
+  products.listTierPrices:
+    args: {"sku": "MUG-BLUE", "customerGroupId": "123456789"}
+  products.deleteTierPrice:
+    args: {"sku": "MUG-BLUE", "customerGroupId": "123456789", "qty": 1}
+  products.setTierPrice:
+    args: {"sku": "MUG-BLUE", "customerGroupId": "123456789", "price": 1, "qty": 1}
+  products.addLinks:
+    args: {"sku": "MUG-BLUE", "body": {"items": [{"sku": "MUG-BLUE", "link_type": "Standard", "linked_product_sku": "Standard", "linked_product_type": "Standard", "position": 1}]}}
+  products.replaceLinks:
+    args: {"sku": "MUG-BLUE", "body": {"entity": {"sku": "MUG-BLUE", "link_type": "Standard", "linked_product_sku": "Standard", "linked_product_type": "Standard", "position": 1}}}
+  products.listLinks:
+    args: {"sku": "MUG-BLUE", "type": "Standard"}
+  products.deleteLink:
+    args: {"sku": "MUG-BLUE", "type": "Standard", "linkedProductSku": "Standard"}
+  products.listOptions:
+    args: {"sku": "MUG-BLUE"}
+  products.getOption:
+    args: {"sku": "MUG-BLUE", "optionId": 1}
+  products.deleteOption:
+    args: {"sku": "MUG-BLUE", "optionId": 1}
+  products.addWebsite:
+    args: {"sku": "MUG-BLUE", "body": {"productWebsiteLink": {"sku": "MUG-BLUE", "website_id": 1}}}
+  products.replaceWebsites:
+    args: {"sku": "MUG-BLUE", "body": {"productWebsiteLink": {"sku": "MUG-BLUE", "website_id": 1}}}
+  products.removeWebsite:
+    args: {"sku": "MUG-BLUE", "websiteId": 1}
+  purchaseOrderCarts.setBillingAddress:
+    args: {"cartId": 1, "body": {"address": {"region": "Washington", "region_id": 1, "region_code": "WA", "country_id": "US", "street": ["123 Pine Street"], "telephone": "2065550100", "postcode": "98101", "city": "Seattle", "firstname": "Alex", "lastname": "Smith", "email": "customer@example.org"}}}
+  purchaseOrderCarts.estimateShippingMethods:
+    args: {"cartId": "123456789", "body": {"address": {"region": "Washington", "region_id": 1, "region_code": "WA", "country_id": "US", "street": ["123 Pine Street"], "telephone": "2065550100", "postcode": "98101", "city": "Seattle", "firstname": "Alex", "lastname": "Smith", "email": "customer@example.org"}}}
+  purchaseOrderCarts.estimateShippingMethodsByAddress:
+    args: {"cartId": 1, "body": {"addressId": 1}}
+  purchaseOrderCarts.getTotals:
+    args: {"cartId": 1}
+  requisitionLists.create:
+    args: {"body": {"requisitionList": {"id": 1, "customer_id": 1, "name": "Blue mug", "updated_at": "2026-01-02 00:00:00", "description": "Standard", "items": [{"id": 1, "sku": "MUG-BLUE", "requisition_list_id": 1, "qty": 1, "options": [{}], "store_id": 1, "added_at": "Standard"}]}}}
+  returns.create:
+    args: {"body": {"rmaDataObject": {"increment_id": "123456789", "entity_id": 1, "order_id": 1, "order_increment_id": "123456789", "store_id": 1, "customer_id": 1, "date_requested": "Standard", "customer_custom_email": "Standard", "items": [{"entity_id": 1, "rma_entity_id": 1, "order_item_id": 1, "qty_requested": 1, "qty_authorized": 1, "qty_approved": 1, "qty_returned": 1, "reason": "Standard", "condition": "Standard", "resolution": "Standard", "status": "Standard"}], "status": "Standard", "comments": [{"comment": "Standard", "rma_entity_id": 1, "created_at": "2026-01-02 00:00:00", "entity_id": 1, "customer_notified": true, "visible_on_front": true, "status": "Standard", "admin": true}], "tracks": [{"entity_id": 1, "rma_entity_id": 1, "track_number": "Standard", "carrier_title": "Standard", "carrier_code": "storefront"}]}}}
+  returns.list:
+    args: {"searchCriteria[pageSize]": 20}
+  returns.get:
+    args: {"id": 1}
+  returns.delete:
+    args: {"id": "123456789", "body": {"rmaDataObject": {"increment_id": "123456789", "entity_id": 1, "order_id": 1, "order_increment_id": "123456789", "store_id": 1, "customer_id": 1, "date_requested": "Standard", "customer_custom_email": "Standard", "items": [{"entity_id": 1, "rma_entity_id": 1, "order_item_id": 1, "qty_requested": 1, "qty_authorized": 1, "qty_approved": 1, "qty_returned": 1, "reason": "Standard", "condition": "Standard", "resolution": "Standard", "status": "Standard"}], "status": "Standard", "comments": [{"comment": "Standard", "rma_entity_id": 1, "created_at": "2026-01-02 00:00:00", "entity_id": 1, "customer_notified": true, "visible_on_front": true, "status": "Standard", "admin": true}], "tracks": [{"entity_id": 1, "rma_entity_id": 1, "track_number": "Standard", "carrier_title": "Standard", "carrier_code": "storefront"}]}}}
+  returns.update:
+    args: {"id": "123456789", "body": {"rmaDataObject": {"increment_id": "123456789", "entity_id": 1, "order_id": 1, "order_increment_id": "123456789", "store_id": 1, "customer_id": 1, "date_requested": "Standard", "customer_custom_email": "Standard", "items": [{"entity_id": 1, "rma_entity_id": 1, "order_item_id": 1, "qty_requested": 1, "qty_authorized": 1, "qty_approved": 1, "qty_returned": 1, "reason": "Standard", "condition": "Standard", "resolution": "Standard", "status": "Standard"}], "status": "Standard", "comments": [{"comment": "Standard", "rma_entity_id": 1, "created_at": "2026-01-02 00:00:00", "entity_id": 1, "customer_notified": true, "visible_on_front": true, "status": "Standard", "admin": true}], "tracks": [{"entity_id": 1, "rma_entity_id": 1, "track_number": "Standard", "carrier_title": "Standard", "carrier_code": "storefront"}]}}}
+  returns.addComment:
+    args: {"id": "123456789", "body": {"data": {"comment": "Standard", "rma_entity_id": 1, "created_at": "2026-01-02 00:00:00", "entity_id": 1, "customer_notified": true, "visible_on_front": true, "status": "Standard", "admin": true}}}
+  returns.listComments:
+    args: {"id": 1}
+  returns.listLabels:
+    args: {"id": 1}
+  returns.addTrackingNumber:
+    args: {"id": 1, "body": {"track": {"entity_id": 1, "rma_entity_id": 1, "track_number": "Standard", "carrier_title": "Standard", "carrier_code": "storefront"}}}
+  returns.listTrackingNumbers:
+    args: {"id": 1}
+  returns.deleteTrackingNumber:
+    args: {"id": 1, "trackId": 1}
+  returnsAttributeMetadata.list:
+    args: {}
+  returnsAttributeMetadata.listCustomFields:
+    args: {}
+  returnsAttributeMetadata.getForm:
+    args: {"formCode": "storefront"}
+  returnsAttributeMetadata.get:
+    args: {"attributeCode": "color"}
+  salesRules.create:
+    args: {"body": {"rule": {"website_ids": [1], "customer_group_ids": [1], "uses_per_customer": 1, "is_active": true, "stop_rules_processing": true, "is_advanced": true, "sort_order": 1, "discount_amount": 1, "discount_step": 1, "apply_to_shipping": true, "times_used": 1, "is_rss": true, "coupon_type": "Standard", "use_auto_generation": true, "uses_per_coupon": 1}}}
+  salesRules.search:
+    args: {"searchCriteria[pageSize]": 20}
+  salesRules.get:
+    args: {"ruleId": 1}
+  salesRules.update:
+    args: {"ruleId": "123456789", "body": {"rule": {"website_ids": [1], "customer_group_ids": [1], "uses_per_customer": 1, "is_active": true, "stop_rules_processing": true, "is_advanced": true, "sort_order": 1, "discount_amount": 1, "discount_step": 1, "apply_to_shipping": true, "times_used": 1, "is_rss": true, "coupon_type": "Standard", "use_auto_generation": true, "uses_per_coupon": 1}}}
+  salesRules.delete:
+    args: {"ruleId": 1}
+  search.query:
+    args: {"searchCriteria[pageSize]": 20}
+  sharedCatalog.create:
+    args: {"body": {"sharedCatalog": {"name": "Blue mug", "description": "Standard", "customer_group_id": 1, "type": 1, "created_at": "2026-01-02 00:00:00", "created_by": 1, "store_id": 1, "tax_class_id": 1}}}
+  sharedCatalog.list:
+    args: {"searchCriteria[pageSize]": 20}
+  sharedCatalog.update:
+    args: {"id": "123456789", "body": {"sharedCatalog": {"name": "Blue mug", "description": "Standard", "customer_group_id": 1, "type": 1, "created_at": "2026-01-02 00:00:00", "created_by": 1, "store_id": 1, "tax_class_id": 1}}}
+  sharedCatalog.assignCategories:
+    args: {"id": 1, "body": {"categories": [{}]}}
+  sharedCatalog.assignProducts:
+    args: {"id": 1, "body": {"products": [{"sku": "MUG-BLUE"}]}}
+  sharedCatalog.listCategories:
+    args: {"id": 1}
+  sharedCatalog.listProducts:
+    args: {"id": 1}
+  sharedCatalog.unassignCategories:
+    args: {"id": 1, "body": {"categories": [{}]}}
+  sharedCatalog.unassignProducts:
+    args: {"id": 1, "body": {"products": [{"sku": "MUG-BLUE"}]}}
+  sharedCatalog.get:
+    args: {"sharedCatalogId": 1}
+  sharedCatalog.delete:
+    args: {"sharedCatalogId": 1}
+  sharedCatalog.assignCompanies:
+    args: {"sharedCatalogId": 1, "body": {"companies": [{"street": ["123 Pine Street"], "customer_group_id": 1, "sales_representative_id": 1, "reject_reason": "Standard", "rejected_at": "Standard", "super_user_id": 1}]}}
+  sharedCatalog.listCompanies:
+    args: {"sharedCatalogId": 1}
+  sharedCatalog.unassignCompanies:
+    args: {"sharedCatalogId": 1, "body": {"companies": [{"street": ["123 Pine Street"], "customer_group_id": 1, "sales_representative_id": 1, "reject_reason": "Standard", "rejected_at": "Standard", "super_user_id": 1}]}}
+  shipments.create:
+    args: {"body": {"entity": {"order_id": 1, "items": [{"order_item_id": 1, "qty": 1}], "tracks": [{"order_id": 1, "parent_id": 1, "weight": 1, "qty": 1, "description": "Standard", "track_number": "Standard", "title": "Store hours", "carrier_code": "storefront"}], "comments": [{"is_customer_notified": 1, "parent_id": 1, "comment": "Standard", "is_visible_on_front": 1}]}}}
+  shipments.addTracking:
+    args: {"body": {"entity": {"order_id": 1, "parent_id": 1, "weight": 1, "qty": 1, "description": "Standard", "track_number": "Standard", "title": "Store hours", "carrier_code": "storefront"}}}
+  shipments.deleteTracking:
+    args: {"id": 1}
+  shipments.get:
+    args: {"id": 1}
+  shipments.listComments:
+    args: {"id": 1}
+  shipments.addComment:
+    args: {"id": "123456789", "body": {"entity": {"is_customer_notified": 1, "parent_id": 1, "comment": "Standard", "is_visible_on_front": 1}}}
+  shipments.getLabel:
+    args: {"id": 1}
+  shipments.list:
+    args: {"searchCriteria[pageSize]": 20}
+  stockItems.listLowStock:
+    args: {"scopeId": 1, "qty": 1, "pageSize": 1}
+  stockItems.get:
+    args: {"productSku": "MUG-BLUE"}
+  stockStatuses.get:
+    args: {"productSku": "MUG-BLUE"}
+  store.listConfigs:
+    args: {}
+  store.listGroups:
+    args: {}
+  store.listViews:
+    args: {}
+  store.listWebsites:
+    args: {}
+  taxClasses.create:
+    args: {"body": {"taxClass": {"class_name": "Standard", "class_type": "Standard"}}}
+  taxClasses.search:
+    args: {"searchCriteria[pageSize]": 20}
+  taxClasses.update:
+    args: {"classId": "123456789", "body": {"taxClass": {"class_name": "Standard", "class_type": "Standard"}}}
+  taxClasses.get:
+    args: {"taxClassId": 1}
+  taxClasses.delete:
+    args: {"taxClassId": 1}
+  taxRates.create:
+    args: {"body": {"taxRate": {"tax_country_id": "123456789", "rate": 1, "code": "WELCOME10"}}}
+  taxRates.update:
+    args: {"body": {"taxRate": {"tax_country_id": "123456789", "rate": 1, "code": "WELCOME10"}}}
+  taxRates.search:
+    args: {"searchCriteria[pageSize]": 20}
+  taxRates.get:
+    args: {"rateId": 1}
+  taxRates.delete:
+    args: {"rateId": 1}
+  taxRules.create:
+    args: {"body": {"rule": {"code": "WELCOME10", "priority": 1, "position": 1, "customer_tax_class_ids": [1], "product_tax_class_ids": [1], "tax_rate_ids": [1]}}}
+  taxRules.update:
+    args: {"body": {"rule": {"code": "WELCOME10", "priority": 1, "position": 1, "customer_tax_class_ids": [1], "product_tax_class_ids": [1], "tax_rate_ids": [1]}}}
+  taxRules.search:
+    args: {"searchCriteria[pageSize]": 20}
+  taxRules.delete:
+    args: {"ruleId": 1}
+  taxRules.get:
+    args: {"ruleId": 1}
+  team.list:
+    args: {"searchCriteria[pageSize]": 20}
+  team.get:
+    args: {"teamId": 1}
+  team.update:
+    args: {"teamId": "123456789", "body": {"team": {}}}
+  transactions.list:
+    args: {"searchCriteria[pageSize]": 20}
+  transactions.get:
+    args: {"id": 1}
+  carts.listCoupons:
+    args: {"cartId": 1}
+  products.createWithVisibility:
+    args: {"body": {"product": {"sku": "MUG-BLUE"}}}
+  categories.createWithVisibility:
+    args: {"body": {"category": {}}}
+  categories.updateWithVisibility:
+    args: {"id": "123456789", "body": {"category": {}}}
+  cmsBlocks.createWithVisibility:
+    args: {"body": {"block": {"identifier": "store-hours"}}}
+  cmsBlocks.updateWithVisibility:
+    args: {"id": "123456789", "body": {"block": {"identifier": "store-hours"}}}
+  cmsPages.createWithVisibility:
+    args: {"body": {"page": {"identifier": "store-hours"}}}
+  cmsPages.updateWithVisibility:
+    args: {"id": "123456789", "body": {"page": {"identifier": "store-hours"}}}
+  products.createAttributeWithVisibility:
+    args: {"body": {"attribute": {"attribute_code": "color", "frontend_input": "Standard", "entity_type_id": "123456789", "is_required": true, "frontend_labels": [{}]}}}
+  products.updateAttributeWithVisibility:
+    args: {"attributeCode": "color", "body": {"attribute": {"attribute_code": "color", "frontend_input": "Standard", "entity_type_id": "123456789", "is_required": true, "frontend_labels": [{}]}}}
+  products.updateWithVisibility:
+    args: {"sku": "MUG-BLUE", "body": {"product": {"sku": "MUG-BLUE"}}}
+  images.download:
+    args: {"folder": "m", "subfolder": "j", "filename": "mj03.png"}
+  images.upload:
+    args: {"sku": "MJ03", "body": {"base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAQAAAAA3iMLMAAAADElEQVR42mNgIA0AAAAwAAEodEl9AAAAAElFTkSuQmCC", "contentType": "image/png", "filename": "photo.png"}, "label": "Front"}
+  images.list:
+    args: {"sku": "MUG-BLUE"}
+  images.get:
+    args: {"sku": "MUG-BLUE", "entryId": 1}
+  images.update:
+    args: {"sku": "MUG-BLUE", "entryId": "123456789", "body": {"entry": {"media_type": "image", "label": "Blue mug", "position": 1, "disabled": true, "types": ["image"]}}}
+  images.remove:
+    args: {"sku": "MUG-BLUE", "entryId": 1}

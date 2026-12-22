@@ -16,13 +16,14 @@ import {
 	mkdirSync,
 	readdirSync,
 	readFileSync,
+	renameSync,
 	rmdirSync,
 	unlinkSync,
 	writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parse as parseYaml } from 'yaml';
+import { isMap, parseDocument } from 'yaml';
 import type {
 	DocSchemaShape,
 	DocsApiEndpoint,
@@ -67,7 +68,9 @@ import {
 	quoted,
 } from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
+import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
+import { readShutDownOn } from './shut-down-date.mjs';
 
 /** Optional per-plugin overrides for the doc generator (next to package.json). */
 const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
@@ -88,6 +91,15 @@ type PluginDocsExampleCall =
 	  };
 
 type PluginDocsFile = {
+	/** Explicit opt-in for public plugins with no credentials or tenant setup. */
+	credentialFree?: boolean;
+	connect?: {
+		fields?: Record<
+			string,
+			{ required?: boolean; optional?: boolean; needed_for?: string }
+		>;
+		instead_of_key?: string[];
+	};
 	displayName?: string;
 	/** Category id (scripts/plugin-categories.json); wins over that file's map. */
 	category?: string;
@@ -111,6 +123,8 @@ type PluginDocsFile = {
 	 * `overviewNote` (.github/PLUGIN_PR_RULES.md, R10).
 	 */
 	deprecated?: boolean;
+	/** The day the vendor's service shut down (YYYY-MM-DD), on a deprecated plugin. */
+	shutDownOn?: string;
 	/** The plugin id to use instead of a deprecated one. */
 	replacedBy?: string;
 	/**
@@ -332,18 +346,49 @@ function titleFromPackageDir(packageDir: string): string | undefined {
 	}
 }
 
-function readPluginDocsConfig(packageDir: string): PluginDocsFile {
-	const p = join(packageDir, PLUGIN_DOCS_FILE);
-	if (!existsSync(p)) return {};
+function loadPluginDocsConfig(
+	packageDir: string,
+): { ok: true; config: PluginDocsFile } | { ok: false; error: string } {
+	const file = join(packageDir, PLUGIN_DOCS_FILE);
+	let source: string;
 	try {
-		const doc = parseYaml(readFileSync(p, 'utf8')) as unknown;
-		if (doc && typeof doc === 'object' && !Array.isArray(doc)) {
-			return doc as PluginDocsFile;
-		}
-	} catch {
-		// ignore invalid yaml
+		source = readFileSync(file, 'utf8');
+	} catch (error) {
+		if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
+			return { ok: true, config: {} };
+		return { ok: false, error: 'Cannot read ' + file };
 	}
-	return {};
+	// Keep YAML values out of errors. Parser messages can include credential examples.
+	try {
+		const doc = parseDocument(source);
+		const problem = doc.errors[0];
+		if (problem) {
+			const line = problem.linePos?.[0]?.line;
+			return {
+				ok: false,
+				error:
+					'Invalid ' +
+					file +
+					(line ? ' at line ' + line : '') +
+					' (' +
+					problem.code +
+					')',
+			};
+		}
+		if (doc.contents === null) return { ok: true, config: {} };
+		if (!isMap(doc.contents))
+			return { ok: false, error: 'Expected a YAML mapping in ' + file };
+		return { ok: true, config: doc.toJS() as PluginDocsFile };
+	} catch {
+		return { ok: false, error: 'Invalid YAML in ' + file };
+	}
+}
+
+// A sidebar or replacement label may reference a different package. Its
+// own generation reports a bad file without aborting the rest of --all.
+function readPluginDocsConfig(packageDir: string): PluginDocsFile {
+	const result = loadPluginDocsConfig(packageDir);
+	return result.ok ? result.config : {};
 }
 
 /** When package.json / yaml do not set a title, split camelCase-ish ids for display. */
@@ -408,35 +453,21 @@ function readPackageMeta(packageDir: string): {
 	}
 }
 
-/**
- * Reads `PickAuth<'a' | 'b'>` (and similar) from the plugin entry source — same types authors use in `*PluginOptions`.
- */
-function inferAuthTypesFromPluginSource(source: string): string[] {
-	const re = /PickAuth<\s*([^>]+)\s*>/g;
+// Match the catalog's longest declared PickAuth union, ignoring examples in comments.
+function longestAuthUnion(unions: string[][]): string[] {
 	let best: string[] = [];
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(source)) !== null) {
-		const inner = m[1]!.replace(/\s+/g, ' ').trim();
-		const types = inner
-			.split('|')
-			.map((s) => s.trim().replace(/['"]/g, ''))
-			.filter((s): s is (typeof KNOWN_AUTH_TYPES)[number] =>
-				(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
-			);
-		if (types.length > best.length) {
-			best = types;
-		}
+	for (const offered of unions) {
+		const types = offered.filter((s) =>
+			(KNOWN_AUTH_TYPES as readonly string[]).includes(s),
+		);
+		if (types.length > best.length) best = types;
 	}
 	return best;
 }
 
 function inferDefaultAuthTypeFromSource(source: string): string | undefined {
-	// Matches `const defaultAuthType = 'oauth_2'`, `const defaultAuthType: AuthTypes = 'oauth_2'`,
-	// and `const defaultAuthType: AuthTypes = 'api_key' as const` (optional `as const`).
-	const match = source.match(
-		/const\s+defaultAuthType\b\s*[^=]*=\s*['"](managed|oauth_2|api_key|bot_token)['"]\s*(?:as\s+const)?/,
-	);
-	return match?.[1];
+	const declared = declaredDefaultAuthType(source);
+	return KNOWN_AUTH_TYPES.find((method) => method === declared);
 }
 
 function authTypeHumanLabel(authType: string): string {
@@ -469,20 +500,45 @@ function authTypeCredentialInstructions(
 	authType: string,
 	title: string,
 	base: string,
-	pluginId: string,
+	connect: PluginDocsFile['connect'],
 ): string {
 	switch (authType) {
 		case 'managed':
 			return `No setup required. Corsair hosts the OAuth app for **${title}** — your tenants connect through Hub when they sign in.`;
 		case 'oauth_2':
 			return `Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your ${title} OAuth app.`;
-		// Corsair does not prompt for a key: a call without one throws
-		// AuthMissingError (with a connect link only when Hub or manual connect
-		// is set up). Say how the key gets stored instead.
 		case 'api_key':
-			return `Store the ${title} API key before the first call: \`pnpm corsair setup --plugin=${pluginId} --tenant=acme api_key=<your-key>\` (leave out \`--tenant\` without \`multiTenancy\`), or pass it as \`key\` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).`;
-		case 'bot_token':
-			return `Store the ${title} bot token before the first call: \`pnpm corsair setup --plugin=${pluginId} --tenant=acme bot_token=<your-token>\` (leave out \`--tenant\` without \`multiTenancy\`), or pass it as \`key\` in the plugin options. With Hub, each tenant enters their own token on the connect page. See [API key auth](/concepts/api-key).`;
+		case 'bot_token': {
+			// Use the same account fields as the connection form. Avoid putting
+			// credentials in shell history or exposing them in process arguments.
+			const extra = Object.entries(connect?.fields ?? {})
+				.filter(
+					([field, config]) => field !== authType && config?.required === true,
+				)
+				.map(([field]) => field);
+			const fields = (keys: string[]) =>
+				[...new Set(keys)].map((key) => '`' + key + '`').join(', ');
+			const alternatives =
+				authType === 'api_key' ? connect?.instead_of_key : undefined;
+			const primary = connect?.fields?.[authType];
+			const usePrimary = !primary?.optional && !primary?.needed_for;
+			const credentials = alternatives?.length
+				? [
+						usePrimary
+							? fields([
+									authType,
+									...extra.filter((field) => !alternatives.includes(field)),
+								])
+							: '',
+						fields([...alternatives, ...extra]),
+					]
+						.filter(Boolean)
+						.join(' or ')
+				: fields(usePrimary ? [authType, ...extra] : extra);
+			if (!credentials)
+				return `See [API key auth](/concepts/api-key) for connection options. Keep secrets out of shell arguments.`;
+			return `Before the first authenticated call, store the ${title} credentials for the selected tenant and account. Supply ${credentials}. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).`;
+		}
 		default:
 			return `See [Get Credentials](${base}/get-credentials) for provider-specific setup steps.`;
 	}
@@ -517,6 +573,28 @@ function fitDescription(full: string, short: string): string {
  */
 function pageTitleFrontmatter(title: string, sidebarTitle: string): string {
 	return `title: ${yamlDoubleQuotedScalar(title)}\nsidebarTitle: ${yamlDoubleQuotedScalar(sidebarTitle)}`;
+}
+
+/**
+ * Reference pages Google lists as "crawled, currently not indexed": per-resource
+ * API pages, database pages and webhook pages. They get a robots noindex meta
+ * tag: search engines skip them, while docs search, the assistant and llms.txt
+ * keep them (Mintlify's `noindex: true` would drop them from all three).
+ * Pages that had Search Console clicks in the 90 days to 2026-12-12 stay indexed.
+ */
+export const INDEXED_REFERENCE_PAGES = new Set([
+	'xquik/webhooks',
+	'contextsevenmcp/database',
+	'github/database',
+	'imgbb/database',
+]);
+
+export function noindexFrontmatter(
+	pluginId: string,
+	kind: 'api-resource' | 'database' | 'webhooks' | 'webhooks-group',
+): string {
+	if (INDEXED_REFERENCE_PAGES.has(`${pluginId}/${kind}`)) return '';
+	return '\nrobots: "noindex"';
 }
 
 function sortAuthTypesForTabs(
@@ -958,9 +1036,12 @@ function formatTenantApiCall(
 	shortPath: string,
 	args: Record<string, unknown> | undefined,
 	apiExamples: PluginDocsFile['apiExamples'],
+	credentialFree = false,
 ): string {
 	const entry = findApiExample(apiExamples, shortPath);
 	const callArgs = formatApiEndpointCallArgs(entry, args);
+	if (credentialFree)
+		return `await corsair.${pluginId}.api.${shortPath}(${callArgs});`;
 	// Raw API examples may read through corsair before updating a record.
 	// Bind that identifier locally without rewriting strings inside the expression.
 	if (
@@ -1047,6 +1128,28 @@ function formatWebhookHookSnippet(
 	return lines.join('\n');
 }
 
+function credentialFreeProblem(
+	pluginId: string,
+	docsConfig: PluginDocsFile,
+	data: PluginDocsIntrospection,
+	authTypes: readonly string[],
+	defaultAuthType: string | undefined,
+	hasGetCredentials: boolean,
+): string | undefined {
+	if (docsConfig.credentialFree !== true) return;
+	if (
+		authTypes.length ||
+		defaultAuthType ||
+		docsConfig.recommendedAuth ||
+		docsConfig.connect ||
+		hasGetCredentials ||
+		data.db.length ||
+		data.webhooks.length
+	) {
+		return `Conflicting credential-free setup for ${pluginId}. Check auth, storage and webhook configuration.`;
+	}
+}
+
 export function buildMainMdx(opts: {
 	pluginId: string;
 	title: string;
@@ -1082,6 +1185,16 @@ export function buildMainMdx(opts: {
 		docsConfig.recommendedAuth?.trim(),
 	);
 	const authOrdered = sortAuthTypesForTabs(authTypes, recommendedAuth);
+	const credentialFree = docsConfig.credentialFree === true;
+	const problem = credentialFreeProblem(
+		pluginId,
+		docsConfig,
+		data,
+		authTypes,
+		defaultAuthType,
+		hasGetCredentials,
+	);
+	if (problem) throw new Error(problem);
 	const {
 		read: exRead,
 		write: exWrite,
@@ -1142,7 +1255,12 @@ export function buildMainMdx(opts: {
 ${authOrdered
 	.map((t) => {
 		const label = authTabLabel(t, recommendedAuth);
-		const note = authTypeCredentialInstructions(t, title, base, pluginId);
+		const note = authTypeCredentialInstructions(
+			t,
+			title,
+			base,
+			docsConfig.connect,
+		);
 		const callSnippet = pluginFactorySnippet(
 			exportKey,
 			t,
@@ -1170,7 +1288,7 @@ More: [${authTypeHumanLabel(t)}](${authConceptPath(t)})
 
 	const exampleRead = exRead
 		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exRead.shortPath, readArgs, docsConfig.apiExamples)}
+${formatTenantApiCall(pluginId, exRead.shortPath, readArgs, docsConfig.apiExamples, credentialFree)}
 \`\`\`
 `
 		: '_No read-style endpoint inferred; pick any operation from the [API](' +
@@ -1178,18 +1296,18 @@ ${formatTenantApiCall(pluginId, exRead.shortPath, readArgs, docsConfig.apiExampl
 			'/api) reference._\n';
 
 	const exampleWrite = exWrite
-		? `\`\`\`ts
-${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs, docsConfig.apiExamples)}
+		? `**${writeTitle ?? '`' + exWrite.shortPath + '`'}**
+
+\`\`\`ts
+${formatTenantApiCall(pluginId, exWrite.shortPath, writeArgs, docsConfig.apiExamples, credentialFree)}
 \`\`\`
+
+
 `
-		: '_No write-style endpoint inferred; pick any operation from the [API](' +
-			base +
-			'/api) reference._\n';
+		: '';
 
 	const readHeading =
 		readTitle ?? (exRead ? `\`${exRead.shortPath}\`` : 'Read');
-	const writeHeading =
-		writeTitle ?? (exWrite ? `\`${exWrite.shortPath}\`` : 'Write');
 
 	// DB section
 	let dbSection = '';
@@ -1288,7 +1406,8 @@ See [Webhooks](${base}/webhooks) for every event path and payload shape, and [We
     Event paths, payloads, and \`webhookHooks\` examples.
   </Card>`);
 	}
-	cards.push(`  <Card title="Connect / OAuth" href="/management/connect">
+	if (!credentialFree)
+		cards.push(`  <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.
   </Card>`);
 	cards.push(`  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
@@ -1300,20 +1419,22 @@ See [Webhooks](${base}/webhooks) for every event path and payload shape, and [We
   </Card>`);
 	}
 
-	return `---
-${pageTitleFrontmatter(`${title} plugin`, 'Overview')}
-description: ${yamlDoubleQuotedScalar(frontmatterDescription)}
----
+	const setup = credentialFree
+		? `\`\`\`bash
+pnpm add corsair ${npmPackageName}
+\`\`\`
 
-${deprecationWarning ? `${deprecationWarning}\n` : ''}${intro}
-${overviewNote ? `\n${escapeMdxText(overviewNote)}\n` : ''}
-**What you get:**
+\`\`\`ts
+import { createCorsair } from 'corsair';
+import { ${exportKey} } from '${npmPackageName}';
 
-${bullets.map((b) => `- ${b}`).join('\n')}
-
-## Setup
-
-<Steps>
+export const corsair = createCorsair({
+	plugins: [
+${setupPluginCall},
+	],
+});
+\`\`\``
+		: `<Steps>
 
 <Step title="Install">
 <CodeGroup>
@@ -1379,7 +1500,21 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 </Step>
 
-</Steps>
+</Steps>`;
+	return `---
+${pageTitleFrontmatter(`${title} plugin`, 'Overview')}
+description: ${yamlDoubleQuotedScalar(frontmatterDescription)}
+---
+
+${deprecationWarning ? `${deprecationWarning}\n` : ''}${intro}
+${overviewNote ? `\n${escapeMdxText(overviewNote)}\n` : ''}
+**What you get:**
+
+${bullets.map((b) => `- ${b}`).join('\n')}
+
+## Setup
+
+${setup}
 
 ## Example API calls
 
@@ -1387,11 +1522,7 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ${exampleRead}
 
-**${writeHeading}**
-
-${exampleWrite}
-
-See the full list on the [API](${base}/api) page.
+${exampleWrite}See the full list on the [API](${base}/api) page.
 
 ${dbSection}${webhooksSection}## What's next
 
@@ -1770,7 +1901,7 @@ ${sections.join('\n')}
 			slug: page.slug,
 			mdx: `---
 ${pageTitleFrontmatter(`${title} API: ${resource}${partNote}`, sidebar)}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'api-resource')}
 ---
 
 <Info>
@@ -1891,7 +2022,7 @@ function buildDbMdx(
 		);
 		return `---
 ${pageTitleFrontmatter(`${title} database`, 'Database')}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'database')}
 ---
 
 No local \`.search()\` operations are available for ${title}. To read its data, call the [API operations](/plugins/${pluginId}/api), which return what ${title} has at that moment.
@@ -1946,7 +2077,7 @@ No local \`.search()\` operations are available for ${title}. To read its data, 
 	);
 	return `---
 ${pageTitleFrontmatter(`${title} database`, 'Database')}
-description: ${yamlDoubleQuotedScalar(dbDescription)}
+description: ${yamlDoubleQuotedScalar(dbDescription)}${noindexFrontmatter(pluginId, 'database')}
 ---
 
 The ${title} plugin syncs data locally. Use \`corsair.${pluginId}.db.<entity>.search({ data, limit?, offset? })\` with the filters listed per entity.
@@ -1966,6 +2097,39 @@ export function buildWebhooksMdx(
 	limits: ApiPageLimits = API_PAGE_LIMITS,
 	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
 ): SplitDocsOutput {
+	// Jira and Jira Service Management recognize overlapping issue events.
+	const route =
+		pluginId === 'jira' || pluginId === 'jiraservicemanagement'
+			? `, { plugin: '${pluginId}' }`
+			: '';
+	const handlerPath = route ? 'api/webhook/' + pluginId : 'api/webhook';
+	const routingNote = route
+		? `Use a dedicated endpoint for ${title}. Set its subscription URL to \`/${handlerPath}\` on your server. Jira and Jira Service Management can send the same issue events, so give each its own URL and select the plugin from the route.
+
+Keep an existing shared endpoint on \`processWebhook(corsair, headers, body, query)\` so Corsair can dispatch deliveries to all configured plugins.\n\n`
+		: '';
+	const accountRoute =
+		pluginId === 'jiraservicemanagement'
+			? `
+### Multiple service desk accounts
+
+The tenant-only handler above assumes one account per tenant. With multiple accounts, configure a separate route and unique signing secret for each subscription. Enable \`multiTenancy\` and \`multiAccount\`. Replace the block from \`const query\` through \`const result\` in the handler above. Give each route its own pair of server environment variables by changing the \`JSM_\` prefix for each subscription. Set \`JSM_ACCOUNT_ID\` to the Corsair account row ID. Never accept an account or tenant override from the request.
+
+\`\`\`ts
+const tenantId = process.env.JSM_TENANT_ID?.trim();
+const accountId = process.env.JSM_ACCOUNT_ID?.trim();
+if (!tenantId || !accountId) {
+    return Response.json({ success: false }, { status: 503 });
+}
+const body = await request.text();
+const result = await processWebhook(corsair, headers, body, { tenantId }, {
+    plugin: 'jiraservicemanagement', accountId, accountRequired: true,
+});
+\`\`\`
+
+Keep the response handling above. If the account is disconnected, the handler refuses delivery instead of choosing another account.
+`
+			: '';
 	const entries = data.webhooks
 		.map((wh) => {
 			const shortPath = wh.path.replace(`${pluginId}.webhooks.`, '');
@@ -2069,7 +2233,7 @@ export function buildWebhooksMdx(
 	);
 	const page = (map: string, events: string) => `---
 ${pageTitleFrontmatter(`${title} webhooks`, 'Webhooks')}
-description: ${yamlDoubleQuotedScalar(whDescription)}
+description: ${yamlDoubleQuotedScalar(whDescription)}${noindexFrontmatter(pluginId, 'webhooks')}
 ---
 
 The ${title} plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/${pluginId}/overview) for setup context and the exact URL shape).
@@ -2084,18 +2248,18 @@ ${map}
 
 ## HTTP handler setup
 
-\`\`\`ts app/api/webhook/route.ts
+${routingNote}\`\`\`ts app/${handlerPath}/route.ts
 import { processWebhook } from "corsair";
 import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // With multiTenancy, give each tenant its own URL (/${handlerPath}?tenantId=acme):
     // the query says whose account, secret and hooks handle the delivery.
     const query = Object.fromEntries(new URL(request.url).searchParams);
     // The raw text, not request.json(): signatures are checked over the exact bytes sent.
     const body = await request.text();
-    const result = await processWebhook(corsair, headers, body, query);
+    const result = await processWebhook(corsair, headers, body, query${route});
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
@@ -2114,7 +2278,7 @@ export async function POST(request: Request) {
     });
 }
 \`\`\`
-
+${accountRoute}
 ## Events
 
 ${events}
@@ -2181,7 +2345,7 @@ ${events}
 			slug: p.slug,
 			mdx: `---
 ${pageTitleFrontmatter(`${title} webhooks: ${group}${partNote}`, sidebar)}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'webhooks-group')}
 ---
 
 <Info>
@@ -2295,15 +2459,21 @@ function readPluginCategories(repoRoot: string): {
 }
 
 /** Each package's plugin-docs.yaml `category:`, keyed by package folder. */
-function readYamlCategories(repoRoot: string): Record<string, string> {
+function readYamlCategories(
+	repoRoot: string,
+	registry: ReturnType<typeof readPluginCategories>,
+): Record<string, string> {
 	const out: Record<string, string> = {};
 	const packagesDir = join(repoRoot, 'packages');
 	for (const dir of readdirSync(packagesDir)) {
 		// Same parser as the plugin being generated; an unknown id lands in Other.
-		const { category } = readPluginDocsConfig(join(packagesDir, dir));
-		if (typeof category === 'string' && category.trim()) {
-			out[dir] = category.trim();
-		}
+		const category = catalogCategory(
+			readPluginDocsConfig(join(packagesDir, dir)),
+			null,
+			registry,
+			dir,
+		);
+		if (category) out[dir] = category;
 	}
 	return out;
 }
@@ -2319,7 +2489,7 @@ function readYamlCategories(repoRoot: string): Record<string, string> {
  * `webhooks/<slug>` pages in order) go in a hidden tab of their own
  * (`syncPluginReferenceTab`), not under the plugin's entry.
  */
-function syncPluginDocsJson(
+export function syncPluginDocsJson(
 	repoRoot: string,
 	pluginId: string,
 	displayGroupTitle: string,
@@ -2346,55 +2516,78 @@ function syncPluginDocsJson(
 		return;
 	}
 
-	const raw = readFileSync(docsJsonPath, 'utf8');
-	const doc = JSON.parse(raw) as DocsJson;
+	// Different plugins share this file. Reserve the update before reading it,
+	// then publish the complete replacement with a single rename.
+	const lockPath = docsJsonPath + '.lock';
+	try {
+		writeFileSync(lockPath, '', { flag: 'wx' });
+	} catch (error) {
+		if (error instanceof Error && 'code' in error && error.code === 'EEXIST') {
+			throw new Error(
+				`Another generator may be updating docs.json. Retry when it finishes. If no generator is running, remove ${lockPath} first.`,
+			);
+		}
+		throw error;
+	}
+	let published = false;
+	try {
+		const raw = readFileSync(docsJsonPath, 'utf8');
+		const doc = JSON.parse(raw) as DocsJson;
 
-	const pluginsTab = doc.navigation.tabs.find((t) => t.tab === 'Plugins');
-	if (!pluginsTab) {
-		console.warn(
-			'Could not find navigation.tabs → Plugins; skipping docs.json.',
+		const pluginsTab = doc.navigation.tabs.find((t) => t.tab === 'Plugins');
+		if (!pluginsTab) {
+			console.warn(
+				'Could not find navigation.tabs → Plugins; skipping docs.json.',
+			);
+			return;
+		}
+
+		const originalNavJson = JSON.stringify(doc.navigation);
+		const registry = readPluginCategories(repoRoot);
+		const { categories } = registry;
+		// plugin-docs.yaml `category:` wins over the map, as in the catalog.
+		const yamlCategories = pluginsTab.groups
+			? readYamlCategories(repoRoot, registry)
+			: {};
+		const categoryOf = (id: string) =>
+			id === pluginId && yamlCategory?.trim()
+				? yamlCategory.trim()
+				: (yamlCategories[id] ?? catalogCategory({}, null, registry, id));
+		// docs.json from before the Plugins tab was split by category.
+		groupPluginsTabByCategory(pluginsTab, categories, categoryOf);
+		const newEntry: DocsNavEntry =
+			pagePaths.length === 1
+				? pagePaths[0]!
+				: { group: displayGroupTitle, pages: pagePaths };
+		// Touches only this plugin's entry. Re-sorting a whole list moved other
+		// plugins' groups (2Captcha, Raisely) on every run, so a docs PR for one
+		// plugin showed hundreds of unrelated docs.json lines.
+		placePluginInCategory(
+			pluginsTab,
+			pluginId,
+			newEntry,
+			categoryOf(pluginId),
+			categories,
 		);
-		return;
+
+		syncPluginReferenceTab(
+			doc,
+			pluginId,
+			displayGroupTitle,
+			subpages,
+			navInsertIndex,
+		);
+
+		if (JSON.stringify(doc.navigation) === originalNavJson) {
+			return;
+		}
+
+		writeFileSync(lockPath, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
+		renameSync(lockPath, docsJsonPath);
+		published = true;
+	} finally {
+		if (!published) unlinkSync(lockPath);
 	}
-
-	const originalNavJson = JSON.stringify(doc.navigation);
-	const { categories, plugins: categoryMap } = readPluginCategories(repoRoot);
-	// plugin-docs.yaml `category:` wins over the map, as in the catalog.
-	const yamlCategories = pluginsTab.groups ? readYamlCategories(repoRoot) : {};
-	const categoryOf = (id: string) =>
-		id === pluginId && yamlCategory?.trim()
-			? yamlCategory.trim()
-			: (yamlCategories[id] ?? categoryMap[id]);
-	// docs.json from before the Plugins tab was split by category.
-	groupPluginsTabByCategory(pluginsTab, categories, categoryOf);
-	const newEntry: DocsNavEntry =
-		pagePaths.length === 1
-			? pagePaths[0]!
-			: { group: displayGroupTitle, pages: pagePaths };
-	// Touches only this plugin's entry. Re-sorting a whole list moved other
-	// plugins' groups (2Captcha, Raisely) on every run, so a docs PR for one
-	// plugin showed hundreds of unrelated docs.json lines.
-	placePluginInCategory(
-		pluginsTab,
-		pluginId,
-		newEntry,
-		categoryOf(pluginId),
-		categories,
-	);
-
-	syncPluginReferenceTab(
-		doc,
-		pluginId,
-		displayGroupTitle,
-		subpages,
-		navInsertIndex,
-	);
-
-	if (JSON.stringify(doc.navigation) === originalNavJson) {
-		return;
-	}
-
-	writeFileSync(docsJsonPath, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
 }
 
 type GeneratePluginDocsOpts = {
@@ -2403,7 +2596,7 @@ type GeneratePluginDocsOpts = {
 	skipMain: boolean;
 };
 
-async function generatePluginDocsForEntry(
+export async function generatePluginDocsForEntry(
 	root: string,
 	entryPath: string,
 	opts: GeneratePluginDocsOpts,
@@ -2439,7 +2632,9 @@ async function generatePluginDocsForEntry(
 
 	const packageDir = dirname(entryPath);
 	const packageDirName = basename(packageDir);
-	const docsConfig = readPluginDocsConfig(packageDir);
+	const loaded = loadPluginDocsConfig(packageDir);
+	if (!loaded.ok) return loaded;
+	const docsConfig = loaded.config;
 	const docsFactoryOptions =
 		docsConfig.factory?.options ??
 		DOCS_FACTORY_OPTIONS[exportKey] ??
@@ -2462,6 +2657,15 @@ async function generatePluginDocsForEntry(
 		};
 	}
 
+	if (
+		plugin.options?.authType != null &&
+		typeof plugin.options.authType !== 'string'
+	) {
+		return {
+			ok: false,
+			error: 'Invalid authentication method for ' + plugin.id,
+		};
+	}
 	const pluginId = plugin.id;
 	const title =
 		titleArg ??
@@ -2469,8 +2673,28 @@ async function generatePluginDocsForEntry(
 		titleFromPackageDir(packageDir) ??
 		humanizePluginId(pluginId);
 	const entrySource = readFileSync(entryPath, 'utf8');
-	const authTypes = inferAuthTypesFromPluginSource(entrySource);
+	const { offeredAuthTypes, connectProblems } = await import(
+		'./plugin-connect.ts'
+	);
+	const authTypes = longestAuthUnion(offeredAuthTypes(entrySource));
 	const defaultAuthType = inferDefaultAuthTypeFromSource(entrySource);
+	// A literal method rules out public access, but does not describe the
+	// credentials required for setup. Keep it out of the generated auth tabs.
+	const selected = plugin.options?.authType;
+	let category: string | undefined;
+	try {
+		category = catalogCategory(
+			docsConfig,
+			{ source: entrySource, selected, config: plugin.authConfig },
+			readPluginCategories(root),
+			pluginId,
+		);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		return { ok: false, error: `Invalid plugin-docs.yaml: ${reason}` };
+	}
+	// Category-map opt-ins need the same standalone setup as YAML opt-ins.
+	if (category === 'publicdata') docsConfig.credentialFree = true;
 	const pkgMeta = readPackageMeta(packageDir);
 	const frontmatterDescription =
 		docsConfig.description?.trim() ??
@@ -2496,6 +2720,48 @@ async function generatePluginDocsForEntry(
 			| Record<string, { input?: unknown } | undefined>
 			| undefined,
 	);
+	try {
+		readShutDownOn(docsConfig);
+	} catch (error) {
+		configErrors.push(error instanceof Error ? error.message : String(error));
+	}
+	// Reject the same malformed or unsupported credentials as the catalog,
+	// including literal-only factories with no PickAuth type in their source.
+	if (docsConfig.connect !== undefined) {
+		const { BASE_AUTH_FIELDS } = await import(
+			'../packages/corsair/core/auth/types.ts'
+		);
+		const selectedMethod = plugin.options?.authType ?? defaultAuthType;
+		const keyMethods = ['api_key', 'bot_token'] as const;
+		const auth = keyMethods
+			.filter((method) =>
+				authTypes.length
+					? authTypes.includes(method)
+					: selectedMethod === method,
+			)
+			.map((method) => ({
+				authType: method,
+				accountFields: [
+					...BASE_AUTH_FIELDS[method].account,
+					...(plugin.authConfig?.[method]?.account ?? []),
+				],
+			}));
+		configErrors.push(
+			...connectProblems(docsConfig.connect, { auth, api: docData.api }),
+		);
+	}
+	const outDir = join(docsRoot(root), pluginId);
+	const hasGetCredentials = pluginMdxExists(outDir, 'get-credentials');
+	// --skip-main still updates API pages, so check setup before any file changes.
+	const problem = credentialFreeProblem(
+		pluginId,
+		docsConfig,
+		docData,
+		authTypes,
+		defaultAuthType ?? plugin.options?.authType ?? undefined,
+		hasGetCredentials,
+	);
+	if (problem) configErrors.push(problem);
 	if (configErrors.length > 0) {
 		return {
 			ok: false,
@@ -2503,7 +2769,6 @@ async function generatePluginDocsForEntry(
 		};
 	}
 
-	const outDir = join(docsRoot(root), pluginId);
 	mkdirSync(outDir, { recursive: true });
 
 	const legacyMain = join(outDir, 'main.mdx');
@@ -2528,7 +2793,7 @@ async function generatePluginDocsForEntry(
 				authTypes,
 				defaultAuthType,
 				docsConfig,
-				hasGetCredentials: pluginMdxExists(outDir, 'get-credentials'),
+				hasGetCredentials,
 				deprecationWarning: deprecationWarningMdx(
 					docsConfig,
 					replacementInfo(packageDir, docsConfig.replacedBy),
@@ -2573,7 +2838,7 @@ async function generatePluginDocsForEntry(
 			api: apiDocs.pages.map((p) => p.slug),
 			webhooks: webhookDocs?.pages.map((p) => p.slug) ?? [],
 		},
-		docsConfig.category,
+		category,
 	);
 
 	const logBits = [

@@ -1,0 +1,2921 @@
+---
+title: "Walmart Marketplace API: Wfs"
+sidebarTitle: "Wfs"
+description: "Walmart Marketplace API reference for Wfs: 30 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bookCarrier
+
+`wfs.bookCarrier`
+
+Accept the quoted shipping charges and book a carrier for a WFS inbound shipment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.wfs.bookCarrier({
+	body: {
+		payload: {
+			shipmentId: '0721708GDM',
+			bookingDetails: {
+				termsAcceptedTime: '2024-03-08T16:08:46.314Z',
+				quoteType: 'Parcel',
+				quoteId: '313dfsd',
+				unitDetails: [{ noOfSingleSkuBoxes: 1, noOfMixedSkuBoxes: 1 }],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payload?: {
+    shipmentId: string,
+    bookingDetails?: {
+      termsAcceptedTime?: string,
+      quoteType: Parcel,
+      quoteId?: string,
+      unitDetails: {
+        noOfSingleSkuBoxes?: number,
+        noOfMixedSkuBoxes?: number
+      }[]
+    }
+  }
+} | {
+  payload?: {
+    shipmentId: string,
+    bookingDetails?: {
+      termsAcceptedTime?: string,
+      quoteId?: string,
+      quoteType: LTL,
+      pickupDetails?: {
+        businessLocationName?: string,
+        pickUpInstruction?: string,
+        pickupDateInfo?: {
+          pickupDate?: string,
+          readyTime?: string,
+          closeTime?: string,
+          priority?: string
+        }[]
+      },
+      shipperInfo?: {
+        contactInfo?: {
+          primaryContactPhoneNumber?: string,
+          primaryContactEmailAddress?: string
+        },
+        Name?: string,
+        FirstName?: string,
+        LastName?: string,
+        requesterType?: string
+      },
+      locations?: {
+        origin?: {
+          locationType?: string,
+          addressLine1: string,
+          addressLine2?: string,
+          city: string,
+          state?: string,
+          countryCode: string,
+          postalCode: string,
+          locationName?: string,
+          operationHours?: {
+            dayOfWeekCode?: string,
+            operationType?: string,
+            openStrTime?: string,
+            closeStrTime?: string
+          }[]
+        },
+        destination?: {
+          locationType?: string,
+          addressLine1: string,
+          addressLine2?: string,
+          city: string,
+          state?: string,
+          countryCode: string,
+          postalCode: string,
+          locationName?: string
+        }
+      },
+      unitDetails?: {
+        declaredValue?: number,
+        totalPalletCount?: number,
+        noOfSingleSkuBoxes?: number,
+        noOfMixedSkuBoxes?: number,
+        shipmentPackages?: {
+          isStackable?: boolean,
+          width?: number,
+          length?: number,
+          weightUOM?: string,
+          lengthUOM?: string,
+          packageType?: string,
+          height?: number,
+          packageSequenceNumber?: number,
+          noOfPackages?: number,
+          weight?: number
+        }[]
+      }[]
+    }
+  }
+} | {
+  payload?: {
+    shipmentId: string,
+    bookingDetails?: {
+      quoteType: FTL,
+      quoteId?: string,
+      termsAcceptedTime?: string,
+      pickupDetails?: {
+        businessLocationName?: string,
+        pickUpWindow?: string,
+        pickUpInstruction?: string
+      },
+      shipperInfo?: {
+        contactInfo?: {
+          primaryContactPhoneNumber?: string,
+          primaryContactEmailAddress?: string
+        },
+        Name?: string,
+        FirstName?: string,
+        LastName?: string,
+        requesterType?: string
+      },
+      schedule?: {
+        minPickupTs?: string,
+        maxPickupTs?: string,
+        minDueTs?: string,
+        maxDueTs?: string
+      },
+      locations?: {
+        origin?: {
+          locationType?: string,
+          addressLine1: string,
+          addressLine2?: string,
+          city: string,
+          state?: string,
+          countryCode: string,
+          postalCode: string,
+          locationName?: string,
+          operationHours?: {
+            openStrTime: string,
+            closeStrTime: string,
+            dayOfWeekCode: string,
+            operationType: string
+          }[]
+        },
+        destination?: {
+          locationType?: string,
+          addressLine1: string,
+          addressLine2?: string,
+          city: string,
+          state?: string,
+          countryCode: string,
+          postalCode: string,
+          locationName?: string
+        }
+      },
+      unitDetails?: {
+        equipmentCode?: string,
+        equipmentType?: string,
+        length?: number,
+        protectionLevel?: DRY | REF,
+        declaredValue?: number,
+        noOfSingleSkuBoxes?: number,
+        noOfMixedSkuBoxes?: number,
+        shipmentPackages?: {
+          isStackable?: boolean,
+          width?: number,
+          length?: number,
+          weightUOM?: string,
+          lengthUOM?: string,
+          packageType?: PALLET,
+          height?: number,
+          noOfPackages?: number,
+          weight?: number
+        }[]
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelBooking
+
+`wfs.cancelBooking`
+
+Cancel carrier shipping charges within 24 hours for small parcel shipments and within 1 hour for LTL and FTL shipments, after accepting the estimated charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.wfs.cancelBooking({ shipmentId: '8715924GDM', mode: 'Parcel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | A unique identifier assigned to each shipment. |
+| `mode` | `Parcel \| LTL \| FTL` | Yes | The classification of the shipment based on the nature of the goods and the method of transportation, such as parcel or Less Than Truckload (LTL). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  status?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelLegacyQuote
+
+`wfs.cancelLegacyQuote`
+
+The purpose of this service is for seller to void the carrier shipping charges, within 24 hours after the estimated carrier charges have been accepted by the seller.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.wfs.cancelLegacyQuote({ shipmentId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Unique ID identifying each shipment. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: Record<string, {
+    }> | null
+  } | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payload?: {
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelShipment
+
+`wfs.cancelShipment`
+
+The purpose of this service is to cancel an inbound order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.wfs.cancelShipment({ inboundOrderId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundOrderId` | `string` | Yes | Unique ID identifying inbound shipment request |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: Record<string, {
+    }> | null
+  } | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payload?: {
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## confirmLegacyQuote
+
+`wfs.confirmLegacyQuote`
+
+Accept a legacy WFS carrier quote and its shipping charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.wfs.confirmLegacyQuote({ shipmentId: '0089193GDM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Unique ID identifying each shipment |
+| `quoteId` | `string` | No | Quote ID |
+| `mode` | `string` | No | Mode |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: Record<string, {
+    }> | null
+  } | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payload?: {
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLegacyQuotes
+
+`wfs.createLegacyQuotes`
+
+The purpose of this service is to get the carrier rate quotes for WFS Preferred Carrier Program - FedEx parcel solution, when inbounding seller items from seller pickup point to Walmart fulfillment centers.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.wfs.createLegacyQuotes({
+	shipmentId: '0089193GDM',
+	originLocation: {
+		locationName: 'sample',
+		address: {
+			addressLine1: 'sample',
+			addressLine2: 'sample',
+			city: 'Sunnyvale',
+			stateCode: 'CA',
+			countryCode: 'US',
+			postalCode: '94086',
+			phone: 'sample',
+		},
+	},
+	shipmentPackages: [{
+		packageSequenceNumber: 1,
+		weight: 1,
+		weightUOM: 'LB',
+		length: 1,
+		height: 1,
+		width: 1,
+		lengthUOM: 'IN',
+	}],
+	mode: 'PARCEL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Shipment ID |
+| `shipmentSource` | `string` | No | Shipment Source |
+| `pickupFromDateTime` | `string` | No | Pickup window opening datetime |
+| `pickupToDateTime` | `string` | No | Pickup window closing datetime |
+| `deliveryFromDateTime` | `string` | No | Delivery window opening datetime |
+| `deliveryToDateTime` | `string` | No | Pickup window closing datetime |
+| `customer` | `object` | No | Customer |
+| `originLocation` | `object` | Yes | Shipment origin location |
+| `destinationLocation` | `object` | No | Shipment destination location |
+| `returnLocation` | `object` | No | Return location |
+| `shipmentPackages` | `object[]` | Yes | Number of Shipment Packages |
+| `mode` | `string` | Yes | — |
+| `freightClass` | `string` | No | — |
+| `declaredValue` | `number` | No | — |
+| `loadTypes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  customerId: string,
+  customerName: string
+}
+```
+</Accordion>
+
+<Accordion title="originLocation full type">
+
+```text
+{
+  locationName: string,
+  address: {
+    addressLine1: string,
+    addressLine2?: string,
+    city: string,
+    stateCode: string,
+    countryCode: string,
+    postalCode: string,
+    phone?: string
+  },
+  locationId?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationLocation full type">
+
+```text
+{
+  locationName: string,
+  address: {
+    addressLine1: string,
+    addressLine2?: string,
+    city: string,
+    stateCode: string,
+    countryCode: string,
+    postalCode: string,
+    phone?: string
+  },
+  locationId?: string
+}
+```
+</Accordion>
+
+<Accordion title="returnLocation full type">
+
+```text
+{
+  locationName: string,
+  address: {
+    addressLine1: string,
+    addressLine2?: string,
+    city: string,
+    stateCode: string,
+    countryCode: string,
+    postalCode: string,
+    phone?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipmentPackages full type">
+
+```text
+{
+  packageSequenceNumber: number,
+  weight: number,
+  weightUOM: string,
+  length: number,
+  height: number,
+  width: number,
+  lengthUOM: string,
+  labelInformation?: {
+    labelData?: string,
+    labelFormat?: string,
+    trackingCode?: string,
+    referenceTrackingCode?: string,
+    epTrackerId?: string,
+    shipmentId?: string,
+    packageAsn?: string,
+    masterTrackingCode?: string,
+    master?: boolean
+  },
+  billingWeight?: number,
+  netCharge?: number,
+  nominalCharge?: number,
+  assessorialCharge?: number,
+  serviceCharge?: number,
+  packageType?: string,
+  noOfPackages?: number,
+  stackable?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="loadTypes full type">
+
+```text
+{
+  count: string,
+  loadType: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shipmentId?: string | null,
+  shipmentNumber?: string | null,
+  rateQuotes?: {
+    quoteId?: string | null,
+    estimatedDeliveryDateTime?: string | null,
+    carrier?: {
+      carrierId?: string | null,
+      carrierName?: string | null
+    } | null,
+    currency?: string | null,
+    discountCharge?: number | string | null,
+    netCharge?: number | string | null,
+    surchargeType?: string | null,
+    surchargeValue?: string | null,
+    totalBillingWeight?: number | string | null,
+    status?: string | null,
+    transitDays?: string | null,
+    effectiveDate?: string | null,
+    expiryDate?: string | null,
+    mode?: string | null,
+    sellerFreightClassCode?: string | null,
+    freightCharge?: number | string | null,
+    fuelCharge?: number | string | null,
+    totalWeight?: number | string | null,
+    totalVolume?: number | string | null,
+    equipmentTypeCode?: string | null,
+    serviceCode?: string | null,
+    numberOfPallets?: number | string | null,
+    nominalCharge?: number | string | null,
+    assessorialCharge?: number | string | null,
+    serviceCharge?: number | string | null,
+    minimumCharge?: number | string | null,
+    declaredValue?: string | null,
+    mixedSKUs?: number | string | null,
+    singleSKUs?: number | string | null,
+    freightReadyDate?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createQuote
+
+`wfs.createQuote`
+
+This API service provides carrier rate quotes for the Walmart Fulfillment Services (WFS) Preferred Carrier Program.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.wfs.createQuote({
+	body: {
+		payload: {
+			shipmentId: '0606271GDM',
+			quoteType: 'Parcel',
+			units: [{
+				destination: {
+					locationType: 'DC',
+					addressLine1: 'sample',
+					addressLine2: 'sample',
+					city: 'Chino',
+					stateOrProvince: 'CA',
+					country: 'US',
+					postalCode: '91708',
+				},
+				origin: {
+					addressLine1: 'sample',
+					addressLine2: 'sample',
+					city: 'Sunnyvale',
+					country: 'US',
+					postalCode: '95126',
+					stateOrProvince: 'CA',
+					phone: 'sample',
+				},
+				unitDetails: {
+					shipmentPackages: [{
+						packageSequenceNumber: 1,
+						weight: 1,
+						weightUOM: 'lb',
+						length: 1,
+						height: 1,
+						width: 1,
+						lengthUOM: 'IN',
+						packageType: 'MIXED SKUS',
+					}],
+				},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payload?: {
+    shipmentId: string,
+    quoteType: Parcel,
+    units?: {
+      destination?: {
+        locationType?: string,
+        addressLine1?: string,
+        addressLine2?: string,
+        city?: string,
+        stateOrProvince?: string,
+        country?: string,
+        postalCode?: string
+      },
+      origin?: {
+        addressLine1: string,
+        addressLine2?: string,
+        city: string,
+        country: string,
+        postalCode: string,
+        stateOrProvince: string,
+        phone?: string,
+        localName?: string
+      },
+      unitDetails?: {
+        shipmentPackages?: {
+          packageSequenceNumber: number,
+          weight: number,
+          weightUOM: string,
+          length: number,
+          height: number,
+          width: number,
+          lengthUOM: string,
+          packageType: string
+        }[]
+      }
+    }[]
+  }
+} | {
+  payload?: {
+    shipmentId: string,
+    quoteType: LTL,
+    pickUpFromDate?: string,
+    pickUpToDate?: string,
+    units?: {
+      origin?: {
+        addressLine1: string,
+        addressLine2?: string,
+        city: string,
+        country: string,
+        postalCode: string,
+        stateOrProvince: string,
+        phone?: string,
+        locationName?: string,
+        locationType?: string
+      },
+      destination?: {
+        locationType?: string,
+        addressLine1: string,
+        addressLine2?: string,
+        city: string,
+        stateOrProvince: string,
+        country: string,
+        postalCode: string
+      },
+      unitDetails?: {
+        freightClass?: number,
+        declaredValue?: number,
+        noOfSingleSkuBoxes?: number,
+        noOfMixedSkuBoxes?: number,
+        totalPalletCount?: number,
+        shipmentPackages?: {
+          isStackable?: boolean,
+          width: string,
+          length: number,
+          weightUOM: string,
+          lengthUOM: string,
+          packageType: string,
+          height: string,
+          packageSequenceNumber: number,
+          weight?: number
+        }[]
+      }
+    }[]
+  }
+} | {
+  payload?: {
+    shipmentId: string,
+    quoteType: FTL,
+    pickUpFromDate?: string,
+    pickUpToDate?: string,
+    equipmentDetails?: {
+      length: {
+        unitOfMeasure: string,
+        measurementValue: number
+      },
+      protectionLevel: string,
+      type: string
+    }[],
+    units?: {
+      sequenceNbr?: number,
+      mode?: string,
+      serviceLevel?: string,
+      origin?: {
+        addressLine1?: string,
+        addressLine2?: string,
+        city?: string,
+        country: string,
+        postalCode: string,
+        stateOrProvince?: string,
+        phone?: string,
+        locationName?: string,
+        locationType: string
+      },
+      destination?: {
+        addressLine1?: string,
+        addressLine2?: string,
+        city?: string,
+        country: string,
+        postalCode: string,
+        stateOrProvince?: string,
+        phone?: string,
+        locationName?: string,
+        locationType: string
+      },
+      unitDetails?: {
+        freightClass?: number,
+        declaredValue?: number,
+        noOfSingleSkuBoxes?: number,
+        noOfMixedSkuBoxes?: number,
+        totalPalletCount?: number,
+        shipmentPackages?: {
+          isStackable?: boolean,
+          width: number,
+          length: number,
+          weightUOM: string,
+          lengthUOM: string,
+          packageType: string,
+          height: number,
+          noOfPackages?: number,
+          packageSequenceNumber: number,
+          weight?: number
+        }[]
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    shipmentId?: string | null,
+    shipmentNumber?: number | string | null,
+    rateQuotes?: {
+      quoteId?: string | null,
+      estimatedDeliveryDateTime?: string | null,
+      carrier?: {
+        carrierId?: string | null,
+        carrierName?: string | null
+      } | null,
+      currency?: string | null,
+      discountCharge?: number | string | null,
+      netCharge?: number | string | null,
+      totalBillingWeight?: number | string | null,
+      status?: string | null,
+      rateZoneId?: number | string | null,
+      fedExFreightCharge?: number | string | null,
+      effectiveDate?: string | null,
+      freightCharge?: number | string | null,
+      fuelCharge?: number | string | null,
+      totalWeight?: number | string | null,
+      totalVolume?: number | string | null,
+      numberOfPallets?: number | string | null,
+      nominalCharge?: number | string | null,
+      assessorialCharge?: number | string | null,
+      serviceCharge?: number | string | null,
+      minimumCharge?: number | string | null,
+      mixedSKUs?: number | string | null,
+      singleSKUs?: number | string | null,
+      totalCharge?: number | string | null
+    }[] | null,
+    netCharge?: number | string | null,
+    fedExFreightCharge?: number | string | null,
+    serviceCharge?: number | string | null,
+    mpsShipment?: boolean | null,
+    eligibleForITS?: boolean | null
+  } | null,
+  status?: string | null
+} | {
+  payload?: {
+    shipmentId?: string | null,
+    shipmentNumber?: string | null,
+    rateQuotes?: {
+      quoteId?: string | null,
+      estimatedDeliveryDateTime?: string | null,
+      carrier?: {
+        carrierId?: string | null
+      } | null,
+      currency?: string | null,
+      discountCharge?: number | string | null,
+      netCharge?: number | string | null,
+      totalBillingWeight?: number | string | null,
+      status?: string | null,
+      fedExFreightCharge?: number | string | null,
+      transitTime?: string | null,
+      effectiveDate?: string | null,
+      mode?: string | null,
+      sellerFreightClassCode?: string | null,
+      freightCharge?: number | string | null,
+      fuelCharge?: number | string | null,
+      totalWeight?: number | string | null,
+      totalVolume?: number | string | null,
+      equipmentTypeCode?: string | null,
+      serviceCode?: string | null,
+      numberOfPallets?: number | string | null,
+      nominalCharge?: number | string | null,
+      assessorialCharge?: number | string | null,
+      serviceCharge?: number | string | null,
+      minimumCharge?: number | string | null,
+      declaredValue?: string | null,
+      mixedSKUs?: number | string | null,
+      singleSKUs?: number | string | null,
+      calculatedClassCode?: string | null,
+      totalCharge?: number | string | null
+    }[] | null,
+    netCharge?: number | string | null,
+    fedExFreightCharge?: number | string | null,
+    serviceCharge?: number | string | null,
+    mpsShipment?: boolean | null,
+    eligibleForITS?: boolean | null
+  } | null,
+  status?: string | null
+} | {
+  payload?: {
+    transitDetails?: {
+      stopOrigin?: number | string | null,
+      stopDestination?: number | string | null,
+      type?: string | null,
+      transitTime?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null,
+        type?: string | null
+      }[] | null
+    }[] | null,
+    mode?: string | null,
+    quoteId?: string | null,
+    effectiveDate?: string | null,
+    expiryDate?: string | null,
+    aggregates?: {
+      totalCharge?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalDiscount?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      charges?: {
+        type?: string | null,
+        price?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null,
+          type?: string | null
+        } | null,
+        count?: number | string | null,
+        isCapApplied?: boolean | null
+      }[] | null
+    }[] | null,
+    schedule?: {
+      minPickupTs?: string | null,
+      maxPickupTs?: string | null,
+      minDueTs?: string | null,
+      maxDueTs?: string | null
+    }[] | null,
+    netCharge?: number | string | null,
+    fedExFreightCharge?: number | string | null,
+    serviceCharge?: number | string | null,
+    quoteStatus?: string | null,
+    mpsShipment?: boolean | null,
+    eligibleForITS?: boolean | null
+  } | null,
+  status?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createShipment
+
+`wfs.createShipment`
+
+Once you’ve converted items to WFS, you are ready to start shipping items inbound to Walmart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.wfs.createShipment({
+	inboundOrderId: '8778881015027',
+	inboundServices: { inventoryTransferService: 'Y' },
+	returnAddress: {
+		addressLine1: 'sample',
+		addressLine2: 'sample',
+		city: 'Sunnyvale',
+		stateCode: 'CA',
+		countryCode: 'USA',
+		postalCode: '94086',
+	},
+	orderItems: [{
+		productId: '00894147009695',
+		productType: 'GTIN',
+		sku: 'WILL-SL969',
+		itemDesc: 'Blue jeans',
+		itemQty: 10,
+		vendorPackQty: 10,
+		innerPackQty: 1,
+		expectedDeliveryDate: '2020-11-21T00:00:00.000Z',
+		addOnServices: [{ serviceType: 'LABEL' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundOrderId` | `string` | Yes | Unique ID identifying inbound shipment request |
+| `inboundServices` | `object` | No | Requested inbound services such as ITS |
+| `returnAddress` | `object` | Yes | return address of seller |
+| `orderItems` | `object[]` | No | inbound shipment request line items |
+| `shippingSummary` | `object` | No | A summary of the shipment. |
+
+<AccordionGroup>
+<Accordion title="inboundServices full type">
+
+```text
+{
+  inventoryTransferService?: string
+}
+```
+</Accordion>
+
+<Accordion title="returnAddress full type">
+
+```text
+{
+  addressLine1: string,
+  addressLine2?: string,
+  city: string,
+  stateCode: string,
+  countryCode: string,
+  postalCode: string
+}
+```
+</Accordion>
+
+<Accordion title="orderItems full type">
+
+```text
+{
+  productId: string,
+  productType: string,
+  sku: string,
+  itemDesc: string,
+  itemQty: number,
+  vendorPackQty: number,
+  innerPackQty: number,
+  expectedDeliveryDate: string,
+  addOnServices?: {
+    serviceType?: string
+  }[],
+  itemNbr?: number,
+  dimensions?: number[],
+  itemWeightQty?: number,
+  nonSortItem?: boolean,
+  shipNode?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shippingSummary full type">
+
+```text
+{
+  boxes?: {
+    totalNoOfUnits?: number,
+    noOfBoxes?: number,
+    weight?: number,
+    longestSide?: number,
+    medianSide?: number,
+    shortestSide?: number,
+    weightUnit?: string,
+    lengthUnit?: string,
+    items?: {
+      productId?: string,
+      productType?: string,
+      sku?: string,
+      gtin?: string,
+      unitsPerBox?: number
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  payload?: {
+    shipmentId?: string | null,
+    shipToAddress?: {
+      fcName?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      stateCode?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null
+    } | null,
+    shipmentItems?: {
+      vendorSku?: string | null,
+      itemQty?: number | string | null
+    }[] | null,
+    expectedDeliveryDate?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createShipmentLabel
+
+`wfs.createShipmentLabel`
+
+The purpose of this service is to generate WFS Receiving Labels in various formats for receiving purposes.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.wfs.createShipmentLabel({ shipmentId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | — |
+| `labelSize` | `X4_6 \| X4_3` | No | — |
+| `labelFormat` | `PDF \| ZPL` | No | — |
+| `loadTypes` | `SINGLE SKU \| PALLET \| MIXED SKUS` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadBillOfLading
+
+`wfs.downloadBillOfLading`
+
+Generates a Bill of Lading (BOL) PDF for a successfully booked LTL shipment.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.downloadBillOfLading({ shipmentId: '0716575GDM', mode: 'LTL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Unique identifier identifying each shipment. |
+| `mode` | `string` | Yes | The classification of the shipment based on the nature of the goods and the method of transportation, such as parcel or Less Than Truckload (LTL). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadInventoryHealth
+
+`wfs.downloadInventoryHealth`
+
+Returns all the information associated with Seller's items that are set up on Walmart Fulfillment Services (WFS) platform.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.downloadInventoryHealth({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadLabel
+
+`wfs.downloadLabel`
+
+Download the labels of booked shipments.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.downloadLabel({ shipmentId: '0716575GDM', labelType: 'Carrier', labelSize: 'X4_6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Unique identifier identifying each shipment. |
+| `labelType` | `string` | Yes | labelType. |
+| `labelSize` | `string` | Yes | Size options available to choose from through the labelSize. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadReconciliation
+
+`wfs.downloadReconciliation`
+
+The Inventory Reconciliation Report API provides a summary of your net inventory changes during a selected time frame.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.downloadReconciliation({ monthYear: '01-2025' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthYear` | `string` | Yes | This is the month and year for which you are downloading this WFS Inventory Reconciliation Report. Format (mm-YYYY). |
+| `gtin` | `string` | No | The 14-digit Global Trade Item Number (GTIN) that identifies the product worldwide. Use digits only, with no spaces or dashes. This is only valid when you chose current month |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## generateLabel
+
+`wfs.generateLabel`
+
+Produce labels for booked shipments.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.wfs.generateLabel({
+	payload: { shipmentId: 'sample', labelType: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId: string,
+  labelType: string,
+  shipDate?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getBooking
+
+`wfs.getBooking`
+
+Check the status of a booking or to retrieve booking details after accepting the estimated charges.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.getBooking({ mode: 'FTL', shipmentId: '0803660GDM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string` | Yes | The classification of the shipment based on the nature of the goods and the method of transportation. |
+| `shipmentId` | `string` | Yes | Unique identifier identifying each shipment. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    shipmentId?: string | null,
+    bookingDetails?: {
+      mode?: string | null,
+      status?: string | null,
+      quoteId?: string | null,
+      cargoReadyDate?: string | null,
+      bookingSubmittedDate?: string | null,
+      totalAmount?: number | string | null,
+      discountedAmount?: number | string | null,
+      carrierInfo?: {
+        contactInfo?: {
+        } | null
+      } | null,
+      locations?: {
+        origin?: {
+          locationName?: string | null,
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          city?: string | null,
+          countryCode?: string | null,
+          state?: string | null,
+          stateCode?: string | null,
+          postalCode?: string | null
+        } | null,
+        destination?: {
+          addressLine1?: string | null,
+          city?: string | null,
+          countryCode?: string | null,
+          stateCode?: string | null,
+          postalCode?: string | null
+        } | null
+      } | null,
+      unitDetails?: {
+        shipmentPackages?: {
+          quoteId?: string | null,
+          packageSequenceNumber?: number | string | null,
+          isStackable?: boolean | null,
+          width?: number | string | null,
+          length?: number | string | null,
+          packageType?: string | null,
+          height?: number | string | null,
+          noOfPackages?: number | string | null,
+          weight?: number | string | null,
+          volume?: number | string | null,
+          totalMasterCases?: number | string | null,
+          totalUnitsPerMasterCases?: number | string | null,
+          totalUnits?: number | string | null,
+          billingWeight?: number | string | null,
+          netCharge?: number | string | null,
+          nominalCharge?: number | string | null,
+          assessorialCharge?: number | string | null,
+          serviceCharge?: number | string | null,
+          fedExFreightCharge?: number | string | null,
+          discountCharge?: number | string | null,
+          carrierFreightCharge?: number | string | null,
+          billableWeight?: number | string | null
+        }[] | null,
+        declaredValue?: number | string | null,
+        noOfSingleSkuBoxes?: number | string | null,
+        noOfMixedSkuBoxes?: number | string | null,
+        shipmentId?: string | null,
+        isHazmat?: boolean | null,
+        isSort?: boolean | null
+      }[] | null,
+      contactDetails?: {
+        firstname?: string | null,
+        email?: string | null,
+        phoneNo?: string | null
+      } | null
+    } | null
+  } | null,
+  status?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInventoryLog
+
+`wfs.getInventoryLog`
+
+Returns inventory activity logs for a seller's items stored in Walmart Fulfillment Services (WFS) fulfillment centers.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.getInventoryLog({ gtin: 'sample', offset: '0', limit: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gtin` | `string` | Yes | GTIN. |
+| `shipmentId` | `string` | No | Shipment Id. |
+| `transactionType` | `string` | No | Transaction Type. |
+| `transactionLocation` | `string` | No | Transaction Location. |
+| `startDate` | `string` | No | Inventory log transaction time starting range (Date in YYYY-MM-DD format). |
+| `endDate` | `string` | No | Inventory log transaction time ending range (Date in YYYY-MM-DD format). |
+| `sort_by` | `string` | No | Sort By Attribute (Supported Attributes: gtin, changedUnits, transactionReasonCode, transactionType, shipmentId). |
+| `sort_order` | `string` | No | Sort Order (ASC or DESC). |
+| `offset` | `string` | No | Offset is the number of records you wish to skip before selecting records. |
+| `limit` | `string` | No | limit is the number of records to be returned. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  headers?: {
+    limit?: number | string | null,
+    offset?: number | string | null,
+    totalCount?: number | string | null
+  } | null,
+  payload?: {
+    gtin?: string | null,
+    vendorSku?: string | null,
+    productName?: string | null,
+    inventoryLog?: {
+      id?: string | null,
+      fcName?: string | null,
+      changedUnits?: number | string | null,
+      transactionTime?: string | null,
+      transactionLocation?: string | null,
+      transactionReasonCode?: string | null,
+      transactionReasonDesc?: string | null,
+      transactionType?: string | null,
+      shipmentId?: string | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLegacyLabel
+
+`wfs.getLegacyLabel`
+
+The purpose of this service is to generate WFS shipping labels in pdf format for receiving purpose.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.getLegacyLabel({ shipmentId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Unique ID identifying inbound shipment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getLegacyQuote
+
+`wfs.getLegacyQuote`
+
+The purpose of this service is to get the carrier rate quotes for WFS Preferred Carrier Program - FedEx parcel solution, when inbounding seller items from seller pickup point to Walmart fulfillment centers.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.getLegacyQuote({ shipmentId: 'sample', mode: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Unique ID identifying each shipment. |
+| `mode` | `string` | Yes | Shipment type. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shipmentId?: string | null,
+  quoteId?: string | null,
+  estimatedDeliveryDateTime?: string | null,
+  quoteCreationDate?: string | null,
+  carrier?: {
+    carrierId?: string | null,
+    carrierName?: string | null
+  } | null,
+  rateQuote?: {
+    quoteId?: string | null,
+    estimatedDeliveryDateTime?: string | null,
+    carrier?: {
+      carrierId?: string | null,
+      carrierName?: string | null
+    } | null,
+    currency?: string | null,
+    discountCharge?: number | string | null,
+    netCharge?: number | string | null,
+    surchargeType?: string | null,
+    surchargeValue?: string | null,
+    totalBillingWeight?: number | string | null,
+    status?: string | null
+  } | null,
+  shipmentPackages?: {
+    packageSequenceNumber?: number | string | null,
+    weight?: number | string | null,
+    weightUOM?: string | null,
+    length?: number | string | null,
+    height?: number | string | null,
+    width?: number | string | null,
+    lengthUOM?: string | null,
+    labelInformation?: {
+      labelData?: string | null,
+      labelFormat?: string | null,
+      trackingCode?: string | null,
+      referenceTrackingCode?: string | null,
+      epTrackerId?: string | null,
+      shipmentId?: string | null,
+      packageAsn?: string | null,
+      masterTrackingCode?: string | null,
+      master?: boolean | null
+    } | null,
+    billingWeight?: number | string | null,
+    netCharge?: number | string | null,
+    nominalCharge?: number | string | null,
+    assessorialCharge?: number | string | null,
+    serviceCharge?: number | string | null,
+    packageType?: string | null,
+    noOfPackages?: number | string | null,
+    stackable?: boolean | null
+  }[] | null,
+  originLocation?: {
+    locationName?: string | null,
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      stateCode?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      phone?: string | null
+    } | null,
+    locationId?: string | null
+  } | null,
+  destinationLocation?: {
+    locationName?: string | null,
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      stateCode?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      phone?: string | null
+    } | null,
+    locationId?: string | null
+  } | null,
+  returnLocation?: {
+    locationName?: string | null,
+    address?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      stateCode?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null,
+      phone?: string | null
+    } | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPickupSchedule
+
+`wfs.getPickupSchedule`
+
+Use this endpoint to retrieve scheduled pickup details of the booked shipment.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.getPickupSchedule({ quoteType: 'LTL', shipmentId: '0716575GDM', quoteId: '1385226257027837952' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quoteType` | `string` | Yes | Specifies the transportation quote. |
+| `shipmentId` | `string` | Yes | Unique identifier identifying each shipment. |
+| `quoteId` | `string` | Yes | Unique identifier identifying each quote. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    pickupConfirmationNumber?: string | null,
+    pickupDate?: string | null,
+    readyTime?: string | null,
+    closeTime?: string | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getQuotes
+
+`wfs.getQuotes`
+
+This API provides carrier rate quotes for the Walmart Fulfillment Services (WFS) Preferred Carrier Program.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.getQuotes({ quoteType: 'Parcel', shipmentId: '0569761GDM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quoteType` | `Parcel \| LTL \| FTL` | Yes | — |
+| `shipmentId` | `string` | Yes | A unique identifier assigned to each shipment. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    shipmentId?: string | null,
+    shipmentPackages?: {
+      packageSequenceNumber?: number | string | null,
+      isStackable?: boolean | null,
+      width?: number | string | null,
+      length?: number | string | null,
+      weightUOM?: string | null,
+      lengthUOM?: string | null,
+      height?: number | string | null,
+      noOfPackages?: number | string | null,
+      weight?: number | string | null,
+      volume?: number | string | null,
+      totalMasterCases?: number | string | null,
+      totalUnitsPerMasterCases?: number | string | null,
+      totalUnits?: number | string | null,
+      billingWeight?: number | string | null,
+      netCharge?: number | string | null,
+      nominalCharge?: number | string | null,
+      assessorialCharge?: number | string | null,
+      serviceCharge?: number | string | null,
+      fedExFreightCharge?: number | string | null,
+      discountCharge?: number | string | null
+    }[] | null,
+    quoteType?: string | null,
+    quoteId?: string | null,
+    quoteCreationDate?: string | null,
+    carrier?: {
+      carrierId?: string | null,
+      carrierName?: string | null
+    } | null,
+    originLocation?: {
+      locationName?: string | null,
+      address?: {
+        phone?: string | null,
+        addressLine1?: string | null,
+        city?: string | null,
+        countryCode?: string | null,
+        stateCode?: string | null,
+        postalCode?: string | null
+      } | null
+    } | null,
+    destinationLocation?: {
+      locationName?: string | null,
+      address?: {
+        phone?: string | null,
+        addressLine1?: string | null,
+        city?: string | null,
+        countryCode?: string | null,
+        stateCode?: string | null,
+        postalCode?: string | null
+      } | null
+    } | null,
+    rateQuote?: {
+      quoteId?: string | null,
+      estimatedDeliveryDateTime?: string | null,
+      carrier?: {
+        carrierId?: string | null,
+        carrierName?: string | null
+      } | null,
+      currency?: string | null,
+      discountCharge?: number | string | null,
+      netCharge?: number | string | null,
+      totalBillingWeight?: number | string | null,
+      status?: string | null,
+      rateZoneId?: number | string | null,
+      fedExFreightCharge?: number | string | null,
+      effectiveDate?: string | null,
+      freightCharge?: number | string | null,
+      fuelCharge?: number | string | null,
+      totalWeight?: number | string | null,
+      totalVolume?: number | string | null,
+      numberOfPallets?: number | string | null,
+      nominalCharge?: number | string | null,
+      assessorialCharge?: number | string | null,
+      serviceCharge?: number | string | null,
+      minimumCharge?: number | string | null,
+      mixedSKUs?: number | string | null,
+      singleSKUs?: number | string | null,
+      totalCharge?: number | string | null
+    } | null,
+    aggregates?: {
+      totalCharge?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalDiscount?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalBillingWeight?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalWeight?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalVolume?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null
+    } | null,
+    netCharge?: number | string | null,
+    fedExFreightCharge?: number | string | null,
+    serviceCharge?: number | string | null,
+    quoteStatus?: string | null,
+    mpsShipment?: boolean | null,
+    estimatedDeliveryDateTime?: string | null,
+    eligibleForITS?: boolean | null,
+    status?: string | null
+  } | null
+} | {
+  payload?: {
+    shipmentId?: string | null,
+    shipmentPackages?: {
+      packageSequenceNumber?: number | string | null,
+      isStackable?: boolean | null,
+      width?: number | string | null,
+      length?: number | string | null,
+      weightUOM?: string | null,
+      lengthUOM?: string | null,
+      height?: number | string | null,
+      noOfPackages?: number | string | null,
+      weight?: number | string | null,
+      volume?: number | string | null,
+      totalMasterCases?: number | string | null,
+      totalUnitsPerMasterCases?: number | string | null,
+      totalUnits?: number | string | null,
+      billingWeight?: number | string | null,
+      netCharge?: number | string | null,
+      nominalCharge?: number | string | null,
+      assessorialCharge?: number | string | null,
+      serviceCharge?: number | string | null,
+      fedExFreightCharge?: number | string | null,
+      discountCharge?: number | string | null
+    }[] | null,
+    quoteType?: string | null,
+    quoteId?: string | null,
+    quoteCreationDate?: string | null,
+    carrier?: {
+      carrierId?: string | null,
+      carrierName?: string | null
+    } | null,
+    originLocation?: {
+      locationName?: string | null,
+      address?: {
+        phone?: string | null,
+        addressLine1?: string | null,
+        city?: string | null,
+        countryCode?: string | null,
+        stateCode?: string | null,
+        postalCode?: string | null
+      } | null
+    } | null,
+    destinationLocation?: {
+      locationName?: string | null,
+      address?: {
+        phone?: string | null,
+        addressLine1?: string | null,
+        city?: string | null,
+        countryCode?: string | null,
+        stateCode?: string | null,
+        postalCode?: string | null
+      } | null
+    } | null,
+    rateQuote?: {
+      quoteId?: string | null,
+      estimatedDeliveryDateTime?: string | null,
+      carrier?: {
+        carrierId?: string | null,
+        carrierName?: string | null
+      } | null,
+      currency?: string | null,
+      discountCharge?: number | string | null,
+      netCharge?: number | string | null,
+      totalBillingWeight?: number | string | null,
+      status?: string | null,
+      rateZoneId?: number | string | null,
+      fedExFreightCharge?: number | string | null,
+      effectiveDate?: string | null,
+      freightCharge?: number | string | null,
+      fuelCharge?: number | string | null,
+      totalWeight?: number | string | null,
+      totalVolume?: number | string | null,
+      numberOfPallets?: number | string | null,
+      nominalCharge?: number | string | null,
+      assessorialCharge?: number | string | null,
+      serviceCharge?: number | string | null,
+      minimumCharge?: number | string | null,
+      mixedSKUs?: number | string | null,
+      singleSKUs?: number | string | null,
+      totalCharge?: number | string | null
+    } | null,
+    aggregates?: {
+      totalCharge?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalDiscount?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalBillingWeight?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalWeight?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalVolume?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null
+    } | null,
+    netCharge?: number | string | null,
+    fedExFreightCharge?: number | string | null,
+    serviceCharge?: number | string | null,
+    quoteStatus?: string | null,
+    estimatedDeliveryDateTime?: string | null,
+    status?: string | null
+  } | null
+} | {
+  payload?: {
+    transitDetails?: {
+      stopOrigin?: number | string | null,
+      stopDestination?: number | string | null,
+      type?: string | null,
+      transitTime?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: string | null,
+        type?: string | null
+      }[] | null
+    }[] | null,
+    mode?: string | null,
+    quoteId?: string | null,
+    effectiveDate?: string | null,
+    expiryDate?: string | null,
+    aggregates?: {
+      totalCharge?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      totalDiscount?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      charges?: {
+        type?: string | null,
+        price?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null,
+          type?: string | null
+        } | null,
+        count?: number | string | null,
+        isCapApplied?: boolean | null,
+        isBookingLevel?: boolean | null
+      }[] | null
+    } | null,
+    schedule?: {
+      minPickupTs?: string | null,
+      maxPickupTs?: string | null,
+      minDueTs?: string | null,
+      maxDueTs?: string | null
+    } | null,
+    netCharge?: number | string | null,
+    fedExFreightCharge?: number | string | null,
+    serviceCharge?: number | string | null,
+    quoteStatus?: string | null,
+    mpsShipment?: boolean | null,
+    eligibleForITS?: boolean | null
+  } | null,
+  status?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTracking
+
+`wfs.getTracking`
+
+This API provides real-time updates and status information for shipments, deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.getTracking({
+	shipmentId: '0569761GDM',
+	limit: 1,
+	offset: 1,
+	modeType: 'Parcel',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | A unique identifier assigned to each shipment. |
+| `limit` | `number` | No | Limiting the number of records fetched. Valid range is from 1 to 50 inclusive. |
+| `offset` | `number` | No | Setting an offset to skip records. Valid range is from 0 to 50000 inclusive. |
+| `responseGroup` | `string` | No | — |
+| `modeType` | `Parcel \| LTL \| FTL` | Yes | The classification of the shipment based on the nature of the goods and the method of transportation, such as parcel or Less Than Truckload (LTL) or Full Truckload(FTL). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    modeType?: string | null,
+    trackingList?: {
+      shipmentId?: string | null,
+      trackingNo?: string | null,
+      status?: string | null,
+      carrierName?: string | null
+    }[] | null
+  } | null
+} | {
+  payload?: {
+    modeType?: string | null,
+    trackingList?: {
+      shipmentId?: string | null,
+      trackingNo?: string | null,
+      status?: string | null,
+      currentLocation?: string | null,
+      estimatedDeliveryDate?: string | null,
+      actualDeliveryDate?: string | null,
+      carrierName?: string | null,
+      proNumber?: string | null,
+      eventDateTime?: string | null,
+      mode?: string | null
+    }[] | null
+  } | null
+} | {
+  payload?: {
+    modeType?: string | null,
+    trackingList?: {
+      shipmentId?: string | null,
+      trackingNo?: string | null,
+      status?: string | null,
+      currentLocation?: string | null,
+      carrierName?: string | null,
+      proNumber?: string | null,
+      eventDateTime?: string | null,
+      eventTimeZone?: string | null,
+      mode?: string | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShipmentErrors
+
+`wfs.listShipmentErrors`
+
+After Sellers request to create an Inbound Order, WFS may return error responses with error codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.listShipmentErrors({ offset: '0', limit: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | offset is the number of records you wish to skip before selecting records. |
+| `limit` | `string` | No | The number of Purchase Orders to be returned. |
+| `inboundOrderId` | `string` | No | Unique ID identifying inbound shipment request. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  headers?: {
+    totalCount?: number | string | null,
+    limit?: number | string | null,
+    offset?: number | string | null
+  } | null,
+  payload?: {
+    inboundOrderId?: string | null,
+    createdDate?: string | null,
+    returnAddress?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      stateCode?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null
+    } | null,
+    orderItems?: {
+      productId?: string | null,
+      productType?: string | null,
+      sku?: string | null,
+      itemDesc?: string | null,
+      itemQty?: number | string | null,
+      vendorPackQty?: number | string | null,
+      innerPackQty?: number | string | null,
+      expectedDeliveryDate?: string | null,
+      addOnServices?: {
+        serviceType?: string | null
+      }[] | null,
+      itemNbr?: number | string | null,
+      dimensions?: (number | string)[] | null,
+      itemWeightQty?: number | string | null,
+      nonSortItem?: boolean | null,
+      shipNode?: string | null
+    }[] | null,
+    errors?: {
+      code?: string | null,
+      field?: string | null,
+      description?: string | null,
+      info?: string | null,
+      severity?: string | null,
+      category?: string | null,
+      causes?: {
+        code?: string | null,
+        field?: string | null,
+        type?: string | null,
+        description?: string | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShipmentItems
+
+`wfs.listShipmentItems`
+
+List the items in a WFS inbound shipment.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.listShipmentItems({ offset: '0', limit: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | offset is the number of records you wish to skip before selecting records. |
+| `limit` | `string` | No | The number of Purchase Orders to be returned. |
+| `shipmentId` | `string` | No | Unique ID identifying each shipment. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  headers?: {
+    totalCount?: number | string | null,
+    limit?: number | string | null,
+    offset?: number | string | null
+  } | null,
+  payload?: {
+    inboundOrderId?: string | null,
+    shipmentId?: string | null,
+    gtin?: string | null,
+    sku?: string | null,
+    itemDesc?: string | null,
+    itemQty?: number | string | null,
+    vendorPackQty?: number | string | null,
+    innerPackQty?: number | string | null,
+    receivedQty?: number | string | null,
+    damagedQty?: number | string | null,
+    fillRate?: number | string | null,
+    expectedDeliveryDate?: string | null,
+    updatedExpectedDeliveryDate?: string | null,
+    shipNodeName?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShipments
+
+`wfs.listShipments`
+
+List WFS inbound shipments and their current status.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.listShipments({ offset: '0', limit: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | Offset is the number of records you wish to skip before selecting records. |
+| `limit` | `string` | No | The number of Purchase Orders to be returned. |
+| `inboundOrderId` | `string` | No | Unique ID identifying inbound shipment request. |
+| `shipmentId` | `string` | No | Unique ID identifying each shipment. |
+| `status` | `FAILED_GDM \| SUBMITTED \| CANCELLED \| AWAITING_DELIVERY \| CANCELLED_GDM \| MOVED \| CANCELLED_INIT \| FAILED \| CLOSED \| PROCESSED_GDM \| ALLOCATED \| PROCESSED \| RECEIVING_IN_PROGRESS \| CREATE_GDM_PUBLISH_FAILED \| RECEIVED \| TRANSFER_IN_PROGRESS` | No | Current shipment status |
+| `fromCreateDate` | `string` | No | Shipment create date starting range. |
+| `toCreateDate` | `string` | No | Shipment create date starting end range |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  headers?: {
+    totalCount?: number | string | null,
+    limit?: number | string | null,
+    offset?: number | string | null
+  } | null,
+  payload?: {
+    inboundOrderId?: string | null,
+    shipmentId?: string | null,
+    shipToAddress?: {
+      fcName?: string | null,
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      stateCode?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null
+    } | null,
+    returnAddress?: {
+      addressLine1?: string | null,
+      addressLine2?: string | null,
+      city?: string | null,
+      stateCode?: string | null,
+      countryCode?: string | null,
+      postalCode?: string | null
+    } | null,
+    status?: string | null,
+    createdDate?: string | null,
+    shipmentUnits?: number | string | null,
+    receivedUnits?: number | string | null,
+    expectedDeliveryDate?: string | null,
+    updatedExpectedDeliveryDate?: string | null,
+    actualDeliveryDate?: string | null,
+    trackingNo?: string[] | null,
+    carrierName?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## previewInbound
+
+`wfs.previewInbound`
+
+The new Fetch Inbound Preview API allows you to preview the shipment destinations for Inventory Transfer Services, self-distribution, or single destination shipments.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.previewInbound({
+	header: {
+		headerAttributes: { buId: '0', martId: '0' },
+	},
+	payload: {
+		inboundOrderId: 'WFS_P132398111-ITS1011',
+		returnAddress: {
+			addressLine1: 'sample',
+			addressLine2: 'sample',
+			city: 'Sunnyvale',
+			stateCode: 'CA',
+			countryCode: 'US',
+			postalCode: '94086',
+		},
+		orderItems: [{
+			productId: '06484856148873',
+			productType: 'GTIN',
+			sku: 'SKU-06476211912694',
+			itemDesc: 'tennis ball',
+			itemQty: 5,
+			vendorPackQty: 5,
+			innerPackQty: 1,
+			expectedDeliveryDate: '2023-05-25T15:33:33-07:00',
+			addOnServices: [{ serviceType: 'LABEL' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `header` | `object` | Yes | Request Multi Tenant Header Wrapper |
+| `payload` | `object` | Yes | Request Payload |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  headerAttributes: {
+    buId: string,
+    martId: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  inboundOrderId: string,
+  returnAddress: {
+    addressLine1: string,
+    addressLine2?: string,
+    city: string,
+    stateCode: string,
+    countryCode: string,
+    postalCode: string
+  },
+  orderItems: {
+    productId: string,
+    productType: string,
+    sku: string,
+    itemDesc: string,
+    itemQty: number,
+    vendorPackQty: number,
+    innerPackQty: number,
+    expectedDeliveryDate: string,
+    addOnServices?: {
+      serviceType?: string
+    }[],
+    itemNbr?: number,
+    dimensions?: number[],
+    itemWeightQty?: number,
+    nonSortItem?: boolean,
+    shipNode?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  payload?: {
+    inboundOrderId?: string | null,
+    previews?: {
+      previewType?: string | null,
+      preview?: {
+        shipNode?: string | null,
+        isSortable?: boolean | null,
+        isNonSortable?: boolean | null,
+        nodeType?: string | null,
+        shipToAddress?: {
+          fcName?: string | null,
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          city?: string | null,
+          stateCode?: string | null,
+          countryCode?: string | null,
+          postalCode?: string | null
+        } | null,
+        totalNetTransferCharge?: number | string | null,
+        currencyUnit?: string | null,
+        shipmentItems?: {
+          vendorSku?: string | null,
+          productType?: string | null,
+          productId?: string | null,
+          itemQty?: number | string | null,
+          netTransferCharge?: number | string | null,
+          currencyUnit?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## printLegacyLabel
+
+`wfs.printLegacyLabel`
+
+The purpose of this service is for sellers to print carrier shipping label.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.printLegacyLabel({ shipmentId: 'sample', shipDate: '2026-12-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | Unique ID identifying each shipment. |
+| `shipDate` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## searchHazmatItems
+
+`wfs.searchHazmatItems`
+
+See a list of items that are on hold for hazmat compliance review, including items with an In Review, Action Needed, and Prohibited status.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.wfs.searchHazmatItems({
+	query: { field: 'sku', value: '06154035330299' },
+	filters: [{
+		field: 'status',
+		op: 'equals',
+		values: ['PROHIBITED'],
+	}],
+	sort: { field: 'createdAt', order: 'ASC' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `filters` | `object[]` | No | — |
+| `sort` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  field?: sku | gtin,
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  field?: status,
+  op?: equals,
+  values?: (PROHIBITED | IN_REVIEW | ACTION_NEEDED)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field?: createdAt | updatedAt,
+  order?: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: Record<string, {
+    }> | null
+  } | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payload?: {
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePickup
+
+`wfs.updatePickup`
+
+Use this endpoint to adjust the scheduled date for a confirmed carrier pickup of an inbound Walmart Preferred Carrier (WPC) shipments.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.wfs.updatePickup({
+	payload: { shipmentId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  shipmentId: string,
+  bookingDetails?: {
+    quoteType: string,
+    quoteId: string,
+    carrier?: string,
+    pickupDetails?: {
+      pickupDateInfo: {
+        pickupDate?: string,
+        readyTime?: string,
+        closeTime?: string,
+        priority?: number
+      }[],
+      pickupInstruction: string
+    },
+    contactDetails?: {
+      firstname?: string,
+      lastname?: string,
+      email: string,
+      secondaryEmail?: string,
+      areaCode?: string,
+      number: string,
+      extension?: string
+    },
+    locations?: {
+      origin?: {
+        locationType?: string,
+        addressLine1?: string,
+        addressLine2?: string,
+        city?: string,
+        state?: string,
+        countryCode?: string,
+        postalCode?: string
+      },
+      destination?: {
+        locationType?: string,
+        addressLine1?: string,
+        locationName?: string,
+        city?: string,
+        countryCode?: string,
+        state?: string,
+        postalCode?: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    pickupConfirmationNumber?: string | null,
+    pickupDate?: string | null,
+    readyTime?: string | null,
+    closeTime?: string | null
+  } | null,
+  status?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateQuantity
+
+`wfs.updateQuantity`
+
+Modify the shipment quantity before the shipment arrives at the Walmart Fulfillment Centers (WFS).
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.wfs.updateQuantity({
+	inboundOrderId: '123543',
+	shipmentId: '1234',
+	orderItems: [{ sku: 'WILL-SL969', updatedShipmentQty: 11 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inboundOrderId` | `string` | Yes | Unique ID identifying inbound shipment request |
+| `shipmentId` | `string` | Yes | Unique ID identifying inbound shipment |
+| `orderItems` | `object[]` | No | update shipment qty line items |
+
+<AccordionGroup>
+<Accordion title="orderItems full type">
+
+```text
+{
+  sku: string,
+  updatedShipmentQty: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: Record<string, {
+    }> | null
+  } | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payload?: {
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTracking
+
+`wfs.updateTracking`
+
+The purpose of this service is to capture tracking information from sellers.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.wfs.updateTracking({
+	shipmentId: '12345',
+	carrierName: 'sample',
+	trackingInfo: ['123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipmentId` | `string` | Yes | — |
+| `carrierName` | `string` | Yes | — |
+| `trackingInfo` | `string[]` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: Record<string, {
+    }> | null
+  } | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payload?: {
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

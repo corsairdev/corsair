@@ -11,6 +11,7 @@ import { withoutBearerFields } from '../client';
 import { polarDefinitions } from '../endpoints/manifest';
 import { getPolarDefinitionSchema } from '../endpoints/openapi-schema';
 import type { InternalPolarPlugin, PolarContext } from '../index';
+import { subscribePolar, unsubscribePolar } from './subscribe';
 
 /**
  * Every event Polar's 2026-10 spec documents (its `webhooks` section), by
@@ -533,4 +534,6 @@ export const polarWebhookContract: PluginWebhookContract = {
 		const type = eventOf(parseBody(request.rawBody))?.[0];
 		return type ? (PATH_BY_TYPE.get(type) ?? null) : null;
 	},
+	subscribe: subscribePolar,
+	unsubscribe: unsubscribePolar,
 };

@@ -6,7 +6,7 @@ import { JsonLd } from '@/components/gateway/gateway-ui';
 import { AppLogo } from '@/components/site/catalog/app-logo';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
-import { CLAIM_HREF } from '@/lib/site-links';
+import { CLAIM_HREF, GLAMA_URL } from '@/lib/site-links';
 import { socialMetadata } from '@/lib/social-metadata';
 
 import { ClientTabs } from './client-tabs';
@@ -17,7 +17,7 @@ const TITLE = 'MCP gateway: one URL for Claude, ChatGPT and Cursor';
 const DESCRIPTION =
 	'An MCP gateway gives your AI agents one URL for all your apps. Corsair is a hosted MCP gateway: connect 1,000+ apps once and approve risky actions before they run.';
 // Change both only after a substantive edit to the page.
-const UPDATED = '2026-12-12';
+const UPDATED = '2026-12-15';
 const UPDATED_LABEL = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString(
 	'en-GB',
 	{ day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
@@ -148,6 +148,50 @@ const FAQ: FaqItem[] = [
 		a: 'Claude, ChatGPT, Cursor / Grok Build, Codex and Claude Code all take a remote MCP URL, and each signs in to Corsair with OAuth. In ChatGPT, the plugin directory is the easiest path. OpenAI lists custom MCP servers for Business, Enterprise and Edu, on the web. Other clients are covered in the setup guide.',
 	},
 	{
+		q: 'Does Corsair work in Claude Duet?',
+		a: 'Yes. Claude Duet uses the connectors on your Claude account, so once you add the URL to Claude as a custom connector, Duet can reach every app you connected in Corsair when you ask it in a chat. On Team plans, an owner adds the connector first.',
+	},
+	{
+		q: 'What is a good hosted MCP gateway so I can use one URL for all my apps in Claude, ChatGPT and Cursor?',
+		a: 'Corsair is a hosted MCP gateway. You connect your apps once, claim a URL and paste it into Claude, ChatGPT, Cursor / Grok Build or Codex, so there is nothing to run or update yourself. It is free to start with 30 connections, unlimited app actions and 1,000 credits a month, and each URL has a mode that decides what an agent may do.',
+	},
+	{
+		q: 'Is there a unified MCP server that connects all my apps?',
+		a: 'Yes. Corsair is one MCP server at one URL that reaches 1,000+ apps, including Gmail, Slack, GitHub, Notion, Linear and Google Calendar. You connect each app once in Corsair, then add the URL to any MCP client. The server shows at most 11 tools however many apps you connect.',
+	},
+	{
+		q: 'What is an MCP aggregator, router or proxy?',
+		a: 'An MCP aggregator, router or proxy is a server that sits between an AI client and several MCP servers and presents them as one. The names are used loosely. An MCP gateway is the same idea with sign-in to each app and rules for what an agent may do. Corsair is a hosted MCP gateway: you connect apps once and use one URL in every client.',
+	},
+	{
+		q: 'How can I give Claude and ChatGPT access to my Gmail, Slack and Notion with one setup?',
+		a: 'Connect Gmail, Slack and Notion once in Corsair, then add your Corsair URL to each client. In Claude, open Plugins or Customize > Connectors, choose Add > Add custom connector and paste the URL. In ChatGPT, install Corsair from the plugin directory, or add a custom MCP server on the web. Both send you to Corsair to sign in, and both then reach all three apps.',
+	},
+	{
+		q: 'How do I use the same MCP servers in Claude Desktop, Cursor and Codex without copying the config?',
+		a: 'Add one Corsair URL to each client instead of copying a config file with one server per app. Each client signs in with OAuth, so no token sits in an mcp.json or claude_desktop_config.json file. The apps you connect and the mode live in your Corsair account, so a change there reaches every client.',
+	},
+	{
+		q: 'Too many MCP tools are filling up my agent’s context window. How do I fix it?',
+		a: 'Use one gateway URL instead of one server per app. Corsair shows at most 11 tools however many apps you connect. The agent looks up the operations it needs for a task and runs them, instead of loading every operation of every app into its context.',
+	},
+	{
+		q: 'How can I require human approval before an AI agent deletes or changes data in my apps?',
+		a: 'Put the apps on a Corsair URL in Strict mode. Every write then waits for your approval and deletes are refused. The default, Cautious mode, runs writes and asks only before a delete. When an action needs approval, the agent gives you a link that shows exactly what will run and with which arguments. An approval covers that one action once.',
+	},
+	{
+		q: 'How do I keep my AI agent’s access to work apps separate from my personal apps?',
+		a: 'Use one path for each. A Corsair URL such as /work and one such as /personal each have their own apps and their own mode, and an agent connected to one cannot reach the apps of the other. You can also connect up to five accounts for each app, for example a work Gmail and a personal one.',
+	},
+	{
+		q: 'How do I share one MCP setup with my whole team?',
+		a: 'Share your apps from the Hub, and each teammate uses them through their own Corsair URL. Nobody shares a URL. Open Team > Share apps, tick the apps, choose one person by email or a team, set Read only or Read and act, and choose how long: until stopped, or 1, 7 or 30 days. The teammate chooses which of their own links can use them. Their agents never see your passwords or tokens, and you can stop each share at any time. Team sharing is on the Pro plan.',
+	},
+	{
+		q: 'What is the best app to manage all my MCP servers in one place?',
+		a: 'If you use several apps or several clients, a gateway manages them in one place: Corsair keeps your connected apps, sign-ins and modes in one account, and each client only needs the URL. If you use one app in one client, you can skip a gateway and add that app’s own MCP server directly.',
+	},
+	{
 		q: 'Is it safe to connect Gmail and Slack?',
 		a: 'Your agent never sees an app token. Corsair adds the credential when it calls the app. Credentials are encrypted at rest with a separate key for each connected account, and the tokens issued to clients expire after an hour. Each URL also has a mode that limits what an agent may do.',
 	},
@@ -233,7 +277,11 @@ export default function McpGatewayPage() {
 								<p className="mg-meta">Free to start, no card.</p>
 							</div>
 							<div className="mg-board">
-								<pre className="mg-config" aria-label="MCP server config">
+								<pre
+									translate="no"
+									className="mg-config"
+									aria-label="MCP server config"
+								>
 									{'{\n  "mcpServers": {\n    "corsair": {\n'}
 									<mark>{`      "url": "${URL_EXAMPLE}"\n`}</mark>
 									{'    }\n  }\n}'}
@@ -266,7 +314,14 @@ export default function McpGatewayPage() {
 						</p>
 						<ClientTabs clients={CLIENTS} />
 						<p className="mg-p">
-							<Link href="/connect">Setup for every client →</Link>
+							<Link href="/connect">Setup for every client →</Link> ·{' '}
+							<Link href="/blog/best-mcp-gateways">
+								Best MCP gateways compared →
+							</Link>{' '}
+							·{' '}
+							<a href={GLAMA_URL} target="_blank" rel="noopener noreferrer">
+								Corsair on Glama →
+							</a>
 						</p>
 					</div>
 				</section>

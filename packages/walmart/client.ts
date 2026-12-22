@@ -153,6 +153,9 @@ export async function makeWalmartRequest(
 ): Promise<{ status: number; body: unknown }> {
 	if (!ctx.key) throw new AuthMissingError('walmart', 'api_key');
 	const credential: Credential = JSON.parse(ctx.key);
+	if (options.path.startsWith('/v1/simulations/') && !credential.sandbox) {
+		throw new Error('Walmart simulations require sandbox credentials');
+	}
 	const base = endpointBase(credential.sandbox);
 	const path = options.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
 		const value = options.pathParameters?.[name];

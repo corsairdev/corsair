@@ -1,0 +1,1431 @@
+---
+title: "Metronome API: Invoices"
+sidebarTitle: "Invoices"
+description: "Metronome API reference for Invoices: 8 `metronome.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metronome API reference](/plugins/metronome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## chargeSeatsV1
+
+`invoices.chargeSeatsV1`
+
+Invoice seats
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.invoices.chargeSeatsV1({
+	customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+	'Idempotency-Key': 'sample',
+	body: {
+		seat_charges: [{ charge_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', seat_count: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  seat_charges: {
+    charge_id: string,
+    seat_count: number,
+    current_seat_count?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `customer_custom_fields` | `Record<string, string> \| null` | No | — |
+| `netsuite_sales_order_id` | `string \| null` | No | — |
+| `salesforce_opportunity_id` | `string \| null` | No | — |
+| `net_payment_terms_days` | `number \| null` | No | — |
+| `credit_type` | `object` | Yes | — |
+| `line_items` | `object[]` | Yes | — |
+| `start_timestamp` | `string \| null` | No | — |
+| `end_timestamp` | `string \| null` | No | — |
+| `issued_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `total` | `number` | Yes | — |
+| `type` | `string` | Yes | — |
+| `external_invoice` | `object \| null` | No | — |
+| `revenue_system_invoices` | `object[] \| null` | No | — |
+| `contract_id` | `string \| null` | No | — |
+| `contract_custom_fields` | `Record<string, string> \| null` | No | — |
+| `amendment_id` | `string \| null` | No | — |
+| `correction_record` | `object \| null` | No | — |
+| `reseller_royalty` | `object \| null` | No | — |
+| `billable_status` | `billable \| unbillable \| null` | No | — |
+| `constituent_invoices` | `object[] \| null` | No | — |
+| `payer` | `object \| null` | No | — |
+| `regenerated_from_invoice_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credit_type full type">
+
+```text
+{
+  name: string,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  name: string,
+  quantity?: number | null,
+  total: number,
+  unit_price?: number | null,
+  list_price?: {
+    rate_type: FLAT | flat | PERCENTAGE | percentage | SUBSCRIPTION | subscription | CUSTOM | custom | TIERED | tiered | TIERED_PERCENTAGE | tiered_percentage,
+    price?: number | null,
+    custom_rate?: Record<string, JsonValue> | null,
+    quantity?: number | null,
+    is_prorated?: boolean | null,
+    tiers?: {
+      size?: number | null,
+      price: number
+    }[] | null,
+    minimum_config?: {
+      minimum: number
+    } | null,
+    pricing_group_values?: Record<string, string> | null,
+    credit_type?: {
+      name: string,
+      id: string
+    } | null
+  } | null,
+  product_id?: string | null,
+  product_custom_fields?: Record<string, string> | null,
+  product_tags?: string[] | null,
+  product_type?: string | null,
+  type: string,
+  netsuite_item_id?: string | null,
+  is_prorated?: boolean | null,
+  credit_type: {
+    name: string,
+    id: string
+  },
+  starting_at?: string | null,
+  ending_before?: string | null,
+  commit_id?: string | null,
+  applied_commit_or_credit?: {
+    access_type?: SPEND | QUANTITY | null,
+    id: string,
+    type: PREPAID | POSTPAID | CREDIT
+  } | null,
+  commit_custom_fields?: Record<string, string> | null,
+  commit_segment_id?: string | null,
+  commit_type?: string | null,
+  commit_netsuite_sales_order_id?: string | null,
+  commit_netsuite_item_id?: string | null,
+  postpaid_commit?: {
+    id: string
+  } | null,
+  reseller_type?: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE | null,
+  pricing_group_values?: Record<string, string> | null,
+  presentation_group_values?: Record<string, string | null> | null,
+  metadata?: string | null,
+  netsuite_invoice_billing_start?: string | null,
+  netsuite_invoice_billing_end?: string | null,
+  professional_service_id?: string | null,
+  professional_service_custom_fields?: Record<string, string> | null,
+  scheduled_charge_id?: string | null,
+  scheduled_charge_custom_fields?: Record<string, string> | null,
+  subscription_custom_fields?: Record<string, string> | null,
+  subscription_id?: string | null,
+  tier?: {
+    size?: string | null | null,
+    level: number,
+    starting_at: string
+  } | null,
+  discount_id?: string | null,
+  discount_custom_fields?: Record<string, string> | null,
+  origin?: {
+    line_item_id: string,
+    invoice_id: string,
+    customer_id: string,
+    contract_id: string
+  } | null,
+  quantity_consumed?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="external_invoice full type">
+
+```text
+{
+  billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+  invoice_id?: string | null,
+  issued_at_timestamp?: string | null,
+  external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+  pdf_url?: string | null,
+  tax?: {
+    total_tax_amount?: number | null,
+    total_taxable_amount?: number | null,
+    transaction_id?: string | null
+  } | null,
+  invoiced_total?: number | null,
+  invoiced_sub_total?: number | null,
+  billing_provider_error?: string | null,
+  external_payment_id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="revenue_system_invoices full type">
+
+```text
+{
+  revenue_system_provider: string,
+  revenue_system_external_entity_id?: string | null,
+  sync_status: string,
+  revenue_system_external_entity_type: string,
+  error_message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="correction_record full type">
+
+```text
+{
+  reason: string,
+  memo: string,
+  corrected_invoice_id: string,
+  corrected_external_invoice?: {
+    billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+    invoice_id?: string | null,
+    issued_at_timestamp?: string | null,
+    external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+    pdf_url?: string | null,
+    tax?: {
+      total_tax_amount?: number | null,
+      total_taxable_amount?: number | null,
+      transaction_id?: string | null
+    } | null,
+    invoiced_total?: number | null,
+    invoiced_sub_total?: number | null,
+    billing_provider_error?: string | null,
+    external_payment_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reseller_royalty full type">
+
+```text
+{
+  reseller_type: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE,
+  netsuite_reseller_id: string,
+  fraction: string,
+  aws_options?: {
+    aws_account_number?: string | null,
+    aws_payer_reference_id?: string | null,
+    aws_offer_id?: string | null
+  } | null,
+  gcp_options?: {
+    gcp_account_id?: string | null,
+    gcp_offer_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="constituent_invoices full type">
+
+```text
+{
+  contract_id: string,
+  invoice_id: string,
+  customer_id: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payer full type">
+
+```text
+{
+  contract_id: string,
+  customer_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoiceV1
+
+`invoices.getInvoiceV1`
+
+Get an invoice
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.invoices.getInvoiceV1({ customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', invoice_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `invoice_id` | `string` | Yes | — |
+| `skip_zero_qty_line_items` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  customer_id: string,
+  customer_custom_fields?: Record<string, string> | null,
+  netsuite_sales_order_id?: string | null,
+  salesforce_opportunity_id?: string | null,
+  net_payment_terms_days?: number | null,
+  credit_type: {
+    name: string,
+    id: string
+  },
+  line_items: {
+    name: string,
+    quantity?: number | null,
+    total: number,
+    unit_price?: number | null,
+    list_price?: {
+      rate_type: FLAT | flat | PERCENTAGE | percentage | SUBSCRIPTION | subscription | CUSTOM | custom | TIERED | tiered | TIERED_PERCENTAGE | tiered_percentage,
+      price?: number | null,
+      custom_rate?: Record<string, JsonValue> | null,
+      quantity?: number | null,
+      is_prorated?: boolean | null,
+      tiers?: {
+        size?: number | null,
+        price: number
+      }[] | null,
+      minimum_config?: {
+        minimum: number
+      } | null,
+      pricing_group_values?: Record<string, string> | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null
+    } | null,
+    product_id?: string | null,
+    product_custom_fields?: Record<string, string> | null,
+    product_tags?: string[] | null,
+    product_type?: string | null,
+    type: string,
+    netsuite_item_id?: string | null,
+    is_prorated?: boolean | null,
+    credit_type: {
+      name: string,
+      id: string
+    },
+    starting_at?: string | null,
+    ending_before?: string | null,
+    commit_id?: string | null,
+    applied_commit_or_credit?: {
+      access_type?: SPEND | QUANTITY | null,
+      id: string,
+      type: PREPAID | POSTPAID | CREDIT
+    } | null,
+    commit_custom_fields?: Record<string, string> | null,
+    commit_segment_id?: string | null,
+    commit_type?: string | null,
+    commit_netsuite_sales_order_id?: string | null,
+    commit_netsuite_item_id?: string | null,
+    postpaid_commit?: {
+      id: string
+    } | null,
+    reseller_type?: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE | null,
+    pricing_group_values?: Record<string, string> | null,
+    presentation_group_values?: Record<string, string | null> | null,
+    metadata?: string | null,
+    netsuite_invoice_billing_start?: string | null,
+    netsuite_invoice_billing_end?: string | null,
+    professional_service_id?: string | null,
+    professional_service_custom_fields?: Record<string, string> | null,
+    scheduled_charge_id?: string | null,
+    scheduled_charge_custom_fields?: Record<string, string> | null,
+    subscription_custom_fields?: Record<string, string> | null,
+    subscription_id?: string | null,
+    tier?: {
+      size?: string | null | null,
+      level: number,
+      starting_at: string
+    } | null,
+    discount_id?: string | null,
+    discount_custom_fields?: Record<string, string> | null,
+    origin?: {
+      line_item_id: string,
+      invoice_id: string,
+      customer_id: string,
+      contract_id: string
+    } | null,
+    quantity_consumed?: number | null
+  }[],
+  start_timestamp?: string | null,
+  end_timestamp?: string | null,
+  issued_at?: string | null,
+  created_at?: string | null,
+  status: string,
+  total: number,
+  type: string,
+  external_invoice?: {
+    billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+    invoice_id?: string | null,
+    issued_at_timestamp?: string | null,
+    external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+    pdf_url?: string | null,
+    tax?: {
+      total_tax_amount?: number | null,
+      total_taxable_amount?: number | null,
+      transaction_id?: string | null
+    } | null,
+    invoiced_total?: number | null,
+    invoiced_sub_total?: number | null,
+    billing_provider_error?: string | null,
+    external_payment_id?: string | null
+  } | null | null,
+  revenue_system_invoices?: {
+    revenue_system_provider: string,
+    revenue_system_external_entity_id?: string | null,
+    sync_status: string,
+    revenue_system_external_entity_type: string,
+    error_message?: string | null
+  }[] | null | null,
+  contract_id?: string | null,
+  contract_custom_fields?: Record<string, string> | null,
+  amendment_id?: string | null,
+  correction_record?: {
+    reason: string,
+    memo: string,
+    corrected_invoice_id: string,
+    corrected_external_invoice?: {
+      billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+      invoice_id?: string | null,
+      issued_at_timestamp?: string | null,
+      external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+      pdf_url?: string | null,
+      tax?: {
+        total_tax_amount?: number | null,
+        total_taxable_amount?: number | null,
+        transaction_id?: string | null
+      } | null,
+      invoiced_total?: number | null,
+      invoiced_sub_total?: number | null,
+      billing_provider_error?: string | null,
+      external_payment_id?: string | null
+    } | null
+  } | null,
+  reseller_royalty?: {
+    reseller_type: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE,
+    netsuite_reseller_id: string,
+    fraction: string,
+    aws_options?: {
+      aws_account_number?: string | null,
+      aws_payer_reference_id?: string | null,
+      aws_offer_id?: string | null
+    } | null,
+    gcp_options?: {
+      gcp_account_id?: string | null,
+      gcp_offer_id?: string | null
+    } | null
+  } | null,
+  billable_status?: billable | unbillable | null,
+  constituent_invoices?: {
+    contract_id: string,
+    invoice_id: string,
+    customer_id: string
+  }[] | null,
+  payer?: {
+    contract_id: string,
+    customer_id: string
+  } | null,
+  regenerated_from_invoice_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBreakdownInvoicesV1
+
+`invoices.listBreakdownInvoicesV1`
+
+List invoice breakdowns
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.invoices.listBreakdownInvoicesV1({
+	customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+	limit: 1,
+	starting_on: '2026-01-01T00:00:00Z',
+	ending_before: '2026-01-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `next_page` | `string` | No | — |
+| `status` | `string` | No | — |
+| `skip_zero_qty_line_items` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `window_size` | `hour \| day \| HOUR \| DAY \| Hour \| Day` | No | — |
+| `sort` | `date_asc \| date_desc` | No | — |
+| `credit_type_id` | `string` | No | — |
+| `starting_on` | `string` | Yes | — |
+| `ending_before` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  customer_id: string,
+  customer_custom_fields?: Record<string, string> | null,
+  netsuite_sales_order_id?: string | null,
+  salesforce_opportunity_id?: string | null,
+  net_payment_terms_days?: number | null,
+  credit_type: {
+    name: string,
+    id: string
+  },
+  line_items: {
+    name: string,
+    quantity?: number | null,
+    total: number,
+    unit_price?: number | null,
+    list_price?: {
+      rate_type: FLAT | flat | PERCENTAGE | percentage | SUBSCRIPTION | subscription | CUSTOM | custom | TIERED | tiered | TIERED_PERCENTAGE | tiered_percentage,
+      price?: number | null,
+      custom_rate?: Record<string, JsonValue> | null,
+      quantity?: number | null,
+      is_prorated?: boolean | null,
+      tiers?: {
+        size?: number | null,
+        price: number
+      }[] | null,
+      minimum_config?: {
+        minimum: number
+      } | null,
+      pricing_group_values?: Record<string, string> | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null
+    } | null,
+    product_id?: string | null,
+    product_custom_fields?: Record<string, string> | null,
+    product_tags?: string[] | null,
+    product_type?: string | null,
+    type: string,
+    netsuite_item_id?: string | null,
+    is_prorated?: boolean | null,
+    credit_type: {
+      name: string,
+      id: string
+    },
+    starting_at?: string | null,
+    ending_before?: string | null,
+    commit_id?: string | null,
+    applied_commit_or_credit?: {
+      access_type?: SPEND | QUANTITY | null,
+      id: string,
+      type: PREPAID | POSTPAID | CREDIT
+    } | null,
+    commit_custom_fields?: Record<string, string> | null,
+    commit_segment_id?: string | null,
+    commit_type?: string | null,
+    commit_netsuite_sales_order_id?: string | null,
+    commit_netsuite_item_id?: string | null,
+    postpaid_commit?: {
+      id: string
+    } | null,
+    reseller_type?: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE | null,
+    pricing_group_values?: Record<string, string> | null,
+    presentation_group_values?: Record<string, string | null> | null,
+    metadata?: string | null,
+    netsuite_invoice_billing_start?: string | null,
+    netsuite_invoice_billing_end?: string | null,
+    professional_service_id?: string | null,
+    professional_service_custom_fields?: Record<string, string> | null,
+    scheduled_charge_id?: string | null,
+    scheduled_charge_custom_fields?: Record<string, string> | null,
+    subscription_custom_fields?: Record<string, string> | null,
+    subscription_id?: string | null,
+    tier?: {
+      size?: string | null | null,
+      level: number,
+      starting_at: string
+    } | null,
+    discount_id?: string | null,
+    discount_custom_fields?: Record<string, string> | null,
+    origin?: {
+      line_item_id: string,
+      invoice_id: string,
+      customer_id: string,
+      contract_id: string
+    } | null,
+    quantity_consumed?: number | null
+  }[],
+  start_timestamp?: string | null,
+  end_timestamp?: string | null,
+  issued_at?: string | null,
+  created_at?: string | null,
+  status: string,
+  total: number,
+  type: string,
+  external_invoice?: {
+    billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+    invoice_id?: string | null,
+    issued_at_timestamp?: string | null,
+    external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+    pdf_url?: string | null,
+    tax?: {
+      total_tax_amount?: number | null,
+      total_taxable_amount?: number | null,
+      transaction_id?: string | null
+    } | null,
+    invoiced_total?: number | null,
+    invoiced_sub_total?: number | null,
+    billing_provider_error?: string | null,
+    external_payment_id?: string | null
+  } | null | null,
+  revenue_system_invoices?: {
+    revenue_system_provider: string,
+    revenue_system_external_entity_id?: string | null,
+    sync_status: string,
+    revenue_system_external_entity_type: string,
+    error_message?: string | null
+  }[] | null | null,
+  contract_id?: string | null,
+  contract_custom_fields?: Record<string, string> | null,
+  amendment_id?: string | null,
+  correction_record?: {
+    reason: string,
+    memo: string,
+    corrected_invoice_id: string,
+    corrected_external_invoice?: {
+      billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+      invoice_id?: string | null,
+      issued_at_timestamp?: string | null,
+      external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+      pdf_url?: string | null,
+      tax?: {
+        total_tax_amount?: number | null,
+        total_taxable_amount?: number | null,
+        transaction_id?: string | null
+      } | null,
+      invoiced_total?: number | null,
+      invoiced_sub_total?: number | null,
+      billing_provider_error?: string | null,
+      external_payment_id?: string | null
+    } | null
+  } | null,
+  reseller_royalty?: {
+    reseller_type: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE,
+    netsuite_reseller_id: string,
+    fraction: string,
+    aws_options?: {
+      aws_account_number?: string | null,
+      aws_payer_reference_id?: string | null,
+      aws_offer_id?: string | null
+    } | null,
+    gcp_options?: {
+      gcp_account_id?: string | null,
+      gcp_offer_id?: string | null
+    } | null
+  } | null,
+  billable_status?: billable | unbillable | null,
+  constituent_invoices?: {
+    contract_id: string,
+    invoice_id: string,
+    customer_id: string
+  }[] | null,
+  payer?: {
+    contract_id: string,
+    customer_id: string
+  } | null,
+  regenerated_from_invoice_id?: string | null,
+  breakdown_start_timestamp: string,
+  breakdown_end_timestamp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoicesV1
+
+`invoices.listInvoicesV1`
+
+List invoices
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.invoices.listInvoicesV1({ customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `next_page` | `string` | No | — |
+| `status` | `string` | No | — |
+| `type` | `USAGE \| USAGE_CONSOLIDATED \| SCHEDULED` | No | — |
+| `skip_zero_qty_line_items` | `boolean` | No | — |
+| `sort` | `date_asc \| date_desc` | No | — |
+| `credit_type_id` | `string` | No | — |
+| `contract_id` | `string` | No | — |
+| `starting_on` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `webhook_notification_id` | `string` | No | — |
+| `include_historical_commit_invoices` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  customer_id: string,
+  customer_custom_fields?: Record<string, string> | null,
+  netsuite_sales_order_id?: string | null,
+  salesforce_opportunity_id?: string | null,
+  net_payment_terms_days?: number | null,
+  credit_type: {
+    name: string,
+    id: string
+  },
+  line_items: {
+    name: string,
+    quantity?: number | null,
+    total: number,
+    unit_price?: number | null,
+    list_price?: {
+      rate_type: FLAT | flat | PERCENTAGE | percentage | SUBSCRIPTION | subscription | CUSTOM | custom | TIERED | tiered | TIERED_PERCENTAGE | tiered_percentage,
+      price?: number | null,
+      custom_rate?: Record<string, JsonValue> | null,
+      quantity?: number | null,
+      is_prorated?: boolean | null,
+      tiers?: {
+        size?: number | null,
+        price: number
+      }[] | null,
+      minimum_config?: {
+        minimum: number
+      } | null,
+      pricing_group_values?: Record<string, string> | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null
+    } | null,
+    product_id?: string | null,
+    product_custom_fields?: Record<string, string> | null,
+    product_tags?: string[] | null,
+    product_type?: string | null,
+    type: string,
+    netsuite_item_id?: string | null,
+    is_prorated?: boolean | null,
+    credit_type: {
+      name: string,
+      id: string
+    },
+    starting_at?: string | null,
+    ending_before?: string | null,
+    commit_id?: string | null,
+    applied_commit_or_credit?: {
+      access_type?: SPEND | QUANTITY | null,
+      id: string,
+      type: PREPAID | POSTPAID | CREDIT
+    } | null,
+    commit_custom_fields?: Record<string, string> | null,
+    commit_segment_id?: string | null,
+    commit_type?: string | null,
+    commit_netsuite_sales_order_id?: string | null,
+    commit_netsuite_item_id?: string | null,
+    postpaid_commit?: {
+      id: string
+    } | null,
+    reseller_type?: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE | null,
+    pricing_group_values?: Record<string, string> | null,
+    presentation_group_values?: Record<string, string | null> | null,
+    metadata?: string | null,
+    netsuite_invoice_billing_start?: string | null,
+    netsuite_invoice_billing_end?: string | null,
+    professional_service_id?: string | null,
+    professional_service_custom_fields?: Record<string, string> | null,
+    scheduled_charge_id?: string | null,
+    scheduled_charge_custom_fields?: Record<string, string> | null,
+    subscription_custom_fields?: Record<string, string> | null,
+    subscription_id?: string | null,
+    tier?: {
+      size?: string | null | null,
+      level: number,
+      starting_at: string
+    } | null,
+    discount_id?: string | null,
+    discount_custom_fields?: Record<string, string> | null,
+    origin?: {
+      line_item_id: string,
+      invoice_id: string,
+      customer_id: string,
+      contract_id: string
+    } | null,
+    quantity_consumed?: number | null
+  }[],
+  start_timestamp?: string | null,
+  end_timestamp?: string | null,
+  issued_at?: string | null,
+  created_at?: string | null,
+  status: string,
+  total: number,
+  type: string,
+  external_invoice?: {
+    billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+    invoice_id?: string | null,
+    issued_at_timestamp?: string | null,
+    external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+    pdf_url?: string | null,
+    tax?: {
+      total_tax_amount?: number | null,
+      total_taxable_amount?: number | null,
+      transaction_id?: string | null
+    } | null,
+    invoiced_total?: number | null,
+    invoiced_sub_total?: number | null,
+    billing_provider_error?: string | null,
+    external_payment_id?: string | null
+  } | null | null,
+  revenue_system_invoices?: {
+    revenue_system_provider: string,
+    revenue_system_external_entity_id?: string | null,
+    sync_status: string,
+    revenue_system_external_entity_type: string,
+    error_message?: string | null
+  }[] | null | null,
+  contract_id?: string | null,
+  contract_custom_fields?: Record<string, string> | null,
+  amendment_id?: string | null,
+  correction_record?: {
+    reason: string,
+    memo: string,
+    corrected_invoice_id: string,
+    corrected_external_invoice?: {
+      billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+      invoice_id?: string | null,
+      issued_at_timestamp?: string | null,
+      external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+      pdf_url?: string | null,
+      tax?: {
+        total_tax_amount?: number | null,
+        total_taxable_amount?: number | null,
+        transaction_id?: string | null
+      } | null,
+      invoiced_total?: number | null,
+      invoiced_sub_total?: number | null,
+      billing_provider_error?: string | null,
+      external_payment_id?: string | null
+    } | null
+  } | null,
+  reseller_royalty?: {
+    reseller_type: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE,
+    netsuite_reseller_id: string,
+    fraction: string,
+    aws_options?: {
+      aws_account_number?: string | null,
+      aws_payer_reference_id?: string | null,
+      aws_offer_id?: string | null
+    } | null,
+    gcp_options?: {
+      gcp_account_id?: string | null,
+      gcp_offer_id?: string | null
+    } | null
+  } | null,
+  billable_status?: billable | unbillable | null,
+  constituent_invoices?: {
+    contract_id: string,
+    invoice_id: string,
+    customer_id: string
+  }[] | null,
+  payer?: {
+    contract_id: string,
+    customer_id: string
+  } | null,
+  regenerated_from_invoice_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSpendBreakdownInvoicesV1
+
+`invoices.listSpendBreakdownInvoicesV1`
+
+List spend invoice breakdowns
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.invoices.listSpendBreakdownInvoicesV1({
+	customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+	'Idempotency-Key': 'sample',
+	body: { starting_on: '2026-01-01T00:00:00Z', ending_before: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `include_list_prices` | `boolean` | No | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  starting_on: string,
+  ending_before: string,
+  skip_zero_qty_line_items?: boolean,
+  credit_type_id?: string,
+  sort?: date_asc | date_desc,
+  window_size?: day | none | DAY | NONE | Day | None,
+  group_keys?: string[],
+  group_filters?: Record<string, string[]>,
+  limit?: number,
+  next_page?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  customer_id: string,
+  credit_type: {
+    name: string,
+    id: string
+  },
+  line_items: {
+    name: string,
+    quantity?: number | null,
+    total: number,
+    unit_price?: number | null,
+    list_price?: {
+      rate_type: FLAT | flat | PERCENTAGE | percentage | SUBSCRIPTION | subscription | CUSTOM | custom | TIERED | tiered | TIERED_PERCENTAGE | tiered_percentage,
+      price?: number | null,
+      custom_rate?: Record<string, JsonValue> | null,
+      quantity?: number | null,
+      is_prorated?: boolean | null,
+      tiers?: {
+        size?: number | null,
+        price: number
+      }[] | null,
+      minimum_config?: {
+        minimum: number
+      } | null,
+      pricing_group_values?: Record<string, string> | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null
+    } | null,
+    product_id?: string | null,
+    product_custom_fields?: Record<string, string> | null,
+    product_tags?: string[] | null,
+    product_type?: string | null,
+    type: string,
+    netsuite_item_id?: string | null,
+    is_prorated?: boolean | null,
+    credit_type: {
+      name: string,
+      id: string
+    },
+    starting_at?: string | null,
+    ending_before?: string | null,
+    commit_id?: string | null,
+    applied_commit_or_credit?: {
+      access_type?: SPEND | QUANTITY | null,
+      id: string,
+      type: PREPAID | POSTPAID | CREDIT
+    } | null,
+    commit_custom_fields?: Record<string, string> | null,
+    commit_segment_id?: string | null,
+    commit_type?: string | null,
+    commit_netsuite_sales_order_id?: string | null,
+    commit_netsuite_item_id?: string | null,
+    pricing_group_values?: Record<string, string> | null,
+    presentation_group_values?: Record<string, string | null> | null,
+    subscription_custom_fields?: Record<string, string> | null,
+    subscription_id?: string | null,
+    tier?: {
+      size?: string | null | null,
+      level: number,
+      starting_at: string
+    } | null,
+    origin?: {
+      line_item_id: string,
+      invoice_id: string,
+      customer_id: string,
+      contract_id: string
+    } | null
+  }[],
+  start_timestamp?: string | null,
+  end_timestamp?: string | null,
+  issued_at?: string | null,
+  status: string,
+  type: string,
+  contract_id?: string | null,
+  breakdown_start_timestamp: string,
+  breakdown_end_timestamp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewCustomerEventsV1
+
+`invoices.previewCustomerEventsV1`
+
+Preview events
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.invoices.previewCustomerEventsV1({
+	customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+	'Idempotency-Key': 'sample',
+	body: {
+		events: [{ event_type: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  events: {
+    event_type: string,
+    timestamp?: string,
+    properties?: Record<string, JsonValue>,
+    transaction_id?: string
+  }[],
+  mode?: replace | merge,
+  skip_zero_qty_line_items?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  customer_id: string,
+  customer_custom_fields?: Record<string, string> | null,
+  netsuite_sales_order_id?: string | null,
+  salesforce_opportunity_id?: string | null,
+  net_payment_terms_days?: number | null,
+  credit_type: {
+    name: string,
+    id: string
+  },
+  line_items: {
+    name: string,
+    quantity?: number | null,
+    total: number,
+    unit_price?: number | null,
+    list_price?: {
+      rate_type: FLAT | flat | PERCENTAGE | percentage | SUBSCRIPTION | subscription | CUSTOM | custom | TIERED | tiered | TIERED_PERCENTAGE | tiered_percentage,
+      price?: number | null,
+      custom_rate?: Record<string, JsonValue> | null,
+      quantity?: number | null,
+      is_prorated?: boolean | null,
+      tiers?: {
+        size?: number | null,
+        price: number
+      }[] | null,
+      minimum_config?: {
+        minimum: number
+      } | null,
+      pricing_group_values?: Record<string, string> | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null
+    } | null,
+    product_id?: string | null,
+    product_custom_fields?: Record<string, string> | null,
+    product_tags?: string[] | null,
+    product_type?: string | null,
+    type: string,
+    netsuite_item_id?: string | null,
+    is_prorated?: boolean | null,
+    credit_type: {
+      name: string,
+      id: string
+    },
+    starting_at?: string | null,
+    ending_before?: string | null,
+    commit_id?: string | null,
+    applied_commit_or_credit?: {
+      access_type?: SPEND | QUANTITY | null,
+      id: string,
+      type: PREPAID | POSTPAID | CREDIT
+    } | null,
+    commit_custom_fields?: Record<string, string> | null,
+    commit_segment_id?: string | null,
+    commit_type?: string | null,
+    commit_netsuite_sales_order_id?: string | null,
+    commit_netsuite_item_id?: string | null,
+    postpaid_commit?: {
+      id: string
+    } | null,
+    reseller_type?: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE | null,
+    pricing_group_values?: Record<string, string> | null,
+    presentation_group_values?: Record<string, string | null> | null,
+    metadata?: string | null,
+    netsuite_invoice_billing_start?: string | null,
+    netsuite_invoice_billing_end?: string | null,
+    professional_service_id?: string | null,
+    professional_service_custom_fields?: Record<string, string> | null,
+    scheduled_charge_id?: string | null,
+    scheduled_charge_custom_fields?: Record<string, string> | null,
+    subscription_custom_fields?: Record<string, string> | null,
+    subscription_id?: string | null,
+    tier?: {
+      size?: string | null | null,
+      level: number,
+      starting_at: string
+    } | null,
+    discount_id?: string | null,
+    discount_custom_fields?: Record<string, string> | null,
+    origin?: {
+      line_item_id: string,
+      invoice_id: string,
+      customer_id: string,
+      contract_id: string
+    } | null,
+    quantity_consumed?: number | null
+  }[],
+  start_timestamp?: string | null,
+  end_timestamp?: string | null,
+  issued_at?: string | null,
+  created_at?: string | null,
+  status: string,
+  total: number,
+  type: string,
+  external_invoice?: {
+    billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+    invoice_id?: string | null,
+    issued_at_timestamp?: string | null,
+    external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+    pdf_url?: string | null,
+    tax?: {
+      total_tax_amount?: number | null,
+      total_taxable_amount?: number | null,
+      transaction_id?: string | null
+    } | null,
+    invoiced_total?: number | null,
+    invoiced_sub_total?: number | null,
+    billing_provider_error?: string | null,
+    external_payment_id?: string | null
+  } | null | null,
+  revenue_system_invoices?: {
+    revenue_system_provider: string,
+    revenue_system_external_entity_id?: string | null,
+    sync_status: string,
+    revenue_system_external_entity_type: string,
+    error_message?: string | null
+  }[] | null | null,
+  contract_id?: string | null,
+  contract_custom_fields?: Record<string, string> | null,
+  amendment_id?: string | null,
+  correction_record?: {
+    reason: string,
+    memo: string,
+    corrected_invoice_id: string,
+    corrected_external_invoice?: {
+      billing_provider_type: aws_marketplace | stripe | netsuite | custom | azure_marketplace | quickbooks_online | workday | gcp_marketplace | metronome,
+      invoice_id?: string | null,
+      issued_at_timestamp?: string | null,
+      external_status?: DRAFT | FINALIZED | PAID | PARTIALLY_PAID | UNCOLLECTIBLE | VOID | DELETED | PAYMENT_FAILED | INVALID_REQUEST_ERROR | SKIPPED | SENT | QUEUED | null,
+      pdf_url?: string | null,
+      tax?: {
+        total_tax_amount?: number | null,
+        total_taxable_amount?: number | null,
+        transaction_id?: string | null
+      } | null,
+      invoiced_total?: number | null,
+      invoiced_sub_total?: number | null,
+      billing_provider_error?: string | null,
+      external_payment_id?: string | null
+    } | null
+  } | null,
+  reseller_royalty?: {
+    reseller_type: AWS | AWS_PRO_SERVICE | GCP | GCP_PRO_SERVICE,
+    netsuite_reseller_id: string,
+    fraction: string,
+    aws_options?: {
+      aws_account_number?: string | null,
+      aws_payer_reference_id?: string | null,
+      aws_offer_id?: string | null
+    } | null,
+    gcp_options?: {
+      gcp_account_id?: string | null,
+      gcp_offer_id?: string | null
+    } | null
+  } | null,
+  billable_status?: billable | unbillable | null,
+  constituent_invoices?: {
+    contract_id: string,
+    invoice_id: string,
+    customer_id: string
+  }[] | null,
+  payer?: {
+    contract_id: string,
+    customer_id: string
+  } | null,
+  regenerated_from_invoice_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regenerateInvoiceV1
+
+`invoices.regenerateInvoiceV1`
+
+Regenerate an invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.invoices.regenerateInvoiceV1({
+	'Idempotency-Key': 'sample',
+	body: { id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## voidInvoiceV1
+
+`invoices.voidInvoiceV1`
+
+Void an invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.invoices.voidInvoiceV1({
+	'Idempotency-Key': 'sample',
+	body: { id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

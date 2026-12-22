@@ -6,6 +6,10 @@ const REGION_DOMAIN = {
 	jp: 'jp',
 	ca: 'ca',
 	cn: 'com.cn',
+	sa: 'sa',
+	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 } as const;
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoRecruitRegion, string> = {
@@ -16,6 +20,10 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoRecruitRegion, string> = {
 	jp: 'accounts.zoho.jp',
 	ca: 'accounts.zohocloud.ca',
 	cn: 'accounts.zoho.com.cn',
+	sa: 'accounts.zoho.sa',
+	uk: 'accounts.zoho.uk',
+	ae: 'accounts.zoho.ae',
+	sg: 'accounts.zoho.sg',
 };
 
 export function zohorecruitRegionFromApiDomain(

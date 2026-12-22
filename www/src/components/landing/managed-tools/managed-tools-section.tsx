@@ -2,7 +2,6 @@ import Link from 'next/link';
 
 import { IntegrationLogo } from '@/components/integrations/integration-logo';
 import {
-	CREDITS_PER_USD,
 	creditsInUsd,
 	MANAGED_TOOLS,
 	MONTHLY_FREE_CREDITS,
@@ -37,17 +36,17 @@ export function ManagedToolsSection() {
 					<ul className="mt-6 grid max-w-xl grid-cols-1 gap-2 text-[14px] text-foreground sm:grid-cols-3">
 						<li className="rounded-md border border-foreground/10 bg-card px-3 py-2.5">
 							<span className="block text-[18px] font-medium">
-								{MONTHLY_FREE_CREDITS}
+								{MONTHLY_FREE_CREDITS.toLocaleString('en')}
 							</span>
 							<span className="text-muted-foreground">
 								free credits a month
 							</span>
 						</li>
 						<li className="rounded-md border border-foreground/10 bg-card px-3 py-2.5">
-							<span className="block text-[18px] font-medium">
-								$1 = {CREDITS_PER_USD}
+							<span className="block text-[18px] font-medium">$1.50</span>
+							<span className="text-muted-foreground">
+								per 1,000 after that
 							</span>
-							<span className="text-muted-foreground">credits after that</span>
 						</li>
 						<li className="rounded-md border border-foreground/10 bg-card px-3 py-2.5">
 							<span className="block text-[18px] font-medium">Roll over</span>

@@ -1,6 +1,6 @@
 # @corsair-dev/garmin
 
-Read your own Garmin Connect activities, sleep, heart rate, HRV, stress, Body Battery, steps, weight and nutrition through the Garmin Connect Personal API (28 operations).
+Read Garmin Connect activities, sleep, heart rate, HRV, stress, Body Battery, steps, weight and nutrition, with a Personal API key (28 operations) or by signing in with Garmin (data Garmin sends to Corsair Hub after each sync).
 
 ## Install
 
@@ -34,6 +34,8 @@ pnpm add @corsair-dev/garmin
 | `spo2.getDaily` | `garmin.api.spo2.getDaily` | `read` | Returns daily SpO2 readings data for a given calendar date. |
 | `steps.listDaily` | `garmin.api.steps.listDaily` | `read` | Get daily steps data for a date range, up to a maximum of 28 days. |
 | `stress.listDaily` | `garmin.api.stress.listDaily` | `read` | Get daily stress data for a date range, up to a maximum of 28 days. |
+| `summaries.list` | `garmin.api.summaries.list` | `read` | Reads Garmin data for an account that signed in with Garmin, newest first. Garmin sends each summary to Corsair after the user's watch or phone app syncs, so the data covers only the time since the user connected Garmin to Corsair; older history can't be fetched, and a new day's data appears only after the next sync. Pick `type` by the question: `sleeps` for sleep duration, stages and sleep score; `dailies` for steps, calories, resting heart rate, intensity minutes, stress averages and Body Battery; `epochs` for 15-minute activity slices through the day; `stressDetails` for stress and Body Battery through the day; `hrv` for overnight heart rate variability; `pulseox` for blood oxygen (SpO2); `allDayRespiration` for breathing rate; `bodyComps` for weight, BMI and body fat; `userMetrics` for VO2 max and fitness age; `healthSnapshot` for Health Snapshot sessions; `bloodPressures`, `skinTemp`, `nutrition`, `hydration` and `breathingVariations` for those readings; `activities` for workouts such as runs, rides, swims and strength sessions (distance, duration, heart rate, pace); `activityDetails` for each workout's per-sample data (heart rate, GPS, pace over time); `manuallyUpdatedActivities` for workouts the user entered or edited by hand; `moveIQActivities` for activities the device detected on its own; `mct` for menstrual cycle tracking (cycle day, phase, predicted cycle and period length). `startDate` and `endDate` take YYYY-MM-DD or an ISO time. Up to `limit` records a page (50 by default, 200 at most; a page of large records can hold fewer); while `nextCursor` isn't null, pass it back as `cursor`, with the same `type` and dates, for the next page. Each record is Garmin's summary with its `summaryType`. An empty answer carries a `note` on when data arrives. Credit Garmin as the source when you use this data. Personal API key accounts use the other Garmin operations instead. |
+| `summaries.status` | `garmin.api.summaries.status` | `read` | Shows what Garmin has sent Corsair for an account that signed in with Garmin: the Garmin user id, the data the user agreed to share (`permissions`), when Garmin last sent data (`lastPushAt`) and, per summary type, how many records there are and the oldest and newest. Use it to explain missing data: Garmin's data starts when the user connects and arrives after each device sync, and a `note` says so when nothing has arrived or some data isn't shared. Credit Garmin as the source. Personal API key accounts use the other Garmin operations instead. |
 | `userSettings.get` | `garmin.api.userSettings.get` | `read` | Retrieve the user profile settings. |
 | `vo2Max.listDaily` | `garmin.api.vo2Max.listDaily` | `read` | Get daily VO2 Max data for the given time range. |
 | `weight.listEntries` | `garmin.api.weight.listEntries` | `read` | Retrieve all weight entries for a specified date range up to a maximum of 364 days. |
@@ -43,7 +45,7 @@ pnpm add @corsair-dev/garmin
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key, OAuth 2.0, Managed OAuth (default API key). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

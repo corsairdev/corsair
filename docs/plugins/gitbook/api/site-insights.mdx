@@ -1,0 +1,208 @@
+---
+title: "GitBook API: Site Insights"
+sidebarTitle: "Site Insights"
+description: "GitBook API reference for Site Insights: 3 `gitbook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GitBook API reference](/plugins/gitbook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aggregateSiteEvents
+
+`siteInsights.aggregateSiteEvents`
+
+Query a site's analytics events
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.siteInsights.aggregateSiteEvents({
+	organizationId: 'sample',
+	siteId: 'sample',
+	body: { range: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `siteId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  select?: JsonValue[],
+  where?: {
+    operator?: in | notIn | greaterThan | greaterThanOrEqual | lessThan | lessThanOrEqual
+  }[],
+  groupBy?: JsonValue[],
+  order?: {
+    by: JsonValue,
+    direction: asc | desc
+  },
+  range: JsonValue,
+  limit?: number,
+  includeSearchRankTrackingStart?: boolean,
+  includeSearchResultsTrackingStart?: boolean,
+  includeLowSearchResultPages?: boolean,
+  page?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `searchRankTrackingStart` | `string \| null` | No | — |
+| `searchResultsTrackingStart` | `string \| null` | No | — |
+| `lowSearchResultPages` | `object[] \| null` | No | — |
+| `columns` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lowSearchResultPages full type">
+
+```text
+{
+  query?: string | null,
+  page?: {
+    space?: string | null,
+    page?: string | null
+  } | null,
+  medianPosition?: number | null,
+  otherPagesCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSiteVisitorSegments
+
+`siteInsights.listSiteVisitorSegments`
+
+List a site visitor segments
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.siteInsights.listSiteVisitorSegments({ organizationId: 'sample', siteId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `siteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  title?: string | null,
+  claims?: JsonValue | null,
+  events?: number | null,
+  visitors?: number | null,
+  sessions?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackEventsInSiteById
+
+`siteInsights.trackEventsInSiteById`
+
+Track site events
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.siteInsights.trackEventsInSiteById({
+	organizationId: 'sample',
+	siteId: 'sample',
+	body: {
+		events: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `siteId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  events: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---

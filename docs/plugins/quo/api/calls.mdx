@@ -1,0 +1,382 @@
+---
+title: "Quo API: Calls"
+sidebarTitle: "Calls"
+description: "Quo API reference for Calls: 5 `quo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Quo API reference](/plugins/quo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCall
+
+`calls.getCall`
+
+Get a call by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.calls.getCall({
+	callId: '123',
+	include: ['summary'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `include` | `(summary \| voicemail)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  phoneNumberId: string | null,
+  actorId: string,
+  direction: incoming | outgoing,
+  status: queued | initiated | ringing | in-progress | completed | busy | failed | no-answer | canceled | missed | answered | forwarded | abandoned,
+  participants: {
+    phoneNumber: string,
+    actorId: string | null
+  }[],
+  answeredAt: string | null,
+  answeredBy: string | null,
+  initiatedBy: string | null,
+  completedAt: string | null,
+  createdAt: string,
+  updatedAt: string | null,
+  callRoute: string | null,
+  duration: number,
+  forwardedFrom: string | null,
+  forwardedTo: string | null,
+  aiHandled: string | null,
+  summary?: {
+    status: absent | in-progress | completed | failed,
+    type: human | agent | null,
+    summary: string[] | null,
+    nextSteps: string[] | null,
+    jobs: {
+      icon: string,
+      name: string,
+      result: {
+        data: {
+          name: string,
+          value: string | number | boolean
+        }[]
+      }
+    }[] | null,
+    title: string | null
+  },
+  voicemail?: {
+    id: string,
+    status: completed | in-progress,
+    duration: number | null,
+    recordingUrl: string | null,
+    transcript: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCallRecordings
+
+`calls.getCallRecordings`
+
+List recordings for a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.calls.getCallRecordings({ callId: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: absent | completed | deleted | failed | in-progress | paused | processing | stopped | stopping,
+  startTime: string,
+  duration: number | null,
+  url: string | null,
+  type: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCallTags
+
+`calls.getCallTags`
+
+List tags for a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.calls.getCallTags({ callId: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  emoji: string | null,
+  color: string | null,
+  description: string | null,
+  source: ai | manual,
+  phoneNumberId: string,
+  appliedBy: string | null,
+  appliedAt: string,
+  archivedAt: string | null,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCallTranscripts
+
+`calls.getCallTranscripts`
+
+List transcripts for a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.calls.getCallTranscripts({ callId: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recordingId: string,
+  status: absent | in-progress | completed | failed,
+  startTime: string,
+  createdAt: string,
+  duration: number,
+  dialogue: {
+    content: string,
+    start: number,
+    end: number,
+    identifier: string | null,
+    actorId: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCalls
+
+`calls.listCalls`
+
+List calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.calls.listCalls({
+	include: ['summary'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(summary \| voicemail)[]` | No | — |
+| `phoneNumberId` | `string` | No | — |
+| `actorId` | `string` | No | — |
+| `participant` | `string \| object` | No | — |
+| `direction` | `incoming \| outgoing` | No | — |
+| `status` | `queued \| initiated \| ringing \| in-progress \| completed \| busy \| failed \| no-answer \| canceled \| missed \| answered \| forwarded \| abandoned \| object` | No | — |
+| `createdAt` | `object` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="participant full type">
+
+```text
+string | {
+  in: string[]
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+queued | initiated | ringing | in-progress | completed | busy | failed | no-answer | canceled | missed | answered | forwarded | abandoned | {
+  in: (queued | initiated | ringing | in-progress | completed | busy | failed | no-answer | canceled | missed | answered | forwarded | abandoned)[]
+}
+```
+</Accordion>
+
+<Accordion title="createdAt full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  phoneNumberId: string | null,
+  actorId: string,
+  direction: incoming | outgoing,
+  status: queued | initiated | ringing | in-progress | completed | busy | failed | no-answer | canceled | missed | answered | forwarded | abandoned,
+  participants: {
+    phoneNumber: string,
+    actorId: string | null
+  }[],
+  answeredAt: string | null,
+  answeredBy: string | null,
+  initiatedBy: string | null,
+  completedAt: string | null,
+  createdAt: string,
+  updatedAt: string | null,
+  callRoute: string | null,
+  duration: number,
+  forwardedFrom: string | null,
+  forwardedTo: string | null,
+  aiHandled: string | null,
+  summary?: {
+    status: absent | in-progress | completed | failed,
+    type: human | agent | null,
+    summary: string[] | null,
+    nextSteps: string[] | null,
+    jobs: {
+      icon: string,
+      name: string,
+      result: {
+        data: {
+          name: string,
+          value: string | number | boolean
+        }[]
+      }
+    }[] | null,
+    title: string | null
+  },
+  voicemail?: {
+    id: string,
+    status: completed | in-progress,
+    duration: number | null,
+    recordingUrl: string | null,
+    transcript: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

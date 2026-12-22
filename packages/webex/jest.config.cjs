@@ -45,6 +45,7 @@ module.exports = {
 	},
 	moduleNameMapper: {
 		'^corsair$': '<rootDir>/../corsair/index.ts',
+		'^corsair/hub$': '<rootDir>/../corsair/hub.ts',
 		'^corsair/core$': '<rootDir>/../corsair/core.ts',
 		'^corsair/http$': '<rootDir>/../corsair/http.ts',
 		'^corsair/orm$': '<rootDir>/../corsair/orm.ts',

@@ -1,0 +1,194 @@
+---
+title: "Lark API: Attendance Corrections"
+sidebarTitle: "Attendance Corrections"
+description: "Lark API reference for Attendance Corrections: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attendanceCorrections.create`
+
+Notify of Correction Request Submission / Notify Correction Request Submission. For the companies that only use the Lark attendance system without the Lark approval system, the correction approval data initiated in the tripartite system can be written in the Lark attendance system through this API. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.attendanceCorrections.create({
+	employee_type: 'employee_id',
+	user_id: 'abd754f7',
+	remedy_date: 20210701,
+	punch_no: 0,
+	work_type: 1,
+	remedy_time: '2021-07-01 08:00',
+	reason: 'Forget about attendance',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | Type of employee ID for user_id in request body and in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `user_id` | `string` | Yes | User ID |
+| `remedy_date` | `number` | Yes | Correction date |
+| `punch_no` | `number` | Yes | The punch in/off No., 0: the first punch in/off, 1: the second punch in/off, 2: the third punch in/off, and fill in 0 for free shift |
+| `work_type` | `number` | Yes | On duty/off duty, 1: on duty, 2: off duty, and fill in 0 for free shift |
+| `approval_id` | `string` | No | Approval ID |
+| `remedy_time` | `string` | Yes | Correction time in the format of yyyy-MM-dd HH:mm |
+| `status` | `number` | No | Correction status - `0`: Under review - `2`: Approved - `3`: Canceled - `4`: Revoked after approval |
+| `reason` | `string` | Yes | Correction reason |
+| `time` | `string` | No | Correction time, with the timestamp accurate to seconds |
+| `time_zone` | `string` | No | Time zone of the attendance group at the time of correction |
+| `create_time` | `string` | No | Correction initiation time, with the timestamp accurate to seconds |
+| `update_time` | `string` | No | Time of correction status updates, with the timestamp accurate to seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_remedy` | `object \| null` | No | Correction approval information |
+
+<AccordionGroup>
+<Accordion title="user_remedy full type">
+
+```text
+{
+  user_id?: string | null,
+  remedy_date?: number | null,
+  punch_no?: number | null,
+  work_type?: number | null,
+  approval_id?: string | null,
+  remedy_time?: string | null,
+  status?: number | null,
+  reason?: string | null,
+  time?: string | null,
+  time_zone?: string | null,
+  create_time?: string | null,
+  update_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attendanceCorrections.list`
+
+Get Correction Records / Get Users’ Correction Records. Obtains correction records of authorized employees. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceCorrections.list({
+	employee_type: 'employee_id',
+	user_ids: ['abd754f7'],
+	check_time_from: '1566641088',
+	check_time_to: '1592561088',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | Type of employee ID for user_ids in request body and user_id in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `user_ids` | `string[]` | Yes | employee_no or employee_id list |
+| `check_time_from` | `string` | Yes | The start time of the check, with the timestamp accurate to seconds |
+| `check_time_to` | `string` | Yes | The end time of the check, with the timestamp accurate to seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_remedys` | `object[] \| null` | No | Correction record list |
+
+<AccordionGroup>
+<Accordion title="user_remedys full type">
+
+```text
+{
+  user_id?: string | null,
+  remedy_date?: number | null,
+  punch_no?: number | null,
+  work_type?: number | null,
+  approval_id?: string | null,
+  remedy_time?: string | null,
+  status?: number | null,
+  reason?: string | null,
+  time?: string | null,
+  time_zone?: string | null,
+  create_time?: string | null,
+  update_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllowed
+
+`attendanceCorrections.listAllowed`
+
+Get Allowed Correction Time / Get Users’ Allowed Correction Time. Obtains the number of punch in/off the user can correct for a given day. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceCorrections.listAllowed({ employee_type: 'employee_id', user_id: 'abd754f7', remedy_date: 20210104 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | Type of employee ID for user_id in request body and in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `user_id` | `string` | Yes | User ID |
+| `remedy_date` | `number` | Yes | Correction date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_allowed_remedys` | `object[] \| null` | No | Time allowing for user's correction |
+
+<AccordionGroup>
+<Accordion title="user_allowed_remedys full type">
+
+```text
+{
+  user_id?: string | null,
+  remedy_date?: number | null,
+  is_free_punch?: boolean | null,
+  punch_no?: number | null,
+  work_type?: number | null,
+  punch_status?: string | null,
+  normal_punch_time?: string | null,
+  remedy_start_time?: string | null,
+  remedy_end_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

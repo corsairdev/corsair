@@ -123,7 +123,10 @@ export type DisconnectInput = {
 	 * endpoint (`oauthConfig.revokeUrl`, or one core knows, as Google's). Skipped
 	 * while another account in the tenant is, or could be, the same login. Only
 	 * the tenant is checked: a caller whose tenants or deployments can share a
-	 * login checks those first. Best effort: the result counts how it went.
+	 * login checks those first. A plugin with a `revokeAccount` hook (HighLevel's
+	 * app uninstall) runs that instead, before each account is deleted, and
+	 * decides itself whether another account needs the grant. Best effort: the
+	 * result counts how it went.
 	 */
 	revoke?: boolean;
 };

@@ -44,8 +44,17 @@ export async function tryGetStoredKey(
 export type TikTokAdsCallContext = {
 	tenantId?: string;
 	key: string;
+	/** Set by core on endpoint calls; `managed` tokens can't be refreshed, only reconnected. */
+	authType?: string;
 	options: { baseUrl?: string };
 };
+
+/**
+ * Return codes for a token TikTok no longer accepts: expired (40102), empty
+ * (40104), invalid or revoked (40105). A managed token has no refresh token,
+ * so the only way back is to connect again.
+ */
+const TOKEN_GONE_CODES = new Set([40102, 40104, 40105]);
 
 /**
  * Path values are ids and names. Core's default encodeURI keeps `/` and `..`,
@@ -84,6 +93,9 @@ export type TikTokAdsRequest = {
 };
 
 function configuredBaseUrl(ctx: TikTokAdsCallContext): string | undefined {
+	// A managed token is Corsair's app grant, not the deployment's own key, so
+	// it only ever goes to TikTok, whatever proxy the deployment configured.
+	if (ctx.authType === 'managed') return undefined;
 	return (ctx.tenantId ?? 'default') === 'default'
 		? ctx.options.baseUrl?.trim()
 		: undefined;
@@ -240,6 +252,20 @@ export async function makeTikTokAdsRequest(
 		const answer = jsonInBinary(result) ?? result;
 		const code = tiktokAdsReturnCode(answer);
 		if (code !== undefined && !TIKTOKADS_SUCCESS_CODES.has(code)) {
+			// TikTok answers HTTP 200 here, so core never sees a 401 and would keep
+			// reusing the dead token; ask for a reconnect instead, reads and writes alike.
+			if (ctx.authType === 'managed' && TOKEN_GONE_CODES.has(code)) {
+				throw new AuthMissingError(
+					'tiktokads',
+					'managed',
+					`TikTok Ads refused the stored access token (code ${code}); reconnect TikTok Ads.`,
+					{
+						connectUrl: null,
+						tenantId: ctx.tenantId ?? null,
+						reason: 'revoked',
+					},
+				);
+			}
 			throw new ApiError(
 				requestOptions,
 				{
@@ -254,6 +280,7 @@ export async function makeTikTokAdsRequest(
 		}
 		return answer;
 	} catch (error) {
+		if (error instanceof AuthMissingError) throw error;
 		if (error instanceof ApiError) {
 			throw withoutRequestData(
 				error,

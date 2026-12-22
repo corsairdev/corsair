@@ -62,9 +62,17 @@ export function createSophosCentralOperation<
 		const pathParameters: Record<string, string> = {};
 		const query: Record<string, unknown> = {};
 		const body: Record<string, unknown> = {};
+		// `unknown` because the whole-body field is a provider map (policy settings by setting key) whose
+		// value types vary per key; the input schema has already validated it.
+		let wholeBody: unknown;
 		for (const field of fields) {
 			const value = parsed.data[field.name];
 			if (value === undefined) continue;
+			if (field.name === operation.bodyField) {
+				// The field is the whole request body, such as a settings map.
+				wholeBody = value;
+				continue;
+			}
 			switch (field.in) {
 				case 'path':
 					pathParameters[field.wire] = String(value);
@@ -82,6 +90,17 @@ export function createSophosCentralOperation<
 		}
 		if (id === 'endpointGroups.update' && Object.keys(body).length === 0)
 			throw new Error('Set a new endpoint group name or description');
+		const sent = operation.bodyField ? wholeBody : body;
+		if (
+			operation.method === 'PATCH' &&
+			(sent === undefined ||
+				(typeof sent === 'object' &&
+					sent !== null &&
+					Object.keys(sent).length === 0))
+		)
+			throw new Error(
+				`Set at least one field to change for SophosCentral ${id}`,
+			);
 		const { invalidateSophosCentralToken } = ctx as SophosCentralContext & {
 			invalidateSophosCentralToken?: (token: string) => Promise<void>;
 		};
@@ -92,19 +111,35 @@ export function createSophosCentralOperation<
 				path: operation.path,
 				pathParameters,
 				query,
-				body: operation.request === 'json' ? body : undefined,
+				body: operation.request === 'json' ? sent : undefined,
 			},
 			invalidateSophosCentralToken,
 		);
+		const output =
+			result.body === undefined
+				? undefined
+				: getSophosCentralProviderSchema(operation).safeParse(result.body);
+		const outcomesMissing =
+			id === 'endpoints.updateIsolationMany' &&
+			output?.success === true &&
+			!Array.isArray((output.data as { items?: unknown }).items) &&
+			!Array.isArray((output.data as { errors?: unknown }).errors);
+		if (output?.success && !outcomesMissing) return output.data;
+		if (id === 'endpoints.updateIsolation')
+			throw new Error(
+				`Sophos Central accepted the isolation change (HTTP ${result.status}) but its reply did not include the requested state. Check the endpoint with endpoints.getIsolation before sending it again.`,
+			);
+		if (id === 'endpoints.updateIsolationMany')
+			// The per-endpoint results are the only record of which endpoints Sophos
+			// rejected, so a bare `{ ok: true }` would hide them.
+			throw new Error(
+				`Sophos Central accepted the isolation request (HTTP ${result.status}) but its per-endpoint results could not be read. Check each endpoint with endpoints.getIsolation before sending it again.`,
+			);
 		if (result.body === undefined || operation.response === 'empty')
 			return { ok: true, status: result.status };
-		const output = getSophosCentralProviderSchema(operation).safeParse(
-			result.body,
-		);
-		if (output.success) return output.data;
 		if (operation.method !== 'GET') return { ok: true, status: result.status };
 		throw new Error(
-			`SophosCentral ${id} response did not match its documented schema: ${describeIssues(id, output.error.issues, 'output')}`,
+			`SophosCentral ${id} response did not match its documented schema: ${output?.error ? describeIssues(id, output.error.issues, 'output') : 'no body'}`,
 		);
 	};
 	return endpoint as SophosCentralOperationEndpoint<Id>;

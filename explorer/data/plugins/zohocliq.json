@@ -5,11 +5,13 @@
   "npmPackageName": "@corsair-dev/zohocliq",
   "authTypes": ["oauth_2"],
   "defaultAuthType": "oauth_2",
+  "recommendedAuth": "oauth_2",
   "counts": {
     "api": 187,
     "webhooks": 1,
     "db": 0
   },
+  "category": "chat",
   "auth": [
     {
       "authType": "oauth_2",
@@ -29,7 +31,7 @@
     {
       "path": "zohocliq.api.attachments.downloadFile",
       "shortPath": "attachments.downloadFile",
-      "description": "Download an attachment file.",
+      "description": "Download an attachment file. A file over the inline limit (about 700 KB, so most phone photos) comes back without its content: contentOmitted \"over_limit\", or a fileId where the host keeps large files. Zoho Cliq has no API for an attachment's thumbnail or a smaller copy, so a large photo cannot be previewed smaller here.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -85,7 +87,19 @@
             "key": "fileId",
             "optional": true,
             "type": "string",
-            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
           }
         ]
       }
@@ -222,14 +236,14 @@
           {
             "key": "from_time",
             "optional": true,
-            "type": "number",
-            "description": "Start of the time range.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Epoch milliseconds"
+            "type": "number | string",
+            "description": "Start of the time range.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Epoch milliseconds. Corsair also takes an ISO 8601 date or date-time (for example <code>2026-12-15T00:00:00Z</code>) and sends it as epoch milliseconds; a date-time without an offset is read as UTC."
           },
           {
             "key": "to_time",
             "optional": true,
-            "type": "number",
-            "description": "End of the time range.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Epoch milliseconds"
+            "type": "number | string",
+            "description": "End of the time range.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Epoch milliseconds. Corsair also takes an ISO 8601 date or date-time (for example <code>2026-12-15T00:00:00Z</code>) and sends it as epoch milliseconds; a date-time without an offset is read as UTC."
           },
           {
             "key": "limit",
@@ -6321,14 +6335,14 @@
           {
             "key": "from_time",
             "optional": true,
-            "type": "number",
-            "description": "<ul> <li>Return mentions created after this epoch time (ms).</li> <li>By default, mentions from the last 30 days are returned.</li> <li>If both <code>from_time</code> and <code>to_time</code> are provided, the API will return mentions created within that time range.</li> </ul> <b>Example:</b> 1622217600000 (June 1, 2021 12:00:00 AM GMT)."
+            "type": "number | string",
+            "description": "<ul> <li>Return mentions created after this epoch time (ms).</li> <li>By default, mentions from the last 30 days are returned.</li> <li>If both <code>from_time</code> and <code>to_time</code> are provided, the API will return mentions created within that time range.</li> </ul> <b>Example:</b> 1622217600000 (June 1, 2021 12:00:00 AM GMT). Corsair also takes an ISO 8601 date or date-time (for example <code>2026-12-15T00:00:00Z</code>) and sends it as epoch milliseconds; a date-time without an offset is read as UTC."
           },
           {
             "key": "to_time",
             "optional": true,
-            "type": "number",
-            "description": "<ul> <li>Return mentions created before this epoch time (ms).</li> <li>By default, mentions up to the current time are returned.</li> <li>If both <code>from_time</code> and <code>to_time</code> are provided, the API will return mentions created within that time range.</li> </ul> <b>Example:</b> 1624809600000 (July 1, 2021 12:00:00 AM GMT)."
+            "type": "number | string",
+            "description": "<ul> <li>Return mentions created before this epoch time (ms).</li> <li>By default, mentions up to the current time are returned.</li> <li>If both <code>from_time</code> and <code>to_time</code> are provided, the API will return mentions created within that time range.</li> </ul> <b>Example:</b> 1624809600000 (July 1, 2021 12:00:00 AM GMT). Corsair also takes an ISO 8601 date or date-time (for example <code>2026-12-15T00:00:00Z</code>) and sends it as epoch milliseconds; a date-time without an offset is read as UTC."
           },
           {
             "key": "limit",
@@ -7073,7 +7087,7 @@
     {
       "path": "zohocliq.api.messages.list",
       "shortPath": "messages.list",
-      "description": "Search Messages in Zoho Cliq.",
+      "description": "Search messages in Zoho Cliq by text, chat, sender, file and time range. from_time and to_time take epoch milliseconds or an ISO 8601 date-time; pass next_token back as returned for the next page.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -7093,8 +7107,8 @@
           {
             "key": "next_token",
             "optional": true,
-            "type": "number",
-            "description": "Pagination cursor returned from a previous response. Pass the <code>next_token</code> value exactly as received to fetch the next page. This value is a 64-bit integer cursor."
+            "type": "string | number",
+            "description": "Pagination cursor returned from a previous response. Pass the <code>next_token</code> value exactly as received to fetch the next page. Zoho documents a 64-bit integer cursor but sends it as a string; either form is accepted."
           },
           {
             "key": "from_user_ids",
@@ -7153,14 +7167,14 @@
           {
             "key": "from_time",
             "optional": true,
-            "type": "string",
-            "description": "Start of the date range for the search. Accepts epoch time in milliseconds (Long) or <a href=\"https://en.wikipedia.org/wiki/ISO_8601\" target=\"_blank\">ISO 8601</a> format (e.g., 2024-01-01T00:00:00Z). Messages sent at or after this time will be included in the results."
+            "type": "number | string",
+            "description": "Start of the date range for the search, in epoch milliseconds (for example <code>1797292800000</code>). Corsair also takes an ISO 8601 date or date-time (for example <code>2026-12-15T00:00:00Z</code>) and sends it as epoch milliseconds; a date-time without an offset is read as UTC. Messages sent at or after this time will be included in the results."
           },
           {
             "key": "to_time",
             "optional": true,
-            "type": "string",
-            "description": "End of the date range for the search. Accepts epoch time in milliseconds (Long) or <a href=\"https://en.wikipedia.org/wiki/ISO_8601\" target=\"_blank\">ISO 8601</a> format (e.g., 2024-01-01T00:00:00Z). Note: from_time must be earlier than to_time, otherwise the request fails."
+            "type": "number | string",
+            "description": "End of the date range for the search, in epoch milliseconds (for example <code>1797292800000</code>). Corsair also takes an ISO 8601 date or date-time (for example <code>2026-12-15T00:00:00Z</code>) and sends it as epoch milliseconds; a date-time without an offset is read as UTC. Note: from_time must be earlier than to_time, otherwise the request fails."
           },
           {
             "key": "file_name",
@@ -7224,8 +7238,8 @@
           {
             "key": "next_token",
             "optional": true,
-            "type": "number | null",
-            "description": "Pass this in the next request to fetch the following page of results. Absent when there are no more results."
+            "type": "string | number | null",
+            "description": "Pass this in the next request to fetch the following page of results. Absent when there are no more results. Zoho documents a 64-bit integer but sends it as a string."
           },
           {
             "key": "matched_search_value",
@@ -9330,14 +9344,14 @@
           {
             "key": "from_time",
             "optional": true,
-            "type": "string",
-            "description": "<ul> <li>Lower bound timestamp for the time the message was starred.</li> <li>Accepts epoch milliseconds (for example, <code>1704067200000</code>) or <a href=\"https://en.wikipedia.org/wiki/ISO_8601\" target=\"_blank\">ISO 8601</a> datetime strings (for example, <code>2024-01-01T00:00:00Z</code>).</li> <li>Only messages starred at or after this time will be included in the results.</li> <li>If omitted, there is no lower time limit on the messages returned.</li> </ul>"
+            "type": "number | string",
+            "description": "<ul> <li>Lower bound timestamp for the time the message was starred.</li> <li>Accepts epoch milliseconds (for example, <code>1704067200000</code>) or <a href=\"https://en.wikipedia.org/wiki/ISO_8601\" target=\"_blank\">ISO 8601</a> datetime strings (for example, <code>2024-01-01T00:00:00Z</code>).</li> <li>Only messages starred at or after this time will be included in the results.</li> <li>If omitted, there is no lower time limit on the messages returned.</li> </ul> Corsair also takes an ISO 8601 date or date-time (for example <code>2026-12-15T00:00:00Z</code>) and sends it as epoch milliseconds; a date-time without an offset is read as UTC."
           },
           {
             "key": "to_time",
             "optional": true,
-            "type": "string",
-            "description": "<ul> <li>Upper bound timestamp for the time the message was starred.</li> <li>Accepts epoch milliseconds (for example, <code>1735689599999</code>) or <a href=\"https://en.wikipedia.org/wiki/ISO_8601\" target=\"_blank\">ISO 8601</a> datetime strings (for example, <code>2024-12-31T23:59:59Z</code>).</li> <li>Only messages starred at or before this time will be included in the results.</li> <li>If omitted, there is no upper time limit on the messages returned.</li> </ul>"
+            "type": "number | string",
+            "description": "<ul> <li>Upper bound timestamp for the time the message was starred.</li> <li>Accepts epoch milliseconds (for example, <code>1735689599999</code>) or <a href=\"https://en.wikipedia.org/wiki/ISO_8601\" target=\"_blank\">ISO 8601</a> datetime strings (for example, <code>2024-12-31T23:59:59Z</code>).</li> <li>Only messages starred at or before this time will be included in the results.</li> <li>If omitted, there is no upper time limit on the messages returned.</li> </ul> Corsair also takes an ISO 8601 date or date-time (for example <code>2026-12-15T00:00:00Z</code>) and sends it as epoch milliseconds; a date-time without an offset is read as UTC."
           },
           {
             "key": "limit",
@@ -10199,6 +10213,5 @@
       "usageExample": "zohocliq({\n    webhookHooks: {\n        extensions: {\n            invoked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     }
   ],
-  "db": [],
-  "category": "chat"
+  "db": []
 }

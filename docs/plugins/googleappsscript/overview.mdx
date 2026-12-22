@@ -6,7 +6,7 @@ description: "Manage Apps Script projects, deployment versions, and executions t
 
 Use **Google Apps Script** through Corsair: one client, typed API calls.
 
-The default scopes cover project, deployment, process and metric calls. To run a function, set scopes to the default scopes plus all OAuth scopes used by the deployed script. The scopes option replaces the defaults. Supply its API executable deployment ID as scriptId for deployments created in the current editor. Updating project content replaces the existing files, so send the complete project including its appsscript manifest. Triggers are part of the script runtime and the REST API has no event subscription methods.
+Each person turns on the Apps Script API once at https://script.google.com/home/usersettings before the first call, or Google refuses it. The default scopes cover project, deployment, process and metric calls, and Corsair's one-click sign-in (`managed`) asks for exactly those. Running a function needs your own OAuth client (`oauth_2`), from the same Google Cloud project as the script. To run one, set scopes to the default scopes plus all OAuth scopes used by the deployed script. The scopes option replaces the defaults. Supply its API executable deployment ID as scriptId for deployments created in the current editor. Updating project content replaces the existing files, so send the complete project including its appsscript manifest. Triggers are part of the script runtime and the REST API has no event subscription methods.
 
 **What you get:**
 
@@ -46,7 +46,9 @@ import { googleappsscript } from '@corsair-dev/googleappsscript';
 
 export const corsair = createCorsair({
 	plugins: [
-		googleappsscript(),
+		googleappsscript({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -64,18 +66,7 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
-
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Google Apps Script OAuth app.
-
-```ts
-googleappsscript()
-```
-
-More: [OAuth 2.0](/concepts/oauth)
-
-</Tab>
-<Tab title="Managed OAuth">
+<Tab title="Managed OAuth (Recommended)">
 
 No setup required. Corsair hosts the OAuth app for **Google Apps Script** — your tenants connect through Hub when they sign in.
 
@@ -86,6 +77,17 @@ googleappsscript({
 ```
 
 More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Google Apps Script OAuth app.
+
+```ts
+googleappsscript()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>

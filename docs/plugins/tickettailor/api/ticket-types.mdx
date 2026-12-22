@@ -1,0 +1,276 @@
+---
+title: "Ticket Tailor API: Ticket Types"
+sidebarTitle: "Ticket Types"
+description: "Ticket Tailor API reference for Ticket Types: 3 `tickettailor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ticket Tailor API reference](/plugins/tickettailor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ticketTypes.create`
+
+Create a ticket type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tickettailor.api.ticketTypes.create({
+	event_series_id: 'es_123',
+	body: { name: 'Garden concert', price: 1500, quantity: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_series_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access_code?: string,
+  booking_fee?: number,
+  description?: string,
+  discounts?: string[],
+  hide_after?: number,
+  hide_until?: number,
+  hide_when_sold_out?: boolean,
+  max_per_order?: number,
+  min_per_order?: number,
+  name: string,
+  price: number,
+  quantity: number,
+  show_quantity_remaining?: true | false,
+  show_quantity_remaining_less_than?: number,
+  status?: ON_SALE | SOLD_OUT | UNAVAILABLE | HIDDEN | ADMIN_ONLY | LOCKED,
+  group_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `booking_fee` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `discounts` | `string[] \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `has_overrides` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `hide_after` | `number \| string \| object \| null` | No | — |
+| `hide_until` | `number \| string \| object \| null` | No | — |
+| `hide_when_sold_out` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `max_per_order` | `number \| string \| null` | No | — |
+| `min_per_order` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `override_id` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `show_quantity_remaining` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `show_quantity_remaining_less_than` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sort_order` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `quantity_held` | `number \| string \| null` | No | — |
+| `quantity_in_baskets` | `number \| string \| null` | No | — |
+| `quantity_issued` | `number \| string \| null` | No | — |
+| `quantity_total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hide_after full type">
+
+```text
+number | string | {
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hide_until full type">
+
+```text
+number | string | {
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`ticketTypes.delete`
+
+Delete a ticket type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tickettailor.api.ticketTypes.delete({ event_series_id: 'es_123', ticket_type_id: 'tt_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_series_id` | `string` | Yes | — |
+| `ticket_type_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `deleted` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1` | Yes | — |
+
+
+
+---
+
+## update
+
+`ticketTypes.update`
+
+Update a ticket type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tickettailor.api.ticketTypes.update({
+	event_series_id: 'es_123',
+	ticket_type_id: 'tt_123',
+	body: { name: 'Garden concert' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_series_id` | `string` | Yes | — |
+| `ticket_type_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+For `discounts`, map each discount ID to the string `'1'` to add or `'0'` to remove. For a relative inventory change, pass a signed string such as `'+5'` in `modify_quantity`.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access_code?: string,
+  booking_fee?: number,
+  description?: string,
+  discounts?: Record<string, 0 | 1 | "">,
+  hide_after?: number,
+  hide_until?: number,
+  hide_when_sold_out?: boolean,
+  max_per_order?: number,
+  min_per_order?: number,
+  modify_quantity?: string,
+  name?: string,
+  price?: number,
+  show_quantity_remaining?: true | false,
+  show_quantity_remaining_less_than?: number,
+  status?: ON_SALE | SOLD_OUT | UNAVAILABLE | HIDDEN | ADMIN_ONLY | LOCKED,
+  zero_tickets?: true | false,
+  group_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `booking_fee` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `discounts` | `string[] \| null` | No | — |
+| `group_id` | `string \| null` | No | — |
+| `has_overrides` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `hide_after` | `number \| string \| object \| null` | No | — |
+| `hide_until` | `number \| string \| object \| null` | No | — |
+| `hide_when_sold_out` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `max_per_order` | `number \| string \| null` | No | — |
+| `min_per_order` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `override_id` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `show_quantity_remaining` | `boolean \| 0 \| 1 \| true \| false \| 0 \| 1 \| null` | No | — |
+| `show_quantity_remaining_less_than` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sort_order` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `quantity_held` | `number \| string \| null` | No | — |
+| `quantity_in_baskets` | `number \| string \| null` | No | — |
+| `quantity_issued` | `number \| string \| null` | No | — |
+| `quantity_total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hide_after full type">
+
+```text
+number | string | {
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hide_until full type">
+
+```text
+number | string | {
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -54,19 +54,43 @@ type AppCredentials = {
 	client_secret: string | null;
 };
 
-/** The connected app's credentials, from an OAuth account's keys. */
-async function appCredentials(
-	keys: object | undefined,
-): Promise<AppCredentials | undefined> {
-	if (!keys || !('get_integration_credentials' in keys)) return undefined;
-	const read = keys.get_integration_credentials;
-	return typeof read === 'function'
-		? ((await read.call(keys)) as AppCredentials)
-		: undefined;
-}
-
 /** Etsy's app key: `keystring:shared_secret`, neither part empty. */
 const ETSY_APP_KEY = /^[^:\s]+:[^:\s]+$/;
+
+/**
+ * The connected app's credentials, from an OAuth account's keys. A self-hosted
+ * app holds them on the integration. Corsair Hub keeps the app itself (it runs
+ * the sign-in and the refresh) and sends the pair Etsy wants on every request
+ * with the tokens, stored on the account as `oauth_app_key`.
+ */
+export async function etsyAppCredentials(
+	keys: object | undefined,
+): Promise<AppCredentials | undefined> {
+	if (!keys) return undefined;
+	let own: AppCredentials | undefined;
+	if (
+		'get_integration_credentials' in keys &&
+		typeof keys.get_integration_credentials === 'function'
+	) {
+		own = (await keys.get_integration_credentials()) as AppCredentials;
+		if (own.client_id && own.client_secret) return own;
+	}
+	if (
+		'get_oauth_app_key' in keys &&
+		typeof keys.get_oauth_app_key === 'function'
+	) {
+		const read = keys.get_oauth_app_key as () => Promise<string | null>;
+		const appKey = await tryGetStoredKey(() => read.call(keys));
+		if (appKey && ETSY_APP_KEY.test(appKey)) {
+			const colon = appKey.indexOf(':');
+			return {
+				client_id: appKey.slice(0, colon),
+				client_secret: appKey.slice(colon + 1),
+			};
+		}
+	}
+	return own;
+}
 
 /** The headers a call carries, and the secrets no error may repeat. */
 export type EtsyAuth = { headers: Record<string, string>; secrets: string[] };
@@ -76,7 +100,9 @@ export type EtsyAuth = { headers: Record<string, string>; secrets: string[] };
  * (developers.etsy.com/documentation/essentials/authentication). With
  * `api_key` the key is that pair, and only Etsy's public routes answer. With
  * `oauth_2` the pair is the connected app's client id (keystring) and client
- * secret (shared secret), and the access token goes as a Bearer token.
+ * secret (shared secret), and the access token goes as a Bearer token. An
+ * account connected through Hub before Hub sent the pair has none, and the
+ * AuthMissingError asks for a new sign-in, which brings it.
  */
 export async function etsyAuth(ctx: EtsyCallContext): Promise<EtsyAuth> {
 	if (ctx.options.authType !== 'oauth_2') {
@@ -88,7 +114,7 @@ export async function etsyAuth(ctx: EtsyCallContext): Promise<EtsyAuth> {
 		const secret = ctx.key.slice(ctx.key.indexOf(':') + 1);
 		return { headers: { 'x-api-key': ctx.key }, secrets: [ctx.key, secret] };
 	}
-	const credentials = await appCredentials(ctx.keys);
+	const credentials = await etsyAppCredentials(ctx.keys);
 	const keystring = credentials?.client_id;
 	const secret = credentials?.client_secret;
 	if (!keystring) throw new AuthMissingError('etsy', 'client_id');

@@ -1,0 +1,3254 @@
+{
+  "id": "campaignmonitor",
+  "displayName": "Campaign Monitor",
+  "description": "Manage Campaign Monitor lists and subscribers, send campaigns and review campaign and journey reports.",
+  "npmPackageName": "@corsair-dev/campaignmonitor",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 67,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "clients.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "campaignmonitor.api.account.billing",
+      "shortPath": "account.billing",
+      "description": "Check the remaining account credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Credits",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.account.countries",
+      "shortPath": "account.countries",
+      "description": "List country names accepted by Campaign Monitor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.account.date",
+      "shortPath": "account.date",
+      "description": "Read the current account date and time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SystemDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.account.timezones",
+      "shortPath": "account.timezones",
+      "description": "List the available client time zones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.audience",
+      "shortPath": "campaigns.audience",
+      "description": "Identify lists and segments targeted by a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Lists",
+            "optional": false,
+            "type": "{ ListID: string, Name?: string | null, Title?: string | null, UnsubscribeSetting?: string | null, UnsubscribePage?: string | null, ConfirmationSuccessPage?: string | null, ConfirmedOptIn?: boolean | null, ListName?: string | null, SubscriberState?: string | null, DateSubscriberAdded?: string | null }[]"
+          },
+          {
+            "key": "Segments",
+            "optional": false,
+            "type": "{ SegmentID: string, ListID?: string | null, Title?: string | null, ActiveSubscribers?: number | string | null, RuleGroups?: { Rules: { RuleType: string, Clause: string }[] }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.bounces",
+      "shortPath": "campaigns.bounces",
+      "description": "Read a page of campaign bounces.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | list | date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.clicks",
+      "shortPath": "campaigns.clicks",
+      "description": "Read a page of campaign clicks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | list | date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.create",
+      "shortPath": "campaigns.create",
+      "description": "Prepare a draft using hosted HTML and selected lists or segments.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Name: string, Subject: string, FromName: string, FromEmail: string, ReplyTo: string, HtmlUrl: string, TextUrl?: string, ListIDs?: string[], SegmentIDs?: string[], InlineCss?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.delete",
+      "shortPath": "campaigns.delete",
+      "description": "Delete a campaign and its associated reporting history.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.drafts",
+      "shortPath": "campaigns.drafts",
+      "description": "List drafts available for preview or sending.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ CampaignID: string, FromName?: string | null, FromEmail?: string | null, ReplyTo?: string | null, Subject?: string | null, Name?: string | null, SentDate?: string | null, DateScheduled?: string | null, ScheduledTimeZone?: string | null, DateCreated?: string | null, TotalRecipients?: number | string | null, Tags?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.emailClientUsage",
+      "shortPath": "campaigns.emailClientUsage",
+      "description": "Review the email clients used to read a sent campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Client: string, Version?: string | null, Percentage?: number | string | null, Subscribers?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.opens",
+      "shortPath": "campaigns.opens",
+      "description": "Read a page of campaign opens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | list | date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.preview",
+      "shortPath": "campaigns.preview",
+      "description": "Send a draft preview to the specified recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ PreviewRecipients: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.recipients",
+      "shortPath": "campaigns.recipients",
+      "description": "Read a page of campaign recipients.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.scheduled",
+      "shortPath": "campaigns.scheduled",
+      "description": "List scheduled campaigns and their sending time zones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ CampaignID: string, FromName?: string | null, FromEmail?: string | null, ReplyTo?: string | null, Subject?: string | null, Name?: string | null, SentDate?: string | null, DateScheduled?: string | null, ScheduledTimeZone?: string | null, DateCreated?: string | null, TotalRecipients?: number | string | null, Tags?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.send",
+      "shortPath": "campaigns.send",
+      "description": "Send now or schedule a draft in the client time zone. This can incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ConfirmationEmail: string, SendDate: Immediately | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.sent",
+      "shortPath": "campaigns.sent",
+      "description": "Page through sent campaigns matching a date window and all supplied tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "sentFromDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sentToDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ CampaignID: string, FromName?: string | null, FromEmail?: string | null, ReplyTo?: string | null, Subject?: string | null, Name?: string | null, SentDate?: string | null, DateScheduled?: string | null, ScheduledTimeZone?: string | null, DateCreated?: string | null, TotalRecipients?: number | string | null, Tags?: string[] | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.spam",
+      "shortPath": "campaigns.spam",
+      "description": "Read a page of campaign spam complaints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | list | date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.summary",
+      "shortPath": "campaigns.summary",
+      "description": "Read aggregate performance for a sent campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Recipients",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "TotalOpened",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Clicks",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Unsubscribed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Bounced",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UniqueOpened",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "SpamComplaints",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Forwards",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Likes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "Mentions",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.unschedule",
+      "shortPath": "campaigns.unschedule",
+      "description": "Stop a scheduled campaign before sending begins.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.campaigns.unsubscribes",
+      "shortPath": "campaigns.unsubscribes",
+      "description": "Read a page of campaign unsubscribes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | list | date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "Discover clients visible to this account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ClientID: string, Name?: string | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.clients.lists",
+      "shortPath": "clients.lists",
+      "description": "List subscriber lists owned by a client.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ListID: string, Name?: string | null, Title?: string | null, UnsubscribeSetting?: string | null, UnsubscribePage?: string | null, ConfirmationSuccessPage?: string | null, ConfirmedOptIn?: boolean | null, ListName?: string | null, SubscriberState?: string | null, DateSubscriberAdded?: string | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.clients.listsForEmail",
+      "shortPath": "clients.listsForEmail",
+      "description": "Find lists containing a specific email address and inspect subscription status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ListID: string, Name?: string | null, Title?: string | null, UnsubscribeSetting?: string | null, UnsubscribePage?: string | null, ConfirmationSuccessPage?: string | null, ConfirmedOptIn?: boolean | null, ListName?: string | null, SubscriberState?: string | null, DateSubscriberAdded?: string | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.clients.segments",
+      "shortPath": "clients.segments",
+      "description": "List all segments belonging to a client.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ SegmentID: string, ListID?: string | null, Title?: string | null, ActiveSubscribers?: number | string | null, RuleGroups?: { Rules: { RuleType: string, Clause: string }[] }[] | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.clients.tags",
+      "shortPath": "clients.tags",
+      "description": "List campaign tags with their usage counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Name: string, NumberOfCampaigns?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Create a list field and return its generated key.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ FieldName: string, VisibleInPreferenceCenter: boolean, DataType: Text | Number | MultiSelectOne | MultiSelectMany | Date | Country | USState, Options?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.fields.delete",
+      "shortPath": "fields.delete",
+      "description": "Delete a custom field and its saved subscriber values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List available custom field keys and their allowed options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ Key: string, FieldName?: string | null, DataType?: string | null, FieldOptions?: string[] | null, VisibleInPreferenceCenter?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Rename a custom field and return its replacement key.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ FieldName: string, VisibleInPreferenceCenter: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.fields.updateOptions",
+      "shortPath": "fields.updateOptions",
+      "description": "Add or replace options on a multi-value field.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ KeepExistingOptions: boolean, Options: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.journeys.bounces",
+      "shortPath": "journeys.bounces",
+      "description": "Page through bounces for an individual journey email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.journeys.clicks",
+      "shortPath": "journeys.clicks",
+      "description": "Page through clicks for an individual journey email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.journeys.get",
+      "shortPath": "journeys.get",
+      "description": "Get journey status, trigger type and per-email performance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "journeyId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "JourneyID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ListID",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "TriggerType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Emails",
+            "optional": true,
+            "type": "{ EmailID: string, Name?: string | null, Bounced?: number | string | null, Clicked?: number | string | null, Opened?: number | string | null, Sent?: number | string | null, UniqueOpened?: number | string | null, Unsubscribed?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.journeys.list",
+      "shortPath": "journeys.list",
+      "description": "List journeys belonging to a client.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ JourneyID: string, ListID?: string | null, Name?: string | null, Status?: string | null, TriggerType?: string | null, Emails?: { EmailID: string, Name?: string | null, Bounced?: number | string | null, Clicked?: number | string | null, Opened?: number | string | null, Sent?: number | string | null, UniqueOpened?: number | string | null, Unsubscribed?: number | string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.journeys.opens",
+      "shortPath": "journeys.opens",
+      "description": "Page through opens for an individual journey email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.journeys.recipients",
+      "shortPath": "journeys.recipients",
+      "description": "Page through recipients for an individual journey email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.journeys.unsubscribes",
+      "shortPath": "journeys.unsubscribes",
+      "description": "Page through unsubscribes for an individual journey email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, ListID?: string | null, Date?: string | null, SentDate?: string | null, BounceType?: string | null, Reason?: string | null, City?: string | null, Region?: string | null, CountryCode?: string | null, CountryName?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a subscriber list with explicit confirmation and unsubscribe settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Title: string, UnsubscribePage?: string, UnsubscribeSetting: AllClientLists | OnlyThisList, ConfirmedOptIn: boolean, ConfirmationSuccessPage?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete an entire list and its subscribers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.lists.get",
+      "shortPath": "lists.get",
+      "description": "Read list confirmation and unsubscribe settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ListID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UnsubscribeSetting",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "UnsubscribePage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ConfirmationSuccessPage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ConfirmedOptIn",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ListName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubscriberState",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "DateSubscriberAdded",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.lists.segments",
+      "shortPath": "lists.segments",
+      "description": "List segments defined on this list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ SegmentID: string, ListID?: string | null, Title?: string | null, ActiveSubscribers?: number | string | null, RuleGroups?: { Rules: { RuleType: string, Clause: string }[] }[] | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.lists.stats",
+      "shortPath": "lists.stats",
+      "description": "Read active, unsubscribed, deleted and bounced subscriber totals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "TotalActiveSubscribers",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "NewActiveSubscribersToday",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NewActiveSubscribersYesterday",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NewActiveSubscribersThisWeek",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NewActiveSubscribersThisMonth",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NewActiveSubscribersThisYear",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalUnsubscribes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UnsubscribesToday",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UnsubscribesYesterday",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UnsubscribesThisWeek",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UnsubscribesThisMonth",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "UnsubscribesThisYear",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalDeleted",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "DeletedToday",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "DeletedYesterday",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "DeletedThisWeek",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "DeletedThisMonth",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "DeletedThisYear",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalBounces",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "BouncesToday",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "BouncesYesterday",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "BouncesThisWeek",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "BouncesThisMonth",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "BouncesThisYear",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Change list settings including confirmation and unsubscribe behavior.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Title: string, UnsubscribePage?: string, UnsubscribeSetting: AllClientLists | OnlyThisList, ConfirmedOptIn: boolean, ConfirmationSuccessPage?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.segments.active",
+      "shortPath": "segments.active",
+      "description": "Page through active subscribers belonging to this segment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | name | date"
+          },
+          {
+            "key": "includetrackingpreference",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, Name?: string | null, MobileNumber?: string | null, ListJoinedDate?: string | null, Date?: string | null, State?: string | null, ReadsEmailWith?: string | null, ConsentToTrack?: string | null, ConsentToSendSms?: string | null, CustomFields?: { Key: string, Value?: string | number | boolean | null }[] | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.segments.addRules",
+      "shortPath": "segments.addRules",
+      "description": "Append a rule group to an existing segment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Rules: { RuleType: string, Clause: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.segments.clearRules",
+      "shortPath": "segments.clearRules",
+      "description": "Remove every rule from the segment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.segments.create",
+      "shortPath": "segments.create",
+      "description": "Create a segment from rule groups.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Title: string, RuleGroups: { Rules: { RuleType: string, Clause: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.segments.delete",
+      "shortPath": "segments.delete",
+      "description": "Delete the selected segment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.segments.get",
+      "shortPath": "segments.get",
+      "description": "Read a segment and its current rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "SegmentID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ListID",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ActiveSubscribers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RuleGroups",
+            "optional": true,
+            "type": "{ Rules: { RuleType: string, Clause: string }[] }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.segments.update",
+      "shortPath": "segments.update",
+      "description": "Replace a segment’s name and rules.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Title: string, RuleGroups: { Rules: { RuleType: string, Clause: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.active",
+      "shortPath": "subscribers.active",
+      "description": "Page through active list members and optionally include tracking and SMS preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | name | date"
+          },
+          {
+            "key": "includetrackingpreference",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includesmspreference",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, Name?: string | null, MobileNumber?: string | null, ListJoinedDate?: string | null, Date?: string | null, State?: string | null, ReadsEmailWith?: string | null, ConsentToTrack?: string | null, ConsentToSendSms?: string | null, CustomFields?: { Key: string, Value?: string | number | boolean | null }[] | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.add",
+      "shortPath": "subscribers.add",
+      "description": "Add or update a subscriber. Requires permission to email and an explicit tracking choice. Can trigger automation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ EmailAddress: string, Name?: string, MobileNumber?: string, CustomFields?: { Key: string, Value?: string, Clear?: boolean }[], ConsentToTrack: Yes | No | Unchanged, ConsentToSendSms?: Yes | No | Unchanged, Resubscribe?: boolean, RestartSubscriptionBasedAutoresponders?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.bounced",
+      "shortPath": "subscribers.bounced",
+      "description": "Page through bounced list members and optionally include tracking and SMS preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | name | date"
+          },
+          {
+            "key": "includetrackingpreference",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includesmspreference",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, Name?: string | null, MobileNumber?: string | null, ListJoinedDate?: string | null, Date?: string | null, State?: string | null, ReadsEmailWith?: string | null, ConsentToTrack?: string | null, ConsentToSendSms?: string | null, CustomFields?: { Key: string, Value?: string | number | boolean | null }[] | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.delete",
+      "shortPath": "subscribers.delete",
+      "description": "Delete a subscriber without suppressing the address. Use unsubscribe for opt-outs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.deleted",
+      "shortPath": "subscribers.deleted",
+      "description": "Page through deleted list members and optionally include tracking and SMS preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | name | date"
+          },
+          {
+            "key": "includetrackingpreference",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includesmspreference",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, Name?: string | null, MobileNumber?: string | null, ListJoinedDate?: string | null, Date?: string | null, State?: string | null, ReadsEmailWith?: string | null, ConsentToTrack?: string | null, ConsentToSendSms?: string | null, CustomFields?: { Key: string, Value?: string | number | boolean | null }[] | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.get",
+      "shortPath": "subscribers.get",
+      "description": "Read subscriber state and optional tracking permission.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includetrackingpreference",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "EmailAddress",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "MobileNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ListJoinedDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "State",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ReadsEmailWith",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ConsentToTrack",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ConsentToSendSms",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "CustomFields",
+            "optional": true,
+            "type": "{ Key: string, Value?: string | number | boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.history",
+      "shortPath": "subscribers.history",
+      "description": "Read campaign engagement history for a subscriber.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ID: string, Type?: string | null, Name?: string | null, Actions?: { Event: string, Date?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.importMany",
+      "shortPath": "subscribers.importMany",
+      "description": "Import up to 1,000 subscribers. A 400 can mean partial success. Check memberships before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ Subscribers: { EmailAddress: string, Name?: string, MobileNumber?: string, CustomFields?: { Key: string, Value?: string, Clear?: boolean }[], ConsentToTrack: Yes | No | Unchanged, ConsentToSendSms?: Yes | No | Unchanged }[], Resubscribe?: boolean, RestartSubscriptionBasedAutoresponders?: boolean, QueueSubscriptionBasedAutoResponders?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "TotalUniqueEmailsSubmitted",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "TotalExistingSubscribers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNewSubscribers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "FailureDetails",
+            "optional": true,
+            "type": "{ Code?: number | string | null, EmailAddress?: string | null }[] | null"
+          },
+          {
+            "key": "DuplicateEmailsInSubmission",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.unconfirmed",
+      "shortPath": "subscribers.unconfirmed",
+      "description": "Page through unconfirmed list members and optionally include tracking and SMS preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | name | date"
+          },
+          {
+            "key": "includetrackingpreference",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includesmspreference",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, Name?: string | null, MobileNumber?: string | null, ListJoinedDate?: string | null, Date?: string | null, State?: string | null, ReadsEmailWith?: string | null, ConsentToTrack?: string | null, ConsentToSendSms?: string | null, CustomFields?: { Key: string, Value?: string | number | boolean | null }[] | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.unsubscribe",
+      "shortPath": "subscribers.unsubscribe",
+      "description": "Unsubscribe an address in accordance with the list’s suppression settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ EmailAddress: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.unsubscribed",
+      "shortPath": "subscribers.unsubscribed",
+      "description": "Page through unsubscribed list members and optionally include tracking and SMS preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | name | date"
+          },
+          {
+            "key": "includetrackingpreference",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includesmspreference",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, Name?: string | null, MobileNumber?: string | null, ListJoinedDate?: string | null, Date?: string | null, State?: string | null, ReadsEmailWith?: string | null, ConsentToTrack?: string | null, ConsentToSendSms?: string | null, CustomFields?: { Key: string, Value?: string | number | boolean | null }[] | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.subscribers.update",
+      "shortPath": "subscribers.update",
+      "description": "Update an existing subscriber by current email address. Only resubscribe with renewed permission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ EmailAddress: string, Name?: string, MobileNumber?: string, CustomFields?: { Key: string, Value?: string, Clear?: boolean }[], ConsentToTrack: Yes | No | Unchanged, ConsentToSendSms?: Yes | No | Unchanged, Resubscribe?: boolean, RestartSubscriptionBasedAutoresponders?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.suppressions.add",
+      "shortPath": "suppressions.add",
+      "description": "Suppress future mail to these addresses across the client.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ EmailAddresses: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.suppressions.list",
+      "shortPath": "suppressions.list",
+      "description": "Review suppressed addresses and reasons.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderdirection",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "orderfield",
+            "optional": true,
+            "type": "email | date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Results",
+            "optional": false,
+            "type": "{ EmailAddress: string, SuppressionReason?: string | null, Date?: string | null, State?: string | null }[]"
+          },
+          {
+            "key": "ResultsOrderedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "OrderDirection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "PageNumber",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "PageSize",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "RecordsOnThisPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "TotalNumberOfRecords",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "NumberOfPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Look up template metadata by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "TemplateID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "campaignmonitor.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List client templates without preview URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ TemplateID: string, Name?: string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

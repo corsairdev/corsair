@@ -15,7 +15,7 @@ export const list: MondayEndpoints['workspacesList'] = async (ctx, input) => {
 				description
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			limit: input.limit,
 			page: input.page,

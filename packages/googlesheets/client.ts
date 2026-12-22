@@ -16,7 +16,8 @@ const GOOGLE_SHEETS_API_BASE = 'https://sheets.googleapis.com/v4';
 type SheetsRequestOptions = {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 	body?: Record<string, unknown>;
-	query?: Record<string, string | number | boolean | undefined>;
+	/** A list repeats its key, as values:batchGet takes `ranges`. */
+	query?: Record<string, string | number | boolean | string[] | undefined>;
 };
 
 export async function makeSheetsRequest<T>(

@@ -94,7 +94,7 @@ export function validateIroncladOrigin(value: string): string {
 }
 
 async function baseUrlOf(ctx: IroncladContext): Promise<string> {
-	const [storedKey, storedValue] = ctx.database
+	const [storedKey, storedValue] = ctx.keys
 		? await Promise.all([
 				tryGetStoredKey(() => ctx.keys?.get_api_key?.()),
 				tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
@@ -105,7 +105,7 @@ async function baseUrlOf(ctx: IroncladContext): Promise<string> {
 		((ctx.tenantId ?? 'default') === 'default' ? ctx.options.key : undefined);
 	const matchesBoundKey = ctx[ironcladBoundKeyMatches];
 	if (
-		ctx.database &&
+		(ctx.keys || ctx.database) &&
 		!(matchesBoundKey?.(selectedKey) ?? selectedKey === ctx.key)
 	) {
 		throw new Error(

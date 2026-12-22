@@ -1,0 +1,175 @@
+---
+title: "Lark API: Minutes"
+sidebarTitle: "Minutes"
+description: "Lark API reference for Minutes: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`minutes.get`
+
+Get minutes meta. Through this api, you can get a basic overview of Lark Minutes, including `owner_id`, `create_time`, title, cover picture, duration and URL. Scopes (any one): `minutes:minutes`, `minutes:minutes.basic:read`, `minutes:minutes:readonly`. Rate limit: 5 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.minutes.get({ minute_token: 'obcnq3b9jl72l83w4f14xxxx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `minute_token` | `string` | Yes | Minute uniquely identifies,it can be obtained from the minute link, usually the last string of characters in the link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `minute` | `object \| null` | No | Minute basic information |
+
+<AccordionGroup>
+<Accordion title="minute full type">
+
+```text
+{
+  token?: string | null,
+  owner_id?: string | null,
+  create_time?: string | null,
+  title?: string | null,
+  cover?: string | null,
+  duration?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMedia
+
+`minutes.getMedia`
+
+Download minutes audio or video file. The result is a temporary link that downloads the recording without signing in. Scopes (any one): `minutes:minute:download`, `minutes:minutes.media:export`. Rate limit: 5 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.minutes.getMedia({ minute_token: 'obcnq3b9jl72l83w4f149w9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `minute_token` | `string` | Yes | Minute unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_url` | `string \| null` | No | Download link for audio or video file |
+
+
+
+---
+
+## getStatistics
+
+`minutes.getStatistics`
+
+Get minutes statistics. Through this API, you can get access statistics of Lark Minutes, including PV, UV, visited user id, visited user timestamp. Scopes (any one): `minutes:minutes`, `minutes:minutes.statistics:read`, `minutes:minutes:readonly`. Rate limit: 5 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.minutes.getStatistics({ minute_token: 'obcnq3b9jl72l83w4f14xxxx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `minute_token` | `string` | Yes | Minute uniquely identifies,it can be obtained from the minute link, usually the last string of characters in the link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statistics` | `object \| null` | No | Minute browsing information statistics |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  user_view_count?: string | null,
+  page_view_count?: string | null,
+  user_view_list?: {
+    user_id?: string | null,
+    view_time?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTranscript
+
+`minutes.getTranscript`
+
+Export minutes transcript. Scopes (any one): `minutes:minute:download`, `minutes:minutes.transcript:export`. Rate limit: 5 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.minutes.getTranscript({ minute_token: 'obcnq3b9jl72l83w4f149w9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `need_speaker` | `boolean` | No | Does it include the speaker? |
+| `need_timestamp` | `boolean` | No | Does it include timestamp? |
+| `file_format` | `string` | No | Export file format, optional values include: - txt - srt |
+| `minute_token` | `string` | Yes | Minute unique identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+

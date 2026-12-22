@@ -15,7 +15,7 @@ describe('Walmart Marketplace authentication', () => {
 				if (String(url) === 'https://sandbox.walmartapis.com/v3/token') {
 					return Response.json({
 						access_token: 'mock-sandbox-access-token',
-						expires_in: 900,
+						expires_in: '900',
 					});
 				}
 				return Response.json({});

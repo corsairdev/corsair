@@ -6,7 +6,9 @@ import { WALMART_API_BASE, WALMART_SANDBOX_BASE } from './client';
 
 const tokenSchema = z.object({
 	access_token: z.string().min(1),
-	expires_in: z.number().positive(),
+	expires_in: z
+		.union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
+		.pipe(z.number().int().positive()),
 });
 
 type Lease = { token: string; expiresAt: number };

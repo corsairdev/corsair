@@ -455,3 +455,16 @@ it('uses the documented CSV type when the report omits a header, and requires a 
 		api.reports.downloadCsv({ reportId: 'report-1' }),
 	).rejects.toThrow(/unexpected document content type/);
 });
+
+it('reads the API origin from a key manager without a database', async () => {
+	const sent = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(json([]));
+	// The fixture supplies only the two getters a storage-free check can use,
+	// so it cannot satisfy the full key manager type.
+	const keys = {
+		get_api_key: async () => key,
+		get_api_origin: async () => region,
+	} as unknown as PendoContext['keys'];
+	const stored = { ...ctx, options: {}, tenantId: 'check', keys };
+	await find('pages.list')(stored, {});
+	expect(new URL(String(sent.mock.calls[0]?.[0])).origin).toBe(region);
+});

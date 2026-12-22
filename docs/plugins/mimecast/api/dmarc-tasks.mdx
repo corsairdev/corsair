@@ -1,0 +1,295 @@
+---
+title: "Mimecast API: Dmarc Tasks"
+sidebarTitle: "Dmarc Tasks"
+description: "Mimecast API reference for Dmarc Tasks: 6 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTask
+
+`dmarcTasks.createTask`
+
+Create a new task.
+
+**Risk:** `write`
+
+```ts
+await corsair.mimecast.api.dmarcTasks.createTask({
+	body: { title: 'example', type: 'dns' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  type: dns | dmarc_compliance | source | dns_delegation | other,
+  status?: to_do | in_progress | on_hold | done | note,
+  description?: string,
+  entities?: {
+    type?: delegation | domain | source,
+    id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string \| null` | No | — |
+| `title` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `entities` | `Record<string, any>[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteTasks
+
+`dmarcTasks.deleteTasks`
+
+Delete or archive tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.dmarcTasks.deleteTasks({
+	ids: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getAllTasks
+
+`dmarcTasks.getAllTasks`
+
+Get all tasks (paginated).
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.dmarcTasks.getAllTasks({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+| `title` | `string` | No | — |
+| `type` | `(dns \| dmarc_compliance \| source \| dns_delegation \| other)[]` | No | — |
+| `status` | `(to_do \| in_progress \| on_hold \| done \| note)[]` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  title: string,
+  type: string,
+  status: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pageSize: number | string,
+  nextPage?: string | null,
+  previousPage?: string | null,
+  orderBy?: string[] | null,
+  totalCount: number | string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTask
+
+`dmarcTasks.getTask`
+
+Get a task by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.dmarcTasks.getTask({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string \| null` | No | — |
+| `title` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `entities` | `Record<string, any>[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## getTaskSummary
+
+`dmarcTasks.getTaskSummary`
+
+Get task summary by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.dmarcTasks.getTaskSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTask
+
+`dmarcTasks.updateTask`
+
+Partially update a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.mimecast.api.dmarcTasks.updateTask({
+	id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: to_do | in_progress | on_hold | done | note
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string \| null` | No | — |
+| `title` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+| `entities` | `Record<string, any>[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+
+
+
+---
+

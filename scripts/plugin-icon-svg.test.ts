@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import {
 	analyzeInk,
 	darkVariantPng,
+	darkVariantSvg,
 	detectTrace,
 	inlineClassStyles,
 	needsDarkVariant,
@@ -120,7 +121,11 @@ const BLACK_WITH_ACCENT = svg(
 const PURPLE_MARK = svg('<circle cx="12" cy="12" r="8" fill="#3b1a6b"/>');
 
 /** RGBA of the pixel at (x, y) in a 24-unit viewBox rendered at 240px. */
-async function pixelAt(png: Buffer, x: number, y: number): Promise<number[]> {
+async function pixelAt(
+	png: Buffer,
+	x: number,
+	y: number,
+): Promise<[number, number, number, number]> {
 	const { data, info } = await sharp(png)
 		.resize(240, 240)
 		.ensureAlpha()
@@ -173,6 +178,22 @@ test('the dark variant inverts black and white and keeps colour and alpha', asyn
 	);
 	const [r, g, b] = await pixelAt(navy, 12, 12);
 	assert.ok(b > g && g > r && r > 180, `${r},${g},${b}`);
+});
+
+test('only a root currentColor fill requests a white SVG', async () => {
+	const mark = svg('<path d="M4 4h16v4H4z"/>', ' fill="currentColor"');
+	const dark = darkVariantSvg(mark);
+	assert.ok(dark);
+	assert.deepEqual(
+		await pixelAt(await renderSvgToPng(mark), 12, 6),
+		[0, 0, 0, 255],
+	);
+	assert.deepEqual(
+		await pixelAt(await renderSvgToPng(dark), 12, 6),
+		[255, 255, 255, 255],
+	);
+	assert.equal(darkVariantSvg(svg('<path fill="currentColor"/>')), null);
+	assert.equal(darkVariantSvg(COLOURFUL), null);
 });
 
 test('renderDifference is zero for the same render and large for different ones', async () => {

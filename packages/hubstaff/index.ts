@@ -10,7 +10,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { createTokenResolver, parseWebhookSecrets, storedKey } from './client';
 import {
 	hubstaffEndpointMeta as generatedEndpointMeta,
@@ -31,8 +32,8 @@ import {
 } from './webhooks';
 
 export type HubstaffPluginOptions = {
-	authType?: PickAuth<'api_key'>;
-	/** A current Hubstaff access token. Leave unset to use the stored connection. */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** A current Hubstaff access token for `api_key`. Leave unset to use the stored connection. */
 	key?: string;
 	webhookHooks?: InternalHubstaffPlugin['webhookHooks'];
 	hooks?: InternalHubstaffPlugin['hooks'];
@@ -42,6 +43,8 @@ export type HubstaffPluginOptions = {
 
 export const hubstaffAuthConfig = {
 	api_key: { account: ['refresh_token', 'organization_id'] as const },
+	oauth_2: { account: ['organization_id'] as const },
+	managed: { account: ['organization_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type HubstaffContext = CorsairPluginContext<
@@ -76,7 +79,26 @@ const hubstaffEndpointMeta =
 		typeof hubstaffEndpointsNested
 	>;
 
+const TOKEN_URL = 'https://account.hubstaff.com/access_tokens';
 const defaultAuthType = 'api_key' as const;
+
+type Hooks = ReturnType<typeof parseWebhookSecrets>;
+
+// An endpoint's key carries the webhook secrets beside the token, so the token
+// core fetches after a 401 has to be packed the same way.
+function packCredential(
+	ctx: HubstaffKeyBuilderContext,
+	token: string,
+	hooks: Hooks,
+) {
+	const auth = ctx as HubstaffKeyBuilderContext & {
+		_refreshAuth?: () => Promise<string>;
+	};
+	const pack = (value: string) => JSON.stringify([value, hooks ?? null]);
+	const refresh = auth._refreshAuth;
+	if (refresh) auth._refreshAuth = async () => pack(await refresh());
+	return pack(token);
+}
 
 export type BaseHubstaffPlugin<T extends HubstaffPluginOptions> = CorsairPlugin<
 	'hubstaff',
@@ -112,6 +134,17 @@ export function hubstaff<const T extends HubstaffPluginOptions>(
 		webhookSchemas: hubstaffWebhookSchemas,
 		webhookHooks: options.webhookHooks,
 		authConfig: hubstaffAuthConfig,
+		oauthConfig: {
+			providerName: 'Hubstaff',
+			authUrl: 'https://account.hubstaff.com/authorizations/new',
+			tokenUrl: TOKEN_URL,
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+			scopes: ['openid', 'profile', 'email', 'hubstaff:read', 'hubstaff:write'],
+			pkce: true,
+			// Hubstaff refuses a sign-in without one.
+			nonce: true,
+		},
 		endpointMeta: hubstaffEndpointMeta,
 		endpointSchemas: hubstaffEndpointSchemas,
 		pluginWebhookMatcher: matchHubstaff,
@@ -155,6 +188,34 @@ export function hubstaff<const T extends HubstaffPluginOptions>(
 							await storedKey(() => ctx.keys.get_webhook_signature()),
 						)
 					: undefined;
+			// Core may omit the auth type without storage. Managed always needs Hub.
+			if (
+				ctx.authType === 'managed' ||
+				(ctx.authType === undefined && options.authType === 'managed')
+			) {
+				if (!ctx.keys) throw new AuthMissingError('hubstaff', 'managed');
+				return packCredential(
+					ctx,
+					await resolveManagedAccessToken(ctx, 'hubstaff'),
+					hooks,
+				);
+			}
+			if (
+				ctx.authType === 'oauth_2' ||
+				(ctx.authType === undefined && options.authType === 'oauth_2')
+			) {
+				// options.key is a personal token: it never stands in for a sign-in.
+				if (!ctx.keys) throw new AuthMissingError('hubstaff', 'oauth_2');
+				return packCredential(
+					ctx,
+					await getOAuthAccessToken(ctx, {
+						plugin: 'hubstaff',
+						tokenUrl: TOKEN_URL,
+						tokenAuthMethod: 'body',
+					}),
+					hooks,
+				);
+			}
 			const refreshToken =
 				ctx.keys && (await storedKey(() => ctx.keys.get_refresh_token()));
 			const token = refreshToken

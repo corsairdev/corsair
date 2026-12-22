@@ -1,0 +1,61 @@
+---
+title: "USGS Earthquakes plugin"
+sidebarTitle: "Overview"
+description: "Search the USGS earthquake catalog, count matching events, get event products and read real-time GeoJSON feeds."
+---
+
+Use **USGS Earthquakes** through Corsair: one client, typed API calls.
+
+Use `usgsearthquakes()` without credentials. For recurring displays, USGS recommends the [GeoJSON summary feeds](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php). Values can change as events are reviewed. Cite the U.S. Geological Survey and check credits for contributed material.
+
+For historical queries, use the [FDSN event service](https://earthquake.usgs.gov/fdsnws/event/1/). Dates and timestamps are UTC unless an offset is provided. Without time bounds the service searches the previous 30 days. `events.search` defaults to 100 results. The first offset is 1. To advance, add the number of features returned to the offset. Pin both dates when paging. Use `events.count` for a total, and narrow large queries to stay within the 16 MiB response cap.
+
+Supply latitude and longitude with either maxradius (degrees) or maxradiuskm (kilometers) for a circle. Keep the minimum longitude below the maximum. To cross the date line from 170°E to 170°W, use `minlongitude: 170` and `maxlongitude: 190`. GeoJSON point coordinates are longitude, latitude and depth in kilometers. Times in event properties are Unix milliseconds. Pass a feature's id to `events.get` as eventid. The plugin never follows links to external products.
+
+**What you get:**
+
+- 7 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/usgsearthquakes
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { usgsearthquakes } from '@corsair-dev/usgsearthquakes';
+
+export const corsair = createCorsair({
+	plugins: [
+		usgsearthquakes(),
+	],
+});
+```
+
+## Example API calls
+
+**Search the earthquake catalog by time, area, magnitude, depth, intensity, contributor or product with one-based pagination**
+
+```ts
+await corsair.usgsearthquakes.api.events.search({
+	starttime: '2014-01-01',
+	endtime: '2014-01-02',
+	limit: 1,
+	offset: 1,
+});
+```
+
+
+See the full list on the [API](/plugins/usgsearthquakes/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/usgsearthquakes/api">
+    Every `usgsearthquakes.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,296 @@
+{
+  "id": "timely",
+  "name": "Timely",
+  "signin": {
+    "label": "Timely sign-in",
+    "text": "Timely only offers OAuth, with no API keys. Connect it with your own Timely OAuth app, then sign in to Timely when Corsair asks. Your AI client never sees the token.",
+    "warn": "Time entries feed timesheets and cost reports. A deleted entry changes the totals for the day."
+  },
+  "compare": null,
+  "noneChecked": "Searched 15 Dec 2026 with Firecrawl. The results were third-party servers and directory pages.",
+  "approval": {
+    "write": {
+      "op": "timeEntries.create",
+      "label": "Log time on a project"
+    },
+    "destructive": {
+      "op": "timeEntries.delete",
+      "label": "Delete a time entry"
+    }
+  },
+  "stats": {
+    "total": 36,
+    "read": 19,
+    "write": 12,
+    "destructive": 5
+  },
+  "tools": {
+    "reports.totals": {
+      "label": "Get time totals",
+      "desc": "Logged time and cost per client and project for a period.",
+      "risk": "read"
+    },
+    "projects.list": {
+      "label": "List projects",
+      "desc": "Projects with their clients.",
+      "risk": "read"
+    },
+    "timeEntries.create": {
+      "label": "Log time on a project",
+      "desc": "Add an entry with hours, a day and a note.",
+      "risk": "write"
+    },
+    "timeEntries.list": {
+      "label": "List time entries",
+      "desc": "Entries for a day or a date range.",
+      "risk": "read"
+    },
+    "timeEntries.delete": {
+      "label": "Delete a time entry",
+      "desc": "Remove one entry. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "timeEntries.startTimer": {
+      "label": "Start a timer",
+      "desc": "Start the timer on an entry.",
+      "risk": "write"
+    },
+    "timeEntries.stopTimer": {
+      "label": "Stop a timer",
+      "desc": "Stop the timer on an entry.",
+      "risk": "write"
+    },
+    "reports.filter": {
+      "label": "Filter time reports",
+      "desc": "Totals grouped by client, person, tag, day or team.",
+      "risk": "read"
+    },
+    "clients.list": {
+      "label": "List clients",
+      "desc": "The clients in the workspace.",
+      "risk": "read"
+    },
+    "projects.create": {
+      "label": "Create a project",
+      "desc": "Add a project under a client.",
+      "risk": "write"
+    },
+    "timeEntries.bulk": {
+      "label": "Edit time entries in bulk",
+      "desc": "Create, update and delete up to 100 entries in one call.",
+      "risk": "destructive"
+    },
+    "webhooks.create": {
+      "label": "Create a webhook",
+      "desc": "A signed webhook subscription for Timely events.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Timely MCP in Claude: fill your timesheet and read reports",
+      "desc": "Connect Timely to Claude through Corsair: summarise hours per client, log time on a project and tidy duplicate entries.",
+      "hero": "Connect Timely to Claude and talk to your timesheet: ask where the hours went, log time in a sentence and clear a duplicate entry.",
+      "approvalNote": "Logging time is a write and runs at once in Cautious mode, so a wrong project lands in the timesheet. Deleting an entry asks first. Use Strict to check both.",
+      "prompts": [
+        {
+          "q": "How many hours did we log for each client last month? Put it in a table and mark the client with the highest cost.",
+          "p": "Claude calls Get time totals for the month and builds the table. Timely stays as it is.",
+          "uses": ["reports.totals"]
+        },
+        {
+          "q": "Log two and a half hours on the Redesign project for yesterday. The note is: client workshop.",
+          "p": "Claude calls List projects to find Redesign, then Log time on a project. The entry is saved at once in Cautious mode.",
+          "uses": ["projects.list", "timeEntries.create"]
+        },
+        {
+          "q": "I logged the same workshop twice yesterday. Show me both entries and delete the second one.",
+          "p": "Claude calls List time entries, then Delete a time entry. The delete waits for your approval under Cautious.",
+          "uses": ["timeEntries.list", "timeEntries.delete"]
+        }
+      ],
+      "choose": {
+        "none": "We found no official Timely MCP server as of 15 Dec 2026, so for Claude the choice is Corsair or a third-party connector.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Can Claude fill my whole week?",
+          "a": "It can log entries you describe. It cannot know what you did, so give it the projects and hours or have it read them from your notes."
+        },
+        {
+          "q": "Whose time can Claude log?",
+          "a": "Time entries belong to the person who signed in to Timely, and project settings decide who may log on a project."
+        },
+        {
+          "q": "Do I need a Timely API key?",
+          "a": "No. Timely offers only OAuth, so you connect with an OAuth app and sign in."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Timely MCP for Claude Code: log time from your commits",
+      "desc": "Add Timely to Claude Code with Corsair: compare your git log with logged hours, start timers and log time on a project from the terminal.",
+      "hero": "Add Timely to Claude Code and log your hours from the terminal, using what you did in git as the guide.",
+      "approvalNote": "Logging time and starting a timer are writes, so they run at once in Cautious mode. Only deleting an entry waits for you.",
+      "prompts": [
+        {
+          "q": "List my time entries for this week and compare them with git log --since=monday in this repo. Tell me which days are missing.",
+          "p": "Claude Code calls List time entries and reads your git log in the terminal. It reports gaps and changes nothing.",
+          "uses": ["timeEntries.list"]
+        },
+        {
+          "q": "Log one hour on the Billing project for the commit I just made, with the commit subject as the note.",
+          "p": "Claude Code reads git log -1, calls List projects, then Log time on a project.",
+          "uses": ["projects.list", "timeEntries.create"]
+        },
+        {
+          "q": "Start the timer on today's API migration entry, and stop it when the tests in this repo pass.",
+          "p": "Claude Code calls Start a timer, runs your test command, then calls Stop a timer when it passes.",
+          "uses": ["timeEntries.startTimer", "timeEntries.stopTimer"]
+        }
+      ],
+      "choose": {
+        "none": "No official Timely MCP server turned up in a 15 Dec 2026 search, so for Claude Code we know of Corsair and third-party servers only.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code guess hours from commits?",
+          "a": "It can read commit times, but commits are a poor measure of hours. Treat its numbers as a draft and check them."
+        },
+        {
+          "q": "What if the timer is left running?",
+          "a": "A timer keeps running in Timely until someone stops it. Ask Claude Code to stop it, or stop it in Timely."
+        },
+        {
+          "q": "Does it work across several Timely workspaces?",
+          "a": "Timely calls take a workspace, and Corsair connects up to five accounts for each app. Name the one you mean."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Timely MCP in ChatGPT: timesheet reports and bulk fixes",
+      "desc": "Use Timely in ChatGPT through Corsair: group hours by person and tag, create a project and fix many entries at once after your approval.",
+      "hero": "Add Corsair to ChatGPT and connect Timely. ChatGPT can group hours by person and tag, set up a project and fix many entries at once after you approve.",
+      "approvalNote": "Creating a project is only a write and runs at once in Cautious mode. A bulk edit can delete up to 100 entries, so it is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Show hours by person and by tag for last week. Chart it and point out who is under 30 hours.",
+          "p": "ChatGPT calls Filter time reports grouped by person and tag, then draws the chart. Nothing changes.",
+          "uses": ["reports.filter"]
+        },
+        {
+          "q": "Create a project called Annual report 2027 for the client Halden Labs.",
+          "p": "ChatGPT calls List clients to find Halden Labs, then Create a project. Cautious mode saves it straight away.",
+          "uses": ["clients.list", "projects.create"]
+        },
+        {
+          "q": "Move all of last Friday's entries on the old Intranet project to the new one. There are about 40.",
+          "p": "ChatGPT calls List time entries, then Edit time entries in bulk. In Cautious mode you get an approval link showing every change first.",
+          "uses": ["timeEntries.list", "timeEntries.bulk"]
+        }
+      ],
+      "choose": {
+        "none": "We found no official Timely MCP server on 15 Dec 2026, so for ChatGPT we know of Corsair and third-party servers only.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Why does a bulk edit ask first when a single create does not?",
+          "a": "One call can create, change and delete up to 100 entries, so Corsair marks it destructive."
+        },
+        {
+          "q": "Can ChatGPT build a client invoice from the report?",
+          "a": "It can draft one from the totals. Timely holds no invoice tool here, so you send it from your own tools."
+        },
+        {
+          "q": "Can I limit ChatGPT to reports only?",
+          "a": "Yes. Pick Read mode for your link. Every write and delete is refused."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Timely MCP in Cursor / Grok Build: projects and weekly exports for your repo",
+      "desc": "Add Timely to Cursor / Grok Build with Corsair: set up a project for the repo you work on, export your week and stop a running timer.",
+      "hero": "Add Timely to Cursor / Grok Build and set up a project for the repo you are in, export your week to a file and stop a timer without opening Timely.",
+      "approvalNote": "Creating a project and logging time are writes and run at once in Cautious mode. Choose Strict to approve each new project.",
+      "prompts": [
+        {
+          "q": "Create a Timely project named after this repo under the client Halden Labs.",
+          "p": "Cursor reads the folder name in your project, calls List clients, then Create a project.",
+          "uses": ["clients.list", "projects.create"]
+        },
+        {
+          "q": "Write this week's time entries to reports/week.csv in the project, one row per entry.",
+          "p": "Cursor calls List time entries and writes the CSV file. The Timely account is left alone.",
+          "uses": ["timeEntries.list"]
+        },
+        {
+          "q": "A timer is still running from this morning. Find it, stop it and note the hours in notes/time.md in this repo.",
+          "p": "Cursor calls List time entries to find the running entry, then Stop a timer, and writes the hours into the file.",
+          "uses": ["timeEntries.list", "timeEntries.stopTimer"]
+        }
+      ],
+      "choose": {
+        "none": "A 15 Dec 2026 search found no official Timely MCP server, so in Cursor the options are Corsair or a third-party server.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Can Cursor tell which project my repo belongs to?",
+          "a": "Only if the names match. Say the project name, or have Cursor list projects and ask you."
+        },
+        {
+          "q": "Will it log time for me while I code?",
+          "a": "No. It acts only when you ask. Start a timer or log time with a prompt."
+        },
+        {
+          "q": "Can I use Timely in Cursor and in Claude with one login?",
+          "a": "Yes. The Timely connection lives in Corsair, and each client signs in to your Corsair link."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Timely MCP in Codex: scripted time reports and webhooks",
+      "desc": "Add Timely to Codex with Corsair: export totals to a CSV in your repo, subscribe a webhook to your service and log time from a script.",
+      "hero": "Add Timely to Codex and script your time data: totals into a CSV in your repo, a webhook for your service, entries from a task list.",
+      "approvalNote": "Creating a webhook and logging time are writes, so they run at once in Cautious mode. Deleting entries asks first.",
+      "prompts": [
+        {
+          "q": "Get last month's totals per client and project and write them to data/time-2026-11.csv in this repo.",
+          "p": "Codex calls Get time totals and writes the file. Nothing is written to Timely.",
+          "uses": ["reports.totals"]
+        },
+        {
+          "q": "Create a Timely webhook that posts to the staging URL in config/staging.env.",
+          "p": "Codex reads the URL from the file in your repo and calls Create a webhook. The subscription is saved at once in Cautious mode.",
+          "uses": ["webhooks.create"]
+        },
+        {
+          "q": "Read TODO.md in this repo and log one hour on the Tools project for each task I ticked yesterday.",
+          "p": "Codex reads the file, calls List projects, then Log time on a project once per ticked task.",
+          "uses": ["projects.list", "timeEntries.create"]
+        }
+      ],
+      "choose": {
+        "none": "No official Timely MCP server was found on 15 Dec 2026, so for Codex we know of Corsair and third-party servers only.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Where does the webhook secret go?",
+          "a": "Timely signs webhook events with a secret. Keep it in an environment file that is not in version control."
+        },
+        {
+          "q": "Can Codex edit entries it did not create?",
+          "a": "It can edit any entry your Timely user may change. Corsair applies your mode to each call."
+        },
+        {
+          "q": "How do I run it again next month?",
+          "a": "Ask again, with the month changed. Codex does not run on a schedule by itself."
+        }
+      ]
+    }
+  }
+}

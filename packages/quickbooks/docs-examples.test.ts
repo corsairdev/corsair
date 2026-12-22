@@ -6,7 +6,15 @@ const docs = require('./plugin-docs.yaml') as {
 	apiExamples?: Record<string, { call: string }>;
 };
 
+// changeDataCapture.changes takes a date from the last 30 days, so its example is read as of the day it names.
+const EXAMPLES_DAY = Date.parse('2026-11-19T00:00:00Z');
+
 describe('plugin-docs.yaml API examples', () => {
+	beforeEach(() => {
+		jest.spyOn(Date, 'now').mockReturnValue(EXAMPLES_DAY);
+	});
+	afterEach(() => jest.restoreAllMocks());
+
 	it('gives every operation an example', () => {
 		expect(Object.keys(docs.apiExamples ?? {}).sort()).toEqual(
 			Object.keys(quickbooksEndpointSchemas).sort(),

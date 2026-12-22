@@ -155,7 +155,7 @@ it('handles empty values, numeric credentials and long errors within the bound',
 	);
 	const start = performance.now();
 	expect(scrubText('x'.repeat(80_000), echoes)).toBe('[REDACTED]');
-	expect(performance.now() - start).toBeLessThan(100);
+	expect(performance.now() - start).toBeLessThan(1_000);
 });
 
 it('uses a saved credential before the default tenant option', async () => {

@@ -1,0 +1,269 @@
+---
+title: "Lark API: Public Mailbox Members"
+sidebarTitle: "Public Mailbox Members"
+description: "Lark API reference for Public Mailbox Members: 7 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clear
+
+`publicMailboxMembers.clear`
+
+Clear Public Mailbox Members. Deletes all members of a public mailbox. Every member loses access to the public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.publicMailboxMembers.clear({ public_mailbox_id: 'support@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string` | Yes | Unique identifier of a public mailbox or the public mailbox address |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`publicMailboxMembers.create`
+
+Create A Public Mailbox Member. Adds a member to a public mailbox. The member can read and send the public mailbox's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.publicMailboxMembers.create({ public_mailbox_id: 'support@acme.com', user_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs', type: 'USER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `public_mailbox_id` | `string` | Yes | Unique identifier of a public mailbox or the public mailbox address |
+| `user_id` | `string` | No | Unique identifier of the user in the tenant (this field has a value when member type is USER) |
+| `type` | `USER` | No | Member type Values: `USER`: Internal user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `string \| null` | No | The unique identity of the member in the public mailbox (no need to fill in the request body) |
+| `user_id` | `string \| null` | No | Unique identifier of the user in the tenant (this field has a value when member type is USER) |
+| `type` | `string \| null` | No | Member type Values: `USER`: Internal user |
+
+
+
+---
+
+## createMany
+
+`publicMailboxMembers.createMany`
+
+Batch Create Public Mailbox Members. A single request can add multiple members to a public mailbox. The members can read and send the public mailbox's email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.publicMailboxMembers.createMany({
+	public_mailbox_id: 'support@acme.com',
+	items: [{ user_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs', type: 'USER' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `public_mailbox_id` | `string` | Yes | The unique ID or email address of a public mailbox |
+| `items` | `object[]` | Yes | List of public mailbox members added by this call |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  member_id?: string,
+  user_id?: string,
+  type?: USER
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Add the public mailbox member information list after success |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  member_id?: string | null,
+  user_id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`publicMailboxMembers.delete`
+
+Delete A Public Mailbox Member. Deletes a member of a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.publicMailboxMembers.delete({ public_mailbox_id: 'support@acme.com', member_id: 'xwk6obnkkkc6ah2v' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string` | Yes | Unique identifier of a public mailbox or the public mailbox address |
+| `member_id` | `string` | Yes | Unique identifier of the member in the public mailbox |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`publicMailboxMembers.deleteMany`
+
+Batch Delete Public Mailbox Members. A single request can delete multiple members of a public mailbox. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`. Rate limit: 20 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.publicMailboxMembers.deleteMany({
+	public_mailbox_id: 'support@acme.com',
+	member_id_list: ['xwk6obnkkkc6ah2v'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_mailbox_id` | `string` | Yes | The unique ID or email address of a public mailbox |
+| `member_id_list` | `string[]` | Yes | List of public mailbox member IDs deleted by this call |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`publicMailboxMembers.get`
+
+Get A Public Mailbox Member. Obtains the information of a public mailbox member. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.publicMailboxMembers.get({ public_mailbox_id: 'support@acme.com', member_id: 'xwk6obnkkkc6ah2v' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `public_mailbox_id` | `string` | Yes | Unique identifier of a public mailbox or the public mailbox address |
+| `member_id` | `string` | Yes | Unique identifier of the member in the public mailbox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `string \| null` | No | The unique identity of the member in the public mailbox (no need to fill in the request body) |
+| `user_id` | `string \| null` | No | Unique identifier of the user in the tenant (this field has a value when member type is USER) |
+| `type` | `string \| null` | No | Member type Values: `USER`: Internal user |
+
+
+
+---
+
+## list
+
+`publicMailboxMembers.list`
+
+List Public Mailbox Members. Obtains the list of public mailbox members by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:public_mailbox`, `mail:public_mailbox:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.publicMailboxMembers.list({ public_mailbox_id: 'support@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | — |
+| `public_mailbox_id` | `string` | Yes | The unique ID or email address of a public mailbox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | Public mailbox member list |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  member_id?: string | null,
+  user_id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

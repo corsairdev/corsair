@@ -994,10 +994,15 @@ function inputFor(id: string): Record<string, unknown> {
 const PAGE_EXAMPLE_ERRORS: Record<string, string> = {
 	'approvalInstances.searchCc':
 		'`read_status: "read"`; the table lists READ, UNREAD and ALL.',
+	'directoryEmployees.create':
+		'`employment_type: "1"` as text where the table types it a number, and a custom field without its `enum_ids`.',
 	'baseViews.update':
 		'`hidden_fields: null`; the table types it a list of field ids.',
 	'externalApprovals.syncInstance':
 		'`end_time: 0` as a number; the table types it a string of milliseconds, as `start_time` is in the same example.',
+	'mailMessages.getMany':
+		'`format: "Full"`; the table lists full, plain_text_full and metadata (lower case).',
+	'roomScopeConfigs.set': '`material_type` outside the listed 1, 2 and 3.',
 	'whiteboards.createNodes':
 		'The example is a read of a board: `children`, `start_object`, `end_object` and the other read-only fields are not in the create table.',
 	'wikiNodes.create':

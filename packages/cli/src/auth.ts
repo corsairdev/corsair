@@ -7,7 +7,6 @@ import * as https from 'node:https';
 import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import * as querystring from 'node:querystring';
 import type {
 	AuthTypes,
 	CorsairInternalConfig,
@@ -25,7 +24,11 @@ import {
 	generateDEK,
 } from 'corsair/core';
 import type { CorsairDatabase } from 'corsair/db';
-import { localPkceVerifier, newPkceNonce, pkceAuthParams } from 'corsair/oauth';
+import {
+	buildOAuthAuthorizeUrl,
+	localPkceVerifier,
+	newPkceNonce,
+} from 'corsair/oauth';
 import { createCorsairOrm } from 'corsair/orm';
 import {
 	pkceNonceFile,
@@ -288,18 +291,6 @@ async function ensureAccount(
 // OAuth flow
 // ─────────────────────────────────────────────────────────────────────────────
 
-// The CLI sends no state, so each sign-in gets a fresh nonce for its PKCE
-// verifier (see corsair/oauth). A pasted --code is exchanged in a later
-// process, so for that path the nonce waits in a private file.
-function cliPkceParams(
-	oauthCfg: OAuthConfig,
-	codeVerifier: string | undefined,
-): Record<string, string> {
-	return oauthCfg.pkce && codeVerifier
-		? pkceAuthParams(codeVerifier, oauthCfg.authParams)
-		: {};
-}
-
 async function oauthExchangeCode(
 	database: CorsairDatabase,
 	plugin: CorsairPlugin,
@@ -460,6 +451,9 @@ async function oauthListen(
 		return;
 	}
 
+	// The CLI sends no state, so each sign-in gets a fresh nonce for its PKCE
+	// verifier (see corsair/oauth). A pasted --code is exchanged in a later
+	// process, so for that path the nonce waits in a private file.
 	const pkceNonce = oauthCfg.pkce ? newPkceNonce() : undefined;
 	const codeVerifier = pkceNonce
 		? localPkceVerifier(plugin.id, tenantId, kek, pkceNonce)
@@ -489,15 +483,12 @@ async function oauthListen(
 		const match = stored.match(/^https?:\/\/(?:localhost|127\.0\.0\.1):(\d+)/);
 		if (!match) {
 			// Non-localhost registered redirect — can't auto-capture; signal caller to use --code flow
-			const authParams: Record<string, string | null> = {
-				client_id: clientId,
-				redirect_uri: stored,
-				response_type: 'code',
-				scope: oauthCfg.scopes.join(' '),
-				...oauthCfg.authParams,
-				...cliPkceParams(oauthCfg, codeVerifier),
-			};
-			const authUrl = `${oauthCfg.authUrl}?${querystring.stringify(authParams)}`;
+			const authUrl = buildOAuthAuthorizeUrl({
+				oauthConfig: oauthCfg,
+				clientId,
+				redirectUri: stored,
+				codeVerifier,
+			});
 			// The pasted code is exchanged by a later `--code` run.
 			if (pkceNonce)
 				savePkceNonce(pkceNonceFile(plugin.id, tenantId, kek), pkceNonce);
@@ -515,15 +506,12 @@ async function oauthListen(
 		redirectUri = `http://localhost:${localhostPort}`;
 	}
 
-	const authParams: Record<string, string | null> = {
-		client_id: clientId,
-		redirect_uri: redirectUri,
-		response_type: 'code',
-		scope: oauthCfg.scopes.join(' '),
-		...oauthCfg.authParams,
-		...cliPkceParams(oauthCfg, codeVerifier),
-	};
-	const authUrl = `${oauthCfg.authUrl}?${querystring.stringify(authParams)}`;
+	const authUrl = buildOAuthAuthorizeUrl({
+		oauthConfig: oauthCfg,
+		clientId,
+		redirectUri,
+		codeVerifier,
+	});
 
 	// Write the URL immediately so the parent --agent process can read it and exit
 	writeAuthState(sessionId, { status: 'listening', url: authUrl });

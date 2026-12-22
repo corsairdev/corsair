@@ -1,0 +1,175 @@
+---
+title: "Sumo Logic API: Archive"
+sidebarTitle: "Archive"
+description: "Sumo Logic API reference for Archive: 4 `sumologic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createJob
+
+`archive.createJob`
+
+Create an ingestion job to pull data from your S3 bucket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.archive.createJob({
+	sourceId: 'sample',
+	body: { name: 'sample', startTime: '2026-01-01T00:00:00Z', endTime: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  startTime: string,
+  endTime: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  id?: string | number | null,
+  totalObjectsScanned?: number | string | null,
+  totalObjectsIngested?: number | string | null,
+  totalBytesIngested?: number | string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteJob
+
+`archive.deleteJob`
+
+Delete an ingestion job with the given identifier from the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.archive.deleteJob({ sourceId: 'sample', id: '0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listJobsBySourceId
+
+`archive.listJobsBySourceId`
+
+Get a list of all the ingestion jobs created on an Archive Source.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.archive.listJobsBySourceId({ sourceId: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[] \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+## listJobsCountPerSource
+
+`archive.listJobsCountPerSource`
+
+Get a list of all Archive Sources with the count and status of ingestion jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.archive.listJobsCountPerSource({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sourceId?: string | number | null,
+  pending?: number | string | null,
+  scanning?: number | string | null,
+  ingesting?: number | string | null,
+  failed?: number | string | null,
+  succeeded?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

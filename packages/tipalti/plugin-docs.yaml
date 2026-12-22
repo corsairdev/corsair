@@ -6,6 +6,12 @@ domain: tipalti.com
 category: finance
 description: "Pay payees in batches, create invoices and payees, and read payments, payment terms, tax codes, GL accounts and custom fields through the Tipalti REST API (36 operations)."
 recommendedAuth: api_key
+connect:
+  fields:
+    client_id: { required: true }
+  check:
+    op: payees.list
+    refused: { says: is not connected }
 overviewNote: |
   Create an app in the Tipalti Developer Hub (developer.tipalti.com, or developer.sandbox.tipalti.com) with the **Client credentials** flow and the scopes the routes need. Store its client ID as `client_id` and its client secret as the API key, with `environment` set to `sandbox` or `production` (production when left out). The plugin exchanges them at Tipalti's OAuth server for an access token (one hour) that carries only the scope of the route being called (`tipalti.api.payee.read` for `payees.list`), keeps it per tenant and scope, and mints a new one before it expires. A scope the app doesn't hold is refused at the token request, with the scope named.
 

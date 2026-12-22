@@ -12,7 +12,7 @@ import {
 import { WALMART_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = walmartOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 36;
+const OPERATION_COUNT = 224;
 
 describe('walmart-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -26,9 +26,24 @@ describe('walmart-manifest.json', () => {
 		expect(new Set(ids).size).toBe(OPERATION_COUNT);
 		expect([...WALMART_OPERATION_IDS].sort()).toEqual([...ids].sort());
 		const routes = new Set(
-			walmartOperations.map((o) => `${o.method} ${o.path}`),
+			walmartOperations.map(
+				(o) => `${o.method} ${o.path} ${JSON.stringify(o.fixedQuery)}`,
+			),
 		);
 		expect(routes.size).toBe(OPERATION_COUNT);
+	});
+
+	it('accounts for every reference page and exported operation', () => {
+		const covered = new Set<string>();
+		for (const source of Object.values(walmartManifest.sources)) {
+			expect(Object.keys(source.pages)).toHaveLength(source.operationCount);
+			for (const [url, id] of Object.entries(source.pages)) {
+				if (url.endsWith('/tokenapi') || url.endsWith('/getentitymatch'))
+					continue;
+				covered.add(id);
+			}
+		}
+		expect([...covered].sort()).toEqual([...ids].sort());
 	});
 
 	it('resolves every schema reference', () => {
@@ -150,11 +165,9 @@ describe('risk levels (R8)', () => {
 
 	it('marks every non-GET route other than the read POSTs as a change', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
-		const readPosts: string[] = [
-			'items.getSpec',
-			'items.searchCatalog',
-			'prices.getInsights',
-		];
+		const readPosts = walmartOperations
+			.filter((o) => o.readOnly)
+			.map((o) => o.id);
 		const wrong = walmartOperations
 			.filter((o) => o.method !== 'GET' && !readPosts.includes(o.id))
 			.filter(
@@ -175,5 +188,62 @@ describe('risk levels (R8)', () => {
 				).length < 20,
 		);
 		expect(missing).toEqual([]);
+	});
+});
+
+describe('Walmart response drift', () => {
+	it.each([
+		['items.getTaxonomy', { itemTaxonomy: [{ category: 'Home' }] }],
+		[
+			'items.list',
+			{
+				ItemResponse: [
+					{ sku: null, publishedStatus: 'FUTURE_STATUS', extra: true },
+				],
+				totalItems: '7',
+			},
+		],
+		['inventory.get', { quantity: { amount: '3.50', unit: 'NEW_UNIT' } }],
+		['reports.updateSchedule', { payload: { dayOfWeek: 'SATURDAY' } }],
+		[
+			'settings.getAccount',
+			{ calendarDayConfiguration: { additionalDaysOff: [] } },
+		],
+		[
+			'recommendations.getRestock',
+			{ payload: { recommendedItems: [{ insights: { daysOfSupply: 5 } }] } },
+		],
+		[
+			'orders.list',
+			{ list: { elements: { order: { purchaseOrderId: 'sample' } } } },
+		],
+		[
+			'items.list',
+			{ ItemResponse: [{ variantGroupInfo: [{ isPrimary: 'yes' }] }] },
+		],
+	] as const)('preserves the provider payload for %s', (id, payload) => {
+		expect(getWalmartOutputSchema(id).parse(payload)).toStrictEqual(payload);
+	});
+
+	it('still rejects invalid requests and non-JSON read failures', () => {
+		expect(
+			getWalmartInputSchema('inventory.update').safeParse({
+				sku: 'MUG',
+				quantity: { unit: 'EACH', amount: '5' },
+			}).success,
+		).toBe(false);
+		expect(
+			getWalmartInputSchema('subscriptions.create').safeParse({}).success,
+		).toBe(false);
+		expect(
+			getWalmartInputSchema('feeds.submit').safeParse({
+				feedType: 'UNSUPPORTED',
+				file: { base64: 'dGVzdA==' },
+			}).success,
+		).toBe(false);
+		for (const body of [null, undefined, '<html>Bad gateway</html>'])
+			expect(getWalmartOutputSchema('items.list').safeParse(body).success).toBe(
+				false,
+			);
 	});
 });

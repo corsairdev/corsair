@@ -51,7 +51,9 @@ pnpm add @corsair-dev/todoist
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key, OAuth 2.0, Managed OAuth (default API key). Set `authType` on the plugin factory to pick one.
+
+Every token is sent as a `Bearer` token. Todoist reads OAuth scopes as one comma-separated list, so they are kept as a single entry.
 
 ## Webhooks
 

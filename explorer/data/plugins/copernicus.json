@@ -1,0 +1,4160 @@
+{
+  "id": "copernicus",
+  "displayName": "Copernicus Data Space",
+  "description": "Search and use Copernicus satellite data. Find Sentinel images by place, date and cloud cover, render them as pictures, measure vegetation or water over time, and run openEO jobs.",
+  "npmPackageName": "@corsair-dev/copernicus",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 92,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "client_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "required": true,
+        "label": "Client ID",
+        "placeholder": "sh-1a2b3c4d-…",
+        "example": "sh-1a2b3c4d"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Client secret",
+        "placeholder": "Shown once when you create the client"
+      }
+    },
+    "check": {
+      "op": "openeo.getAccount"
+    }
+  },
+  "api": [
+    {
+      "path": "copernicus.api.batch.analyse",
+      "shortPath": "batch.analyse",
+      "description": "Estimate a batch render's cost before starting it. Uses a small share of processing units. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batch.create",
+      "shortPath": "batch.create",
+      "description": "Set up a batch render of a large area to your S3 bucket. Nothing runs until batch.start. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "processRequest",
+            "optional": false,
+            "type": "{ input: { bounds: { bbox?: number[], geometry?: { type: Polygon, coordinates: number[][][] } | { type: MultiPolygon, coordinates: number[][][][] }, properties?: { crs: string } }, data: { type: string, id?: string, dataFilter?: { timeRange?: { from?: string, to?: string }, mosaickingOrder?: mostRecent | leastRecent | leastCC, maxCloudCoverage?: number, orbitDirection?: ASCENDING | DESCENDING, acquisitionMode?: string, polarization?: string, resolution?: string, timeliness?: string, demInstance?: string }, processing?: { upsampling?: NEAREST | BILINEAR | BICUBIC, downsampling?: NEAREST | BILINEAR | BICUBIC, harmonizeValues?: boolean, backCoeff?: string, orthorectify?: boolean, demInstance?: string, speckleFilter?: {}, radiometricTerrainOversampling?: number, view?: NADIR | OBLIQUE, minQa?: number, clampNegative?: boolean, egm?: boolean } }[] }, output: { responses?: { identifier: string, format: { type: image/tiff | application/json | zarr/array, quality?: number } }[] }, evalscript: string }"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ type: tiling-grid, id: number, resolution: number, bufferX?: number, bufferY?: number } | { type: geopackage, features: { s3: { url: string, accessKey?: string, secretAccessKey?: string, region?: string } } }"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "{ type: raster, delivery: { s3: { url: string, accessKey?: string, secretAccessKey?: string, region?: string } }, overwrite?: boolean, skipExisting?: boolean, cogOutput?: boolean, cogParameters?: {}, createCollection?: boolean, collectionId?: string } | { type: zarr, delivery: { s3: { url: string, accessKey?: string, secretAccessKey?: string, region?: string } }, group: { zarr_format: number }, arrayParameters?: { dtype: string, order: C | F, chunks: number[], fill_value: number, compressor?: {} | null, customAttributes?: {} }, arrayOverrides?: Record<string, { dtype: string, order: C | F, chunks: number[], fill_value: number, compressor?: {} | null, customAttributes?: {} }> }"
+          },
+          {
+            "key": "instanceType",
+            "optional": true,
+            "type": "normal | large"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userAction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completionPercentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batch.get",
+      "shortPath": "batch.get",
+      "description": "Get a batch render's status, progress and cost. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userAction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completionPercentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batch.getTilingGrid",
+      "shortPath": "batch.getTilingGrid",
+      "description": "Get one tiling grid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gridId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batch.list",
+      "shortPath": "batch.list",
+      "description": "List batch renders of large areas. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "viewtoken",
+            "optional": true,
+            "type": "string",
+            "description": "links.nextToken from the previous page."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "For example created:desc."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, status?: string | null, userAction?: string | null, error?: string | null, completionPercentage?: number | null, created?: string | null, lastUpdated?: string | null, request?: {} | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ currentToken?: string | null, nextToken?: string | null, previousToken?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batch.listTilingGrids",
+      "shortPath": "batch.listTilingGrids",
+      "description": "List the grids a batch render can split an area into.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "viewtoken",
+            "optional": true,
+            "type": "string",
+            "description": "links.nextToken from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, properties?: {} | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ currentToken?: string | null, nextToken?: string | null, previousToken?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batch.start",
+      "shortPath": "batch.start",
+      "description": "Start a batch render. It can use a large share of your processing units. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batch.stop",
+      "shortPath": "batch.stop",
+      "description": "Stop a batch render. Finished tiles stay in your bucket. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batch.update",
+      "shortPath": "batch.update",
+      "description": "Change a batch render's description. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "copernicus.api.batchStatistics.analyse",
+      "shortPath": "batchStatistics.analyse",
+      "description": "Estimate the cost of a batch statistics request. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batchStatistics.create",
+      "shortPath": "batchStatistics.create",
+      "description": "Set up statistics for many areas at once, read from a GeoPackage in your S3 bucket. Nothing runs until batchStatistics.start. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ features: { s3: { url: string, accessKey?: string, secretAccessKey?: string, region?: string } }, data: { type: string, id?: string, dataFilter?: { timeRange?: { from?: string, to?: string }, mosaickingOrder?: mostRecent | leastRecent | leastCC, maxCloudCoverage?: number, orbitDirection?: ASCENDING | DESCENDING, acquisitionMode?: string, polarization?: string, resolution?: string, timeliness?: string, demInstance?: string }, processing?: { upsampling?: NEAREST | BILINEAR | BICUBIC, downsampling?: NEAREST | BILINEAR | BICUBIC, harmonizeValues?: boolean, backCoeff?: string, orthorectify?: boolean, demInstance?: string, speckleFilter?: {}, radiometricTerrainOversampling?: number, view?: NADIR | OBLIQUE, minQa?: number, clampNegative?: boolean, egm?: boolean } }[] }"
+          },
+          {
+            "key": "aggregation",
+            "optional": false,
+            "type": "{ timeRange: { from: string, to: string }, aggregationInterval: { of: string, lastIntervalBehavior?: SKIP | SHORTEN | EXTEND }, width?: number, height?: number, resx?: number, resy?: number, evalscript?: string, evalscriptReference?: { s3: { url: string, accessKey?: string, secretAccessKey?: string, region?: string } } }"
+          },
+          {
+            "key": "calculations",
+            "optional": true,
+            "type": "Record<string, { histograms?: Record<string, { valueType: float | integer, nBins?: number, binWidth?: number, lowEdge?: number, highEdge?: number, bins?: number[] }>, statistics?: Record<string, { percentiles?: { k: number[] } }> }>",
+            "description": "Extra histograms and percentiles, by evalscript output."
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "{ s3: { url: string, accessKey?: string, secretAccessKey?: string, region?: string } }",
+            "description": "An S3 bucket of yours that Copernicus can read or write."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userAction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completionPercentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batchStatistics.get",
+      "shortPath": "batchStatistics.get",
+      "description": "Get a batch statistics request. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userAction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completionPercentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batchStatistics.getStatus",
+      "shortPath": "batchStatistics.getStatus",
+      "description": "Get only the status of a batch statistics request. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userAction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completionPercentage",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batchStatistics.list",
+      "shortPath": "batchStatistics.list",
+      "description": "List batch statistics requests. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "viewtoken",
+            "optional": true,
+            "type": "string",
+            "description": "links.nextToken from the previous page."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "For example created:desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, status?: string | null, userAction?: string | null, error?: string | null, completionPercentage?: number | null, created?: string | null, lastUpdated?: string | null, request?: {} | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ currentToken?: string | null, nextToken?: string | null, previousToken?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batchStatistics.start",
+      "shortPath": "batchStatistics.start",
+      "description": "Start a batch statistics request. It can use a large share of your processing units. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.batchStatistics.stop",
+      "shortPath": "batchStatistics.stop",
+      "description": "Stop a batch statistics request. Needs a Copernicus account type with Batch Processing; general accounts get a 403.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.catalog.getCollection",
+      "shortPath": "catalog.getCollection",
+      "description": "Get one collection with its extent, bands and assets. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extent",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.catalog.getItem",
+      "shortPath": "catalog.getItem",
+      "description": "Get one image from a collection with links to every file it contains. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itemId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "geometry",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "Record<string, {}> | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.catalog.listCollections",
+      "shortPath": "catalog.listCollections",
+      "description": "List satellite data collections, such as Sentinel-1, Sentinel-2 and Copernicus land products. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text search."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, description?: string | null, license?: string | null, extent?: {} | null, links?: { href: string, rel: string }[] | null }[]"
+          },
+          {
+            "key": "numberMatched",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberReturned",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.catalog.listQueryables",
+      "shortPath": "catalog.listQueryables",
+      "description": "List the properties a search can filter on, for one collection or for all. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.catalog.search",
+      "shortPath": "catalog.search",
+      "description": "Find satellite images by place, time, cloud cover and other properties. No account needed. File links are left out unless includeAssets is true, because one image can list over 100.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datetime",
+            "optional": true,
+            "type": "string",
+            "description": "An RFC 3339 time or range, for example 2026-06-01T00:00:00Z/2026-06-10T00:00:00Z. Use .. for an open end."
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "number[]",
+            "description": "[west, south, east, north] in degrees, longitude first."
+          },
+          {
+            "key": "intersects",
+            "optional": true,
+            "type": "{ type: Point, coordinates: number[] } | { type: LineString, coordinates: number[][] } | { type: Polygon, coordinates: number[][][] } | { type: MultiPolygon, coordinates: number[][][][] }",
+            "description": "GeoJSON geometry. Use this or bbox."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{}",
+            "description": "CQL2 JSON, for example {\"op\":\"<=\",\"args\":[{\"property\":\"eo:cloud_cover\"},20]}."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "string[]",
+            "description": "Collection IDs, for example [\"sentinel-2-l2a\"]."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortby",
+            "optional": true,
+            "type": "{ field: string, direction: asc | desc }[]",
+            "description": "For example [{\"field\":\"datetime\",\"direction\":\"desc\"}]."
+          },
+          {
+            "key": "includeAssets",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string",
+            "description": "nextToken from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "features",
+            "optional": false,
+            "type": "{ id: string, collection?: string | null, bbox?: number[] | null, geometry?: {} | null, properties?: {} | null, assets?: Record<string, {}> | null, links?: { href: string, rel: string }[] | null }[]"
+          },
+          {
+            "key": "numberReturned",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numberMatched",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Pass as token to read the next page. Missing on the last one."
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.imagery.getAsync",
+      "shortPath": "imagery.getAsync",
+      "description": "Check a background render. Copernicus answers 404 once it has finished, so look in your bucket for the result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.imagery.getCollection",
+      "shortPath": "imagery.getCollection",
+      "description": "Get one Sentinel Hub collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extent",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.imagery.getItem",
+      "shortPath": "imagery.getItem",
+      "description": "Get one Sentinel Hub image record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itemId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "geometry",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "Record<string, {}> | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.imagery.listCollections",
+      "shortPath": "imagery.listCollections",
+      "description": "List the collections that imagery.render and imagery.statistics can use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, description?: string | null, license?: string | null, extent?: {} | null, links?: { href: string, rel: string }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.imagery.listQueryables",
+      "shortPath": "imagery.listQueryables",
+      "description": "List the properties imagery.search can filter a collection on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.imagery.render",
+      "shortPath": "imagery.render",
+      "description": "Render satellite data for an area and time as a PNG, JPEG, TIFF or JSON file. Uses processing units from your monthly allowance, about 1 for a 512 by 512 image.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ bounds: { bbox?: number[], geometry?: { type: Polygon, coordinates: number[][][] } | { type: MultiPolygon, coordinates: number[][][][] }, properties?: { crs: string } }, data: { type: string, id?: string, dataFilter?: { timeRange?: { from?: string, to?: string }, mosaickingOrder?: mostRecent | leastRecent | leastCC, maxCloudCoverage?: number, orbitDirection?: ASCENDING | DESCENDING, acquisitionMode?: string, polarization?: string, resolution?: string, timeliness?: string, demInstance?: string }, processing?: { upsampling?: NEAREST | BILINEAR | BICUBIC, downsampling?: NEAREST | BILINEAR | BICUBIC, harmonizeValues?: boolean, backCoeff?: string, orthorectify?: boolean, demInstance?: string, speckleFilter?: {}, radiometricTerrainOversampling?: number, view?: NADIR | OBLIQUE, minQa?: number, clampNegative?: boolean, egm?: boolean } }[] }"
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "{ width?: number, height?: number, resx?: number, resy?: number, responses?: { identifier: string, format: { type: image/png | image/jpeg | image/tiff | application/json, quality?: number } }[] }",
+            "description": "Defaults to a 256 by 256 PNG."
+          },
+          {
+            "key": "evalscript",
+            "optional": false,
+            "type": "string",
+            "description": "JavaScript that Copernicus runs for each pixel. True color from sentinel-2-l2a: //VERSION=3\nfunction setup(){return{input:[\"B02\",\"B03\",\"B04\"],output:{bands:3}}}\nfunction evaluatePixel(s){return[2.5*s.B04,2.5*s.B03,2.5*s.B02]}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.imagery.search",
+      "shortPath": "imagery.search",
+      "description": "Find which images Sentinel Hub can render for a place and time. Use catalog.search for more collections and without an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datetime",
+            "optional": false,
+            "type": "string",
+            "description": "An RFC 3339 time or range, for example 2026-06-01T00:00:00Z/2026-06-10T00:00:00Z. Use .. for an open end."
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "number[]",
+            "description": "[west, south, east, north] in degrees, longitude first."
+          },
+          {
+            "key": "intersects",
+            "optional": true,
+            "type": "{ type: Point, coordinates: number[] } | { type: LineString, coordinates: number[][] } | { type: Polygon, coordinates: number[][][] } | { type: MultiPolygon, coordinates: number[][][][] }",
+            "description": "GeoJSON geometry. Use this or bbox."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{}",
+            "description": "CQL2 JSON, for example {\"op\":\"<=\",\"args\":[{\"property\":\"eo:cloud_cover\"},20]}."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          },
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "string[]",
+            "description": "One collection ID, for example [\"sentinel-2-l2a\"]."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "distinct",
+            "optional": true,
+            "type": "string",
+            "description": "Return only the distinct values, for example date."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | number",
+            "description": "context.next from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "features",
+            "optional": false,
+            "type": "({ id: string, collection?: string | null, bbox?: number[] | null, geometry?: {} | null, properties?: {} | null, assets?: Record<string, {}> | null, links?: { href: string, rel: string }[] | null } | string | number)[]"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ next?: string | number | null, returned?: number | null } | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.imagery.startAsync",
+      "shortPath": "imagery.startAsync",
+      "description": "Render an image of up to 10,000 by 10,000 pixels in the background and save it to your S3 bucket. Uses processing units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ bounds: { bbox?: number[], geometry?: { type: Polygon, coordinates: number[][][] } | { type: MultiPolygon, coordinates: number[][][][] }, properties?: { crs: string } }, data: { type: string, id?: string, dataFilter?: { timeRange?: { from?: string, to?: string }, mosaickingOrder?: mostRecent | leastRecent | leastCC, maxCloudCoverage?: number, orbitDirection?: ASCENDING | DESCENDING, acquisitionMode?: string, polarization?: string, resolution?: string, timeliness?: string, demInstance?: string }, processing?: { upsampling?: NEAREST | BILINEAR | BICUBIC, downsampling?: NEAREST | BILINEAR | BICUBIC, harmonizeValues?: boolean, backCoeff?: string, orthorectify?: boolean, demInstance?: string, speckleFilter?: {}, radiometricTerrainOversampling?: number, view?: NADIR | OBLIQUE, minQa?: number, clampNegative?: boolean, egm?: boolean } }[] }"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "{ width?: number, height?: number, resx?: number, resy?: number, responses: { identifier: string, format: { type: image/png | image/jpeg | image/tiff | application/json, quality?: number } }[], delivery: { s3: { url: string, accessKey?: string, secretAccessKey?: string, region?: string } } }"
+          },
+          {
+            "key": "evalscript",
+            "optional": false,
+            "type": "string",
+            "description": "JavaScript that Copernicus runs for each pixel. True color from sentinel-2-l2a: //VERSION=3\nfunction setup(){return{input:[\"B02\",\"B03\",\"B04\"],output:{bands:3}}}\nfunction evaluatePixel(s){return[2.5*s.B04,2.5*s.B03,2.5*s.B02]}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.imagery.statistics",
+      "shortPath": "imagery.statistics",
+      "description": "Calculate statistics for an area over time without downloading images, for example average vegetation every 10 days. Uses processing units from your monthly allowance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ bounds: { bbox?: number[], geometry?: { type: Polygon, coordinates: number[][][] } | { type: MultiPolygon, coordinates: number[][][][] }, properties?: { crs: string } }, data: { type: string, id?: string, dataFilter?: { timeRange?: { from?: string, to?: string }, mosaickingOrder?: mostRecent | leastRecent | leastCC, maxCloudCoverage?: number, orbitDirection?: ASCENDING | DESCENDING, acquisitionMode?: string, polarization?: string, resolution?: string, timeliness?: string, demInstance?: string }, processing?: { upsampling?: NEAREST | BILINEAR | BICUBIC, downsampling?: NEAREST | BILINEAR | BICUBIC, harmonizeValues?: boolean, backCoeff?: string, orthorectify?: boolean, demInstance?: string, speckleFilter?: {}, radiometricTerrainOversampling?: number, view?: NADIR | OBLIQUE, minQa?: number, clampNegative?: boolean, egm?: boolean } }[] }"
+          },
+          {
+            "key": "aggregation",
+            "optional": false,
+            "type": "{ timeRange: { from: string, to: string }, aggregationInterval: { of: string, lastIntervalBehavior?: SKIP | SHORTEN | EXTEND }, width?: number, height?: number, resx?: number, resy?: number, evalscript: string }"
+          },
+          {
+            "key": "calculations",
+            "optional": true,
+            "type": "Record<string, { histograms?: Record<string, { valueType: float | integer, nBins?: number, binWidth?: number, lowEdge?: number, highEdge?: number, bins?: number[] }>, statistics?: Record<string, { percentiles?: { k: number[] } }> }>",
+            "description": "Extra histograms and percentiles, by evalscript output."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ interval?: { from: string, to: string } | null, outputs?: Record<string, { bands?: Record<string, { stats?: { min?: number | string | null, max?: number | string | null, mean?: number | string | null, stDev?: number | string | null, sampleCount?: number | null, noDataCount?: number | null, percentiles?: Record<string, number | string | null> | null } | null, histogram?: {} | null }> | null }> | null, error?: {} | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.jobs.cancel",
+      "shortPath": "jobs.cancel",
+      "description": "Stop a running job. Partial results can be lost.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.jobs.create",
+      "shortPath": "jobs.create",
+      "description": "Set up an openEO batch job. Nothing runs until jobs.start.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processGraph",
+            "optional": false,
+            "type": "Record<string, { process_id: string, arguments: {} }>",
+            "description": "An openEO process graph: nodes by name, each with a process_id and arguments. Mark the last one with result: true. For example {\"add\":{\"process_id\":\"add\",\"arguments\":{\"x\":1,\"y\":2},\"result\":true}}."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "jobOptions",
+            "optional": true,
+            "type": "{}",
+            "description": "Memory and compute settings from openeo.listJobOptions."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.jobs.delete",
+      "shortPath": "jobs.delete",
+      "description": "Delete a job and its results.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get a job's status, progress, cost and process graph.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "costs",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List your openEO batch jobs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, status?: string | null, progress?: number | null, created?: string | null, updated?: string | null, costs?: number | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.jobs.listLogs",
+      "shortPath": "jobs.listLogs",
+      "description": "Read a job's log, for example to see why it failed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "error | warning | info | debug"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the last entry you read."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "logs",
+            "optional": false,
+            "type": "{ id?: string | null, level?: string | null, message?: string | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.jobs.listResults",
+      "shortPath": "jobs.listResults",
+      "description": "List the files a finished job made, with temporary download links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assets",
+            "optional": false,
+            "type": "Record<string, { href: string }>"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.jobs.start",
+      "shortPath": "jobs.start",
+      "description": "Start a job. Uses openEO credits from your monthly allowance.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.getAccount",
+      "shortPath": "openeo.getAccount",
+      "description": "Get the openEO account this connection signs in as.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.getCollection",
+      "shortPath": "openeo.getCollection",
+      "description": "Get an openEO collection with its bands and dimensions. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "extent",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href: string, rel: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.getProcess",
+      "shortPath": "openeo.getProcess",
+      "description": "Get one process with its parameters and return value. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "returns",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "process_graph",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.listCollections",
+      "shortPath": "openeo.listCollections",
+      "description": "List the collections openEO can load, by ID and title. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Only entries whose ID, title or summary contains this text."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, summary?: string | null, categories?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.listFileFormats",
+      "shortPath": "openeo.listFileFormats",
+      "description": "List the file formats openEO reads and writes. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "Record<string, {}>"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "Record<string, {}>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.listJobOptions",
+      "shortPath": "openeo.listJobOptions",
+      "description": "List the memory and compute options a job accepts. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "create_job_parameters",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "create_synchronous_parameters",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.listProcesses",
+      "shortPath": "openeo.listProcesses",
+      "description": "List the processes a graph can use, by ID and summary. Use openeo.getProcess for the parameters. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Only entries whose ID, title or summary contains this text."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processes",
+            "optional": false,
+            "type": "{ id: string, title?: string | null, summary?: string | null, categories?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.listQueryables",
+      "shortPath": "openeo.listQueryables",
+      "description": "List the properties load_collection can filter an openEO collection on. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.listUdfRuntimes",
+      "shortPath": "openeo.listUdfRuntimes",
+      "description": "List the languages and libraries for your own openEO functions. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, {}>"
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.run",
+      "shortPath": "openeo.run",
+      "description": "Run a small process graph and wait for its result file. Uses openEO credits. Use jobs.create for anything that takes over a few minutes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processGraph",
+            "optional": false,
+            "type": "Record<string, { process_id: string, arguments: {} }>",
+            "description": "An openEO process graph: nodes by name, each with a process_id and arguments. Mark the last one with result: true. For example {\"add\":{\"process_id\":\"add\",\"arguments\":{\"x\":1,\"y\":2},\"result\":true}}."
+          },
+          {
+            "key": "jobOptions",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.openeo.validate",
+      "shortPath": "openeo.validate",
+      "description": "Check a process graph for mistakes without running it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processGraph",
+            "optional": false,
+            "type": "Record<string, { process_id: string, arguments: {} }>",
+            "description": "An openEO process graph: nodes by name, each with a process_id and arguments. Mark the last one with result: true. For example {\"add\":{\"process_id\":\"add\",\"arguments\":{\"x\":1,\"y\":2},\"result\":true}}."
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ name: string, description: string, schema: {} }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "errors",
+            "optional": false,
+            "type": "{ code?: string | null, message?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.copyTiles",
+      "shortPath": "ownData.copyTiles",
+      "description": "Copy every tile record from one of your collections to another.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "toCollectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.createCollection",
+      "shortPath": "ownData.createCollection",
+      "description": "Register your own GeoTIFFs in an S3 bucket as a collection that imagery.render can use.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "s3Bucket",
+            "optional": false,
+            "type": "string",
+            "description": "A bucket name. Copernicus needs read access to it."
+          },
+          {
+            "key": "noData",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "additionalData",
+            "optional": true,
+            "type": "{ bands?: Record<string, { source?: string, bandIndex?: number, bitDepth: 8 | 16 | 32, sampleFormat: UINT | INT | FLOAT, noData?: number }>, storageIdentifier?: waw3-1 | waw3-2 | waw4-1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, s3Bucket?: string | null, created?: string | null, additionalData?: {} | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.createTile",
+      "shortPath": "ownData.createTile",
+      "description": "Add a tile to one of your collections and start importing it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Path in the bucket. Use (BAND) where the band name goes, for example 2026/06/(BAND).tif."
+          },
+          {
+            "key": "coverGeometry",
+            "optional": true,
+            "type": "{ type: Polygon, coordinates: number[][][] } | { type: MultiPolygon, coordinates: number[][][][] }"
+          },
+          {
+            "key": "sensingTime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, path?: string | null, status?: string | null, sensingTime?: string | null, created?: string | null, coverGeometry?: {} | null, additionalData?: {} | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.deleteCollection",
+      "shortPath": "ownData.deleteCollection",
+      "description": "Delete one of your collections. The files in your bucket stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.deleteTile",
+      "shortPath": "ownData.deleteTile",
+      "description": "Remove a tile from your collection. The file in your bucket stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tileId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.getCollection",
+      "shortPath": "ownData.getCollection",
+      "description": "Get one of your collections.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, s3Bucket?: string | null, created?: string | null, additionalData?: {} | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.getTile",
+      "shortPath": "ownData.getTile",
+      "description": "Get one tile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tileId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, path?: string | null, status?: string | null, sensingTime?: string | null, created?: string | null, coverGeometry?: {} | null, additionalData?: {} | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.listCollections",
+      "shortPath": "ownData.listCollections",
+      "description": "List the collections you made from your own GeoTIFFs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "viewtoken",
+            "optional": true,
+            "type": "string",
+            "description": "links.nextToken from the previous page."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, s3Bucket?: string | null, created?: string | null, additionalData?: {} | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ currentToken?: string | null, nextToken?: string | null, previousToken?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.listTiles",
+      "shortPath": "ownData.listTiles",
+      "description": "List the tiles in one of your collections with their import status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "viewtoken",
+            "optional": true,
+            "type": "string",
+            "description": "links.nextToken from the previous page."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "WAITING | QUEUED | INGESTING | INGESTED | FAILED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, path?: string | null, status?: string | null, sensingTime?: string | null, created?: string | null, coverGeometry?: {} | null, additionalData?: {} | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ currentToken?: string | null, nextToken?: string | null, previousToken?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.reingestTile",
+      "shortPath": "ownData.reingestTile",
+      "description": "Import a tile again after its file changed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tileId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.updateCollection",
+      "shortPath": "ownData.updateCollection",
+      "description": "Update one of your collections. Send the full set of fields, since missing ones are cleared.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "s3Bucket",
+            "optional": false,
+            "type": "string",
+            "description": "A bucket name. Copernicus needs read access to it."
+          },
+          {
+            "key": "noData",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "additionalData",
+            "optional": true,
+            "type": "{ bands?: Record<string, { source?: string, bandIndex?: number, bitDepth: 8 | 16 | 32, sampleFormat: UINT | INT | FLOAT, noData?: number }>, storageIdentifier?: waw3-1 | waw3-2 | waw4-1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.ownData.updateTile",
+      "shortPath": "ownData.updateTile",
+      "description": "Change a tile's cover geometry or sensing time.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "coverGeometry",
+            "optional": true,
+            "type": "{ type: Polygon, coordinates: number[][][] } | { type: MultiPolygon, coordinates: number[][][][] }"
+          },
+          {
+            "key": "sensingTime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.processGraphs.delete",
+      "shortPath": "processGraphs.delete",
+      "description": "Delete a saved process graph.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "graphId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.processGraphs.get",
+      "shortPath": "processGraphs.get",
+      "description": "Get a saved process graph.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "graphId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "returns",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "process_graph",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.processGraphs.list",
+      "shortPath": "processGraphs.list",
+      "description": "List the process graphs you saved.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processes",
+            "optional": false,
+            "type": "{ id: string, summary?: string | null, description?: string | null, categories?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.processGraphs.save",
+      "shortPath": "processGraphs.save",
+      "description": "Save a process graph to reuse as a process. Replaces one with the same ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "graphId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "processGraph",
+            "optional": false,
+            "type": "Record<string, { process_id: string, arguments: {} }>",
+            "description": "An openEO process graph: nodes by name, each with a process_id and arguments. Mark the last one with result: true. For example {\"add\":{\"process_id\":\"add\",\"arguments\":{\"x\":1,\"y\":2},\"result\":true}}."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ name: string, description: string, schema: {} }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.products.findByNames",
+      "shortPath": "products.findByNames",
+      "description": "Look up several products by exact name in one call. Names without a match are left out. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "names",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ Id?: string | null, Name?: string | null, ContentLength?: number | null, PublicationDate?: string | null, Online?: boolean | null, S3Path?: string | null, Checksum?: { Algorithm?: string | null, Value?: string | null }[] | null, ContentDate?: { Start?: string | null, End?: string | null } | null, GeoFootprint?: {} | null, Attributes?: { Name: string, Value?: string | number | boolean | null, ValueType?: string | null }[] | null, Assets?: { Id: string, Type?: string | null, DownloadLink?: string | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number",
+            "description": "Every match, when count is true."
+          },
+          {
+            "key": "nextSkip",
+            "optional": true,
+            "type": "number",
+            "description": "Pass as skip to read the next page. Missing on the last one."
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get one product with its attributes and preview images. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ContentLength",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "PublicationDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Online",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "S3Path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "Checksum",
+            "optional": true,
+            "type": "{ Algorithm?: string | null, Value?: string | null }[] | null"
+          },
+          {
+            "key": "ContentDate",
+            "optional": true,
+            "type": "{ Start?: string | null, End?: string | null } | null"
+          },
+          {
+            "key": "GeoFootprint",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "Attributes",
+            "optional": true,
+            "type": "{ Name: string, Value?: string | number | boolean | null, ValueType?: string | null }[] | null"
+          },
+          {
+            "key": "Assets",
+            "optional": true,
+            "type": "{ Id: string, Type?: string | null, DownloadLink?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.products.getQuicklook",
+      "shortPath": "products.getQuicklook",
+      "description": "Get a product's preview image. The asset ID comes from Assets in products.get. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.products.listAttributes",
+      "shortPath": "products.listAttributes",
+      "description": "List the attributes a collection can be filtered on, with their types. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "For example SENTINEL-2."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "{ Name: string, ValueType: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.products.listDeleted",
+      "shortPath": "products.listDeleted",
+      "description": "List products removed from the archive, with the date and cause. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string",
+            "description": "For example SENTINEL-1, SENTINEL-2, SENTINEL-3 or SENTINEL-5P."
+          },
+          {
+            "key": "productType",
+            "optional": true,
+            "type": "string",
+            "description": "For example S2MSI2A or IW_GRDH_1S."
+          },
+          {
+            "key": "nameContains",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sensedFrom",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "sensedTo",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "{ latitude: number, longitude: number }",
+            "description": "Products that cover this point."
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "number[]",
+            "description": "Products that overlap this box."
+          },
+          {
+            "key": "wkt",
+            "optional": true,
+            "type": "string",
+            "description": "Products that overlap this WKT geometry in EPSG:4326."
+          },
+          {
+            "key": "maxCloudCover",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ name: string, op: eq | ne | lt | le | gt | ge, value: string | number | boolean, type?: String | Double | Integer | DateTimeOffset | Boolean }[]"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "A raw OData $filter, combined with the other fields."
+          },
+          {
+            "key": "deletedFrom",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "deletedTo",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "cause",
+            "optional": true,
+            "type": "Duplicated product | Missing checksum | Corrupted product | Obsolete product or Other"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string",
+            "description": "For example ContentDate/Start desc."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 20."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also count every match. Slower on broad searches."
+          },
+          {
+            "key": "includeAttributes",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ Id: string, Name: string, DeletionDate?: string | null, DeletionCause?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number",
+            "description": "Every match, when count is true."
+          },
+          {
+            "key": "nextSkip",
+            "optional": true,
+            "type": "number",
+            "description": "Pass as skip to read the next page. Missing on the last one."
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.products.listFiles",
+      "shortPath": "products.listFiles",
+      "description": "List the files and folders inside a product. Pass path to open a folder. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string[]",
+            "description": "Folder names from the product root, outermost first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ Id?: string | null, Name: string, ContentLength?: number | null, ChildrenNumber?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.products.search",
+      "shortPath": "products.search",
+      "description": "Search the full product archive by collection, type, name, date, place and cloud cover. No account needed. sensedFrom and sensedTo match the start of sensing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string",
+            "description": "For example SENTINEL-1, SENTINEL-2, SENTINEL-3 or SENTINEL-5P."
+          },
+          {
+            "key": "productType",
+            "optional": true,
+            "type": "string",
+            "description": "For example S2MSI2A or IW_GRDH_1S."
+          },
+          {
+            "key": "nameContains",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sensedFrom",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "sensedTo",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "{ latitude: number, longitude: number }",
+            "description": "Products that cover this point."
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "number[]",
+            "description": "Products that overlap this box."
+          },
+          {
+            "key": "wkt",
+            "optional": true,
+            "type": "string",
+            "description": "Products that overlap this WKT geometry in EPSG:4326."
+          },
+          {
+            "key": "maxCloudCover",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ name: string, op: eq | ne | lt | le | gt | ge, value: string | number | boolean, type?: String | Double | Integer | DateTimeOffset | Boolean }[]"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "A raw OData $filter, combined with the other fields."
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string",
+            "description": "For example ContentDate/Start desc."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 20."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also count every match. Slower on broad searches."
+          },
+          {
+            "key": "includeAttributes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeAssets",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add preview images for products.getQuicklook."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ Id?: string | null, Name?: string | null, ContentLength?: number | null, PublicationDate?: string | null, Online?: boolean | null, S3Path?: string | null, Checksum?: { Algorithm?: string | null, Value?: string | null }[] | null, ContentDate?: { Start?: string | null, End?: string | null } | null, GeoFootprint?: {} | null, Attributes?: { Name: string, Value?: string | number | boolean | null, ValueType?: string | null }[] | null, Assets?: { Id: string, Type?: string | null, DownloadLink?: string | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number",
+            "description": "Every match, when count is true."
+          },
+          {
+            "key": "nextSkip",
+            "optional": true,
+            "type": "number",
+            "description": "Pass as skip to read the next page. Missing on the last one."
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.subscriptions.acknowledge",
+      "shortPath": "subscriptions.acknowledge",
+      "description": "Remove notifications from a queue alert after handling them. This also removes every older notification in the queue.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ackId",
+            "optional": false,
+            "type": "string",
+            "description": "AckId from subscriptions.readNotifications."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "AckMessagesNum",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "CurrentQueueLength",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.subscriptions.cancel",
+      "shortPath": "subscriptions.cancel",
+      "description": "Delete an alert and its waiting notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Create an alert for products that match a filter. Without an endpoint, notifications wait in a queue for subscriptions.readNotifications. An account can run 2 at once and hold 10.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string",
+            "description": "For example SENTINEL-1, SENTINEL-2, SENTINEL-3 or SENTINEL-5P."
+          },
+          {
+            "key": "productType",
+            "optional": true,
+            "type": "string",
+            "description": "For example S2MSI2A or IW_GRDH_1S."
+          },
+          {
+            "key": "nameContains",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sensedFrom",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "sensedTo",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "point",
+            "optional": true,
+            "type": "{ latitude: number, longitude: number }",
+            "description": "Products that cover this point."
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "number[]",
+            "description": "Products that overlap this box."
+          },
+          {
+            "key": "wkt",
+            "optional": true,
+            "type": "string",
+            "description": "Products that overlap this WKT geometry in EPSG:4326."
+          },
+          {
+            "key": "maxCloudCover",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ name: string, op: eq | ne | lt | le | gt | ge, value: string | number | boolean, type?: String | Double | Integer | DateTimeOffset | Boolean }[]"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "A raw OData $filter, combined with the other fields."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "(created | modified | deleted)[]",
+            "description": "Defaults to [\"created\"]."
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string",
+            "description": "Send notifications here instead of holding them in a queue."
+          },
+          {
+            "key": "endpointUsername",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endpointPassword",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubscriptionType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubscriptionEvent",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "FilterParam",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "NotificationEndpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubmissionDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "LastNotificationDate",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Get one alert with its filter and status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubscriptionType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubscriptionEvent",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "FilterParam",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "NotificationEndpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubmissionDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "LastNotificationDate",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List your alerts for new, changed or deleted products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "{ Id: string, Status?: string | null, SubscriptionType?: string | null, SubscriptionEvent?: string[] | null, FilterParam?: string | null, NotificationEndpoint?: string | null, SubmissionDate?: string | null, LastNotificationDate?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.subscriptions.readNotifications",
+      "shortPath": "subscriptions.readNotifications",
+      "description": "Read waiting notifications from a queue alert. They stay in the queue until you acknowledge them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 20."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ SubscriptionEvent?: string | null, ProductId?: string | null, ProductName?: string | null, NotificationDate?: string | null, AckId?: string | null, value?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.subscriptions.update",
+      "shortPath": "subscriptions.update",
+      "description": "Pause or resume an alert, or change where a push alert is sent.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "running | paused"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string",
+            "description": "Send notifications here instead of holding them in a queue."
+          },
+          {
+            "key": "endpointUsername",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endpointPassword",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "Status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubscriptionType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubscriptionEvent",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "FilterParam",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "NotificationEndpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "SubmissionDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "LastNotificationDate",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.traces.getByHash",
+      "shortPath": "traces.getByHash",
+      "description": "Find the history of a file by its BLAKE3 hash. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traces",
+            "optional": false,
+            "type": "{ id: string, event: string, timestamp?: string | null, origin?: string | null, obsolescence?: string | null, hash_algorithm?: string | null, product: { name: string, hash?: string | null, size?: number | null } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.traces.getById",
+      "shortPath": "traces.getById",
+      "description": "Get one trace by ID. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "obsolescence",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hash_algorithm",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "{ name: string, hash?: string | null, size?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.traces.getByProduct",
+      "shortPath": "traces.getByProduct",
+      "description": "Get a product's recorded history, from creation to archive. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productName",
+            "optional": false,
+            "type": "string",
+            "description": "The product name. History is kept for the archived file, so .zip is added to names that end in .SAFE or .SEN3."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traces",
+            "optional": false,
+            "type": "{ id: string, event: string, timestamp?: string | null, origin?: string | null, obsolescence?: string | null, hash_algorithm?: string | null, product: { name: string, hash?: string | null, size?: number | null } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.traces.listObsolete",
+      "shortPath": "traces.listObsolete",
+      "description": "List traces of products that were replaced or withdrawn. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namePrefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | string",
+            "description": "A date (2026-06-01) or an RFC 3339 time."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "next from the previous page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traces",
+            "optional": false,
+            "type": "{ id: string, event: string, timestamp?: string | null, origin?: string | null, obsolescence?: string | null, hash_algorithm?: string | null, product: { name: string, hash?: string | null, size?: number | null } }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.traces.validate",
+      "shortPath": "traces.validate",
+      "description": "Check that a file you have matches the published product, by its BLAKE3 hash. No account needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productName",
+            "optional": false,
+            "type": "string",
+            "description": "The product name. History is kept for the archived file, so .zip is added to names that end in .SAFE or .SEN3."
+          },
+          {
+            "key": "fileHash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.zarr.createCollection",
+      "shortPath": "zarr.createCollection",
+      "description": "Register Zarr data in your S3 bucket as a collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "s3Bucket",
+            "optional": false,
+            "type": "string",
+            "description": "A bucket name. Copernicus needs read access to it."
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Path to the Zarr group in the bucket."
+          },
+          {
+            "key": "crs",
+            "optional": false,
+            "type": "string",
+            "description": "For example http://www.opengis.net/def/crs/EPSG/0/4326."
+          },
+          {
+            "key": "storageIdentifier",
+            "optional": true,
+            "type": "waw3-1 | waw3-2 | waw4-1",
+            "description": "The CREODIAS cloud region that holds the bucket."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, s3Bucket?: string | null, created?: string | null, additionalData?: {} | null, path?: string | null, status?: string | null, crs?: string | null, ingestionErrors?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.zarr.deleteCollection",
+      "shortPath": "zarr.deleteCollection",
+      "description": "Delete a Zarr collection. The files in your bucket stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.zarr.getArray",
+      "shortPath": "zarr.getArray",
+      "description": "Get one array from a Zarr collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "arrayName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, path?: string | null, zarray?: {} | null, zattrs?: {} | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.zarr.getCollection",
+      "shortPath": "zarr.getCollection",
+      "description": "Get one Zarr collection with its import status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, s3Bucket?: string | null, created?: string | null, additionalData?: {} | null, path?: string | null, status?: string | null, crs?: string | null, ingestionErrors?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.zarr.listArrays",
+      "shortPath": "zarr.listArrays",
+      "description": "List the arrays in a Zarr collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "viewtoken",
+            "optional": true,
+            "type": "string",
+            "description": "links.nextToken from the previous page."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | null, path?: string | null, zarray?: {} | null, zattrs?: {} | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ currentToken?: string | null, nextToken?: string | null, previousToken?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.zarr.listCollections",
+      "shortPath": "zarr.listCollections",
+      "description": "List the collections you made from your own Zarr data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "viewtoken",
+            "optional": true,
+            "type": "string",
+            "description": "links.nextToken from the previous page."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, s3Bucket?: string | null, created?: string | null, additionalData?: {} | null, path?: string | null, status?: string | null, crs?: string | null, ingestionErrors?: string | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ currentToken?: string | null, nextToken?: string | null, previousToken?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.zarr.reingestCollection",
+      "shortPath": "zarr.reingestCollection",
+      "description": "Import a Zarr collection again after its files changed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, s3Bucket?: string | null, created?: string | null, additionalData?: {} | null, path?: string | null, status?: string | null, crs?: string | null, ingestionErrors?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "copernicus.api.zarr.renameCollection",
+      "shortPath": "zarr.renameCollection",
+      "description": "Rename a Zarr collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

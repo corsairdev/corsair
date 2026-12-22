@@ -1,0 +1,1552 @@
+displayName: TeamCity
+domain: jetbrains.com
+description: Manage TeamCity projects, build configurations, parameters, triggers, agents, investigations, users and
+  groups. Queue, tag, pin or cancel builds.
+category: developer
+readmeAuthLine: Use TeamCity 2026.1 or later. Create a personal access token under My Settings & Tools, Access Tokens.
+  Supply the server root, including any context path.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: Access token (My Settings & Tools, Access Tokens)
+      required: true
+    base_url:
+      label: Server URL (copy the instance root, including any context path)
+      required: true
+      example: https://ci.example/teamcity/
+  check:
+    op: account.current
+    args: {}
+overviewNote: Use TeamCity 2026.1 or later. Create a personal access token under My Settings & Tools, Access Tokens.
+  Supply the server root, including any context path. Use HTTPS or loopback HTTP. Start with `projects.list`. Pass a
+  TeamCity locator such as `id:27` for one build. On collections that accept a locator, set `start:0,count:20` and advance
+  start by count. Some resource types support different locator dimensions. The plugin returns nextHref where available.
+  Queuing a build can run deployment steps.  Operations with a separate approval path reject the sensitive settings in
+  the basic call. See each operation description for the matching action. File inputs accept public URLs or base64 content
+  with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes.
+  Larger files use a file ID when the host provides storage, or contentOmitted otherwise. Pass build parameters in body.properties.property
+  as name and value pairs. An accepted request may not yet have a queue ID. Inspect the queue before retrying. The basic
+  build configuration creator requests a paused configuration. See the [TeamCity API reference](https://www.jetbrains.com/help/teamcity/rest/quick-start.html).
+examples:
+  read:
+    path: account.current
+    title: Identify the user behind the access token.
+    args: {}
+apiExamples:
+  account.current:
+    args: {}
+  agentPools.list:
+    args: {}
+  agentPools.get:
+    args:
+      agentPoolLocator: id:42
+  agentPools.agents:
+    args:
+      agentPoolLocator: id:42
+  agentPools.projects:
+    args:
+      agentPoolLocator: id:42
+  agentTypes.get:
+    args:
+      agentTypeLocator: id:42
+  agents.list:
+    args: {}
+  agents.get:
+    args:
+      agentLocator: id:42
+  agents.compatibleBuildTypes:
+    args:
+      agentLocator: id:42
+  agents.pool:
+    args:
+      agentLocator: id:42
+  buildQueue.list:
+    args: {}
+  buildQueue.get:
+    args:
+      queuedBuildLocator: id:42
+  buildQueue.compatibleAgents:
+    args:
+      queuedBuildLocator: id:42
+  buildTypes.list:
+    args: {}
+  buildTypes.get:
+    args:
+      btLocator: id:42
+  buildTypes.builds:
+    args:
+      btLocator: id:42
+  buildTypes.investigations:
+    args:
+      btLocator: id:42
+  buildTypes.templates:
+    args:
+      btLocator: id:42
+  builds.list:
+    args:
+      locator: start:0,count:20
+  builds.get:
+    args:
+      buildLocator: id:42
+  changes.list:
+    args: {}
+  changes.get:
+    args:
+      changeLocator: id:42
+  investigations.list:
+    args: {}
+  investigations.get:
+    args:
+      investigationLocator: id:42
+  mutes.list:
+    args: {}
+  mutes.get:
+    args:
+      muteLocator: id:42
+  problemOccurrences.list:
+    args: {}
+  problemOccurrences.get:
+    args:
+      problemLocator: id:42
+  problems.list:
+    args: {}
+  problems.get:
+    args:
+      problemLocator: id:42
+  projects.list:
+    args: {}
+  projects.get:
+    args:
+      projectLocator: id:42
+  projects.parentProject:
+    args:
+      projectLocator: id:42
+  projects.templates:
+    args:
+      projectLocator: id:42
+  roles.list:
+    args: {}
+  roles.get:
+    args:
+      id: '42'
+  server.get:
+    args: {}
+  server.nodes:
+    args: {}
+  server.plugins:
+    args: {}
+  testOccurrences.list:
+    args: {}
+  testOccurrences.get:
+    args:
+      testLocator: id:42
+  tests.list:
+    args: {}
+  tests.get:
+    args:
+      testLocator: id:42
+  userGroups.list:
+    args: {}
+  userGroups.get:
+    args:
+      groupLocator: id:42
+  userGroups.roles:
+    args:
+      groupLocator: id:42
+  users.list:
+    args: {}
+  users.get:
+    args:
+      userLocator: id:42
+  users.groups:
+    args:
+      userLocator: id:42
+  users.roles:
+    args:
+      userLocator: id:42
+  vcsRootInstances.list:
+    args: {}
+  vcsRootInstances.get:
+    args:
+      vcsRootInstanceLocator: id:42
+  vcsRoots.list:
+    args: {}
+  vcsRoots.get:
+    args:
+      vcsRootLocator: id:42
+  vcsRoots.instances:
+    args:
+      vcsRootLocator: id:42
+  buildQueue.add:
+    args:
+      moveToTop: false
+      body:
+        buildType:
+          id: Project_Build
+  builds.cancel:
+    args:
+      buildLocator: id:42
+      body:
+        comment: Superseded
+        readdIntoQueue: false
+  server.getRootEndpointsOfRoot:
+    args: {}
+  agentPools.create:
+    args:
+      body:
+        name: sample
+  agentPools.delete:
+    args:
+      agentPoolLocator: sample
+  agentPools.addAgent:
+    args:
+      agentPoolLocator: sample
+      body:
+        name: sample
+  agentPools.addProject:
+    args:
+      agentPoolLocator: sample
+      body:
+        name: sample
+        description: sample
+  agentPools.setProjects:
+    args:
+      agentPoolLocator: sample
+      body:
+        count: 1
+  agentPools.deleteAllProjects:
+    args:
+      agentPoolLocator: sample
+  agentPools.deleteProject:
+    args:
+      agentPoolLocator: sample
+      projectLocator: id:Sample
+  agentPools.setField:
+    args:
+      agentPoolLocator: sample
+      field: sample
+      body: sample
+  agents.delete:
+    args:
+      agentLocator: sample
+  agents.getAuthorizedInfo:
+    args:
+      agentLocator: sample
+  agents.setAuthorizedInfo:
+    args:
+      agentLocator: sample
+      body:
+        status: true
+  agents.getBuildConfigurationRunPolicy:
+    args:
+      agentLocator: sample
+  agents.setBuildConfigurationRunPolicy:
+    args:
+      agentLocator: sample
+      body:
+        policy: any
+  agents.getEnabledInfo:
+    args:
+      agentLocator: sample
+  agents.setEnabledInfo:
+    args:
+      agentLocator: sample
+      body:
+        status: true
+  agents.getIncompatibleBuildTypes:
+    args:
+      agentLocator: sample
+  agents.setPool:
+    args:
+      agentLocator: sample
+      body:
+        name: sample
+  agents.setField:
+    args:
+      agentLocator: sample
+      field: sample
+      body: sample
+  apiVersion.get:
+    args: {}
+  audit.getAllAuditEvents:
+    args: {}
+  audit.getEvent:
+    args:
+      auditEventLocator: sample
+  avatars.replace:
+    args:
+      userLocator: sample
+      body:
+        filename: example.txt
+        base64: ZmlsZQ==
+  avatars.delete:
+    args:
+      userLocator: sample
+  avatars.get:
+    args:
+      userLocator: sample
+      size: 2
+  avatars.getWithHash:
+    args:
+      userLocator: sample
+      size: 2
+      hash: sample
+  buildQueue.deleteAllQueuedBuilds:
+    args: {}
+  buildQueue.setQueuedBuildsOrder:
+    args:
+      body:
+        href: sample
+  buildQueue.getQueuedBuildPosition:
+    args:
+      queuePosition: sample
+  buildQueue.setQueuedBuildPosition:
+    args:
+      queuePosition: sample
+      body:
+        id: 1
+  buildQueue.updateStatus:
+    args:
+      body:
+        paused: true
+  buildQueue.getApprovalInfo:
+    args:
+      buildLocator: id:42
+  buildQueue.approveQueuedBuild:
+    args:
+      buildLocator: id:42
+      body: sample
+  buildQueue.getQueuedBuildTags:
+    args:
+      buildLocator: id:42
+  buildQueue.addTagsToBuild:
+    args:
+      buildLocator: id:42
+      body:
+        count: 1
+  buildQueue.cancelQueuedBuild:
+    args:
+      queuedBuildLocator: sample
+      body:
+        comment: sample
+  buildQueue.deleteQueuedBuild:
+    args:
+      queuedBuildLocator: sample
+  buildQueue.getCompatibilitiesForQueuedBuild:
+    args:
+      queuedBuildLocator: sample
+  buildTypes.create:
+    args:
+      body:
+        name: sample
+        description: sample
+  buildTypes.delete:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.getAllAgentRequirements:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.addAgentRequirement:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.replaceAllAgentRequirements:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        count: 1
+  buildTypes.getAgentRequirement:
+    args:
+      btLocator: id:Sample_Build
+      agentRequirementLocator: sample
+  buildTypes.replaceAgentRequirement:
+    args:
+      btLocator: id:Sample_Build
+      agentRequirementLocator: sample
+      body:
+        name: sample
+  buildTypes.deleteAgentRequirement:
+    args:
+      btLocator: id:Sample_Build
+      agentRequirementLocator: sample
+  buildTypes.getAgentRequirementParameter:
+    args:
+      btLocator: id:Sample_Build
+      agentRequirementLocator: sample
+      fieldName: sample
+  buildTypes.setAgentRequirementParameter:
+    args:
+      btLocator: id:Sample_Build
+      agentRequirementLocator: sample
+      fieldName: sample
+      body: sample
+  buildTypes.getAliases:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.getAllArtifactDependencies:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.addArtifactDependency:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.replaceAllArtifactDependencies:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        count: 1
+  buildTypes.getArtifactDependency:
+    args:
+      btLocator: id:Sample_Build
+      artifactDepLocator: sample
+  buildTypes.replaceArtifactDependency:
+    args:
+      btLocator: id:Sample_Build
+      artifactDepLocator: sample
+      body:
+        name: sample
+  buildTypes.deleteArtifactDependency:
+    args:
+      btLocator: id:Sample_Build
+      artifactDepLocator: sample
+  buildTypes.getArtifactDependencyParameter:
+    args:
+      btLocator: id:Sample_Build
+      artifactDepLocator: sample
+      fieldName: sample
+  buildTypes.setArtifactDependencyParameter:
+    args:
+      btLocator: id:Sample_Build
+      artifactDepLocator: sample
+      fieldName: sample
+      body: sample
+  buildTypes.getAllBranches:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.getBuildTags:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.getAllBuildFeatures:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.addBuildFeature:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.replaceAllBuildFeatures:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        count: 1
+  buildTypes.getBuildFeature:
+    args:
+      btLocator: id:Sample_Build
+      featureId: sample
+  buildTypes.replaceBuildFeature:
+    args:
+      btLocator: id:Sample_Build
+      featureId: sample
+      body:
+        name: sample
+  buildTypes.deleteFeature:
+    args:
+      btLocator: id:Sample_Build
+      featureId: sample
+  buildTypes.getAllBuildFeatureParameters:
+    args:
+      btLocator: id:Sample_Build
+      featureId: sample
+  buildTypes.replaceBuildFeatureParameters:
+    args:
+      btLocator: id:Sample_Build
+      featureId: sample
+      body:
+        href: sample
+  buildTypes.addParameterToBuildFeature:
+    args:
+      btLocator: id:Sample_Build
+      featureId: sample
+      parameterName: sample
+      body: sample
+  buildTypes.getBuildFeatureSetting:
+    args:
+      btLocator: id:Sample_Build
+      featureId: sample
+      name: sample
+  buildTypes.setBuildFeatureParameter:
+    args:
+      btLocator: id:Sample_Build
+      featureId: sample
+      name: sample
+      body: sample
+  buildTypes.move:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.getOutputParameters:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.createOutputParameter:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.updateOutputParameters:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        href: sample
+  buildTypes.deleteOutputParameters:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.getOutputParameter:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+  buildTypes.updateOutputParameter:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.deleteOutputParameter:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+  buildTypes.getOutputParameterValue:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+  buildTypes.updateOutputParameterValue:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+      body: sample
+  buildTypes.getBuildParameters:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.createBuildParameter:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.updateBuildParameters:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        href: sample
+  buildTypes.deleteBuildParameters:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.updateBuildParameter:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.deleteBuildParameter:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+  buildTypes.getBuildParameterType:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+  buildTypes.updateBuildParameterType:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+      body:
+        rawValue: sample
+  buildTypes.getBuildParameterSpecification:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+  buildTypes.updateBuildParameterSpecification:
+    args:
+      name: sample
+      btLocator: id:Sample_Build
+      body: sample
+  buildTypes.getSettingsFile:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.getAllSnapshotDependencies:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.addSnapshotDependency:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.replaceAllSnapshotDependencies:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        count: 1
+  buildTypes.getSnapshotDependency:
+    args:
+      btLocator: id:Sample_Build
+      snapshotDepLocator: sample
+  buildTypes.replaceSnapshotDependency:
+    args:
+      btLocator: id:Sample_Build
+      snapshotDepLocator: sample
+      body:
+        name: sample
+  buildTypes.deleteSnapshotDependency:
+    args:
+      btLocator: id:Sample_Build
+      snapshotDepLocator: sample
+  buildTypes.getAllBuildSteps:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.addBuildStep:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.replaceAllBuildSteps:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        count: 1
+  buildTypes.getBuildStep:
+    args:
+      btLocator: id:Sample_Build
+      stepId: sample
+  buildTypes.replaceBuildStep:
+    args:
+      btLocator: id:Sample_Build
+      stepId: sample
+      body:
+        name: sample
+  buildTypes.deleteBuildStep:
+    args:
+      btLocator: id:Sample_Build
+      stepId: sample
+  buildTypes.getAllBuildStepParameters:
+    args:
+      btLocator: id:Sample_Build
+      stepId: sample
+  buildTypes.deleteBuildStepParameters:
+    args:
+      btLocator: id:Sample_Build
+      stepId: sample
+      body:
+        href: sample
+  buildTypes.addParameterToBuildStep:
+    args:
+      btLocator: id:Sample_Build
+      stepId: sample
+      parameterName: sample
+      body: sample
+  buildTypes.getBuildStepSetting:
+    args:
+      btLocator: id:Sample_Build
+      stepId: sample
+      fieldName: sample
+  buildTypes.setBuildStepParameter:
+    args:
+      btLocator: id:Sample_Build
+      stepId: sample
+      fieldName: sample
+      body: sample
+  buildTypes.addBuildTemplate:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+        description: sample
+  buildTypes.setTemplates:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        count: 1
+  buildTypes.removeAllTemplates:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.getBuildTemplate:
+    args:
+      btLocator: id:Sample_Build
+      templateLocator: sample
+  buildTypes.removeTemplate:
+    args:
+      btLocator: id:Sample_Build
+      templateLocator: sample
+  buildTypes.getAllTriggers:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.addTrigger:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        name: sample
+  buildTypes.replaceAllTriggers:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        count: 1
+  buildTypes.getTrigger:
+    args:
+      btLocator: id:Sample_Build
+      triggerLocator: sample
+  buildTypes.replaceTrigger:
+    args:
+      btLocator: id:Sample_Build
+      triggerLocator: sample
+      body:
+        name: sample
+  buildTypes.deleteTrigger:
+    args:
+      btLocator: id:Sample_Build
+      triggerLocator: sample
+  buildTypes.getTriggerParameter:
+    args:
+      btLocator: id:Sample_Build
+      triggerLocator: sample
+      fieldName: sample
+  buildTypes.setTriggerParameter:
+    args:
+      btLocator: id:Sample_Build
+      triggerLocator: sample
+      fieldName: sample
+      body: sample
+  buildTypes.getAllVcsRoots:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.addVcsRoot:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        id: sample
+  buildTypes.replaceAllVcsRoots:
+    args:
+      btLocator: id:Sample_Build
+      body:
+        count: 1
+  buildTypes.getVcsRoot:
+    args:
+      btLocator: id:Sample_Build
+      vcsRootLocator: sample
+  buildTypes.updateVcsRoot:
+    args:
+      btLocator: id:Sample_Build
+      vcsRootLocator: sample
+      body:
+        id: sample
+  buildTypes.deleteVcsRoot:
+    args:
+      btLocator: id:Sample_Build
+      vcsRootLocator: sample
+  buildTypes.getVcsRootCheckoutRules:
+    args:
+      btLocator: id:Sample_Build
+      vcsRootLocator: sample
+  buildTypes.updateVcsRootCheckoutRules:
+    args:
+      btLocator: id:Sample_Build
+      vcsRootLocator: sample
+      body: sample
+  buildTypes.getFilesList:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.getVcsRootInstances:
+    args:
+      btLocator: id:Sample_Build
+  buildTypes.setField:
+    args:
+      btLocator: id:Sample_Build
+      field: sample
+      body: sample
+  builds.getAggregatedBuildStatus:
+    args:
+      buildLocator: id:42
+  builds.getAggregatedBuildStatusIcon:
+    args:
+      buildLocator: id:42
+      suffix: sample
+  builds.getMultipleBuilds:
+    args:
+      buildLocator: id:42
+  builds.cancelMultiple:
+    args:
+      buildLocator: id:42
+      body:
+        comment: sample
+  builds.deleteMultipleBuilds:
+    args:
+      buildLocator: id:42
+  builds.setMultipleBuildComments:
+    args:
+      buildLocator: id:42
+      body: sample
+  builds.deleteMultipleBuildComments:
+    args:
+      buildLocator: id:42
+  builds.pinMultipleBuilds:
+    args:
+      buildLocator: id:42
+      body:
+        status: true
+  builds.addTagsToMultipleBuilds:
+    args:
+      buildLocator: id:42
+      body:
+        count: 1
+  builds.removeMultipleBuildTags:
+    args:
+      buildLocator: id:42
+      body:
+        count: 1
+  builds.delete:
+    args:
+      buildLocator: id:42
+  builds.getArtifactDependencyChanges:
+    args:
+      buildLocator: id:42
+  builds.getFilesList:
+    args:
+      buildLocator: id:42
+  builds.getZippedFile:
+    args:
+      path: sample
+      buildLocator: id:42
+  builds.downloadFile:
+    args:
+      path: sample
+      buildLocator: id:42
+  builds.getFileMetadata:
+    args:
+      path: sample
+      buildLocator: id:42
+  builds.getFilesListForSubpath:
+    args:
+      path: sample
+      buildLocator: id:42
+  builds.getArtifactsDirectory:
+    args:
+      buildLocator: id:42
+  builds.resetBuildFinishProperties:
+    args:
+      buildLocator: id:42
+  builds.getCanceledInfo:
+    args:
+      buildLocator: id:42
+  builds.setComment:
+    args:
+      buildLocator: id:42
+      body: sample
+  builds.deleteComment:
+    args:
+      buildLocator: id:42
+  builds.setFinishedTime:
+    args:
+      buildLocator: id:42
+  builds.getFinishDate:
+    args:
+      buildLocator: id:42
+  builds.setFinishDate:
+    args:
+      buildLocator: id:42
+      body: sample
+  builds.addLogMessage:
+    args:
+      buildLocator: id:42
+      body: sample
+  builds.getNumber:
+    args:
+      buildLocator: id:42
+  builds.setNumber:
+    args:
+      buildLocator: id:42
+      body: sample
+  builds.getOutputParameters:
+    args:
+      buildLocator: id:42
+  builds.getOutputParametersByPropertyName:
+    args:
+      buildLocator: id:42
+      propertyName: sample
+  builds.getPinInfo:
+    args:
+      buildLocator: id:42
+  builds.setPinInfo:
+    args:
+      buildLocator: id:42
+      body:
+        status: true
+  builds.getProblems:
+    args:
+      buildLocator: id:42
+  builds.addProblem:
+    args:
+      buildLocator: id:42
+      body: sample
+  builds.getRelatedIssues:
+    args:
+      buildLocator: id:42
+  builds.getResolved:
+    args:
+      buildLocator: id:42
+      value: sample
+  builds.getActualParameters:
+    args:
+      buildLocator: id:42
+  builds.markBuildAsRunning:
+    args:
+      buildLocator: id:42
+      body: sample
+  builds.getSourceFile:
+    args:
+      buildLocator: id:42
+      fileName: sample
+  builds.getStatisticValues:
+    args:
+      buildLocator: id:42
+  builds.getStatisticValue:
+    args:
+      buildLocator: id:42
+      name: sample
+  builds.getStatus:
+    args:
+      buildLocator: id:42
+  builds.setStatus:
+    args:
+      buildLocator: id:42
+      body:
+        comment: sample
+  builds.getStatusIcon:
+    args:
+      buildLocator: id:42
+      suffix: sample
+  builds.getStatusText:
+    args:
+      buildLocator: id:42
+  builds.setStatusText:
+    args:
+      buildLocator: id:42
+      body: sample
+  builds.getTags:
+    args:
+      buildLocator: id:42
+  builds.addTags:
+    args:
+      buildLocator: id:42
+      body:
+        count: 1
+  builds.setTags:
+    args:
+      buildLocator: id:42
+      body:
+        count: 1
+  builds.getTestOccurrences:
+    args:
+      buildLocator: id:42
+  builds.getVcsLabels:
+    args:
+      buildLocator: id:42
+  builds.addVcsLabel:
+    args:
+      buildLocator: id:42
+      body: sample
+  changes.getAttributes:
+    args:
+      changeLocator: sample
+  changes.getDuplicates:
+    args:
+      changeLocator: sample
+  changes.getFirstBuilds:
+    args:
+      changeLocator: sample
+  changes.getIssue:
+    args:
+      changeLocator: sample
+  changes.getParentChanges:
+    args:
+      changeLocator: sample
+  changes.getParentRevisions:
+    args:
+      changeLocator: sample
+  changes.getVcsRoot:
+    args:
+      changeLocator: sample
+  cloud.getAllCloudImages:
+    args: {}
+  cloud.getImage:
+    args:
+      imageLocator: sample
+  cloud.getAllCloudInstances:
+    args: {}
+  cloud.startInstance:
+    args:
+      body:
+        name: sample
+  cloud.getInstance:
+    args:
+      instanceLocator: sample
+  cloud.stopInstance:
+    args:
+      instanceLocator: sample
+  cloud.forceTerminateInstance:
+    args:
+      instanceLocator: sample
+  cloud.terminateInstance:
+    args:
+      instanceLocator: sample
+  cloud.getAllCloudProfiles:
+    args: {}
+  cloud.getProfile:
+    args:
+      profileLocator: sample
+  deploymentDashboards.getAllDashboards:
+    args: {}
+  deploymentDashboards.createDashboard:
+    args:
+      body:
+        name: sample
+  deploymentDashboards.getDashboard:
+    args:
+      deploymentDashboardLocator: sample
+  deploymentDashboards.deleteDashboard:
+    args:
+      deploymentDashboardLocator: sample
+  deploymentDashboards.getInstances:
+    args:
+      deploymentDashboardLocator: sample
+  deploymentDashboards.createInstance:
+    args:
+      deploymentDashboardLocator: sample
+      body:
+        id: sample
+  deploymentDashboards.getInstance:
+    args:
+      deploymentDashboardLocator: sample
+      deploymentInstanceLocator: sample
+  deploymentDashboards.reportNewDeploymentForInstance:
+    args:
+      deploymentDashboardLocator: sample
+      deploymentInstanceLocator: sample
+      body:
+        state: IN_PROGRESS
+  deploymentDashboards.deleteInstance:
+    args:
+      deploymentDashboardLocator: sample
+      deploymentInstanceLocator: sample
+  health.getItems:
+    args: {}
+  health.getCategories:
+    args: {}
+  health.getSingleCategory:
+    args:
+      locator: sample
+  health.getSingleHealthItem:
+    args:
+      locator: sample
+  info.getPluginInfo:
+    args: {}
+  investigations.add:
+    args:
+      body:
+        id: sample
+  investigations.addMultipleInvestigations:
+    args:
+      body:
+        count: 1
+  investigations.replace:
+    args:
+      investigationLocator: sample
+      body:
+        id: sample
+  investigations.delete:
+    args:
+      investigationLocator: sample
+  mutes.add:
+    args:
+      body:
+        id: 1
+  mutes.addBatch:
+    args:
+      body:
+        count: 1
+  mutes.removeBatch:
+    args:
+      body:
+        count: 1
+  mutes.remove:
+    args:
+      muteLocator: sample
+      body: sample
+  projects.add:
+    args:
+      body:
+        name: sample
+        description: sample
+  projects.getVersionedSettingsProjectsToLoad:
+    args:
+      locator: sample
+  projects.checkForVersionedSettingsChanges:
+    args:
+      locator: sample
+  projects.commitCurrentSettings:
+    args:
+      locator: sample
+  projects.getVersionedSettingsConfig:
+    args:
+      locator: sample
+  projects.setVersionedSettingsConfig:
+    args:
+      locator: sample
+      body:
+        applyChangesInDependenciesAndVcsSettings: true
+  projects.getEffectiveVersionedSettingsConfig:
+    args:
+      locator: sample
+  projects.setVersionedSettingsConfigParameter:
+    args:
+      locator: sample
+      name: sample
+      body: sample
+  projects.deleteVersionedSettingsConfigParameter:
+    args:
+      locator: sample
+      name: sample
+  projects.getVersionedSettingsContextParameters:
+    args:
+      locator: sample
+  projects.setVersionedSettingsContextParameters:
+    args:
+      locator: sample
+      body:
+        versionedSettingsContextParameter:
+        - {}
+  projects.loadSettingsFromVcs:
+    args:
+      locator: sample
+  projects.getVersionedSettingsStatus:
+    args:
+      locator: sample
+  projects.delete:
+    args:
+      projectLocator: id:Sample
+  projects.getAgentPoolsProject:
+    args:
+      projectLocator: id:Sample
+  projects.addAgentPoolsProject:
+    args:
+      projectLocator: id:Sample
+      body:
+        name: sample
+  projects.setAgentPoolsProject:
+    args:
+      projectLocator: id:Sample
+      body:
+        count: 1
+  projects.removeFromAgentPool:
+    args:
+      projectLocator: id:Sample
+      agentPoolLocator: sample
+  projects.getAllBranches:
+    args:
+      projectLocator: id:Sample
+  projects.addBuildType:
+    args:
+      projectLocator: id:Sample
+      body:
+        name: sample
+  projects.getDefaultTemplate:
+    args:
+      projectLocator: id:Sample
+  projects.setDefaultTemplate:
+    args:
+      projectLocator: id:Sample
+      body:
+        name: sample
+        description: sample
+  projects.removeDefaultTemplate:
+    args:
+      projectLocator: id:Sample
+  projects.getDefaultValueSets:
+    args:
+      projectLocator: id:Sample
+  projects.getDeploymentDashboardsInProject:
+    args:
+      projectLocator: id:Sample
+  projects.getDeploymentDashboardInProject:
+    args:
+      projectLocator: id:Sample
+      dashboardLocator: sample
+  projects.getAllBuildTypesOrdered:
+    args:
+      projectLocator: id:Sample
+  projects.setBuildTypesOrder:
+    args:
+      projectLocator: id:Sample
+      body:
+        count: 1
+  projects.getAllSubprojectsOrdered:
+    args:
+      projectLocator: id:Sample
+  projects.setSubprojectsOrder:
+    args:
+      projectLocator: id:Sample
+      body:
+        count: 1
+  projects.getBuildParameters:
+    args:
+      projectLocator: id:Sample
+  projects.createBuildParameter:
+    args:
+      projectLocator: id:Sample
+      body:
+        name: sample
+  projects.updateBuildParameters:
+    args:
+      projectLocator: id:Sample
+      body:
+        href: sample
+  projects.deleteBuildParameters:
+    args:
+      projectLocator: id:Sample
+  projects.updateBuildParameter:
+    args:
+      name: sample
+      projectLocator: id:Sample
+      body:
+        name: sample
+  projects.deleteBuildParameter:
+    args:
+      name: sample
+      projectLocator: id:Sample
+  projects.getBuildParameterType:
+    args:
+      name: sample
+      projectLocator: id:Sample
+  projects.updateBuildParameterType:
+    args:
+      name: sample
+      projectLocator: id:Sample
+      body:
+        rawValue: sample
+  projects.getBuildParameterSpecification:
+    args:
+      name: sample
+      projectLocator: id:Sample
+  projects.updateBuildParameterSpecification:
+    args:
+      name: sample
+      projectLocator: id:Sample
+      body: sample
+  projects.setParentProject:
+    args:
+      projectLocator: id:Sample
+      body:
+        name: sample
+        description: sample
+  projects.getFeatures:
+    args:
+      projectLocator: id:Sample
+  projects.addFeature:
+    args:
+      projectLocator: id:Sample
+      body:
+        name: sample
+  projects.updateFeatures:
+    args:
+      projectLocator: id:Sample
+      body:
+        count: 1
+  projects.getFeature:
+    args:
+      featureLocator: sample
+      projectLocator: id:Sample
+  projects.updateFeature:
+    args:
+      featureLocator: sample
+      projectLocator: id:Sample
+      body:
+        name: sample
+  projects.deleteFeature:
+    args:
+      featureLocator: sample
+      projectLocator: id:Sample
+  projects.getSettingsFile:
+    args:
+      projectLocator: id:Sample
+  projects.addTemplate:
+    args:
+      projectLocator: id:Sample
+      body:
+        name: sample
+  projects.setField:
+    args:
+      projectLocator: id:Sample
+      field: sample
+      body: sample
+  roles.create:
+    args:
+      body:
+        name: sample
+  roles.delete:
+    args:
+      id: sample
+  roles.addIncludedRole:
+    args:
+      roleId: sample
+      includedId: sample
+  roles.removeIncludedRole:
+    args:
+      roleId: sample
+      includedId: sample
+  roles.addPermission:
+    args:
+      roleId: sample
+      permissionId: sample
+  roles.removePermission:
+    args:
+      roleId: sample
+      permissionId: sample
+  server.getBackupStatus:
+    args: {}
+  server.startBackup:
+    args: {}
+  server.getCleanupSettings:
+    args: {}
+  server.setCleanupSettings:
+    args:
+      body:
+        enabled: true
+  server.getLicensingData:
+    args: {}
+  server.getAllMetrics:
+    args: {}
+  server.getNode:
+    args:
+      nodeLocator: sample
+  server.getDisabledResponsibilities:
+    args:
+      nodeLocator: sample
+  server.getEffectiveResponsibilities:
+    args:
+      nodeLocator: sample
+  server.getEnabledResponsibilities:
+    args:
+      nodeLocator: sample
+  server.changeNodeResponsibility:
+    args:
+      nodeLocator: sample
+      name: sample
+      body: sample
+  userGroups.addGroup:
+    args:
+      body:
+        name: sample
+        description: sample
+  userGroups.deleteGroup:
+    args:
+      groupLocator: sample
+  userGroups.getGroupParentGroups:
+    args:
+      groupLocator: sample
+  userGroups.setGroupParentGroups:
+    args:
+      groupLocator: sample
+      body:
+        count: 1
+  userGroups.getGroupProperties:
+    args:
+      groupLocator: sample
+  userGroups.setGroupProperty:
+    args:
+      groupLocator: sample
+      name: sample
+      body: sample
+  userGroups.removeGroupProperty:
+    args:
+      groupLocator: sample
+      name: sample
+  userGroups.addRoleToGroup:
+    args:
+      groupLocator: sample
+      body:
+        roleId: sample
+  userGroups.setGroupRoles:
+    args:
+      groupLocator: sample
+      body:
+        role:
+        - {}
+  userGroups.getGroupRoleAtScope:
+    args:
+      groupLocator: sample
+      roleId: sample
+      scope: sample
+  userGroups.addRoleAtScopeToGroup:
+    args:
+      groupLocator: sample
+      roleId: sample
+      scope: sample
+  userGroups.removeRoleAtScopeFromGroup:
+    args:
+      groupLocator: sample
+      roleId: sample
+      scope: sample
+  users.add:
+    args:
+      body:
+        name: sample
+  users.replace:
+    args:
+      userLocator: sample
+      body:
+        name: sample
+  users.delete:
+    args:
+      userLocator: sample
+  users.setGroups:
+    args:
+      userLocator: sample
+      body:
+        count: 1
+  users.getGroup:
+    args:
+      userLocator: sample
+      groupLocator: sample
+  users.removeFromGroup:
+    args:
+      userLocator: sample
+      groupLocator: sample
+  users.logoutUser:
+    args:
+      userLocator: sample
+  users.getPermissions:
+    args:
+      userLocator: sample
+  users.getProperties:
+    args:
+      userLocator: sample
+  users.setProperty:
+    args:
+      userLocator: sample
+      name: sample
+      body: sample
+  users.removeProperty:
+    args:
+      userLocator: sample
+      name: sample
+  users.addRole:
+    args:
+      userLocator: sample
+      body:
+        roleId: sample
+  users.setRoles:
+    args:
+      userLocator: sample
+      body:
+        role:
+        - {}
+  users.getRolesAtScope:
+    args:
+      userLocator: sample
+      roleId: sample
+      scope: sample
+  users.addRoleToUserAtScope:
+    args:
+      userLocator: sample
+      roleId: sample
+      scope: sample
+  users.removeRoleAtScope:
+    args:
+      userLocator: sample
+      roleId: sample
+      scope: sample
+  users.setField:
+    args:
+      userLocator: sample
+      field: sample
+      body: sample
+  users.deleteField:
+    args:
+      userLocator: sample
+      field: sample
+  vcsRootInstances.requestPendingChangesCheck:
+    args: {}
+  vcsRootInstances.triggerCommitHookNotification:
+    args: {}
+  vcsRootInstances.getFilesList:
+    args:
+      vcsRootInstanceLocator: sample
+  vcsRootInstances.getProperties:
+    args:
+      vcsRootInstanceLocator: sample
+  vcsRootInstances.getRepositoryState:
+    args:
+      vcsRootInstanceLocator: sample
+  vcsRootInstances.setRepositoryState:
+    args:
+      vcsRootInstanceLocator: sample
+      body:
+        count: 1
+  vcsRootInstances.deleteRepositoryState:
+    args:
+      vcsRootInstanceLocator: sample
+  vcsRootInstances.getCreationDate:
+    args:
+      vcsRootInstanceLocator: sample
+  vcsRootInstances.setField:
+    args:
+      vcsRootInstanceLocator: sample
+      field: sample
+      body: sample
+  vcsRootInstances.deleteField:
+    args:
+      vcsRootInstanceLocator: sample
+      field: sample
+  vcsRoots.add:
+    args:
+      body:
+        name: sample
+  vcsRoots.delete:
+    args:
+      vcsRootLocator: sample
+  vcsRoots.getAllVcsRootProperties:
+    args:
+      vcsRootLocator: sample
+  vcsRoots.setProperties:
+    args:
+      vcsRootLocator: sample
+      body:
+        href: sample
+  vcsRoots.deleteAllVcsRootProperties:
+    args:
+      vcsRootLocator: sample
+  vcsRoots.setProperty:
+    args:
+      vcsRootLocator: sample
+      name: sample
+      body: sample
+  vcsRoots.deleteProperty:
+    args:
+      vcsRootLocator: sample
+      name: sample
+  vcsRoots.getSettingsFile:
+    args:
+      vcsRootLocator: sample
+  vcsRoots.setField:
+    args:
+      vcsRootLocator: sample
+      field: sample
+      body: sample
+  version.get:
+    args: {}
+  buildTypes.createWithAutomation:
+    args:
+      body:
+        name: sample
+        description: sample
+        paused: true
+  builds.downloadLog:
+    args:
+      buildId: 42

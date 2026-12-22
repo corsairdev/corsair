@@ -6,7 +6,11 @@ description: "Read and log Fitbit and Pixel Watch health and fitness data (steps
 
 Use **Google Health (Fitbit)** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Google turned off the Fitbit Web API and Fitbit OAuth on November 2, 2026; Fitbit data now comes from the Google Health API (`https://health.googleapis.com/v4`), which Google calls "the next generation of the Fitbit Web API". This plugin is built on it. Create an OAuth client in a Google Cloud project with the Google Health API enabled, store its client id and secret on the integration, and each tenant signs in with their Google account (Fitbit and Pixel Watch users). The sign-in asks for offline access and, unless you pass `scopes`, every Google Health scope the operations use (20 read and write-only scopes). Most are restricted scopes: until Google verifies the app it works only for its test users and is capped at 100 users. Access tokens last an hour; core refreshes them.
+Google turned off the Fitbit Web API and Fitbit OAuth on November 2, 2026; Fitbit data now comes from the Google Health API (`https://health.googleapis.com/v4`), which Google calls "the next generation of the Fitbit Web API". This plugin is built on it. Each tenant signs in with their Google account (Fitbit and Pixel Watch users).
+
+With `managed`, they sign in through Corsair's Google app, which Google approved for three read-only scopes: activity and fitness, health metrics and measurements, and sleep. Reading those data types works. Logging or changing data, and reading ECG, mindfulness, logged symptoms, reproductive health, location, profile and settings, need scopes Corsair's app doesn't ask for, so Google answers those calls with a permission error.
+
+With your own OAuth client (`oauth_2`), create it in a Google Cloud project with the Google Health API enabled and store its client id and secret on the integration. The sign-in asks for offline access and, unless you pass `scopes`, every Google Health scope the operations use (20 read and write-only scopes). Most are restricted scopes: until Google verifies your app, it works only for its test users and is capped at 100 users. Access tokens last an hour; core refreshes them.
 
 `user` is `me` for the signed-in user. Data comes by data type (`steps`, `heart-rate`, `sleep`, `body-fat`, ... 50 types): `dataPoints.list` reads raw points, `dataPoints.reconcile` one merged stream, `dataPoints.rollUp` and `dataPoints.dailyRollUp` totals per window; `filter` takes Google's filter syntax on the type's time field. Pages come back with `nextPageToken`, passed as `pageToken`. Google allows 300 requests a minute per user; a 429 is retried up to three times, except one that names a per-day quota.
 
@@ -53,7 +57,9 @@ import { fitbit } from '@corsair-dev/fitbit';
 
 export const corsair = createCorsair({
 	plugins: [
-		fitbit(),
+		fitbit({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -71,9 +77,26 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+No setup required. Corsair hosts the OAuth app for **Google Health (Fitbit)** — your tenants connect through Hub when they sign in.
+
+`managed` reads activity, health metrics and sleep through Corsair's Google app. For writes and the other data types, use your own OAuth client (`oauth_2`).
+
+```ts
+fitbit({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
 
 Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Google Health (Fitbit) OAuth app.
+
+`managed` reads activity, health metrics and sleep through Corsair's Google app. For writes and the other data types, use your own OAuth client (`oauth_2`).
 
 ```ts
 fitbit()

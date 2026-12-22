@@ -1,0 +1,273 @@
+---
+title: "Paddle API: Adjustments"
+sidebarTitle: "Adjustments"
+description: "Paddle API reference for Adjustments: 2 `paddle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paddle API reference](/plugins/paddle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`adjustments.create`
+
+Create an adjustment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.adjustments.create({
+	body: { action: 'credit', transaction_id: 'txn_00000000000000000000000000', reason: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: credit | refund | chargeback | chargeback_reverse | chargeback_warning | chargeback_warning_reverse | credit_reverse,
+  type?: full | partial,
+  tax_mode?: external | internal,
+  transaction_id: string,
+  reason: string,
+  items?: {
+    item_id: string,
+    type: full | partial | tax | proration,
+    amount?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  action: credit | refund | chargeback | chargeback_reverse | chargeback_warning | chargeback_warning_reverse | credit_reverse,
+  type: full | partial,
+  transaction_id: string,
+  subscription_id: string | null,
+  customer_id: string,
+  reason: string,
+  credit_applied_to_balance?: boolean | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  status: pending_approval | approved | rejected | reversed,
+  items: {
+    id: string,
+    item_id: string,
+    type: full | partial | tax | proration,
+    amount: string | null,
+    proration: {
+      rate: string,
+      billing_period: {
+        starts_at: string,
+        ends_at: string
+      }
+    } | null,
+    totals: {
+      subtotal: string,
+      tax: string,
+      total: string
+    }
+  }[],
+  totals: {
+    subtotal: string,
+    tax: string,
+    total: string,
+    fee: string,
+    retained_fee?: string,
+    earnings: string,
+    currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+  },
+  payout_totals: {
+    subtotal: string,
+    tax: string,
+    total: string,
+    fee: string,
+    retained_fee: string,
+    chargeback_fee?: {
+      amount: string,
+      original: {
+        amount: string,
+        currency_code: AUD | CAD | EUR | GBP | USD
+      } | null
+    },
+    earnings: string,
+    currency_code: AUD | CAD | CHF | CNY | CZK | DKK | EUR | GBP | HUF | PLN | SEK | USD | ZAR
+  } | null,
+  tax_rates_used: {
+    tax_rate: string,
+    totals: {
+      subtotal: string,
+      tax: string,
+      total: string
+    }
+  }[],
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`adjustments.list`
+
+List adjustments
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.adjustments.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `after` | `string` | No | — |
+| `action` | `(credit \| refund \| chargeback \| chargeback_reverse \| chargeback_warning \| chargeback_warning_reverse \| credit_reverse)[]` | No | — |
+| `customer_id` | `string[]` | No | — |
+| `order_by` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `status` | `(pending_approval \| approved \| rejected \| reversed)[]` | No | — |
+| `subscription_id` | `string[]` | No | — |
+| `transaction_id` | `string[]` | No | — |
+| `Skip-Count` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  action: credit | refund | chargeback | chargeback_reverse | chargeback_warning | chargeback_warning_reverse | credit_reverse,
+  type: full | partial,
+  transaction_id: string,
+  subscription_id: string | null,
+  customer_id: string,
+  reason: string,
+  credit_applied_to_balance?: boolean | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  status: pending_approval | approved | rejected | reversed,
+  items: {
+    id: string,
+    item_id: string,
+    type: full | partial | tax | proration,
+    amount: string | null,
+    proration: {
+      rate: string,
+      billing_period: {
+        starts_at: string,
+        ends_at: string
+      }
+    } | null,
+    totals: {
+      subtotal: string,
+      tax: string,
+      total: string
+    }
+  }[],
+  totals: {
+    subtotal: string,
+    tax: string,
+    total: string,
+    fee: string,
+    retained_fee?: string,
+    earnings: string,
+    currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+  },
+  payout_totals: {
+    subtotal: string,
+    tax: string,
+    total: string,
+    fee: string,
+    retained_fee: string,
+    chargeback_fee?: {
+      amount: string,
+      original: {
+        amount: string,
+        currency_code: AUD | CAD | EUR | GBP | USD
+      } | null
+    },
+    earnings: string,
+    currency_code: AUD | CAD | CHF | CNY | CZK | DKK | EUR | GBP | HUF | PLN | SEK | USD | ZAR
+  } | null,
+  tax_rates_used: {
+    tax_rate: string,
+    totals: {
+      subtotal: string,
+      tax: string,
+      total: string
+    }
+  }[],
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string,
+  pagination: {
+    per_page: number,
+    next: string,
+    has_more: boolean,
+    estimated_total?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

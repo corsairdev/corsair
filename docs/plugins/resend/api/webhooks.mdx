@@ -1,0 +1,399 @@
+---
+title: "Resend API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Resend API reference for Webhooks: 10 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Register an endpoint for Resend events (email.sent, email.delivered, ...). The response holds the signing secret.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.webhooks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `string` | Yes | The URL where webhook events will be sent. |
+| `events` | `string[]` | Yes | Array of event types to subscribe to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `signing_secret` | `string \| null` | No | The secret key used to verify webhook payloads. |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Remove an existing webhook
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.webhooks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The Webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the deleted webhook. |
+| `deleted` | `boolean \| null` | No | Indicates whether the webhook was successfully deleted. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieve a single webhook
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.webhooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The Webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `endpoint` | `string \| null` | No | The URL where webhook events are sent. |
+| `events` | `(string \| null)[] \| null \| null` | No | Array of event types subscribed to. |
+| `status` | `enabled \| disabled \| string \| null` | No | The status of the webhook. |
+| `created_at` | `string \| null` | No | Timestamp indicating when the webhook was created. |
+| `signing_secret` | `string \| null` | No | The secret key used to verify webhook payloads. |
+
+
+
+---
+
+## getEvent
+
+`webhooks.getEvent`
+
+Retrieve a single webhook event
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.webhooks.getEvent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The Webhook ID. |
+| `event_id` | `string` | Yes | The Webhook Event ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the webhook event. |
+| `type` | `string \| null` | No | The type of the event. |
+| `created_at` | `string \| null` | No | Timestamp indicating when the event was created. |
+| `status` | `pending \| attempting \| success \| failed \| string \| null` | No | The delivery status of the event for this webhook. |
+| `next_attempt_at` | `string \| null \| null` | No | Timestamp of the next scheduled delivery attempt, or null when none is scheduled. Always null once the event has succeeded or permanently failed. |
+| `payload` | `Record<string, any> \| null` | No | The event payload sent to the webhook endpoint. |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Retrieve a list of webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of webhooks to return. |
+| `after` | `string` | No | Pagination cursor to fetch results after this webhook ID. Cannot be used with 'before'. |
+| `before` | `string` | No | Pagination cursor to fetch results before this webhook ID. Cannot be used with 'after'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing webhook information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    endpoint?: string | null,
+    events?: (string | null)[] | null | null,
+    status?: enabled | disabled | string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventAttempts
+
+`webhooks.listEventAttempts`
+
+Retrieve a list of webhook event attempts
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.webhooks.listEventAttempts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The Webhook ID. |
+| `event_id` | `string` | Yes | The Webhook Event ID. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing webhook event attempt information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    http_status_code?: number | null,
+    response?: string | null,
+    sent_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`webhooks.listEvents`
+
+Retrieve a list of webhook events
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.webhooks.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The Webhook ID. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing webhook event information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    status?: pending | attempting | success | failed | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replayEvent
+
+`webhooks.replayEvent`
+
+Queues one more delivery of the event to the webhook. The event must be retrievable through the get event endpoint and the webhook must be enabled; a disabled webhook returns a 422 validation_error. A manual replay does not schedule automatic retries.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.webhooks.replayEvent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The Webhook ID. |
+| `event_id` | `string` | Yes | The Webhook Event ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the replayed webhook event. |
+
+
+
+---
+
+## rotateSigningSecret
+
+`webhooks.rotateSigningSecret`
+
+Make a new signing secret for a webhook and return it. The old one keeps verifying for 24 hours; the receiver must switch before then.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.webhooks.rotateSigningSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The Webhook ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `signing_secret` | `string \| null` | No | The new secret key used to verify webhook payloads. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update an existing webhook
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.webhooks.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The Webhook ID. |
+| `endpoint` | `string` | No | The URL where webhook events will be sent. |
+| `events` | `string[]` | No | Array of event types to subscribe to. |
+| `status` | `enabled \| disabled` | No | The status of the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the updated webhook. |
+
+
+
+---
+

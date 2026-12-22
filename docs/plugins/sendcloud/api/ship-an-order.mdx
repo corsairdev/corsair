@@ -1,0 +1,186 @@
+---
+title: "Sendcloud API: Ship An Order"
+sidebarTitle: "Ship An Order"
+description: "Sendcloud API reference for Ship An Order: 2 `sendcloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendcloud API reference](/plugins/sendcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createLabelsAsync
+
+`shipAnOrder.createLabelsAsync`
+
+Request a label for one or more orders asynchronously
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.shipAnOrder.createLabelsAsync({
+	body: { integration_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  integration_id?: number,
+  sender_address_id?: number,
+  brand_id?: number,
+  ship_with?: {
+    type: shipping_option_code,
+    properties: {
+      shipping_option_code?: string,
+      contract_id?: number
+    }
+  },
+  orders?: {
+    order_id?: string,
+    order_number?: string,
+    parcels?: {
+      dimensions?: {
+        length: JsonValue,
+        width: JsonValue,
+        height: JsonValue,
+        unit: JsonValue
+      },
+      weight: {
+        value: JsonValue,
+        unit: JsonValue
+      },
+      parcel_items: JsonValue[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  shipment_id: string,
+  order_id?: string | null,
+  order_number?: string | null,
+  parcel_id?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  status: string,
+  code?: string | null,
+  detail?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLabelsSync
+
+`shipAnOrder.createLabelsSync`
+
+Request a label for a single order synchronously
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendcloud.api.shipAnOrder.createLabelsSync({
+	body: { integration_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  integration_id?: number,
+  sender_address_id?: number,
+  brand_id?: number,
+  ship_with?: {
+    type: shipping_option_code,
+    properties: {
+      shipping_option_code?: string,
+      contract_id?: number
+    }
+  },
+  order?: {
+    order_id: string,
+    order_number?: string,
+    apply_shipping_rules?: boolean
+  } | {
+    order_id?: string,
+    order_number: string,
+    apply_shipping_rules?: boolean
+  },
+  label_details?: {
+    mime_type?: application/pdf | application/zpl | image/png,
+    dpi?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  shipment_id: string,
+  order_id?: string | null,
+  order_number?: string | null,
+  parcel_id?: number | null,
+  tracking_number?: string | null,
+  tracking_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

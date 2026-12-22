@@ -1,8 +1,8 @@
 /**
  * Which file `/plugin-icons/<id>` serves. Icons live in `explorer/icons`
  * (written by `pnpm fetch:plugin-icons`): `<id>.svg` when the source is
- * vector, `<id>.png` always, and `<id>.dark.png` for marks that are largely
- * black and would vanish on a dark surface.
+ * vector, `<id>.png` always, and `<id>.dark.png` (plus
+ * `<id>.dark.svg` for monochrome vectors) for dark surfaces.
  */
 
 export const PLUGIN_ID_PATTERN = /^[a-z0-9]+$/;
@@ -32,6 +32,9 @@ export function pickIconFile(
 ): IconFile | null {
 	const candidates: IconFile[] = [];
 	if (query.theme === 'dark') {
+		if (query.format === 'auto') {
+			candidates.push({ file: `${id}.dark.svg`, type: 'image/svg+xml' });
+		}
 		candidates.push({ file: `${id}.dark.png`, type: 'image/png' });
 	}
 	if (query.format === 'auto') {

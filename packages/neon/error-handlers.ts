@@ -4,11 +4,10 @@ import { NeonAPIError } from './client';
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
-			if (error instanceof NeonAPIError && error.status === 429) {
-				return true;
-			}
-			const msg = error.message.toLowerCase();
-			return msg.includes('rate_limited') || msg.includes('429');
+			// Only Neon's own 429. Matching message text would retry any error
+			// that mentions 429 (a SQL error, a result count), and a retried
+			// write may run twice.
+			return error instanceof NeonAPIError && error.status === 429;
 		},
 		handler: async (error: Error) => {
 			let retryAfterMs: number | undefined;

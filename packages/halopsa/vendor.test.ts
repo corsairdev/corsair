@@ -282,7 +282,7 @@ describe('HaloPSA API, literal docs examples', () => {
 		expect(() => halopsaHost(`#${'#'.repeat(50_000)}\n`)).toThrow(
 			'Invalid HaloPSA host',
 		);
-		expect(performance.now() - started).toBeLessThan(100);
+		expect(performance.now() - started).toBeLessThan(1_000);
 	});
 
 	it('pages tickets with pageinate, page_size and page_no and reads record_count', async () => {

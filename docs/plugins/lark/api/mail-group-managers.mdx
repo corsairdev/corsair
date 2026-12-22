@@ -1,0 +1,139 @@
+---
+title: "Lark API: Mail Group Managers"
+sidebarTitle: "Mail Group Managers"
+description: "Lark API reference for Mail Group Managers: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`mailGroupManagers.createMany`
+
+Create Mailing List Managers In Batch. Adds managers to a mailing list. The managers can change the group and its members. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.mailGroupManagers.createMany({
+	mailgroup_id: 'sales@acme.com',
+	mailgroup_manager_list: [{ user_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+| `mailgroup_manager_list` | `object[]` | No | Mail Group Manager List |
+
+<AccordionGroup>
+<Accordion title="mailgroup_manager_list full type">
+
+```text
+{
+  user_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`mailGroupManagers.deleteMany`
+
+Batch Delete Mail Group Managers. The managers lose control of the group and its members. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`. Rate limit: 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.mailGroupManagers.deleteMany({
+	mailgroup_id: 'sales@acme.com',
+	mailgroup_manager_list: [{ user_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+| `mailgroup_manager_list` | `object[]` | No | Mail Group Manager List |
+
+<AccordionGroup>
+<Accordion title="mailgroup_manager_list full type">
+
+```text
+{
+  user_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`mailGroupManagers.list`
+
+Obtain Mailing List Managers In Batch. Obtains the list of mailing list managers by pages. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:mailgroup`, `mail:mailgroup:readonly`. Rate limit: 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailGroupManagers.list({ mailgroup_id: 'sales@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `mailgroup_id` | `string` | Yes | Mailing list ID or mailing list address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Mail Group Manager List |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

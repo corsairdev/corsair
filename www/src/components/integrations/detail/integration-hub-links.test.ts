@@ -13,7 +13,7 @@ import {
 // tsx compiles the components with the classic JSX runtime (the Next tsconfig
 // has jsx: preserve), so React must be global before they load.
 Object.assign(globalThis, { React });
-const { IntegrationHubCta } = await import('./integration-hub-cta');
+const { IntegrationHeroActions } = await import('./integration-detail-hero');
 const { IntegrationMcpSetup } = await import('./integration-mcp-setup');
 
 function hubLinks(html: string): string[] {
@@ -23,10 +23,10 @@ function hubLinks(html: string): string[] {
 }
 
 describe('integration page Hub links', () => {
-	it('sends the card to MCP setup and its developer line to SDK sign-in', () => {
+	it('sends the hero button to MCP setup and its developer line to SDK sign-in', () => {
 		const html = renderToStaticMarkup(
-			createElement(IntegrationHubCta, {
-				pluginId: 'linear',
+			createElement(IntegrationHeroActions, {
+				id: 'linear',
 				displayName: 'Linear',
 			}),
 		);
@@ -45,6 +45,7 @@ describe('integration page Hub links', () => {
 					authTypes: ['oauth_2'],
 					operations: [],
 				},
+				connectMethod: 'one_click',
 			}),
 		);
 		assert.deepEqual(hubLinks(html), [hubMcpConnectUrl('linear')]);
@@ -53,8 +54,8 @@ describe('integration page Hub links', () => {
 	it('never links to the agent handoff, which mints a project per click', () => {
 		const html =
 			renderToStaticMarkup(
-				createElement(IntegrationHubCta, {
-					pluginId: 'gmail',
+				createElement(IntegrationHeroActions, {
+					id: 'gmail',
 					displayName: 'Gmail',
 				}),
 			) +
@@ -66,6 +67,7 @@ describe('integration page Hub links', () => {
 						authTypes: ['oauth_2'],
 						operations: [],
 					},
+					connectMethod: null,
 				}),
 			);
 		for (const href of hubLinks(html)) {

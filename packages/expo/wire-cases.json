@@ -1,0 +1,722 @@
+[
+  {
+    "id": "account.current",
+    "path": "/graphql",
+    "args": {},
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "meActor": {
+          "id": "actor",
+          "__typename": "User",
+          "accounts": [
+            {
+              "id": "account-id",
+              "name": "acme"
+            }
+          ]
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query CurrentUser { meActor { id __typename accounts { id name } } }",
+      "variables": {}
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "projects.get",
+    "path": "/graphql",
+    "args": {
+      "appId": "app-id"
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "app": {
+          "byId": {
+            "id": "app-id",
+            "slug": "weekly"
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query Project($appId: String!) { app { byId(appId: $appId) { id slug } } }",
+      "variables": {
+        "appId": "app-id"
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "builds.get",
+    "path": "/graphql",
+    "args": {
+      "buildId": "build-id"
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "builds": {
+          "byId": {
+            "id": "build-id",
+            "status": "FINISHED",
+            "platform": "IOS"
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query Build($buildId: ID!) { builds { byId(buildId: $buildId) { id status platform createdAt completedAt error { errorCode message docsUrl } buildProfile appVersion gitCommitHash } } }",
+      "variables": {
+        "buildId": "build-id"
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "builds.list",
+    "path": "/graphql",
+    "args": {
+      "appId": "app-id",
+      "offset": 0,
+      "limit": 10
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "app": {
+          "byId": {
+            "id": "app-id",
+            "builds": [
+              {
+                "id": "build-id",
+                "status": "FINISHED",
+                "platform": "ANDROID"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query ListBuilds($appId: String!, $offset: Int!, $limit: Int!) { app { byId(appId: $appId) { id builds(offset: $offset, limit: $limit) { id status platform createdAt completedAt error { errorCode message docsUrl } buildProfile appVersion gitCommitHash } } } }",
+      "variables": {
+        "appId": "app-id",
+        "offset": 0,
+        "limit": 10
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "push.send",
+    "path": "/--/api/v2/push/send",
+    "args": {
+      "body": [
+        {
+          "to": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+          "sound": "default",
+          "body": "Hello world!"
+        },
+        {
+          "to": "ExponentPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+          "badge": 1,
+          "body": "You've got mail"
+        },
+        {
+          "to": [
+            "ExponentPushToken[zzzzzzzzzzzzzzzzzzzzzz]",
+            "ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]"
+          ],
+          "body": "Breaking news!"
+        }
+      ]
+    },
+    "method": "POST",
+    "risk": "destructive",
+    "response": {
+      "data": [
+        {
+          "status": "ok",
+          "id": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+        },
+        {
+          "status": "ok",
+          "id": "YYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYY"
+        },
+        {
+          "status": "ok",
+          "id": "ZZZZZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZZZZZZZZZ"
+        },
+        {
+          "status": "ok",
+          "id": "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA"
+        }
+      ]
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "push.receipts",
+    "path": "/--/api/v2/push/getReceipts",
+    "args": {
+      "body": {
+        "ids": ["ticket-id"]
+      }
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX": {
+          "status": "ok"
+        },
+        "ZZZZZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZZZZZZZZZ": {
+          "status": "ok"
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "workflows.dispatch",
+    "path": "/v2/workflows/dispatch",
+    "args": {
+      "body": {
+        "appId": "147a3212-49fd-446f-b4e3-a6519acf264a",
+        "gitRef": "main",
+        "fileName": "release.yml"
+      }
+    },
+    "method": "POST",
+    "risk": "destructive",
+    "response": {
+      "data": {
+        "id": "019d9d17-013a-7e05-89aa-4aa83ff68c32",
+        "url": "https://expo.dev/accounts/acme/projects/example/workflows/019d9d17-013a-7e05-89aa-4aa83ff68c32"
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "workflows.get",
+    "path": "/v2/workflows/runs/147a3212-49fd-446f-b4e3-a6519acf264a",
+    "args": {
+      "id": "147a3212-49fd-446f-b4e3-a6519acf264a"
+    },
+    "method": "GET",
+    "risk": "read",
+    "response": {
+      "data": {
+        "id": "019d9d17-013a-7e05-89aa-4aa83ff68c32",
+        "status": "in-progress",
+        "url": "https://expo.dev/accounts/acme/projects/example/workflows/019d9d17-013a-7e05-89aa-4aa83ff68c32",
+        "gitCommitHash": "564b61ebdd403d28b5dc616a12ce160b91585b5b",
+        "gitCommitMessage": "Add home screen",
+        "requestedGitRef": "refs/heads/main",
+        "triggerEventType": "MANUAL",
+        "createdAt": "2026-05-22T15:04:11.000Z",
+        "updatedAt": "2026-05-22T15:05:42.000Z",
+        "jobs": [
+          {
+            "id": "019d9d17-1a3f-7c10-bdee-5f2811a9d6ad",
+            "key": "build_ios",
+            "name": "Build iOS",
+            "type": "build",
+            "status": "in-progress",
+            "requiredJobKeys": [],
+            "environment": "production",
+            "outputs": {},
+            "errors": [],
+            "buildId": "f9609423-5072-4ea2-a0a5-c345eedf2c2a",
+            "submissionId": null,
+            "createdAt": "2026-05-22T15:04:11.000Z",
+            "updatedAt": "2026-05-22T15:04:42.000Z"
+          }
+        ]
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "accept": "application/json",
+    "contentType": null,
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "simulators.create",
+    "path": "/v2/device-run-sessions",
+    "args": {
+      "body": {
+        "appId": "147a3212-49fd-446f-b4e3-a6519acf264a",
+        "platform": "android",
+        "maxDurationMinutes": 10
+      }
+    },
+    "method": "POST",
+    "risk": "destructive",
+    "response": {
+      "data": {
+        "id": "019d9d17-013a-7e05-89aa-4aa83ff68c32",
+        "appId": "a415eac6-231a-4b38-b481-3255a59f13b8",
+        "url": "https://expo.dev/accounts/acme/projects/example/simulator-sessions/019d9d17-013a-7e05-89aa-4aa83ff68c32",
+        "jobRunId": "019d9d17-1a3f-7c10-bdee-5f2811a9d6ad",
+        "name": "Checkout flow screenshots",
+        "tags": ["checkout"],
+        "type": "agent-device",
+        "packageVersion": null,
+        "buildId": "f9609423-5072-4ea2-a0a5-c345eedf2c2a",
+        "applicationArchiveUrl": null,
+        "platform": "ios",
+        "deviceIdentifier": "iPhone 17",
+        "status": "new",
+        "publicPreview": false,
+        "maxDurationMinutes": 30,
+        "maxIdleTimeMinutes": 5,
+        "startedAt": null,
+        "finishedAt": null,
+        "createdAt": "2026-08-28T10:00:00.000Z",
+        "updatedAt": "2026-08-28T10:00:00.000Z"
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "simulators.get",
+    "path": "/v2/device-run-sessions/147a3212-49fd-446f-b4e3-a6519acf264a",
+    "args": {
+      "id": "147a3212-49fd-446f-b4e3-a6519acf264a"
+    },
+    "method": "GET",
+    "risk": "read",
+    "response": {
+      "data": {
+        "id": "019d9d17-013a-7e05-89aa-4aa83ff68c32",
+        "appId": "a415eac6-231a-4b38-b481-3255a59f13b8",
+        "url": "https://expo.dev/accounts/acme/projects/example/simulator-sessions/019d9d17-013a-7e05-89aa-4aa83ff68c32",
+        "jobRunId": "019d9d17-1a3f-7c10-bdee-5f2811a9d6ad",
+        "name": "Checkout flow screenshots",
+        "tags": ["checkout"],
+        "type": "agent-device",
+        "packageVersion": null,
+        "buildId": "f9609423-5072-4ea2-a0a5-c345eedf2c2a",
+        "applicationArchiveUrl": null,
+        "platform": "ios",
+        "deviceIdentifier": "iPhone 17",
+        "status": "in-progress",
+        "publicPreview": false,
+        "maxDurationMinutes": 30,
+        "maxIdleTimeMinutes": 5,
+        "startedAt": "2026-08-28T10:01:00.000Z",
+        "finishedAt": null,
+        "createdAt": "2026-08-28T10:00:00.000Z",
+        "updatedAt": "2026-08-28T10:01:00.000Z",
+        "artifacts": [],
+        "errors": []
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "accept": "application/json",
+    "contentType": null,
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "simulators.list",
+    "path": "/v2/device-run-sessions",
+    "args": {
+      "appId": "147a3212-49fd-446f-b4e3-a6519acf264a",
+      "limit": 5
+    },
+    "method": "GET",
+    "risk": "read",
+    "response": {
+      "data": {
+        "sessions": [
+          {
+            "id": "019d9d17-013a-7e05-89aa-4aa83ff68c32",
+            "appId": "a415eac6-231a-4b38-b481-3255a59f13b8",
+            "url": "https://expo.dev/accounts/acme/projects/example/simulator-sessions/019d9d17-013a-7e05-89aa-4aa83ff68c32",
+            "jobRunId": "019d9d17-1a3f-7c10-bdee-5f2811a9d6ad",
+            "name": "Checkout flow screenshots",
+            "tags": ["checkout"],
+            "type": "agent-device",
+            "packageVersion": null,
+            "buildId": "f9609423-5072-4ea2-a0a5-c345eedf2c2a",
+            "applicationArchiveUrl": null,
+            "platform": "ios",
+            "deviceIdentifier": "iPhone 17",
+            "status": "in-progress",
+            "publicPreview": false,
+            "maxDurationMinutes": 30,
+            "maxIdleTimeMinutes": 5,
+            "startedAt": "2026-08-28T10:01:00.000Z",
+            "finishedAt": null,
+            "createdAt": "2026-08-28T10:00:00.000Z",
+            "updatedAt": "2026-08-28T10:01:00.000Z"
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    "status": 200,
+    "query": {
+      "appId": "147a3212-49fd-446f-b4e3-a6519acf264a",
+      "limit": "5"
+    },
+    "form": false,
+    "location": null,
+    "accept": "application/json",
+    "contentType": null,
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "simulators.stop",
+    "path": "/v2/device-run-sessions/147a3212-49fd-446f-b4e3-a6519acf264a/stop",
+    "args": {
+      "id": "147a3212-49fd-446f-b4e3-a6519acf264a"
+    },
+    "method": "POST",
+    "risk": "destructive",
+    "response": {
+      "data": {
+        "id": "019d9d17-013a-7e05-89aa-4aa83ff68c32",
+        "appId": "a415eac6-231a-4b38-b481-3255a59f13b8",
+        "url": "https://expo.dev/accounts/acme/projects/example/simulator-sessions/019d9d17-013a-7e05-89aa-4aa83ff68c32",
+        "jobRunId": "019d9d17-1a3f-7c10-bdee-5f2811a9d6ad",
+        "name": "Checkout flow screenshots",
+        "tags": ["checkout"],
+        "type": "agent-device",
+        "packageVersion": null,
+        "buildId": "f9609423-5072-4ea2-a0a5-c345eedf2c2a",
+        "applicationArchiveUrl": null,
+        "platform": "ios",
+        "deviceIdentifier": "iPhone 17",
+        "status": "new",
+        "publicPreview": false,
+        "maxDurationMinutes": 30,
+        "maxIdleTimeMinutes": 5,
+        "startedAt": null,
+        "finishedAt": null,
+        "createdAt": "2026-08-28T10:00:00.000Z",
+        "updatedAt": "2026-08-28T10:00:00.000Z"
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "accept": "application/json",
+    "contentType": null,
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "projects.list",
+    "path": "/graphql",
+    "args": {
+      "accountName": "acme",
+      "offset": 0,
+      "limit": 10
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "account": {
+          "byName": {
+            "id": "acc",
+            "name": "acme",
+            "apps": [
+              {
+                "id": "demo",
+                "slug": "demo"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query AccountProjects($accountName:String!,$offset:Int!,$limit:Int!){account{byName(accountName:$accountName){id name apps(offset:$offset,limit:$limit){id slug}}}}",
+      "variables": {
+        "accountName": "acme",
+        "offset": 0,
+        "limit": 10
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "channels.list",
+    "path": "/graphql",
+    "args": {
+      "appId": "demo",
+      "offset": 0,
+      "limit": 10
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "app": {
+          "byId": {
+            "id": "demo",
+            "updateChannels": [
+              {
+                "id": "channel",
+                "name": "staging"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query ProjectUpdatechannels($appId:String!,$offset:Int!,$limit:Int!){app{byId(appId:$appId){id updateChannels(offset:$offset,limit:$limit){id name isPaused isProtected updatedAt createdAt}}}}",
+      "variables": {
+        "appId": "demo",
+        "offset": 0,
+        "limit": 10
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "submissions.list",
+    "path": "/graphql",
+    "args": {
+      "appId": "demo",
+      "offset": 0,
+      "limit": 10
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "app": {
+          "byId": {
+            "id": "demo",
+            "submissions": [
+              {
+                "id": "submission",
+                "platform": "IOS",
+                "status": "FINISHED"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query ProjectSubmissions($appId:String!,$offset:Int!,$limit:Int!){app{byId(appId:$appId){id submissions(filter:{},offset:$offset,limit:$limit){id status platform createdAt completedAt}}}}",
+      "variables": {
+        "appId": "demo",
+        "offset": 0,
+        "limit": 10
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "workflows.listRuns",
+    "path": "/graphql",
+    "args": {
+      "appId": "demo",
+      "limit": 10
+    },
+    "method": "POST",
+    "risk": "read",
+    "response": {
+      "data": {
+        "app": {
+          "byId": {
+            "id": "demo",
+            "runs": {
+              "edges": [
+                {
+                  "node": {
+                    "id": "run",
+                    "status": "FINISHED"
+                  }
+                }
+              ],
+              "pageInfo": {
+                "hasNextPage": true,
+                "endCursor": "page/2+"
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "query ProjectRuns($appId:String!,$limit:Int!,$after:String){app{byId(appId:$appId){id runs:workflowRunsPaginated(first:$limit,after:$after){pageInfo{hasNextPage endCursor} edges{node{id status createdAt gitCommitHash requestedGitRef}}}}}}",
+      "variables": {
+        "appId": "demo",
+        "limit": 10
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "builds.cancel",
+    "path": "/graphql",
+    "args": {
+      "buildId": "id"
+    },
+    "method": "POST",
+    "risk": "destructive",
+    "response": {
+      "data": {
+        "build": {
+          "cancelBuild": {
+            "id": "id"
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "mutation cancelBuild($buildId:ID!){build{cancelBuild(buildId:$buildId){id status}}}",
+      "variables": {
+        "buildId": "id"
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  },
+  {
+    "id": "workflows.cancel",
+    "path": "/graphql",
+    "args": {
+      "workflowRunId": "id"
+    },
+    "method": "POST",
+    "risk": "destructive",
+    "response": {
+      "data": {
+        "workflowRun": {
+          "cancelWorkflowRun": {
+            "id": "id"
+          }
+        }
+      }
+    },
+    "status": 200,
+    "query": {},
+    "form": false,
+    "location": null,
+    "payload": {
+      "query": "mutation cancelWorkflowRun($workflowRunId:ID!){workflowRun{cancelWorkflowRun(workflowRunId:$workflowRunId){id}}}",
+      "variables": {
+        "workflowRunId": "id"
+      }
+    },
+    "accept": "application/json",
+    "contentType": "application/json",
+    "reply": "json",
+    "encoding": "json"
+  }
+]

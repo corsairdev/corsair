@@ -1,0 +1,120 @@
+---
+title: "Heap plugin"
+sidebarTitle: "Overview"
+description: "Track Heap events, update user and account properties, and submit or inspect privacy deletion requests."
+---
+
+Use **Heap** through Corsair: one client, typed API calls.
+
+Use api_key for the numeric environment ID (app_id) and region for us or eu. Only deletion requests and their status need a deletion_key, generated in Privacy & Security. Use the Main Production environment ID there. Deletion spans every environment. For the live test supply HEAP_DELETION_ID from an existing request. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
+
+**What you get:**
+
+- 8 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/heap better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/heap better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/heap better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/heap better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { heap } from '@corsair-dev/heap';
+
+export const corsair = createCorsair({
+	plugins: [
+		heap(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `heap({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'heap',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check a deletion request**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.heap.api.privacy.status({ id: 'c93fae81-f67a-46d6-acf1-0c3ba1c3e5a6' });
+```
+
+
+**Set user properties**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.heap.api.users.setProperties({
+	identity: 'buyer',
+	properties: { plan: 'trial' },
+});
+```
+
+
+See the full list on the [API](/plugins/heap/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/heap/api">
+    Every `heap.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

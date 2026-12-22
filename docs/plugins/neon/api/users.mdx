@@ -2,6 +2,7 @@
 title: "Neon API: Users"
 sidebarTitle: "Users"
 description: "Neon API reference for Users: 2 `neon.api.*` operations with input and output types."
+robots: "noindex"
 ---
 
 <Info>
@@ -12,7 +13,7 @@ Part of the [Neon API reference](/plugins/neon/api), which lists every operation
 
 `users.getCurrentUserInfo`
 
-Retrieve current user details
+Retrieve current user details. Retrieves information about the currently authenticated Neon user, including account identifiers, plan details, and linked auth accounts.
 
 **Risk:** `read`
 
@@ -20,36 +21,76 @@ Retrieve current user details
 await corsair.neon.api.users.getCurrentUserInfo({});
 ```
 
-**Input**
+**Input:** _empty object_
+
+
+**Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `active_seconds_limit` | `number \| null` | No | Control plane observes active endpoints of a user this amount of wall-clock time. |
+| `billing_account` | `object \| null` | No | Billing account associated with the current user, including plan and subscription details. |
+| `auth_accounts` | `object[] \| null` | No | Authentication provider accounts linked to the current user. |
+| `email` | `string \| null` | No | Email address of the authenticated user. |
+| `id` | `string \| null` | No | The Neon user ID. |
+| `image` | `string \| null` | No | URL of the user's profile avatar image. |
+| `name` | `string \| null` | No | First name of the current user. |
+| `last_name` | `string \| null` | No | Last name of the current user. |
+| `projects_limit` | `number \| null` | No | Maximum number of projects the account is allowed to create under the current plan. |
+| `branches_limit` | `number \| null` | No | Maximum number of branches allowed for the account under the current plan. |
+| `max_autoscaling_limit` | `number \| null` | No | The maximum autoscaling limit in Compute Units. A value of 0 indicates no limit is configured. |
+| `compute_seconds_limit` | `number \| null` | No | Maximum Postgres compute time, in seconds, allowed under the account's current plan. |
+| `plan` | `string \| null` | No | Current billing plan for the user's account. |
 
+<AccordionGroup>
+<Accordion title="billing_account full type">
 
+```text
+{
+  state?: UNKNOWN | active | suspended | deactivated | deleted | string | null,
+  payment_source?: {
+    type?: string | null,
+    card?: any | null
+  } | null,
+  subscription_type?: UNKNOWN | direct_sales | direct_sales_v3 | aws_marketplace | free_v2 | free_v3 | build | launch | launch_v3 | scale | scale_v3 | business | vercel_pg_legacy | string | null,
+  payment_method?: UNKNOWN | none | stripe | direct_payment | aws_mp | azure_mp | vercel_mp | staff | trial | sponsorship | shared_payment_token | string | null,
+  quota_reset_at_last?: string | null,
+  name?: string | null,
+  email?: string | null,
+  address_city?: string | null,
+  address_country?: string | null,
+  address_country_name?: string | null,
+  address_line1?: string | null,
+  address_line2?: string | null,
+  address_postal_code?: string | null,
+  address_state?: string | null,
+  orb_portal_url?: string | null,
+  tax_id?: string | null,
+  tax_id_type?: string | null,
+  plan_details?: {
+    name?: string | null,
+    version?: any | null
+  } | null,
+  spending_limit_cents?: number | null | null
+} | null
+```
+</Accordion>
 
-**Output:** `any`
+<Accordion title="auth_accounts full type">
+
+```text
+(
+  {
+    email?: string | null,
+    image?: string | null,
+    name?: string | null,
+    provider?: github | google | hasura | microsoft | microsoftv2 | chatgpt | vercelmp | keycloak | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -58,7 +99,7 @@ await corsair.neon.api.users.getCurrentUserInfo({});
 
 `users.getCurrentUserOrganizations`
 
-List organizations for the current user
+List organizations for the current user. Retrieves the organizations that the currently authenticated user belongs to. When called with an organization- or project-scoped API key (which is not tied to a user), this returns the single organization that owns the key.
 
 **Risk:** `read`
 
@@ -66,36 +107,37 @@ List organizations for the current user
 await corsair.neon.api.users.getCurrentUserOrganizations({});
 ```
 
-**Input**
+**Input:** _empty object_
+
+
+**Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `organizations` | `object[] \| null` | No | Organizations returned by the request. Each includes `id`, `name`, `handle`, and `plan`. |
 
+<AccordionGroup>
+<Accordion title="organizations full type">
 
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    handle?: string | null,
+    plan?: string | null,
+    created_at?: string | null,
+    managed_by?: string | null,
+    updated_at?: string | null,
+    allow_hipaa_projects?: boolean | null,
+    require_mfa?: boolean | null,
+    sso_enforcement_grace_until?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
 
-**Output:** `any`
 
 
 ---

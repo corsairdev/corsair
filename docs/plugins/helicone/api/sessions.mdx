@@ -1,0 +1,442 @@
+---
+title: "Helicone API: Sessions"
+sidebarTitle: "Sessions"
+description: "Helicone API reference for Sessions: 7 `helicone.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Helicone API reference](/plugins/helicone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`sessions.count`
+
+Count matching sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.sessions.count({
+	body: {
+		search: 'example',
+		timeFilter: { endTimeUnixMs: 1, startTimeUnixMs: 1 },
+		timezoneDifference: 1,
+		filter: 'all',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  search: string,
+  timeFilter: {
+    endTimeUnixMs: number,
+    startTimeUnixMs: number
+  },
+  nameEquals?: string,
+  timezoneDifference: number,
+  filter: all | Record<string, any>,
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count: number | string,
+  total_cost: number | string,
+  avg_cost: number | string,
+  avg_latency: number | string,
+  avg_requests: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`sessions.getMetrics`
+
+Summarize usage for the selected sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.sessions.getMetrics({
+	body: { nameContains: 'example', timezoneDifference: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  nameContains: string,
+  timezoneDifference: number,
+  pSize?: p50 | p75 | p95 | p99 | p99.9,
+  useInterquartile?: boolean,
+  timeFilter?: {
+    startTimeUnixMs: number,
+    endTimeUnixMs: number
+  },
+  filter?: all | Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_count: {
+    range_start: string,
+    range_end: string,
+    value: number | string
+  }[],
+  session_duration: {
+    range_start: string,
+    range_end: string,
+    value: number | string
+  }[],
+  session_cost: {
+    range_start: string,
+    range_end: string,
+    value: number | string
+  }[],
+  average: {
+    session_cost: {
+      average: number | string
+    }[],
+    session_duration: {
+      average: number | string
+    }[],
+    session_count: {
+      average: number | string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNames
+
+`sessions.getNames`
+
+List the session names in this organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.sessions.getNames({
+	body: { nameContains: 'example', timezoneDifference: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  nameContains: string,
+  timezoneDifference: number,
+  pSize?: p50 | p75 | p95 | p99 | p99.9,
+  useInterquartile?: boolean,
+  timeFilter?: {
+    startTimeUnixMs: number,
+    endTimeUnixMs: number
+  },
+  filter?: all | Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  created_at: string,
+  last_used: string,
+  first_used: string,
+  session_count: number | string,
+  avg_latency: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTag
+
+`sessions.getTag`
+
+Look up a session tag, returning null for an untagged session.
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.sessions.getTag({ sessionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+## list
+
+`sessions.list`
+
+List sessions matching the supplied filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.helicone.api.sessions.list({
+	body: {
+		search: 'example',
+		timeFilter: { endTimeUnixMs: 1, startTimeUnixMs: 1 },
+		timezoneDifference: 1,
+		filter: 'all',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  search: string,
+  timeFilter: {
+    endTimeUnixMs: number,
+    startTimeUnixMs: number
+  },
+  nameEquals?: string,
+  timezoneDifference: number,
+  filter: all | Record<string, any>,
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `error` | `null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at: string,
+  latest_request_created_at: string,
+  session_id: string,
+  session_name: string,
+  total_cost: number | string,
+  total_requests: number | string,
+  prompt_tokens: number | string,
+  completion_tokens: number | string,
+  total_tokens: number | string,
+  avg_latency: number | string,
+  user_ids: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setFeedback
+
+`sessions.setFeedback`
+
+Record feedback for the selected session.
+
+**Risk:** `write`
+
+```ts
+await corsair.helicone.api.sessions.setFeedback({
+	sessionId: 'example',
+	body: { rating: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rating: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `null` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+## setTag
+
+`sessions.setTag`
+
+Assign a tag to the session.
+
+**Risk:** `write`
+
+```ts
+await corsair.helicone.api.sessions.setTag({
+	sessionId: 'example',
+	body: { tag: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `null` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+

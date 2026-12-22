@@ -25,7 +25,10 @@ export function SelfHostVisual() {
 					slice="center"
 					className="h-full min-h-0"
 				>
-					<pre className="min-h-0 flex-1 overflow-x-auto px-4 py-3.5 font-[family-name:var(--font-code)] text-[11px] font-normal leading-[1.65] md:text-[12px]">
+					<pre
+						translate="no"
+						className="min-h-0 flex-1 overflow-x-auto px-4 py-3.5 font-[family-name:var(--font-code)] text-[11px] font-normal leading-[1.65] md:text-[12px]"
+					>
 						<CodeLine>
 							<TsKw>export</TsKw> <TsKw>const</TsKw> <TsId>corsair</TsId> ={' '}
 							<TsFn>createCorsair</TsFn>
@@ -94,7 +97,7 @@ function CodeLine({
 	indent?: number;
 }) {
 	return (
-		<code className="block whitespace-pre font-normal">
+		<code translate="no" className="block whitespace-pre font-normal">
 			{'\t'.repeat(indent)}
 			{children}
 		</code>

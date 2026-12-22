@@ -1,0 +1,323 @@
+---
+title: "Octopus Deploy API: Artifacts"
+sidebarTitle: "Artifacts"
+description: "Octopus Deploy API reference for Artifacts: 7 `octopusdeploy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Octopus Deploy API reference](/plugins/octopusdeploy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`artifacts.create`
+
+Creates a new artifact.
+
+**Risk:** `write`
+
+```ts
+await corsair.octopusdeploy.api.artifacts.create({
+	spaceId: 'Spaces-1',
+	body: { Filename: 'sample', ServerTaskId: 'sample', SpaceId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Filename: string,
+  LogCorrelationId?: string | number,
+  ServerTaskId: string | number,
+  Source?: string,
+  SpaceId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Created` | `string \| null` | No | — |
+| `Filename` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `LogCorrelationId` | `string \| number \| null` | No | — |
+| `ServerTaskId` | `string \| number \| null` | No | — |
+| `Source` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`artifacts.delete`
+
+Delete an existing Artifact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.artifacts.delete({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`artifacts.get`
+
+Get an Artifact by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.artifacts.get({ spaceId: 'Spaces-1', id: 'Artifacts-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Created` | `string \| null` | No | — |
+| `Id` | `string \| null` | No | — |
+| `ServerTaskId` | `string \| null` | No | — |
+| `SpaceId` | `string \| null` | No | — |
+
+
+
+---
+
+## getContent
+
+`artifacts.getContent`
+
+Get the content associated with an artifact. Returns a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.artifacts.getContent({ spaceId: 'Spaces-1', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`artifacts.list`
+
+Lists all of the artifacts in the supplied Octopus Deploy Space, from all releases.
+
+**Risk:** `read`
+
+```ts
+await corsair.octopusdeploy.api.artifacts.list({ spaceId: 'Spaces-1', skip: 0, take: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `ids` | `string[]` | No | — |
+| `partialName` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `take` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[]` | Yes | — |
+| `TotalResults` | `number \| null` | No | — |
+| `ItemsPerPage` | `number \| null` | No | — |
+| `NumberOfPages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+{
+  Created?: string | null,
+  Id?: string | null,
+  ServerTaskId?: string | null,
+  SpaceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`artifacts.update`
+
+Modify an existing artifact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.artifacts.update({
+	spaceId: 'Spaces-1',
+	id: 'sample',
+	body: { Filename: 'release.zip', ServerTaskId: 'ServerTasks-1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Filename: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Created` | `string \| null` | No | — |
+| `Filename` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `LastModifiedBy` | `string \| null` | No | — |
+| `LastModifiedOn` | `string \| null` | No | — |
+| `Links` | `Record<string, JsonValue> \| null` | No | — |
+| `LogCorrelationId` | `string \| number \| null` | No | — |
+| `ServerTaskId` | `string \| number \| null` | No | — |
+| `Source` | `string \| null` | No | — |
+| `SpaceId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateContent
+
+`artifacts.updateContent`
+
+Sets the content associated with an artifact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.octopusdeploy.api.artifacts.updateContent({
+	id: 'sample',
+	spaceId: 'Spaces-1',
+	body: { base64: 'ZmlsZQ==' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `spaceId` | `string \| number` | Yes | — |
+| `body` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

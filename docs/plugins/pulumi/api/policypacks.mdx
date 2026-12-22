@@ -1,0 +1,214 @@
+---
+title: "Pulumi API: Policypacks"
+sidebarTitle: "Policypacks"
+description: "Pulumi API reference for Policypacks: 5 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completePolicyPack
+
+`policypacks.completePolicyPack`
+
+Transitions the publish status of a specific Policy Pack version to 'complete', making it available for enforcement.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.policypacks.completePolicyPack({ orgName: 'acme', policyPackName: 'sample', version: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `policyPackName` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createPolicyPack
+
+`policypacks.createPolicyPack`
+
+Start publication and upload the supplied files using the provider’s private upload URLs. Complete the publication separately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.policypacks.createPolicyPack({
+	orgName: 'acme',
+	body: {
+		description: 'sample',
+		displayName: 'sample',
+		name: 'sample',
+		policies: [{}],
+	},
+	artifacts: {
+		archive: { base64: 'ZmlsZQ==' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `artifacts` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  displayName: string,
+  metadata?: Record<string, JsonValue>,
+  name: string,
+  policies: Record<string, JsonValue>[],
+  provider?: string,
+  readme?: string,
+  repository?: string,
+  runtime?: string,
+  tags?: string[],
+  versionTag?: string
+}
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  archive: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  requiredHeaders?: Record<string, JsonValue> | null,
+  uploadURI?: string | null,
+  version?: number | string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deletePolicyPackOrgsPolicypacks
+
+`policypacks.deletePolicyPackOrgsPolicypacks`
+
+Deletes all versions of a Policy Pack, the associated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.policypacks.deletePolicyPackOrgsPolicypacks({ orgName: 'acme', policyPackName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `policyPackName` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePolicyPackVersion
+
+`policypacks.deletePolicyPackVersion`
+
+Deletes a specific version of a Policy Pack and deletes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.policypacks.deletePolicyPackVersion({ orgName: 'acme', policyPackName: 'sample', version: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `policyPackName` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getPolicyPackConfigSchema
+
+`policypacks.getPolicyPackConfigSchema`
+
+Returns the JSON configuration schema for a specific version of a Policy Pack.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.policypacks.getPolicyPackConfigSchema({ orgName: 'acme', policyPackName: 'sample', version: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `policyPackName` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configSchema` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

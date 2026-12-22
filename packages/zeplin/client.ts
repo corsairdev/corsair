@@ -4,7 +4,7 @@ import { ApiError } from 'corsair/http';
 import { zeplinDefinitions, zeplinOperations } from './endpoints/manifest';
 
 /**
- * Zeplin's HTTP API (https://docs.zeplin.dev/reference/authentication). Every route takes the account's API key in
+ * Zeplin's HTTP API (https://docs.zeplin.dev/reference/authentication). Send the personal or OAuth token in
  * the `Authorization` header.
  */
 export const ZEPLIN_API_BASE = 'https://api.zeplin.dev';

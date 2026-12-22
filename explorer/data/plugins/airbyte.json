@@ -1,0 +1,3369 @@
+{
+  "id": "airbyte",
+  "displayName": "Airbyte",
+  "description": "Manage Airbyte workspaces, connector definitions, sources, destinations, connections, regions and permissions. Trigger and cancel jobs.",
+  "npmPackageName": "@corsair-dev/airbyte",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 80,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "client_id", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Client secret (Settings, Applications)",
+        "required": true
+      },
+      "client_id": {
+        "label": "Client ID from the registered Airbyte application",
+        "required": true,
+        "example": "reports"
+      },
+      "base_url": {
+        "label": "Server URL (copy the instance root, including any context path)",
+        "required": true,
+        "example": "https://api.airbyte.com/v1/"
+      }
+    },
+    "check": {
+      "op": "workspaces.list",
+      "args": {
+        "limit": 1,
+        "offset": 0
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "airbyte.api.connections.create",
+      "shortPath": "connections.create",
+      "description": "Create a connection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, sourceId: string | number, destinationId: string | number, configurations?: Record<string, JsonValue>, schedule?: Record<string, JsonValue>, dataResidency?: string, namespaceDefinition?: source | destination | custom_format, namespaceFormat?: string, prefix?: string, nonBreakingSchemaUpdatesBehavior?: ignore | disable_connection | propagate_columns | propagate_fully, notifySchemaChanges?: boolean, status?: active | inactive | deprecated | locked, tags?: Record<string, JsonValue>[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ connectionId?: string | number | null, name?: string | null, sourceId?: string | number | null, destinationId?: string | number | null, workspaceId?: string | number | null, status?: string | null, schedule?: Record<string, JsonValue> | null, nonBreakingSchemaUpdatesBehavior?: string | null, notifySchemaChanges?: boolean | null, namespaceDefinition?: string | null, namespaceFormat?: string | null, prefix?: string | null, configurations?: Record<string, JsonValue> | null, createdAt?: number | string | null, tags?: Record<string, JsonValue>[] | null, statusReason?: string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.connections.delete",
+      "shortPath": "connections.delete",
+      "description": "Delete a Connection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.connections.get",
+      "shortPath": "connections.get",
+      "description": "Get Connection details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "destinationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ scheduleType?: string | null, cronExpression?: string | null, basicTiming?: string | null } | null"
+          },
+          {
+            "key": "nonBreakingSchemaUpdatesBehavior",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notifySchemaChanges",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "namespaceDefinition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "namespaceFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tagId?: string | number | null, workspaceId?: string | number | null, name?: string | null, color?: string | null }[] | null"
+          },
+          {
+            "key": "statusReason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.connections.list",
+      "shortPath": "connections.list",
+      "description": "List connections.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceIds",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "tagIds",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "includeDeleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ connectionId?: string | number | null, name?: string | null, sourceId?: string | number | null, destinationId?: string | number | null, workspaceId?: string | number | null, status?: string | null, schedule?: { scheduleType?: string | null, cronExpression?: string | null, basicTiming?: string | null } | null, nonBreakingSchemaUpdatesBehavior?: string | null, notifySchemaChanges?: boolean | null, namespaceDefinition?: string | null, namespaceFormat?: string | null, prefix?: string | null, createdAt?: number | string | null, tags?: { tagId?: string | number | null, workspaceId?: string | number | null, name?: string | null, color?: string | null }[] | null, statusReason?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.connections.update",
+      "shortPath": "connections.update",
+      "description": "Update Connection details.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, configurations?: Record<string, JsonValue>, schedule?: Record<string, JsonValue>, dataResidency?: string, namespaceDefinition?: source | destination | custom_format, namespaceFormat?: string, prefix?: string, nonBreakingSchemaUpdatesBehavior?: ignore | disable_connection | propagate_columns | propagate_fully, notifySchemaChanges?: boolean, status?: active | inactive | deprecated | locked, tags?: Record<string, JsonValue>[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "destinationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "nonBreakingSchemaUpdatesBehavior",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notifySchemaChanges",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "namespaceDefinition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "namespaceFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "configurations",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "statusReason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.connectorDefinitions.list",
+      "shortPath": "connectorDefinitions.list",
+      "description": "List connector definitions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "source | destination"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, connectorDefinitionType?: string | null, version?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.dataplanes.delete",
+      "shortPath": "dataplanes.delete",
+      "description": "Delete a dataplane.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataplaneId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataplaneId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "regionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.dataplanes.get",
+      "shortPath": "dataplanes.get",
+      "description": "Get a dataplane.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataplaneId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataplaneId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "regionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.dataplanes.list",
+      "shortPath": "dataplanes.list",
+      "description": "List dataplanes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionIds",
+            "optional": true,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ dataplaneId?: string | number | null, name?: string | null, regionId?: string | number | null, enabled?: boolean | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.dataplanes.update",
+      "shortPath": "dataplanes.update",
+      "description": "Update a dataplane.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataplaneId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, enabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataplaneId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "regionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.destinations.create",
+      "shortPath": "destinations.create",
+      "description": "Create a connector with its real settings. A masked secret cannot be saved.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, definitionId?: string | number, workspaceId: string | number, configuration: Record<string, JsonValue>, resourceAllocation?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destinationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "destinationType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definitionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resourceAllocation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.destinations.delete",
+      "shortPath": "destinations.delete",
+      "description": "Delete a Destination.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destinationId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.destinations.get",
+      "shortPath": "destinations.get",
+      "description": "Read the connector and its settings. Airbyte masks secrets. The plugin also removes known credential fields from configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destinationId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destinationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "destinationType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definitionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resourceAllocation",
+            "optional": true,
+            "type": "{ default?: { cpu_request?: string | null, cpu_limit?: string | null, memory_request?: string | null, memory_limit?: string | null, ephemeral_storage_request?: string | null, ephemeral_storage_limit?: string | null } | null, jobSpecific?: { jobType?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.destinations.list",
+      "shortPath": "destinations.list",
+      "description": "List destinations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceIds",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "includeDeleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ destinationId?: string | number | null, name?: string | null, destinationType?: string | null, definitionId?: string | number | null, workspaceId?: string | number | null, createdAt?: number | string | null }[] | { destinationId?: string | number | null, name?: string | null, destinationType?: string | null, definitionId?: string | number | null, workspaceId?: string | number | null, createdAt?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.destinations.update",
+      "shortPath": "destinations.update",
+      "description": "Send only the settings to change. Leave secrets out to keep them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destinationId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, configuration?: Record<string, JsonValue>, resourceAllocation?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destinationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "destinationType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definitionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resourceAllocation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.embedded.listOrganizationsByUser",
+      "shortPath": "embedded.listOrganizationsByUser",
+      "description": "List organizations that a user has access to that have embedded enabled.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizations",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.groups.addMember",
+      "shortPath": "groups.addMember",
+      "description": "Add a user to a group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ memberId?: string | number | null, groupId?: string | number | null, userId?: string | number | null, userEmail?: string | null, userName?: string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a new group within an organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string | null, organizationId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ groupId?: string | number | null, name?: string | null, description?: string | null, organizationId?: string | number | null, memberCount?: number | string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.groups.createPermission",
+      "shortPath": "groups.createPermission",
+      "description": "Assign a permission to a group. Supply exactly one scope, either workspaceId or organizationId.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ permissionType: instance_admin | organization_admin | organization_editor | organization_runner | organization_reader | organization_member | workspace_owner | workspace_admin | workspace_runner | workspace_editor | workspace_reader, workspaceId?: string | number | null, organizationId?: string | number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ permissionId?: string | number | null, groupId?: string | number | null, permissionType?: string | null, workspaceId?: string | number | null, organizationId?: string | number | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete a group and remove all associated memberships.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.groups.deletePermission",
+      "shortPath": "groups.deletePermission",
+      "description": "Remove a permission from a group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "permissionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get a specific group by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "memberCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List all groups within the specified organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ groupId?: string | number | null, name?: string | null, description?: string | null, organizationId?: string | number | null, memberCount?: number | string | null }[] | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.groups.listMembers",
+      "shortPath": "groups.listMembers",
+      "description": "Get all members of a specific group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ memberId?: string | number | null, groupId?: string | number | null, userId?: string | number | null, userEmail?: string | null, userName?: string | null }[] | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.groups.listPermissions",
+      "shortPath": "groups.listPermissions",
+      "description": "Get all permissions assigned to a group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ permissionId?: string | number | null, groupId?: string | number | null, permissionType?: string | null, workspaceId?: string | number | null, organizationId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.groups.removeMember",
+      "shortPath": "groups.removeMember",
+      "description": "Remove a user from a group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Update an existing group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "memberCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.jobs.cancel",
+      "shortPath": "jobs.cancel",
+      "description": "Cancel a running Job.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "connectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastUpdatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bytesSynced",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rowsSynced",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.jobs.create",
+      "shortPath": "jobs.create",
+      "description": "Start a sync, reset, refresh or clear job. Reset and clear can remove destination data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ connectionId: string | number, jobType: sync | reset | refresh | clear }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "connectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastUpdatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bytesSynced",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rowsSynced",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Get Job status and details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "connectionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastUpdatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bytesSynced",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rowsSynced",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List Jobs by sync type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "connectionId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "jobType",
+            "optional": true,
+            "type": "sync | reset | refresh | clear"
+          },
+          {
+            "key": "workspaceIds",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | queued | running | incomplete | failed | succeeded | cancelled"
+          },
+          {
+            "key": "createdAtStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAtEnd",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedAtStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedAtEnd",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ jobId?: number | string | null, status?: string | null, jobType?: string | null, startTime?: string | null, connectionId?: string | number | null, lastUpdatedAt?: string | null, duration?: string | null, bytesSynced?: number | string | null, rowsSynced?: number | string | null, id?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.organizations.createOrUpdateOrganizationOAuthCredentials",
+      "shortPath": "organizations.createOrUpdateOrganizationOAuthCredentials",
+      "description": "Create/update a set of OAuth credentials to override the Airbyte-provided OAuth credentials used for source/destination OAuth.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ actorType: source | destination, name: string, configuration: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.organizations.deleteOAuthCredentials",
+      "shortPath": "organizations.deleteOAuthCredentials",
+      "description": "Delete a set of OAuth credentials that overrides the Airbyte-provided OAuth credentials used for source/destination OAuth.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "actorType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.organizations.listForUser",
+      "shortPath": "organizations.listForUser",
+      "description": "Lists users organizations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ organizationId?: string | number | null, organizationName?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.permissions.create",
+      "shortPath": "permissions.create",
+      "description": "Create a permission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ permissionType: organization_admin | organization_editor | organization_runner | organization_reader | organization_member | workspace_admin | workspace_editor | workspace_runner | workspace_reader, userId: string | number, workspaceId?: string | number, organizationId?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ permissionId?: string | number | null, permissionType?: string | null, userId?: string | number | null, workspaceId?: string | number | null, organizationId?: string | number | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.permissions.delete",
+      "shortPath": "permissions.delete",
+      "description": "Delete a Permission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.permissions.get",
+      "shortPath": "permissions.get",
+      "description": "Get Permission details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "permissionType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.permissions.list",
+      "shortPath": "permissions.list",
+      "description": "List Permissions by user id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ permissionId?: string | number | null, permissionType?: string | null, userId?: string | number | null, scopeId?: string | number | null, scope?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.permissions.update",
+      "shortPath": "permissions.update",
+      "description": "Update a permission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ permissionType: instance_admin | organization_admin | organization_editor | organization_runner | organization_reader | organization_member | workspace_owner | workspace_admin | workspace_runner | workspace_editor | workspace_reader }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "permissionType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.regions.changeAvailability",
+      "shortPath": "regions.changeAvailability",
+      "description": "Update a region. Can change enabled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, enabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.regions.create",
+      "shortPath": "regions.create",
+      "description": "Create a region.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, organizationId: string | number, enabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ regionId?: string | number | null, name?: string | null, organizationId?: string | number | null, enabled?: boolean | null, createdAt?: string | null, updatedAt?: string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.regions.delete",
+      "shortPath": "regions.delete",
+      "description": "Delete a region.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.regions.get",
+      "shortPath": "regions.get",
+      "description": "Get a region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.regions.list",
+      "shortPath": "regions.list",
+      "description": "List regions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ regionId?: string | number | null, name?: string | null, organizationId?: string | number | null, enabled?: boolean | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.regions.update",
+      "shortPath": "regions.update",
+      "description": "Update a region. Use regions.changeAvailability for enabled.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, enabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.sources.create",
+      "shortPath": "sources.create",
+      "description": "Create a connector with its real settings. A masked secret cannot be saved.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, definitionId?: string | number, workspaceId: string | number, configuration: Record<string, JsonValue>, secretId?: string | number, resourceAllocation?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definitionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resourceAllocation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.sources.delete",
+      "shortPath": "sources.delete",
+      "description": "Delete a Source.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.sources.get",
+      "shortPath": "sources.get",
+      "description": "Read the connector and its settings. Airbyte masks secrets. The plugin also removes known credential fields from configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definitionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resourceAllocation",
+            "optional": true,
+            "type": "{ default?: { cpu_request?: string | null, cpu_limit?: string | null, memory_request?: string | null, memory_limit?: string | null, ephemeral_storage_request?: string | null, ephemeral_storage_limit?: string | null } | null, jobSpecific?: { jobType?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.sources.list",
+      "shortPath": "sources.list",
+      "description": "List sources.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceIds",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "includeDeleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ sourceId?: string | number | null, name?: string | null, sourceType?: string | null, definitionId?: string | number | null, workspaceId?: string | number | null, createdAt?: number | string | null }[] | { sourceId?: string | number | null, name?: string | null, sourceType?: string | null, definitionId?: string | number | null, workspaceId?: string | number | null, createdAt?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.sources.update",
+      "shortPath": "sources.update",
+      "description": "Send only the settings to change. Leave secrets out to keep them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, workspaceId?: string | number, configuration?: Record<string, JsonValue>, secretId?: string | number, resourceAllocation?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "definitionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resourceAllocation",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.streams.getProperties",
+      "shortPath": "streams.getProperties",
+      "description": "Get stream properties.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "destinationId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "ignoreCache",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "airbyte.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, color: string, workspaceId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Delete a tag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Get a tag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Lists all tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceIds",
+            "optional": true,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ tagId?: string | number | null, name?: string | null, color?: string | null, workspaceId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.tags.update",
+      "shortPath": "tags.update",
+      "description": "Update a tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, color: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.users.listWithinAnOrganization",
+      "shortPath": "users.listWithinAnOrganization",
+      "description": "Organization Admin user can list all users within the same organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, id?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "Create a workspace. Use workspaces.createWithNotifications for notifications.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, organizationId?: string | number, notifications?: Record<string, JsonValue>, regionId?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dataResidency",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.createDeclarativeSourceDefinition",
+      "shortPath": "workspaces.createDeclarativeSourceDefinition",
+      "description": "Create a declarative source definition.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, manifest: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, manifest?: Record<string, JsonValue> | null, version?: number | string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.createDestinationDefinition",
+      "shortPath": "workspaces.createDestinationDefinition",
+      "description": "Create a destination definition.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, dockerRepository: string, dockerImageTag: string, documentationUrl?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, dockerRepository?: string | null, dockerImageTag?: string | null, documentationUrl?: string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.createOrUpdateWorkspaceOAuthCredentials",
+      "shortPath": "workspaces.createOrUpdateWorkspaceOAuthCredentials",
+      "description": "Create/update a set of OAuth credentials to override the Airbyte-provided OAuth credentials used for source/destination OAuth.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ actorType: source | destination, name: string, configuration: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.createSourceDefinition",
+      "shortPath": "workspaces.createSourceDefinition",
+      "description": "Create a source definition.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, dockerRepository: string, dockerImageTag: string, documentationUrl?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, dockerRepository?: string | null, dockerImageTag?: string | null, documentationUrl?: string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.createWithNotifications",
+      "shortPath": "workspaces.createWithNotifications",
+      "description": "Create a workspace. Can change notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, organizationId?: string | number, notifications?: Record<string, JsonValue>, regionId?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ workspaceId?: string | number | null, name?: string | null, dataResidency?: string | null } | { status: accepted }"
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.delete",
+      "shortPath": "workspaces.delete",
+      "description": "Delete a Workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.deleteDeclarativeSourceDefinition",
+      "shortPath": "workspaces.deleteDeclarativeSourceDefinition",
+      "description": "Delete a declarative source definition.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "definitionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "manifest",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.deleteDestinationDefinition",
+      "shortPath": "workspaces.deleteDestinationDefinition",
+      "description": "Delete a destination definition.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "definitionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerRepository",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerImageTag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "documentationUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.deleteOAuthCredentials",
+      "shortPath": "workspaces.deleteOAuthCredentials",
+      "description": "Delete a set of OAuth credentials that overrides the Airbyte-provided OAuth credentials used for source/destination OAuth.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "actorType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.deleteSourceDefinition",
+      "shortPath": "workspaces.deleteSourceDefinition",
+      "description": "Delete a source definition.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "definitionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerRepository",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerImageTag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "documentationUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Get Workspace details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dataResidency",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.getDeclarativeSourceDefinition",
+      "shortPath": "workspaces.getDeclarativeSourceDefinition",
+      "description": "Get declarative source definition details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "definitionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "manifest",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.getDestinationDefinition",
+      "shortPath": "workspaces.getDestinationDefinition",
+      "description": "Get destination definition details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "definitionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerRepository",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerImageTag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "documentationUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.getSourceDefinition",
+      "shortPath": "workspaces.getSourceDefinition",
+      "description": "Get source definition details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "definitionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerRepository",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerImageTag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "documentationUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List workspaces.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceIds",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "includeDeleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ workspaceId?: string | number | null, name?: string | null, dataResidency?: string | null }[] | { workspaceId?: string | number | null, name?: string | null, dataResidency?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.listDeclarativeSourceDefinitions",
+      "shortPath": "workspaces.listDeclarativeSourceDefinitions",
+      "description": "List declarative source definitions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.listDestinationDefinitions",
+      "shortPath": "workspaces.listDestinationDefinitions",
+      "description": "List destination definitions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.listSourceDefinitions",
+      "shortPath": "workspaces.listSourceDefinitions",
+      "description": "List source definitions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.update",
+      "shortPath": "workspaces.update",
+      "description": "Update a workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, notifications?: Record<string, JsonValue>, regionId?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dataResidency",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.updateDeclarativeSourceDefinition",
+      "shortPath": "workspaces.updateDeclarativeSourceDefinition",
+      "description": "Update declarative source definition details.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "definitionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ manifest: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "manifest",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.updateDestinationDefinition",
+      "shortPath": "workspaces.updateDestinationDefinition",
+      "description": "Update destination definition details.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "definitionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, dockerImageTag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerRepository",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerImageTag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "documentationUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "airbyte.api.workspaces.updateSourceDefinition",
+      "shortPath": "workspaces.updateSourceDefinition",
+      "description": "Update source definition details.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "definitionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, dockerImageTag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerRepository",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dockerImageTag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "documentationUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,519 @@
+---
+title: "Porkbun API: Webhook"
+sidebarTitle: "Webhook"
+description: "Porkbun API reference for Webhook: 10 `porkbun.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhook.create`
+
+Register an HTTPS endpoint to receive signed event payloads.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.webhook.create({
+	body: { url: 'https://example.org/hooks' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  events?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `endpoint` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  secret?: string,
+  id?: string | number | null,
+  events?: string[] | null,
+  status?: string | null,
+  consecutiveFailures?: number | string | null,
+  lastSuccessDate?: string | null,
+  lastFailureDate?: string | null,
+  lastError?: string | null,
+  createDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhook.delete`
+
+Delete a webhook endpoint by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.webhook.delete({
+	body: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhook.get`
+
+Fetch a single webhook endpoint by id, with delivery health.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.webhook.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `endpoint` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  id?: string | number | null,
+  events?: string[] | null,
+  status?: string | null,
+  consecutiveFailures?: number | string | null,
+  lastSuccessDate?: string | null,
+  lastFailureDate?: string | null,
+  lastError?: string | null,
+  createDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDelivery
+
+`webhook.getDelivery`
+
+Fetch a single delivery including the full event payload that was (or will be) sent and its delivery status.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.webhook.getDelivery({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `delivery` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  id?: string | number | null,
+  endpointId?: string | number | null,
+  eventType?: string | null,
+  eventId?: string | number | null,
+  status?: string | null,
+  attempts?: number | string | null,
+  maxAttempts?: number | string | null,
+  httpStatus?: number | string | null,
+  lastError?: string | null,
+  nextAttemptAt?: string | null,
+  createDate?: string | null,
+  deliveredDate?: string | null,
+  payload?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhook.list`
+
+List all webhook endpoints registered on the authenticated account, with delivery health.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.webhook.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `endpoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveries
+
+`webhook.listDeliveries`
+
+List recent delivery attempts across the account (newest first), optionally filtered by endpoint or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.webhook.listDeliveries({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `number \| string` | No | — |
+| `status` | `PENDING \| PROCESSING \| DELIVERED \| FAILED` | No | — |
+| `start` | `number \| string` | No | — |
+| `limit` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `deliveries` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `start` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deliveries full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventTypes
+
+`webhook.listEventTypes`
+
+Return the catalog of event types a webhook endpoint can subscribe to.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.webhook.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `eventTypes` | `string[] \| null` | No | — |
+
+
+
+---
+
+## resend
+
+`webhook.resend`
+
+Re-queue a past delivery to its endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.webhook.resend({
+	body: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `delivery` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  id?: string | number | null,
+  endpointId?: string | number | null,
+  eventType?: string | null,
+  eventId?: string | number | null,
+  status?: string | null,
+  attempts?: number | string | null,
+  maxAttempts?: number | string | null,
+  httpStatus?: number | string | null,
+  lastError?: string | null,
+  nextAttemptAt?: string | null,
+  createDate?: string | null,
+  deliveredDate?: string | null,
+  payload?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`webhook.sendTest`
+
+Enqueue a `webhook.test` event to the endpoint so you can confirm reachability and that your signature verification works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.webhook.sendTest({
+	body: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `eventId` | `string \| number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`webhook.update`
+
+Update an endpoint's URL, event subscriptions, and/or status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.webhook.update({
+	body: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  url?: string,
+  events?: string[],
+  status?: ACTIVE | DISABLED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `endpoint` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  id?: string | number | null,
+  events?: string[] | null,
+  status?: string | null,
+  consecutiveFailures?: number | string | null,
+  lastSuccessDate?: string | null,
+  lastFailureDate?: string | null,
+  lastError?: string | null,
+  createDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

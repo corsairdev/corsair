@@ -430,7 +430,8 @@ const outlookEndpointMeta = {
 	},
 	'messages.addAttachment': {
 		riskLevel: 'write',
-		description: 'Add an attachment to a message',
+		description:
+			'Attach a file to a draft: pass it in file. To send or draft an email with files in one call, use attachments on messages.send or messages.createDraft',
 	},
 	'events.create': {
 		riskLevel: 'write',

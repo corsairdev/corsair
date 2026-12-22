@@ -1,12 +1,153 @@
 ---
 title: "Walmart Marketplace API: Reports"
 sidebarTitle: "Reports"
-description: "Walmart Marketplace API reference for Reports: 4 `walmart.api.*` operations with input and output types."
+description: "Walmart Marketplace API reference for Reports: 9 `walmart.api.*` operations with input and output types."
+robots: "noindex"
 ---
 
 <Info>
 Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## createSchedule
+
+`reports.createSchedule`
+
+Create a new report schedule based on the necessary parameters specified in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.reports.createSchedule({
+	idempotencyKey: 'sample',
+	reportType: 'ITEM',
+	frequency: 'HOURLY',
+	repeatsEvery: 1,
+	scheduleStartDate: '2025-05-02',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency key to prevent duplicate operations on retry. |
+| `reportType` | `ITEM \| INVENTORY \| CANCELLATION \| DELIVERY_DEFECT \| ITEM_PERFORMANCE \| PROMO \| RETURN_OVERRIDES \| WALMART_FUNDED_OPTED_OUT_REPORT \| RRF_ELIGIBLE_ENROLLED_REPORT \| INCENTIVES_ELIGIBLE_ENROLLED_REPORT \| SHIPPING_CONFIGURATION \| SHIPPING_PROGRAM \| BUYBOX \| PRICING_INSIGHTS_ISSUES \| PRICING_INSIGHTS_STALE_INVENTORY \| PRICING_INSIGHTS_IMPROVE_BUYBOX_WINS \| PRICING_INSIGHTS_IMPROVE_PCS \| PRICING_INSIGHTS_REPRICER_OPPORTUNITIES \| PRICING_INSIGHTS_UPDATE_REPRICER_PRICE \| PRICING_INSIGHTS_REDUCED_REFERRAL_FEE_OPPORTUNITIES \| ASSORTMENT_RECOMMENDATIONS \| LAGTIME \| INVENTORY_RECOMMENDATIONS \| SEM_PERFORMANCE \| CONTENT_QUALITY \| LISTING_QUALITY \| SEM_SEARCH_TERMS` | Yes | Specifies the type of report to be generated. Example: ITEM for Item Report. |
+| `reportVersion` | `string` | No | Specifies the version of the report. For example, `v1`. |
+| `frequency` | `HOURLY \| DAILY \| WEEKLY \| MONTHLY \| YEARLY` | Yes | Specifies the frequency at which the report should be generated. For example, if set to YEARLY, the report will be generated once every year. |
+| `repeatsEvery` | `number` | No | Defines the interval at which the report repeats based on the selected frequency. Required for HOURLY, DAILY, WEEKLY, MONTHLY, and YEARLY frequencies. |
+| `hour` | `number` | No | Specifies the hour of the day at which the schedule will be triggered. Allowed values are from 0 to 23, where 0 corresponds to 12:00 AM UTC and 23 corresponds to 11:00 PM UTC. The hour selection is based on the UTC timezone. Required for DAILY, WEEKLY, MONTHLY, and YEARLY frequencies. |
+| `dayOfMonth` | `number` | No | Specifies the day of the month on which the schedule will be triggered. Required for MONTHLY and YEARLY frequencies. |
+| `dayOfWeek` | `number` | No | Specifies the day of the week on which the schedule will be triggered. Allowed values are from 0 to 6, where 0 represents Monday and 6 represents Sunday. Required for WEEKLY frequency. |
+| `monthOfYear` | `number` | No | Specifies the month in which the schedule will be triggered. Allowed values are from 1 to 12. Required for YEARLY frequency. |
+| `scheduleStartDate` | `string` | No | Specifies the start date for the schedule. The date should be in a valid date format (Example: YYYY-MM-DD). |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  rowFilters?: (
+    {
+      values?: string[],
+      columnName: string,
+      type: rangeFilter | enumFilter | multiValueFilter
+    } | {
+      from?: string,
+      to?: string,
+      rowFilterType: rangeFilter | enumFilter | multiValueFilter,
+      columnName: string
+    } | {
+      values?: string[],
+      columnName: string,
+      type: rangeFilter | enumFilter | multiValueFilter
+    }
+  )[],
+  excludeColumns?: string[],
+  dataStartTime?: string,
+  dataEndTime?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scheduleId?: string | null,
+  requestSubmissionDate?: string | null,
+  reportType?: string | null,
+  reportVersion?: string | null,
+  reportSummary?: string | null,
+  scheduleStartDate?: string | null,
+  nextScheduledTime?: string | null,
+  payload?: {
+    dayOfMonth?: number | string | null,
+    monthOfYear?: number | string | null,
+    dayOfWeek?: number | string | null,
+    hour?: number | string | null,
+    frequency?: string | null,
+    repeatsEvery?: number | string | null,
+    filters?: {
+      email?: string | null,
+      rowFilters?: {
+        type?: string | null,
+        values?: string[] | null,
+        columnName?: string | null
+      }[] | null
+    } | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSchedule
+
+`reports.deleteSchedule`
+
+Remove an existing report schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.reports.deleteSchedule({ idempotencyKey: 'sample', scheduleId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency key to prevent duplicate operations on retry. |
+| `scheduleId` | `string` | Yes | A unique identifier assigned to the report schedule. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
 
 ## download
 
@@ -64,47 +205,103 @@ await corsair.walmart.api.reports.get({ requestId: '2ae33c9d-fdf7-40e3-9123-9a73
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestId` | `string \| null` | No | System-generated ID that uniquely identifies the report request. |
-| `requestStatus` | `string \| null` | No | Filters report requests by status. Valid values are `RECEIVED`, `INPROGRESS`, `READY`, or `ERROR`. |
-| `requestSubmissionDate` | `string \| null` | No | Date and time on which the report request is submitted. |
-| `reportType` | `string \| null` | No | Specifies the report type to return. For example, use `ITEM` to retrieve Item reports. |
-| `reportVersion` | `string \| null` | No | Version of report for which the request is created. Example, v1. |
-| `payload` | `object \| null` | No | Request Payload |
-| `reportGenerationDate` | `string \| null` | No | Date and time on which the report is generated. Attribute is available only if report is generated. |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="payload full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  rowFilters?: (
-    {
-      values?: string[] | null,
-      columnName?: string | null,
-      type?: string | null
-    } | {
-      from?: string | null,
-      to?: string | null,
-      rowFilterType?: string | null,
-      columnName?: string | null
-    } | {
-      values?: string[] | null,
-      columnName?: string | null,
-      type?: string | null
-    }
-  )[] | null,
-  excludeColumns?: string[] | null,
-  dataStartTime?: string | null,
-  dataEndTime?: string | null
-} | null
+  requestId?: string | null,
+  requestStatus?: string | null,
+  requestSubmissionDate?: string | null,
+  reportType?: string | null,
+  reportVersion?: string | null,
+  payload?: {
+    rowFilters?: (
+      {
+        values?: string[] | null,
+        columnName?: string | null,
+        type?: string | null
+      } | {
+        from?: string | null,
+        to?: string | null,
+        rowFilterType?: string | null,
+        columnName?: string | null
+      } | {
+        values?: string[] | null,
+        columnName?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    excludeColumns?: string[] | null,
+    dataStartTime?: string | null,
+    dataEndTime?: string | null
+  } | null,
+  reportGenerationDate?: string | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## getSchedule
+
+`reports.getSchedule`
+
+This API retrieves the details of a single report schedule based on the specified scheduleId.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.reports.getSchedule({ scheduleId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scheduleId?: string | null,
+  requestSubmissionDate?: string | null,
+  reportType?: string | null,
+  reportVersion?: string | null,
+  reportSummary?: string | null,
+  scheduleStartDate?: string | null,
+  nextScheduledTime?: string | null,
+  payload?: {
+    dayOfMonth?: number | string | null,
+    monthOfYear?: number | string | null,
+    dayOfWeek?: number | string | null,
+    hour?: number | string | null,
+    frequency?: string | null,
+    repeatsEvery?: number | string | null,
+    filters?: {
+      email?: string | null,
+      rowFilters?: {
+        type?: string | null,
+        values?: string[] | null,
+        columnName?: string | null
+      }[] | null
+    } | null
+  } | null,
+  requestModifiedTime?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -134,54 +331,116 @@ await corsair.walmart.api.reports.list({ reportType: 'ITEM' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `number \| null` | No | Current page |
-| `totalCount` | `number \| null` | No | Number of records fetched. |
-| `limit` | `number \| null` | No | Number of records to be returned. Default is 10. |
-| `nextCursor` | `string \| null` | No | Used for pagination when more than specified limit (or default 10) records are found. Use this param for next API call. Just have to use this value as query param. Need to pass only the cursor value and not the initial API call query params. For e.g. if ['nextCursor'='reportType=ITEM&requestStatus=ERROR&requestSubmissionStartDate=2021-08-20T10:52:59Z&requestSubmissionEndDate=2021-09-14T10:52:59Z&page=2&limit=1'] then subsequent call to will be [marketplace.walmartapis.com/v3/reports/reportRequests?reportType=ITEM&requestStatus=ERROR&requestSubmissionStartDate=2021-08-20T10:52:59Z&requestSubmissionEndDate=2021-09-14T10:52:59Z&page=2&limit=1]. Just have to use nextCursor value instead of query params |
-| `requests` | `object[] \| null` | No | List of requests |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="requests full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  requestId?: string | null,
-  requestStatus?: string | null,
-  src?: string | null,
-  requestSubmissionDate?: string | null,
-  reportType?: string | null,
-  reportVersion?: string | null,
-  payload?: {
-    rowFilters?: (
-      {
-        values?: string[] | null,
-        columnName?: string | null,
-        type?: string | null
-      } | {
-        from?: string | null,
-        to?: string | null,
-        rowFilterType?: string | null,
-        columnName?: string | null
-      } | {
-        values?: string[] | null,
-        columnName?: string | null,
-        type?: string | null
-      }
-    )[] | null,
-    excludeColumns?: string[] | null,
-    dataStartTime?: string | null,
-    dataEndTime?: string | null
-  } | null,
-  reportGenerationDate?: string | null
-}[] | null
+  page?: number | string | null,
+  totalCount?: number | string | null,
+  limit?: number | string | null,
+  nextCursor?: string | null,
+  requests?: {
+    requestId?: string | null,
+    requestStatus?: string | null,
+    src?: string | null,
+    requestSubmissionDate?: string | null,
+    reportType?: string | null,
+    reportVersion?: string | null,
+    payload?: {
+      rowFilters?: (
+        {
+          values?: string[] | null,
+          columnName?: string | null,
+          type?: string | null
+        } | {
+          from?: string | null,
+          to?: string | null,
+          rowFilterType?: string | null,
+          columnName?: string | null
+        } | {
+          values?: string[] | null,
+          columnName?: string | null,
+          type?: string | null
+        }
+      )[] | null,
+      excludeColumns?: string[] | null,
+      dataStartTime?: string | null,
+      dataEndTime?: string | null
+    } | null,
+    reportGenerationDate?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## listSchedules
+
+`reports.listSchedules`
+
+This endpoint retrieves a list of all existing report schedules.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.reports.listSchedules({ reportType: 'ITEM' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportType` | `ITEM \| INVENTORY \| CANCELLATION \| DELIVERY_DEFECT \| ITEM_PERFORMANCE \| PROMO \| RETURN_OVERRIDES \| WALMART_FUNDED_OPTED_OUT_REPORT \| RRF_ELIGIBLE_ENROLLED_REPORT \| INCENTIVES_ELIGIBLE_ENROLLED_REPORT \| SHIPPING_CONFIGURATION \| SHIPPING_PROGRAM \| BUYBOX \| PRICING_INSIGHTS_ISSUES \| PRICING_INSIGHTS_STALE_INVENTORY \| PRICING_INSIGHTS_IMPROVE_BUYBOX_WINS \| PRICING_INSIGHTS_IMPROVE_PCS \| PRICING_INSIGHTS_REPRICER_OPPORTUNITIES \| PRICING_INSIGHTS_UPDATE_REPRICER_PRICE \| PRICING_INSIGHTS_REDUCED_REFERRAL_FEE_OPPORTUNITIES \| ASSORTMENT_RECOMMENDATIONS \| LAGTIME \| INVENTORY_RECOMMENDATIONS \| SEM_PERFORMANCE \| CONTENT_QUALITY \| LISTING_QUALITY \| SEM_SEARCH_TERMS` | Yes | Specifies the type of report to be generated. Example: ITEM for Item Report. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  page?: number | string | null,
+  totalCount?: number | string | null,
+  limit?: number | string | null,
+  nextCursor?: string | null,
+  schedules?: {
+    scheduleId?: string | null,
+    requestSubmissionDate?: string | null,
+    reportType?: string | null,
+    reportVersion?: string | null,
+    reportSummary?: string | null,
+    scheduleStartDate?: string | null,
+    nextScheduledTime?: string | null,
+    payload?: {
+      dayOfMonth?: number | string | null,
+      monthOfYear?: number | string | null,
+      dayOfWeek?: number | string | null,
+      hour?: number | string | null,
+      frequency?: string | null,
+      repeatsEvery?: number | string | null,
+      filters?: {
+        email?: string | null,
+        rowFilters?: {
+          type?: string | null,
+          values?: string[] | null,
+          columnName?: string | null
+        }[] | null
+      } | null
+    } | null,
+    requestModifiedTime?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -236,46 +495,109 @@ await corsair.walmart.api.reports.request({ reportType: 'ITEM', reportVersion: '
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requestId` | `string \| null` | No | System-generated ID that uniquely identifies the report request. |
-| `requestStatus` | `string \| null` | No | Filters report requests by status. Valid values are `RECEIVED`, `INPROGRESS`, `READY`, or `ERROR`. |
-| `requestSubmissionDate` | `string \| null` | No | Date and time on which the report request is submitted. |
-| `reportType` | `string \| null` | No | Specifies the report type to return. For example, use `ITEM` to retrieve Item reports. |
-| `reportVersion` | `string \| null` | No | Version of report for which the request is created. Example, v1. |
-| `payload` | `object \| null` | No | Request Payload |
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
 
 <AccordionGroup>
-<Accordion title="payload full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  rowFilters?: (
-    {
-      values?: string[] | null,
-      columnName?: string | null,
-      type?: string | null
-    } | {
-      from?: string | null,
-      to?: string | null,
-      rowFilterType?: string | null,
-      columnName?: string | null
-    } | {
-      values?: string[] | null,
-      columnName?: string | null,
-      type?: string | null
-    }
-  )[] | null,
-  excludeColumns?: string[] | null,
-  dataStartTime?: string | null,
-  dataEndTime?: string | null
-} | null
+  requestId?: string | null,
+  requestStatus?: string | null,
+  requestSubmissionDate?: string | null,
+  reportType?: string | null,
+  reportVersion?: string | null,
+  payload?: {
+    rowFilters?: (
+      {
+        values?: string[] | null,
+        columnName?: string | null,
+        type?: string | null
+      } | {
+        from?: string | null,
+        to?: string | null,
+        rowFilterType?: string | null,
+        columnName?: string | null
+      } | {
+        values?: string[] | null,
+        columnName?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    excludeColumns?: string[] | null,
+    dataStartTime?: string | null,
+    dataEndTime?: string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## updateSchedule
+
+`reports.updateSchedule`
+
+Modify an existing report schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.reports.updateSchedule({ idempotencyKey: 'sample', scheduleId: 'sample', hour: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency key to prevent duplicate operations on retry. |
+| `scheduleId` | `string` | Yes | A unique identifier assigned to the report schedule. |
+| `repeatsEvery` | `number` | No | Defines the interval at which the report repeats based on the selected frequency. |
+| `hour` | `number` | No | Specifies the hour of the day at which the schedule will be triggered. Allowed values are from 0 to 23, where 0 corresponds to 12:00 AM UTC and 23 corresponds to 11:00 PM UTC. The hour selection is based on the UTC timezone. |
+| `dayOfMonth` | `number` | No | Specifies the day of the month on which the schedule will be triggered. |
+| `dayOfWeek` | `number` | No | Specifies the day of the week on which the schedule will be triggered. Allowed values are from 0 to 6, where 0 represents Monday and 6 represents Sunday. |
+| `monthOfYear` | `number` | No | Specifies the month in which the schedule will be triggered. Allowed values are from 1 to 12. |
+| `scheduleStartDate` | `string` | No | Specifies the start date for the schedule. The date should be in a valid date format (Example: YYYY-MM-DD). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  scheduleId?: string | null,
+  requestSubmissionDate?: string | null,
+  reportType?: string | null,
+  reportVersion?: string | null,
+  reportSummary?: string | null,
+  scheduleStartDate?: string | null,
+  nextScheduledTime?: string | null,
+  payload?: {
+    dayOfMonth?: number | string | null,
+    monthOfYear?: number | string | null,
+    dayOfWeek?: number | string | null,
+    hour?: number | string | null,
+    frequency?: string | null,
+    repeatsEvery?: number | string | null,
+    filters?: {
+      email?: string | null,
+      rowFilters?: {
+        type?: string | null,
+        values?: string[] | null,
+        columnName?: string | null
+      }[] | null
+    } | null
+  } | null,
+  requestModifiedTime?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

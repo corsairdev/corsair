@@ -95,11 +95,12 @@ describe('contact details in errors', () => {
 	});
 });
 
-it('scans an 80,000-character adjacent URL run within 100ms', () => {
-	const input = 'https://example.org,'.repeat(4000);
+it('scans a 320,000-character adjacent URL run in linear time', () => {
+	// Long enough that a quadratic scan takes several seconds.
+	const input = 'https://example.org,'.repeat(16_000);
 	const started = performance.now();
 	expect(safeOutput(input)).toBe(input);
-	expect(performance.now() - started).toBeLessThan(100);
+	expect(performance.now() - started).toBeLessThan(1_000);
 });
 
 it('scrubs a webhook URL after another URL in the same text run', () => {

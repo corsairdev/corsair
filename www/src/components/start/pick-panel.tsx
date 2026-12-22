@@ -52,7 +52,7 @@ export function PickPanel({
 					Which apps should your agents reach?
 				</h2>
 				<span className="shrink-0 text-[12px] tabular-nums text-foreground/40">
-					{p.apps.length} of {MAX_APPS}
+					{`${p.apps.length} of ${MAX_APPS}`}
 				</span>
 			</div>
 			<label className="mb-3 flex h-10 items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 text-[14px] transition-colors focus-within:border-primary/60 focus-within:bg-card">
@@ -90,7 +90,10 @@ export function PickPanel({
 							)}
 						>
 							<AppIcon id={id} name={name} size={28} />
-							<span className="w-full truncate text-[12px] text-foreground">
+							<span
+								className="w-full truncate text-[12px] text-foreground"
+								translate="no"
+							>
 								{name}
 							</span>
 							{on ? <Check className="absolute top-1.5 right-1.5" /> : null}

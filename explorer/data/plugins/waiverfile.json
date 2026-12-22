@@ -5,11 +5,13 @@
   "npmPackageName": "@corsair-dev/waiverfile",
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
   "counts": {
     "api": 31,
     "webhooks": 0,
     "db": 0
   },
+  "category": "files",
   "auth": [
     {
       "authType": "api_key",
@@ -17,6 +19,18 @@
       "accountFields": ["api_key", "webhook_signature"]
     }
   ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "multiline": true,
+        "label": "API key, then the site ID on a second line",
+        "example": "0a1b2c3d4e5f\n12345678-1234-4234-8234-123456789012"
+      }
+    },
+    "check": {
+      "op": "ping.check"
+    }
+  },
   "api": [
     {
       "path": "waiverfile.api.eventCategories.create",
@@ -2020,7 +2034,19 @@
             "key": "fileId",
             "optional": true,
             "type": "string",
-            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
           },
           {
             "key": "waiverID",
@@ -2146,6 +2172,5 @@
     }
   ],
   "webhooks": [],
-  "db": [],
-  "category": "files"
+  "db": []
 }

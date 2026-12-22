@@ -1,0 +1,136 @@
+---
+title: "Lark API: Attendance Schedules"
+sidebarTitle: "Attendance Schedules"
+description: "Lark API reference for Attendance Schedules: 2 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`attendanceSchedules.createMany`
+
+Create or modify schedule / Create or Modify a Schedule. A schedule describes the shifts that the employees in an attendance group are assigned to work each day. Currently, a schedule can be created for one or more people for a period of one full month. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:rule`. Rate limit: 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.attendanceSchedules.createMany({
+	employee_type: 'employee_id',
+	user_daily_shifts: [{
+		group_id: '6737202939523236110',
+		shift_id: '6753520403404030215',
+		month: 202101,
+		user_id: 'abd754f7',
+		day_no: 21,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `employee_id \| employee_no` | Yes | Type of employee ID for user_id in request body and in response body Values: `employee_id`: Employee's employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details; `employee_no`: Employee ID, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `user_daily_shifts` | `object[]` | Yes | Schedule information list（limit 50） |
+| `operator_id` | `string` | No | operator user id. If you didn't finish the "API Integration" at Attendance Admin. This parameter is required. |
+
+<AccordionGroup>
+<Accordion title="user_daily_shifts full type">
+
+```text
+{
+  group_id: string,
+  shift_id: string,
+  month: number,
+  user_id: string,
+  day_no: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_daily_shifts` | `object[] \| null` | No | Schedule information list |
+
+<AccordionGroup>
+<Accordion title="user_daily_shifts full type">
+
+```text
+{
+  group_id?: string | null,
+  shift_id?: string | null,
+  month?: number | null,
+  user_id?: string | null,
+  day_no?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attendanceSchedules.list`
+
+Query Schedule Information / Query the Schedule Information. This API is used to query schedule information for multiple users. The query time span can't exceed 30 days. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceSchedules.list({
+	employee_type: 'employee_id',
+	user_ids: ['abd754f7'],
+	check_date_from: 20190817,
+	check_date_to: 20190820,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | Type of employee ID for user_ids in request body and user_id in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `user_ids` | `string[]` | Yes | employee_no or employee_id list |
+| `check_date_from` | `number` | Yes | The start workday of the query |
+| `check_date_to` | `number` | Yes | The end workday of the query |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_daily_shifts` | `object[] \| null` | No | Schedule information list |
+
+<AccordionGroup>
+<Accordion title="user_daily_shifts full type">
+
+```text
+{
+  group_id?: string | null,
+  shift_id?: string | null,
+  month?: number | null,
+  user_id?: string | null,
+  day_no?: number | null,
+  employee_no?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

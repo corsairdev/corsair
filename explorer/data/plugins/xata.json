@@ -1,0 +1,2555 @@
+{
+  "id": "xata",
+  "displayName": "Xata",
+  "description": "Manage Xata organizations, projects, Postgres branches, backups, roles, invitations, SSO, billing and GitHub mappings.",
+  "npmPackageName": "@corsair-dev/xata",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 65,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key from the Xata console with organization read access"
+      }
+    },
+    "check": {
+      "op": "organizations.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "xata.api.backups.get",
+      "shortPath": "backups.get",
+      "description": "Get project backup by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "backup_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branchID",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "earliestRestore",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latestRestore",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.backups.list",
+      "shortPath": "backups.list",
+      "description": "List project backups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backups",
+            "optional": false,
+            "type": "{ id: string, branchID: string, description: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.backups.restore",
+      "shortPath": "backups.restore",
+      "description": "Restore a backup into a new billable branch. The source branch remains unchanged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, scaleToZero?: { enabled: boolean, inactivityPeriodMinutes: number }, backupConfiguration?: { retentionPeriod?: number, backupTime?: string }, configuration?: { region: string, storage?: number, instanceType: string, image: string, replicas: number, postgresConfigurationParameters?: Record<string, any>, preloadLibraries?: string[] }, targetTime?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publicAccess",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "parentID",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "backupsEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.billing.createCheckoutSession",
+      "shortPath": "billing.createCheckoutSession",
+      "description": "Create a billing checkout session.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.billing.createPaymentMethodSession",
+      "shortPath": "billing.createPaymentMethodSession",
+      "description": "Create a billing payment method session.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.billing.getCustomer",
+      "shortPath": "billing.getCustomer",
+      "description": "Get billing customer details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "billing_email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "marketplace",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "collection_method",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "can_collect_payment",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "has_payment_method",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "default_payment_method",
+            "optional": false,
+            "type": "{ card: { brand: string, last4: string, expiry_month: number | string, expiry_year: number | string } } | null"
+          },
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "{ id: string, balance: number | string, effective_date: string, expiry_date: string | null, maximum_initial_balance: number | string, status: string }[]"
+          },
+          {
+            "key": "credit_details",
+            "optional": false,
+            "type": "{ total_lifetime_credits: number | string, last_expiry: string | null, last_expiry_with_balance: string | null, active_credits: { id: string, balance: number | string, effective_date: string, expiry_date: string | null, maximum_initial_balance: number | string, status: string }[], last_active_credit_expiry: string | null, total_active_credits: number | string, days_until_last_active_credit_expiry: number | string | null, days_until_last_expiry_with_balance: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.billing.listInvoices",
+      "shortPath": "billing.listInvoices",
+      "description": "List billing invoices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, invoice_number: string, amount_due: number | string, currency: string, invoice_date: string, status: string, invoice_pdf: string | null }[]"
+          },
+          {
+            "key": "pagination_metadata",
+            "optional": false,
+            "type": "{ has_more: boolean, next_cursor: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.billing.upcomingInvoice",
+      "shortPath": "billing.upcomingInvoice",
+      "description": "Get upcoming billing invoice.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "amount_due",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "currency",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subtotal",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "hosted_invoice_url",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.billing.updateCustomer",
+      "shortPath": "billing.updateCustomer",
+      "description": "Update billing customer details.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ billing_email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "billing_email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "marketplace",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "collection_method",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "can_collect_payment",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "has_payment_method",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "default_payment_method",
+            "optional": false,
+            "type": "{ card: { brand: string, last4: string, expiry_month: number | string, expiry_year: number | string } } | null"
+          },
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "{ id: string, balance: number | string, effective_date: string, expiry_date: string | null, maximum_initial_balance: number | string, status: string }[]"
+          },
+          {
+            "key": "credit_details",
+            "optional": false,
+            "type": "{ total_lifetime_credits: number | string, last_expiry: string | null, last_expiry_with_balance: string | null, active_credits: { id: string, balance: number | string, effective_date: string, expiry_date: string | null, maximum_initial_balance: number | string, status: string }[], last_active_credit_expiry: string | null, total_active_credits: number | string, days_until_last_active_credit_expiry: number | string | null, days_until_last_expiry_with_balance: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.branches.create",
+      "shortPath": "branches.create",
+      "description": "Create a Postgres branch by copying a parent or provisioning a new configuration. This may incur charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string, scaleToZero?: { enabled: boolean, inactivityPeriodMinutes: number }, backupConfiguration?: { retentionPeriod?: number, backupTime?: string }, mode: inherit, parentID: string } | { name: string, description?: string, scaleToZero?: { enabled: boolean, inactivityPeriodMinutes: number }, backupConfiguration?: { retentionPeriod?: number, backupTime?: string }, mode: custom, configuration: { region: string, storage?: number, instanceType: string, image: string, replicas: number, postgresConfigurationParameters?: Record<string, any>, preloadLibraries?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publicAccess",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "parentID",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "backupsEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.branches.delete",
+      "shortPath": "branches.delete",
+      "description": "Permanently delete this branch and its data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.branches.get",
+      "shortPath": "branches.get",
+      "description": "Read branch metadata and configuration without database connection strings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publicAccess",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "parentID",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "backupsEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.branches.list",
+      "shortPath": "branches.list",
+      "description": "List all branches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branches",
+            "optional": false,
+            "type": "{ id: string, name?: string | null, region?: string | null, publicAccess?: boolean | null, parentID?: string | null, backupsEnabled?: boolean | null, configuration?: Record<string, any> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.branches.logs",
+      "shortPath": "branches.logs",
+      "description": "Query branch logs for a time interval. Pass nextCursor as cursor to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start: string, end: string, filters?: { field: instance | level | process | body, op: in | contains | icontains | regex | iregex, values?: string[], value?: string }[], limit?: number, cursor?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "logs",
+            "optional": false,
+            "type": "{ timestamp: string, instanceID: string, message: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.branches.metrics",
+      "shortPath": "branches.metrics",
+      "description": "Read metrics for the requested time interval and aggregations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ start: string, end: string, metrics: (cpu | memory | disk | connections_active | connections_idle | network_ingress | network_egress | iops_read | iops_write | latency_read | latency_write | throughput_read | throughput_write | wal_sync_time | replication_lag_time)[], instances?: string[], aggregations: (avg | max | min)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ metric: string, unit: string, series: { instanceID: string, aggregation: string, values: { timestamp: string, value: number }[] }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.branches.postgresConfig",
+      "shortPath": "branches.postgresConfig",
+      "description": "Inspect PostgreSQL parameters. The replication connection string is omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parameters",
+            "optional": false,
+            "type": "{ name: string, type: string, description: string, section: string, defaultValue: string, defaultValueSource: string, currentValue: string, documentationLink: string, recommendation: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.branches.rotateCredentials",
+      "shortPath": "branches.rotateCredentials",
+      "description": "Rotate the selected database user’s credentials. Existing connection strings stop working.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ username: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.branches.update",
+      "shortPath": "branches.update",
+      "description": "Change a branch’s resources, availability, backup schedule or Postgres configuration. This may restart instances or change costs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, replicas?: number, storage?: number, instanceType?: string, backupConfiguration?: { retentionPeriod?: number, backupTime?: string }, hibernate?: boolean, scaleToZero?: { enabled: boolean, inactivityPeriodMinutes: number }, postgresConfigurationParameters?: Record<string, any>, preloadLibraries?: string[], image?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publicAccess",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "parentID",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "backupsEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.catalog.extensions",
+      "shortPath": "catalog.extensions",
+      "description": "Get available extensions for image.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "extensions",
+            "optional": false,
+            "type": "{ name: string, version?: string | null, description?: string | null, docs?: string | null, preloadRequired?: boolean | null, type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.catalog.images",
+      "shortPath": "catalog.images",
+      "description": "Get available images.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "images",
+            "optional": false,
+            "type": "{ name: string, majorVersion?: string | null, fullVersion?: string | null, region?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.catalog.instanceTypes",
+      "shortPath": "catalog.instanceTypes",
+      "description": "Get available instance types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "region",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instanceTypes",
+            "optional": false,
+            "type": "{ name: string, vcpus: number | string, ram?: number | string | null, hourlyRate?: number | string | null, storageMonthlyRate?: number | string | null, region?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.catalog.regions",
+      "shortPath": "catalog.regions",
+      "description": "Get available regions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regions",
+            "optional": false,
+            "type": "{ id: string, publicAccess?: boolean | null, backupsEnabled?: boolean | null, provider?: string | null, organizationId?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.github.addInstallation",
+      "shortPath": "github.addInstallation",
+      "description": "Create GitHub App installation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ installationId: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "installationId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.github.getRepository",
+      "shortPath": "github.getRepository",
+      "description": "Get GitHub repository for branch.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mapping",
+            "optional": false,
+            "type": "{ id: string, githubRepositoryID: number | string, project: string, rootBranchId: string, createdAt: string, updatedAt: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.github.linkRepository",
+      "shortPath": "github.linkRepository",
+      "description": "Link a GitHub repository to a branch to configure automated workflows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ githubRepositoryID: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "githubRepositoryID",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rootBranchId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.github.listInstallations",
+      "shortPath": "github.listInstallations",
+      "description": "List GitHub App installations for organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "installations",
+            "optional": false,
+            "type": "{ id: string, installationId: number | string, organization: string, createdAt: string, updatedAt: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.github.unlinkRepository",
+      "shortPath": "github.unlinkRepository",
+      "description": "Delete GitHub repository mapping.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.github.updateInstallation",
+      "shortPath": "github.updateInstallation",
+      "description": "Update GitHub App installation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "github_installation_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ installationId: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "installationId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.github.updateRepository",
+      "shortPath": "github.updateRepository",
+      "description": "Update GitHub repository mapping.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "branch_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ githubRepositoryID: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "githubRepositoryID",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rootBranchId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.invitations.create",
+      "shortPath": "invitations.create",
+      "description": "Send an invitation to join an organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, role?: admin | editor }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.invitations.delete",
+      "shortPath": "invitations.delete",
+      "description": "Delete an invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "invitation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.invitations.get",
+      "shortPath": "invitations.get",
+      "description": "Get details of a specific invitation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "invitation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expires_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.invitations.list",
+      "shortPath": "invitations.list",
+      "description": "List invitations for an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | expired"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitations",
+            "optional": false,
+            "type": "{ id: string, organization_id: string, email: string, created_at: string, expires_at: string, status: string, role: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.invitations.resend",
+      "shortPath": "invitations.resend",
+      "description": "Resend an invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "invitation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.keys.create",
+      "shortPath": "keys.create",
+      "description": "Issue a personal API key. Save the token from this response.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, expiry?: string | null, scopes?: string[], projects?: string[], branches?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "{ id: string, name: string, preview?: string | null, scopes?: string[] | null, projects?: string[] | null, branches?: string[] | null, expiry?: string | null, token?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.keys.delete",
+      "shortPath": "keys.delete",
+      "description": "Bulk delete API Keys for the authenticated user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.keys.list",
+      "shortPath": "keys.list",
+      "description": "List API Keys for the authenticated user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keys",
+            "optional": false,
+            "type": "{ id: string, name: string, preview?: string | null, scopes?: string[] | null, projects?: string[] | null, branches?: string[] | null, expiry?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.members.list",
+      "shortPath": "members.list",
+      "description": "List members of an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "members",
+            "optional": false,
+            "type": "(({ email: string, name: string } & { id: string }) & { role: string })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.members.listRoles",
+      "shortPath": "members.listRoles",
+      "description": "List the roles assignable in an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "{ id: string, name: string, description: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.members.remove",
+      "shortPath": "members.remove",
+      "description": "Remove a member from an organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.members.setRole",
+      "shortPath": "members.setRole",
+      "description": "Set the role of an organization member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ role: admin | editor }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.organizations.create",
+      "shortPath": "organizations.create",
+      "description": "Create a new organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.organizations.createKey",
+      "shortPath": "organizations.createKey",
+      "description": "Issue an organization API key. Save the token from this response.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, expiry?: string | null, scopes?: string[], projects?: string[], branches?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "{ id: string, name: string, preview?: string | null, scopes?: string[] | null, projects?: string[] | null, branches?: string[] | null, expiry?: string | null, token?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.organizations.deleteKeys",
+      "shortPath": "organizations.deleteKeys",
+      "description": "Bulk delete API Keys for an organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get organization details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.organizations.getLimits",
+      "shortPath": "organizations.getLimits",
+      "description": "Get organization resource limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ maxDescriptionLength: number | string, maxBranchesPerProject: number | string, maxInstancesPerBranch: number | string, minInstancesPerBranch: number | string, maxAllowedInstanceType: number | string, maxBranchesPerHour: number | string, maxStorageGBPerBranch: number | string } & { maxProjects: number | string, maxProjectsPerHour: number | string, maxBranchesPerOrg: number | string }"
+      }
+    },
+    {
+      "path": "xata.api.organizations.keys",
+      "shortPath": "organizations.keys",
+      "description": "List API Keys for an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keys",
+            "optional": false,
+            "type": "{ id: string, name: string, preview?: string | null, scopes?: string[] | null, projects?: string[] | null, branches?: string[] | null, expiry?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.organizations.limits",
+      "shortPath": "organizations.limits",
+      "description": "Get project resource limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxBranchesPerProject",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "maxInstancesPerBranch",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "max_branches",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "max_instances",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "Get list of organizations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizations",
+            "optional": false,
+            "type": "{ id: string, name: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.organizations.membershipLimits",
+      "shortPath": "organizations.membershipLimits",
+      "description": "Get organization membership limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxMembers",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "maxInvites",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.organizations.requestDeletion",
+      "shortPath": "organizations.requestDeletion",
+      "description": "Request deletion only after removing active projects. Xata cancels the subscription immediately, collects outstanding invoices after a grace period, then deletes the organization asynchronously.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | Record<string, any>"
+      }
+    },
+    {
+      "path": "xata.api.organizations.update",
+      "shortPath": "organizations.update",
+      "description": "Update organization details.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create an empty project in the organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, configuration?: { scaleToZero: { baseBranches: { enabled: boolean, inactivityPeriodMinutes: number }, childBranches: { enabled: boolean, inactivityPeriodMinutes: number } }, ipFiltering?: { enabled: boolean, cidr: { cidr: string, description?: string }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete this project and all of its branches.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get project details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List all projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projects",
+            "optional": false,
+            "type": "{ id: string, name: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Edit project settings, including network access and scale-to-zero behavior.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, configuration?: { scaleToZero?: { baseBranches: { enabled: boolean, inactivityPeriodMinutes: number }, childBranches: { enabled: boolean, inactivityPeriodMinutes: number } }, ipFiltering?: { enabled: boolean, cidr: { cidr: string, description?: string }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.sso.claimDomain",
+      "shortPath": "sso.claimDomain",
+      "description": "Claim an email domain for SSO.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider_alias",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "verified",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "verification",
+            "optional": true,
+            "type": "{ record_name: string, record_type: string, record_value: string } | null"
+          },
+          {
+            "key": "missing_since",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "revokes_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.sso.createProvider",
+      "shortPath": "sso.createProvider",
+      "description": "Register an identity provider for a verified domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: google | microsoft | oidc, domain: string, issuer?: string, client_id: string, client_secret: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.sso.get",
+      "shortPath": "sso.get",
+      "description": "Get the organization's SSO configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providers",
+            "optional": false,
+            "type": "{ alias: string, type: string, display_name: string, domain: string, enforced: boolean, client_id: string }[]"
+          },
+          {
+            "key": "domains",
+            "optional": false,
+            "type": "{ domain: string, provider_alias: string, verified: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.sso.removeDomain",
+      "shortPath": "sso.removeDomain",
+      "description": "Release a claimed or verified domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.sso.removeProvider",
+      "shortPath": "sso.removeProvider",
+      "description": "Remove an identity provider.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider_alias",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "xata.api.sso.setEnforcement",
+      "shortPath": "sso.setEnforcement",
+      "description": "Require or relax single sign-on for the selected identity provider.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider_alias",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ enforced: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "display_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enforced",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "issuer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.sso.updateProvider",
+      "shortPath": "sso.updateProvider",
+      "description": "Update an identity provider's credentials.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider_alias",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ issuer?: string, client_id: string, client_secret: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "xata.api.sso.verifyDomain",
+      "shortPath": "sso.verifyDomain",
+      "description": "Check the DNS record for a claimed domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "provider_alias",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "verified",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "verification",
+            "optional": true,
+            "type": "{ record_name: string, record_type: string, record_value: string } | null"
+          },
+          {
+            "key": "missing_since",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "revokes_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

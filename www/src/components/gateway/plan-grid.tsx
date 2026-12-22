@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Billing } from '@/lib/gateway-plans';
 import { GATEWAY_PLANS, PRO_YEARLY_SAVING } from '@/lib/gateway-plans';
 
-/** The three plans with a Monthly / Yearly switch; only Pro has a yearly price. Monthly is what the server renders. */
+/** The four plans with a Monthly / Yearly switch; Pro and Team have yearly prices. Monthly is what the server renders. */
 export function PlanGrid() {
 	const [billing, setBilling] = useState<Billing>('month');
 	return (
@@ -37,7 +37,7 @@ export function PlanGrid() {
 				))}
 			</fieldset>
 
-			<div className="grid gap-4 md:grid-cols-3">
+			<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 				{GATEWAY_PLANS.map((plan) => {
 					const yearly = billing === 'year' && plan.yearPrice;
 					const pro = plan.id === 'pro';
@@ -63,14 +63,12 @@ export function PlanGrid() {
 							</p>
 							<p className="mt-2 min-h-[3rem] text-sm leading-relaxed text-muted-foreground">
 								{yearly && plan.yearNote ? (
-									<>
-										{plan.yearNote}.<br />
-									</>
+									<span className="block">{`${plan.yearNote}.`}</span>
 								) : null}
-								{plan.blurb}
+								<span>{plan.blurb}</span>
 							</p>
 							<a
-								href={plan.cta.href}
+								href={(yearly && plan.cta.yearHref) || plan.cta.href}
 								className={`mt-5 inline-flex touch-manipulation items-center justify-center rounded-lg px-5 py-2.5 text-sm font-medium no-underline transition-colors ${
 									pro
 										? 'bg-primary text-primary-foreground hover:bg-primary/85'

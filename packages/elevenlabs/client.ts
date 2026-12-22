@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
-import type { ApiRequestOptions } from 'corsair/http';
-import { ApiError } from 'corsair/http';
+import type { ApiRequestOptions, FileOutput } from 'corsair/http';
+import { ApiError, toFileOutput } from 'corsair/http';
 
 export const ELEVENLABS_API_BASE = 'https://api.elevenlabs.io';
 
@@ -426,17 +426,96 @@ export function contentOmission(
 	};
 }
 
-/** Puts fetched bytes in a result, unless contentOmission says they stay out. */
+// File extensions for the media types ElevenLabs answers with, for the name a host keeps a file under.
+const EXTENSIONS: Record<string, string> = {
+	'audio/mpeg': 'mp3',
+	'audio/mp3': 'mp3',
+	'audio/wav': 'wav',
+	'audio/x-wav': 'wav',
+	'audio/wave': 'wav',
+	'audio/pcm': 'pcm',
+	'audio/basic': 'ulaw',
+	'audio/alaw': 'alaw',
+	'audio/opus': 'opus',
+	'audio/ogg': 'ogg',
+	'audio/aac': 'aac',
+	'audio/flac': 'flac',
+	'video/mp4': 'mp4',
+	'application/zip': 'zip',
+};
+
+/** `speech.mp3`, `speech-<history item>.mp3`: the name a host keeps the output under. */
+export function outputFilename(
+	name: string,
+	contentType: string,
+	historyItemId?: string,
+): string {
+	const type = contentType.split(';')[0]?.trim().toLowerCase() ?? '';
+	const extension = EXTENSIONS[type];
+	const id = historyItemId?.replace(/[^A-Za-z0-9_-]/g, '');
+	return `${name}${id ? `-${id}` : ''}${extension ? `.${extension}` : ''}`;
+}
+
+/**
+ * Puts output bytes in a result through core's toFileOutput, so a host that keeps
+ * files (Corsair's file store) holds them and the result carries their `fileId`:
+ * a long or generated clip is then never dropped, and an agent can pass it on or
+ * download it. With no host, the rules are contentOmission's: output that can be
+ * fetched again is left out past maxBytes with a note on how to get it, and
+ * output that can't (a generation with no readable history) comes back up to
+ * HARD_MAX_CONTENT_BYTES. `name` names the file (see outputFilename).
+ */
+/** An output as a result carries it: the file (core's FileOutput), what ElevenLabs reported, and how to get what was left out. */
+export type BinaryResult = Omit<ResponseMetadata, 'historyItemId'> &
+	FileOutput & { historyItemId?: string; note?: string };
+
 export function toBinaryResult(
 	fetched: FetchedBinary,
-	options: BinaryResultOptions = {},
-) {
-	const { bytes, ...fields } = fetched;
+	options: BinaryResultOptions & { name?: string } = {},
+): BinaryResult {
+	const { bytes, contentType, ...metadata } = fetched;
 	const byteLength = bytes.byteLength;
+	// On a shared account (managed pricing) the history item is someone else's to read: it isn't offered.
+	const historyReadable = options.historyReadable !== false;
+	const fields = historyReadable
+		? metadata
+		: { ...metadata, historyItemId: undefined };
 	const omission = contentOmission(byteLength, fetched.historyItemId, options);
-	return omission
-		? { ...fields, byteLength, ...omission }
-		: { ...fields, byteLength, contentBase64: bytes.toString('base64') };
+	if (omission?.contentOmitted === 'not_requested') {
+		return { ...fields, contentType, byteLength, ...omission };
+	}
+	const historyId = historyReadable ? fetched.historyItemId : undefined;
+	const refetchable = options.refetchable || Boolean(historyId);
+	// The most this plugin returns inline with no host. A host caps it at its own limit and keeps what's over.
+	const limit = refetchable
+		? Math.min(
+				options.maxBytes ?? DEFAULT_MAX_CONTENT_BYTES,
+				HARD_MAX_CONTENT_BYTES,
+			)
+		: HARD_MAX_CONTENT_BYTES;
+	const file = toFileOutput(bytes, contentType, {
+		maxBytes: limit,
+		text: false,
+		...(options.name
+			? { filename: outputFilename(options.name, contentType, historyId) }
+			: {}),
+	});
+	if (file.fileId || file.contentOmitted !== 'over_limit') {
+		return { ...fields, ...file, byteLength };
+	}
+	// A host that declined a file this plugin would return (one too large for it,
+	// or too many in one call): it comes back inline, as with no host, since a
+	// generation may exist nowhere else.
+	if (!omission) {
+		const { contentOmitted: _over, ...described } = file;
+		return {
+			...fields,
+			...described,
+			byteLength,
+			contentBase64: bytes.toString('base64'),
+		};
+	}
+	return { ...fields, ...file, byteLength, note: omission.note };
 }
 
 /**

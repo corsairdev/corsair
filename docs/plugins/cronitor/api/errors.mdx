@@ -1,0 +1,378 @@
+---
+title: "Cronitor API: Errors"
+sidebarTitle: "Errors"
+description: "Cronitor API reference for Errors: 3 `cronitor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cronitor API reference](/plugins/cronitor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`errors.get`
+
+Fetch an error by key.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.errors.get({ key: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `env` | `string` | No | — |
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `app` | `object \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `culprit` | `string \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `level` | `string \| null` | No | — |
+| `fingerprint` | `string \| null` | No | — |
+| `first_seen` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `event_count` | `number \| string \| null` | No | — |
+| `first_release` | `string \| null \| null` | No | — |
+| `last_release` | `string \| null \| null` | No | — |
+| `last_event_id` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `issue` | `object \| null` | No | — |
+| `environments` | `object[] \| null` | No | — |
+| `sparkline` | `object[] \| null` | No | — |
+| `handled` | `boolean \| null \| null` | No | — |
+| `latest_event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  key: string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="issue full type">
+
+```text
+{
+  key: string,
+  state?: string | null,
+  listed?: boolean | null,
+  assigned_to?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+  key: string,
+  name: string,
+  status?: string | null,
+  first_seen?: string | null,
+  last_seen?: string | null,
+  event_count?: number | string | null,
+  resolved_at?: string | null | null,
+  ignored_at?: string | null | null,
+  regressed_at?: string | null | null,
+  issue?: {
+    key: string,
+    state?: string | null,
+    listed?: boolean | null,
+    assigned_to?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sparkline full type">
+
+```text
+{
+  timestamp: string,
+  count: number | string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="latest_event full type">
+
+```text
+{
+  event_id?: string | null,
+  group_key?: string | null,
+  app?: {
+    key: string,
+    name: string
+  } | null,
+  environment?: {
+    key: string,
+    name: string
+  } | null | null,
+  timestamp?: string | null,
+  received?: string | null,
+  level?: string | null,
+  platform?: string | null,
+  logger?: string | null,
+  transaction?: string | null,
+  server_name?: string | null,
+  release?: string | null | null,
+  dist?: string | null | null,
+  tag?: string | null | null,
+  title?: string | null,
+  culprit?: string | null,
+  exception?: {
+    type: string,
+    value?: string | null,
+    module?: string | null
+  } | null | null,
+  handled?: boolean | null | null,
+  mechanism?: string | null | null,
+  fingerprint?: string | null,
+  fingerprint_parts?: string[] | null,
+  tags?: Record<string, string> | null,
+  extra?: Record<string, string> | null,
+  user?: Record<string, string> | null | null,
+  sdk?: Record<string, string> | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`errors.list`
+
+List errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.cronitor.api.errors.list({ page: 1, pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerted` | `boolean` | No | — |
+| `app` | `string` | No | — |
+| `end` | `string` | No | — |
+| `env` | `string` | No | — |
+| `level` | `string` | No | — |
+| `orderBy` | `-event_count \| -first_seen \| -last_seen \| event_count \| first_seen \| last_seen` | No | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `q` | `string` | No | — |
+| `start` | `string` | No | — |
+| `status` | `ignored \| open \| resolved` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key: string,
+  app?: {
+    key: string,
+    name: string
+  } | null,
+  title?: string | null,
+  culprit?: string | null,
+  type: string,
+  level?: string | null,
+  fingerprint?: string | null,
+  first_seen?: string | null,
+  last_seen?: string | null,
+  event_count?: number | string | null,
+  first_release?: string | null | null,
+  last_release?: string | null | null,
+  last_event_id?: string | null | null,
+  status?: string | null,
+  issue?: {
+    key: string,
+    state?: string | null,
+    listed?: boolean | null,
+    assigned_to?: string | null | null
+  } | null | null,
+  environments?: {
+    key: string,
+    name: string,
+    status?: string | null,
+    first_seen?: string | null,
+    last_seen?: string | null,
+    event_count?: number | string | null,
+    resolved_at?: string | null | null,
+    ignored_at?: string | null | null,
+    regressed_at?: string | null | null,
+    issue?: {
+      key: string,
+      state?: string | null,
+      listed?: boolean | null,
+      assigned_to?: string | null | null
+    } | null | null
+  }[] | null,
+  sparkline?: {
+    timestamp: string,
+    count: number | string
+  }[] | null,
+  handled?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`errors.update`
+
+Update an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cronitor.api.errors.update({
+	key: 'weekly',
+	body: { status: 'open' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: open | resolved | ignored,
+  env?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `app` | `object \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `culprit` | `string \| null` | No | — |
+| `type` | `string` | Yes | — |
+| `level` | `string \| null` | No | — |
+| `fingerprint` | `string \| null` | No | — |
+| `first_seen` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `event_count` | `number \| string \| null` | No | — |
+| `first_release` | `string \| null \| null` | No | — |
+| `last_release` | `string \| null \| null` | No | — |
+| `last_event_id` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `issue` | `object \| null` | No | — |
+| `environments` | `object[] \| null` | No | — |
+| `sparkline` | `object[] \| null` | No | — |
+| `handled` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  key: string,
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="issue full type">
+
+```text
+{
+  key: string,
+  state?: string | null,
+  listed?: boolean | null,
+  assigned_to?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="environments full type">
+
+```text
+{
+  key: string,
+  name: string,
+  status?: string | null,
+  first_seen?: string | null,
+  last_seen?: string | null,
+  event_count?: number | string | null,
+  resolved_at?: string | null | null,
+  ignored_at?: string | null | null,
+  regressed_at?: string | null | null,
+  issue?: {
+    key: string,
+    state?: string | null,
+    listed?: boolean | null,
+    assigned_to?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sparkline full type">
+
+```text
+{
+  timestamp: string,
+  count: number | string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,130 @@
+---
+title: "Cashfree plugin"
+sidebarTitle: "Overview"
+description: "Manage Cashfree orders, payment links, refunds, subscriptions, settlements and Payouts V2 transfers."
+---
+
+Use **Cashfree** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store the Cashfree client secret as api_key and the app ID as client_id. Use separate accounts for Payment Gateway and Payouts credentials. Set environment to sandbox or live. The API versions are 2026-01-01 for payments and 2024-01-01 for payouts. Payouts require an allowlisted IP or the x-cf-signature header. Store webhook_signing_secret on each account and send the raw body to processWebhook at a tenant-specific URL. Verification uses base64 HMAC-SHA256 of x-webhook-timestamp followed by the raw body. Store the matching client secret as the signing secret.
+
+**What you get:**
+
+- 100 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/cashfree better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/cashfree better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/cashfree better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/cashfree better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { cashfree } from '@corsair-dev/cashfree';
+
+export const corsair = createCorsair({
+	plugins: [
+		cashfree(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `cashfree({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'cashfree',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`beneficiaryV2.payoutFetchBeneficiary`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cashfree.api.beneficiaryV2.payoutFetchBeneficiary({ 'x-api-version': '2024-01-01' });
+```
+
+
+**`beneficiaryV2.payoutCreateBeneficiary`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.cashfree.api.beneficiaryV2.payoutCreateBeneficiary({
+	'x-api-version': '2024-01-01',
+	body: { beneficiary_id: 'sample', beneficiary_name: 'sample' },
+});
+```
+
+
+See the full list on the [API](/plugins/cashfree/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/cashfree/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/cashfree/api">
+    Every `cashfree.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/cashfree/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

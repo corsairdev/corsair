@@ -10,6 +10,7 @@ import {
 	campaignParams,
 	handoffCampaign,
 	storedCampaign,
+	withCampaign,
 } from './claim-campaign';
 
 // Ported from lug.dev (hub apps/lug/src/lib/campaign.test.ts).
@@ -201,5 +202,56 @@ describe('campaign edge cases', () => {
 		assert.deepEqual(handoffCampaign('?utm_source=post', null, 0, landing), {
 			utm_source: 'post',
 		});
+	});
+});
+
+describe('withCampaign', () => {
+	const HUBS = ['https://hub.corsair.dev'];
+	const tags = { utm_source: 'maya_x', utm_campaign: 'jan test' };
+
+	it('adds the tags to a hub sign-in link', () => {
+		assert.equal(
+			withCampaign(
+				'https://hub.corsair.dev/login?mode=lug&redirect=%2Fme',
+				HUBS,
+				tags,
+			),
+			'https://hub.corsair.dev/login?mode=lug&redirect=%2Fme&utm_source=maya_x&utm_campaign=jan%20test',
+		);
+		assert.equal(
+			withCampaign('https://hub.corsair.dev/login', HUBS, tags),
+			'https://hub.corsair.dev/login?utm_source=maya_x&utm_campaign=jan%20test',
+		);
+	});
+
+	it('leaves the rest of the link byte for byte', () => {
+		const href =
+			'https://hub.corsair.dev/login?mode=www&plugins=gmail,slack#top';
+		assert.equal(
+			withCampaign(href, HUBS, { utm_source: 'x' }),
+			'https://hub.corsair.dev/login?mode=www&plugins=gmail,slack&utm_source=x#top',
+		);
+	});
+
+	it('keeps a link that carries tags of its own', () => {
+		const href = 'https://hub.corsair.dev/login?mode=lug&utm_source=video';
+		assert.equal(withCampaign(href, HUBS, tags), href);
+	});
+
+	it('leaves other links alone', () => {
+		for (const href of [
+			'https://hub.corsair.dev/me',
+			'https://docs.corsair.dev/login',
+			'https://github.com/corsairdev/corsair',
+			'/start',
+			'not a url',
+		]) {
+			assert.equal(withCampaign(href, HUBS, tags), href);
+		}
+	});
+
+	it('changes nothing without tags', () => {
+		const href = 'https://hub.corsair.dev/login?mode=lug';
+		assert.equal(withCampaign(href, HUBS, {}), href);
 	});
 });

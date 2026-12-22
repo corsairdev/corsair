@@ -292,15 +292,18 @@ const googleDriveEndpointMeta = {
 	},
 	'files.createFromText': {
 		riskLevel: 'write',
-		description: 'Create a new Drive file from text content',
+		description:
+			'Create a Drive file from text. With mimeType application/vnd.google-apps.spreadsheet, CSV content becomes a filled Google Sheet; with application/vnd.google-apps.document, text, Markdown or HTML becomes a Google Doc; any other type makes a regular file. Up to 25 MB.',
 	},
 	'files.upload': {
 		riskLevel: 'write',
-		description: 'Upload a file to Google Drive',
+		description:
+			'Upload a file to Drive from a URL, base64 or (on Corsair) a Files id, up to 25 MB. Set mimeType to a Google type to convert it: an .xlsx or CSV into a Sheet, a .docx into a Doc, a .pptx into Slides.',
 	},
 	'files.update': {
 		riskLevel: 'write',
-		description: 'Update the content or metadata of a file',
+		description:
+			"Change a file's metadata (name, description, star, trash, folders), or replace its content with content (text) or file (a URL, base64 or Files id). CSV replaces a Google Sheet's content, text a Google Doc's.",
 	},
 	'files.delete': {
 		riskLevel: 'destructive',
@@ -318,7 +321,7 @@ const googleDriveEndpointMeta = {
 	'files.download': {
 		riskLevel: 'read',
 		description:
-			"Download a file with its name, type and size. Up to about 700 KB the content comes back inline: a text file as text, any other file as base64. A larger file comes back with fileId, where the host saved it (on Corsair, a Files id to pass to another app or read with files.read_text), or with contentOmitted when the host keeps no files. Google Docs, Sheets and Slides can't be downloaded; use files.export.",
+			"Download a file with its name, type and size. Up to about 700 KB the content comes back inline: a text file as text, any other file as base64. A larger file comes back without its content: where the host keeps files, with an id to pass to another app (on Corsair, a fileId with a download url and the start of its text), otherwise with contentOmitted. Google Docs, Sheets and Slides can't be downloaded; use files.export.",
 	},
 	'files.export': {
 		riskLevel: 'read',

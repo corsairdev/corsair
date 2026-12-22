@@ -1,0 +1,147 @@
+---
+title: "Namecheap plugin"
+sidebarTitle: "Overview"
+description: "Register and renew domains, manage DNS, transfers, SSL certificates, domain privacy, customer profiles and saved addresses with Namecheap."
+---
+
+Use **Namecheap** through Corsair: one client, typed API calls.
+
+Enable API Access under Profile → Tools and copy the key. Allowlist the public IPv4 address of the machine making requests. Use your Namecheap username for API access. Connect checks your balance. Namecheap requires an allowlisted public IPv4 address and a fixed outbound IP. Production eligibility requires 20 domains, a $50 balance or $50 spent in two years. Limits are 50 calls per minute, 700 per hour and 8,000 per day. Credentials are sent in the form body. For testing use sandbox: true with separate sandbox credentials. Use Page and PageSize on domain lists. Setting DNS hosts replaces every record, so read the zone and include all records you intend to keep. Use address operations for the account address book. The SSL methods accept certificate signing requests. Keep private keys on your own server. Domain registrations require a full contact set and an available balance. A pending order, charge or order ID can accompany a false success flag. Check the order and balance before retrying any purchase. Set EmailType to MX and include MXPref on each MX record. For MXE use MXE or MX.
+
+See the [Namecheap API reference](https://github.com/namecheap/go-namecheap-sdk/blob/master/docs/namecheap-api-v2.md).
+
+**What you get:**
+
+- 52 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/namecheap better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/namecheap better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/namecheap better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/namecheap better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { namecheap } from '@corsair-dev/namecheap';
+
+export const corsair = createCorsair({
+	plugins: [
+		namecheap({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Namecheap credentials for the selected tenant and account. Supply `api_key`, `api_user`, `client_ip`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+namecheap({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'namecheap',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get balances for users.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.namecheap.api.users.getBalances({});
+```
+
+
+**`address.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.namecheap.api.address.create({
+	AddressName: 'Morgan',
+	EmailAddress: 'admin@example.org',
+	FirstName: 'Morgan',
+	LastName: 'Morgan',
+	Address1: '1',
+	City: '1',
+	StateProvince: '1',
+	StateProvinceChoice: '1',
+	Zip: '1',
+	Country: 'US',
+	Phone: '+1.2025550101',
+});
+```
+
+
+See the full list on the [API](/plugins/namecheap/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/namecheap/api">
+    Every `namecheap.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

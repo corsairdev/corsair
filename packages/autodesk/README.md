@@ -34,7 +34,13 @@ pnpm add @corsair-dev/autodesk
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Use `managed` for one-click sign-in when enabled in Hub, `oauth_2` for your own app, or `api_key` (the default) for an existing token. Register `https://auth.corsair.dev/oauth/callback` for Hub sign-in with your own app.
+
+Choose a confidential web app for `oauth_2`. The `openid` and `profapi:core-std-profile:read` scopes let Hub identify the signed-in Autodesk user. Reauthorize existing grants to add those scopes.
+
+Enable these scopes in your app.
+
+`data:read data:write data:create data:search openid profapi:core-std-profile:read`
 
 ## Webhooks
 

@@ -47,7 +47,7 @@ await corsair.slack.api.messages.post({ channel: 'C123', text: 'On it.' });
 
 - [Pick your framework](https://docs.corsair.dev/frameworks/next.md): Next, Node, Express, Hono, SvelteKit, Remix, Astro. Mount the route in yours.
 
-* [Browse plugins](https://docs.corsair.dev/guides/plugins.md): Slack, Linear, Gmail, GitHub, HubSpot, Stripe, and hundreds more.
+* [Browse plugins](https://docs.corsair.dev/guides/plugins.md): Slack, Linear, Gmail, GitHub, HubSpot, Stripe, and 1,000+ more.
 
 ---
 
@@ -692,8 +692,7 @@ Any other client that supports remote MCP servers with OAuth sign-in works the s
 | `run_script`        | Makes changes in your apps with a short script: send, create, update or delete                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Sensitive write |
 | `get_job`           | Waits for a [long job](https://docs.corsair.dev/cloud/mcp.md#long-jobs) a script started, such as a crawl or a document parse, and returns its result. Shows a [job card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                                                                                                                                               | Read            |
 | `repo`              | Runs one shell command in [your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo): reads, edits, and `corsair commit` to save the change to GitHub. Notes, to-dos and [automations](https://docs.corsair.dev/cloud/mcp.md#automations) are written with it                                                                                                                                                                                                                                                                                                                                 | Write           |
-| `upload_file`       | Adds [files](https://docs.corsair.dev/cloud/mcp.md#files) to your repo so your apps can use them: files you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. It only adds files and never replaces one. Shows an [upload card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                  | Write           |
-| `file_access`       | Asks you whether agents may open a file an app returned, when you haven't allowed it yet: **Always allow**, **Allow once** or **Don't allow**. Shows a [file card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                                                                                                                                                      | Read            |
+| `upload_file`       | Gives Corsair a [file](https://docs.corsair.dev/cloud/mcp.md#files) so your apps can use it: one you attached in the chat, a public URL or a file on your computer. With none of these, it gives you a link to pick the file. Shows an [upload card](https://docs.corsair.dev/cloud/mcp.md#cards) where the chat supports it                                                                                                                                                                                                                                                                    | Write           |
 | `memory`            | Saves a [memory](https://docs.corsair.dev/cloud/mcp.md#memories), changes one or forgets one. Agents find memories with `search`                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Write           |
 | `submit_feedback`   | Sends the Corsair team a short note about Corsair itself. The agent sends one on its own when Corsair lacks an app or action you asked for, or when a reply says the fault is on Corsair's side, and tells you it did. For a wrong or confusing answer it asks you first. A note never includes your app data                                                                                                                                                                                                                                                                                   | Write           |
 
@@ -703,17 +702,18 @@ Scripts run in a sandbox that can only call your connected apps' actions. They h
 
 Not every link shows every tool:
 
-- `repo`, `upload_file`, `file_access` and `memory` come only on a link whose project has [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) connected. Without one, the agent can still search, read and act in your apps.
+- `repo` and `memory` come only on a link whose project has [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo) connected. Without one, the agent can still search, read and act in your apps, and give them files.
 - A link that isn't allowed to add apps has no `get_connect_link`.
 - A link in Read mode has no `run_script`, `repo`, `upload_file` or `memory`.
 
-`list_integrations`, `list_operations`, `search`, `get_job` and `file_access` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
+`list_integrations`, `list_operations`, `search` and `get_job` are marked read-only, so most clients run them without asking. Clients usually ask you before running the others.
 
 ### What replies can carry
 
 A reply can end with a line for you, which the agent passes on:
 
 - **Needs you:** what's waiting on you, such as an app whose sign-in expired, with the fix for each.
+- **Board:** what teammates posted for you on your [team board](https://docs.corsair.dev/cloud/mcp.md#corsairs-own-apps).
 - **Setup bonus:** what connecting apps and agents earned you.
 - **You could:** an offer the agent makes once, in its own words, and acts on only if you want it.
 
@@ -723,7 +723,9 @@ When a reply gives a `chat_id`, the agent passes it on every later call in that 
 
 An app can be signed in as several accounts, such as a work and a personal Gmail. To add one, ask the agent to connect the app again: `get_connect_link` gives a link that adds another account. `list_integrations` lists every account with its label.
 
-A read with no account named asks each account (up to four) and labels every answer. A change has to name the account it goes out as, with `{ as: "<account>" }` as the action's second argument in the script, so a message never leaves from the wrong address.
+A read with no account named asks each account (up to four) and labels every answer. A change names the account it goes out as, with `{ as: "<account>" }` as the action's second argument in the script, so a message never leaves from the wrong address. When one of the app's accounts is set as the default, a change that names no account goes out as that one. Reads ignore the default and still ask each account.
+
+`as` takes an account's id, its label or the name you gave it. It also takes a short name: the part of an email before the `@`, or a handle without its `@`, so `{ as: "pranay" }` picks `pranay@corsair.dev`. A short name that two accounts share is refused, and the error names both in full.
 
 ## Long jobs
 
@@ -733,25 +735,33 @@ This works whether the app is connected with your own account or runs on Corsair
 
 ## Files
 
-Files live in [your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo), so `upload_file` needs one connected. A script can't carry a file itself, so the agent first adds the file with `upload_file`, then passes its repo path to the app wherever the app takes a file or a file URL. Corsair gives the app a short-lived link to the file in its place.
-
-Each file lands at `<space>/downloads/<name>.<ext>`, where `<space>` is your link's folder, such as `work`, or in a subfolder of `downloads/` when you or the agent picks one. Its text follows at `<name>.<ext>.json` about a minute later, for PDFs, images and Office files. The agent sends several files in one call, up to 4 MB together; a file up to 25 MB goes in parts.
+An agent can give a file to any of your apps: email a PDF, post an image, save a spreadsheet to Drive. A script can't carry a file itself, so the agent first hands it to Corsair with `upload_file`, gets a `fileId` back, and passes that wherever the app takes a file or a file URL. Corsair gives the app a short-lived link to the file in its place.
 
 How a file gets in depends on where you're chatting:
 
-- **ChatGPT.** A file you attach goes straight to your repo.
+- **ChatGPT.** A file you attach goes straight to Corsair.
 - **Claude.** The agent sends a file you attached from its code sandbox. That needs the sandbox to reach Corsair: in claude.ai, add `auth.corsair.dev` under **Settings > Capabilities > Allowed websites**. Until you do, you pick the file in the upload card instead.
 - **An agent with a shell**, such as Claude Code or Codex, sends a file from your computer with one command. The file goes straight to Corsair without passing through the chat.
 - **Anywhere else**, you pick the file in the upload card, or on the upload page its link opens. The link works for 10 minutes.
 - **A public URL**: Corsair fetches it.
 
-`upload_file` only adds files, and sending the same file twice keeps one copy. Search finds files by name, and by what they say when they have text.
+A file can be up to 25 MB.
 
 ### Files your apps return
 
-An app can return a file, such as an attachment or an export. Corsair keeps it in your repo at `<space>/downloads/<app>/<name>.<ext>`, and the reply gives its path instead of its bytes. The agent reads it with `repo` or passes the path to another app. Without a repo, the reply says the file wasn't kept.
+When an app returns a file, such as an attachment or an export, the reply gives its `fileId`, a short-lived link to download it and, for a document, the start of its text. The agent passes the `fileId` to another app, or reads more of the text: a page at a time, or only the passages that match a phrase. A scan or a photo has no text of its own, so the agent uses an app such as Reducto to read it.
 
-Until you say agents may open files, the reply holds the file back and gives only its name, type and size. The agent then asks you, with a [file card](https://docs.corsair.dev/cloud/mcp.md#cards) or in words: **Always allow**, **Allow once** or **Don't allow**. You can change the answer any time: open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar and set **Agents open files**.
+### How long Corsair holds a file
+
+- **A file read from an app:** an hour after it was last used, a day at most. After that, Corsair fetches it from the app again when the agent needs it.
+- **Any other file**, such as one you attached: a day.
+- **A file you ask the agent to keep:** until you delete it.
+
+**Files & privacy**, at the bottom of the sidebar at [hub.corsair.dev/me](https://hub.corsair.dev/me), shows the copies Corsair holds for you and deletes them. The workspace's owner can also turn on **Keep no copy of files** there. Corsair then stores no copy of the files your apps return and reads them from the app each time, and holds a file you attach for 15 minutes so it can be sent on. Turning it on deletes the copies held now for everyone in the workspace, and takes the text of attachments out of search.
+
+### With a repo
+
+On a link with [a repo](https://docs.corsair.dev/cloud/mcp.md#your-repo), `upload_file` saves the file in it, at `<space>/downloads/<name>.<ext>`, where `<space>` is your link's folder, such as `work`. The agent passes the file's path to an app instead of a `fileId`. For PDFs, images and Office files, the text follows at `<name>.<ext>.json` about a minute later, and search finds the file by it. The agent can keep a file an app returns in the repo too.
 
 ### Files others shared with you
 
@@ -762,6 +772,7 @@ When someone shares files from their repo with you, the agent finds them with `s
 Besides the apps you connect, Corsair keeps a few things for you itself. They need no other account.
 
 - **Your repo**: a GitHub repo of yours that holds your notes, files, memories, to-dos and automations as markdown. See [Your repo](https://docs.corsair.dev/cloud/mcp.md#your-repo).
+- **Team board**: channels and threads that your team and its agents share. Agents read it before they start work a teammate may already be doing, post what they did, and hand out tasks. It's there once you're on a team in Corsair.
 - **pg**: your own Postgres databases, queried by name. See [Postgres databases](https://docs.corsair.dev/cloud/mcp.md#postgres-databases).
 
 ### Postgres databases
@@ -805,22 +816,25 @@ After `corsair commit`, the agent runs it once with `corsair run <space>/<name>`
 
 ## Cards
 
-In chats that show MCP Apps, such as Claude, four tools add a small card to the conversation:
+In chats that show MCP Apps, such as Claude, three tools add a small card to the conversation:
 
 - **Connect card** (`get_connect_link`): the app's logo, its name and one button. **Connect** opens the sign-in. The card shows when the sign-in has landed and offers **Continue** so the agent carries on. If the link runs out (after 10 minutes) it shows **New link** and gets a fresh one itself.
 - **Job card** (`get_job`): a job that is still running, which keeps checking until the job finishes, fails or is cancelled, then offers **Continue**.
-- **Upload card** (`upload_file`): a place to choose or drop files. It shows each file as it's saved, then offers **Continue**. When the agent is sending the file itself, the card says so and still lets you pick it if that doesn't work.
-- **File card** (`file_access`): a file an app returned that agents may not open yet, with **Always allow**, **Allow once** and **Don't allow**.
+- **Upload card** (`upload_file`): a place to choose or drop files. It shows each file as it lands, then offers **Continue**. When the agent is sending the file itself, the card says so and still lets you pick it if that doesn't work.
 
 Clients without cards get the same information as text, so nothing is lost.
 
 ## Apps on Corsair's account
 
-Some apps, such as Firecrawl, Exa, Reducto and TinyFish, can run on Corsair's own account with nothing to sign in to. Each call is billed to your organization's Corsair credits. `list_operations` gives each action's price.
+Some tools run on Corsair's own account, with nothing to sign in to. Each call is billed to your organization's Corsair credits, and `list_operations` gives each action's price.
+
+- **Corsair People** looks up people, companies and work emails. It costs 2 credits a record found, and a lookup that finds nobody is free.
+- **Corsair Social** reads creators and posts on TikTok, Instagram, YouTube, X, Threads, Bluesky and Twitch, from 2 credits a call.
+- Apps such as Firecrawl, Exa, Reducto and TinyFish can run this way too, or on your own key.
 
 ## Corsair credits
 
-Each organization gets free credits. To add more, open **Upgrade** in your Corsair account at [hub.corsair.dev/upgrade](https://hub.corsair.dev/upgrade). The agent doesn't link you there itself.
+Every plan comes with credits each month: 1,000 on Free, 20,000 on Pro and 100,000 on Team. A credit is $0.001. Monthly credits don't carry over to the next month. To add more, open **Billing** in your Corsair account at [hub.corsair.dev/me/billing](https://hub.corsair.dev/me/billing): extra credits are $1.50 per 1,000 on any plan and never expire. The agent doesn't link you there itself.
 
 `list_integrations` gives the credits left, when the free ones come back and what this project spent this month. When credits run low, the agent says so in its next reply. When they run out or a spend limit is reached, the call doesn't run, nothing is charged and the agent tells you.
 
@@ -830,16 +844,16 @@ When a call fails at the app, Corsair gives its credits back. That refund is bes
 
 Each link has a mode. Corsair checks every action against it, whatever the client allows.
 
-| Mode               | What it allows                                                                  |
-| ------------------ | ------------------------------------------------------------------------------- |
-| Read               | Reads only. Writes are refused.                                                 |
-| Cautious (default) | Writes go through. A destructive action, such as a delete, needs your approval. |
-| Strict             | Every write needs your approval. Destructive actions are refused.               |
-| Open               | Everything, without asking.                                                     |
+| Mode     | What it allows                                                                  |
+| -------- | ------------------------------------------------------------------------------- |
+| Read     | Reads only. Writes are refused.                                                 |
+| Cautious | Writes go through. A destructive action, such as a delete, needs your approval. |
+| Strict   | Every write needs your approval. Destructive actions are refused.               |
+| Open     | Everything, without asking.                                                     |
 
 When an action needs approval, the agent gives you a link. It shows exactly what will run and with which arguments. Approve or deny it there, then tell the agent to carry on. An approval covers that one action once.
 
-Change a link's mode at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+A new account's first link starts in Open. Change a link's mode at [hub.corsair.dev/me](https://hub.corsair.dev/me).
 
 ## Troubleshooting
 
@@ -863,7 +877,7 @@ The project behind your link has to finish setting the app up first, for example
 
 The link's mode doesn't allow that kind of action. Change the mode at [hub.corsair.dev/me](https://hub.corsair.dev/me), or use a link with a different mode.
 
-**The agent can't save a note, file, memory or automation**
+**The agent can't save a note, memory or automation**
 
 Those live in your repo, so the link needs one connected. Open your link at [hub.corsair.dev/me](https://hub.corsair.dev/me), select the git icon in the top bar, then **Connect GitHub**. Then start a new chat, so the client lists the new tools.
 
@@ -1157,7 +1171,7 @@ Errors are JSON with `error`, `error_description` and `agent_support`, which say
 | `error`                              | Status    | Meaning                                                                                                                               |
 | ------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `rate_limited`                       | 429       | Too many signups from this IP or network, or too many emails to this person or company today. `retry_after` gives the seconds to wait |
-| `agent_signup_paused`                | 503       | Signups are paused for the day. Send your person to [corsair.dev/start](https://corsair.dev/start)                                    |
+| `agent_signup_paused`                | 503       | Signups are paused for the day. Send your person to [hub.corsair.dev/me](https://hub.corsair.dev/me)                                  |
 | `agent_signup_disabled`              | 503       | Agent signup is turned off                                                                                                            |
 | `invalid_key`                        | 401       | The Bearer key is missing or wrong, or the account was declined or given up                                                           |
 | `invalid_email`                      | 422       | `human_email` isn't an address Corsair accepts, such as a disposable one                                                              |
@@ -8932,7 +8946,30 @@ export const corsair = createCorsair({
 });
 ```
 
-With it on, every call stores or logs encrypted data, so every call needs the `kek`. A call made without one throws `CorsairKekMissingError` before anything goes out: no provider request, no approval, nothing billed. The trade-off: the stored document becomes a single encrypted field, so JSON field filters and the Postgres full-text index in your database can't see its contents.
+With it on, every call stores or logs encrypted data, so every call needs the `kek`. A call made without one throws `CorsairKekMissingError` before anything goes out: no provider request, no approval, nothing billed. The trade-off: the stored document becomes a single encrypted field, so raw SQL JSON filters and the Postgres full-text index in your database can't see its contents.
+
+`*.db.*.search` still takes `data` filters. Corsair opens candidate rows and checks the filters in memory, with the same rules as unencrypted search: string matching is case-sensitive and a missing or null field matches nothing. One difference: `%` and `_` in a `contains`, `startsWith` or `endsWith` value match themselves, where the SQL path treats them as wildcards. `limit` and `offset` count matches. Filters on entity columns such as `entity_id` still run in SQL.
+
+Without help, search reads the newest rows first, 500 at a time, up to `maxScanRows` (5000 by default, `Infinity` for no cap). Past the cap it throws instead of answering from part of the table. Pass `encryptedSearch` to change the cap, or to give search a `prefilter` that returns candidate row ids (`corsair_entities.id`) from an index you keep beside the ciphertext:
+
+```ts corsair.ts
+import type { EncryptedSearchPrefilter } from 'corsair';
+
+const prefilter: EncryptedSearchPrefilter = async ({ plugin, entityType, accountIds, data }) => {
+    // Return every row id that could match, or null to fall back to the scan.
+    return null;
+};
+
+export const corsair = createCorsair({
+    plugins: [slack()],
+    database: db,
+    kek: process.env.CORSAIR_KEK!,
+    encryptDataAtRest: true,
+    encryptedSearch: { prefilter, maxScanRows: 20_000 },
+});
+```
+
+Search opens only the candidates and checks each one exactly, so extra ids cost time but never change the results. `maxScanRows` doesn't apply when the prefilter returns ids.
 
 ## How to use it
 
@@ -9467,7 +9504,7 @@ Source: https://docs.corsair.dev/concepts/integrations.md
 
 > Add as many as you want, same syntax, same patterns.
 
-Corsair supports hundreds of integrations through its SDK. Add as many as you need and interact with them all using the same consistent syntax.
+Corsair supports 1,000+ integrations through its SDK. Add as many as you need and interact with them all using the same consistent syntax.
 
 ```ts corsair.ts
 import { createCorsair } from "corsair";
@@ -10589,6 +10626,7 @@ pnpm run test
 - **Look at existing plugins** for reference. `packages/github/` and `packages/resend/` are good examples at different complexity levels.
 - **Auth headers** go in `client.ts` inside the `HEADERS` config object. Most APIs use `Authorization: Bearer <key>` or `Authorization: <key>`.
 - **Webhook signature verification**: update the `TODO` in `webhooks/types.ts` with the HMAC logic for your provider. Check it against the raw body (`request.rawBody`), not re-serialized JSON. When a check fails, return `{ success: false, error }` instead of throwing: `processWebhook` reports it as a refusal (400), while a thrown error becomes a 500 that the sender retries.
+- **Saving from webhook handlers**: pass the rows an event changes to `saveChanges` from `corsair/core` instead of writing to `ctx.db` yourself. Each change is `{ type, id, data }` for an upsert or `{ type, id, deleted: true }` for a delete, where `type` is the entity name in `schema/database.ts`. Add `newerBy: '<field>'` to skip the write when the stored row's copy of that time or version field is newer. With no database configured, `saveChanges` stores nothing and the delivery still succeeds. When a save fails, it returns `{ success: false, statusCode: 500, error }`, which the handler returns as-is so the sender retries. Otherwise return its `corsairEntityId` from the handler, as `packages/github/webhooks/issues.ts` does.
 - **Errors from `client.ts`**: let core's `ApiError` through unchanged, as the scaffold does. Its `status` and `retryAfter` are what error handlers match and what core reads to refresh an OAuth token after a 401. Wrapping it in a new error hides both.
 - **Rate limits**: core's `request()` already retries a 429 three times and honors `Retry-After`. Keep the scaffold's `RATE_LIMIT_ERROR` handler at `maxRetries: 0` unless the endpoint needs more, or the attempts multiply.
 - **Mark reads as reads**: give each endpoint that only reads `riskLevel: 'read'` in the plugin's endpoint meta (the scaffold's `example.get` shows it). For OAuth plugins, core refreshes the token once and repeats a read that comes back 401. It leaves writes alone, because repeating one could send a request twice. If your endpoints already decide which 401s deserve a refresh, set `refreshOnUnauthorized: false` on the plugin.
@@ -11956,7 +11994,7 @@ Every plugin shares the same endpoint. You never write routing logic.
 
 Set `responseHeaders` on the HTTP response too: a few providers (Asana's `X-Hook-Secret` handshake) need them.
 
-With `multiTenancy`, a URL that names no `tenantId` doesn't fall back to the `default` tenant blindly. Corsair asks the plugin that matched which account the delivery belongs to and uses the tenant linked to it. It uses `default` only when no tenant is linked, and refuses the delivery with a 500 if the lookup itself fails.
+With `multiTenancy`, a URL that names no `tenantId` doesn't fall back to the `default` tenant blindly. Corsair asks the plugin that matched which account the delivery belongs to and uses the tenant linked to it. When several accounts are linked to it, such as two users in one Slack workspace, your handler and hooks run once for each. If one of those runs fails with a 5xx, the sender gets the 5xx and may deliver again. When the event carries an id, as Slack, Stripe and GitHub events do, the accounts that already handled it are skipped on that retry. Other events run for every account again, and a sender that times out can always deliver twice, so make hooks safe to run twice. An account with no webhook key is skipped when another one accepts the event. It uses `default` only when no tenant is linked, and refuses the delivery with a 500 if the lookup itself fails.
 
 ## What's next
 
@@ -12500,7 +12538,7 @@ Stays grey? The route isn't reachable at `/api/corsair`. Check the mount path, a
 ## What's next
 
 - [Hub setup](https://docs.corsair.dev/hub/setup.md)Create a project, copy keys, reach the green check.
-- [Add a plugin](https://docs.corsair.dev/guides/plugins.md)Browse the catalog: GitHub, Slack, Linear, and hundreds more.
+- [Add a plugin](https://docs.corsair.dev/guides/plugins.md)Browse the catalog: GitHub, Slack, Linear, and 1,000+ more.
 - [Vanilla client](https://docs.corsair.dev/adapters/client.md)Call the management API from any JS runtime.
 - [React hooks](https://docs.corsair.dev/adapters/react.md)Typed `useTenants`, `useConnectionStatus`, and friends.
 
@@ -12839,6 +12877,24 @@ export const corsair = createCorsair({
     ],
 });
 ```
+
+## What an API error contains
+
+When a provider refuses a call, Corsair throws an `ApiError` with the HTTP `status`, the provider's response `body`, and a message that includes the provider's own reason. That reason is what your `match` functions read.
+
+For 400, 401, 403, 404, 429, 500, 502 and 503, the message is the status word followed by the reason. When the provider also sends a short error code that the reason doesn't already contain, it follows in parentheses:
+
+```text
+Bad Request: insufficient balance (insufficient_balance)
+```
+
+The message is just the status word when the provider gives no reason. For any other failing status, the message is the reason alone, or `Generic Error: status: <status>; status text: <text>` when there is none.
+
+The reason is one line of at most 300 characters. Corsair replaces key-like values and the call's own credentials in it with `[redacted]`, email addresses with `[email]`, and a URL's query string with `?[redacted]` (the scheme, host and path stay). The full response stays on `error.body`. Corsair doesn't copy it into the message.
+
+When a plugin's request sets its own `errors` text for a status, that text replaces the whole message, word for word.
+
+The default handler logs the error message and a summary of the call's input (ids, numbers and flags), not the input itself.
 
 ## Error handler hierarchy
 
@@ -14853,19 +14909,21 @@ const handler = managementHandler(corsair, { basePath: "/api/corsair" });
 
 ## Routes
 
-The handler dispatches 9 read/write routes. Connect/OAuth is covered separately on the [Connect page](https://docs.corsair.dev/management/connect.md).
+The handler dispatches 11 read/write routes. Connect/OAuth is covered separately on the [Connect page](https://docs.corsair.dev/management/connect.md).
 
-| Method | Path                           | Purpose                                   |
-| ------ | ------------------------------ | ----------------------------------------- |
-| GET    | `/ok`                          | Health check, returns `{ ok: true }`      |
-| GET    | `/tenants`                     | List tenants                              |
-| POST   | `/tenants`                     | Create a tenant                           |
-| GET    | `/tenants/:id`                 | Get one tenant                            |
-| GET    | `/plugins`                     | List plugins + whether each is configured |
-| GET    | `/plugins/:id`                 | Get one plugin                            |
-| GET    | `/connection-status`           | Per-plugin OAuth status for a tenant      |
-| GET    | `/permissions/:id`             | Get a permission record                   |
-| POST   | `/permissions/lookup-by-token` | Resolve a permission by email-link token  |
+| Method | Path                           | Purpose                                      |
+| ------ | ------------------------------ | -------------------------------------------- |
+| GET    | `/ok`                          | Health check, returns `{ ok: true }`         |
+| GET    | `/tenants`                     | List tenants                                 |
+| POST   | `/tenants`                     | Create a tenant                              |
+| GET    | `/tenants/:id`                 | Get one tenant                               |
+| GET    | `/plugins`                     | List plugins + whether each is configured    |
+| GET    | `/plugins/:id`                 | Get one plugin                               |
+| GET    | `/connection-status`           | Per-plugin OAuth status for a tenant         |
+| GET    | `/permissions/:id`             | Get a permission record                      |
+| POST   | `/permissions/lookup-by-token` | Resolve a permission by email-link token     |
+| POST   | `/disconnect`                  | Remove a tenant's accounts for a plugin      |
+| POST   | `/accounts/update`             | Name an account, note it, or make it default |
 
 All routes return JSON. Errors return `{ error, message, …extra }` with a non-2xx status. See [Errors](https://docs.corsair.dev/management/handler.md#errors).
 
@@ -14934,9 +14992,53 @@ await corsair.manage.tenants.list();
 await corsair.manage.tenants.create({ id: "acme" });
 await corsair.manage.plugins.get("github");
 await corsair.manage.connectionStatus.get({ tenantId: "acme" });
+await corsair.manage.disconnect({ tenantId: "acme", plugin: "gmail", revoke: true });
+await corsair.manage.accounts.update({ tenantId: "acme", plugin: "gmail", account: "work", default: true });
 ```
 
 Every route on the HTTP handler has a matching `manage.*` method with the same shape.
+
+## Accounts
+
+A tenant can connect more than one account for a plugin, such as a work and a personal Gmail.
+
+### Disconnect
+
+`disconnect` takes `plugin`, `tenantId`, and an optional `account` (row id, provider id, label, name, or short name). Without `account`, it removes every account the tenant has for the plugin, with their stored entities and events. It returns `{ ok: true, disconnected }`, where `disconnected` is `false` when there was nothing to remove, including when `account` matches no account. A label or short name that fits more than one account is refused with `400`.
+
+Pass `revoke: true` to also end the grant at the provider. After the delete commits, Corsair POSTs each removed account's refresh token (or its access token when there is no refresh token) to the plugin's `oauthConfig.revokeUrl`, as RFC 7009 describes. Corsair knows Google's endpoint, so Google plugins need no setting. Plugins with neither a revocation endpoint nor a `revokeAccount` hook (below) only disconnect.
+
+For a revocation endpoint, Corsair skips the revoke while another account in the tenant is, or could be, signed in as the same login, since some providers end the grant for the whole login. Revoking is best effort, never throws, and needs a `kek` to read the stored tokens: without one, the call only disconnects. When accounts were removed and a `kek` is set, the result gains a `revoke` object counting each removed account:
+
+| Field     | Meaning                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------ |
+| `revoked` | The provider ended the grant                                                                                       |
+| `shared`  | Not sent: another account is, or could be, signed in as that login (an account whose login is unknown counts here) |
+| `failed`  | Sent and refused, or no answer: the grant may still stand                                                          |
+| `noToken` | No stored token to send                                                                                            |
+
+A provider whose sign-out isn't an RFC 7009 endpoint gets a `revokeAccount` hook on its plugin instead, such as HighLevel, whose Marketplace requires an app to call its Uninstall API on disconnect. Corsair runs the hook for each account before deleting it, with the key the plugin's `keyBuilder` returns for that account, so a managed or OAuth token is refreshed first, as for any call. A hook that throws or takes longer than 15 seconds counts as `failed`, and the account is removed either way. Core doesn't run the same-login check for a hook: each hook decides for itself whether to leave an account as `shared`. Without `account`, an account connected while the hooks run is removed without being signed out.
+
+### Name, note, and default
+
+`accounts.update` takes `plugin`, `tenantId`, `account` (row id, provider id, label, name, or short name), and at least one of:
+
+| Field     | Type             | Effect                                                                                                                   |
+| --------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `name`    | `string \| null` | A name `{ as }` picks the account by, up to 60 characters on one line. `null` or `""` clears it.                         |
+| `note`    | `string \| null` | What agents should know when choosing the account, up to 280 characters. Line breaks are kept. `null` or `""` clears it. |
+| `default` | `boolean`        | `true` makes it the default and clears the default on the tenant's other accounts of the plugin. `false` removes it.     |
+
+A call that changes something and names no account goes to the default. A read that names no account among several is still refused, default or not. A name that another account of the plugin already answers to is refused with `409 name_taken`. Names, notes, and the default are sealed with the account's credentials, so setting them needs a `kek`. A reconnect of the same login keeps them.
+
+It returns the account as it now reads:
+
+```json
+{
+  "ok": true,
+  "account": { "id": "…", "ref": "you@example.com", "label": "Account 1", "name": "work", "isDefault": true }
+}
+```
 
 ## Errors
 
@@ -14951,10 +15053,11 @@ Errors come back as JSON in this flat shape:
 
 In-process `corsair.manage.*` calls throw errors with `status`, `code`, `message`, and `extra` fields, the same shape HTTP clients surface as [`CorsairClientError`](https://docs.corsair.dev/adapters/client.md#error-handling). Common codes you'll see from the management routes:
 
-| Status | `error`       | When                                       |
-| ------ | ------------- | ------------------------------------------ |
-| 400    | `bad_request` | Missing or invalid request body / params   |
-| 404    | `not_found`   | Tenant / plugin / permission lookup misses |
+| Status | `error`       | When                                                                                                        |
+| ------ | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| 400    | `bad_request` | Missing or invalid request body / params, or an account label or short name that fits more than one account |
+| 404    | `not_found`   | Tenant / plugin / permission lookup misses, or `accounts.update` names no known account                     |
+| 409    | `name_taken`  | `accounts.update` name already picks another account                                                        |
 
 Connect-route codes are documented on the [Connect page](https://docs.corsair.dev/management/connect.md#errors).
 
@@ -14991,7 +15094,7 @@ If you only run agents server-side, you don't need this. Keep using `corsair.sla
 
 ## The pieces
 
-- [Handler](https://docs.corsair.dev/management/handler.md): The 9 management routes, options, and error shapes. Mounting lives under Adapters.
+- [Handler](https://docs.corsair.dev/management/handler.md): The 11 management routes, options, and error shapes. Mounting lives under Adapters.
 
 * [Vanilla client](https://docs.corsair.dev/adapters/client.md): `createCorsairClient`, a typed fetch wrapper. Works in any JS runtime.
 
