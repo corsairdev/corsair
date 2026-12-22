@@ -6,7 +6,15 @@ description: "Read and write a Splitwise account: groups, friends, expenses, com
 
 Use **Splitwise** through Corsair: one client, typed API calls.
 
-Create a personal key on your app's details page at https://secure.splitwise.com/apps, or use an OAuth access token. Send it as a Bearer token. Registering an app needs an active Splitwise Pro subscription (as of 11-2026).
+Three ways to connect:
+
+- **`managed`**: people sign in with their Splitwise account through Corsair Hub, which holds the Splitwise app. They don't need Splitwise Pro. It needs a Hub project with Splitwise enabled.
+- **`oauth_2`**: the same sign-in with your own [Splitwise app](https://secure.splitwise.com/apps). With Hub, set its callback URL to `https://auth.corsair.dev/oauth/callback`.
+- **`api_key`** (the default): a personal key from your app's details page, for your own account.
+
+Registering a Splitwise app needs an active Splitwise Pro subscription (as of 12-2026). Splitwise has no scopes, so a sign-in gives access to the whole account. Its access tokens don't expire. If Splitwise refuses one, the person signs in again. Disconnecting in Corsair deletes the token here. Splitwise has no call to revoke it, so people end the access themselves with "Revoke permission" on their [Splitwise apps page](https://secure.splitwise.com/apps).
+
+If the app owner's Pro subscription lapses, everyone signed in through that app loses access until it is renewed.
 
 Things to know before you write:
 
@@ -15,7 +23,7 @@ Things to know before you write:
 - **Updates replace shares.** Passing `users` to `expenses.update` replaces every share on the expense. The schema requires `cost` alongside it.
 - **Splitting.** `expenses.create` takes either `split_equally: true` with a `group_id`, or a `users` list whose paid and owed amounts add up to `cost` in whole cents. Amounts take at most two decimal places. Both are checked before the request.
 - **Writes that reach people are destructive.** Adding friends or group members invites them by email, and creating or editing an expense or commenting notifies the people on it. `friends.add`, `friends.addMany`, `groups.create`, `groups.addUser`, `expenses.create`, `expenses.update` and `comments.create` are `destructive`.
-- **Errors.** HTTP failures are core's `ApiError`. `describeSplitwiseError` reads the message out of either error body, and `isNotLoggedIn` spots the 401 for a missing or revoked key.
+- **Errors.** HTTP failures are core's `ApiError`. `describeSplitwiseError` reads the message out of either error body, and `isNotLoggedIn` spots the 401 for a missing or revoked key. With `managed` or `oauth_2`, a refused sign-in throws core's `AuthMissingError` instead, on reads and writes alike, and the person has to sign in again.
 - **Categories.** An expense must use a subcategory from `categories.list`; a parent category is rejected by the API.
 - **Rate limits.** Splitwise answers 429 when you exceed them and does not publish the exact limits. Core retries a 429 up to three times, honouring `Retry-After`.
 - **Reads only are replayed.** A 5xx is retried for a read. `expenses.create` is not idempotent, so a failed write is returned rather than sent again.
@@ -58,7 +66,9 @@ import { splitwise } from '@corsair-dev/splitwise';
 
 export const corsair = createCorsair({
 	plugins: [
-		splitwise(),
+		splitwise({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -76,15 +86,41 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
 
-Store the Splitwise API key before the first call: `pnpm corsair setup --plugin=splitwise --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+No setup required. Corsair hosts the OAuth app for **Splitwise** — your tenants connect through Hub when they sign in.
+
+```ts
+splitwise({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the Splitwise credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 splitwise()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Splitwise OAuth app.
+
+```ts
+splitwise({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>
