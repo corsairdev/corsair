@@ -1,0 +1,165 @@
+---
+title: "Xata API: Backups"
+sidebarTitle: "Backups"
+description: "Xata API reference for Backups: 3 `xata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xata API reference](/plugins/xata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`backups.get`
+
+Get project backup by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.backups.get({ organization_id: 'org_123', project_id: 'project_123', backup_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `backup_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `branchID` | `string` | Yes | — |
+| `earliestRestore` | `string \| null` | No | — |
+| `latestRestore` | `string \| null` | No | — |
+| `description` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`backups.list`
+
+List project backups.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.backups.list({ organization_id: 'org_123', project_id: 'project_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="backups full type">
+
+```text
+{
+  id: string,
+  branchID: string,
+  description: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`backups.restore`
+
+Restore a backup into a new billable branch. The source branch remains unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.backups.restore({
+	organization_id: 'org_123',
+	project_id: 'project_123',
+	branch_id: 'branch_123',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `branch_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  scaleToZero?: {
+    enabled: boolean,
+    inactivityPeriodMinutes: number
+  },
+  backupConfiguration?: {
+    retentionPeriod?: number,
+    backupTime?: string
+  },
+  configuration?: {
+    region: string,
+    storage?: number,
+    instanceType: string,
+    image: string,
+    replicas: number,
+    postgresConfigurationParameters?: Record<string, any>,
+    preloadLibraries?: string[]
+  },
+  targetTime?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `publicAccess` | `boolean \| null` | No | — |
+| `parentID` | `string \| null` | No | — |
+| `backupsEnabled` | `boolean \| null` | No | — |
+| `configuration` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+

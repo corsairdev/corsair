@@ -1,0 +1,447 @@
+---
+title: "Xata API: Organizations"
+sidebarTitle: "Organizations"
+description: "Xata API reference for Organizations: 11 `xata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xata API reference](/plugins/xata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`organizations.create`
+
+Create a new organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.xata.api.organizations.create({
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## createKey
+
+`organizations.createKey`
+
+Issue an organization API key. Save the token from this response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.organizations.createKey({
+	organization_id: 'org_123',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  expiry?: string | null,
+  scopes?: string[],
+  projects?: string[],
+  branches?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id: string,
+  name: string,
+  preview?: string | null,
+  scopes?: string[] | null,
+  projects?: string[] | null,
+  branches?: string[] | null,
+  expiry?: string | null,
+  token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteKeys
+
+`organizations.deleteKeys`
+
+Bulk delete API Keys for an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.organizations.deleteKeys({
+	organization_id: 'org_123',
+	body: {
+		ids: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`organizations.get`
+
+Get organization details.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.organizations.get({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## getLimits
+
+`organizations.getLimits`
+
+Get organization resource limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.organizations.getLimits({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  maxDescriptionLength: number | string,
+  maxBranchesPerProject: number | string,
+  maxInstancesPerBranch: number | string,
+  minInstancesPerBranch: number | string,
+  maxAllowedInstanceType: number | string,
+  maxBranchesPerHour: number | string,
+  maxStorageGBPerBranch: number | string
+}& {
+  maxProjects: number | string,
+  maxProjectsPerHour: number | string,
+  maxBranchesPerOrg: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## keys
+
+`organizations.keys`
+
+List API Keys for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.organizations.keys({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  id: string,
+  name: string,
+  preview?: string | null,
+  scopes?: string[] | null,
+  projects?: string[] | null,
+  branches?: string[] | null,
+  expiry?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## limits
+
+`organizations.limits`
+
+Get project resource limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.organizations.limits({ organization_id: 'org_123', project_id: 'project_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxBranchesPerProject` | `number \| string` | Yes | — |
+| `maxInstancesPerBranch` | `number \| string` | Yes | — |
+| `max_branches` | `number \| string` | Yes | — |
+| `max_instances` | `number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`organizations.list`
+
+Get list of organizations.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.organizations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## membershipLimits
+
+`organizations.membershipLimits`
+
+Get organization membership limits.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.organizations.membershipLimits({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxMembers` | `number \| string` | Yes | — |
+| `maxInvites` | `number \| string` | Yes | — |
+
+
+
+---
+
+## requestDeletion
+
+`organizations.requestDeletion`
+
+Request deletion only after removing active projects. Xata cancels the subscription immediately, collects outstanding invoices after a grace period, then deletes the organization asynchronously.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.organizations.requestDeletion({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output:** `null \| Record<string, any>`
+
+
+---
+
+## update
+
+`organizations.update`
+
+Update organization details.
+
+**Risk:** `write`
+
+```ts
+await corsair.xata.api.organizations.update({ organization_id: 'org_123', name: 'Acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
