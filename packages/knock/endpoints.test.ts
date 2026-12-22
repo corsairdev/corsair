@@ -184,6 +184,25 @@ it('surfaces partial success without replaying messages', async () => {
 	await expect(call(c.id, c.args)).rejects.toThrow('Partial batch');
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+it('accepts nullable identify and schedule fields', () => {
+	expect(
+		endpointSchemas['users.identify'].input.safeParse({
+			user_id: '123',
+			body: { email: null },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['users.bulkIdentify'].input.safeParse({
+			body: { users: [{ id: 'abc', email: null }] },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['schedules.update'].input.safeParse({
+			body: { schedule_ids: ['abc'], ending_at: null },
+		}).success,
+	).toBe(true);
+	expect(endpointMeta['audiences.listMembers'].riskLevel).toBe('read');
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'users.list')!;
 	const content = {

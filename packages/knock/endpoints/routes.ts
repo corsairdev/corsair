@@ -275,7 +275,7 @@ export const routes = {
 	'audiences.listMembers': {
 		method: 'GET',
 		path: '/v1/audiences/{key}/members',
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'List members.',
 		empty: false,
 	},

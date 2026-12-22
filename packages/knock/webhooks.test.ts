@@ -24,7 +24,7 @@ it.each(Object.entries(events))(
 			type: event,
 			data: {
 				message_id: 'msg_1',
-				workflow_run_id: 'run_1',
+				source: { workflow_run_id: 'run_1' },
 				text: 'sensitive',
 			},
 		});

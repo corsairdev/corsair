@@ -87,6 +87,7 @@ function parse(body: unknown) {
 				x?.data?.message?.id ??
 				(x?.type?.startsWith('message.') ? x?.data?.id : undefined),
 			workflowRunId:
+				x?.data?.source?.workflow_run_id ??
 				x?.data?.workflow_run_id ??
 				x?.data?.workflow_run?.id ??
 				(x?.type?.startsWith('workflow_run.') ? x?.data?.id : undefined),
