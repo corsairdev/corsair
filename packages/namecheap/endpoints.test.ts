@@ -151,18 +151,17 @@ it.each(cases)(
 			} else expected.set(k, String(v));
 		}
 		expected.sort();
-		url.searchParams.sort();
-		expect([...url.searchParams]).toEqual([...expected]);
+		expect(url.search).toBe('');
+		const actual = new URLSearchParams(String(init?.body));
+		actual.sort();
+		expect([...actual]).toEqual([...expected]);
 		expect(init).toMatchObject({
 			method: c.method,
 			redirect: 'manual',
 			credentials: 'omit',
 		});
-		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
-		);
 		const h = new Headers(init?.headers);
-		expect(h.get('Content-Type')).toBe(null);
+		expect(h.get('Content-Type')).toBe('application/x-www-form-urlencoded');
 		expect(h.get('Authorization')).toBeNull();
 		expect(h.get('Accept')).toBe('application/xml');
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
@@ -238,7 +237,7 @@ it('requires an explicit mail mode when replacing the zone', async () => {
 	expect(mock).not.toHaveBeenCalled();
 	mock.mockResolvedValueOnce(new Response(String(c.response)));
 	await call(c.id, { ...payload, EmailType: 'MX' });
-	const q = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	const q = new URLSearchParams(String(mock.mock.calls[0]![1]?.body));
 	expect(q.get('EmailType')).toBe('MX');
 	expect(q.get('MXPref1')).toBe('10');
 });
@@ -287,7 +286,7 @@ it('sends every replacement email rule and accepts premium and multi-domain fiel
 		...c.args,
 		additionalRules: [{ MailBox: 'second', ForwardTo: 'admin@example.org' }],
 	});
-	const query = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	const query = new URLSearchParams(String(mock.mock.calls[0]![1]?.body));
 	expect(query.get('MailBox2')).toBe('second');
 	expect(query.get('ForwardTo2')).toBe('admin@example.org');
 	expect(
@@ -313,7 +312,7 @@ it('distinguishes an explicit clear from an incomplete rule and skips undefined 
 	await expect(call(c.id, domain)).rejects.toThrow();
 	mock.mockResolvedValueOnce(new Response(String(c.response)));
 	await call(c.id, { ...domain, clearAll: true });
-	const q = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	const q = new URLSearchParams(String(mock.mock.calls[0]![1]?.body));
 	expect(q.has('clearAll')).toBe(false);
 	expect(q.has('MailBox1')).toBe(false);
 	expect(q.has('ForwardTo1')).toBe(false);
@@ -332,7 +331,7 @@ it('distinguishes an explicit clear from an incomplete rule and skips undefined 
 			},
 		],
 	});
-	const params = new URL(String(mock.mock.calls[1]![0])).searchParams;
+	const params = new URLSearchParams(String(mock.mock.calls[1]![1]?.body));
 	expect(params.has('TTL1')).toBe(false);
 	expect(params.has('MXPref1')).toBe(false);
 });
@@ -393,7 +392,7 @@ it('preserves a TXT record containing a reset link and a verification template i
 		],
 	});
 	expect(
-		new URL(String(mock.mock.calls[1]![0])).searchParams.get('Address1'),
+		new URLSearchParams(String(mock.mock.calls[1]![1]?.body)).get('Address1'),
 	).toBe(content);
 });
 
@@ -411,4 +410,99 @@ it('retains customer-defined XML fields outside credential paths', async () => {
 		authorization: 'three',
 		webhook_url: 'four',
 	});
+});
+
+it('posts company contacts and registry attributes only in the body', async () => {
+	const ex = cases.find((x) => x.id === 'domains.setContacts')!;
+	mock.mockResolvedValueOnce(reply(ex.response, 200));
+	await call(ex.id, {
+		...ex.args,
+		RegistrantOrganizationName: 'Example Co',
+		AdminPhoneExt: '4',
+		TechFax: '+1.2025550100',
+		AuxBillingAddress2: 'A',
+		RegistrantNexus: 'C11',
+		RegistrantPurpose: 'P1',
+		IdnCode: 'de',
+	});
+	const [url, init] = mock.mock.calls[0]!;
+	expect(String(url)).toBe('https://api.namecheap.com/xml.response');
+	expect(init?.method).toBe('POST');
+	const form = new URLSearchParams(String(init?.body));
+	expect(form.get('RegistrantOrganizationName')).toBe('Example Co');
+	expect(form.get('RegistrantPurpose')).toBe('P1');
+	expect(form.get('ApiKey')).toBe(key);
+});
+it('encodes special transfer codes with the vendor prefix', async () => {
+	const ex = cases.find((x) => x.id === 'transfer.create')!;
+	mock.mockResolvedValueOnce(reply(ex.response, 200));
+	await call(ex.id, { ...ex.args, EPPCode: 'test&+' });
+	expect(
+		new URLSearchParams(String(mock.mock.calls[0]![1]?.body)).get('EPPCode'),
+	).toBe('base64:' + Buffer.from('test&+').toString('base64'));
+});
+it.each(['5050900', '5019169', '3050900'])(
+	'warns about ambiguous paid XML errors %s',
+	async (code) => {
+		const ex = cases.find((x) => x.id === 'domains.create')!;
+		mock.mockResolvedValueOnce(
+			new Response(
+				'<ApiResponse Status="ERROR"><Errors><Error Number="' +
+					code +
+					'">error</Error></Errors></ApiResponse>',
+			),
+		);
+		await expect(call(ex.id, ex.args)).rejects.toThrow('Check the outcome');
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+it.each(['Registered', 'IsSuccess'])(
+	'rejects a false %s in an OK envelope',
+	async (field) => {
+		const ex = cases.find((x) => x.id === 'domains.create')!;
+		mock.mockResolvedValueOnce(
+			new Response(
+				'<ApiResponse Status="OK"><CommandResponse Type="namecheap.domains.create"><DomainCreateResult ' +
+					field +
+					'="false"/></CommandResponse></ApiResponse>',
+			),
+		);
+		await expect(call(ex.id, ex.args)).rejects.toBeInstanceOf(ApiError);
+	},
+);
+it('accepts the TTL and MX preference strings returned by getHosts', () => {
+	expect(
+		endpointSchemas['dns.setHosts'].input.safeParse({
+			SLD: 'example',
+			TLD: 'org',
+			EmailType: 'MX',
+			records: [
+				{
+					HostName: '@',
+					RecordType: 'MX',
+					Address: 'mail.example.org',
+					TTL: '1800',
+					MXPref: '10',
+				},
+			],
+		}).success,
+	).toBe(true);
+});
+it('uses the sandbox only when configured', async () => {
+	const sandbox = createCorsair({
+		plugins: [
+			namecheap({
+				key,
+				apiUser: 'exampleuser',
+				clientIp: '192.0.2.1',
+				sandbox: true,
+			}),
+		],
+	});
+	const ex = cases.find((x) => x.id === 'users.getBalances')!;
+	mock.mockResolvedValueOnce(reply(ex.response, 200));
+	await sandbox.namecheap.api.users.getBalances({});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://api.sandbox.namecheap.com/xml.response',
+	);
 });

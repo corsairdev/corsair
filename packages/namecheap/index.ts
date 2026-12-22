@@ -24,6 +24,8 @@ export type NamecheapPluginOptions = {
 	key?: string;
 	apiUser?: string;
 	clientIp?: string;
+	/** Use separate sandbox credentials and a sandbox allowlisted IPv4 address. */
+	sandbox?: boolean;
 	hooks?: NamecheapPlugin<NamecheapPluginOptions>['hooks'];
 
 	errorHandlers?: CorsairErrorHandler;
@@ -115,7 +117,12 @@ export function namecheap<const T extends NamecheapPluginOptions>(
 				(fallback ? options.key?.trim() : undefined);
 			if (!key || /[^\x21-\x7e]/.test(key))
 				throw new AuthMissingError('namecheap', 'api_key');
-			return JSON.stringify({ key, apiUser, clientIp });
+			return JSON.stringify({
+				key,
+				apiUser,
+				clientIp,
+				...(options.sandbox ? { sandbox: true } : {}),
+			});
 		},
 	};
 }

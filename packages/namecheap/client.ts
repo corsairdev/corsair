@@ -269,10 +269,18 @@ export async function send(
 		delete fields[name];
 		return encodeURIComponent(String(value));
 	});
-	const connection: { key: string; apiUser: string; clientIp: string } =
-		JSON.parse(key);
+	const connection: {
+		key: string;
+		apiUser: string;
+		clientIp: string;
+		sandbox?: boolean;
+	} = JSON.parse(key);
 	key = connection.key;
-	const url = new URL('https://api.namecheap.com' + target);
+	const url = new URL(
+		(connection.sandbox
+			? 'https://api.sandbox.namecheap.com'
+			: 'https://api.namecheap.com') + target,
+	);
 	const headers = new Headers({ Accept: 'application/json' });
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('namecheap', 'api_key');
@@ -280,6 +288,15 @@ export async function send(
 	if (!isIPv4(connection.clientIp))
 		throw new Error('Invalid Namecheap client IP');
 	headers.set('Accept', 'application/xml');
+	headers.set('Content-Type', 'application/x-www-form-urlencoded');
+	const form = new URLSearchParams();
+	if (
+		id === 'transfer.create' &&
+		typeof fields.EPPCode === 'string' &&
+		!fields.EPPCode.startsWith('base64:') &&
+		/[^a-zA-Z0-9]/.test(fields.EPPCode)
+	)
+		fields.EPPCode = 'base64:' + Buffer.from(fields.EPPCode).toString('base64');
 	for (const [k, v] of Object.entries({
 		ApiKey: key,
 		ApiUser: connection.apiUser,
@@ -287,30 +304,26 @@ export async function send(
 		ClientIp: connection.clientIp,
 		Command: command,
 	}))
-		url.searchParams.set(k, v);
+		form.set(k, v);
 	if (Array.isArray(fields.records)) {
 		fields.records.forEach((record, i) => {
 			for (const [name, value] of Object.entries(record))
-				if (value !== undefined)
-					url.searchParams.set(name + (i + 1), String(value));
+				if (value !== undefined) form.set(name + (i + 1), String(value));
 		});
 		fields.records = undefined;
 	}
 	if (id === 'dns.setEmailForwarding') fields.clearAll = undefined;
 	if (Array.isArray(fields.additionalRules)) {
 		fields.additionalRules.forEach((pair, i) => {
-			url.searchParams.set('MailBox' + (i + 2), pair.MailBox);
-			url.searchParams.set('ForwardTo' + (i + 2), pair.ForwardTo);
+			form.set('MailBox' + (i + 2), pair.MailBox);
+			form.set('ForwardTo' + (i + 2), pair.ForwardTo);
 		});
 		fields.additionalRules = undefined;
 	}
-	const body = fields.body;
-	fields.body = undefined;
-	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
 		for (const item of Array.isArray(value) ? value : [value])
-			url.searchParams.append(
+			form.append(
 				k,
 				typeof item === 'object' ? JSON.stringify(item) : String(item),
 			);
@@ -320,7 +333,7 @@ export async function send(
 		response = await fetch(url.toString(), {
 			method,
 			headers,
-			body: body === undefined ? undefined : JSON.stringify(body),
+			body: form.toString(),
 			redirect: 'manual',
 			credentials: 'omit',
 			signal: AbortSignal.timeout(60000),
@@ -359,6 +372,10 @@ export async function send(
 	try {
 		const text = await read(response);
 		if (/<ApiResponse\b[^>]*\bStatus=["']ERROR["']/i.test(text)) {
+			const uncertain =
+				route.riskLevel !== 'read' &&
+				(/^(?:5\d{6}|3050900)$/.test(errorCode(text).trim()) ||
+					/unknown exception/i.test(text));
 			const status =
 				/<Error\b[^>]*Number=["'](?:10111|10101|10171|10174)\d+/i.test(text)
 					? 401
@@ -366,10 +383,34 @@ export async function send(
 			throw new ApiError(
 				{ method, url: id },
 				{ status, ok: false, statusText: 'Rejected', url: id, body: undefined },
-				'Namecheap rejected ' + id + ' (HTTP 200)' + errorCode(text),
+				'Namecheap rejected ' +
+					id +
+					' (HTTP 200)' +
+					errorCode(text) +
+					(uncertain ? '. Check the outcome before retrying.' : ''),
 			);
 		}
-		return parseXML(text, command, result);
+		const parsed = parseXML(text, command, result);
+		if (
+			parsed.items.some((item) =>
+				Object.entries(item.attributes).some(
+					([field, value]) =>
+						/^(?:Registered|IsSuccess)$/i.test(field) && /^false$/i.test(value),
+				),
+			)
+		)
+			throw new ApiError(
+				{ method, url: id },
+				{
+					status: 400,
+					ok: false,
+					statusText: 'Rejected',
+					url: id,
+					body: undefined,
+				},
+				'Namecheap rejected ' + id + ' (HTTP 200)',
+			);
+		return parsed;
 	} catch (error) {
 		if (error instanceof ApiError || error instanceof RangeError) throw error;
 		return undefined;
