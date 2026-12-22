@@ -15,7 +15,7 @@ pnpm add @corsair-dev/duffel
 | `accommodation.get` | `duffel.api.accommodation.get` | `read` | Get accommodation. |
 | `accommodation.list` | `duffel.api.accommodation.list` | `read` | List accommodation. |
 | `accommodation.suggest` | `duffel.api.accommodation.suggest` | `read` | Search for accommodation suggestions. |
-| `accommodationLoyaltyProgrammes.listLoyaltyProgrammes` | `duffel.api.accommodationLoyaltyProgrammes.listLoyaltyProgrammes` | `read` | List loyalty programmes. |
+| `accommodationLoyaltyProgrammes.list` | `duffel.api.accommodationLoyaltyProgrammes.list` | `read` | List loyalty programmes. |
 | `accommodationReviews.list` | `duffel.api.accommodationReviews.list` | `read` | Get accommodation reviews. |
 | `aircraft.get` | `duffel.api.aircraft.get` | `read` | Get a single aircraft. |
 | `aircraft.list` | `duffel.api.aircraft.list` | `read` | List aircraft. |
@@ -54,13 +54,13 @@ pnpm add @corsair-dev/duffel
 | `customerUserGroups.update` | `duffel.api.customerUserGroups.update` | `destructive` | Update a single customer user group. |
 | `customerUsers.create` | `duffel.api.customerUsers.create` | `destructive` | Create a Customer User. |
 | `customerUsers.get` | `duffel.api.customerUsers.get` | `read` | Get a single customer user. |
-| `customerUsers.listCustomerUser` | `duffel.api.customerUsers.listCustomerUser` | `read` | List customer users. |
+| `customerUsers.list` | `duffel.api.customerUsers.list` | `read` | List customer users. |
 | `customerUsers.update` | `duffel.api.customerUsers.update` | `destructive` | Update a single customer user. |
 | `loyaltyProgrammes.get` | `duffel.api.loyaltyProgrammes.get` | `read` | Get a single loyalty programme. |
 | `loyaltyProgrammes.list` | `duffel.api.loyaltyProgrammes.list` | `read` | List loyalty programmes. |
 | `negotiatedRates.create` | `duffel.api.negotiatedRates.create` | `destructive` | Creating a negotiated rate. |
 | `negotiatedRates.deleteNegotiatedRate` | `duffel.api.negotiatedRates.deleteNegotiatedRate` | `destructive` | Delete a negotiated rate. |
-| `negotiatedRates.getNegotiatedRate` | `duffel.api.negotiatedRates.getNegotiatedRate` | `read` | Get a negotiated rate. |
+| `negotiatedRates.get` | `duffel.api.negotiatedRates.get` | `read` | Get a negotiated rate. |
 | `negotiatedRates.list` | `duffel.api.negotiatedRates.list` | `read` | List negotiated rates. |
 | `negotiatedRates.updateNegotiatedRate` | `duffel.api.negotiatedRates.updateNegotiatedRate` | `destructive` | Update a negotiated rate. |
 | `offerRequests.create` | `duffel.api.offerRequests.create` | `read` | Search flights. Duffel charges $0.005 per excess search above the 1,500 searches per booking allowance. |
@@ -92,7 +92,7 @@ pnpm add @corsair-dev/duffel
 | `orders.updateUsers` | `duffel.api.orders.updateUsers` | `destructive` | Replace the list of users who may manage this order. |
 | `partialOfferRequests.create` | `duffel.api.partialOfferRequests.create` | `read` | Search flights. Duffel charges $0.005 per excess search above the 1,500 searches per booking allowance. |
 | `partialOfferRequests.get` | `duffel.api.partialOfferRequests.get` | `read` | Get a single partial offer request. Supply selected_partial_offer[] as a list of offer IDs in slice order. |
-| `partialOfferRequests.getPartialOfferRequestFaresById` | `duffel.api.partialOfferRequests.getPartialOfferRequestFaresById` | `read` | Get full offer fares for selected partial offers. Supply selected_partial_offer[] as a list of offer IDs in slice order. |
+| `partialOfferRequests.getFares` | `duffel.api.partialOfferRequests.getFares` | `read` | Get full offer fares for selected partial offers. Supply selected_partial_offer[] as a list of offer IDs in slice order. |
 | `payments.create` | `duffel.api.payments.create` | `destructive` | Create a payment. |
 | `payments.get` | `duffel.api.payments.get` | `read` | Get a single payment. |
 | `payments.list` | `duffel.api.payments.list` | `read` | List payments. |
@@ -102,10 +102,10 @@ pnpm add @corsair-dev/duffel
 | `search.staysSearch` | `duffel.api.search.staysSearch` | `read` | Find accommodation by location and travel dates. Use a result ID with searchResult.fetchAllRates to see available rooms and rates. |
 | `searchResult.fetchAllRates` | `duffel.api.searchResult.fetchAllRates` | `read` | Fetch all rates for a Stays search result. Use a rate ID to create a quote. |
 | `seatMaps.list` | `duffel.api.seatMaps.list` | `read` | Get seat maps. |
-| `webhookDeliveries.getWebhookDelivery` | `duffel.api.webhookDeliveries.getWebhookDelivery` | `read` | List webhook deliveries. |
 | `webhookDeliveries.getWebhookDeliveryById` | `duffel.api.webhookDeliveries.getWebhookDeliveryById` | `read` | Get a single webhook delivery. |
+| `webhookDeliveries.list` | `duffel.api.webhookDeliveries.list` | `read` | List webhook deliveries. |
 | `webhookEvents.get` | `duffel.api.webhookEvents.get` | `read` | Get a single webhook event. |
-| `webhookEvents.getWebhookEvent` | `duffel.api.webhookEvents.getWebhookEvent` | `read` | List webhook events. |
+| `webhookEvents.list` | `duffel.api.webhookEvents.list` | `read` | List webhook events. |
 | `webhookEvents.redeliver` | `duffel.api.webhookEvents.redeliver` | `destructive` | Send an event to the webhook again. This may trigger another action. |
 | `webhooks.create` | `duffel.api.webhooks.create` | `destructive` | Create a webhook. |
 | `webhooks.delete` | `duffel.api.webhooks.delete` | `destructive` | Stop delivery and remove a webhook. |
