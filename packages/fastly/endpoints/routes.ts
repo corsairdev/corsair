@@ -45,7 +45,7 @@ export const routes = {
 	'service.update': {
 		method: 'PUT',
 		path: '/service/{service_id}',
-		description: 'Update a service.',
+		description: 'Update a service name or comment.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -66,7 +66,8 @@ export const routes = {
 	'version.clone': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/clone',
-		description: 'Clone a service version.',
+		description:
+			'Clone a service version on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -115,7 +116,8 @@ export const routes = {
 	'version.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}',
-		description: 'Update a service version.',
+		description:
+			'Update a service version on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -129,7 +131,8 @@ export const routes = {
 	'domain.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/domain',
-		description: 'Add a domain name to a service.',
+		description:
+			'Add a domain name to a service on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -157,14 +160,16 @@ export const routes = {
 	'domain.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/domain/{domain_name}',
-		description: 'Update a domain.',
+		description:
+			'Update a domain on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'backend.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/backend',
-		description: 'Create a backend.',
+		description:
+			'Create a backend on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -192,14 +197,16 @@ export const routes = {
 	'backend.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/backend/{backend_name}',
-		description: 'Update a backend.',
+		description:
+			'Update a backend on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'healthcheck.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/healthcheck',
-		description: 'Create a health check.',
+		description:
+			'Create a health check on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -227,14 +234,16 @@ export const routes = {
 	'healthcheck.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/healthcheck/{healthcheck_name}',
-		description: 'Update a health check.',
+		description:
+			'Update a health check on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'cacheSettings.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/cache_settings',
-		description: 'Create a cache settings object.',
+		description:
+			'Create a cache settings object on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -262,14 +271,16 @@ export const routes = {
 	'cacheSettings.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/cache_settings/{cache_settings_name}',
-		description: 'Update a cache settings object.',
+		description:
+			'Update a cache settings object on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'gzip.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/gzip',
-		description: 'Create a gzip configuration.',
+		description:
+			'Create a gzip configuration on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -297,14 +308,16 @@ export const routes = {
 	'gzip.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/gzip/{gzip_name}',
-		description: 'Update a gzip configuration.',
+		description:
+			'Update a gzip configuration on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'requestSettings.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/request_settings',
-		description: 'Create a Request Settings object.',
+		description:
+			'Create a Request Settings object on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -332,7 +345,8 @@ export const routes = {
 	'requestSettings.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/request_settings/{request_settings_name}',
-		description: 'Update a Request Settings object.',
+		description:
+			'Update a Request Settings object on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -346,14 +360,16 @@ export const routes = {
 	'settings.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/settings',
-		description: 'Update service settings.',
+		description:
+			'Update service settings on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'pool.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/pool',
-		description: 'Create a server pool.',
+		description:
+			'Create a server pool on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -381,14 +397,16 @@ export const routes = {
 	'pool.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/pool/{pool_name}',
-		description: 'Update a server pool.',
+		description:
+			'Update a server pool on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'director.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/director',
-		description: 'Create a director.',
+		description:
+			'Create a director on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -416,14 +434,16 @@ export const routes = {
 	'director.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/director/{director_name}',
-		description: 'Update a director.',
+		description:
+			'Update a director on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'condition.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/condition',
-		description: 'Create a condition.',
+		description:
+			'Create a condition on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -451,14 +471,16 @@ export const routes = {
 	'condition.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/condition/{condition_name}',
-		description: 'Update a condition.',
+		description:
+			'Update a condition on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'dictionary.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/dictionary',
-		description: 'Create a dictionary.',
+		description:
+			'Create a dictionary on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -486,14 +508,16 @@ export const routes = {
 	'dictionary.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/dictionary/{dictionary_name}',
-		description: 'Update a dictionary.',
+		description:
+			'Update a dictionary on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'acl.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/acl',
-		description: 'Create a new ACL.',
+		description:
+			'Create a new ACL on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -521,7 +545,8 @@ export const routes = {
 	'acl.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/acl/{acl_name}',
-		description: 'Update an ACL.',
+		description:
+			'Update an ACL on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -724,7 +749,8 @@ export const routes = {
 	'directorBackend.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/director/{director_name}/backend/{backend_name}',
-		description: 'Create a director-backend relationship.',
+		description:
+			'Create a director-backend relationship on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -745,7 +771,8 @@ export const routes = {
 	'header.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/header',
-		description: 'Create a Header object.',
+		description:
+			'Create a Header object on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -773,14 +800,16 @@ export const routes = {
 	'header.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/header/{header_name}',
-		description: 'Update a Header object.',
+		description:
+			'Update a Header object on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'http3.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/http3',
-		description: 'Enable support for HTTP/3.',
+		description:
+			'Enable support for HTTP/3 on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -815,7 +844,8 @@ export const routes = {
 	'rateLimiter.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/rate-limiters',
-		description: 'Create a rate limiter.',
+		description:
+			'Create a rate limiter on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -850,7 +880,8 @@ export const routes = {
 	'resource.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/resource',
-		description: 'Create a resource link.',
+		description:
+			'Create a resource link on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -878,7 +909,8 @@ export const routes = {
 	'resource.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/resource/{id}',
-		description: 'Update a resource link.',
+		description:
+			'Update a resource link on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -941,7 +973,8 @@ export const routes = {
 	'snippet.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/snippet',
-		description: 'Create a snippet.',
+		description:
+			'Create a snippet on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -976,7 +1009,8 @@ export const routes = {
 	'snippet.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/snippet/{name}',
-		description: 'Update a versioned snippet.',
+		description:
+			'Update a versioned snippet on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1032,7 +1066,8 @@ export const routes = {
 	'vcl.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/vcl',
-		description: 'Create a custom VCL file.',
+		description:
+			'Create a custom VCL file on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1067,14 +1102,16 @@ export const routes = {
 	'vcl.setMain': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/vcl/{vcl_name}/main',
-		description: 'Set a custom VCL file as main.',
+		description:
+			'Set a custom VCL file as main on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
 	'vcl.update': {
 		method: 'PUT',
 		path: '/service/{service_id}/version/{version_id}/vcl/{vcl_name}',
-		description: 'Update a custom VCL file.',
+		description:
+			'Update a custom VCL file on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1138,7 +1175,8 @@ export const routes = {
 	'apexRedirect.create': {
 		method: 'POST',
 		path: '/service/{service_id}/version/{version_id}/apex-redirects',
-		description: 'Create an apex redirect.',
+		description:
+			'Create an apex redirect on a draft version. Activate the version separately to serve traffic.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1238,6 +1276,20 @@ export const routes = {
 		path: '/iam/v1/roles',
 		description: 'List IAM roles.',
 		riskLevel: 'read',
+		empty: false,
+	},
+	'version.changeState': {
+		method: 'PUT',
+		path: '/service/{service_id}/version/{version_id}',
+		description: 'Change deployment or lock state for a service version.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'service.updateOwnership': {
+		method: 'PUT',
+		path: '/service/{service_id}',
+		description: 'Change the customer associated with a service.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 } as const;

@@ -1,7 +1,7 @@
 ---
 title: "Fastly API: Service"
 sidebarTitle: "Service"
-description: "Fastly API reference for Service: 7 `fastly.api.*` operations with input and output types."
+description: "Fastly API reference for Service: 8 `fastly.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -54,9 +54,9 @@ await corsair.fastly.api.service.create({
 | `updated_at` | `string \| null` | No | — |
 | `comment` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
-| `customer_id` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
 | `type` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `paused` | `boolean \| number \| string \| null` | No | — |
 
 
@@ -79,7 +79,7 @@ await corsair.fastly.api.service.delete({ service_id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `service_id` | `string` | Yes | — |
+| `service_id` | `string \| number` | Yes | — |
 
 
 
@@ -109,7 +109,7 @@ await corsair.fastly.api.service.get({ service_id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `service_id` | `string` | Yes | — |
+| `service_id` | `string \| number` | Yes | — |
 
 
 
@@ -122,9 +122,9 @@ await corsair.fastly.api.service.get({ service_id: 'example' });
 | `updated_at` | `string \| null` | No | — |
 | `comment` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
-| `customer_id` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
 | `type` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `paused` | `boolean \| number \| string \| null` | No | — |
 
 
@@ -166,9 +166,9 @@ await corsair.fastly.api.service.list({ page: 1, per_page: 1 });
   updated_at?: string | null,
   comment?: string | null,
   name?: string | null,
-  customer_id?: string | null,
+  customer_id?: string | number | null,
   type?: string | null,
-  id?: string | null,
+  id?: string | number | null,
   version?: number | string | null
 }[]
 ```
@@ -194,7 +194,7 @@ await corsair.fastly.api.service.listDomains({ service_id: 'example' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `service_id` | `string` | Yes | — |
+| `service_id` | `string \| number` | Yes | — |
 
 
 
@@ -207,7 +207,7 @@ await corsair.fastly.api.service.listDomains({ service_id: 'example' });
 {
   comment?: string | null,
   name?: string | null,
-  service_id?: string | null,
+  service_id?: string | number | null,
   version?: number | string | null,
   created_at?: string | null,
   deleted_at?: string | null,
@@ -249,9 +249,9 @@ await corsair.fastly.api.service.search({ name: 'example' });
 | `updated_at` | `string \| null` | No | — |
 | `comment` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
-| `customer_id` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
 | `type` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `paused` | `boolean \| number \| string \| null` | No | — |
 
 
@@ -262,14 +262,14 @@ await corsair.fastly.api.service.search({ name: 'example' });
 
 `service.update`
 
-Update a service.
+Update a service name or comment.
 
 **Risk:** `write`
 
 ```ts
 await corsair.fastly.api.service.update({
 	service_id: 'example',
-	body: { comment: 'example', name: 'example' },
+	body: { name: 'assets' },
 });
 ```
 
@@ -277,7 +277,61 @@ await corsair.fastly.api.service.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `service_id` | `string` | Yes | — |
+| `service_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment?: string | number | boolean,
+  name?: string | number | boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `paused` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## updateOwnership
+
+`service.updateOwnership`
+
+Change the customer associated with a service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fastly.api.service.updateOwnership({
+	service_id: 'example',
+	body: { customer_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -304,9 +358,9 @@ await corsair.fastly.api.service.update({
 | `updated_at` | `string \| null` | No | — |
 | `comment` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
-| `customer_id` | `string \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
 | `type` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `paused` | `boolean \| number \| string \| null` | No | — |
 
 

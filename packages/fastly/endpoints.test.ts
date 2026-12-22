@@ -224,3 +224,54 @@ it('accepts encoded punctuation in identifiers and rejects traversal', async () 
 	}
 	throw new Error('Expected an operation with a string identifier');
 });
+
+it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
+	const c = cases.find(
+		(x) =>
+			x.risk === 'read' &&
+			x.response &&
+			typeof x.response === 'object' &&
+			!Array.isArray(x.response),
+	)!;
+	const data = {
+		...(c.response as object),
+		extraNote: 'normal notice',
+		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
+		notice: 'Your transfer code is ' + key,
+	};
+	mock.mockResolvedValueOnce(reply(data, c.status));
+	const result = JSON.stringify(await call(c.id, c.args));
+	expect(result).toContain('normal notice');
+	expect(result).not.toContain(key);
+});
+
+it('isolates version.changeState inputs from ordinary edits', () => {
+	const args = cases.find((item) => item.id === 'version.changeState')!.args;
+	expect(endpointSchemas['version.update'].input.safeParse(args).success).toBe(
+		false,
+	);
+	expect(endpointMeta['version.changeState'].riskLevel).toBe('destructive');
+});
+
+it('isolates service.updateOwnership inputs from ordinary edits', () => {
+	const args = cases.find(
+		(item) => item.id === 'service.updateOwnership',
+	)!.args;
+	expect(endpointSchemas['service.update'].input.safeParse(args).success).toBe(
+		false,
+	);
+	expect(endpointMeta['service.updateOwnership'].riskLevel).toBe('destructive');
+});
+
+const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
+	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
+);
+it.each(providerSamples)(
+	'accepts a sanitized provider sample for $id',
+	async (example) => {
+		const c = cases.find((x) => x.id === example.id)!;
+		mock.mockResolvedValueOnce(reply(example.response, c.status));
+		const value = await call(c.id, c.args);
+		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+	},
+);

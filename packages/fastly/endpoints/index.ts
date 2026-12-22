@@ -55,6 +55,7 @@ export const endpoints = {
 		list: operation('service.list'),
 		search: operation('service.search'),
 		update: operation('service.update'),
+		updateOwnership: operation('service.updateOwnership'),
 	},
 	version: {
 		activate: operation('version.activate'),
@@ -68,6 +69,7 @@ export const endpoints = {
 		lock: operation('version.lock'),
 		update: operation('version.update'),
 		validate: operation('version.validate'),
+		changeState: operation('version.changeState'),
 	},
 	domain: {
 		create: operation('domain.create'),
@@ -164,7 +166,9 @@ export const endpoints = {
 		delete: operation('contact.delete'),
 		list: operation('contact.list'),
 	},
-	content: { check: operation('content.check') },
+	content: {
+		check: operation('content.check'),
+	},
 	configStore: {
 		create: operation('configStore.create'),
 		delete: operation('configStore.delete'),
@@ -189,7 +193,9 @@ export const endpoints = {
 		update: operation('dictionaryItem.update'),
 		upsert: operation('dictionaryItem.upsert'),
 	},
-	dictionaryInfo: { get: operation('dictionaryInfo.get') },
+	dictionaryInfo: {
+		get: operation('dictionaryInfo.get'),
+	},
 	directorBackend: {
 		create: operation('directorBackend.create'),
 		delete: operation('directorBackend.delete'),
@@ -210,7 +216,9 @@ export const endpoints = {
 	imageOptimizerDefaultSettings: {
 		get: operation('imageOptimizerDefaultSettings.get'),
 	},
-	pop: { list: operation('pop.list') },
+	pop: {
+		list: operation('pop.list'),
+	},
 	rateLimiter: {
 		create: operation('rateLimiter.create'),
 		delete: operation('rateLimiter.delete'),
@@ -246,7 +254,9 @@ export const endpoints = {
 		update: operation('snippet.update'),
 		updateDynamic: operation('snippet.updateDynamic'),
 	},
-	tlsCertificates: { getBlob: operation('tlsCertificates.getBlob') },
+	tlsCertificates: {
+		getBlob: operation('tlsCertificates.getBlob'),
+	},
 	user: {
 		create: operation('user.create'),
 		delete: operation('user.delete'),
@@ -263,7 +273,9 @@ export const endpoints = {
 		setMain: operation('vcl.setMain'),
 		update: operation('vcl.update'),
 	},
-	vclDiff: { compareVersions: operation('vclDiff.compareVersions') },
+	vclDiff: {
+		compareVersions: operation('vclDiff.compareVersions'),
+	},
 	customer: {
 		delete: operation('customer.delete'),
 		get: operation('customer.get'),
