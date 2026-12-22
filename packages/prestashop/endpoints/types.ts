@@ -1,3 +1,4 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 const scalar = z.union([z.string(), z.number(), z.boolean()]);
@@ -12,6 +13,13 @@ const xmlFields = z
 		z.union([scalar, z.record(z.string().regex(/^[1-9]\d*$/), scalar)]),
 	)
 	.refine((x) => Object.keys(x).length > 0);
+function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
+	if (!value || typeof value !== 'object') return false;
+	return Object.entries(value).some(
+		([k, v]) =>
+			v !== undefined && (names.test(k) || hasSensitiveSetting(v, names)),
+	);
+}
 export const prestashopEndpointInputSchemas = {
 	'products.list': z.strictObject({
 		limit: z
@@ -25,20 +33,73 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'products.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'products.create': z.strictObject({ body: xmlFields }),
-	'products.replace': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
+	'products.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use products.createWithStatus for live settings.',
+		),
+	'products.replace': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use products.replaceWithStatus for live settings.',
+		),
+	'products.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use products.updateWithStatus for live settings.',
+		),
+	'products.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
-	'products.update': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
-	}),
-	'products.remove': z.strictObject({ id: z.number().int().positive() }),
 	'addresses.list': z.strictObject({
 		limit: z
 			.string()
@@ -51,20 +112,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'addresses.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'addresses.create': z.strictObject({ body: xmlFields }),
 	'addresses.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'addresses.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'addresses.remove': z.strictObject({ id: z.number().int().positive() }),
+	'addresses.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'carriers.list': z.strictObject({
 		limit: z
 			.string()
@@ -77,20 +164,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'carriers.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'carriers.create': z.strictObject({ body: xmlFields }),
 	'carriers.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'carriers.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'carriers.remove': z.strictObject({ id: z.number().int().positive() }),
+	'carriers.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'cartRules.list': z.strictObject({
 		limit: z
 			.string()
@@ -103,20 +216,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'cartRules.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'cartRules.create': z.strictObject({ body: xmlFields }),
 	'cartRules.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'cartRules.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'cartRules.remove': z.strictObject({ id: z.number().int().positive() }),
+	'cartRules.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'carts.list': z.strictObject({
 		limit: z
 			.string()
@@ -129,20 +268,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'carts.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'carts.create': z.strictObject({ body: xmlFields }),
 	'carts.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'carts.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'carts.remove': z.strictObject({ id: z.number().int().positive() }),
+	'carts.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'categories.list': z.strictObject({
 		limit: z
 			.string()
@@ -155,20 +320,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'categories.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'categories.create': z.strictObject({ body: xmlFields }),
 	'categories.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'categories.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'categories.remove': z.strictObject({ id: z.number().int().positive() }),
+	'categories.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'combinations.list': z.strictObject({
 		limit: z
 			.string()
@@ -181,20 +372,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'combinations.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'combinations.create': z.strictObject({ body: xmlFields }),
 	'combinations.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'combinations.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'combinations.remove': z.strictObject({ id: z.number().int().positive() }),
+	'combinations.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'contacts.list': z.strictObject({
 		limit: z
 			.string()
@@ -207,20 +424,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'contacts.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'contacts.create': z.strictObject({ body: xmlFields }),
 	'contacts.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'contacts.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'contacts.remove': z.strictObject({ id: z.number().int().positive() }),
+	'contacts.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'contentManagementSystem.list': z.strictObject({
 		limit: z
 			.string()
@@ -233,21 +476,72 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'contentManagementSystem.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'contentManagementSystem.create': z.strictObject({ body: xmlFields }),
-	'contentManagementSystem.replace': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
-	}),
-	'contentManagementSystem.update': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
-	}),
+	'contentManagementSystem.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use contentManagementSystem.createWithStatus for live settings.',
+		),
+	'contentManagementSystem.replace': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use contentManagementSystem.replaceWithStatus for live settings.',
+		),
+	'contentManagementSystem.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use contentManagementSystem.updateWithStatus for live settings.',
+		),
 	'contentManagementSystem.remove': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
 	'countries.list': z.strictObject({
 		limit: z
@@ -261,20 +555,73 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'countries.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'countries.create': z.strictObject({ body: xmlFields }),
-	'countries.replace': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
+	'countries.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use countries.createWithStatus for live settings.',
+		),
+	'countries.replace': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use countries.replaceWithStatus for live settings.',
+		),
+	'countries.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use countries.updateWithStatus for live settings.',
+		),
+	'countries.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
-	'countries.update': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
-	}),
-	'countries.remove': z.strictObject({ id: z.number().int().positive() }),
 	'currencies.list': z.strictObject({
 		limit: z
 			.string()
@@ -287,20 +634,73 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'currencies.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'currencies.create': z.strictObject({ body: xmlFields }),
-	'currencies.replace': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
+	'currencies.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use currencies.createWithStatus for live settings.',
+		),
+	'currencies.replace': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use currencies.replaceWithStatus for live settings.',
+		),
+	'currencies.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use currencies.updateWithStatus for live settings.',
+		),
+	'currencies.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
-	'currencies.update': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
-	}),
-	'currencies.remove': z.strictObject({ id: z.number().int().positive() }),
 	'customerMessages.list': z.strictObject({
 		limit: z
 			.string()
@@ -313,21 +713,45 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'customerMessages.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'customerMessages.create': z.strictObject({ body: xmlFields }),
 	'customerMessages.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'customerMessages.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'customerMessages.remove': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
 	'customerThreads.list': z.strictObject({
 		limit: z
@@ -341,20 +765,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'customerThreads.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'customerThreads.create': z.strictObject({ body: xmlFields }),
 	'customerThreads.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'customerThreads.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'customerThreads.remove': z.strictObject({ id: z.number().int().positive() }),
+	'customerThreads.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'customers.list': z.strictObject({
 		limit: z
 			.string()
@@ -367,20 +817,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'customers.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'customers.create': z.strictObject({ body: xmlFields }),
 	'customers.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'customers.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'customers.remove': z.strictObject({ id: z.number().int().positive() }),
+	'customers.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'customizations.list': z.strictObject({
 		limit: z
 			.string()
@@ -393,20 +869,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'customizations.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'customizations.create': z.strictObject({ body: xmlFields }),
 	'customizations.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'customizations.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'customizations.remove': z.strictObject({ id: z.number().int().positive() }),
+	'customizations.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'deliveries.list': z.strictObject({
 		limit: z
 			.string()
@@ -419,20 +921,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'deliveries.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'deliveries.create': z.strictObject({ body: xmlFields }),
 	'deliveries.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'deliveries.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'deliveries.remove': z.strictObject({ id: z.number().int().positive() }),
+	'deliveries.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'groups.list': z.strictObject({
 		limit: z
 			.string()
@@ -445,20 +973,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'groups.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'groups.create': z.strictObject({ body: xmlFields }),
 	'groups.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'groups.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'groups.remove': z.strictObject({ id: z.number().int().positive() }),
+	'groups.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'guests.list': z.strictObject({
 		limit: z
 			.string()
@@ -471,20 +1025,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'guests.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'guests.create': z.strictObject({ body: xmlFields }),
 	'guests.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'guests.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'guests.remove': z.strictObject({ id: z.number().int().positive() }),
+	'guests.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'imageTypes.list': z.strictObject({
 		limit: z
 			.string()
@@ -497,20 +1077,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'imageTypes.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'imageTypes.create': z.strictObject({ body: xmlFields }),
 	'imageTypes.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'imageTypes.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'imageTypes.remove': z.strictObject({ id: z.number().int().positive() }),
+	'imageTypes.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'languages.list': z.strictObject({
 		limit: z
 			.string()
@@ -523,20 +1129,73 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'languages.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'languages.create': z.strictObject({ body: xmlFields }),
-	'languages.replace': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
+	'languages.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use languages.createWithStatus for live settings.',
+		),
+	'languages.replace': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use languages.replaceWithStatus for live settings.',
+		),
+	'languages.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use languages.updateWithStatus for live settings.',
+		),
+	'languages.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
-	'languages.update': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
-	}),
-	'languages.remove': z.strictObject({ id: z.number().int().positive() }),
 	'manufacturers.list': z.strictObject({
 		limit: z
 			.string()
@@ -549,20 +1208,73 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'manufacturers.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'manufacturers.create': z.strictObject({ body: xmlFields }),
-	'manufacturers.replace': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
+	'manufacturers.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use manufacturers.createWithStatus for live settings.',
+		),
+	'manufacturers.replace': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use manufacturers.replaceWithStatus for live settings.',
+		),
+	'manufacturers.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use manufacturers.updateWithStatus for live settings.',
+		),
+	'manufacturers.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
-	'manufacturers.update': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
-	}),
-	'manufacturers.remove': z.strictObject({ id: z.number().int().positive() }),
 	'messages.list': z.strictObject({
 		limit: z
 			.string()
@@ -575,20 +1287,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'messages.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'messages.create': z.strictObject({ body: xmlFields }),
 	'messages.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'messages.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'messages.remove': z.strictObject({ id: z.number().int().positive() }),
+	'messages.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'orderCarriers.list': z.strictObject({
 		limit: z
 			.string()
@@ -601,20 +1339,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderCarriers.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderCarriers.create': z.strictObject({ body: xmlFields }),
 	'orderCarriers.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'orderCarriers.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'orderCarriers.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orderCarriers.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'orderCartRules.list': z.strictObject({
 		limit: z
 			.string()
@@ -627,20 +1391,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderCartRules.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderCartRules.create': z.strictObject({ body: xmlFields }),
 	'orderCartRules.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'orderCartRules.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'orderCartRules.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orderCartRules.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'orderDetails.list': z.strictObject({
 		limit: z
 			.string()
@@ -653,20 +1443,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderDetails.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderDetails.create': z.strictObject({ body: xmlFields }),
 	'orderDetails.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'orderDetails.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'orderDetails.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orderDetails.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'orderHistories.list': z.strictObject({
 		limit: z
 			.string()
@@ -679,20 +1495,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderHistories.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderHistories.create': z.strictObject({ body: xmlFields }),
 	'orderHistories.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'orderHistories.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'orderHistories.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orderHistories.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'orderInvoices.list': z.strictObject({
 		limit: z
 			.string()
@@ -705,20 +1547,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderInvoices.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderInvoices.create': z.strictObject({ body: xmlFields }),
 	'orderInvoices.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'orderInvoices.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'orderInvoices.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orderInvoices.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'orderReturns.list': z.strictObject({
 		limit: z
 			.string()
@@ -731,20 +1599,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderReturns.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderReturns.create': z.strictObject({ body: xmlFields }),
 	'orderReturns.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'orderReturns.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'orderReturns.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orderReturns.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'orderSlip.list': z.strictObject({
 		limit: z
 			.string()
@@ -757,20 +1651,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderSlip.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderSlip.create': z.strictObject({ body: xmlFields }),
 	'orderSlip.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'orderSlip.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'orderSlip.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orderSlip.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'orderStates.list': z.strictObject({
 		limit: z
 			.string()
@@ -783,20 +1703,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderStates.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orderStates.create': z.strictObject({ body: xmlFields }),
 	'orderStates.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'orderStates.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'orderStates.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orderStates.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'orders.list': z.strictObject({
 		limit: z
 			.string()
@@ -809,20 +1755,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orders.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'orders.create': z.strictObject({ body: xmlFields }),
 	'orders.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'orders.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'orders.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orders.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'priceRanges.list': z.strictObject({
 		limit: z
 			.string()
@@ -835,20 +1807,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'priceRanges.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'priceRanges.create': z.strictObject({ body: xmlFields }),
 	'priceRanges.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'priceRanges.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'priceRanges.remove': z.strictObject({ id: z.number().int().positive() }),
+	'priceRanges.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'productCustomizationFields.list': z.strictObject({
 		limit: z
 			.string()
@@ -861,21 +1859,45 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productCustomizationFields.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productCustomizationFields.create': z.strictObject({ body: xmlFields }),
 	'productCustomizationFields.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productCustomizationFields.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productCustomizationFields.remove': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
 	'productFeatureValues.list': z.strictObject({
 		limit: z
@@ -889,21 +1911,45 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productFeatureValues.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productFeatureValues.create': z.strictObject({ body: xmlFields }),
 	'productFeatureValues.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productFeatureValues.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productFeatureValues.remove': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
 	'productFeatures.list': z.strictObject({
 		limit: z
@@ -917,20 +1963,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productFeatures.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productFeatures.create': z.strictObject({ body: xmlFields }),
 	'productFeatures.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productFeatures.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'productFeatures.remove': z.strictObject({ id: z.number().int().positive() }),
+	'productFeatures.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'productOptionValues.list': z.strictObject({
 		limit: z
 			.string()
@@ -943,21 +2015,45 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productOptionValues.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productOptionValues.create': z.strictObject({ body: xmlFields }),
 	'productOptionValues.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productOptionValues.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productOptionValues.remove': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
 	'productOptions.list': z.strictObject({
 		limit: z
@@ -971,20 +2067,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productOptions.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productOptions.create': z.strictObject({ body: xmlFields }),
 	'productOptions.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productOptions.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'productOptions.remove': z.strictObject({ id: z.number().int().positive() }),
+	'productOptions.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'productSuppliers.list': z.strictObject({
 		limit: z
 			.string()
@@ -997,21 +2119,45 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productSuppliers.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'productSuppliers.create': z.strictObject({ body: xmlFields }),
 	'productSuppliers.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productSuppliers.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'productSuppliers.remove': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
 	'shopGroups.list': z.strictObject({
 		limit: z
@@ -1025,20 +2171,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'shopGroups.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'shopGroups.create': z.strictObject({ body: xmlFields }),
 	'shopGroups.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'shopGroups.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'shopGroups.remove': z.strictObject({ id: z.number().int().positive() }),
+	'shopGroups.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'shopUrls.list': z.strictObject({
 		limit: z
 			.string()
@@ -1051,20 +2223,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'shopUrls.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'shopUrls.create': z.strictObject({ body: xmlFields }),
 	'shopUrls.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'shopUrls.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'shopUrls.remove': z.strictObject({ id: z.number().int().positive() }),
+	'shopUrls.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'shops.list': z.strictObject({
 		limit: z
 			.string()
@@ -1077,20 +2275,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'shops.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'shops.create': z.strictObject({ body: xmlFields }),
 	'shops.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'shops.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'shops.remove': z.strictObject({ id: z.number().int().positive() }),
+	'shops.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'specificPriceRules.list': z.strictObject({
 		limit: z
 			.string()
@@ -1103,21 +2327,45 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'specificPriceRules.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'specificPriceRules.create': z.strictObject({ body: xmlFields }),
 	'specificPriceRules.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'specificPriceRules.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'specificPriceRules.remove': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
 	'specificPrices.list': z.strictObject({
 		limit: z
@@ -1131,20 +2379,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'specificPrices.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'specificPrices.create': z.strictObject({ body: xmlFields }),
 	'specificPrices.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'specificPrices.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'specificPrices.remove': z.strictObject({ id: z.number().int().positive() }),
+	'specificPrices.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'states.list': z.strictObject({
 		limit: z
 			.string()
@@ -1157,20 +2431,73 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'states.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'states.create': z.strictObject({ body: xmlFields }),
-	'states.replace': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
+	'states.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use states.createWithStatus for live settings.',
+		),
+	'states.replace': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use states.replaceWithStatus for live settings.',
+		),
+	'states.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use states.updateWithStatus for live settings.',
+		),
+	'states.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
-	'states.update': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
-	}),
-	'states.remove': z.strictObject({ id: z.number().int().positive() }),
 	'stockAvailables.list': z.strictObject({
 		limit: z
 			.string()
@@ -1183,16 +2510,34 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'stockAvailables.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'stockAvailables.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'stockAvailables.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'stockMovementReasons.list': z.strictObject({
@@ -1207,21 +2552,45 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'stockMovementReasons.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'stockMovementReasons.create': z.strictObject({ body: xmlFields }),
 	'stockMovementReasons.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'stockMovementReasons.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'stockMovementReasons.remove': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
 	'stockMovements.list': z.strictObject({
 		limit: z
@@ -1235,7 +2604,13 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'stockMovements.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
@@ -1251,7 +2626,13 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'stocks.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
@@ -1267,20 +2648,55 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'stores.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'stores.create': z.strictObject({ body: xmlFields }),
 	'stores.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'stores.update': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
+	'stores.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use stores.updateWithStatus for live settings.',
+		),
+	'stores.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
-	'stores.remove': z.strictObject({ id: z.number().int().positive() }),
 	'suppliers.list': z.strictObject({
 		limit: z
 			.string()
@@ -1293,20 +2709,73 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'suppliers.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'suppliers.create': z.strictObject({ body: xmlFields }),
-	'suppliers.replace': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
+	'suppliers.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use suppliers.createWithStatus for live settings.',
+		),
+	'suppliers.replace': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use suppliers.replaceWithStatus for live settings.',
+		),
+	'suppliers.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use suppliers.updateWithStatus for live settings.',
+		),
+	'suppliers.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 	}),
-	'suppliers.update': z.strictObject({
-		id: z.number().int().positive(),
-		body: xmlFields,
-	}),
-	'suppliers.remove': z.strictObject({ id: z.number().int().positive() }),
 	'tags.list': z.strictObject({
 		limit: z
 			.string()
@@ -1319,20 +2788,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'tags.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'tags.create': z.strictObject({ body: xmlFields }),
 	'tags.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'tags.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'tags.remove': z.strictObject({ id: z.number().int().positive() }),
+	'tags.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'taxRuleGroups.list': z.strictObject({
 		limit: z
 			.string()
@@ -1345,20 +2840,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'taxRuleGroups.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'taxRuleGroups.create': z.strictObject({ body: xmlFields }),
 	'taxRuleGroups.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'taxRuleGroups.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'taxRuleGroups.remove': z.strictObject({ id: z.number().int().positive() }),
+	'taxRuleGroups.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'taxRules.list': z.strictObject({
 		limit: z
 			.string()
@@ -1371,20 +2892,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'taxRules.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'taxRules.create': z.strictObject({ body: xmlFields }),
 	'taxRules.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'taxRules.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'taxRules.remove': z.strictObject({ id: z.number().int().positive() }),
+	'taxRules.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'taxes.list': z.strictObject({
 		limit: z
 			.string()
@@ -1397,20 +2944,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'taxes.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'taxes.create': z.strictObject({ body: xmlFields }),
 	'taxes.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'taxes.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'taxes.remove': z.strictObject({ id: z.number().int().positive() }),
+	'taxes.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'warehouses.list': z.strictObject({
 		limit: z
 			.string()
@@ -1423,17 +2996,35 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'warehouses.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'warehouses.create': z.strictObject({ body: xmlFields }),
 	'warehouses.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'warehouses.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'weightRanges.list': z.strictObject({
@@ -1448,20 +3039,46 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'weightRanges.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'weightRanges.create': z.strictObject({ body: xmlFields }),
 	'weightRanges.replace': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
 	'weightRanges.update': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'weightRanges.remove': z.strictObject({ id: z.number().int().positive() }),
+	'weightRanges.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
 	'zones.list': z.strictObject({
 		limit: z
 			.string()
@@ -1474,20 +3091,282 @@ export const prestashopEndpointInputSchemas = {
 		id_shop: z.number().int().positive().optional(),
 	}),
 	'zones.get': z.strictObject({
-		id: z.number().int().positive(),
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		language: z.number().int().positive().optional(),
 		id_shop: z.number().int().positive().optional(),
 	}),
-	'zones.create': z.strictObject({ body: xmlFields }),
-	'zones.replace': z.strictObject({
-		id: z.number().int().positive(),
+	'zones.create': z
+		.strictObject({ body: xmlFields })
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use zones.createWithStatus for live settings.',
+		),
+	'zones.replace': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use zones.replaceWithStatus for live settings.',
+		),
+	'zones.update': z
+		.strictObject({
+			id: z.union([
+				z.number().int().positive(),
+				z
+					.string()
+					.regex(/^[1-9][0-9]*$/)
+					.transform(Number),
+			]),
+			body: xmlFields,
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(active|visibility|available_for_order|show_price|on_sale|send_email|enabled|id_shop|is_guest)$/i,
+				),
+			'Use zones.updateWithStatus for live settings.',
+		),
+	'zones.remove': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+	}),
+	'products.createWithStatus': z.strictObject({ body: xmlFields }),
+	'products.replaceWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'zones.update': z.strictObject({
-		id: z.number().int().positive(),
+	'products.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
 		body: xmlFields,
 	}),
-	'zones.remove': z.strictObject({ id: z.number().int().positive() }),
+	'contentManagementSystem.createWithStatus': z.strictObject({
+		body: xmlFields,
+	}),
+	'contentManagementSystem.replaceWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'contentManagementSystem.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'countries.createWithStatus': z.strictObject({ body: xmlFields }),
+	'countries.replaceWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'countries.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'currencies.createWithStatus': z.strictObject({ body: xmlFields }),
+	'currencies.replaceWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'currencies.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'languages.createWithStatus': z.strictObject({ body: xmlFields }),
+	'languages.replaceWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'languages.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'manufacturers.createWithStatus': z.strictObject({ body: xmlFields }),
+	'manufacturers.replaceWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'manufacturers.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'states.createWithStatus': z.strictObject({ body: xmlFields }),
+	'states.replaceWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'states.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'stores.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'suppliers.createWithStatus': z.strictObject({ body: xmlFields }),
+	'suppliers.replaceWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'suppliers.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'zones.createWithStatus': z.strictObject({ body: xmlFields }),
+	'zones.replaceWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'zones.updateWithStatus': z.strictObject({
+		id: z.union([
+			z.number().int().positive(),
+			z
+				.string()
+				.regex(/^[1-9][0-9]*$/)
+				.transform(Number),
+		]),
+		body: xmlFields,
+	}),
+	'images.getProductImage': z.strictObject({
+		productId: z.number().int().positive(),
+		imageId: z.number().int().positive(),
+	}),
+	'images.addProductImage': z.strictObject({
+		productId: z.number().int().positive(),
+		body: FileInputSchema,
+	}),
 };
 export const prestashopEndpointOutputSchemas = {
 	'products.list': z.union([
@@ -4926,4 +6805,331 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'zones.remove': z.null(),
+	'products.createWithStatus': z.looseObject({
+		product: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+			reference: z.string().nullish(),
+			price: z.union([z.number(), z.string()]).nullish(),
+			quantity: z.union([z.number(), z.string()]).nullish(),
+			id_category_default: z.union([z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'products.replaceWithStatus': z.looseObject({
+		product: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+			reference: z.string().nullish(),
+			price: z.union([z.number(), z.string()]).nullish(),
+			quantity: z.union([z.number(), z.string()]).nullish(),
+			id_category_default: z.union([z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'products.updateWithStatus': z.looseObject({
+		product: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+			reference: z.string().nullish(),
+			price: z.union([z.number(), z.string()]).nullish(),
+			quantity: z.union([z.number(), z.string()]).nullish(),
+			id_category_default: z.union([z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'contentManagementSystem.createWithStatus': z.looseObject({
+		content: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'contentManagementSystem.replaceWithStatus': z.looseObject({
+		content: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'contentManagementSystem.updateWithStatus': z.looseObject({
+		content: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'countries.createWithStatus': z.looseObject({
+		country: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'countries.replaceWithStatus': z.looseObject({
+		country: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'countries.updateWithStatus': z.looseObject({
+		country: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'currencies.createWithStatus': z.looseObject({
+		currency: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'currencies.replaceWithStatus': z.looseObject({
+		currency: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'currencies.updateWithStatus': z.looseObject({
+		currency: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'languages.createWithStatus': z.looseObject({
+		language: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'languages.replaceWithStatus': z.looseObject({
+		language: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'languages.updateWithStatus': z.looseObject({
+		language: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'manufacturers.createWithStatus': z.looseObject({
+		manufacturer: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'manufacturers.replaceWithStatus': z.looseObject({
+		manufacturer: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'manufacturers.updateWithStatus': z.looseObject({
+		manufacturer: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'states.createWithStatus': z.looseObject({
+		state: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'states.replaceWithStatus': z.looseObject({
+		state: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'states.updateWithStatus': z.looseObject({
+		state: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'stores.updateWithStatus': z.looseObject({
+		store: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'suppliers.createWithStatus': z.looseObject({
+		supplier: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'suppliers.replaceWithStatus': z.looseObject({
+		supplier: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'suppliers.updateWithStatus': z.looseObject({
+		supplier: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'zones.createWithStatus': z.looseObject({
+		zone: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'zones.replaceWithStatus': z.looseObject({
+		zone: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'zones.updateWithStatus': z.looseObject({
+		zone: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'images.getProductImage': FileOutputSchema,
+	'images.addProductImage': z.union([
+		z.looseObject({
+			image: z.looseObject({ id: z.union([z.number(), z.string()]) }),
+		}),
+		z.looseObject({ id: z.union([z.number(), z.string()]) }),
+	]),
 };

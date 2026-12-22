@@ -12,7 +12,7 @@ connect:
     op: products.list
     args: {"limit": "0,1"}
 overviewNote: |
-  On PrestaShop 9.0 or later, enable the webservice in Advanced Parameters, Webservice. Create a key with GET access to products and each resource you need. Also enable POST for creates, PATCH for partial changes, PUT for replacements and DELETE for removal on each relevant resource. Set baseUrl to the storefront root, including its installation directory. Use HTTPS except on loopback. Lists return IDs by default. Pass display equal to full for records, and use limit values such as 0,20 then 20,20 for pages. Use filter[id] for one ID or a bracketed range. The shop must forward the Authorization header. Writes convert body fields to XML. Use a map of numeric language IDs for translated values. Check the resource schema on your shop for mandatory fields. PUT replaces the resource and PATCH changes selected fields. Nested associations require separate resource calls. The core webservice does not define a signed outbound webhook. Unsigned module callbacks stay out. See the [API reference](https://devdocs.prestashop-project.org/9/webservice/getting-started/).
+  On PrestaShop 9.0 or later, enable the webservice in Advanced Parameters, Webservice. Create a key with GET access to products and each resource you need. Also enable POST for creates, PATCH for partial changes, PUT for replacements and DELETE for removal on each relevant resource. Set baseUrl to the storefront root, including its installation directory. Use HTTPS except on loopback. Lists return IDs by default. Pass display equal to full for records, and use limit values such as 0,20 then 20,20 for pages. Use filter[id] for one ID or a bracketed range. The shop must forward the Authorization header. Writes convert body fields to XML. Use a map of numeric language IDs for translated values. Check the resource schema on your shop for mandatory fields. PUT replaces the resource and PATCH changes selected fields. Nested associations require separate resource calls. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. The core webservice does not define a signed outbound webhook. Unsigned module callbacks stay out. See the [API reference](https://devdocs.prestashop-project.org/9/webservice/getting-started/).
 examples:
   read:
     path: products.list
@@ -681,3 +681,63 @@ apiExamples:
     args: {"id": 1, "body": {"name": "Travel mug"}}
   zones.remove:
     args: {"id": 1}
+  products.createWithStatus:
+    args: {"body": {"price": "12.50", "reference": "SKU & 1", "name": {"1": "Travel mug"}}}
+  products.replaceWithStatus:
+    args: {"id": 1, "body": {"price": "12.50", "reference": "SKU & 1", "name": {"1": "Travel mug"}}}
+  products.updateWithStatus:
+    args: {"id": 1, "body": {"reference": "SKU & 1"}}
+  contentManagementSystem.createWithStatus:
+    args: {"body": {"meta_title": {"1": "Store"}, "link_rewrite": {"1": "travel-mug"}}}
+  contentManagementSystem.replaceWithStatus:
+    args: {"id": 1, "body": {"meta_title": {"1": "Store"}, "link_rewrite": {"1": "travel-mug"}}}
+  contentManagementSystem.updateWithStatus:
+    args: {"id": 1, "body": {"meta_title": {"1": "Store"}}}
+  countries.createWithStatus:
+    args: {"body": {"id_zone": 1, "iso_code": "GB", "contains_states": 1, "need_identification_number": 1, "display_tax_label": 1, "name": {"1": "Travel mug"}}}
+  countries.replaceWithStatus:
+    args: {"id": 1, "body": {"id_zone": 1, "iso_code": "GB", "contains_states": 1, "need_identification_number": 1, "display_tax_label": 1, "name": {"1": "Travel mug"}}}
+  countries.updateWithStatus:
+    args: {"id": 1, "body": {"id_zone": 1}}
+  currencies.createWithStatus:
+    args: {"body": {"name": "Travel mug", "iso_code": "GBP", "conversion_rate": 1}}
+  currencies.replaceWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug", "iso_code": "GBP", "conversion_rate": 1}}
+  currencies.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  languages.createWithStatus:
+    args: {"body": {"name": "Travel mug", "iso_code": "en", "date_format_lite": "Store", "date_format_full": "Store"}}
+  languages.replaceWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug", "iso_code": "en", "date_format_lite": "Store", "date_format_full": "Store"}}
+  languages.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  manufacturers.createWithStatus:
+    args: {"body": {"name": "Travel mug"}}
+  manufacturers.replaceWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  manufacturers.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  states.createWithStatus:
+    args: {"body": {"id_zone": 1, "id_country": 1, "iso_code": "en", "name": "Travel mug"}}
+  states.replaceWithStatus:
+    args: {"id": 1, "body": {"id_zone": 1, "id_country": 1, "iso_code": "en", "name": "Travel mug"}}
+  states.updateWithStatus:
+    args: {"id": 1, "body": {"id_zone": 1}}
+  stores.updateWithStatus:
+    args: {"id": 1, "body": {"id_country": 1}}
+  suppliers.createWithStatus:
+    args: {"body": {"name": "Travel mug"}}
+  suppliers.replaceWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  suppliers.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  zones.createWithStatus:
+    args: {"body": {"name": "Travel mug"}}
+  zones.replaceWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  zones.updateWithStatus:
+    args: {"id": 1, "body": {"name": "Travel mug"}}
+  images.getProductImage:
+    args: {"productId": 2, "imageId": 1}
+  images.addProductImage:
+    args: {"productId": 2, "body": {"base64": "AQID", "contentType": "image/png", "filename": "photo.png"}}

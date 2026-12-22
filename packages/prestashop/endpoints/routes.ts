@@ -18,7 +18,7 @@ export const routes = {
 		path: '/api/products',
 		riskLevel: 'write',
 		description:
-			'Create a product. Supply the writable fields from the shop schema.',
+			'Create a product. Supply the writable fields from the shop schema. Use products.createWithStatus to change live settings.',
 		empty: false,
 		resource: 'product',
 	},
@@ -27,7 +27,7 @@ export const routes = {
 		path: '/api/products/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a product. Supply the writable fields from the shop schema.',
+			'Replace a product. Supply the writable fields from the shop schema. Use products.replaceWithStatus to change live settings.',
 		empty: false,
 		resource: 'product',
 	},
@@ -36,7 +36,7 @@ export const routes = {
 		path: '/api/products/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a product. Supply the writable fields from the shop schema.',
+			'Update a product. Supply the writable fields from the shop schema. Use products.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'product',
 	},
@@ -261,7 +261,7 @@ export const routes = {
 	'categories.create': {
 		method: 'POST',
 		path: '/api/categories',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a category. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -270,7 +270,7 @@ export const routes = {
 	'categories.replace': {
 		method: 'PUT',
 		path: '/api/categories/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Replace a category. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -279,7 +279,7 @@ export const routes = {
 	'categories.update': {
 		method: 'PATCH',
 		path: '/api/categories/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update a category. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -410,7 +410,7 @@ export const routes = {
 		path: '/api/content_management_system',
 		riskLevel: 'write',
 		description:
-			'Create a content. Supply the writable fields from the shop schema.',
+			'Create a content. Supply the writable fields from the shop schema. Use contentManagementSystem.createWithStatus to change live settings.',
 		empty: false,
 		resource: 'content',
 	},
@@ -419,7 +419,7 @@ export const routes = {
 		path: '/api/content_management_system/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a content. Supply the writable fields from the shop schema.',
+			'Replace a content. Supply the writable fields from the shop schema. Use contentManagementSystem.replaceWithStatus to change live settings.',
 		empty: false,
 		resource: 'content',
 	},
@@ -428,7 +428,7 @@ export const routes = {
 		path: '/api/content_management_system/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a content. Supply the writable fields from the shop schema.',
+			'Update a content. Supply the writable fields from the shop schema. Use contentManagementSystem.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'content',
 	},
@@ -459,7 +459,7 @@ export const routes = {
 		path: '/api/countries',
 		riskLevel: 'write',
 		description:
-			'Create a country. Supply the writable fields from the shop schema.',
+			'Create a country. Supply the writable fields from the shop schema. Use countries.createWithStatus to change live settings.',
 		empty: false,
 		resource: 'country',
 	},
@@ -468,7 +468,7 @@ export const routes = {
 		path: '/api/countries/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a country. Supply the writable fields from the shop schema.',
+			'Replace a country. Supply the writable fields from the shop schema. Use countries.replaceWithStatus to change live settings.',
 		empty: false,
 		resource: 'country',
 	},
@@ -477,7 +477,7 @@ export const routes = {
 		path: '/api/countries/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a country. Supply the writable fields from the shop schema.',
+			'Update a country. Supply the writable fields from the shop schema. Use countries.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'country',
 	},
@@ -508,7 +508,7 @@ export const routes = {
 		path: '/api/currencies',
 		riskLevel: 'write',
 		description:
-			'Create a currency. Supply the writable fields from the shop schema.',
+			'Create a currency. Supply the writable fields from the shop schema. Use currencies.createWithStatus to change live settings.',
 		empty: false,
 		resource: 'currency',
 	},
@@ -517,7 +517,7 @@ export const routes = {
 		path: '/api/currencies/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a currency. Supply the writable fields from the shop schema.',
+			'Replace a currency. Supply the writable fields from the shop schema. Use currencies.replaceWithStatus to change live settings.',
 		empty: false,
 		resource: 'currency',
 	},
@@ -526,7 +526,7 @@ export const routes = {
 		path: '/api/currencies/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a currency. Supply the writable fields from the shop schema.',
+			'Update a currency. Supply the writable fields from the shop schema. Use currencies.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'currency',
 	},
@@ -949,7 +949,7 @@ export const routes = {
 		path: '/api/languages',
 		riskLevel: 'write',
 		description:
-			'Create a language. Supply the writable fields from the shop schema.',
+			'Create a language. Supply the writable fields from the shop schema. Use languages.createWithStatus to change live settings.',
 		empty: false,
 		resource: 'language',
 	},
@@ -958,7 +958,7 @@ export const routes = {
 		path: '/api/languages/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a language. Supply the writable fields from the shop schema.',
+			'Replace a language. Supply the writable fields from the shop schema. Use languages.replaceWithStatus to change live settings.',
 		empty: false,
 		resource: 'language',
 	},
@@ -967,7 +967,7 @@ export const routes = {
 		path: '/api/languages/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a language. Supply the writable fields from the shop schema.',
+			'Update a language. Supply the writable fields from the shop schema. Use languages.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'language',
 	},
@@ -998,7 +998,7 @@ export const routes = {
 		path: '/api/manufacturers',
 		riskLevel: 'write',
 		description:
-			'Create a manufacturer. Supply the writable fields from the shop schema.',
+			'Create a manufacturer. Supply the writable fields from the shop schema. Use manufacturers.createWithStatus to change live settings.',
 		empty: false,
 		resource: 'manufacturer',
 	},
@@ -1007,7 +1007,7 @@ export const routes = {
 		path: '/api/manufacturers/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a manufacturer. Supply the writable fields from the shop schema.',
+			'Replace a manufacturer. Supply the writable fields from the shop schema. Use manufacturers.replaceWithStatus to change live settings.',
 		empty: false,
 		resource: 'manufacturer',
 	},
@@ -1016,7 +1016,7 @@ export const routes = {
 		path: '/api/manufacturers/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a manufacturer. Supply the writable fields from the shop schema.',
+			'Update a manufacturer. Supply the writable fields from the shop schema. Use manufacturers.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'manufacturer',
 	},
@@ -2125,7 +2125,7 @@ export const routes = {
 		path: '/api/states',
 		riskLevel: 'write',
 		description:
-			'Create a state. Supply the writable fields from the shop schema.',
+			'Create a state. Supply the writable fields from the shop schema. Use states.createWithStatus to change live settings.',
 		empty: false,
 		resource: 'state',
 	},
@@ -2134,7 +2134,7 @@ export const routes = {
 		path: '/api/states/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a state. Supply the writable fields from the shop schema.',
+			'Replace a state. Supply the writable fields from the shop schema. Use states.replaceWithStatus to change live settings.',
 		empty: false,
 		resource: 'state',
 	},
@@ -2143,7 +2143,7 @@ export const routes = {
 		path: '/api/states/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a state. Supply the writable fields from the shop schema.',
+			'Update a state. Supply the writable fields from the shop schema. Use states.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'state',
 	},
@@ -2281,7 +2281,7 @@ export const routes = {
 	'stores.create': {
 		method: 'POST',
 		path: '/api/stores',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a store. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -2290,7 +2290,7 @@ export const routes = {
 	'stores.replace': {
 		method: 'PUT',
 		path: '/api/stores/{id}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Replace a store. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -2301,7 +2301,7 @@ export const routes = {
 		path: '/api/stores/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a store. Supply the writable fields from the shop schema.',
+			'Update a store. Supply the writable fields from the shop schema. Use stores.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'store',
 	},
@@ -2332,7 +2332,7 @@ export const routes = {
 		path: '/api/suppliers',
 		riskLevel: 'write',
 		description:
-			'Create a supplier. Supply the writable fields from the shop schema.',
+			'Create a supplier. Supply the writable fields from the shop schema. Use suppliers.createWithStatus to change live settings.',
 		empty: false,
 		resource: 'supplier',
 	},
@@ -2341,7 +2341,7 @@ export const routes = {
 		path: '/api/suppliers/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a supplier. Supply the writable fields from the shop schema.',
+			'Replace a supplier. Supply the writable fields from the shop schema. Use suppliers.replaceWithStatus to change live settings.',
 		empty: false,
 		resource: 'supplier',
 	},
@@ -2350,7 +2350,7 @@ export const routes = {
 		path: '/api/suppliers/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a supplier. Supply the writable fields from the shop schema.',
+			'Update a supplier. Supply the writable fields from the shop schema. Use suppliers.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'supplier',
 	},
@@ -2667,7 +2667,7 @@ export const routes = {
 		path: '/api/zones',
 		riskLevel: 'write',
 		description:
-			'Create a zone. Supply the writable fields from the shop schema.',
+			'Create a zone. Supply the writable fields from the shop schema. Use zones.createWithStatus to change live settings.',
 		empty: false,
 		resource: 'zone',
 	},
@@ -2676,7 +2676,7 @@ export const routes = {
 		path: '/api/zones/{id}',
 		riskLevel: 'write',
 		description:
-			'Replace a zone. Supply the writable fields from the shop schema.',
+			'Replace a zone. Supply the writable fields from the shop schema. Use zones.replaceWithStatus to change live settings.',
 		empty: false,
 		resource: 'zone',
 	},
@@ -2685,7 +2685,7 @@ export const routes = {
 		path: '/api/zones/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a zone. Supply the writable fields from the shop schema.',
+			'Update a zone. Supply the writable fields from the shop schema. Use zones.updateWithStatus to change live settings.',
 		empty: false,
 		resource: 'zone',
 	},
@@ -2696,5 +2696,272 @@ export const routes = {
 		description: 'Delete a zone.',
 		empty: false,
 		resource: 'zone',
+	},
+	'products.createWithStatus': {
+		method: 'POST',
+		path: '/api/products',
+		riskLevel: 'destructive',
+		description:
+			'Create a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'product',
+	},
+	'products.replaceWithStatus': {
+		method: 'PUT',
+		path: '/api/products/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Replace a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'product',
+	},
+	'products.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/products/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a product. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'product',
+	},
+	'contentManagementSystem.createWithStatus': {
+		method: 'POST',
+		path: '/api/content_management_system',
+		riskLevel: 'destructive',
+		description:
+			'Create a content. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'content',
+	},
+	'contentManagementSystem.replaceWithStatus': {
+		method: 'PUT',
+		path: '/api/content_management_system/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Replace a content. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'content',
+	},
+	'contentManagementSystem.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/content_management_system/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a content. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'content',
+	},
+	'countries.createWithStatus': {
+		method: 'POST',
+		path: '/api/countries',
+		riskLevel: 'destructive',
+		description:
+			'Create a country. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'country',
+	},
+	'countries.replaceWithStatus': {
+		method: 'PUT',
+		path: '/api/countries/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Replace a country. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'country',
+	},
+	'countries.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/countries/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a country. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'country',
+	},
+	'currencies.createWithStatus': {
+		method: 'POST',
+		path: '/api/currencies',
+		riskLevel: 'destructive',
+		description:
+			'Create a currency. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'currency',
+	},
+	'currencies.replaceWithStatus': {
+		method: 'PUT',
+		path: '/api/currencies/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Replace a currency. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'currency',
+	},
+	'currencies.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/currencies/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a currency. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'currency',
+	},
+	'languages.createWithStatus': {
+		method: 'POST',
+		path: '/api/languages',
+		riskLevel: 'destructive',
+		description:
+			'Create a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'language',
+	},
+	'languages.replaceWithStatus': {
+		method: 'PUT',
+		path: '/api/languages/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Replace a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'language',
+	},
+	'languages.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/languages/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a language. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'language',
+	},
+	'manufacturers.createWithStatus': {
+		method: 'POST',
+		path: '/api/manufacturers',
+		riskLevel: 'destructive',
+		description:
+			'Create a manufacturer. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'manufacturer',
+	},
+	'manufacturers.replaceWithStatus': {
+		method: 'PUT',
+		path: '/api/manufacturers/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Replace a manufacturer. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'manufacturer',
+	},
+	'manufacturers.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/manufacturers/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a manufacturer. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'manufacturer',
+	},
+	'states.createWithStatus': {
+		method: 'POST',
+		path: '/api/states',
+		riskLevel: 'destructive',
+		description:
+			'Create a state. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'state',
+	},
+	'states.replaceWithStatus': {
+		method: 'PUT',
+		path: '/api/states/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Replace a state. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'state',
+	},
+	'states.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/states/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a state. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'state',
+	},
+	'stores.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/stores/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a store. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'store',
+	},
+	'suppliers.createWithStatus': {
+		method: 'POST',
+		path: '/api/suppliers',
+		riskLevel: 'destructive',
+		description:
+			'Create a supplier. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'supplier',
+	},
+	'suppliers.replaceWithStatus': {
+		method: 'PUT',
+		path: '/api/suppliers/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Replace a supplier. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'supplier',
+	},
+	'suppliers.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/suppliers/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a supplier. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'supplier',
+	},
+	'zones.createWithStatus': {
+		method: 'POST',
+		path: '/api/zones',
+		riskLevel: 'destructive',
+		description:
+			'Create a zone. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'zone',
+	},
+	'zones.replaceWithStatus': {
+		method: 'PUT',
+		path: '/api/zones/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Replace a zone. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'zone',
+	},
+	'zones.updateWithStatus': {
+		method: 'PATCH',
+		path: '/api/zones/{id}',
+		riskLevel: 'destructive',
+		description:
+			'Update a zone. Supply the writable fields from the shop schema. Allows changes to visibility, status or notifications.',
+		empty: false,
+		resource: 'zone',
+	},
+	'images.getProductImage': {
+		method: 'GET',
+		path: '/api/images/products/{productId}/{imageId}',
+		riskLevel: 'read',
+		description: 'Download a product image at its original size.',
+		empty: false,
+	},
+	'images.addProductImage': {
+		method: 'POST',
+		path: '/api/images/products/{productId}',
+		riskLevel: 'destructive',
+		description:
+			'Attach a product image that can appear immediately on the storefront.',
+		empty: false,
 	},
 } as const;

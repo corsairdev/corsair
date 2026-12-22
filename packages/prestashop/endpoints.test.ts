@@ -69,9 +69,25 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const files: Record<string, string> = {
+			'images.getProductImage': 'image/png',
+		};
+		const mime = files[c.id];
+		mock.mockResolvedValueOnce(
+			mime
+				? new Response(new Uint8Array([1, 2, 3]), {
+						headers: { 'Content-Type': mime },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
+		if (mime)
+			expect(result).toMatchObject({
+				contentBase64: 'AQID',
+				contentType: mime,
+				byteLength: 3,
+			});
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe(
@@ -86,16 +102,24 @@ it.each(cases)(
 		expect(h.get('Authorization')).toBe(
 			'Basic ' + Buffer.from(key + ':').toString('base64'),
 		);
-		expect(url.searchParams.get('output_format')).toBe('JSON');
+		expect(url.searchParams.get('output_format')).toBe(
+			c.id === 'images.getProductImage' ? null : 'JSON',
+		);
 		url.searchParams.delete('output_format');
-		expect(init?.body).toBe(expectedXml[c.id]);
+		if (c.id === 'images.addProductImage') {
+			const file = (init?.body as FormData).get('image') as File;
+			expect(file.type).toBe('image/png');
+			expect(new Uint8Array(await file.arrayBuffer())).toEqual(
+				new Uint8Array([1, 2, 3]),
+			);
+		} else expect(init?.body).toBe(expectedXml[c.id]);
 		expect([...url.searchParams]).toEqual(
 			Object.entries(c.args)
-				.filter(([k]) => k !== 'id' && k !== 'body')
+				.filter(([k]) => !['id', 'productId', 'imageId', 'body'].includes(k))
 				.map(([k, v]) => [k, String(v)]),
 		);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-		mock.mockResolvedValueOnce(new Response('invalid JSON'));
+		mock.mockResolvedValueOnce(new Response(mime ? null : 'invalid JSON'));
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		expect(mock).toHaveBeenCalledTimes(2);
 	},
@@ -157,6 +181,24 @@ it.each([
 	}).prestashop;
 	await expect(account.api.products.list({ limit: '0,1' })).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
+});
+const vendorCases: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'vendor-samples.json'), 'utf8'),
+);
+it.each(vendorCases)(
+	'checks the documented %s shape through transport',
+	async (id, value) => {
+		const c = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(reply(value, c.status));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
+it('reports an oversized response explicitly', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		new Response('{}', { headers: { 'Content-Length': '999999999' } }),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
 });
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'products.list')!;
@@ -233,4 +275,20 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
+});
+it('omits signed links and one-time codes in vendor text', async () => {
+	const c = cases.find((c) => c.id === 'products.list')!;
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				testUrl: 'https://example.org/f?X-Amz-Signature=privatevalue',
+				detail: 'Your OTP is 642398',
+			},
+			200,
+		),
+	);
+	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
+		/privatevalue|642398/,
+	);
 });

@@ -54,6 +54,9 @@ export const endpoints = {
 		replace: operation('products.replace'),
 		update: operation('products.update'),
 		remove: operation('products.remove'),
+		createWithStatus: operation('products.createWithStatus'),
+		replaceWithStatus: operation('products.replaceWithStatus'),
+		updateWithStatus: operation('products.updateWithStatus'),
 	},
 	addresses: {
 		list: operation('addresses.list'),
@@ -118,6 +121,9 @@ export const endpoints = {
 		replace: operation('contentManagementSystem.replace'),
 		update: operation('contentManagementSystem.update'),
 		remove: operation('contentManagementSystem.remove'),
+		createWithStatus: operation('contentManagementSystem.createWithStatus'),
+		replaceWithStatus: operation('contentManagementSystem.replaceWithStatus'),
+		updateWithStatus: operation('contentManagementSystem.updateWithStatus'),
 	},
 	countries: {
 		list: operation('countries.list'),
@@ -126,6 +132,9 @@ export const endpoints = {
 		replace: operation('countries.replace'),
 		update: operation('countries.update'),
 		remove: operation('countries.remove'),
+		createWithStatus: operation('countries.createWithStatus'),
+		replaceWithStatus: operation('countries.replaceWithStatus'),
+		updateWithStatus: operation('countries.updateWithStatus'),
 	},
 	currencies: {
 		list: operation('currencies.list'),
@@ -134,6 +143,9 @@ export const endpoints = {
 		replace: operation('currencies.replace'),
 		update: operation('currencies.update'),
 		remove: operation('currencies.remove'),
+		createWithStatus: operation('currencies.createWithStatus'),
+		replaceWithStatus: operation('currencies.replaceWithStatus'),
+		updateWithStatus: operation('currencies.updateWithStatus'),
 	},
 	customerMessages: {
 		list: operation('customerMessages.list'),
@@ -206,6 +218,9 @@ export const endpoints = {
 		replace: operation('languages.replace'),
 		update: operation('languages.update'),
 		remove: operation('languages.remove'),
+		createWithStatus: operation('languages.createWithStatus'),
+		replaceWithStatus: operation('languages.replaceWithStatus'),
+		updateWithStatus: operation('languages.updateWithStatus'),
 	},
 	manufacturers: {
 		list: operation('manufacturers.list'),
@@ -214,6 +229,9 @@ export const endpoints = {
 		replace: operation('manufacturers.replace'),
 		update: operation('manufacturers.update'),
 		remove: operation('manufacturers.remove'),
+		createWithStatus: operation('manufacturers.createWithStatus'),
+		replaceWithStatus: operation('manufacturers.replaceWithStatus'),
+		updateWithStatus: operation('manufacturers.updateWithStatus'),
 	},
 	messages: {
 		list: operation('messages.list'),
@@ -398,6 +416,9 @@ export const endpoints = {
 		replace: operation('states.replace'),
 		update: operation('states.update'),
 		remove: operation('states.remove'),
+		createWithStatus: operation('states.createWithStatus'),
+		replaceWithStatus: operation('states.replaceWithStatus'),
+		updateWithStatus: operation('states.updateWithStatus'),
 	},
 	stockAvailables: {
 		list: operation('stockAvailables.list'),
@@ -425,6 +446,7 @@ export const endpoints = {
 		replace: operation('stores.replace'),
 		update: operation('stores.update'),
 		remove: operation('stores.remove'),
+		updateWithStatus: operation('stores.updateWithStatus'),
 	},
 	suppliers: {
 		list: operation('suppliers.list'),
@@ -433,6 +455,9 @@ export const endpoints = {
 		replace: operation('suppliers.replace'),
 		update: operation('suppliers.update'),
 		remove: operation('suppliers.remove'),
+		createWithStatus: operation('suppliers.createWithStatus'),
+		replaceWithStatus: operation('suppliers.replaceWithStatus'),
+		updateWithStatus: operation('suppliers.updateWithStatus'),
 	},
 	tags: {
 		list: operation('tags.list'),
@@ -488,5 +513,12 @@ export const endpoints = {
 		replace: operation('zones.replace'),
 		update: operation('zones.update'),
 		remove: operation('zones.remove'),
+		createWithStatus: operation('zones.createWithStatus'),
+		replaceWithStatus: operation('zones.replaceWithStatus'),
+		updateWithStatus: operation('zones.updateWithStatus'),
+	},
+	images: {
+		getProductImage: operation('images.getProductImage'),
+		addProductImage: operation('images.addProductImage'),
 	},
 };
