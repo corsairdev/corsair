@@ -27,7 +27,9 @@ const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
 const key = randomBytes(24).toString('hex');
-const settings = { baseUrl: 'https://cd.example/argo/applications' };
+const settings = {
+	baseUrl: 'https://cd.example/argo/applications?showFavorites=false',
+};
 const plugin = argocd({
 	key,
 	...settings,
@@ -248,7 +250,7 @@ it('ignores browser query and hash while preserving a real context path', async 
 				argocd({
 					...settings,
 					key,
-					baseUrl: base + suffix + '?tab=1#/details',
+					baseUrl: base + suffix + '?view=tiles&tab=1#/details',
 				}),
 			],
 		}).argocd;
@@ -396,9 +398,16 @@ it('preserves customer text and only masks the password in named callback URLs',
 		link: 'https://example.org/?code=abc',
 		repoURL: 'https://name:pass@example.org/hook',
 	};
+	const secured = {
+		...fields,
+		kube_config: key,
+		kubeconfig: key,
+		connectionString: key,
+		connection_uri: key,
+	};
 	const data = Array.isArray(c.response)
-		? [fields]
-		: { ...(c.response as object), ...fields };
+		? [secured]
+		: { ...(c.response as object), ...secured };
 
 	mock.mockResolvedValueOnce(reply({ ...c, response: data }));
 	const result = await call(c.id, c.args);
@@ -406,6 +415,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
+	expect(JSON.stringify(item)).not.toContain(key);
 	expect(item).toMatchObject({
 		...fields,
 		repoURL: 'https://name:***@example.org/hook',
@@ -422,13 +432,6 @@ it('preserves customer text and only masks the password in named callback URLs',
 	).toContain(message);
 });
 
-it('accepts an empty account without count or items', async () => {
-	const c = cases.find((x) => x.id === 'applications.list')!;
-
-	mock.mockResolvedValueOnce(Response.json({}));
-	expect(await call(c.id, c.args)).toEqual({});
-});
-
 it('names an invalid input without echoing its contents', async () => {
 	const c = cases.find((x) => x.id === 'applications.get')!;
 	const error = await call(c.id, { ...c.args, name: { sensitive: key } }).catch(
@@ -437,3 +440,34 @@ it('names an invalid input without echoing its contents', async () => {
 	expect(String(error)).toContain('name');
 	expect(String(error)).not.toContain(key);
 });
+
+it('rejects a missing collection envelope', async () => {
+	const c = cases.find((v) => v.id === 'applications.list')!;
+
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+it('warns before retrying a disconnected write', async () => {
+	const c = cases.find((v) => v.risk === 'destructive')!;
+
+	mock.mockRejectedValueOnce(new Error('Socket disconnected'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
+});
+
+it.each(['/applications', '/api/v1'])(
+	'preserves the deployment root %s',
+	async (prefix) => {
+		const c = cases[0]!;
+		const baseUrl = 'https://example.org' + prefix;
+		const account = createCorsair({
+			plugins: [argocd({ ...settings, key, baseUrl })],
+		}).argocd;
+		mock.mockResolvedValueOnce(reply(c));
+		await account.api.session.current({});
+		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
+			prefix + c.path,
+		);
+	},
+);

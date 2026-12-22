@@ -944,32 +944,56 @@ export const argocdEndpointOutputSchemas = {
 		username: text.nullish(),
 		groups: z.array(text).nullish(),
 	}),
-	'applications.list': z.union([items(app), z.strictObject({})]),
+	'applications.list': items(app).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'applications.get': app,
 	'applications.events': events,
 	'applications.resources': tree,
-	'projects.list': z.union([items(project), z.strictObject({})]),
+	'projects.list': items(project).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'projects.get': project,
 	'projects.events': events,
-	'applicationSets.list': z.union([
-		items(z.looseObject({ metadata })),
-		z.strictObject({}),
-	]),
+	'applicationSets.list': items(z.looseObject({ metadata })).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'applicationSets.get': z.looseObject({ metadata }),
 	'applicationSets.events': events,
 	'applicationSets.resources': tree,
-	'accounts.list': z.union([items(account), z.strictObject({})]),
+	'accounts.list': items(account).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'accounts.get': account,
-	'clusters.list': z.union([
-		items(
-			z.looseObject({
-				name: text.nullish(),
-				server: text.nullish(),
-				serverVersion: text.nullish(),
-			}),
-		),
-		z.strictObject({}),
-	]),
+	'clusters.list': items(
+		z.looseObject({
+			name: text.nullish(),
+			server: text.nullish(),
+			serverVersion: text.nullish(),
+		}),
+	).refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'accounts.canI': z.looseObject({ value: text }),
 	'applications.sync': z.looseObject({
 		metadata: metadata.nullish(),
@@ -989,10 +1013,13 @@ export const argocdEndpointOutputSchemas = {
 	'applications.update': responsev1alpha1Application,
 	'applications.delete': jsonObject,
 	'applications.patch': responsev1alpha1Application,
-	'applications.listLinks': z.union([
-		responseapplicationLinksResponse,
-		z.strictObject({}),
-	]),
+	'applications.listLinks': responseapplicationLinksResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'applications.getLogs': FileOutputSchema,
 	'applications.getManifests': responserepositoryManifestResponse,
 	'applications.terminateOperation': jsonObject,
@@ -1002,18 +1029,25 @@ export const argocdEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'applications.deleteResource': jsonObject,
-	'applications.listResourceActions': z.union([
-		responseapplicationResourceActionsListResponse,
-		z.strictObject({}),
-	]),
+	'applications.listResourceActions':
+		responseapplicationResourceActionsListResponse.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'applications.runResourceAction': z.union([
 		jsonObject,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'applications.listResourceLinks': z.union([
-		responseapplicationLinksResponse,
-		z.strictObject({}),
-	]),
+	'applications.listResourceLinks': responseapplicationLinksResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'applications.revisionChartDetails': responsev1alpha1ChartDetails,
 	'applications.revisionMetadata': responsev1alpha1RevisionMetadata,
 	'applications.getOciMetadata': responsev1alpha1OCIMetadata,
@@ -1027,10 +1061,13 @@ export const argocdEndpointOutputSchemas = {
 	'applicationSets.generate':
 		responseapplicationsetApplicationSetGenerateResponse,
 	'applicationSets.delete': responseapplicationsetApplicationSetResponse,
-	'certificates.list': z.union([
-		responsev1alpha1RepositoryCertificateList,
-		z.strictObject({}),
-	]),
+	'certificates.list': responsev1alpha1RepositoryCertificateList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'certificates.create': z.union([
 		responsev1alpha1RepositoryCertificateList,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -1051,28 +1088,40 @@ export const argocdEndpointOutputSchemas = {
 		jsonObject,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'gpgkeys.list': z.union([
-		responsev1alpha1GnuPGPublicKeyList,
-		z.strictObject({}),
-	]),
+	'gpgkeys.list': responsev1alpha1GnuPGPublicKeyList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'gpgkeys.create': z.union([
 		responsegpgkeyGnuPGPublicKeyCreateResponse,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'gpgkeys.delete': jsonObject,
 	'gpgkeys.get': responsev1alpha1GnuPGPublicKey,
-	'notifications.listServices': z.union([
-		responsenotificationServiceList,
-		z.strictObject({}),
-	]),
-	'notifications.listTemplates': z.union([
-		responsenotificationTemplateList,
-		z.strictObject({}),
-	]),
-	'notifications.listTriggers': z.union([
-		responsenotificationTriggerList,
-		z.strictObject({}),
-	]),
+	'notifications.listServices': responsenotificationServiceList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'notifications.listTemplates': responsenotificationTemplateList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'notifications.listTriggers': responsenotificationTriggerList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'projects.create': z.union([
 		responsev1alpha1AppProject,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -1080,16 +1129,22 @@ export const argocdEndpointOutputSchemas = {
 	'projects.delete': jsonObject,
 	'projects.getDetailedProject': responseprojectDetailedProjectsResponse,
 	'projects.getGlobalProjects': responseprojectGlobalProjectsResponse,
-	'projects.listLinks': z.union([
-		responseapplicationLinksResponse,
-		z.strictObject({}),
-	]),
+	'projects.listLinks': responseapplicationLinksResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'projects.getSyncWindowsState': responseprojectSyncWindowsResponse,
 	'projects.update': responsev1alpha1AppProject,
-	'repositories.list': z.union([
-		responsev1alpha1RepositoryList,
-		z.strictObject({}),
-	]),
+	'repositories.list': responsev1alpha1RepositoryList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'repositories.create': z.union([
 		responsev1alpha1Repository,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -1097,26 +1152,38 @@ export const argocdEndpointOutputSchemas = {
 	'repositories.update': responsev1alpha1Repository,
 	'repositories.get': responsev1alpha1Repository,
 	'repositories.delete': jsonObject,
-	'repositories.listApps': z.union([
-		responserepositoryRepoAppsResponse,
-		z.strictObject({}),
-	]),
+	'repositories.listApps': responserepositoryRepoAppsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'repositories.getHelmCharts': responserepositoryHelmChartsResponse,
-	'repositories.listOciTags': z.union([
-		responserepositoryRefs,
-		z.strictObject({}),
-	]),
-	'repositories.listRefs': z.union([
-		responserepositoryRefs,
-		z.strictObject({}),
-	]),
+	'repositories.listOciTags': responserepositoryRefs.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'repositories.listRefs': responserepositoryRefs.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'repositories.getAppDetails': responserepositoryRepoAppDetailsResponse,
 	'settings.get': responseclusterSettings,
 	'settings.getPlugins': responseclusterSettingsPluginsResponse,
-	'writeRepositories.list': z.union([
-		responsev1alpha1RepositoryList,
-		z.strictObject({}),
-	]),
+	'writeRepositories.list': responsev1alpha1RepositoryList.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'writeRepositories.create': z.union([
 		responsev1alpha1Repository,
 		z.looseObject({ status: z.literal('accepted') }),

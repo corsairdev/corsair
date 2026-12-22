@@ -269,7 +269,8 @@ export const routes = {
 		path: '/api/v1/applications/{name}/logs',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Returns stream of log entries for the specified pod.',
+		description:
+			'Download a snapshot of application logs as a file. Optionally select a pod and container.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -303,7 +304,8 @@ export const routes = {
 		path: '/api/v1/applications/{name}/pods/{podName}/logs',
 		method: 'GET',
 		riskLevel: 'read',
-		description: 'Returns stream of log entries for the specified pod.',
+		description:
+			'Download a snapshot of log entries for the selected pod as a file.',
 		fixed: {},
 		status: 200,
 		form: false,

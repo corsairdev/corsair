@@ -19,7 +19,7 @@ const app = createCorsair({
 const result = await app.argocd.api.session.current({});
 ```
 
-Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start with `applications.list` and check the target project and namespace before a sync. Check the current operation after a timeout. A rollback requires a deployment history ID.  File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
+Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start with `applications.list` and check the target project and namespace before a sync. Check the current operation after a timeout. A rollback requires a deployment history ID.  File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. Paste the deployment root, or the Applications page with its display filters. A bare path ending in /applications or /api/v1 is treated as a server prefix.
 
 [API reference](https://argo-cd.readthedocs.io/en/stable/developer-guide/api-docs/)
 
@@ -49,10 +49,10 @@ Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start wit
 | `applications.delete` | destructive | Deletes an application. |
 | `applications.patch` | destructive | Patch patch an application. |
 | `applications.listLinks` | read | Returns the list of all application deep links. |
-| `applications.getLogs` | read | Returns stream of log entries for the specified pod. |
+| `applications.getLogs` | read | Download a snapshot of application logs as a file. Optionally select a pod and container. |
 | `applications.getManifests` | read | Returns application manifests. |
 | `applications.terminateOperation` | destructive | TerminateOperation terminates the currently running operation. |
-| `applications.getPodLogs` | read | Returns stream of log entries for the specified pod. |
+| `applications.getPodLogs` | read | Download a snapshot of log entries for the selected pod as a file. |
 | `applications.patchResource` | destructive | PatchResource patch single application resource. |
 | `applications.deleteResource` | destructive | Deletes a single application resource. |
 | `applications.listResourceActions` | read | Returns list of resource actions. |

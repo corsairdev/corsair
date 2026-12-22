@@ -325,7 +325,7 @@ await corsair.argocd.api.applications.get({ name: 'frontend', appNamespace: 'arg
 
 `applications.getLogs`
 
-Returns stream of log entries for the specified pod.
+Download a snapshot of application logs as a file. Optionally select a pod and container.
 
 **Risk:** `read`
 
@@ -526,7 +526,7 @@ await corsair.argocd.api.applications.getOciMetadata({ name: 'frontend', revisio
 
 `applications.getPodLogs`
 
-Returns stream of log entries for the specified pod.
+Download a snapshot of log entries for the selected pod as a file.
 
 **Risk:** `read`
 
@@ -636,64 +636,66 @@ await corsair.argocd.api.applications.list({ appNamespace: 'argocd' });
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
-  items?: {
-    metadata: {
-      name: string,
+  metadata: {
+    name: string,
+    namespace?: string | null,
+    uid?: string | null,
+    creationTimestamp?: string | null
+  },
+  spec?: {
+    project?: string | null,
+    destination?: {
+      name?: string | null,
       namespace?: string | null,
-      uid?: string | null,
-      creationTimestamp?: string | null
-    },
-    spec?: {
-      project?: string | null,
-      destination?: {
-        name?: string | null,
-        namespace?: string | null,
-        server?: string | null
-      } | null
+      server?: string | null
+    } | null
+  } | null,
+  status?: {
+    health?: {
+      status?: string | null
     } | null,
-    status?: {
+    sync?: {
+      status?: string | null,
+      revision?: string | null
+    } | null,
+    resources?: {
+      name?: string | null,
+      kind?: string | null,
+      namespace?: string | null,
+      group?: string | null,
+      version?: string | null,
       health?: {
         status?: string | null
       } | null,
-      sync?: {
-        status?: string | null,
-        revision?: string | null
-      } | null,
-      resources?: {
-        name?: string | null,
-        kind?: string | null,
-        namespace?: string | null,
-        group?: string | null,
-        version?: string | null,
-        health?: {
-          status?: string | null
-        } | null,
-        status?: string | null
-      }[] | null,
-      history?: {
-        id?: string | number | null,
-        revision?: string | null,
-        deployedAt?: string | null
-      }[] | null,
-      operationState?: {
-        phase?: string | null,
-        startedAt?: string | null,
-        finishedAt?: string | null
-      } | null
+      status?: string | null
+    }[] | null,
+    history?: {
+      id?: string | number | null,
+      revision?: string | null,
+      deployedAt?: string | null
+    }[] | null,
+    operationState?: {
+      phase?: string | null,
+      startedAt?: string | null,
+      finishedAt?: string | null
     } | null
-  }[] | null
-} | {
-}
+  } | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -720,19 +722,12 @@ await corsair.argocd.api.applications.listLinks({ name: 'frontend' });
 
 
 
-**Output:** `object`
+**Output**
 
-<AccordionGroup>
-<Accordion title="Output full type">
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, JsonValue>[] \| null` | No | — |
 
-```text
-{
-  items?: Record<string, JsonValue>[] | null
-} | {
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
@@ -764,19 +759,12 @@ await corsair.argocd.api.applications.listResourceActions({ name: 'frontend' });
 
 
 
-**Output:** `object`
+**Output**
 
-<AccordionGroup>
-<Accordion title="Output full type">
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `Record<string, JsonValue>[] \| null` | No | — |
 
-```text
-{
-  actions?: Record<string, JsonValue>[] | null
-} | {
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
@@ -808,19 +796,12 @@ await corsair.argocd.api.applications.listResourceLinks({ name: 'frontend' });
 
 
 
-**Output:** `object`
+**Output**
 
-<AccordionGroup>
-<Accordion title="Output full type">
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `Record<string, JsonValue>[] \| null` | No | — |
 
-```text
-{
-  items?: Record<string, JsonValue>[] | null
-} | {
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---

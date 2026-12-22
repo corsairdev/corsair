@@ -74,9 +74,14 @@ function server(raw: string) {
 			))
 	)
 		throw new Error('Invalid server URL');
-	const path = url.pathname
-		.replace(/\/+$/, '')
-		.replace(/\/(?:applications|api\/v1(?:\/.*)?)$/, '');
+	const prefix = url.pathname.replace(/\/+$/, '');
+	const dashboard =
+		url.searchParams.has('showFavorites') ||
+		url.searchParams.has('view') ||
+		url.searchParams.has('proj') ||
+		url.searchParams.has('sync') ||
+		url.searchParams.has('health');
+	const path = dashboard ? prefix.replace(/\/applications$/, '') : prefix;
 	return url.origin + path;
 }
 
@@ -378,8 +383,15 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 		fields
 			.filter(([k, v]) => {
 				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
+				if (
+					/^(?:kube_?config|connection_?string|connection_?uri|database_?url|client_?key_?data|private_?key_?data)$/i.test(
+						k,
+					)
+				)
+					return false;
 				if (v === null || typeof v === 'boolean' || typeof v === 'number')
 					return true;
+				if (k === 'keyData' || k === 'execProviderConfig') return false;
 				if (
 					k === 'value' &&
 					(Reflect.get(value, 'sensitive') === true ||
