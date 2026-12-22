@@ -1625,9 +1625,9 @@ export const routes = {
 	'logSearches.updateLogSearch': {
 		path: '/v1/logSearches/{id}',
 		method: 'PUT',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the saved log search with the specified identifier. Use logSearches.updateScheduled for schedule.',
+			'Replace the whole saved log search. Saving without its schedule removes the scheduled alert.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -2766,7 +2766,8 @@ export const routes = {
 		path: '/v2/metricsSearches/{id}',
 		method: 'PUT',
 		riskLevel: 'write',
-		description: 'Update a metrics search page by the given identifier.',
+		description:
+			'Replace the whole metrics search. Include every setting you want to keep.',
 		fixed: {},
 		status: 200,
 		form: false,

@@ -1,3 +1,4 @@
+// Log records and monitor subtypes expose different fields at runtime.
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -1414,9 +1415,23 @@ const requestUpdatePartitionDefinition = z.looseObject({
 	routingExpression: z.string().optional(),
 });
 const requestSaveLogSearchRequest = z.looseObject({
+	queryString: z.string().optional(),
+	timeRange: jsonObject.nullish(),
+	runByReceiptTime: z.boolean().optional(),
+	name: z.string().optional(),
+	description: z.string().nullish(),
+	schedule: jsonObject.nullish(),
+
 	parentId: z.union([z.string().min(1), z.number().int()]),
 });
 const responseLogSearch = z.looseObject({
+	queryString: z.string().optional(),
+	timeRange: jsonObject.nullish(),
+	runByReceiptTime: z.boolean().optional(),
+	name: z.string().optional(),
+	description: z.string().nullish(),
+	schedule: jsonObject.nullish(),
+
 	createdAt: z.string().nullish(),
 	createdBy: z.string().nullish(),
 	modifiedAt: z.string().nullish(),
@@ -1425,10 +1440,14 @@ const responseLogSearch = z.looseObject({
 	parentId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestLogSearchDefinition = z.looseObject({
+	queryString: z.string().optional(),
+	timeRange: jsonObject.nullish(),
+	runByReceiptTime: z.boolean().optional(),
+
 	name: z.string(),
 	description: z.string().optional(),
-	schedule: jsonObject.optional(),
-	properties: z.string().optional(),
+	schedule: jsonObject.nullish(),
+	properties: z.string().nullish(),
 });
 const requestFieldName = z.looseObject({ fieldName: z.string() });
 const responseCustomField = z.looseObject({
@@ -3266,15 +3285,10 @@ export const sumologicEndpointInputSchemas = {
 			(v) => !['schedule'].some((key) => v.body && Object.hasOwn(v.body, key)),
 			{ message: 'Use logSearches.createScheduled to change schedule' },
 		),
-	'logSearches.updateLogSearch': z
-		.strictObject({
-			id: z.union([z.string().min(1), z.number().int()]),
-			body: requestLogSearchDefinition,
-		})
-		.refine(
-			(v) => !['schedule'].some((key) => v.body && Object.hasOwn(v.body, key)),
-			{ message: 'Use logSearches.updateScheduled to change schedule' },
-		),
+	'logSearches.updateLogSearch': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int()]),
+		body: requestLogSearchDefinition,
+	}),
 	'logSearches.deleteLogSearch': z.strictObject({
 		id: z.union([z.string().min(1), z.number().int()]),
 	}),
@@ -4459,7 +4473,7 @@ export const sumologicEndpointOutputSchemas = {
 			'Missing required collection',
 		),
 	'roles.get': modelGetRoleDefinitionV2,
-	'account.getOwner': z.string(),
+	'account.getOwner': z.union([z.string(), z.number()]),
 	'account.getSubdomain': modelSubdomainDefinitionResponse,
 	'account.getStatusForReport': modelUsageReportStatusResponse,
 	'account.getUsageForecast': modelUsageForecastResponse,

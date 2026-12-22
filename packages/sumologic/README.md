@@ -147,7 +147,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `partitions.decommissionPartition` | destructive | Decommission a partition with the given identifier from the organization. |
 | `partitions.cancelRetentionUpdate` | destructive | Cancel a retention update for a partition. |
 | `logSearches.createLogSearch` | write | Save the log search in the content library. Use logSearches.createScheduled for schedule. |
-| `logSearches.updateLogSearch` | write | Update the saved log search with the specified identifier. Use logSearches.updateScheduled for schedule. |
+| `logSearches.updateLogSearch` | destructive | Replace the whole saved log search. Saving without its schedule removes the scheduled alert. |
 | `logSearches.deleteLogSearch` | destructive | Delete the saved log search from the content library. |
 | `fields.create` | write | Adding a field will define it in the Fields schema allowing it to be assigned as metadata to your logs. |
 | `fields.delete` | destructive | Deleting a field does not delete historical data assigned with that field. |
@@ -231,7 +231,7 @@ The account status check reads your plan. Select the scopes you want to grant wh
 | `metricsSearches.list` | read | List all metrics search pages under the Personal folder created by the user or under folders viewable by user. |
 | `metricsSearches.create` | write | Creates a new metrics search page. |
 | `metricsSearches.get` | read | Get a metrics search page by the given identifier. |
-| `metricsSearches.update` | write | Update a metrics search page by the given identifier. |
+| `metricsSearches.update` | write | Replace the whole metrics search. Include every setting you want to keep. |
 | `metricsSearches.delete` | destructive | Delete metrics search page by the given identifier. |
 | `slos.sli` | read | Bulk fetch SLI values, error budget remaining and SLI computation status for the current compliance period. |
 | `parsers.search` | read | Search for a folder or parser in the cloud SIEM parsers library structure. |

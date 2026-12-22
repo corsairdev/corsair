@@ -10,6 +10,7 @@ import { endpointMeta, endpointSchemas } from './endpoints';
 import { sumologic } from './index';
 
 type Id = keyof typeof endpointMeta;
+// Fixtures span multiple operations and include malformed input. Each operation validates its own values.
 type Case = {
 	accept: string;
 	contentType: string | null;
@@ -298,14 +299,26 @@ it('routes privileged settings away from logSearches.createLogSearch', () => {
 	).toBe(false);
 });
 
-it('routes privileged settings away from logSearches.updateLogSearch', () => {
-	const c = cases.find((x) => x.id === 'logSearches.updateLogSearch')!;
-	expect(
-		endpointSchemas[c.id].input.safeParse({
-			...c.args,
-			body: { ...(c.args.body as object), ['schedule']: true },
-		}).success,
-	).toBe(false);
+it('preserves the scheduled alert when editing a log search', async () => {
+	const saved = {
+		name: 'Errors',
+		queryString: '_sourceCategory=api',
+		description: 'old',
+		timeRange: {
+			type: 'BeginBoundedTimeRange',
+			from: { type: 'RelativeTimeRangeBoundary', relativeTime: '-1h' },
+		},
+		schedule: { cronExpression: '0 0 * * * ?', timeZone: 'UTC' },
+	};
+	const value = (await receive('logSearches.getLogSearch', saved)) as object;
+	const changed = { ...value, description: 'new' };
+	expect(await saveBody('logSearches.updateLogSearch', changed)).toEqual({
+		...saved,
+		description: 'new',
+	});
+	expect(endpointMeta['logSearches.updateLogSearch'].riskLevel).toBe(
+		'destructive',
+	);
 });
 
 it('routes privileged settings away from dashboards.create', () => {
@@ -594,4 +607,38 @@ it('accepts a company domain or bare service host', async () => {
 	const { deployment } = await import('./client');
 	expect(deployment('https://acme.us2.sumologic.com')).toBe('us2');
 	expect(deployment('service.eu.sumologic.com')).toBe('eu');
+});
+
+it('accepts a bare regional host and numeric account owner', async () => {
+	const { deployment } = await import('./client');
+	expect(deployment('us2.sumologic.com')).toBe('us2');
+	expect(await receive('account.getOwner', 42)).toBe(42);
+});
+it('removes write-only credentials on archive destinations', async () => {
+	const id = 'dataarchiving.getDataArchivingDestination';
+	const authConfig = {
+		accessKeySecret: key,
+		password: key,
+		token: key,
+		accessKeyId: 'id',
+	};
+	const result = await receive(id, {
+		...(fixture(id).response as object),
+		authConfig,
+	});
+	expect(result).toMatchObject({ authConfig: { accessKeyId: 'id' } });
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('does not treat a proxy error as a report', async () => {
+	const c = cases.find((c) => c.reply === 'binary')!;
+	mock.mockResolvedValueOnce(new Response('<html>login</html>'));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+it('names the invalid schedule field', async () => {
+	await expect(
+		call('logSearches.updateLogSearch', {
+			id: 'id',
+			body: { name: 'x', schedule: true },
+		}),
+	).rejects.toThrow('body.schedule');
 });

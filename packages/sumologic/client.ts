@@ -20,7 +20,11 @@ export function deployment(raw: string) {
 		!match
 	)
 		throw new Error('Unknown Sumo Logic deployment');
-	return match[1] ?? 'us1';
+	const region = url.hostname.split('.')[0]!;
+	return (
+		match[1] ??
+		(/^(us2|esc|au|ca|ch|de|eu|fed|jp|kr)$/.test(region) ? region : 'us1')
+	);
 }
 
 import { ApiError } from 'corsair/http';
@@ -75,6 +79,8 @@ async function readBytes(response: Response) {
 	}
 }
 
+// Each route has its own input and response schema. The shared transport
+// handles their values as unknown until the selected schema validates them.
 export async function send(
 	resolved: string,
 	id: keyof typeof routes,
@@ -226,34 +232,14 @@ export async function send(
 	}
 	function decode(text: string) {
 		const data = JSON.parse(text);
-		if (data && typeof data === 'object') {
-			if (
-				method === 'GET' &&
-				typeof data.status === 'string' &&
-				data.status.toLowerCase() === 'failed'
-			)
-				return data;
+		// Successful records may have their own status, error and code fields.
+		if (
+			data?.ok === false &&
+			typeof data.error?.code === 'string' &&
+			Object.keys(data).every((k) => k === 'ok' || k === 'error')
+		) {
 			const code = codeOf(data);
-			if (
-				(data.success === false ||
-					data.ok === false ||
-					data.errorcode ||
-					data.errorCode ||
-					data.status === 'error' ||
-					(data.error &&
-						Object.keys(data).every((k) =>
-							[
-								'error',
-								'code',
-								'message',
-								'status',
-								'type',
-								'details',
-							].includes(k),
-						))) &&
-				code
-			)
-				throw failure(400, code);
+			if (code) throw failure(400, code);
 		}
 		return data;
 	}
@@ -326,7 +312,15 @@ export async function send(
 		) {
 			const mime = response.headers.get('Content-Type')?.split(';')[0];
 			const bytes = await readBytes(response);
-			if (format === 'binary' && !bytes.length) return;
+			if (
+				format === 'binary' &&
+				(!bytes.length ||
+					/^(text\/html|application\/(problem\+)?json)$/i.test(mime ?? '') ||
+					/^\s*(?:<html|<!doctype|\{|\[)/i.test(
+						bytes.subarray(0, 128).toString('utf8'),
+					))
+			)
+				return;
 			if (format === 'binary')
 				return toFileOutput(bytes, mime ?? 'application/octet-stream', {
 					maxBytes: 680000,
@@ -363,7 +357,8 @@ export async function send(
 }
 
 function sanitize(value: unknown, depth = 0, op = '', parent = ''): unknown {
-	if (!/^(connections|logsDataForwarding|saml)\./.test(op)) return value;
+	if (!/^(connections|logsDataForwarding|saml|dataarchiving)\./.test(op))
+		return value;
 	if (depth > 48) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value))
 		return value.map((v) => sanitize(v, depth + 1, op, parent));
@@ -372,6 +367,12 @@ function sanitize(value: unknown, depth = 0, op = '', parent = ''): unknown {
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(([field]) => {
+				if (
+					op.startsWith('dataarchiving.') &&
+					parent === 'authConfig' &&
+					['accessKeySecret', 'password', 'token'].includes(field)
+				)
+					return false;
 				if (op.startsWith('logsDataForwarding.') && field === 'secretAccessKey')
 					return false;
 				if (
