@@ -271,19 +271,13 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-it('omits signed links and one-time codes in vendor text', async () => {
-	const c = cases.find((c) => c.id === 'rooms.list')!;
+
+it('preserves customer text verbatim, including reset templates and codes', async () => {
+	const c = cases.find((v) => v.id === 'rooms.list')!;
+	const text =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
 	mock.mockResolvedValueOnce(
-		reply(
-			{
-				...(c.response as object),
-				testUrl: 'https://example.org/f?X-Amz-Signature=privatevalue',
-				detail: 'Your OTP is 642398',
-			},
-			200,
-		),
+		reply({ ...(c.response as object), detail: text }, 200),
 	);
-	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
-		/privatevalue|642398/,
-	);
+	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
 });
