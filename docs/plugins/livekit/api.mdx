@@ -61,7 +61,7 @@ await corsair.livekit.api.agents.deleteDispatch({ room: 'standup', dispatchId: '
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `room` | `string` | Yes | — |
-| `dispatchId` | `string` | Yes | — |
+| `dispatchId` | `string \| number` | Yes | — |
 
 
 
@@ -94,7 +94,7 @@ await corsair.livekit.api.agents.listDispatch({ room: 'standup' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `room` | `string` | Yes | — |
-| `dispatchId` | `string` | No | — |
+| `dispatchId` | `string \| number` | No | — |
 
 
 
@@ -123,6 +123,45 @@ await corsair.livekit.api.agents.listDispatch({ room: 'standup' });
 
 ## Egress
 
+### downloadRecording
+
+`egress.downloadRecording`
+
+Download an egress recording from its public HTTPS storage location without forwarding LiveKit credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.livekit.api.egress.downloadRecording({ egressId: 'EG_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `egressId` | `string` | Yes | — |
+| `index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
 ### list
 
 `egress.list`
@@ -141,7 +180,7 @@ await corsair.livekit.api.egress.list({ roomName: 'standup' });
 |------|------|----------|-------------|
 | `pageToken` | `object` | No | — |
 | `roomName` | `string` | No | — |
-| `egressId` | `string` | No | — |
+| `egressId` | `string \| number` | No | — |
 | `active` | `boolean` | No | — |
 
 <AccordionGroup>
@@ -348,8 +387,8 @@ await corsair.livekit.api.egress.startTrackCompositeEgress({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `roomName` | `string` | Yes | — |
-| `audioTrackId` | `string` | No | — |
-| `videoTrackId` | `string` | No | — |
+| `audioTrackId` | `string \| number` | No | — |
+| `videoTrackId` | `string \| number` | No | — |
 | `fileOutputs` | `Record<string, any>[]` | No | — |
 | `streamOutputs` | `Record<string, any>[]` | No | — |
 | `segmentOutputs` | `Record<string, any>[]` | No | — |
@@ -393,7 +432,7 @@ await corsair.livekit.api.egress.startTrackEgress({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `roomName` | `string` | Yes | — |
-| `trackId` | `string` | Yes | — |
+| `trackId` | `string \| number` | Yes | — |
 | `file` | `Record<string, any>` | No | — |
 | `websocketUrl` | `string` | No | — |
 
@@ -473,7 +512,7 @@ await corsair.livekit.api.egress.stopEgress({ egressId: 'EG_1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `egressId` | `string` | Yes | — |
+| `egressId` | `string \| number` | Yes | — |
 
 
 
@@ -507,7 +546,7 @@ await corsair.livekit.api.egress.updateLayout({ layout: 'grid', egressId: 'EG_1'
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `layout` | `string` | Yes | — |
-| `egressId` | `string` | Yes | — |
+| `egressId` | `string \| number` | Yes | — |
 
 
 
@@ -545,7 +584,7 @@ await corsair.livekit.api.egress.updateStream({
 |------|------|----------|-------------|
 | `addOutputUrls` | `string[]` | No | — |
 | `removeOutputUrls` | `string[]` | No | — |
-| `egressId` | `string` | Yes | — |
+| `egressId` | `string \| number` | Yes | — |
 
 
 
@@ -621,7 +660,7 @@ await corsair.livekit.api.ingress.delete({ ingressId: 'IN_1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ingressId` | `string` | Yes | — |
+| `ingressId` | `string \| number` | Yes | — |
 
 
 
@@ -655,7 +694,7 @@ await corsair.livekit.api.ingress.list({ roomName: 'standup' });
 |------|------|----------|-------------|
 | `pageToken` | `object` | No | — |
 | `roomName` | `string` | No | — |
-| `ingressId` | `string` | No | — |
+| `ingressId` | `string \| number` | No | — |
 
 <AccordionGroup>
 <Accordion title="pageToken full type">
@@ -720,7 +759,7 @@ await corsair.livekit.api.ingress.update({ ingressId: 'IN_1', roomName: 'standup
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ingressId` | `string` | Yes | — |
+| `ingressId` | `string \| number` | Yes | — |
 | `roomName` | `string` | No | — |
 | `name` | `string` | No | — |
 | `participantIdentity` | `string` | No | — |
@@ -988,12 +1027,52 @@ await corsair.livekit.api.participants.update({ room: 'standup', identity: 'spea
 
 `rooms.create`
 
-Create a room with optional limits and metadata.
+Create a room with optional limits and metadata. Use rooms.createWithPreset to change live settings.
 
 **Risk:** `write`
 
 ```ts
 await corsair.livekit.api.rooms.create({ name: 'standup', maxParticipants: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `emptyTimeout` | `number` | No | — |
+| `departureTimeout` | `number` | No | — |
+| `maxParticipants` | `number` | No | — |
+| `metadata` | `string` | No | — |
+| `roomPreset` | `string` | No | — |
+| `tags` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `sid` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `numParticipants` | `number \| string \| null` | No | — |
+| `creationTime` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### createWithPreset
+
+`rooms.createWithPreset`
+
+Create a room with optional limits and metadata. Allows changes to roomPreset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livekit.api.rooms.createWithPreset({ name: 'standup', maxParticipants: 10 });
 ```
 
 **Input**
@@ -1335,7 +1414,7 @@ await corsair.livekit.api.sip.createParticipant({ sipTrunkId: 'ST_1', sipCallTo:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sipTrunkId` | `string` | Yes | — |
+| `sipTrunkId` | `string \| number` | Yes | — |
 | `sipCallTo` | `string` | Yes | — |
 | `roomName` | `string` | Yes | — |
 | `participantIdentity` | `string` | No | — |
@@ -1374,7 +1453,7 @@ await corsair.livekit.api.sip.deleteDispatchRule({ sipDispatchRuleId: 'SDR_1' })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sipDispatchRuleId` | `string` | Yes | — |
+| `sipDispatchRuleId` | `string \| number` | Yes | — |
 
 
 
@@ -1406,7 +1485,7 @@ await corsair.livekit.api.sip.deleteTrunk({ sipTrunkId: 'ST_1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sipTrunkId` | `string` | Yes | — |
+| `sipTrunkId` | `string \| number` | Yes | — |
 
 
 
@@ -1436,7 +1515,7 @@ await corsair.livekit.api.sip.getInboundTrunk({ sipTrunkId: 'ST_1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sipTrunkId` | `string` | Yes | — |
+| `sipTrunkId` | `string \| number` | Yes | — |
 
 
 
@@ -1479,7 +1558,7 @@ await corsair.livekit.api.sip.getOutboundTrunk({ sipTrunkId: 'ST_1' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sipTrunkId` | `string` | Yes | — |
+| `sipTrunkId` | `string \| number` | Yes | — |
 
 
 
@@ -1533,7 +1612,7 @@ await corsair.livekit.api.sip.listDispatchRule({
 
 ```text
 {
-  afterId?: string,
+  afterId?: string | number,
   limit?: number
 }
 ```
@@ -1592,7 +1671,7 @@ await corsair.livekit.api.sip.listInboundTrunk({
 
 ```text
 {
-  afterId?: string,
+  afterId?: string | number,
   limit?: number
 }
 ```
@@ -1651,7 +1730,7 @@ await corsair.livekit.api.sip.listOutboundTrunk({
 
 ```text
 {
-  afterId?: string,
+  afterId?: string | number,
   limit?: number
 }
 ```
@@ -1729,7 +1808,7 @@ await corsair.livekit.api.sip.updateDispatchRule({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sipDispatchRuleId` | `string` | Yes | — |
+| `sipDispatchRuleId` | `string \| number` | Yes | — |
 | `update` | `Record<string, any>` | No | — |
 | `replace` | `Record<string, any>` | No | — |
 
@@ -1766,7 +1845,7 @@ await corsair.livekit.api.sip.updateInboundTrunk({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sipTrunkId` | `string` | Yes | — |
+| `sipTrunkId` | `string \| number` | Yes | — |
 | `update` | `Record<string, any>` | No | — |
 | `replace` | `Record<string, any>` | No | — |
 
@@ -1803,7 +1882,7 @@ await corsair.livekit.api.sip.updateOutboundTrunk({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sipTrunkId` | `string` | Yes | — |
+| `sipTrunkId` | `string \| number` | Yes | — |
 | `update` | `Record<string, any>` | No | — |
 | `replace` | `Record<string, any>` | No | — |
 

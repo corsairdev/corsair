@@ -15,6 +15,7 @@ pnpm add @corsair-dev/livekit
 | `agents.createDispatch` | `livekit.api.agents.createDispatch` | `destructive` | Create dispatch. |
 | `agents.deleteDispatch` | `livekit.api.agents.deleteDispatch` | `destructive` | Delete dispatch. |
 | `agents.listDispatch` | `livekit.api.agents.listDispatch` | `read` | List dispatch. |
+| `egress.downloadRecording` | `livekit.api.egress.downloadRecording` | `read` | Download an egress recording from its public HTTPS storage location without forwarding LiveKit credentials. |
 | `egress.list` | `livekit.api.egress.list` | `read` | List egress. |
 | `egress.startEgress` | `livekit.api.egress.startEgress` | `destructive` | Start egress. |
 | `egress.startParticipantEgress` | `livekit.api.egress.startParticipantEgress` | `destructive` | Start participant egress. |
@@ -35,7 +36,8 @@ pnpm add @corsair-dev/livekit
 | `participants.move` | `livekit.api.participants.move` | `destructive` | Move a participant to another room. |
 | `participants.remove` | `livekit.api.participants.remove` | `destructive` | Disconnect a participant. |
 | `participants.update` | `livekit.api.participants.update` | `destructive` | Change a participant’s name, permissions or metadata. |
-| `rooms.create` | `livekit.api.rooms.create` | `write` | Create a room with optional limits and metadata. |
+| `rooms.create` | `livekit.api.rooms.create` | `write` | Create a room with optional limits and metadata. Use rooms.createWithPreset to change live settings. |
+| `rooms.createWithPreset` | `livekit.api.rooms.createWithPreset` | `destructive` | Create a room with optional limits and metadata. Allows changes to roomPreset. |
 | `rooms.list` | `livekit.api.rooms.list` | `read` | List active rooms, optionally filtering by name. |
 | `rooms.performRpc` | `livekit.api.rooms.performRpc` | `destructive` | Invoke a participant RPC method on a compatible server. |
 | `rooms.remove` | `livekit.api.rooms.remove` | `destructive` | End a room and disconnect all participants. |
