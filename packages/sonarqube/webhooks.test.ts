@@ -77,3 +77,23 @@ it('invokes the configured event callback through core', async () => {
 	await processWebhook(app, req.headers, req.rawBody);
 	expect(after).toHaveBeenCalledTimes(1);
 });
+it('rejects forged deliveries before a caller can skip the handler', async () => {
+	const before = jest.fn((ctx, args) => ({
+		ctx,
+		args,
+		continue: false as const,
+	}));
+	const hooked = createCorsair({
+		plugins: [
+			sonarqube({
+				webhookSecret: secret,
+				webhookHooks: { analysis: { completed: { before } } },
+			}),
+		],
+	});
+	const req = delivery('analysis');
+	await processWebhook(hooked, req.headers, req.rawBody + ' ');
+	expect(before).not.toHaveBeenCalled();
+	await processWebhook(hooked, req.headers, req.rawBody);
+	expect(before).toHaveBeenCalledTimes(1);
+});

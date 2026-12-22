@@ -13,7 +13,13 @@ import { AuthMissingError } from 'corsair/core';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { SonarQubeSchema } from './schema';
-import { match, webhookContract, webhookSchemas, webhooks } from './webhooks';
+import {
+	guardHooks,
+	match,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
 
 export const sonarqubeAuthConfig = {
 	api_key: { account: ['base_url'] },
@@ -80,7 +86,7 @@ export function sonarqube<const T extends SonarQubePluginOptions>(
 		hooks: options.hooks,
 
 		endpoints,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: guardHooks(options.webhookHooks),
 		webhooks,
 		webhookSchemas,
 		pluginWebhookMatcher: match,
