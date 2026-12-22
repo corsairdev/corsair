@@ -83,6 +83,8 @@ async function once(
 	const fields = { ...args };
 	if (id === 'files.downloadByName') {
 		const value = String(fields.fileName);
+		if (value.split('/').some((part) => part === '.' || part === '..'))
+			throw new Error('Use the B2 file ID for names with dot segments');
 		if (
 			!value ||
 			value === '.' ||

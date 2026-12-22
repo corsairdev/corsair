@@ -339,15 +339,20 @@ it.each(examples)(
 	},
 );
 
-it('keeps literal dot components in B2 object names', async () => {
+it('keeps nested B2 object separators and refuses URL normalization', async () => {
+	for (const fileName of ['reports/./daily.txt', 'reports/../daily.txt'])
+		await expect(
+			call('files.downloadByName', { bucketName: 'example-bucket', fileName }),
+		).rejects.toThrow('file ID');
+	expect(mock).not.toHaveBeenCalled();
 	mock.mockResolvedValueOnce(
 		new Response('Hi', { headers: { 'Content-Type': 'text/plain' } }),
 	);
 	await call('files.downloadByName', {
 		bucketName: 'example-bucket',
-		fileName: 'reports/./daily.txt',
+		fileName: 'reports/daily #1.txt',
 	});
 	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
-		'/file/example-bucket/reports%2F.%2Fdaily.txt',
+		'/file/example-bucket/reports/daily%20%231.txt',
 	);
 });
