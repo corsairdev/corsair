@@ -229,3 +229,15 @@ it('preserves scalar map entries while removing nested credentials', async () =>
 		metadata: { env: 'prod', token: 'label', sub: { description: 'example' } },
 	});
 });
+
+it.each([
+	['ips.update', 'server'],
+	['servers.update', 'placement_group'],
+] as const)('can remove an association on %s', async (op, field) => {
+	const c = cases.find((x) => x.id === op)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(op, { ...c.args, body: { [field]: null } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		[field]: null,
+	});
+});

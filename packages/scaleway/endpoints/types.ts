@@ -215,7 +215,7 @@ export const scalewayEndpointInputSchemas = {
 			reverse: z.string().optional(),
 			type: z.enum(['unknown_iptype', 'routed_ipv4', 'routed_ipv6']).optional(),
 			tags: z.array(z.json()).optional(),
-			server: z.string().optional(),
+			server: z.string().nullish(),
 		}),
 	}),
 	'ips.delete': z.strictObject({ zone: pathId, ip: pathId }),
@@ -606,7 +606,7 @@ export const scalewayEndpointInputSchemas = {
 					name: z.string().optional(),
 				})
 				.optional(),
-			placement_group: z.string().optional(),
+			placement_group: z.string().nullish(),
 			private_nics: z.array(z.json()).optional(),
 			commercial_type: z.string().optional(),
 			admin_password_encryption_ssh_key_id: z.string().optional(),
