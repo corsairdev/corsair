@@ -13,7 +13,7 @@ Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists ever
 
 `fields.create`
 
-Create a new field.
+Adding a field will define it in the Fields schema allowing it to be assigned as metadata to your logs.
 
 **Risk:** `write`
 
@@ -47,7 +47,7 @@ await corsair.sumologic.api.fields.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `fieldName` | `string \| null` | No | — |
-| `fieldId` | `string \| null` | No | — |
+| `fieldId` | `string \| number \| null` | No | — |
 | `dataType` | `string \| null` | No | — |
 | `state` | `string \| null` | No | — |
 
@@ -59,7 +59,7 @@ await corsair.sumologic.api.fields.create({
 
 `fields.delete`
 
-Delete a custom field.
+Deleting a field does not delete historical data assigned with that field.
 
 **Risk:** `destructive`
 
@@ -71,7 +71,7 @@ await corsair.sumologic.api.fields.delete({ id: '0000000000000001' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -84,7 +84,7 @@ await corsair.sumologic.api.fields.delete({ id: '0000000000000001' });
 
 `fields.enable`
 
-Enable custom field with a specified identifier.
+Fields have to be enabled to be assigned to your data.
 
 **Risk:** `destructive`
 
@@ -96,7 +96,7 @@ await corsair.sumologic.api.fields.enable({ id: '0000000000000001' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -109,7 +109,7 @@ await corsair.sumologic.api.fields.enable({ id: '0000000000000001' });
 
 `fields.getBuiltInField`
 
-Get a built-in field.
+Get the details of a built-in field.
 
 **Risk:** `read`
 
@@ -121,7 +121,7 @@ await corsair.sumologic.api.fields.getBuiltInField({ id: '0000000000000001' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -130,7 +130,7 @@ await corsair.sumologic.api.fields.getBuiltInField({ id: '0000000000000001' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `fieldName` | `string \| null` | No | — |
-| `fieldId` | `string \| null` | No | — |
+| `fieldId` | `string \| number \| null` | No | — |
 | `dataType` | `string \| null` | No | — |
 | `state` | `string \| null` | No | — |
 
@@ -142,7 +142,7 @@ await corsair.sumologic.api.fields.getBuiltInField({ id: '0000000000000001' });
 
 `fields.getCustomField`
 
-Get a custom field.
+Get the details of a custom field.
 
 **Risk:** `read`
 
@@ -154,7 +154,7 @@ await corsair.sumologic.api.fields.getCustomField({ id: '0000000000000001' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -163,7 +163,7 @@ await corsair.sumologic.api.fields.getCustomField({ id: '0000000000000001' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `fieldName` | `string \| null` | No | — |
-| `fieldId` | `string \| null` | No | — |
+| `fieldId` | `string \| number \| null` | No | — |
 | `dataType` | `string \| null` | No | — |
 | `state` | `string \| null` | No | — |
 
@@ -175,7 +175,7 @@ await corsair.sumologic.api.fields.getCustomField({ id: '0000000000000001' });
 
 `fields.getQuota`
 
-Get capacity information.
+Every account has a limited number of fields available.
 
 **Risk:** `read`
 
@@ -201,7 +201,7 @@ await corsair.sumologic.api.fields.getQuota({});
 
 `fields.listBuiltInFields`
 
-Get a list of built-in fields.
+Built-in fields are created automatically by Sumo Logic for standard configuration purposes.
 
 **Risk:** `read`
 
@@ -224,7 +224,7 @@ await corsair.sumologic.api.fields.listBuiltInFields({});
 ```text
 {
   fieldName?: string | null,
-  fieldId?: string | null,
+  fieldId?: string | number | null,
   dataType?: string | null,
   state?: string | null
 }[] | null
@@ -240,7 +240,7 @@ await corsair.sumologic.api.fields.listBuiltInFields({});
 
 `fields.listCustomFields`
 
-Get a list of all custom fields.
+Request a list of all the custom fields configured in your account.
 
 **Risk:** `read`
 
@@ -263,7 +263,7 @@ await corsair.sumologic.api.fields.listCustomFields({});
 ```text
 {
   fieldName?: string | null,
-  fieldId?: string | null,
+  fieldId?: string | number | null,
   dataType?: string | null,
   state?: string | null
 }[] | null
@@ -279,7 +279,7 @@ await corsair.sumologic.api.fields.listCustomFields({});
 
 `fields.listDroppedFields`
 
-Get a list of dropped fields.
+Dropped fields are fields sent to Sumo Logic, but are ignored since they are not defined in your Fields schema.
 
 **Risk:** `read`
 

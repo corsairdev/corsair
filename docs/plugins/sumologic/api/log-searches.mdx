@@ -1,7 +1,7 @@
 ---
 title: "Sumo Logic API: Log Searches"
 sidebarTitle: "Log Searches"
-description: "Sumo Logic API reference for Log Searches: 9 `sumologic.api.*` operations with input and output types."
+description: "Sumo Logic API reference for Log Searches: 11 `sumologic.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists ever
 
 `logSearches.createLogSearch`
 
-Save a log search.
+Save the log search in the content library. Use logSearches.createScheduled for schedule.
 
 **Risk:** `write`
 
@@ -34,7 +34,7 @@ await corsair.sumologic.api.logSearches.createLogSearch({
 
 ```text
 {
-  parentId: string
+  parentId: string | number
 }
 ```
 </Accordion>
@@ -50,8 +50,59 @@ await corsair.sumologic.api.logSearches.createLogSearch({
 | `createdBy` | `string \| null` | No | — |
 | `modifiedAt` | `string \| null` | No | — |
 | `modifiedBy` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
-| `parentId` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createScheduled
+
+`logSearches.createScheduled`
+
+Save the log search in the content library. Can change schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.logSearches.createScheduled({
+	body: {
+		parentId: 'sample',
+		schedule: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parentId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `modifiedBy` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
 
 
 
@@ -61,7 +112,7 @@ await corsair.sumologic.api.logSearches.createLogSearch({
 
 `logSearches.deleteLogSearch`
 
-Delete the saved log search.
+Delete the saved log search from the content library.
 
 **Risk:** `destructive`
 
@@ -73,7 +124,7 @@ await corsair.sumologic.api.logSearches.deleteLogSearch({ id: '0000000000000001'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -86,7 +137,7 @@ await corsair.sumologic.api.logSearches.deleteLogSearch({ id: '0000000000000001'
 
 `logSearches.estimatedUsageByView`
 
-Gets estimated usage details per view.
+Gets the estimated volume of data, per view, that would be scanned for running a given log search for a given timerange.
 
 **Risk:** `read`
 
@@ -130,7 +181,7 @@ await corsair.sumologic.api.logSearches.estimatedUsageByView({
 
 `logSearches.getLogSearch`
 
-Get the saved log search.
+Get a saved log search from the content library by identifier.
 
 **Risk:** `read`
 
@@ -142,7 +193,7 @@ await corsair.sumologic.api.logSearches.getLogSearch({ id: '0000000000000001' })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -161,8 +212,8 @@ await corsair.sumologic.api.logSearches.getLogSearch({ id: '0000000000000001' })
 | `createdBy` | `string \| null` | No | — |
 | `modifiedAt` | `string \| null` | No | — |
 | `modifiedBy` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
-| `parentId` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="timeRange full type">
@@ -210,7 +261,7 @@ await corsair.sumologic.api.logSearches.getLogSearch({ id: '0000000000000001' })
 
 `logSearches.getLogSearchEstimatedUsage`
 
-Gets estimated usage details.
+Gets the estimated volume of data that would be scanned for a given log search in the Infrequent data tier.
 
 **Risk:** `read`
 
@@ -253,7 +304,7 @@ await corsair.sumologic.api.logSearches.getLogSearchEstimatedUsage({
 
 `logSearches.getLogSearchEstimatedUsageByMeteringType`
 
-Gets estimated usage details per metering type.
+Gets the estimated volume of data, per metering type, that would be scanned for running a given log search for a given timerange.
 
 **Risk:** `read`
 
@@ -297,7 +348,7 @@ await corsair.sumologic.api.logSearches.getLogSearchEstimatedUsageByMeteringType
 
 `logSearches.getLogSearchEstimatedUsageByTier`
 
-Gets Tier Wise estimated usage details.
+Gets the estimated volume of data that would be scanned for a given log search per data tier.
 
 **Risk:** `read`
 
@@ -349,7 +400,7 @@ await corsair.sumologic.api.logSearches.getLogSearchEstimatedUsageByTier({
 
 `logSearches.list`
 
-List all saved log searches.
+List all saved log searches viewable by the user.
 
 **Risk:** `read`
 
@@ -397,8 +448,8 @@ await corsair.sumologic.api.logSearches.list({ limit: 1 });
   createdBy?: string | null,
   modifiedAt?: string | null,
   modifiedBy?: string | null,
-  id?: string | null,
-  parentId?: string | null
+  id?: string | number | null,
+  parentId?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -412,7 +463,7 @@ await corsair.sumologic.api.logSearches.list({ limit: 1 });
 
 `logSearches.updateLogSearch`
 
-Update the saved log Search.
+Update the saved log search with the specified identifier. Use logSearches.updateScheduled for schedule.
 
 **Risk:** `write`
 
@@ -427,7 +478,7 @@ await corsair.sumologic.api.logSearches.updateLogSearch({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -454,8 +505,65 @@ await corsair.sumologic.api.logSearches.updateLogSearch({
 | `createdBy` | `string \| null` | No | — |
 | `modifiedAt` | `string \| null` | No | — |
 | `modifiedBy` | `string \| null` | No | — |
-| `id` | `string \| null` | No | — |
-| `parentId` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateScheduled
+
+`logSearches.updateScheduled`
+
+Update the saved log search with the specified identifier. Can change schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.logSearches.updateScheduled({
+	id: '0000000000000001',
+	body: {
+		name: 'sample',
+		description: 'sample',
+		schedule: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  schedule?: Record<string, JsonValue>,
+  properties?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `modifiedBy` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
 
 
 

@@ -62,7 +62,7 @@ function reply(c: Case) {
 	return new Response(
 		['empty', 'created'].includes(c.reply) || c.location
 			? null
-			: c.reply === 'text'
+			: ['text', 'textFile'].includes(c.reply)
 				? String(c.response)
 				: c.reply === 'binary'
 					? 'file'
@@ -78,7 +78,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	mock.mockResolvedValueOnce(reply(c));
 	const result = await call(c.id, c.args);
 	expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
-	if (c.reply === 'binary') expect(result).toEqual({ base64: 'ZmlsZQ==' });
+
 	const [target, init] = mock.mock.calls.at(-1)!;
 	const url = new URL(String(target));
 	expect(url.origin + url.pathname).toBe(
@@ -113,10 +113,23 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		'Basic ' + Buffer.from(settings.accessId + ':' + key).toString('base64'),
 	);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	if (c.reply === 'binary')
+		expect(result).toMatchObject({ byteLength: 4, contentBase64: 'ZmlsZQ==' });
+	if (['textFile', 'logs'].includes(c.reply))
+		expect(result).toHaveProperty('byteLength');
+
 	mock.mockResolvedValueOnce(
-		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+		new Response(
+			['textFile', 'binary'].includes(c.reply)
+				? null
+				: ['logs', 'text'].includes(c.reply)
+					? null
+					: 'broken',
+		),
 	);
-	await expect(call(c.id, c.args)).rejects.toThrow();
+	if (['binary', 'textFile'].includes(c.reply))
+		expect(await call(c.id, c.args)).toMatchObject({ byteLength: 0 });
+	else await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
@@ -250,6 +263,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
+		link: 'https://example.org/file?X-Amz-Signature=' + key,
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -276,4 +290,56 @@ it('accepts ESC deployments and preserves saved search pagination', async () => 
 		Response.json({ logSearches: [], token: 'page2' }),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ token: 'page2' });
+});
+
+it('reports oversized files without reading the stream', async () => {
+	const c = cases.find((v) =>
+		['logs', 'binary', 'textFile'].includes(v.reply),
+	)!;
+	mock.mockResolvedValueOnce(
+		new Response('file', {
+			headers: { 'Content-Length': String(300 * 1024 * 1024) },
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(/too large/i);
+});
+
+it('routes privileged settings away from logSearches.createLogSearch', () => {
+	const c = cases.find((x) => x.id === 'logSearches.createLogSearch')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			...c.args,
+			body: { ...(c.args.body as object), ['schedule']: true },
+		}).success,
+	).toBe(false);
+});
+
+it('routes privileged settings away from logSearches.updateLogSearch', () => {
+	const c = cases.find((x) => x.id === 'logSearches.updateLogSearch')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			...c.args,
+			body: { ...(c.args.body as object), ['schedule']: true },
+		}).success,
+	).toBe(false);
+});
+
+it('routes privileged settings away from dashboards.create', () => {
+	const c = cases.find((x) => x.id === 'dashboards.create')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			...c.args,
+			body: { ...(c.args.body as object), ['refreshInterval']: true },
+		}).success,
+	).toBe(false);
+});
+
+it('routes privileged settings away from dashboards.update', () => {
+	const c = cases.find((x) => x.id === 'dashboards.update')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			...c.args,
+			body: { ...(c.args.body as object), ['refreshInterval']: true },
+		}).success,
+	).toBe(false);
 });

@@ -156,6 +156,8 @@ export const endpoints = {
 			'logSearches.getLogSearchEstimatedUsageByMeteringType',
 		),
 		estimatedUsageByView: operation('logSearches.estimatedUsageByView'),
+		createScheduled: operation('logSearches.createScheduled'),
+		updateScheduled: operation('logSearches.updateScheduled'),
 	},
 	extractionRules: {
 		list: operation('extractionRules.list'),
@@ -274,6 +276,8 @@ export const endpoints = {
 		createScheduleReport: operation('dashboards.createScheduleReport'),
 		updateReportSchedule: operation('dashboards.updateReportSchedule'),
 		deleteReportSchedule: operation('dashboards.deleteReportSchedule'),
+		createWithRefresh: operation('dashboards.createWithRefresh'),
+		updateWithRefresh: operation('dashboards.updateWithRefresh'),
 	},
 	monitors: {
 		getUsageInfo: operation('monitors.getUsageInfo'),

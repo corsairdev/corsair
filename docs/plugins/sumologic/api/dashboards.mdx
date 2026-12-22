@@ -1,7 +1,7 @@
 ---
 title: "Sumo Logic API: Dashboards"
 sidebarTitle: "Dashboards"
-description: "Sumo Logic API reference for Dashboards: 17 `sumologic.api.*` operations with input and output types."
+description: "Sumo Logic API reference for Dashboards: 19 `sumologic.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists ever
 
 `dashboards.create`
 
-Create a new dashboard.
+Creates a new dashboard. Use dashboards.createWithRefresh for refreshInterval.
 
 **Risk:** `write`
 
@@ -40,7 +40,7 @@ await corsair.sumologic.api.dashboards.create({
 {
   title: string,
   description?: string,
-  folderId?: string,
+  folderId?: string | number,
   topologyLabelMap?: Record<string, JsonValue>,
   domain?: string,
   hierarchies?: string[],
@@ -66,7 +66,7 @@ await corsair.sumologic.api.dashboards.create({
 |------|------|----------|-------------|
 | `title` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `folderId` | `string \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
 | `topologyLabelMap` | `Record<string, JsonValue> \| null` | No | — |
 | `domain` | `string \| null` | No | — |
 | `hierarchies` | `string[] \| null` | No | — |
@@ -79,9 +79,9 @@ await corsair.sumologic.api.dashboards.create({
 | `isPublic` | `boolean \| null` | No | — |
 | `highlightViolations` | `boolean \| null` | No | — |
 | `organizations` | `Record<string, JsonValue> \| null` | No | — |
-| `id` | `string \| null` | No | — |
-| `contentId` | `string \| null` | No | — |
-| `scheduleId` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `contentId` | `string \| number \| null` | No | — |
+| `scheduleId` | `string \| number \| null` | No | — |
 | `scheduleCount` | `number \| string \| null` | No | — |
 
 
@@ -92,7 +92,7 @@ await corsair.sumologic.api.dashboards.create({
 
 `dashboards.createScheduleReport`
 
-Schedule dashboard report.
+Schedule dashboard report to send at a specific date and time.
 
 **Risk:** `destructive`
 
@@ -119,7 +119,7 @@ await corsair.sumologic.api.dashboards.createScheduleReport({
 
 ```text
 {
-  dashboardId: string,
+  dashboardId: string | number,
   timeRange?: Record<string, JsonValue>,
   variableValues?: Record<string, JsonValue>,
   reportFormat: string,
@@ -141,7 +141,7 @@ await corsair.sumologic.api.dashboards.createScheduleReport({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dashboardId` | `string \| null` | No | — |
+| `dashboardId` | `string \| number \| null` | No | — |
 | `timeRange` | `Record<string, JsonValue> \| null` | No | — |
 | `variableValues` | `Record<string, JsonValue> \| null` | No | — |
 | `reportFormat` | `string \| null` | No | — |
@@ -152,7 +152,87 @@ await corsair.sumologic.api.dashboards.createScheduleReport({
 | `isActive` | `boolean \| null` | No | — |
 | `theme` | `string \| null` | No | — |
 | `exportWidth` | `number \| string \| null` | No | — |
-| `scheduleId` | `string \| null` | No | — |
+| `scheduleId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createWithRefresh
+
+`dashboards.createWithRefresh`
+
+Creates a new dashboard. Can change refreshInterval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.dashboards.createWithRefresh({
+	body: {
+		title: 'sample',
+		description: 'sample',
+		timeRange: {},
+		refreshInterval: 60000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  folderId?: string | number,
+  topologyLabelMap?: Record<string, JsonValue>,
+  domain?: string,
+  hierarchies?: string[],
+  refreshInterval?: number,
+  timeRange: Record<string, JsonValue>,
+  panels?: Record<string, JsonValue>[],
+  layout?: Record<string, JsonValue>,
+  variables?: Record<string, JsonValue>[],
+  theme?: string,
+  isPublic?: boolean,
+  highlightViolations?: boolean,
+  organizations?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `topologyLabelMap` | `Record<string, JsonValue> \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `hierarchies` | `string[] \| null` | No | — |
+| `refreshInterval` | `number \| string \| null` | No | — |
+| `timeRange` | `Record<string, JsonValue> \| null` | No | — |
+| `panels` | `Record<string, JsonValue>[] \| null` | No | — |
+| `layout` | `Record<string, JsonValue> \| null` | No | — |
+| `variables` | `Record<string, JsonValue>[] \| null` | No | — |
+| `theme` | `string \| null` | No | — |
+| `isPublic` | `boolean \| null` | No | — |
+| `highlightViolations` | `boolean \| null` | No | — |
+| `organizations` | `Record<string, JsonValue> \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `contentId` | `string \| number \| null` | No | — |
+| `scheduleId` | `string \| number \| null` | No | — |
+| `scheduleCount` | `number \| string \| null` | No | — |
 
 
 
@@ -162,7 +242,7 @@ await corsair.sumologic.api.dashboards.createScheduleReport({
 
 `dashboards.delete`
 
-Delete a dashboard.
+Delete a dashboard by the given identifier.
 
 **Risk:** `destructive`
 
@@ -174,7 +254,7 @@ await corsair.sumologic.api.dashboards.delete({ id: '0000000000000001' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -187,7 +267,7 @@ await corsair.sumologic.api.dashboards.delete({ id: '0000000000000001' });
 
 `dashboards.deleteReportSchedule`
 
-Delete dashboard report schedule.
+Delete the schedule of a scheduled dashboard report by the given identifier.
 
 **Risk:** `destructive`
 
@@ -199,7 +279,7 @@ await corsair.sumologic.api.dashboards.deleteReportSchedule({ scheduleId: 'sampl
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `scheduleId` | `string` | Yes | — |
+| `scheduleId` | `string \| number` | Yes | — |
 
 
 
@@ -212,7 +292,7 @@ await corsair.sumologic.api.dashboards.deleteReportSchedule({ scheduleId: 'sampl
 
 `dashboards.generateDashboardReport`
 
-Start a report job.
+Schedule an asynchronous job to generate a report from a template.
 
 **Risk:** `destructive`
 
@@ -255,7 +335,7 @@ await corsair.sumologic.api.dashboards.generateDashboardReport({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 
 
 
@@ -265,7 +345,7 @@ await corsair.sumologic.api.dashboards.generateDashboardReport({
 
 `dashboards.get`
 
-Get a dashboard.
+Get a dashboard by the given identifier.
 
 **Risk:** `read`
 
@@ -277,7 +357,7 @@ await corsair.sumologic.api.dashboards.get({ id: '0000000000000001' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 
 
 
@@ -286,7 +366,7 @@ await corsair.sumologic.api.dashboards.get({ id: '0000000000000001' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `title` | `string \| null` | No | — |
-| `folderId` | `string \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
 | `domain` | `string \| null` | No | — |
 | `hierarchies` | `string[] \| null` | No | — |
 | `refreshInterval` | `number \| string \| null` | No | — |
@@ -296,9 +376,9 @@ await corsair.sumologic.api.dashboards.get({ id: '0000000000000001' });
 | `isPublic` | `boolean \| null` | No | — |
 | `highlightViolations` | `boolean \| null` | No | — |
 | `organizations` | `object \| null` | No | — |
-| `id` | `string \| null` | No | — |
-| `contentId` | `string \| null` | No | — |
-| `scheduleId` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `contentId` | `string \| number \| null` | No | — |
+| `scheduleId` | `string \| number \| null` | No | — |
 | `scheduleCount` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
@@ -341,7 +421,7 @@ await corsair.sumologic.api.dashboards.get({ id: '0000000000000001' });
 
 `dashboards.getAsyncReportGenerationResult`
 
-Get report generation job result.
+Get the result of an asynchronous report generation request for the given job identifier. Returns a file.
 
 **Risk:** `read`
 
@@ -353,7 +433,7 @@ await corsair.sumologic.api.dashboards.getAsyncReportGenerationResult({ jobId: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jobId` | `string` | Yes | — |
+| `jobId` | `string \| number` | Yes | — |
 
 
 
@@ -361,7 +441,15 @@ await corsair.sumologic.api.dashboards.getAsyncReportGenerationResult({ jobId: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `base64` | `string` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -371,7 +459,7 @@ await corsair.sumologic.api.dashboards.getAsyncReportGenerationResult({ jobId: '
 
 `dashboards.getAsyncReportGenerationStatus`
 
-Get report generation job status.
+Get the status of an asynchronous report generation request for the given job identifier.
 
 **Risk:** `read`
 
@@ -383,7 +471,7 @@ await corsair.sumologic.api.dashboards.getAsyncReportGenerationStatus({ jobId: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jobId` | `string` | Yes | — |
+| `jobId` | `string \| number` | Yes | — |
 
 
 
@@ -414,7 +502,7 @@ await corsair.sumologic.api.dashboards.getAsyncReportGenerationStatus({ jobId: '
 
 `dashboards.getMigrationResult`
 
-Get dashboard migration result.
+Get the result of an asynchronous Dashboard Migration request for the given job identifier.
 
 **Risk:** `read`
 
@@ -426,7 +514,7 @@ await corsair.sumologic.api.dashboards.getMigrationResult({ jobId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jobId` | `string` | Yes | — |
+| `jobId` | `string \| number` | Yes | — |
 
 
 
@@ -457,7 +545,7 @@ await corsair.sumologic.api.dashboards.getMigrationResult({ jobId: 'sample' });
 
 `dashboards.getMigrationStatus`
 
-Get dashboard migration status.
+Get the status of an asynchronous Dashboard Migration job for the given job identifier.
 
 **Risk:** `read`
 
@@ -469,7 +557,7 @@ await corsair.sumologic.api.dashboards.getMigrationStatus({ jobId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jobId` | `string` | Yes | — |
+| `jobId` | `string \| number` | Yes | — |
 
 
 
@@ -500,7 +588,7 @@ await corsair.sumologic.api.dashboards.getMigrationStatus({ jobId: 'sample' });
 
 `dashboards.getReportSchedule`
 
-Get dashboard report schedule.
+Get the schedule of a scheduled dashboard report by the given identifier.
 
 **Risk:** `read`
 
@@ -512,7 +600,7 @@ await corsair.sumologic.api.dashboards.getReportSchedule({ scheduleId: 'sample' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `scheduleId` | `string` | Yes | — |
+| `scheduleId` | `string \| number` | Yes | — |
 
 
 
@@ -520,7 +608,7 @@ await corsair.sumologic.api.dashboards.getReportSchedule({ scheduleId: 'sample' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dashboardId` | `string \| null` | No | — |
+| `dashboardId` | `string \| number \| null` | No | — |
 | `timeRange` | `object \| null` | No | — |
 | `reportFormat` | `string \| null` | No | — |
 | `scheduleType` | `string \| null` | No | — |
@@ -530,7 +618,7 @@ await corsair.sumologic.api.dashboards.getReportSchedule({ scheduleId: 'sample' 
 | `isActive` | `boolean \| null` | No | — |
 | `theme` | `string \| null` | No | — |
 | `exportWidth` | `number \| string \| null` | No | — |
-| `scheduleId` | `string \| null` | No | — |
+| `scheduleId` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="timeRange full type">
@@ -566,7 +654,7 @@ await corsair.sumologic.api.dashboards.getReportSchedule({ scheduleId: 'sample' 
 
 `dashboards.list`
 
-List all dashboards.
+List all dashboards under the Personal folder created by the user or under folders viewable by user.
 
 **Risk:** `read`
 
@@ -597,7 +685,7 @@ await corsair.sumologic.api.dashboards.list({ limit: 1 });
 ```text
 {
   title?: string | null,
-  folderId?: string | null,
+  folderId?: string | number | null,
   domain?: string | null,
   hierarchies?: string[] | null,
   refreshInterval?: number | string | null,
@@ -613,9 +701,9 @@ await corsair.sumologic.api.dashboards.list({ limit: 1 });
   organizations?: {
     defaultOrgIds?: string[] | null
   } | null,
-  id?: string | null,
-  contentId?: string | null,
-  scheduleId?: string | null,
+  id?: string | number | null,
+  contentId?: string | number | null,
+  scheduleId?: string | number | null,
   scheduleCount?: number | string | null
 }[] | null
 ```
@@ -630,7 +718,7 @@ await corsair.sumologic.api.dashboards.list({ limit: 1 });
 
 `dashboards.listReportSchedules`
 
-List all dashboard report schedules.
+List all dashboard report schedules created by the user.
 
 **Risk:** `read`
 
@@ -642,7 +730,7 @@ await corsair.sumologic.api.dashboards.listReportSchedules({ limit: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dashboardId` | `string` | No | — |
+| `dashboardId` | `string \| number` | No | — |
 | `limit` | `number` | No | — |
 | `token` | `string` | No | — |
 
@@ -660,7 +748,7 @@ await corsair.sumologic.api.dashboards.listReportSchedules({ limit: 1 });
 
 ```text
 {
-  dashboardId?: string | null,
+  dashboardId?: string | number | null,
   timeRange?: {
     type?: string | null
   } | null,
@@ -680,7 +768,7 @@ await corsair.sumologic.api.dashboards.listReportSchedules({ limit: 1 });
   isActive?: boolean | null,
   theme?: string | null,
   exportWidth?: number | string | null,
-  scheduleId?: string | null
+  scheduleId?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -694,9 +782,9 @@ await corsair.sumologic.api.dashboards.listReportSchedules({ limit: 1 });
 
 `dashboards.migrateReport`
 
-Migrate Legacy Dashboards to Dashboards(New).
+Schedule an asynchronous job to migrate a list of legacy Dashboards to Dashboard(New).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sumologic.api.dashboards.migrateReport({
@@ -729,7 +817,7 @@ await corsair.sumologic.api.dashboards.migrateReport({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jobId` | `string \| null` | No | — |
+| `jobId` | `string \| number \| null` | No | — |
 
 
 
@@ -784,7 +872,7 @@ await corsair.sumologic.api.dashboards.previewMigrateReport({
 
 `dashboards.update`
 
-Update a dashboard.
+Update a dashboard by the given identifier. Use dashboards.updateWithRefresh for refreshInterval.
 
 **Risk:** `write`
 
@@ -803,7 +891,7 @@ await corsair.sumologic.api.dashboards.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -813,7 +901,7 @@ await corsair.sumologic.api.dashboards.update({
 {
   title: string,
   description?: string,
-  folderId?: string,
+  folderId?: string | number,
   topologyLabelMap?: Record<string, JsonValue>,
   domain?: string,
   hierarchies?: string[],
@@ -839,7 +927,7 @@ await corsair.sumologic.api.dashboards.update({
 |------|------|----------|-------------|
 | `title` | `string \| null` | No | — |
 | `description` | `string \| null` | No | — |
-| `folderId` | `string \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
 | `topologyLabelMap` | `Record<string, JsonValue> \| null` | No | — |
 | `domain` | `string \| null` | No | — |
 | `hierarchies` | `string[] \| null` | No | — |
@@ -852,9 +940,9 @@ await corsair.sumologic.api.dashboards.update({
 | `isPublic` | `boolean \| null` | No | — |
 | `highlightViolations` | `boolean \| null` | No | — |
 | `organizations` | `Record<string, JsonValue> \| null` | No | — |
-| `id` | `string \| null` | No | — |
-| `contentId` | `string \| null` | No | — |
-| `scheduleId` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `contentId` | `string \| number \| null` | No | — |
+| `scheduleId` | `string \| number \| null` | No | — |
 | `scheduleCount` | `number \| string \| null` | No | — |
 
 
@@ -865,7 +953,7 @@ await corsair.sumologic.api.dashboards.update({
 
 `dashboards.updateReportSchedule`
 
-Update dashboard report schedule.
+Update the schedule of a scheduled dashboard report by the given identifier.
 
 **Risk:** `destructive`
 
@@ -886,7 +974,7 @@ await corsair.sumologic.api.dashboards.updateReportSchedule({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `scheduleId` | `string` | Yes | — |
+| `scheduleId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -894,7 +982,7 @@ await corsair.sumologic.api.dashboards.updateReportSchedule({
 
 ```text
 {
-  dashboardId: string,
+  dashboardId: string | number,
   timeRange?: Record<string, JsonValue>,
   variableValues?: Record<string, JsonValue>,
   reportFormat: string,
@@ -916,7 +1004,7 @@ await corsair.sumologic.api.dashboards.updateReportSchedule({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dashboardId` | `string \| null` | No | — |
+| `dashboardId` | `string \| number \| null` | No | — |
 | `timeRange` | `Record<string, JsonValue> \| null` | No | — |
 | `variableValues` | `Record<string, JsonValue> \| null` | No | — |
 | `reportFormat` | `string \| null` | No | — |
@@ -927,7 +1015,89 @@ await corsair.sumologic.api.dashboards.updateReportSchedule({
 | `isActive` | `boolean \| null` | No | — |
 | `theme` | `string \| null` | No | — |
 | `exportWidth` | `number \| string \| null` | No | — |
-| `scheduleId` | `string \| null` | No | — |
+| `scheduleId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateWithRefresh
+
+`dashboards.updateWithRefresh`
+
+Update a dashboard by the given identifier. Can change refreshInterval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.dashboards.updateWithRefresh({
+	id: '0000000000000001',
+	body: {
+		title: 'sample',
+		description: 'sample',
+		timeRange: {},
+		refreshInterval: 60000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  folderId?: string | number,
+  topologyLabelMap?: Record<string, JsonValue>,
+  domain?: string,
+  hierarchies?: string[],
+  refreshInterval?: number,
+  timeRange: Record<string, JsonValue>,
+  panels?: Record<string, JsonValue>[],
+  layout?: Record<string, JsonValue>,
+  variables?: Record<string, JsonValue>[],
+  theme?: string,
+  isPublic?: boolean,
+  highlightViolations?: boolean,
+  organizations?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `folderId` | `string \| number \| null` | No | — |
+| `topologyLabelMap` | `Record<string, JsonValue> \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `hierarchies` | `string[] \| null` | No | — |
+| `refreshInterval` | `number \| string \| null` | No | — |
+| `timeRange` | `Record<string, JsonValue> \| null` | No | — |
+| `panels` | `Record<string, JsonValue>[] \| null` | No | — |
+| `layout` | `Record<string, JsonValue> \| null` | No | — |
+| `variables` | `Record<string, JsonValue>[] \| null` | No | — |
+| `theme` | `string \| null` | No | — |
+| `isPublic` | `boolean \| null` | No | — |
+| `highlightViolations` | `boolean \| null` | No | — |
+| `organizations` | `Record<string, JsonValue> \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `contentId` | `string \| number \| null` | No | — |
+| `scheduleId` | `string \| number \| null` | No | — |
+| `scheduleCount` | `number \| string \| null` | No | — |
 
 
 

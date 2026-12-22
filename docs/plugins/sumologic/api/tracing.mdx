@@ -13,7 +13,7 @@ Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists ever
 
 `tracing.cancelSpanQuery`
 
-Cancel a span analytics query.
+Cancel a currently processed span search query with the given id.
 
 **Risk:** `destructive`
 
@@ -25,7 +25,7 @@ await corsair.sumologic.api.tracing.cancelSpanQuery({ queryId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
 
 
 
@@ -38,7 +38,7 @@ await corsair.sumologic.api.tracing.cancelSpanQuery({ queryId: 'sample' });
 
 `tracing.cancelTraceQuery`
 
-Cancel a trace search query.
+Cancel a currently processed trace search query with the given id.
 
 **Risk:** `destructive`
 
@@ -50,7 +50,7 @@ await corsair.sumologic.api.tracing.cancelTraceQuery({ queryId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
 
 
 
@@ -63,7 +63,7 @@ await corsair.sumologic.api.tracing.cancelTraceQuery({ queryId: 'sample' });
 
 `tracing.createSpanQuery`
 
-Run a span analytics query asynchronously.
+Execute a span analytics query and get the id to fetch its status and results.
 
 **Risk:** `read`
 
@@ -101,7 +101,7 @@ await corsair.sumologic.api.tracing.createSpanQuery({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string \| null` | No | — |
+| `queryId` | `string \| number \| null` | No | — |
 | `queryRows` | `Record<string, JsonValue>[] \| null` | No | — |
 | `hasErrors` | `boolean \| null` | No | — |
 | `timeRange` | `Record<string, JsonValue> \| null` | No | — |
@@ -114,7 +114,7 @@ await corsair.sumologic.api.tracing.createSpanQuery({
 
 `tracing.createTraceQuery`
 
-Run a trace search query asynchronously.
+Execute a trace search query and get the id to fetch its status and results.
 
 **Risk:** `read`
 
@@ -151,7 +151,7 @@ await corsair.sumologic.api.tracing.createTraceQuery({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string \| null` | No | — |
+| `queryId` | `string \| number \| null` | No | — |
 
 
 
@@ -161,7 +161,7 @@ await corsair.sumologic.api.tracing.createTraceQuery({
 
 `tracing.getCriticalPath`
 
-Get a critical path of a trace.
+Get a list of span segments composing the critical path of the trace.
 
 **Risk:** `read`
 
@@ -173,7 +173,7 @@ await corsair.sumologic.api.tracing.getCriticalPath({ traceId: 'sample', limit: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `traceId` | `string` | Yes | — |
+| `traceId` | `string \| number` | Yes | — |
 | `limit` | `number` | No | — |
 | `token` | `string` | No | — |
 
@@ -191,7 +191,7 @@ await corsair.sumologic.api.tracing.getCriticalPath({ traceId: 'sample', limit: 
 
 ```text
 {
-  spanId?: string | null,
+  spanId?: string | number | null,
   service?: string | null,
   serviceColor?: string | null,
   startOffset?: number | string | null,
@@ -210,7 +210,7 @@ await corsair.sumologic.api.tracing.getCriticalPath({ traceId: 'sample', limit: 
 
 `tracing.getCriticalPathServiceBreakdown`
 
-Get a critical path service breakdown of a trace.
+Get a critical path breakdown by services of the spans contributing to the critical path of a trace with the given identifier.
 
 **Risk:** `read`
 
@@ -222,7 +222,7 @@ await corsair.sumologic.api.tracing.getCriticalPathServiceBreakdown({ traceId: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `traceId` | `string` | Yes | — |
+| `traceId` | `string \| number` | Yes | — |
 
 
 
@@ -256,7 +256,7 @@ await corsair.sumologic.api.tracing.getCriticalPathServiceBreakdown({ traceId: '
 
 `tracing.getMetrics`
 
-Get trace search query metrics.
+Get a list of available trace metrics that can be used in trace search queries.
 
 **Risk:** `read`
 
@@ -293,7 +293,7 @@ await corsair.sumologic.api.tracing.getMetrics({});
 
 `tracing.getServiceMap`
 
-Get a service map.
+Run a search request to get a map of services and connections between them.
 
 **Risk:** `read`
 
@@ -345,7 +345,7 @@ await corsair.sumologic.api.tracing.getServiceMap({});
 
 `tracing.getSpan`
 
-Get span details.
+Get details of a span with the given identifier.
 
 **Risk:** `read`
 
@@ -357,8 +357,8 @@ await corsair.sumologic.api.tracing.getSpan({ traceId: 'sample', spanId: 'sample
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `traceId` | `string` | Yes | — |
-| `spanId` | `string` | Yes | — |
+| `traceId` | `string \| number` | Yes | — |
+| `spanId` | `string \| number` | Yes | — |
 
 
 
@@ -366,8 +366,8 @@ await corsair.sumologic.api.tracing.getSpan({ traceId: 'sample', spanId: 'sample
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
-| `parentId` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
 | `operationName` | `string \| null` | No | — |
 | `resource` | `string \| null` | No | — |
 | `service` | `string \| null` | No | — |
@@ -425,7 +425,7 @@ await corsair.sumologic.api.tracing.getSpan({ traceId: 'sample', spanId: 'sample
 
 `tracing.getSpanBillingInfo`
 
-Get span billing details.
+Get the billing information of the span.
 
 **Risk:** `read`
 
@@ -437,8 +437,8 @@ await corsair.sumologic.api.tracing.getSpanBillingInfo({ traceId: 'sample', span
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `traceId` | `string` | Yes | — |
-| `spanId` | `string` | Yes | — |
+| `traceId` | `string \| number` | Yes | — |
+| `spanId` | `string \| number` | Yes | — |
 
 
 
@@ -457,7 +457,7 @@ await corsair.sumologic.api.tracing.getSpanBillingInfo({ traceId: 'sample', span
 
 `tracing.getSpanQueryAggregates`
 
-Get span analytics query aggregated results.
+Get span aggregation results for an aggregated span analytics query with the specified id.
 
 **Risk:** `read`
 
@@ -469,7 +469,7 @@ await corsair.sumologic.api.tracing.getSpanQueryAggregates({ queryId: 'sample' }
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
 
 
 
@@ -487,7 +487,7 @@ await corsair.sumologic.api.tracing.getSpanQueryAggregates({ queryId: 'sample' }
   status?: string | null,
   statusMessage?: string | null,
   series?: {
-    queryId?: string | null,
+    queryId?: string | number | null,
     name?: string | null,
     seriesType?: string | null,
     xAxisKeys?: string[] | null,
@@ -506,7 +506,7 @@ await corsair.sumologic.api.tracing.getSpanQueryAggregates({ queryId: 'sample' }
 
 `tracing.getSpanQueryFacets`
 
-Get a list of facets of a span analytics query.
+Get a list of facets of a span analytics query with the specified id.
 
 **Risk:** `read`
 
@@ -518,8 +518,8 @@ await corsair.sumologic.api.tracing.getSpanQueryFacets({ queryId: 'sample', rowI
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
-| `rowId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
+| `rowId` | `string \| number` | Yes | — |
 
 
 
@@ -551,7 +551,7 @@ await corsair.sumologic.api.tracing.getSpanQueryFacets({ queryId: 'sample', rowI
 
 `tracing.getSpanQueryFields`
 
-Get filter fields for span analytics queries.
+Get a list of available fields which can be used in span analytics queries.
 
 **Risk:** `read`
 
@@ -576,7 +576,7 @@ await corsair.sumologic.api.tracing.getSpanQueryFields({});
 
 `tracing.getSpanQueryFieldValues`
 
-Get span analytics query filter field values.
+Get a list of available values for the given span analytics query filter field.
 
 **Risk:** `read`
 
@@ -610,7 +610,7 @@ await corsair.sumologic.api.tracing.getSpanQueryFieldValues({ field: 'sample', l
 
 `tracing.getSpanQueryResult`
 
-Get results of a span analytics query.
+Get a list of spans matching a query with the specified id.
 
 **Risk:** `read`
 
@@ -622,8 +622,8 @@ await corsair.sumologic.api.tracing.getSpanQueryResult({ queryId: 'sample', rowI
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
-| `rowId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
+| `rowId` | `string \| number` | Yes | — |
 | `limit` | `number` | No | — |
 | `token` | `string` | No | — |
 
@@ -641,9 +641,9 @@ await corsair.sumologic.api.tracing.getSpanQueryResult({ queryId: 'sample', rowI
 
 ```text
 {
-  spanId?: string | null,
-  traceId?: string | null,
-  parentSpanId?: string | null,
+  spanId?: string | number | null,
+  traceId?: string | number | null,
+  parentSpanId?: string | number | null,
   operationName?: string | null,
   service?: string | null,
   remoteService?: string | null,
@@ -664,7 +664,7 @@ await corsair.sumologic.api.tracing.getSpanQueryResult({ queryId: 'sample', rowI
 
 `tracing.getSpanQueryStatus`
 
-Get a span analytics query status.
+Get a status of a span analytics query with the given id.
 
 **Risk:** `read`
 
@@ -676,7 +676,7 @@ await corsair.sumologic.api.tracing.getSpanQueryStatus({ queryId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
 
 
 
@@ -692,7 +692,7 @@ await corsair.sumologic.api.tracing.getSpanQueryStatus({ queryId: 'sample' });
 
 ```text
 {
-  rowId?: string | null,
+  rowId?: string | number | null,
   status?: string | null,
   statusMessage?: string | null,
   count?: number | string | null,
@@ -711,7 +711,7 @@ await corsair.sumologic.api.tracing.getSpanQueryStatus({ queryId: 'sample' });
 
 `tracing.getSpans`
 
-Get a list of trace spans.
+Get a list of spans for the given trace.
 
 **Risk:** `read`
 
@@ -723,7 +723,7 @@ await corsair.sumologic.api.tracing.getSpans({ traceId: 'sample', limit: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `traceId` | `string` | Yes | — |
+| `traceId` | `string \| number` | Yes | — |
 | `limit` | `number` | No | — |
 | `token` | `string` | No | — |
 
@@ -742,8 +742,8 @@ await corsair.sumologic.api.tracing.getSpans({ traceId: 'sample', limit: 1 });
 
 ```text
 {
-  id?: string | null,
-  parentId?: string | null,
+  id?: string | number | null,
+  parentId?: string | number | null,
   operationName?: string | null,
   resource?: string | null,
   service?: string | null,
@@ -772,7 +772,7 @@ await corsair.sumologic.api.tracing.getSpans({ traceId: 'sample', limit: 1 });
 
 `tracing.getTrace`
 
-Get trace details.
+Get details of a trace with the given identifier.
 
 **Risk:** `read`
 
@@ -784,7 +784,7 @@ await corsair.sumologic.api.tracing.getTrace({ traceId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `traceId` | `string` | Yes | — |
+| `traceId` | `string \| number` | Yes | — |
 
 
 
@@ -792,7 +792,7 @@ await corsair.sumologic.api.tracing.getTrace({ traceId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
 | `rootService` | `string \| null` | No | — |
 | `rootResource` | `string \| null` | No | — |
 | `rootOperationName` | `string \| null` | No | — |
@@ -824,7 +824,7 @@ await corsair.sumologic.api.tracing.getTrace({ traceId: 'sample' });
 
 `tracing.getTraceLightEvents`
 
-Get a list of events (without their attributes) per span for a trace.
+Gets a list of the events (without their attributes) attached to each span in a given trace.
 
 **Risk:** `read`
 
@@ -836,7 +836,7 @@ await corsair.sumologic.api.tracing.getTraceLightEvents({ traceId: 'sample', lim
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `traceId` | `string` | Yes | — |
+| `traceId` | `string \| number` | Yes | — |
 | `limit` | `number` | No | — |
 | `token` | `string` | No | — |
 
@@ -856,7 +856,7 @@ await corsair.sumologic.api.tracing.getTraceLightEvents({ traceId: 'sample', lim
 
 `tracing.getTraceQueryFields`
 
-Get filter fields for trace search queries.
+Get a list of available fields which can be used in trace search queries.
 
 **Risk:** `read`
 
@@ -881,7 +881,7 @@ await corsair.sumologic.api.tracing.getTraceQueryFields({});
 
 `tracing.getTraceQueryFieldValues`
 
-Get trace search query filter field values.
+Get a list of available values for the given trace search query filter field.
 
 **Risk:** `read`
 
@@ -916,7 +916,7 @@ await corsair.sumologic.api.tracing.getTraceQueryFieldValues({ field: 'sample', 
 
 `tracing.getTraceQueryResult`
 
-Get results of a trace search query.
+Get a list of traces matching a query with the specified id.
 
 **Risk:** `read`
 
@@ -928,8 +928,8 @@ await corsair.sumologic.api.tracing.getTraceQueryResult({ queryId: 'sample', row
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
-| `rowId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
+| `rowId` | `string \| number` | Yes | — |
 | `limit` | `number` | No | — |
 | `token` | `string` | No | — |
 
@@ -947,7 +947,7 @@ await corsair.sumologic.api.tracing.getTraceQueryResult({ queryId: 'sample', row
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   rootService?: string | null,
   rootResource?: string | null,
   rootOperationName?: string | null,
@@ -969,7 +969,7 @@ await corsair.sumologic.api.tracing.getTraceQueryResult({ queryId: 'sample', row
 
 `tracing.getTraceQueryStatus`
 
-Get a trace search query status.
+Get a status of a trace query with the given id.
 
 **Risk:** `read`
 
@@ -981,7 +981,7 @@ await corsair.sumologic.api.tracing.getTraceQueryStatus({ queryId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
 
 
 
@@ -997,7 +997,7 @@ await corsair.sumologic.api.tracing.getTraceQueryStatus({ queryId: 'sample' });
 
 ```text
 {
-  rowId?: string | null,
+  rowId?: string | number | null,
   status?: string | null,
   statusMessage?: string | null,
   count?: number | string | null
@@ -1014,7 +1014,7 @@ await corsair.sumologic.api.tracing.getTraceQueryStatus({ queryId: 'sample' });
 
 `tracing.pauseSpanQuery`
 
-Pause a span analytics query.
+Pause a currently processed span search query with the given id.
 
 **Risk:** `destructive`
 
@@ -1026,7 +1026,7 @@ await corsair.sumologic.api.tracing.pauseSpanQuery({ queryId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
 
 
 
@@ -1039,7 +1039,7 @@ await corsair.sumologic.api.tracing.pauseSpanQuery({ queryId: 'sample' });
 
 `tracing.resumeSpanQuery`
 
-Resume a span analytics query.
+Resume a previously paused span search query with the given id.
 
 **Risk:** `destructive`
 
@@ -1051,7 +1051,7 @@ await corsair.sumologic.api.tracing.resumeSpanQuery({ queryId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `queryId` | `string` | Yes | — |
+| `queryId` | `string \| number` | Yes | — |
 
 
 
@@ -1064,7 +1064,7 @@ await corsair.sumologic.api.tracing.resumeSpanQuery({ queryId: 'sample' });
 
 `tracing.traceExists`
 
-Check if the trace exists.
+Check if the trace with the given identifier exists.
 
 **Risk:** `read`
 
@@ -1076,7 +1076,7 @@ await corsair.sumologic.api.tracing.traceExists({ traceId: 'sample' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `traceId` | `string` | Yes | — |
+| `traceId` | `string \| number` | Yes | — |
 
 
 
