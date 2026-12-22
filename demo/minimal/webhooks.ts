@@ -46,8 +46,8 @@ app.post('/webhooks', async (req, res, next) => {
 			return res.status(404).json({ success: false });
 		}
 
-		// A refusal (bad signature, wrong secret) answers 400 so the sender doesn't
-		// redeliver it; a handler that threw comes back with 500, so the sender retries.
+		// A refusal (bad signature, wrong secret) answers with the plugin's own 4xx, or
+		// 400. A handler that threw comes back with 500, so the sender retries.
 		const status =
 			result.response?.success === false
 				? ((result.response as { statusCode?: number }).statusCode ?? 400)
