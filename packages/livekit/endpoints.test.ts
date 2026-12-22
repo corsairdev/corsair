@@ -388,7 +388,7 @@ it('R8 finds file_results and reports missing files clearly', async () => {
 	expect(
 		await call('egress.downloadRecording', { egressId: 'EG_1' }),
 	).toMatchObject({ byteLength: 3 });
-	// A redirect must not move a private recording to plain http.
+	// The next test runs the rule itself. This one checks that the plugin asks for it.
 	expect(resolveFileInput).toHaveBeenLastCalledWith(
 		{ url: 'https://media.example.org/room.mp4' },
 		expect.objectContaining({ httpsOnly: true }),
@@ -397,6 +397,42 @@ it('R8 finds file_results and reports missing files clearly', async () => {
 	await expect(
 		call('egress.downloadRecording', { egressId: 'EG_1' }),
 	).rejects.toThrow('No downloadable recording');
+});
+it('refuses a recording that redirects to plain http', async () => {
+	const { resolveFileInput: resolve } =
+		jest.requireActual<typeof import('corsair/http')>('corsair/http');
+	const asked: string[] = [];
+	// The real resolver with the options the plugin passes. Only the network is a stand-in.
+	jest.mocked(resolveFileInput).mockImplementationOnce((input, options) =>
+		resolve(input, options, {
+			resolve: async () => ['93.184.216.34'],
+			transport: async (url) => {
+				asked.push(url.toString());
+				return {
+					status: 302,
+					headers: { location: 'http://cdn.example.org/room.mp4' },
+					body: (async function* () {})(),
+				};
+			},
+		}),
+	);
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				items: [
+					{
+						egress_id: 'EG_1',
+						file_results: [{ location: 'https://media.example.org/room.mp4' }],
+					},
+				],
+			},
+			200,
+		),
+	);
+	await expect(
+		call('egress.downloadRecording', { egressId: 'EG_1' }),
+	).rejects.toThrow('Could not download this recording');
+	expect(asked).toEqual(['https://media.example.org/room.mp4']);
 });
 it('R8 keeps TURN passwords and storage credentials private', async () => {
 	mock.mockResolvedValueOnce(
