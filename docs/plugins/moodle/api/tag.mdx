@@ -28,8 +28,8 @@ await corsair.moodle.api.tag.getTagAreas({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `areas` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `areas` | `JsonValue[] \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -66,16 +66,16 @@ await corsair.moodle.api.tag.getTagCloud({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `tags` | `JsonValue \| null` | No | — |
-| `name` | `JsonValue \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
 | `viewurl` | `JsonValue \| null` | No | — |
 | `flag` | `JsonValue \| null` | No | — |
-| `isstandard` | `JsonValue \| null` | No | — |
-| `count` | `JsonValue \| null` | No | — |
+| `isstandard` | `boolean \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
 | `size` | `JsonValue \| null` | No | — |
 | `tagscount` | `JsonValue \| null` | No | — |
 | `totalcount` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -100,8 +100,8 @@ await corsair.moodle.api.tag.getTagCollections({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `collections` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `collections` | `JsonValue[] \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -116,17 +116,42 @@ Gets tag index page for one tag and one tag area. Calls core_tag_get_tagindex.
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.tag.getTagindex({});
+await corsair.moodle.api.tag.getTagindex({
+	tagindex: { tag: 'Statistics', tc: 1, ta: 2 },
+});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagindex` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tagindex full type">
+
+```text
+{
+  tag: string,
+  tc: number,
+  ta: number,
+  excl?: boolean,
+  from?: number,
+  ctx?: number,
+  rec?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `tagid` | `JsonValue \| null` | No | — |
+| `tagid` | `number \| string \| null` | No | — |
 | `ta` | `JsonValue \| null` | No | — |
 | `component` | `JsonValue \| null` | No | — |
 | `itemtype` | `JsonValue \| null` | No | — |
@@ -135,8 +160,8 @@ await corsair.moodle.api.tag.getTagindex({});
 | `exclusiveurl` | `JsonValue \| null` | No | — |
 | `exclusivetext` | `JsonValue \| null` | No | — |
 | `title` | `JsonValue \| null` | No | — |
-| `content` | `JsonValue \| null` | No | — |
-| `hascontent` | `JsonValue \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `hascontent` | `boolean \| null` | No | — |
 | `anchor` | `JsonValue \| null` | No | — |
 
 
@@ -152,10 +177,35 @@ Gets tag index page per different areas. Calls core_tag_get_tagindex_per_area.
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.tag.getTagindexPerArea({});
+await corsair.moodle.api.tag.getTagindexPerArea({
+	tagindex: { tag: 'Statistics', tc: 1, ta: 2 },
+});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagindex` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tagindex full type">
+
+```text
+{
+  tag: string,
+  tc: number,
+  ta: number,
+  excl?: boolean,
+  from?: number,
+  ctx?: number,
+  rec?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 **Output:** `JsonValue[]`
@@ -172,28 +222,46 @@ Gets tags by their ids. Calls core_tag_get_tags.
 **Risk:** `read`
 
 ```ts
-await corsair.moodle.api.tag.getTags({});
+await corsair.moodle.api.tag.getTags({
+	tags: [{ id: 2 }],
+});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `tags` | `JsonValue \| null` | No | — |
-| `id` | `JsonValue \| null` | No | — |
-| `tagcollid` | `JsonValue \| null` | No | — |
-| `name` | `JsonValue \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `tagcollid` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
 | `rawname` | `JsonValue \| null` | No | — |
-| `description` | `JsonValue \| null` | No | — |
+| `description` | `string \| null` | No | — |
 | `descriptionformat` | `JsonValue \| null` | No | — |
 | `flag` | `JsonValue \| null` | No | — |
 | `official` | `JsonValue \| null` | No | — |
-| `isstandard` | `JsonValue \| null` | No | — |
+| `isstandard` | `boolean \| null` | No | — |
 | `viewurl` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -205,20 +273,43 @@ await corsair.moodle.api.tag.getTags({});
 
 Updates tags. Calls core_tag_update_tags.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.moodle.api.tag.updateTags({});
+await corsair.moodle.api.tag.updateTags({
+	tags: [{ id: 2, rawname: 'Statistics' }],
+});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id: number,
+  rawname?: string,
+  description?: string,
+  descriptionformat?: number,
+  flag?: number,
+  isstandard?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `warnings` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 

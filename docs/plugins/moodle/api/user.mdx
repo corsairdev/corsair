@@ -15,7 +15,7 @@ Part of the [Moodle API reference](/plugins/moodle/api), which lists every opera
 
 Copy files from a draft area to users private files area. Calls core_user_add_user_private_files.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.moodle.api.user.addUserPrivateFiles({ draftid: 3 });
@@ -53,8 +53,8 @@ await corsair.moodle.api.user.agreeSitePolicy({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `status` | `boolean \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -70,7 +70,7 @@ Get course user profiles (each of the profils matching a course id and a user id
 
 ```ts
 await corsair.moodle.api.user.getCourseUserProfiles({
-	userlist: [{ id: 2 }],
+	userlist: [{ userid: 3, courseid: 2 }],
 });
 ```
 
@@ -115,7 +115,7 @@ await corsair.moodle.api.user.getPrivateFilesInfo({});
 | `foldercount` | `JsonValue \| null` | No | — |
 | `filesize` | `JsonValue \| null` | No | — |
 | `filesizewithoutreferences` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -147,9 +147,9 @@ await corsair.moodle.api.user.getUserPreferences({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `preferences` | `JsonValue \| null` | No | — |
-| `name` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
 | `value` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -181,7 +181,7 @@ await corsair.moodle.api.user.removeUserDevice({ uuid: 'sample' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `removed` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -193,11 +193,11 @@ await corsair.moodle.api.user.removeUserDevice({ uuid: 'sample' });
 
 Set user preferences. Calls core_user_set_user_preferences.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.moodle.api.user.setUserPreferences({
-	preferences: [{ id: 2 }],
+	preferences: [{ name: 'lang', value: 'en', userid: 3 }],
 });
 ```
 
@@ -214,9 +214,9 @@ await corsair.moodle.api.user.setUserPreferences({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `saved` | `JsonValue \| null` | No | — |
-| `name` | `JsonValue \| null` | No | — |
-| `userid` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -228,7 +228,7 @@ await corsair.moodle.api.user.setUserPreferences({
 
 Update or delete the user picture in the site. Calls core_user_update_picture.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.moodle.api.user.updatePicture({ draftitemid: 3 });
@@ -250,7 +250,7 @@ await corsair.moodle.api.user.updatePicture({ draftitemid: 3 });
 |------|------|----------|-------------|
 | `success` | `JsonValue \| null` | No | — |
 | `profileimageurl` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -262,10 +262,12 @@ await corsair.moodle.api.user.updatePicture({ draftitemid: 3 });
 
 Update a user\. Calls core_user_update_user_preferences.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.moodle.api.user.updateUserPreferences({});
+await corsair.moodle.api.user.updateUserPreferences({
+	preferences: [{ type: 'lang', value: 'en' }],
+});
 ```
 
 **Input**
@@ -289,7 +291,7 @@ await corsair.moodle.api.user.updateUserPreferences({});
 
 Simulates the web-interface view of user/index.php (triggering events),. Calls core_user_view_user_list.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.moodle.api.user.viewUserList({ courseid: 3 });
@@ -307,8 +309,8 @@ await corsair.moodle.api.user.viewUserList({ courseid: 3 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `status` | `boolean \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -320,7 +322,7 @@ await corsair.moodle.api.user.viewUserList({ courseid: 3 });
 
 Simulates the web-interface view of user/view.php and user/profile.php (triggering events),. Calls core_user_view_user_profile.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.moodle.api.user.viewUserProfile({ userid: 3 });
@@ -339,8 +341,8 @@ await corsair.moodle.api.user.viewUserProfile({ userid: 3 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `status` | `boolean \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 

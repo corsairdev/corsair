@@ -15,17 +15,39 @@ Part of the [Moodle API reference](/plugins/moodle/api), which lists every opera
 
 Create notes. Calls core_notes_create_notes.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.moodle.api.notes.createNotes({});
+await corsair.moodle.api.notes.createNotes({
+	notes: [{
+		userid: 3,
+		publishstate: 'personal',
+		courseid: 2,
+		text: 'Discuss the reading list.',
+	}],
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `notes` | `Record<string, any>[]` | No | — |
+| `notes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  userid: number,
+  publishstate: personal | course | site,
+  courseid: number,
+  text: string,
+  clientnoteid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -59,12 +81,12 @@ await corsair.moodle.api.notes.getCourseNotes({ courseid: 3 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `sitenotes` | `JsonValue \| null` | No | — |
+| `sitenotes` | `JsonValue[] \| null` | No | — |
 | `coursenotes` | `JsonValue \| null` | No | — |
 | `personalnotes` | `JsonValue \| null` | No | — |
-| `canmanagesystemnotes` | `JsonValue \| null` | No | — |
-| `canmanagecoursenotes` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `canmanagesystemnotes` | `boolean \| null` | No | — |
+| `canmanagecoursenotes` | `boolean \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -80,7 +102,7 @@ Get notes. Calls core_notes_get_notes.
 
 ```ts
 await corsair.moodle.api.notes.getNotes({
-	notes: [{ id: 2 }],
+	notes: [2],
 });
 ```
 
@@ -88,7 +110,7 @@ await corsair.moodle.api.notes.getNotes({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `notes` | `Record<string, any>[]` | Yes | — |
+| `notes` | `number[]` | Yes | — |
 
 
 
@@ -96,14 +118,14 @@ await corsair.moodle.api.notes.getNotes({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `notes` | `JsonValue \| null` | No | — |
-| `noteid` | `JsonValue \| null` | No | — |
-| `userid` | `JsonValue \| null` | No | — |
+| `notes` | `JsonValue[] \| null` | No | — |
+| `noteid` | `number \| string \| null` | No | — |
+| `userid` | `number \| string \| null` | No | — |
 | `publishstate` | `JsonValue \| null` | No | — |
-| `courseid` | `JsonValue \| null` | No | — |
-| `text` | `JsonValue \| null` | No | — |
+| `courseid` | `number \| string \| null` | No | — |
+| `text` | `string \| null` | No | — |
 | `format` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
@@ -115,7 +137,7 @@ await corsair.moodle.api.notes.getNotes({
 
 Simulates the web interface view of notes/index.php: trigger events. Calls core_notes_view_notes.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.moodle.api.notes.viewNotes({ courseid: 3 });
@@ -134,8 +156,8 @@ await corsair.moodle.api.notes.viewNotes({ courseid: 3 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `JsonValue \| null` | No | — |
-| `warnings` | `JsonValue \| null` | No | — |
+| `status` | `boolean \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
 
 
 
