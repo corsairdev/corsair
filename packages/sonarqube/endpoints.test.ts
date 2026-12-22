@@ -409,13 +409,6 @@ it('preserves customer text and only masks the password in named callback URLs',
 	).toContain(message);
 });
 
-it('accepts an empty account without count or items', async () => {
-	const c = cases.find((x) => x.id === 'languages.list')!;
-
-	mock.mockResolvedValueOnce(Response.json({}));
-	expect(await call(c.id, c.args)).toEqual({});
-});
-
 it('names an invalid input without echoing its contents', async () => {
 	const c = cases.find((x) => x.id === 'usersManagement.fetchUser')!;
 	const error = await call(c.id, { ...c.args, id: { sensitive: key } }).catch(
@@ -423,4 +416,19 @@ it('names an invalid input without echoing its contents', async () => {
 	);
 	expect(String(error)).toContain('id');
 	expect(String(error)).not.toContain(key);
+});
+
+it('rejects a missing collection envelope', async () => {
+	const c = cases.find((v) => v.id === 'languages.list')!;
+
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+it('warns before retrying a disconnected write', async () => {
+	const c = cases.find((v) => v.risk === 'destructive')!;
+
+	mock.mockRejectedValueOnce(new Error('Socket disconnected'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
 });

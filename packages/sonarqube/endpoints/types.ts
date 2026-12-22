@@ -1,3 +1,4 @@
+// SonarQube leaves fields inside extension maps open across editions and versions.
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -2807,8 +2808,8 @@ export const sonarqubeEndpointInputSchemas = {
 	}),
 };
 export const sonarqubeEndpointOutputSchemas = {
-	'favorites.search': z.union([
-		z.looseObject({
+	'favorites.search': z
+		.looseObject({
 			paging: z
 				.looseObject({
 					pageIndex: z.union([z.number(), z.string()]).nullish(),
@@ -2826,9 +2827,14 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'ce.activity': z.looseObject({
 		tasks: z
 			.array(
@@ -2925,8 +2931,8 @@ export const sonarqubeEndpointOutputSchemas = {
 			})
 			.optional(),
 	}),
-	'components.search': z.union([
-		z.looseObject({
+	'components.search': z
+		.looseObject({
 			paging: z
 				.looseObject({
 					pageIndex: z.union([z.number(), z.string()]).nullish(),
@@ -2945,9 +2951,14 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'components.show': z.looseObject({
 		component: z
 			.looseObject({
@@ -3505,8 +3516,8 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'issues.search': z.union([
-		z.looseObject({
+	'issues.search': z
+		.looseObject({
 			paging: z
 				.looseObject({
 					pageIndex: z.union([z.number(), z.string()]).nullish(),
@@ -3592,9 +3603,14 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'issues.setTags': z.looseObject({
 		issue: z
 			.looseObject({
@@ -3688,8 +3704,8 @@ export const sonarqubeEndpointOutputSchemas = {
 			.optional(),
 	}),
 	'issues.tags': z.looseObject({ tags: z.array(z.string()).optional() }),
-	'languages.list': z.union([
-		z.looseObject({
+	'languages.list': z
+		.looseObject({
 			languages: z
 				.array(
 					z.looseObject({
@@ -3698,9 +3714,14 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				Reflect.get(value, 'languages') != null,
+			'Missing languages list',
+		),
 	'measures.component': z.looseObject({
 		component: z
 			.looseObject({
@@ -3806,8 +3827,8 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'measures.searchHistory': z.union([
-		z.looseObject({
+	'measures.searchHistory': z
+		.looseObject({
 			paging: z
 				.looseObject({
 					pageIndex: z.union([z.number(), z.string()]).nullish(),
@@ -3823,11 +3844,16 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
-	'metrics.search': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
+	'metrics.search': z
+		.looseObject({
 			metrics: z
 				.array(
 					z.looseObject({
@@ -3847,12 +3873,17 @@ export const sonarqubeEndpointOutputSchemas = {
 			total: z.union([z.number(), z.string()]).optional(),
 			p: z.union([z.number(), z.string()]).optional(),
 			ps: z.union([z.number(), z.string()]).optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'metrics.types': z.looseObject({ types: z.array(z.string()).optional() }),
-	'projectAnalyses.search': z.union([
-		z.looseObject({
+	'projectAnalyses.search': z
+		.looseObject({
 			paging: z
 				.looseObject({
 					pageIndex: z.union([z.number(), z.string()]).nullish(),
@@ -3874,11 +3905,16 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
-	'projectBranches.list': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
+	'projectBranches.list': z
+		.looseObject({
 			branches: z
 				.array(
 					z.looseObject({
@@ -3901,11 +3937,16 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
-	'projectPullRequests.list': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
+	'projectPullRequests.list': z
+		.looseObject({
 			pullRequests: z
 				.array(
 					z.looseObject({
@@ -3933,15 +3974,25 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
-	'projectTags.search': z.union([
-		z.looseObject({ tags: z.array(z.string()).optional() }),
-		z.strictObject({}),
-	]),
-	'projects.search': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
+	'projectTags.search': z
+		.looseObject({ tags: z.array(z.string()).optional() })
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
+	'projects.search': z
+		.looseObject({
 			paging: z
 				.looseObject({
 					pageIndex: z.union([z.number(), z.string()]).nullish(),
@@ -3963,9 +4014,14 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'qualityProfiles.changelog': z.looseObject({
 		total: z.union([z.number(), z.string()]).optional(),
 		ps: z.union([z.number(), z.string()]).optional(),
@@ -4039,8 +4095,8 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'qualityProfiles.search': z.union([
-		z.looseObject({
+	'qualityProfiles.search': z
+		.looseObject({
 			profiles: z
 				.array(
 					z.looseObject({
@@ -4070,9 +4126,14 @@ export const sonarqubeEndpointOutputSchemas = {
 				)
 				.optional(),
 			actions: z.looseObject({ create: z.boolean().nullish() }).optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'rules.repositories': z.looseObject({
 		repositories: z
 			.array(
@@ -4084,8 +4145,8 @@ export const sonarqubeEndpointOutputSchemas = {
 			)
 			.optional(),
 	}),
-	'rules.search': z.union([
-		z.looseObject({
+	'rules.search': z
+		.looseObject({
 			total: z.union([z.number(), z.string()]).optional(),
 			p: z.union([z.number(), z.string()]).optional(),
 			ps: z.union([z.number(), z.string()]).optional(),
@@ -4125,9 +4186,14 @@ export const sonarqubeEndpointOutputSchemas = {
 					}),
 				)
 				.optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'rules.show': z.looseObject({
 		rule: z
 			.looseObject({
@@ -4203,10 +4269,13 @@ export const sonarqubeEndpointOutputSchemas = {
 		responseBoundProjectCreateRestResponse,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'usersManagement.searchUsers': z.union([
-		responseUsersSearchRestResponse,
-		z.strictObject({}),
-	]),
+	'usersManagement.searchUsers': responseUsersSearchRestResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'usersManagement.createUser': z.union([
 		responseUserRestResponseForAdmins,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4223,20 +4292,33 @@ export const sonarqubeEndpointOutputSchemas = {
 		responseFixSuggestionResponse,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'dashboards.list': z.union([responseDashboardsResponse, z.strictObject({})]),
+	'dashboards.list': responseDashboardsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'dashboards.create': responseDashboardResponse,
-	'authorizations.searchGroups': z.union([
-		responseGroupsSearchRestResponse,
-		z.strictObject({}),
-	]),
+	'authorizations.searchGroups': responseGroupsSearchRestResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'authorizations.createGroup': z.union([
 		responseGroupRestResponse,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'authorizations.searchGroupMemberships': z.union([
-		responseGroupsMembershipSearchRestResponse,
-		z.strictObject({}),
-	]),
+	'authorizations.searchGroupMemberships':
+		responseGroupsMembershipSearchRestResponse.refine(
+			(value) =>
+				value !== null &&
+				typeof value === 'object' &&
+				(Array.isArray(value) || Object.keys(value).length > 0),
+			'Missing collection response',
+		),
 	'authorizations.addGroupMembership': z.union([
 		responseGroupMembershipRestResponse,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -4331,10 +4413,13 @@ export const sonarqubeEndpointOutputSchemas = {
 		responseFixSuggestionIssueResponse,
 	'dopTranslation.getJFrogEvidence': responseSonarQubeStatement,
 	'dopTranslation.fetchAllDopSettings': responseDopSettingsRestResponse,
-	'dashboards.listBuiltInDashboards': z.union([
-		responseBuiltInDashboardsResponse,
-		z.strictObject({}),
-	]),
+	'dashboards.listBuiltInDashboards': responseBuiltInDashboardsResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'dashboards.getBuiltInDashboard': responseBuiltInDashboardResponse,
 	'components.getProjects': responseProjectsSearchRestResponse,
 	'architecture.getUdgBundles': responseUdgBundlesResponse,
@@ -4358,34 +4443,34 @@ export const sonarqubeEndpointOutputSchemas = {
 	'analysis.downloadJre': responseJreInfoRestResponse,
 	'analysis.downloadScannerEngine': responseEngineInfoRestResponse,
 	'analysis.getActiveRules': z.array(jsonObject),
-	'agentic.searchJobs': z.union([
-		responseAgenticJobsSearchRestResponse,
-		z.strictObject({}),
-	]),
+	'agentic.searchJobs': responseAgenticJobsSearchRestResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'jobs') != null,
+		'Missing jobs list',
+	),
 	'agentic.downloadJobLogs': jsonObject,
 	'mcpOauth.revokeMcpOAuthAuthorizations': z.null(),
 	'authorizations.removeGroupMembership': z.null(),
-	'almIntegrations.listAzureProjects': z.union([
-		jsonObject,
-		z.strictObject({}),
-	]),
-	'almIntegrations.listBitbucketserverProjects': z.union([
-		jsonObject,
-		z.strictObject({}),
-	]),
-	'almIntegrations.searchAzureRepos': z.union([jsonObject, z.strictObject({})]),
-	'almIntegrations.searchBitbucketcloudRepos': z.union([
-		jsonObject,
-		z.strictObject({}),
-	]),
-	'almIntegrations.searchBitbucketserverRepos': z.union([
-		jsonObject,
-		z.strictObject({}),
-	]),
-	'almIntegrations.searchGitlabRepos': z.union([
-		jsonObject,
-		z.strictObject({}),
-	]),
+	'almIntegrations.listAzureProjects': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'almIntegrations.listBitbucketserverProjects': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'almIntegrations.searchAzureRepos': jsonObject,
+	'almIntegrations.searchBitbucketcloudRepos': jsonObject,
+	'almIntegrations.searchBitbucketserverRepos': jsonObject,
+	'almIntegrations.searchGitlabRepos': jsonObject,
 	'almIntegrations.setPat': z.null(),
 	'almSettings.countBinding': jsonObject,
 	'almSettings.createAzure': z.null(),
@@ -4396,8 +4481,20 @@ export const sonarqubeEndpointOutputSchemas = {
 	'almSettings.delete': z.null(),
 	'almSettings.deleteBinding': z.null(),
 	'almSettings.getBinding': jsonObject,
-	'almSettings.list': z.union([jsonObject, z.strictObject({})]),
-	'almSettings.listDefinitions': z.union([jsonObject, z.strictObject({})]),
+	'almSettings.list': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'almSettings.listDefinitions': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'almSettings.updateAzure': z.null(),
 	'almSettings.updateBitbucket': z.null(),
 	'almSettings.updateBitbucketcloud': z.null(),
@@ -4429,12 +4526,24 @@ export const sonarqubeEndpointOutputSchemas = {
 		jsonObject,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'newCodePeriods.list': z.union([jsonObject, z.strictObject({})]),
+	'newCodePeriods.list': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'newCodePeriods.set': z.null(),
 	'newCodePeriods.show': jsonObject,
 	'newCodePeriods.unset': z.null(),
 	'notifications.add': z.null(),
-	'notifications.list': z.union([jsonObject, z.strictObject({})]),
+	'notifications.list': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'notifications.remove': z.null(),
 	'permissions.addGroup': z.null(),
 	'permissions.addGroupToTemplate': z.null(),
@@ -4453,7 +4562,7 @@ export const sonarqubeEndpointOutputSchemas = {
 	'permissions.removeProjectCreatorFromTemplate': z.null(),
 	'permissions.removeUser': z.null(),
 	'permissions.removeUserFromTemplate': z.null(),
-	'permissions.searchTemplates': z.union([jsonObject, z.strictObject({})]),
+	'permissions.searchTemplates': jsonObject,
 	'permissions.setDefaultTemplate': z.null(),
 	'permissions.updateTemplate': z.union([
 		jsonObject,
@@ -4469,7 +4578,13 @@ export const sonarqubeEndpointOutputSchemas = {
 	'projectBranches.setMain': z.null(),
 	'projectLinks.create': jsonObject,
 	'projectLinks.delete': z.null(),
-	'projectLinks.search': z.union([jsonObject, z.strictObject({})]),
+	'projectLinks.search': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'projectPullRequests.delete': z.null(),
 	'projectTags.set': z.null(),
 	'projects.bulkDelete': z.null(),
@@ -4490,14 +4605,20 @@ export const sonarqubeEndpointOutputSchemas = {
 	'qualityGates.deselect': z.null(),
 	'qualityGates.destroy': z.null(),
 	'qualityGates.getByProject': jsonObject,
-	'qualityGates.list': z.union([jsonObject, z.strictObject({})]),
+	'qualityGates.list': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'qualityGates.projectStatus': jsonObject,
 	'qualityGates.removeGroup': z.null(),
 	'qualityGates.removeUser': z.null(),
 	'qualityGates.rename': z.null(),
-	'qualityGates.search': z.union([jsonObject, z.strictObject({})]),
-	'qualityGates.searchGroups': z.union([jsonObject, z.strictObject({})]),
-	'qualityGates.searchUsers': z.union([jsonObject, z.strictObject({})]),
+	'qualityGates.search': jsonObject,
+	'qualityGates.searchGroups': jsonObject,
+	'qualityGates.searchUsers': jsonObject,
 	'qualityGates.select': z.null(),
 	'qualityGates.setAsDefault': z.null(),
 	'qualityGates.show': jsonObject,
@@ -4543,7 +4664,13 @@ export const sonarqubeEndpointOutputSchemas = {
 	'views.applications': jsonObject,
 	'views.create': z.null(),
 	'views.delete': z.null(),
-	'views.list': z.union([jsonObject, z.strictObject({})]),
+	'views.list': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'views.move': z.null(),
 	'views.moveOptions': jsonObject,
 	'views.portfolios': jsonObject,
@@ -4564,7 +4691,13 @@ export const sonarqubeEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'webhooks.delete': z.null(),
-	'webhooks.list': z.union([jsonObject, z.strictObject({})]),
+	'webhooks.list': jsonObject.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'webhooks.update': z.null(),
 	'applications.createWithVisibility': z.union([
 		jsonObject,

@@ -18,9 +18,11 @@ const normalized = z.object({
 	status: z.enum(['SUCCESS', 'FAILED', 'CANCELED', 'PENDING', 'IN_PROGRESS']),
 	qualityGate: z.object({ status: z.string() }).nullish(),
 });
-const eventSchema = normalized
-	.omit({ kind: true })
-	.transform((data) => ({ ...data, kind: 'analysis' as const }));
+const wireSchema = normalized.omit({ kind: true });
+const eventSchema = wireSchema.transform((data) => ({
+	...data,
+	kind: 'analysis' as const,
+}));
 function parse(body: unknown) {
 	try {
 		return eventSchema.parse(
@@ -96,7 +98,7 @@ export const webhookSchemas = Object.fromEntries(
 	Object.values(events).map((path) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: wireSchema,
 			response: normalized,
 			description: 'Signed SonarQube ' + path + ' event.',
 		},
