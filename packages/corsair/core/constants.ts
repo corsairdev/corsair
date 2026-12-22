@@ -642,6 +642,7 @@ export const BaseProviders = [
 	'gmail',
 	'gmicloud',
 	'gocardless',
+	'godaddy',
 	'godial',
 	'gong',
 	'goodbits',
@@ -2363,6 +2364,7 @@ export const ProviderDisplayNames = {
 	gmail: 'Gmail',
 	gmicloud: 'GMI Cloud',
 	gocardless: 'GoCardless',
+	godaddy: 'GoDaddy',
 	godial: 'GoDial',
 	gong: 'Gong',
 	goodbits: 'Goodbits',
@@ -4091,6 +4093,7 @@ export type AllProviders =
 	| 'gmail'
 	| 'gmicloud'
 	| 'gocardless'
+	| 'godaddy'
 	| 'godial'
 	| 'gong'
 	| 'goodbits'
