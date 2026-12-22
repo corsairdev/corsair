@@ -208,8 +208,7 @@ export const koyebEndpointInputSchemas = {
 	'notifications.list': z.strictObject({
 		limit: z.string().optional(),
 		offset: z.string().optional(),
-		mark_read: z.string().optional(),
-		mark_seen: z.string().optional(),
+
 		unread: z.string().optional(),
 		unseen: z.string().optional(),
 	}),

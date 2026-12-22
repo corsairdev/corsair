@@ -713,7 +713,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/v1/services/{id}/scale',
 		description:
-			'Deletes the manual scaling configuration for a service, reverting to.',
+			'Delete the manual scaling override and restore the service scaling policy.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

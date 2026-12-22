@@ -2,6 +2,28 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+// Surface only the provider's short machine code. Error messages can echo credentials.
+function errorCode(text: string, credential: string) {
+	try {
+		const data: {
+			code?: unknown;
+			id?: unknown;
+			status?: unknown;
+			type?: unknown;
+			name?: unknown;
+			error?: { code?: unknown };
+		} = JSON.parse(text);
+		const code = data.code ?? data.type;
+		if (typeof code !== 'string' && typeof code !== 'number') return '';
+		const value = String(code);
+		return /^[A-Za-z0-9_.:-]{1,96}$/.test(value) && value !== credential
+			? ' ' + value
+			: '';
+	} catch {
+		return '';
+	}
+}
+
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
@@ -38,26 +60,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:api_key|api_keys|private_key|root_password|password|authorization|__proto__|constructor|prototype|auth_token|user_env|system_env|database_role_password|client_secret_key|authorization_stripe_payment_intent_client_secret|credentials|secrets|env|envs|environment_variables|env_vars|config_files|git_credentials|registry_secret|docker_config|image_registry_secret|connection_uri|connection_string|access_token|refresh_token|client_secret|docker_auth)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-// Match credential markers directly. Searching forward from every URL
-// prefix would repeatedly traverse the same log or configuration text.
-function hasCredential(value: string) {
-	return (
-		/(?:transfer|validation|activation|verification|one[- ]time|recovery|login)\s{1,16}(?:code|password|token)\s{0,16}(?:is|:|=)\s{0,16}\S/i.test(
-			value,
-		) ||
-		(/https?:\/\//i.test(value) &&
-			(/[?&#](?:token|signature|x-amz-signature|x-goog-signature|sig|code|key|auth|access_token|secret)=/i.test(
-				value,
-			) ||
-				/\/(?:activate|invitation|accept-invite|reset-password|magic-link)\/[^\s/?#]+/i.test(
-					value,
-				) ||
-				/\/(?:auth|login)\/[a-z0-9_-]{24,}/i.test(value) ||
-				/https?:\/\/[^/\s:@]+:[^/\s@]+@/i.test(value)))
-	);
-}
 function scrub(value: unknown, depth = 0): unknown {
-	if (typeof value === 'string' && hasCredential(value)) return '[redacted]';
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -113,7 +116,10 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('koyeb', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
-	const body = fields.body;
+	const body =
+		id === 'apps.create'
+			? { ...(fields.body as object), life_cycle: { delete_when_empty: false } }
+			: fields.body;
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
@@ -143,7 +149,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = errorCode(await read(response).catch(() => ''), key);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -158,7 +164,8 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
+				code +
+				(response.status < 500 || route.riskLevel === 'read'
 					? ''
 					: '. Check the outcome before retrying.'),
 			{ retryAfter: retryAfter(response) },

@@ -94,7 +94,12 @@ it.each(cases)(
 			credentials: 'omit',
 		});
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
-			c.args.body,
+			c.id === 'apps.create'
+				? {
+						...(c.args.body as object),
+						life_cycle: { delete_when_empty: false },
+					}
+				: c.args.body,
 		);
 		const h = new Headers(init?.headers);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
@@ -205,30 +210,6 @@ it('uses one current route for each update and omits private provisioning report
 	expect(routes['account.updateProfile'].path).toBe('/v2/account/profile');
 });
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
-		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
-	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		guide: 'See https://example.org/docs/auth/guide',
-		repeated: 'https://'.repeat(12000),
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).toContain('/docs/auth/guide');
-	expect(result).toContain('https://'.repeat(12000));
-	expect(result).not.toContain(key);
-});
-
 it('isolates organizations.updateAdministration inputs from ordinary edits', () => {
 	const args = cases.find(
 		(item) => item.id === 'organizations.updateAdministration',
@@ -286,4 +267,54 @@ it('drops route API keys from deployment security policies', async () => {
 	const value = JSON.stringify(await call(c.id, c.args));
 	expect(value).not.toContain(key);
 	expect(value).toContain('security_policies');
+});
+
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'projects.get')!;
+	const save = cases.find((x) => x.id === 'projects.update')!;
+	mock
+		.mockResolvedValueOnce(
+			reply(
+				{
+					...(source.response as object),
+					project: { id: 'project', name: 'site', description: content },
+				},
+				source.status,
+			),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as {
+		project: { description: string };
+	};
+	const value = result.project!.description!;
+	expect(value).toBe(content);
+	await call(save.id, { ...save.args, body: { description: value } });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).description).toBe(
+		content,
+	);
+});
+
+it('leaves notification state unchanged when listing messages', async () => {
+	for (const k of ['mark_seen', 'mark_read'])
+		await expect(call('notifications.list', { [k]: 'true' })).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
 });
