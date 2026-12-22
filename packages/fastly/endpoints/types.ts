@@ -27,10 +27,10 @@ const resourceName = z.union([resourceSegment, z.number().int()]);
 export const fastlyEndpointInputSchemas = {
 	'service.create': z.strictObject({
 		body: z.strictObject({
-			comment: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			name: z.union([z.string(), z.number(), z.boolean()]),
-			customer_id: z.union([z.string(), z.number(), z.boolean()]).optional(),
-			type: z.union([z.string(), z.number(), z.boolean()]).optional(),
+			comment: z.string().optional(),
+			name: z.string(),
+			customer_id: z.string().optional(),
+			type: z.enum(['vcl', 'wasm']).optional(),
 		}),
 	}),
 	'service.delete': z.strictObject({ service_id: pathId }),
@@ -3406,17 +3406,19 @@ export const fastlyEndpointOutputSchemas = {
 		activated: z.union([z.boolean(), numeric]).nullish(),
 		verified: z.union([z.boolean(), numeric]).nullish(),
 	}),
-	'managedDomains.list': z.looseObject({
-		data: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).optional() }),
-		),
-		meta: z.looseObject({
-			limit: numeric.nullish(),
-			next_cursor: z.string().nullish(),
-			sort: z.string().nullish(),
-			total: numeric.nullish(),
-		}),
-	}),
+	'managedDomains.list': z
+		.looseObject({
+			data: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).optional() }),
+			),
+			meta: z.looseObject({
+				limit: numeric.nullish(),
+				next_cursor: z.string().nullish(),
+				sort: z.string().nullish(),
+				total: numeric.nullish(),
+			}),
+		})
+		.partial(),
 	'routingConfigs.activateDraft': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		comment: z.string().nullish(),
