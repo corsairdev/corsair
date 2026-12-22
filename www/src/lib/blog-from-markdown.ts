@@ -16,7 +16,7 @@ function unsupported(token: Token): BlogMarkdownError {
 			? ' Put a tag or placeholder like <this> in backticks.'
 			: '';
 	return new BlogMarkdownError(
-		`Posts can't show ${token.type}: "${token.raw.trim().slice(0, 80)}".${hint}`,
+		`Posts can't show ${token.type}: "${token.raw.trim().replace(/\s+/g, ' ').slice(0, 80)}".${hint}`,
 	);
 }
 

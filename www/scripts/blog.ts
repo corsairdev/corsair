@@ -16,6 +16,8 @@ import { marked } from 'marked';
 const SITE = process.env.BLOG_SITE_URL ?? 'https://corsair.dev';
 const secret = process.env.BLOG_PUBLISH_TOKEN;
 const [command, target] = process.argv.slice(2);
+// pnpm runs this from www/. Paths are from where the command was typed.
+const here = process.env.INIT_CWD ?? process.cwd();
 
 const TYPES: Record<string, string> = {
 	'.png': 'image/png',
@@ -59,7 +61,8 @@ async function upload(image: string, folder: string): Promise<string> {
 	return (await call('/api/blog/images', { type, body })).src;
 }
 
-async function publish(file: string) {
+async function publish(target: string) {
+	const file = path.resolve(here, target);
 	const { data, content } = matter(fs.readFileSync(file, 'utf8'));
 	const folder = path.dirname(file);
 
@@ -93,7 +96,7 @@ async function pull(slug: string) {
 	const { markdown, ...fields } = await call(
 		`/api/blog/posts?slug=${encodeURIComponent(slug)}`,
 	);
-	const file = `${slug}.md`;
+	const file = path.resolve(here, `${slug}.md`);
 	// wx: never overwrite a file, which may hold edits.
 	fs.writeFileSync(file, matter.stringify(`\n${markdown}\n`, fields), {
 		flag: 'wx',
