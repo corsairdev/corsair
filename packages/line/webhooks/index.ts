@@ -137,10 +137,20 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: z.looseObject({
+				destination: z.string().optional(),
+				events: z.array(
+					z.looseObject({
+						type: z.string(),
+						source: z.looseObject({}).optional(),
+						message: z.looseObject({}).optional(),
+						replyToken: z.string().optional(),
+						markAsReadToken: z.string().optional(),
+					}),
+				),
+			}),
 			response: eventSchema,
-			description:
-				'LINE ' + event + ' notification with sensitive fields omitted.',
+			description: 'LINE ' + event + ' notification.',
 		},
 	]),
 );
