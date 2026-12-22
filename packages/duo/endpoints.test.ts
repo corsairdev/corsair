@@ -373,8 +373,79 @@ it('drops the bare one-time enrollment response', async () => {
 	mock.mockResolvedValueOnce(Response.json({ stat: 'OK', response: key }));
 	expect(await call(c.id, c.args)).toEqual({ stat: 'OK', response: '' });
 });
+it('emails invitations and never returns the activation material', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			stat: 'OK',
+			response: {
+				admin_activation_id: 'a',
+				link: 'https://admin-abcd1234.duosecurity.com/activation/' + key,
+				message: 'Activate: ' + key,
+				code: key,
+			},
+		}),
+	);
+	expect(
+		await api.admins.invite({ body: { email: 'admin@example.org' } }),
+	).toEqual({ stat: 'OK', response: { admin_activation_id: 'a' } });
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body)).send_email).toBe(1);
+	expect(
+		endpointSchemas['admins.invite'].input.safeParse({
+			body: { email: 'admin@example.org', send_email: 0 },
+		}).success,
+	).toBe(false);
+	mock.mockResolvedValueOnce(
+		Response.json({
+			stat: 'OK',
+			response: {
+				activation_msg:
+					'To activate Duo Mobile: https://m.duosecurity.com/iphone/' + key,
+				installation_msg: 'Download Duo Mobile',
+			},
+		}),
+	);
+	expect(
+		await api.phones.sendSmsActivation({ phone_id: '1', body: {} }),
+	).toEqual({
+		stat: 'OK',
+		response: { installation_msg: 'Download Duo Mobile' },
+	});
+});
+it('only exposes the new integration secret on create', async () => {
+	for (const id of ['integrations.create', 'integrations.get'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockResolvedValueOnce(
+			Response.json({
+				stat: 'OK',
+				response: { name: 'Example', secret_key: key },
+			}),
+		);
+		expect(JSON.stringify(await call(id, c.args)).includes(key)).toBe(
+			id === 'integrations.create',
+		);
+	}
+});
+it('keeps live branding gated and accepts a phone extension', async () => {
+	expect(endpointMeta['branding.setCustomMessaging'].riskLevel).toBe(
+		'destructive',
+	);
+	expect(
+		endpointSchemas['branding.setCustomMessaging'].input.safeParse({
+			body: { help_links: 'support' },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['users.trashMany'].input.safeParse({
+			body: { user_id_list: 'all' },
+		}).success,
+	).toBe(false);
+	mock.mockResolvedValueOnce(Response.json({ stat: 'OK', response: [] }));
+	await api.phones.list({ number: '5551234', extension: '23' });
+	expect(String(mock.mock.calls[0]?.[0])).toContain('extension=23');
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
-	const c = cases.find((c) => c.id === 'billing.getEdition')!;
+	const c = cases.find((c) => c.id === 'users.list')!;
 	const wire = { ...(c.response as object), more: { count: 123, skey: key } };
 	mock.mockResolvedValueOnce(Response.json(wire));
 	expect(await call(c.id, c.args)).toMatchObject({ more: { count: 123 } });

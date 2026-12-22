@@ -13,7 +13,7 @@ Part of the [Cisco Duo API reference](/plugins/duo/api), which lists every opera
 
 `policies.calculate`
 
-List Calculate for Duo policies
+Calculate for policies.
 
 **Risk:** `read`
 
@@ -46,7 +46,7 @@ await corsair.duo.api.policies.calculate({ user_id: 'example', integration_key: 
 
 `policies.copy`
 
-Create Copy for Duo policies
+Copy for policies.
 
 **Risk:** `destructive`
 
@@ -67,8 +67,8 @@ await corsair.duo.api.policies.copy({
 
 ```text
 {
-  policy_key: string | boolean | number | any[] | Record<string, any>,
-  new_policy_names_list?: string | boolean | number | any[] | Record<string, any>
+  policy_key: string,
+  new_policy_names_list?: string[]
 }
 ```
 </Accordion>
@@ -92,7 +92,7 @@ await corsair.duo.api.policies.copy({
 
 `policies.create`
 
-Create for Duo policies
+Create policie.
 
 **Risk:** `destructive`
 
@@ -113,11 +113,11 @@ await corsair.duo.api.policies.create({
 
 ```text
 {
-  policy_name: string | boolean | number | any[] | Record<string, any>,
-  apply_to_apps?: string | boolean | number | any[] | Record<string, any>,
-  apply_to_groups_in_apps?: string | boolean | number | any[] | Record<string, any>,
-  apply_to_user_groups?: string | boolean | number | any[] | Record<string, any>,
-  sections?: string | boolean | number | any[] | Record<string, any>
+  policy_name: string,
+  apply_to_apps?: string,
+  apply_to_groups_in_apps?: string,
+  apply_to_user_groups?: string,
+  sections?: Record<string, any>
 }
 ```
 </Accordion>
@@ -141,7 +141,7 @@ await corsair.duo.api.policies.create({
 
 `policies.get`
 
-Get for Duo policies
+Get policie.
 
 **Risk:** `read`
 
@@ -173,7 +173,7 @@ await corsair.duo.api.policies.get({ policy_key: 'example' });
 
 `policies.getGlobal`
 
-List Global for Duo policies
+Retrieve the global authentication policy.
 
 **Risk:** `read`
 
@@ -200,7 +200,7 @@ await corsair.duo.api.policies.getGlobal({});
 
 `policies.getSummary`
 
-List Summary for Duo policies
+Get summary for policies.
 
 **Risk:** `read`
 
@@ -227,7 +227,7 @@ await corsair.duo.api.policies.getSummary({});
 
 `policies.list`
 
-List for Duo policies
+List policies.
 
 **Risk:** `read`
 
@@ -260,7 +260,7 @@ await corsair.duo.api.policies.list({ limit: 1 });
 
 `policies.remove`
 
-Remove for Duo policies
+Remove policie.
 
 **Risk:** `destructive`
 
@@ -292,7 +292,7 @@ await corsair.duo.api.policies.remove({ policy_key: 'example' });
 
 `policies.update`
 
-Update for Duo policies
+Update policie.
 
 **Risk:** `destructive`
 
@@ -315,12 +315,12 @@ await corsair.duo.api.policies.update({
 
 ```text
 {
-  apply_to_apps?: string | boolean | number | any[] | Record<string, any>,
-  apply_to_groups_in_apps?: string | boolean | number | any[] | Record<string, any>,
-  apply_to_user_groups?: string | boolean | number | any[] | Record<string, any>,
-  policy_name?: string | boolean | number | any[] | Record<string, any>,
-  sections?: string | boolean | number | any[] | Record<string, any>,
-  sections_to_delete?: string | boolean | number | any[] | Record<string, any>
+  apply_to_apps?: string,
+  apply_to_groups_in_apps?: string,
+  apply_to_user_groups?: string,
+  policy_name?: string,
+  sections?: Record<string, any>,
+  sections_to_delete?: string
 }
 ```
 </Accordion>
@@ -344,13 +344,20 @@ await corsair.duo.api.policies.update({
 
 `policies.updateMany`
 
-Update Update for Duo policies
+Apply the selected changes to every listed policy or to all policies.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.duo.api.policies.updateMany({
-	body: { policies_to_update: 'example', policy_changes: 'example' },
+	body: {
+		policies_to_update: {
+			edit_list: ['example'],
+		},
+		policy_changes: {
+			sections: {},
+		},
+	},
 });
 ```
 
@@ -365,8 +372,13 @@ await corsair.duo.api.policies.updateMany({
 
 ```text
 {
-  policies_to_update: string | boolean | number | any[] | Record<string, any>,
-  policy_changes: string | boolean | number | any[] | Record<string, any>
+  policies_to_update: {
+    edit_all_policies?: boolean,
+    edit_list?: string[]
+  },
+  policy_changes: {
+    sections: Record<string, any>
+  }
 }
 ```
 </Accordion>

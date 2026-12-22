@@ -39,9 +39,6 @@ const success = z.looseObject({
 });
 
 export const duoEndpointInputSchemas = {
-	'billing.getEdition': z.strictObject({}),
-	'billing.getTelephonyCredits': z.strictObject({}),
-	'billing.getUserLimit': z.strictObject({}),
 	'users.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
@@ -75,6 +72,8 @@ export const duoEndpointInputSchemas = {
 	'phones.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
+		number: z.string().min(1).optional(),
+		extension: z.string().optional(),
 	}),
 	'phones.get': z.strictObject({ phone_id: pathId }),
 	'endpoints.list': z.strictObject({
@@ -116,257 +115,59 @@ export const duoEndpointInputSchemas = {
 	'registeredDevices.getBlocked': z.strictObject({ compkey: pathId }),
 	'users.create': z.strictObject({
 		body: z.looseObject({
-			username: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			aliases: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			date_of_birth: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			email: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			username: z.string(),
+			aliases: z.record(z.string(), z.unknown()).optional(),
+			date_of_birth: z.string().optional(),
+			email: z.string().optional(),
 			enable_auto_prompt: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			firstname: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			lastname: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			notes: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			realname: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			status: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			firstname: z.string().optional(),
+			lastname: z.string().optional(),
+			notes: z.string().optional(),
+			realname: z.string().optional(),
+			status: z.string().optional(),
 		}),
 	}),
 	'users.restoreMany': z.strictObject({
-		body: z.looseObject({
-			user_id_list: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
+		body: z.looseObject({ user_id_list: z.array(pathId).min(1) }),
 	}),
 	'users.trashMany': z.strictObject({
-		body: z.looseObject({
-			user_id_list: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
+		body: z.looseObject({ user_id_list: z.array(pathId).min(1) }),
 	}),
 	'users.update': z.strictObject({
 		user_id: pathId,
 		body: z.looseObject({
-			aliases: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			date_of_birth: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			email: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			aliases: z.record(z.string(), z.unknown()).optional(),
+			date_of_birth: z.string().optional(),
+			email: z.string().optional(),
 			enable_auto_prompt: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			firstname: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			lastname: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			notes: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			realname: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			status: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			username: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			firstname: z.string().optional(),
+			lastname: z.string().optional(),
+			notes: z.string().optional(),
+			realname: z.string().optional(),
+			status: z.string().optional(),
+			username: z.string().optional(),
 		}),
 	}),
 	'users.remove': z.strictObject({ user_id: pathId }),
 	'users.enroll': z.strictObject({
 		body: z.looseObject({
-			username: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			email: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
+			username: z.string(),
+			email: z.string(),
 			valid_secs: z.number().int().nonnegative().optional(),
 		}),
 	}),
 	'users.joinGroup': z.strictObject({
 		user_id: pathId,
-		body: z.looseObject({
-			group_id: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
+		body: z.looseObject({ group_id: z.string() }),
 	}),
 	'users.removeGroups': z.strictObject({ user_id: pathId, group_id: pathId }),
 	'users.assignPhone': z.strictObject({
 		user_id: pathId,
-		body: z.looseObject({
-			phone_id: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
+		body: z.looseObject({ phone_id: z.string() }),
 	}),
 	'users.removePhones': z.strictObject({ user_id: pathId, phone_id: pathId }),
 	'users.listTokens': z.strictObject({
@@ -376,15 +177,7 @@ export const duoEndpointInputSchemas = {
 	}),
 	'users.assignToken': z.strictObject({
 		user_id: pathId,
-		body: z.looseObject({
-			token_id: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
+		body: z.looseObject({ token_id: z.string() }),
 	}),
 	'users.removeTokens': z.strictObject({ user_id: pathId, token_id: pathId }),
 	'users.listWebAuthnCredentials': z.strictObject({ user_id: pathId }),
@@ -396,296 +189,74 @@ export const duoEndpointInputSchemas = {
 	'users.listDirectorySyncs': z.strictObject({}),
 	'users.syncUser': z.strictObject({
 		directory_key: pathId,
-		body: z.looseObject({
-			username: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
+		body: z.looseObject({ username: z.string() }),
 	}),
 	'groups.create': z.strictObject({
 		body: z.looseObject({
-			name: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			desc: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			name: z.string(),
+			desc: z.string().optional(),
 			push_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			sms_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			voice_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			mobile_otp_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			status: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			status: z.string().optional(),
 		}),
 	}),
 	'groups.update': z.strictObject({
 		group_id: pathId,
 		body: z.looseObject({
-			name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			desc: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			name: z.string().optional(),
+			desc: z.string().optional(),
 			push_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			sms_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			voice_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			mobile_otp_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			status: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			status: z.string().optional(),
 		}),
 	}),
 	'groups.remove': z.strictObject({ group_id: pathId }),
 	'identityVerification.getStatus': z.strictObject({ user_id: pathId }),
 	'identityVerification.cancel': z.strictObject({
 		user_id: pathId,
-		body: z.looseObject({
-			inquiry_id: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
+		body: z.looseObject({ inquiry_id: z.string() }),
 	}),
 	'phones.create': z.strictObject({
 		body: z.looseObject({
-			number: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			extension: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			type: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			platform: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			predelay: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			postdelay: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			number: z.string().optional(),
+			name: z.string().optional(),
+			extension: z.string().optional(),
+			type: z.string().optional(),
+			platform: z.string().optional(),
+			predelay: z.string().optional(),
+			postdelay: z.string().optional(),
 		}),
 	}),
 	'phones.update': z.strictObject({
 		phone_id: pathId,
 		body: z.looseObject({
-			number: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			extension: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			type: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			platform: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			predelay: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			postdelay: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			number: z.string().optional(),
+			name: z.string().optional(),
+			extension: z.string().optional(),
+			type: z.string().optional(),
+			platform: z.string().optional(),
+			predelay: z.string().optional(),
+			postdelay: z.string().optional(),
 		}),
 	}),
 	'phones.setQuarantineStatus': z.strictObject({
@@ -700,48 +271,14 @@ export const duoEndpointInputSchemas = {
 		phone_id: pathId,
 		body: z.looseObject({
 			valid_secs: z.number().int().nonnegative().optional(),
-			install: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			installation_msg: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			activation_msg: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			install: z.union([z.boolean(), z.literal(0), z.literal(1)]).optional(),
+			installation_msg: z.string().optional(),
+			activation_msg: z.string().optional(),
 		}),
 	}),
 	'phones.sendSmsInstallation': z.strictObject({
 		phone_id: pathId,
-		body: z.looseObject({
-			installation_msg: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-		}),
+		body: z.looseObject({ installation_msg: z.string().optional() }),
 	}),
 	'tokens.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
@@ -751,29 +288,9 @@ export const duoEndpointInputSchemas = {
 	}),
 	'tokens.create': z.strictObject({
 		body: z.looseObject({
-			type: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			serial: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			counter: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			type: z.string(),
+			serial: z.string(),
+			counter: z.number().int().nonnegative().optional(),
 			secret: z.string().min(1).optional(),
 			aes_key: z.string().min(1).optional(),
 			private_id: z.string().min(1).optional(),
@@ -781,12 +298,6 @@ export const duoEndpointInputSchemas = {
 	}),
 	'tokens.get': z.strictObject({ token_id: pathId }),
 	'tokens.remove': z.strictObject({ token_id: pathId }),
-	'webauthncredentials.list': z.strictObject({
-		limit: z.number().int().nonnegative().optional(),
-		offset: z.number().int().nonnegative().optional(),
-	}),
-	'webauthncredentials.get': z.strictObject({ webauthnkey: pathId }),
-	'webauthncredentials.remove': z.strictObject({ webauthnkey: pathId }),
 	'desktopAuthenticators.list': z.strictObject({
 		limit: z.number().int().nonnegative().optional(),
 		offset: z.number().int().nonnegative().optional(),
@@ -802,79 +313,19 @@ export const duoEndpointInputSchemas = {
 	}),
 	'desktopAuthenticators.createSharedDeviceAuth': z.strictObject({
 		body: z.looseObject({
-			group_id_list: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			trusted_endpoint_integration_id_list: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			active: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			group_id_list: z.array(pathId).min(1),
+			trusted_endpoint_integration_id_list: z.array(pathId).min(1),
+			active: z.string().optional(),
+			name: z.string().optional(),
 		}),
 	}),
 	'desktopAuthenticators.updateSharedDeviceAuth': z.strictObject({
 		shared_device_key: pathId,
 		body: z.looseObject({
-			active: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			group_id_list: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			trusted_endpoint_integration_id_list: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			active: z.string().optional(),
+			group_id_list: z.array(pathId).min(1).optional(),
+			name: z.string().optional(),
+			trusted_endpoint_integration_id_list: z.array(pathId).min(1).optional(),
 		}),
 	}),
 	'desktopAuthenticators.removeSharedDeviceAuth': z.strictObject({
@@ -887,370 +338,100 @@ export const duoEndpointInputSchemas = {
 	}),
 	'integrations.create': z.strictObject({
 		body: z.looseObject({
-			name: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			type: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
+			name: z.string(),
+			type: z.string(),
 			adminapi_admins: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_admins_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_allow_to_set_permissions: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_identity_verification_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_identity_verification_write: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_info: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_integrations: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_read_log: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_read_resource: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_settings: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_write_resource: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			enroll_policy: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			greeting: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			groups_allowed: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			ip_whitelist: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			ip_whitelist_enroll_policy: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			networks_for_api_access: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			notes: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			self_service_allowed: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			sso: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			trusted_device_days: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			user_access: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			username_normalization_policy: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			enroll_policy: z.string().optional(),
+			greeting: z.string().optional(),
+			groups_allowed: z.array(pathId).min(1).optional(),
+			ip_whitelist: z.string().optional(),
+			ip_whitelist_enroll_policy: z.string().optional(),
+			networks_for_api_access: z.string().optional(),
+			notes: z.string().optional(),
+			self_service_allowed: z.string().optional(),
+			sso: z.string().optional(),
+			trusted_device_days: z.string().optional(),
+			user_access: z.string().optional(),
+			username_normalization_policy: z.string().optional(),
 			adminapi_subaccount_accounts: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_accounts_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_admins: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_admins_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_allow_to_set_permissions: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_identity_verification_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_identity_verification_write: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_info: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_integrations: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_read_log: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_read_resource: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_settings: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_settings_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_user_limits: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_user_limits_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_write_resource: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 		}),
 	}),
@@ -1259,247 +440,59 @@ export const duoEndpointInputSchemas = {
 		integration_key: pathId,
 		body: z.looseObject({
 			adminapi_admins: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_admins_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_allow_to_set_permissions: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_identity_verification_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_identity_verification_write: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_info: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_integrations: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_read_log: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_read_resource: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_settings: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_write_resource: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			trusted_device_days: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			enroll_policy: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			greeting: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			groups_allowed: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			ip_whitelist: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			ip_whitelist_enroll_policy: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			networks_for_api_access: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			notes: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			policy_key: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			trusted_device_days: z.string().optional(),
+			enroll_policy: z.string().optional(),
+			greeting: z.string().optional(),
+			groups_allowed: z.array(pathId).min(1).optional(),
+			ip_whitelist: z.string().optional(),
+			ip_whitelist_enroll_policy: z.string().optional(),
+			name: z.string().optional(),
+			networks_for_api_access: z.string().optional(),
+			notes: z.string().optional(),
+			policy_key: z.string().optional(),
 			prompt_v4_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			self_service_allowed: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			sso: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			user_access: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			self_service_allowed: z.string().optional(),
+			sso: z.string().optional(),
+			user_access: z.string().optional(),
 			adminapi_subaccount_identity_verification_read: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			adminapi_subaccount_identity_verification_write: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 		}),
 	}),
@@ -1517,146 +510,41 @@ export const duoEndpointInputSchemas = {
 	}),
 	'policies.copy': z.strictObject({
 		body: z.looseObject({
-			policy_key: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			new_policy_names_list: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			policy_key: z.string(),
+			new_policy_names_list: z.array(pathId).min(1).optional(),
 		}),
 	}),
 	'policies.create': z.strictObject({
 		body: z.looseObject({
-			policy_name: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			apply_to_apps: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			apply_to_groups_in_apps: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			apply_to_user_groups: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			sections: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			policy_name: z.string(),
+			apply_to_apps: z.string().optional(),
+			apply_to_groups_in_apps: z.string().optional(),
+			apply_to_user_groups: z.string().optional(),
+			sections: z.record(z.string(), z.unknown()).optional(),
 		}),
 	}),
 	'policies.updateMany': z.strictObject({
-		body: z.looseObject({
-			policies_to_update: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			policy_changes: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
+		body: z.strictObject({
+			policies_to_update: z
+				.strictObject({
+					edit_all_policies: z.boolean().optional(),
+					edit_list: z.array(pathId).min(1).optional(),
+				})
+				.refine((v) => v.edit_all_policies || v.edit_list !== undefined),
+			policy_changes: z.looseObject({
+				sections: z.record(z.string(), z.unknown()),
+			}),
 		}),
 	}),
 	'policies.update': z.strictObject({
 		policy_key: pathId,
 		body: z.looseObject({
-			apply_to_apps: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			apply_to_groups_in_apps: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			apply_to_user_groups: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			policy_name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			sections: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			sections_to_delete: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			apply_to_apps: z.string().optional(),
+			apply_to_groups_in_apps: z.string().optional(),
+			apply_to_user_groups: z.string().optional(),
+			policy_name: z.string().optional(),
+			sections: z.record(z.string(), z.unknown()).optional(),
+			sections_to_delete: z.string().optional(),
 		}),
 	}),
 	'policies.remove': z.strictObject({ policy_key: pathId }),
@@ -1702,19 +590,7 @@ export const duoEndpointInputSchemas = {
 	'registeredDevices.remove': z.strictObject({ compkey: pathId }),
 	'registeredDevices.get': z.strictObject({ compkey: pathId }),
 	'registeredDevices.block': z.strictObject({
-		body: z.looseObject({
-			registered_device_key_list: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
-	}),
-	'registeredDevices.updateBlock': z.strictObject({
-		compkey: pathId,
-		body: z.looseObject({}),
+		body: z.looseObject({ registered_device_key_list: z.array(pathId).min(1) }),
 	}),
 	'registeredDevices.unblockMany': z.strictObject({
 		registered_device_key_list: z.string().min(1),
@@ -1746,179 +622,35 @@ export const duoEndpointInputSchemas = {
 	}),
 	'admins.create': z.strictObject({
 		body: z.looseObject({
-			email: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			name: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			phone: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			role: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			role_id: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			email: z.string(),
+			name: z.string(),
+			phone: z.string().optional(),
+			role: z.string().optional(),
+			role_id: z.string().optional(),
 			restricted_by_admin_units: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			send_email: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			subaccount_role: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			subaccount_role_id: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			token_id: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			send_email: z.union([z.boolean(), z.literal(0), z.literal(1)]).optional(),
+			subaccount_role: z.string().optional(),
+			subaccount_role_id: z.string().optional(),
+			token_id: z.string().optional(),
 			valid_days: z.number().int().nonnegative().optional(),
 		}),
 	}),
 	'admins.update': z.strictObject({
 		admin_id: pathId,
 		body: z.looseObject({
-			name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			phone: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			role: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			role_id: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			name: z.string().optional(),
+			phone: z.string().optional(),
+			role: z.string().optional(),
+			role_id: z.string().optional(),
 			restricted_by_admin_units: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			status: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			subaccount_role: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			subaccount_role_id: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			token_id: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			status: z.string().optional(),
+			subaccount_role: z.string().optional(),
+			subaccount_role_id: z.string().optional(),
+			token_id: z.string().optional(),
 		}),
 	}),
 	'admins.remove': z.strictObject({ admin_id: pathId }),
@@ -1932,51 +664,13 @@ export const duoEndpointInputSchemas = {
 		body: z.looseObject({}),
 	}),
 	'admins.invite': z.strictObject({
-		body: z.looseObject({
-			email: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			admin_name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			admin_role: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			admin_role_id: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			send_email: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			valid_days: z.number().int().nonnegative().optional(),
+		body: z.strictObject({
+			email: z.string().min(1),
+			admin_name: z.string().optional(),
+			admin_role: z.string().optional(),
+			admin_role_id: pathId.optional(),
+			valid_days: z.number().int().min(1).max(31).optional(),
+			send_email: z.literal(1).default(1),
 		}),
 	}),
 	'admins.listActivations': z.strictObject({
@@ -1986,107 +680,34 @@ export const duoEndpointInputSchemas = {
 	'admins.revokeInvitation': z.strictObject({ admin_activation_id: pathId }),
 	'admins.syncAdmin': z.strictObject({
 		directory_key: pathId,
-		body: z.looseObject({
-			email: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
-	}),
-	'admins.getPasswordPolicy': z.strictObject({
-		limit: z.number().int().nonnegative().optional(),
-		offset: z.number().int().nonnegative().optional(),
-	}),
-	'admins.getPasswordPolicyForAdmin': z.strictObject({ admin_id: pathId }),
-	'admins.setPasswordPolicy': z.strictObject({
-		admin_id: pathId,
-		body: z.looseObject({}),
+		body: z.looseObject({ email: z.string() }),
 	}),
 	'admins.setAllowedAuthMethods': z.strictObject({
 		body: z.looseObject({
 			hardware_token_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			mobile_otp_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			push_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			sms_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			verified_push_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			verified_push_length: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			verified_push_length: z.string().optional(),
 			voice_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			webauthn_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			yubikey_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 		}),
 	}),
@@ -2094,131 +715,25 @@ export const duoEndpointInputSchemas = {
 	'adminRoles.get': z.strictObject({ role_id: pathId }),
 	'administrativeUnits.create': z.strictObject({
 		body: z.looseObject({
-			name: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			description: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			restrict_by_groups: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-			restrict_by_integrations: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			admins: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			groups: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			integrations: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			name: z.string(),
+			description: z.string(),
+			restrict_by_groups: z.string(),
+			restrict_by_integrations: z.string().optional(),
+			admins: z.string().optional(),
+			groups: z.string().optional(),
+			integrations: z.string().optional(),
 		}),
 	}),
 	'administrativeUnits.update': z.strictObject({
 		admin_unit_id: pathId,
 		body: z.looseObject({
-			name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			description: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			restrict_by_groups: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			restrict_by_integrations: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			admins: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			groups: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			integrations: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			name: z.string().optional(),
+			description: z.string().optional(),
+			restrict_by_groups: z.string().optional(),
+			restrict_by_integrations: z.string().optional(),
+			admins: z.string().optional(),
+			groups: z.string().optional(),
+			integrations: z.string().optional(),
 		}),
 	}),
 	'administrativeUnits.updateAdmin': z.strictObject({
@@ -2313,439 +828,87 @@ export const duoEndpointInputSchemas = {
 	}),
 	'settings.update': z.strictObject({
 		body: z.looseObject({
-			caller_id: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			duo_mobile_otp_type: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			caller_id: z.string().optional(),
+			duo_mobile_otp_type: z.string().optional(),
 			email_activity_notification_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			enrollment_universal_prompt_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			fraud_email: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			fraud_email: z.string().optional(),
 			fraud_email_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			global_ssp_policy_enforced: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			helpdesk_message: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			inactive_user_expiration: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			global_ssp_policy_enforced: z.string().optional(),
+			helpdesk_message: z.string().optional(),
+			inactive_user_expiration: z.string().optional(),
 			instant_restore_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			keypress_confirm: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			keypress_fraud: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			language: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			lockout_expire_duration: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			lockout_threshold: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			log_retention_days: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			keypress_confirm: z.string().optional(),
+			keypress_fraud: z.string().optional(),
+			language: z.string().optional(),
+			lockout_expire_duration: z.string().optional(),
+			lockout_threshold: z.string().optional(),
+			log_retention_days: z.string().optional(),
 			mobile_otp_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			muted_push_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			name: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			pending_deletion_days: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			name: z.string().optional(),
+			pending_deletion_days: z.string().optional(),
 			push_activity_notification_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			push_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 			security_checkup_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			sms_batch: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			sms_batch: z.string().optional(),
 			sms_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			sms_expiration: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			sms_message: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			sms_refresh: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			telephony_warning_min: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			timezone: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			sms_expiration: z.string().optional(),
+			sms_message: z.string().optional(),
+			sms_refresh: z.string().optional(),
+			telephony_warning_min: z.string().optional(),
+			timezone: z.string().optional(),
 			u2f_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
-			unenrolled_user_lockout_threshold: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			user_telephony_cost_max: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			unenrolled_user_lockout_threshold: z.string().optional(),
+			user_telephony_cost_max: z.string().optional(),
 			voice_enabled: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
+				.union([z.boolean(), z.literal(0), z.literal(1)])
 				.optional(),
 		}),
 	}),
 	'branding.get': z.strictObject({}),
 	'branding.update': z.strictObject({
 		body: z.looseObject({
-			background_img: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			card_accent_color: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			logo: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			page_background_color: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			powered_by_duo: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			sso_custom_username_label: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			background_img: z.string().optional(),
+			card_accent_color: z.string().optional(),
+			logo: z.string().optional(),
+			page_background_color: z.string().optional(),
+			powered_by_duo: z.string().optional(),
+			sso_custom_username_label: z.string().optional(),
 		}),
 	}),
 	'branding.getDraft': z.strictObject({}),
 	'branding.saveDraft': z.strictObject({
 		body: z.looseObject({
-			background_img: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			card_accent_color: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			logo: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			page_background_color: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			powered_by_duo: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			sso_custom_username_label: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			user_ids: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
+			background_img: z.string().optional(),
+			card_accent_color: z.string().optional(),
+			logo: z.string().optional(),
+			page_background_color: z.string().optional(),
+			powered_by_duo: z.string().optional(),
+			sso_custom_username_label: z.string().optional(),
+			user_ids: z.array(pathId).min(1).optional(),
 		}),
 	}),
 	'branding.updateUsers': z.strictObject({
@@ -2756,33 +919,13 @@ export const duoEndpointInputSchemas = {
 	'branding.publish': z.strictObject({ body: z.looseObject({}) }),
 	'branding.getCustomMessaging': z.strictObject({}),
 	'branding.setCustomMessaging': z.strictObject({
-		body: z.looseObject({
-			help_links: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			help_text: z
-				.union([
-					z.string(),
-					z.boolean(),
-					z.number(),
-					z.array(z.unknown()),
-					z.record(z.string(), z.unknown()),
-				])
-				.optional(),
-			locale: z.union([
-				z.string(),
-				z.boolean(),
-				z.number(),
-				z.array(z.unknown()),
-				z.record(z.string(), z.unknown()),
-			]),
-		}),
+		body: z
+			.strictObject({
+				help_links: z.string().optional(),
+				help_text: z.string().optional(),
+				locale: z.string().optional(),
+			})
+			.refine((v) => v.help_text === undefined || !!v.locale),
 	}),
 	'info.getAuthenticationAttempts': z.strictObject({
 		maxtime: z.number().int().nonnegative().optional(),
@@ -2792,23 +935,36 @@ export const duoEndpointInputSchemas = {
 		maxtime: z.number().int().nonnegative().optional(),
 		mintime: z.number().int().nonnegative().optional(),
 	}),
+	'admins.setExternalPassword': z.strictObject({
+		admin_id: pathId,
+		body: z
+			.strictObject({
+				password: z.string().min(1).optional(),
+				has_external_password_mgmt: z.boolean().optional(),
+			})
+			.refine(
+				(b) =>
+					b.password !== undefined ||
+					b.has_external_password_mgmt !== undefined,
+			),
+	}),
+	'admins.listExternalPasswordStatus': z.strictObject({
+		limit: z.number().int().nonnegative().optional(),
+		offset: z.number().int().nonnegative().optional(),
+	}),
+	'admins.getExternalPasswordStatus': z.strictObject({ admin_id: pathId }),
+	'registeredDevices.blockOne': z.strictObject({
+		compkey: pathId,
+		body: z.looseObject({}),
+	}),
+	'webauthnCredentials.list': z.strictObject({
+		limit: z.number().int().nonnegative().optional(),
+		offset: z.number().int().nonnegative().optional(),
+	}),
+	'webauthnCredentials.get': z.strictObject({ webauthnkey: pathId }),
+	'webauthnCredentials.remove': z.strictObject({ webauthnkey: pathId }),
 };
 export const duoEndpointOutputSchemas = {
-	'billing.getEdition': z.looseObject({
-		stat: z.literal('OK'),
-		response: record.extend({ edition: z.string() }),
-		metadata,
-	}),
-	'billing.getTelephonyCredits': z.looseObject({
-		stat: z.literal('OK'),
-		response: record.extend({ credits: numeric }),
-		metadata,
-	}),
-	'billing.getUserLimit': z.looseObject({
-		stat: z.literal('OK'),
-		response: record.extend({ user_limit: z.string() }),
-		metadata,
-	}),
 	'users.list': z.looseObject({
 		stat: z.literal('OK'),
 		response: z.array(record.extend({ user_id: z.string() })),
@@ -2955,9 +1111,6 @@ export const duoEndpointOutputSchemas = {
 	'tokens.create': success,
 	'tokens.get': success,
 	'tokens.remove': success,
-	'webauthncredentials.list': success,
-	'webauthncredentials.get': success,
-	'webauthncredentials.remove': success,
 	'desktopAuthenticators.list': success,
 	'desktopAuthenticators.get': success,
 	'desktopAuthenticators.remove': success,
@@ -2991,7 +1144,6 @@ export const duoEndpointOutputSchemas = {
 	'registeredDevices.remove': success,
 	'registeredDevices.get': success,
 	'registeredDevices.block': success,
-	'registeredDevices.updateBlock': success,
 	'registeredDevices.unblockMany': success,
 	'registeredDevices.unblock': success,
 	'nonHumanIdentities.list': success,
@@ -3008,9 +1160,6 @@ export const duoEndpointOutputSchemas = {
 	'admins.listActivations': success,
 	'admins.revokeInvitation': success,
 	'admins.syncAdmin': success,
-	'admins.getPasswordPolicy': success,
-	'admins.getPasswordPolicyForAdmin': success,
-	'admins.setPasswordPolicy': success,
 	'admins.setAllowedAuthMethods': success,
 	'adminRoles.list': success,
 	'adminRoles.get': success,
@@ -3043,4 +1192,11 @@ export const duoEndpointOutputSchemas = {
 	'branding.setCustomMessaging': success,
 	'info.getAuthenticationAttempts': success,
 	'info.getUserAuthenticationAttempts': success,
+	'admins.setExternalPassword': success,
+	'admins.listExternalPasswordStatus': success,
+	'admins.getExternalPasswordStatus': success,
+	'registeredDevices.blockOne': success,
+	'webauthnCredentials.list': success,
+	'webauthnCredentials.get': success,
+	'webauthnCredentials.remove': success,
 };

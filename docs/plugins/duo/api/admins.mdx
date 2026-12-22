@@ -13,7 +13,7 @@ Part of the [Cisco Duo API reference](/plugins/duo/api), which lists every opera
 
 `admins.clearInactivity`
 
-Create Clear Inactivity for Duo admins
+Clear inactivity for admins.
 
 **Risk:** `destructive`
 
@@ -59,7 +59,7 @@ await corsair.duo.api.admins.clearInactivity({
 
 `admins.create`
 
-Create for Duo admins
+Create admin.
 
 **Risk:** `destructive`
 
@@ -80,16 +80,16 @@ await corsair.duo.api.admins.create({
 
 ```text
 {
-  email: string | boolean | number | any[] | Record<string, any>,
-  name: string | boolean | number | any[] | Record<string, any>,
-  phone?: string | boolean | number | any[] | Record<string, any>,
-  role?: string | boolean | number | any[] | Record<string, any>,
-  role_id?: string | boolean | number | any[] | Record<string, any>,
-  restricted_by_admin_units?: string | boolean | number | any[] | Record<string, any>,
-  send_email?: string | boolean | number | any[] | Record<string, any>,
-  subaccount_role?: string | boolean | number | any[] | Record<string, any>,
-  subaccount_role_id?: string | boolean | number | any[] | Record<string, any>,
-  token_id?: string | boolean | number | any[] | Record<string, any>,
+  email: string,
+  name: string,
+  phone?: string,
+  role?: string,
+  role_id?: string,
+  restricted_by_admin_units?: boolean | 0 | 1,
+  send_email?: boolean | 0 | 1,
+  subaccount_role?: string,
+  subaccount_role_id?: string,
+  token_id?: string,
   valid_days?: number
 }
 ```
@@ -114,7 +114,7 @@ await corsair.duo.api.admins.create({
 
 `admins.get`
 
-Get a single record from Duo admins
+Get admin.
 
 **Risk:** `read`
 
@@ -173,7 +173,7 @@ await corsair.duo.api.admins.get({ admin_id: 'example' });
 
 `admins.getAllowedAuthMethods`
 
-Read Duo admins allowed Auth Methods
+Get allowed auth methods for admins.
 
 **Risk:** `read`
 
@@ -224,49 +224,16 @@ await corsair.duo.api.admins.getAllowedAuthMethods({});
 
 ---
 
-## getPasswordPolicy
+## getExternalPasswordStatus
 
-`admins.getPasswordPolicy`
+`admins.getExternalPasswordStatus`
 
-List Password Mgmt for Duo admins
-
-**Risk:** `read`
-
-```ts
-await corsair.duo.api.admins.getPasswordPolicy({ limit: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `stat` | `OK` | Yes | — |
-| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
-| `metadata` | `Record<string, any> \| null` | No | — |
-
-
-
----
-
-## getPasswordPolicyForAdmin
-
-`admins.getPasswordPolicyForAdmin`
-
-List Password Mgmt for Duo admins
+Check whether an administrator’s password is managed externally.
 
 **Risk:** `read`
 
 ```ts
-await corsair.duo.api.admins.getPasswordPolicyForAdmin({ admin_id: 'example' });
+await corsair.duo.api.admins.getExternalPasswordStatus({ admin_id: 'example' });
 ```
 
 **Input**
@@ -293,13 +260,13 @@ await corsair.duo.api.admins.getPasswordPolicyForAdmin({ admin_id: 'example' });
 
 `admins.invite`
 
-Create Activations for Duo admins
+Email an administrator invitation. Specify a role to avoid the default Owner access.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.duo.api.admins.invite({
-	body: { email: 'example' },
+	body: { email: 'security@example.org', send_email: 1 },
 });
 ```
 
@@ -314,12 +281,12 @@ await corsair.duo.api.admins.invite({
 
 ```text
 {
-  email: string | boolean | number | any[] | Record<string, any>,
-  admin_name?: string | boolean | number | any[] | Record<string, any>,
-  admin_role?: string | boolean | number | any[] | Record<string, any>,
-  admin_role_id?: string | boolean | number | any[] | Record<string, any>,
-  send_email?: string | boolean | number | any[] | Record<string, any>,
-  valid_days?: number
+  email: string,
+  admin_name?: string,
+  admin_role?: string,
+  admin_role_id?: string,
+  valid_days?: number,
+  send_email: 1
 }
 ```
 </Accordion>
@@ -343,7 +310,7 @@ await corsair.duo.api.admins.invite({
 
 `admins.list`
 
-List Duo admins
+List admins.
 
 **Risk:** `read`
 
@@ -403,7 +370,7 @@ await corsair.duo.api.admins.list({ limit: 1, offset: 1 });
 
 `admins.listActivations`
 
-List Activations for Duo admins
+List activations for admins.
 
 **Risk:** `read`
 
@@ -432,11 +399,44 @@ await corsair.duo.api.admins.listActivations({ limit: 1 });
 
 ---
 
+## listExternalPasswordStatus
+
+`admins.listExternalPasswordStatus`
+
+List the external password management status of administrators.
+
+**Risk:** `read`
+
+```ts
+await corsair.duo.api.admins.listExternalPasswordStatus({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `OK` | Yes | — |
+| `response` | `string \| Record<string, any> \| Record<string, any>[]` | Yes | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
 ## remove
 
 `admins.remove`
 
-Remove for Duo admins
+Remove admin.
 
 **Risk:** `destructive`
 
@@ -468,7 +468,7 @@ await corsair.duo.api.admins.remove({ admin_id: 'example' });
 
 `admins.reset`
 
-Create Reset for Duo admins
+Reset the administrator’s account and require reactivation.
 
 **Risk:** `destructive`
 
@@ -514,7 +514,7 @@ await corsair.duo.api.admins.reset({
 
 `admins.revokeInvitation`
 
-Remove Activations for Duo admins
+Revoke invitation for admins.
 
 **Risk:** `destructive`
 
@@ -546,7 +546,7 @@ await corsair.duo.api.admins.revokeInvitation({ admin_activation_id: 'example' }
 
 `admins.sendActivationEmail`
 
-Create Email for Duo admins
+Email a new activation link to the administrator.
 
 **Risk:** `destructive`
 
@@ -592,7 +592,7 @@ await corsair.duo.api.admins.sendActivationEmail({
 
 `admins.setAllowedAuthMethods`
 
-Create Allowed Auth Methods for Duo admins
+Set allowed auth methods for admins.
 
 **Risk:** `destructive`
 
@@ -613,15 +613,15 @@ await corsair.duo.api.admins.setAllowedAuthMethods({
 
 ```text
 {
-  hardware_token_enabled?: string | boolean | number | any[] | Record<string, any>,
-  mobile_otp_enabled?: string | boolean | number | any[] | Record<string, any>,
-  push_enabled?: string | boolean | number | any[] | Record<string, any>,
-  sms_enabled?: string | boolean | number | any[] | Record<string, any>,
-  verified_push_enabled?: string | boolean | number | any[] | Record<string, any>,
-  verified_push_length?: string | boolean | number | any[] | Record<string, any>,
-  voice_enabled?: string | boolean | number | any[] | Record<string, any>,
-  webauthn_enabled?: string | boolean | number | any[] | Record<string, any>,
-  yubikey_enabled?: string | boolean | number | any[] | Record<string, any>
+  hardware_token_enabled?: boolean | 0 | 1,
+  mobile_otp_enabled?: boolean | 0 | 1,
+  push_enabled?: boolean | 0 | 1,
+  sms_enabled?: boolean | 0 | 1,
+  verified_push_enabled?: boolean | 0 | 1,
+  verified_push_length?: string,
+  voice_enabled?: boolean | 0 | 1,
+  webauthn_enabled?: boolean | 0 | 1,
+  yubikey_enabled?: boolean | 0 | 1
 }
 ```
 </Accordion>
@@ -641,18 +641,18 @@ await corsair.duo.api.admins.setAllowedAuthMethods({
 
 ---
 
-## setPasswordPolicy
+## setExternalPassword
 
-`admins.setPasswordPolicy`
+`admins.setExternalPassword`
 
-Create Password Mgmt for Duo admins
+Set an externally managed administrator password or change how the password is managed.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.duo.api.admins.setPasswordPolicy({
+await corsair.duo.api.admins.setExternalPassword({
 	admin_id: 'example',
-	body: {},
+	body: { has_external_password_mgmt: true },
 });
 ```
 
@@ -668,6 +668,8 @@ await corsair.duo.api.admins.setPasswordPolicy({
 
 ```text
 {
+  password?: string,
+  has_external_password_mgmt?: boolean
 }
 ```
 </Accordion>
@@ -691,7 +693,7 @@ await corsair.duo.api.admins.setPasswordPolicy({
 
 `admins.syncAdmin`
 
-Create Syncadmin for Duo admins
+Sync admin for admins.
 
 **Risk:** `destructive`
 
@@ -714,7 +716,7 @@ await corsair.duo.api.admins.syncAdmin({
 
 ```text
 {
-  email: string | boolean | number | any[] | Record<string, any>
+  email: string
 }
 ```
 </Accordion>
@@ -738,7 +740,7 @@ await corsair.duo.api.admins.syncAdmin({
 
 `admins.update`
 
-Update for Duo admins
+Update admin.
 
 **Risk:** `destructive`
 
@@ -761,15 +763,15 @@ await corsair.duo.api.admins.update({
 
 ```text
 {
-  name?: string | boolean | number | any[] | Record<string, any>,
-  phone?: string | boolean | number | any[] | Record<string, any>,
-  role?: string | boolean | number | any[] | Record<string, any>,
-  role_id?: string | boolean | number | any[] | Record<string, any>,
-  restricted_by_admin_units?: string | boolean | number | any[] | Record<string, any>,
-  status?: string | boolean | number | any[] | Record<string, any>,
-  subaccount_role?: string | boolean | number | any[] | Record<string, any>,
-  subaccount_role_id?: string | boolean | number | any[] | Record<string, any>,
-  token_id?: string | boolean | number | any[] | Record<string, any>
+  name?: string,
+  phone?: string,
+  role?: string,
+  role_id?: string,
+  restricted_by_admin_units?: boolean | 0 | 1,
+  status?: string,
+  subaccount_role?: string,
+  subaccount_role_id?: string,
+  token_id?: string
 }
 ```
 </Accordion>

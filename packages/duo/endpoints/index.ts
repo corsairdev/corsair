@@ -47,11 +47,6 @@ export const endpointSchemas = Object.fromEntries(
 ) as { [K in Id]: { input: (typeof inputs)[K]; output: (typeof outputs)[K] } };
 
 export const endpoints = {
-	billing: {
-		getEdition: operation('billing.getEdition'),
-		getTelephonyCredits: operation('billing.getTelephonyCredits'),
-		getUserLimit: operation('billing.getUserLimit'),
-	},
 	users: {
 		list: operation('users.list'),
 		get: operation('users.get'),
@@ -104,9 +99,9 @@ export const endpoints = {
 		remove: operation('registeredDevices.remove'),
 		get: operation('registeredDevices.get'),
 		block: operation('registeredDevices.block'),
-		updateBlock: operation('registeredDevices.updateBlock'),
 		unblockMany: operation('registeredDevices.unblockMany'),
 		unblock: operation('registeredDevices.unblock'),
+		blockOne: operation('registeredDevices.blockOne'),
 	},
 	admins: {
 		list: operation('admins.list'),
@@ -122,10 +117,10 @@ export const endpoints = {
 		listActivations: operation('admins.listActivations'),
 		revokeInvitation: operation('admins.revokeInvitation'),
 		syncAdmin: operation('admins.syncAdmin'),
-		getPasswordPolicy: operation('admins.getPasswordPolicy'),
-		getPasswordPolicyForAdmin: operation('admins.getPasswordPolicyForAdmin'),
-		setPasswordPolicy: operation('admins.setPasswordPolicy'),
 		setAllowedAuthMethods: operation('admins.setAllowedAuthMethods'),
+		setExternalPassword: operation('admins.setExternalPassword'),
+		listExternalPasswordStatus: operation('admins.listExternalPasswordStatus'),
+		getExternalPasswordStatus: operation('admins.getExternalPasswordStatus'),
 	},
 	administrativeUnits: {
 		list: operation('administrativeUnits.list'),
@@ -158,11 +153,6 @@ export const endpoints = {
 		create: operation('tokens.create'),
 		get: operation('tokens.get'),
 		remove: operation('tokens.remove'),
-	},
-	webauthncredentials: {
-		list: operation('webauthncredentials.list'),
-		get: operation('webauthncredentials.get'),
-		remove: operation('webauthncredentials.remove'),
 	},
 	desktopAuthenticators: {
 		list: operation('desktopAuthenticators.list'),
@@ -249,5 +239,10 @@ export const endpoints = {
 		publish: operation('branding.publish'),
 		getCustomMessaging: operation('branding.getCustomMessaging'),
 		setCustomMessaging: operation('branding.setCustomMessaging'),
+	},
+	webauthnCredentials: {
+		list: operation('webauthnCredentials.list'),
+		get: operation('webauthnCredentials.get'),
+		remove: operation('webauthnCredentials.remove'),
 	},
 };

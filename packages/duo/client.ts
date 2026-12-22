@@ -256,8 +256,32 @@ export async function send(
 				return undefined;
 			return { stat: 'OK', response: '' };
 		}
+		if (raw && typeof raw === 'object' && 'response' in raw) {
+			const item = raw.response;
+			if (item && typeof item === 'object' && !Array.isArray(item)) {
+				if (id === 'admins.invite') {
+					const { link, message, ...safe } = item as Record<string, unknown>;
+					return scrub({ ...raw, response: safe });
+				}
+				if (id === 'phones.sendSmsActivation') {
+					const { activation_msg, ...safe } = item as Record<string, unknown>;
+					return scrub({ ...raw, response: safe });
+				}
+				if (
+					id === 'integrations.create' &&
+					'secret_key' in item &&
+					typeof item.secret_key === 'string'
+				) {
+					const clean = scrub(raw) as { response: Record<string, unknown> };
+					clean.response.secret_key = item.secret_key;
+					return clean;
+				}
+			}
+		}
 		return scrub(raw);
-	} catch {
+	} catch (error) {
+		if (error instanceof Error && error.message === 'Response too large')
+			throw error;
 		return undefined;
 	}
 }
