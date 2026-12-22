@@ -1,7 +1,7 @@
 ---
 title: "Vonage API: Video"
 sidebarTitle: "Video"
-description: "Vonage API reference for Video: 33 `vonage.api.*` operations with input and output types."
+description: "Vonage API reference for Video: 35 `vonage.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -67,8 +67,48 @@ await corsair.vonage.api.video.connect({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
-| `connectionId` | `string` | Yes | — |
+| `connectionId` | `string \| null` | No | — |
+| `captionsId` | `string \| null` | No | — |
 
+
+
+---
+
+## createSession
+
+`video.createSession`
+
+Create a video session. Automatic archiving can incur charges. Client tokens must come from your application.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.video.createSession({ archiveMode: 'manual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archiveMode` | `manual \| always` | No | — |
+| `p2p.preference` | `enabled \| disabled` | No | — |
+| `location` | `string` | No | — |
+| `e2ee` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  session_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -209,6 +249,44 @@ await corsair.vonage.api.video.disconnect({ session_id: '123456789', connection_
 
 
 **Output:** `null \| null`
+
+
+---
+
+## downloadArchive
+
+`video.downloadArchive`
+
+Download a finished video from its temporary HTTPS address without sending credentials to storage.
+
+**Risk:** `read`
+
+```ts
+await corsair.vonage.api.video.downloadArchive({ archive_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archive_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
 
 
 ---

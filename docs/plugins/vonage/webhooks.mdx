@@ -16,6 +16,9 @@ The Vonage plugin handles incoming webhooks. Point your provider’s subscriptio
 - `events`
   - `delivery` (`events.delivery`)
   - `inbound` (`events.inbound`)
+  - `message` (`events.message`)
+  - `verification` (`events.verification`)
+  - `voice` (`events.voice`)
 
 ## HTTP handler setup
 
@@ -62,8 +65,16 @@ Vonage delivery notification with sensitive fields omitted.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `delivery \| inbound` | Yes | — |
+| `event_type` | `inbound \| delivery \| message \| voice \| verification` | Yes | — |
 | `messageId` | `string` | Yes | — |
+| `sender` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `message` | `Record<string, any>` | No | — |
+| `status` | `string` | Yes | — |
+| `callId` | `string` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `recordingId` | `string` | Yes | — |
+| `requestId` | `string` | Yes | — |
 
 
 
@@ -72,8 +83,16 @@ Vonage delivery notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: delivery | inbound,
-  messageId: string
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
 }
 ```
 </Accordion>
@@ -109,8 +128,16 @@ Vonage inbound notification with sensitive fields omitted.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `event_type` | `delivery \| inbound` | Yes | — |
+| `event_type` | `inbound \| delivery \| message \| voice \| verification` | Yes | — |
 | `messageId` | `string` | Yes | — |
+| `sender` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `message` | `Record<string, any>` | No | — |
+| `status` | `string` | Yes | — |
+| `callId` | `string` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `recordingId` | `string` | Yes | — |
+| `requestId` | `string` | Yes | — |
 
 
 
@@ -119,8 +146,16 @@ Vonage inbound notification with sensitive fields omitted.
 
 ```text
 {
-  event_type: delivery | inbound,
-  messageId: string
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
 }
 ```
 </Accordion>
@@ -133,6 +168,195 @@ vonage({
     webhookHooks: {
         events: {
             inbound: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message
+
+`events.message`
+
+Vonage message notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `inbound \| delivery \| message \| voice \| verification` | Yes | — |
+| `messageId` | `string` | Yes | — |
+| `sender` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `message` | `Record<string, any>` | No | — |
+| `status` | `string` | Yes | — |
+| `callId` | `string` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `recordingId` | `string` | Yes | — |
+| `requestId` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vonage({
+    webhookHooks: {
+        events: {
+            message: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Verification
+
+`events.verification`
+
+Vonage verification notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `inbound \| delivery \| message \| voice \| verification` | Yes | — |
+| `messageId` | `string` | Yes | — |
+| `sender` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `message` | `Record<string, any>` | No | — |
+| `status` | `string` | Yes | — |
+| `callId` | `string` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `recordingId` | `string` | Yes | — |
+| `requestId` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vonage({
+    webhookHooks: {
+        events: {
+            verification: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Voice
+
+`events.voice`
+
+Vonage voice notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `inbound \| delivery \| message \| voice \| verification` | Yes | — |
+| `messageId` | `string` | Yes | — |
+| `sender` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `message` | `Record<string, any>` | No | — |
+| `status` | `string` | Yes | — |
+| `callId` | `string` | Yes | — |
+| `conversationId` | `string` | Yes | — |
+| `recordingId` | `string` | Yes | — |
+| `requestId` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: inbound | delivery | message | voice | verification,
+  messageId: string,
+  sender: string,
+  text: string,
+  message?: Record<string, any>,
+  status: string,
+  callId: string,
+  conversationId: string,
+  recordingId: string,
+  requestId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+vonage({
+    webhookHooks: {
+        events: {
+            voice: {
                 before(ctx, args) {
                     return { ctx, args };
                 },
