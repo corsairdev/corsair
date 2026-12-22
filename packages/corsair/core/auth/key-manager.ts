@@ -11,11 +11,20 @@ import type { AuthTypes } from '../constants';
 import {
 	decryptConfig,
 	decryptDEK,
+	decryptWithDEK,
 	encryptConfig,
 	encryptDEK,
+	encryptWithDEK,
 	generateDEK,
 	reEncryptConfig,
 } from './encryption';
+import {
+	inspectRefresh,
+	accountIdentity as managedIdentity,
+	waitForRefresh,
+} from './oauth-refresh-lease';
+import type { ManagedGrant, RefreshedTokens } from './oauth-token-cache';
+import { rotationFingerprint } from './oauth-token-cache';
 import { singleFlight } from './single-flight';
 import type {
 	AccountKeyContext,
@@ -33,7 +42,7 @@ import { BASE_AUTH_FIELDS } from './types';
 /**
  * Creates getter and setter functions for a list of field names.
  * Each field gets a `get_<field>` and `set_<field>` method that
- * reads/writes from encrypted config storage.
+ * uses the supplied storage callbacks.
  */
 function createFieldAccessors(
 	getDecryptedConfig: () => Promise<Record<string, string>>,
@@ -58,6 +67,34 @@ function createFieldAccessors(
 	}
 
 	return accessors;
+}
+
+/** Each verification owns its fields, including any tokens the plugin sets. */
+export function createMemoryAccountKeyManager<
+	T extends 'api_key' | 'bot_token',
+>(
+	fields: readonly string[],
+	credentials: readonly [string, string][],
+): AccountKeyManagerFor<T> {
+	const values: Record<string, string> = Object.create(null);
+	for (const [field, value] of credentials) values[field] = value;
+	const noDek = async (): Promise<never> => {
+		throw new Error('An in-memory check has no stored data key');
+	};
+	return {
+		...createFieldAccessors(
+			async () => values,
+			async (updates) => {
+				for (const [field, value] of Object.entries(updates)) {
+					if (value === null) delete values[field];
+					else values[field] = value;
+				}
+			},
+			fields,
+		),
+		get_dek: noDek,
+		issue_new_dek: noDek,
+	} as AccountKeyManagerFor<T>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -274,6 +311,15 @@ export function createIntegrationKeyManager<T extends AuthTypes>(
 // Account Key Manager Factory
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Someone signed in again on this account while the old login was still being set up. */
+export class OAuthLoginChangedError extends Error {
+	constructor() {
+		super('OAuth login changed during webhook link resolution');
+		Object.setPrototypeOf(this, new.target.prototype);
+		this.name = 'OAuthLoginChangedError';
+	}
+}
+
 export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	authType: T;
 	integrationName: string;
@@ -283,9 +329,15 @@ export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	/** Extra account-level fields from plugin authConfig */
 	extraAccountFields?: readonly string[];
 	ensureProvisioned?: () => Promise<void>;
+	/** Only write a resolved webhook identity while its grant is current. */
+	expectedLogin?: string;
+	/** Names the sign-in whose tokens this manager saves. Refreshes keep the name. */
+	login?: string;
 	/** Scope to one named account. Absent = the default (oldest) account. */
 	account?: {
 		ref?: string;
+		/** Named delivery must still own this row and provider ref at commit. */
+		deliveryRowId?: string;
 		/**
 		 * The full identity `ref` first resolved to, shared with the client's
 		 * entity resolver so whichever binds first binds both.
@@ -473,7 +525,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		}
 	};
 
-	const ctx: AccountKeyContext = {
+	const ctx: Omit<AccountKeyContext, 'updateAccount'> = {
 		kek,
 		integrationName,
 		tenantId,
@@ -489,21 +541,6 @@ export function createAccountKeyManager<T extends AuthTypes>(
 			});
 			accountRead = read;
 			return read;
-		},
-
-		updateAccount: async (data) => {
-			const account = await ctx.getAccount();
-			await database.db
-				.updateTable('corsair_accounts')
-				.set({
-					...(data.config !== undefined ? { config: data.config } : {}),
-					...(data.dek !== undefined ? { dek: data.dek } : {}),
-					updated_at: new Date(),
-				})
-				.where('id', '=', account.id)
-				.execute();
-			// A read already in flight started before this write.
-			accountRead = undefined;
 		},
 	};
 
@@ -525,6 +562,21 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		cachedDek = await decryptDEK(account.dek, kek);
 		cachedDekSource = account.dek;
 		return cachedDek;
+	};
+
+	// In single-account mode a reconnect can give the same row to a
+	// different provider login. Labels and other preferences can change
+	// without changing that login.
+	const oauthKind = authType === 'managed' ? 'Managed' : 'OAuth';
+	const getManagedAccountId = async () => {
+		const account = await ctx.getAccount();
+		const ref = account.config.account_ref;
+		return managedIdentity(
+			account.id,
+			typeof ref === 'string'
+				? decryptWithDEK(ref, await dekOf(account))
+				: undefined,
+		);
 	};
 
 	const getDecryptedDek = async (): Promise<string> =>
@@ -576,14 +628,74 @@ export function createAccountKeyManager<T extends AuthTypes>(
 	let configWriteChain: Promise<void> = Promise.resolve();
 	const updateConfig = (
 		updates: Record<string, string | null>,
+		expectedGrant?: ManagedGrant,
 	): Promise<void> => {
-		const run = configWriteChain.then(() => doUpdateConfig(updates));
+		const run = configWriteChain.then(() =>
+			doUpdateConfig(updates, expectedGrant),
+		);
 		configWriteChain = run.catch(() => {});
 		return run;
 	};
 
+	// The short claim and the token commit take the same row lock as other
+	// config writes. Provider I/O and waiting on another worker happen outside.
+	const lockAccount = async (trx: CorsairDatabase['db'], id: string) => {
+		// Touching the row first takes its write lock on Postgres (SQLite has
+		// one writer anyway) with SQL both accept, unlike FOR UPDATE.
+		await trx
+			.updateTable('corsair_accounts')
+			.set({ updated_at: new Date() })
+			.where('id', '=', id)
+			.execute();
+		return trx
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.where('id', '=', id)
+			.executeTakeFirst();
+	};
+
+	const claimOAuthRefresh = async (expected: ManagedGrant) => {
+		const located = await readAccount();
+		const inspect = async (account: AccountRow, waiting: boolean) => {
+			const dek = await dekOf(account);
+			const config = decryptConfig(
+				account.config as Record<string, string>,
+				dek,
+			);
+			return inspectRefresh(oauthKind, expected, account.id, config, waiting);
+		};
+		const claim = await database.db.transaction().execute(async (trx) => {
+			const locked = await lockAccount(trx, located.id);
+			if (!locked)
+				throw new Error(`${oauthKind} account changed during refresh`);
+			const account = {
+				id: locked.id,
+				config: parseConfig(locked.config),
+				dek: locked.dek ?? null,
+			};
+			const result = await inspect(account, false);
+			if ('lease' in result) {
+				const config = {
+					...account.config,
+					_oauth_lease: encryptWithDEK(result.lease, await dekOf(account)),
+				};
+				await trx
+					.updateTable('corsair_accounts')
+					.set({ config })
+					.where('id', '=', account.id)
+					.execute();
+			}
+			return result;
+		});
+		accountRead = undefined;
+		return waitForRefresh(claim, async () =>
+			inspect(await readAccount(), true),
+		);
+	};
+
 	const doUpdateConfig = async (
 		updates: Record<string, string | null>,
+		expectedGrant?: ManagedGrant,
 	): Promise<void> => {
 		// Read the row ONCE and derive both the DEK and the current config from that
 		// same snapshot. Reading them via two separate getAccount() calls lets a DEK
@@ -595,20 +707,12 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// The row is read again and written in one transaction holding its lock: a
 		// name, note or default saved meanwhile (writeAccountChoices, which locks the
 		// row too) is kept, never replaced by an older copy.
-		await database.db.transaction().execute(async (trx) => {
-			// Touching the row first takes its write lock on Postgres (SQLite has
-			// one writer anyway) with SQL both accept, unlike FOR UPDATE.
-			await trx
-				.updateTable('corsair_accounts')
-				.set({ updated_at: new Date() })
-				.where('id', '=', located.id)
-				.execute();
-			const account =
-				(await trx
-					.selectFrom('corsair_accounts')
-					.selectAll()
-					.where('id', '=', located.id)
-					.executeTakeFirst()) ?? located;
+		const stale = await database.db.transaction().execute(async (trx) => {
+			const locked = await lockAccount(trx, located.id);
+			if (!locked && expectedGrant) {
+				throw new Error(`${oauthKind} credentials changed during refresh`);
+			}
+			const account = locked ?? located;
 			if (!account.dek) {
 				throw new Error(
 					`No DEK found for account (tenant: "${tenantId}", integration: "${integrationName}"). Initialize the account first.`,
@@ -635,6 +739,91 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				currentConfig = {};
 			}
 
+			// A profile lookup can finish after a reconnect. Compare under the
+			// same row lock as the write, never against the earlier lookup.
+			if (
+				options.expectedLogin !== undefined &&
+				(!locked || currentConfig._oauth_login !== options.expectedLogin)
+			) {
+				throw new OAuthLoginChangedError();
+			}
+			if (
+				scope?.deliveryRowId &&
+				(locked?.id !== scope.deliveryRowId ||
+					currentConfig.account_ref !== scope.ref)
+			) {
+				throw new Error(`${oauthKind} account changed during delivery`);
+			}
+			if (
+				expectedGrant?.accountId !== undefined &&
+				managedIdentity(account.id, currentConfig.account_ref) !==
+					expectedGrant.accountId
+			) {
+				// Adding a second login can give an unnamed first account its
+				// provider ref. Accept only the same row with the original grant.
+				const namedExisting =
+					managedIdentity(account.id) === expectedGrant.accountId &&
+					(currentConfig.access_token ?? null) === expectedGrant.accessToken &&
+					currentConfig.refresh_token === expectedGrant.refreshToken;
+				if (!namedExisting)
+					throw new Error(`${oauthKind} account changed during refresh`);
+			}
+			// Compare under the lock. A different refresh token belongs to
+			// a new grant and must never be replaced by this response.
+			if (
+				expectedGrant &&
+				currentConfig.refresh_token !== expectedGrant.refreshToken
+			) {
+				throw new Error(`${oauthKind} credentials changed during refresh`);
+			}
+			// Expiry allows takeover. Only a replaced lease fences a completed
+			// exchange, since a slow commit can outlive its own lease.
+			if (
+				expectedGrant?.lease &&
+				expectedGrant.lease !== currentConfig._oauth_lease
+			) {
+				throw new Error(
+					`${oauthKind} credentials changed during refresh or lease replaced`,
+				);
+			}
+			const markingFailure = '_oauth_lease' in updates;
+			const accessChanged =
+				!markingFailure &&
+				expectedGrant !== undefined &&
+				(currentConfig.access_token ?? null) !== expectedGrant.accessToken;
+			if (accessChanged) {
+				// Even when access was cleared, the retained refresh token was
+				// spent. Save only its replacement, never the late access token.
+				updates = updates.refresh_token
+					? { refresh_token: updates.refresh_token }
+					: {};
+			}
+
+			// A setter or delivery can change access without changing the
+			// refresh token. Keep its owner until the token changes or commits.
+			if (
+				(authType === 'oauth_2' || authType === 'managed') &&
+				(accessChanged ||
+					'access_token' in updates ||
+					'refresh_token' in updates)
+			) {
+				if (
+					expectedGrant ||
+					('refresh_token' in updates &&
+						updates.refresh_token !== currentConfig.refresh_token)
+				) {
+					updates._oauth_lease = null;
+				}
+				updates._oauth_rotation =
+					expectedGrant && !accessChanged && updates.access_token
+						? rotationFingerprint(expectedGrant, {
+								accessToken: updates.access_token,
+								refreshToken:
+									updates.refresh_token ?? expectedGrant.refreshToken,
+							})
+						: null;
+			}
+
 			const newConfig = { ...currentConfig };
 			for (const [key, value] of Object.entries(updates)) {
 				if (value === null) {
@@ -649,9 +838,13 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				.set({ config: encryptConfig(newConfig, dek), updated_at: new Date() })
 				.where('id', '=', account.id)
 				.execute();
+			return accessChanged;
 		});
 		// A read already in flight started before this write.
 		accountRead = undefined;
+		// Reject only after committing the retained token's rotation.
+		if (stale)
+			throw new Error(`${oauthKind} credentials changed during refresh`);
 	};
 
 	// Build the key manager
@@ -659,49 +852,31 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		get_dek: getDecryptedDek,
 
 		issue_new_dek: async () => {
-			const account = await readAccount();
+			const { id } = await readAccount();
 			const newDek = generateDEK();
-
-			// If there's an existing DEK, re-encrypt config and sealed rows; otherwise start fresh
-			let newConfig: Record<string, string> = {};
-			let oldDek: string | null = null;
-			if (account.dek) {
-				oldDek = await decryptDEK(account.dek, kek);
-				const config = account.config as Record<string, string>;
-				if (config && Object.keys(config).length > 0) {
-					newConfig = reEncryptConfig(config, oldDek, newDek);
-				}
-			}
-
 			const encryptedNewDek = await encryptDEK(newDek, kek);
 
-			if (oldDek) {
-				const previousDek = oldDek;
-				await database.db.transaction().execute(async (trx) => {
-					await reencryptSealedAccountData(
-						trx,
-						account.id,
-						previousDek,
-						newDek,
-					);
-					await trx
-						.updateTable('corsair_accounts')
-						.set({
-							config: newConfig,
-							dek: encryptedNewDek,
-							updated_at: new Date(),
-						})
-						.where('id', '=', account.id)
-						.execute();
-				});
-				accountRead = undefined;
-			} else {
-				await ctx.updateAccount({
-					config: newConfig,
-					dek: encryptedNewDek,
-				});
-			}
-
+			// A claim, token save or another rotation may have committed since
+			// the lookup. Re-seal the current config and data under one lock.
+			await database.db.transaction().execute(async (trx) => {
+				const row = await lockAccount(trx, id);
+				if (!row) throw new Error('Account changed during key rotation');
+				const config = parseConfig(row.config) as Record<string, string>;
+				let sealed: Record<string, string>;
+				if (row.dek) {
+					const oldDek = await decryptDEK(row.dek, kek);
+					sealed = reEncryptConfig(config, oldDek, newDek);
+					await reencryptSealedAccountData(trx, id, oldDek, newDek);
+				} else {
+					sealed = encryptConfig(config, newDek);
+				}
+				await trx
+					.updateTable('corsair_accounts')
+					.set({ config: sealed, dek: encryptedNewDek, updated_at: new Date() })
+					.where('id', '=', id)
+					.execute();
+			});
+			accountRead = undefined;
 			cachedDek = newDek;
 			cachedDekSource = encryptedNewDek;
 			return newDek;
@@ -713,6 +888,43 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// Auto-generated field accessors
 		...createFieldAccessors(getDecryptedConfig, updateConfig, allFields),
 	};
+
+	if (authType === 'managed' || authType === 'oauth_2') {
+		manager.claimOAuthRefresh = claimOAuthRefresh;
+		// 'failed': the exchange was refused, so the next request may try again.
+		// 'unknown': no reply arrived, so the next request waits for the lease.
+		manager.failOAuthRefresh = (
+			expected: ManagedGrant,
+			outcome: 'failed' | 'unknown' = 'failed',
+		) =>
+			updateConfig({ _oauth_lease: `${expected.lease}:${outcome}` }, expected);
+		manager.getManagedAccountId = getManagedAccountId;
+		// A rotated refresh token must commit with the access token it belongs to.
+		manager.saveManagedTokens = function (
+			this: { set_expires_at: typeof manager.set_expires_at },
+			tokens: RefreshedTokens,
+			expiresAt?: string,
+			expectedGrant?: ManagedGrant,
+		) {
+			// Timely and Gumroad wrap the manager with a no-op expiry setter.
+			// Keep their non-expiring credentials out of scheduled renewal.
+			const saveExpiry =
+				!this || this.set_expires_at === manager.set_expires_at;
+			return updateConfig(
+				{
+					access_token: tokens.access_token,
+					...(expiresAt && saveExpiry ? { expires_at: expiresAt } : {}),
+					...(tokens.refresh_token
+						? { refresh_token: tokens.refresh_token }
+						: {}),
+					...(tokens.scope ? { scope: tokens.scope } : {}),
+					// Only a refresh compares the grant it replaces. The rest are sign-ins.
+					...(expectedGrant ? {} : { _oauth_login: options.login ?? null }),
+				},
+				expectedGrant,
+			);
+		};
+	}
 
 	// Add OAuth2-specific get_integration_credentials method
 	if (authType === 'oauth_2') {

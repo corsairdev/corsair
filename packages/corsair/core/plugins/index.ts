@@ -595,6 +595,8 @@ export type CorsairPlugin<
 	 * the request cannot be mapped to a tenant.
 	 */
 	pluginTenantWebhookMatcher?: CorsairWebhookTenantMatcher;
+	/** Refuse to dispatch a webhook when its routing key matches several accounts. */
+	requireUniqueWebhookAccount?: boolean;
 	/**
 	 * How Hub checks and names this plugin's deliveries without running its
 	 * webhook handlers. See `PluginWebhookContract`.

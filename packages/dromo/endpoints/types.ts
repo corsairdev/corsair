@@ -1,89 +1,264 @@
+// Contracts from https://developer.dromo.io/api-reference/authentication
 import { z } from 'zod';
 
-const id = z.string().regex(/^[0-9a-fA-F-]{36}$/);
-const label = z.string().trim().min(1).max(80);
-const field = z.object({
-	key: z.string().regex(/^[A-Za-z0-9_]{1,80}$/),
-	type: z.string().trim().min(1).max(40),
-	label,
+const pathId = z
+	.string()
+	.trim()
+	.min(1)
+	.max(512)
+	.refine(
+		(s) => s !== '.' && s !== '..' && !/[\\/\u0000-\u001f\u007f]/.test(s),
+	);
+const numeric = z.union([
+	z.number(),
+	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
+]);
+
+import { FileInputSchema } from 'corsair/http';
+
+const identifier = z.string().uuid();
+// Dromo accepts field-specific parameters and application-defined metadata.
+// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
+const openMap = z.record(z.string(), z.unknown());
+const field = z.looseObject({
+	key: z.string().min(1),
+	label: z.string().min(1),
+	type: z.union([
+		z.string().min(1),
+		z.tuple([z.string().min(1)]).rest(z.unknown()),
+	]),
+	validators: z.array(openMap).optional(),
+	alternateMatches: z.array(z.string()).optional(),
+	requireMapping: z.boolean().optional(),
 });
-const settings = z.object({
-	importIdentifier: label.optional(),
-	invalidDataBehavior: z
-		.string()
-		.regex(
-			/^(BLOCK_SUBMIT|INCLUDE_INVALID_ROWS|REMOVE_INVALID_ROWS|INCLUDE_INVALID_ROWS_AND_VALUES)$/,
-		)
-		.optional(),
+const callback = z
+	.url()
+	.refine((value) => URL.parse(value)?.password !== '***', {
+		message: 'Supply the real webhook password',
+	});
+const settings = z.looseObject({
+	importIdentifier: z.string().optional(),
+	title: z.string().optional(),
+	invalidDataBehavior: z.string().optional(),
+	developmentMode: z.boolean().optional(),
+	webhookUrl: callback.optional(),
+	needsReviewWebhookUrl: callback.optional(),
 });
-const schemaBody = {
-	name: label,
-	fields: z.array(field).min(1).max(50),
+const schemaFields = {
+	name: z.string().min(1),
+	fields: z.array(field).min(1),
 	settings,
+	hooks: openMap.optional(),
 };
-const schemaOut = z.object({
+const saved = z.looseObject({
 	id: z.string().min(1),
 	name: z.string(),
-	fields: z.array(
-		z.object({
-			key: z.string(),
-			type: z.string(),
-			label: z.string(),
-		}),
-	),
+	fields: z.array(field),
+	settings: openMap.nullish(),
+	hooks: openMap.nullish(),
 });
-const importOut = z.object({
+const headless = z
+	.strictObject({
+		schema_id: identifier.optional(),
+		fields: z.array(field).min(1).optional(),
+		settings: settings.optional(),
+		hooks: openMap.optional(),
+		original_filename: z
+			.string()
+			.min(1)
+			.regex(/^[^/\\]+$/)
+			.optional(),
+		initial_data: z.array(openMap).min(1).optional(),
+		import_metadata: openMap.optional(),
+	})
+	.refine((v) => Boolean(v.schema_id) !== Boolean(v.fields), {
+		path: ['schema_id'],
+		message: 'Choose a saved schema or inline fields',
+	})
+	.refine((v) => Boolean(v.original_filename) !== Boolean(v.initial_data), {
+		path: ['initial_data'],
+		message: 'Choose a file or inline data',
+	})
+	.refine(
+		(v) =>
+			!v.initial_data ||
+			Buffer.byteLength(JSON.stringify(v.initial_data)) <= 15_000_000,
+		{ path: ['initial_data'], message: 'Initial data exceeds 15 MB' },
+	);
+const job = z.looseObject({
 	id: z.string().min(1),
-	status: z.string().optional(),
-	upload: z.string().optional(),
+	status: z.string().nullish(),
+	upload: z.string().nullish(),
+	review_url: z.string().nullish(),
+	result_metadata: openMap.nullish(),
+	import_errors: z.array(openMap).nullish(),
+});
+const paging = {
+	count: numeric.nullish(),
+	previous: z.string().nullish(),
+	next: z.string().nullish(),
+};
+const credential = z.looseObject({
+	id: z.string().min(1),
+	hostname: z.string().nullish(),
+	port: numeric.nullish(),
+	user: z.string().nullish(),
+	auth_type: z.string().nullish(),
+});
+const server = {
+	hostname: z.string().min(1),
+	port: z.number().int().min(1).max(65535),
+	user: z.string().min(1),
+	auth_type: z.enum(['KEY', 'PASSWORD']),
+	password: z.string().optional(),
+	private_key: z.string().optional(),
+};
+const connector = z.looseObject({
+	id: z.string().min(1),
+	credentials: z.string().nullish(),
+	schema: z.string().nullish(),
+});
+const connectorInput = z.strictObject({
+	credentials: identifier,
+	schema: identifier,
+	directory: z.string(),
+	file_regex: z.string().optional(),
+	schedule: z.discriminatedUnion('type', [
+		z.object({
+			type: z.literal('every_n_minutes'),
+			minutes: z.number().int().min(5),
+		}),
+		z.object({
+			type: z.literal('daily_at_time'),
+			time_utc: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+		}),
+	]),
 });
 
-export const EndpointInputSchemas = {
-	'schemas.list': z.object({}),
-	'schemas.get': z.object({ id }),
-	'schemas.create': z.object(schemaBody),
-	'schemas.update': z.object({ id, ...schemaBody }),
-	'schemas.delete': z.object({ id }),
-	'uploads.list': z.object({
-		start: z.number().int().min(0).optional(),
-		end: z.number().int().min(0).optional(),
+export const dromoEndpointInputSchemas = {
+	'schemas.list': z.strictObject({}),
+	'schemas.get': z.strictObject({ id: identifier }),
+	'schemas.create': z.strictObject(schemaFields),
+	'schemas.update': z.strictObject({ id: identifier, ...schemaFields }),
+	'schemas.delete': z.strictObject({ id: identifier }),
+	'uploads.list': z.strictObject({
+		start: z.number().nonnegative().optional(),
+		end: z.number().nonnegative().optional(),
 	}),
-	'imports.create': z
-		.object({
-			schema_id: id,
-			original_filename: z
-				.string()
-				.regex(/^[^/\\]{1,200}$/)
-				.optional(),
-			initial_data: z
-				.array(z.record(z.string(), z.unknown()))
-				.max(100)
-				.optional(),
+	'uploads.get': z.strictObject({ id: identifier }),
+	'uploads.delete': z.strictObject({ id: identifier }),
+	'uploads.getDownloadUrl': z.strictObject({ id: identifier }),
+	'imports.getDownloadUrl': z.strictObject({ id: identifier }),
+	'imports.list': z.strictObject({
+		offset: z.number().int().nonnegative().optional(),
+		limit: z.number().int().positive().optional(),
+	}),
+	'imports.get': z.strictObject({ id: identifier }),
+	'imports.create': headless,
+	'imports.createBatch': z.strictObject({
+		body: z.strictObject({ imports: z.array(headless).min(1).max(10) }),
+	}),
+	'imports.delete': z.strictObject({ id: identifier }),
+	'imports.upload': z
+		.strictObject({
+			upload_url: z.url(),
+			file: FileInputSchema.optional(),
+			content_base64: z.string().min(1).base64().optional(),
 		})
-		.refine((value) => value.original_filename || value.initial_data, {
-			message: 'original_filename or initial_data is required',
-		}),
-	'imports.upload': z.object({
-		upload_url: z.string().url().max(4000),
-		content_base64: z.string().min(1).max(21_000_000),
+		.refine((v) => Boolean(v.file) !== Boolean(v.content_base64)),
+	'sftpCredentials.list': z.strictObject({}),
+	'sftpCredentials.get': z.strictObject({ id: identifier }),
+	'sftpCredentials.create': z.strictObject({
+		body: z
+			.strictObject(server)
+			.refine((v) => (v.auth_type === 'KEY' ? !!v.private_key : !!v.password)),
 	}),
+	'sftpCredentials.update': z.strictObject({
+		id: identifier,
+		body: z.strictObject(server),
+	}),
+	'sftpCredentials.delete': z.strictObject({ id: identifier }),
+	'sftpConnectors.list': z.strictObject({}),
+	'sftpConnectors.get': z.strictObject({ id: identifier }),
+	'sftpConnectors.create': z.strictObject({ body: connectorInput }),
+	'sftpConnectors.update': z.strictObject({
+		id: identifier,
+		body: connectorInput,
+	}),
+	'sftpConnectors.delete': z.strictObject({ id: identifier }),
+	'sftpCredentials.test': z.strictObject({ id: identifier }),
+	'sessions.create': z.strictObject({
+		body: z
+			.strictObject({
+				import_identifier: z.string().optional(),
+				expires_in: z.number().int().positive().optional(),
+			})
+			.optional(),
+	}),
+	'sessions.delete': z.strictObject({ sessionId: identifier }),
 };
-
-export const EndpointOutputSchemas = {
-	'schemas.list': z.object({ schemas: z.array(schemaOut) }),
-	'schemas.get': schemaOut,
-	'schemas.create': schemaOut,
-	'schemas.update': schemaOut,
-	'schemas.delete': z.object({ ok: z.literal(true) }),
-	'uploads.list': z.object({
-		uploads: z.array(
-			z.object({
-				id: z.string().min(1),
-				filename: z.string().optional(),
-				status: z.string().optional(),
-			}),
+export const dromoEndpointOutputSchemas = {
+	'schemas.list': z.object({
+		schemas: z.array(
+			z.object({ id: z.string(), name: z.string(), fields: z.array(field) }),
 		),
 	}),
-	'imports.create': importOut,
+	'schemas.get': saved,
+	'schemas.create': saved,
+	'schemas.update': saved,
+	'schemas.delete': z.null(),
+	'uploads.list': z.looseObject({
+		uploads: z.array(
+			z.looseObject({
+				id: z.string(),
+				filename: z.string().nullish(),
+				status: z.string().nullish(),
+			}),
+		),
+		total_num_uploads: numeric.nullish(),
+	}),
+	'uploads.get': z.looseObject({
+		id: z.string(),
+		raw_upload: openMap.nullish(),
+	}),
+	'uploads.delete': z.union([openMap, z.null()]),
+	'uploads.getDownloadUrl': z.looseObject({ presigned_url: z.string() }),
+	'imports.getDownloadUrl': z.looseObject({ presigned_url: z.string() }),
+	'imports.list': z.looseObject({ ...paging, results: z.array(job) }),
+	'imports.get': job,
+	'imports.create': job,
+	'imports.createBatch': z.looseObject({ imports: z.array(job) }),
+	'imports.delete': z.null(),
 	'imports.upload': z.object({ ok: z.literal(true) }),
+	'sftpCredentials.list': z.looseObject({
+		...paging,
+		results: z.array(credential),
+	}),
+	'sftpCredentials.get': credential,
+	'sftpCredentials.create': credential,
+	'sftpCredentials.update': credential,
+	'sftpCredentials.delete': z.null(),
+	'sftpConnectors.list': z.looseObject({
+		...paging,
+		results: z.array(connector),
+	}),
+	'sftpConnectors.get': connector,
+	'sftpConnectors.create': connector,
+	'sftpConnectors.update': connector,
+	'sftpConnectors.delete': z.null(),
+	'sftpCredentials.test': z.looseObject({
+		success: z.boolean(),
+		error: z.string().nullish(),
+	}),
+	'sessions.create': z.looseObject({
+		sessionId: z.string(),
+		hydrationId: z.string().optional(),
+		expiresAt: z.string().optional(),
+	}),
+	'sessions.delete': z.union([openMap, z.null()]),
+};
+
+export {
+	dromoEndpointInputSchemas as EndpointInputSchemas,
+	dromoEndpointOutputSchemas as EndpointOutputSchemas,
 };

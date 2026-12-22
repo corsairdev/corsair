@@ -164,3 +164,43 @@ it('tells a change to the form from a change to the docs', () => {
 		true,
 	);
 });
+
+it('reads real authentication declarations between template literals and block comments', () => {
+	const source = [
+		'const route = `https://${host}/api/*`;',
+		"type Options = { authType?: PickAuth<'bot_token'> };",
+		"/** Legacy example: PickAuth<'api_key' | 'oauth_2'> */",
+		"const example = `PickAuth<'oauth_2' | 'managed'>`;",
+	].join('\n');
+	assert.deepEqual(offeredAuthTypes(source), [['bot_token']]);
+});
+
+it('preserves qualified and renamed PickAuth methods when the factory defaults to OAuth', () => {
+	for (const source of [
+		"type Login = SDK.PickAuth<'api_key' | 'oauth_2'>;",
+		"type Login = SDK.Core.PickAuth<'api_key' | 'oauth_2'>;",
+		"import type { PickAuth as Login } from 'corsair/core'; type T = Login<'api_key' | 'oauth_2'>;",
+		"import { type PickAuth as Auth } from 'corsair/core'; type T = Auth<'api_key' | 'oauth_2'>;",
+	]) {
+		assert.deepEqual(
+			offeredAuthTypes(source),
+			[['api_key', 'oauth_2']],
+			source,
+		);
+		assert.deepEqual(readRecommendedAuth('api_key', source, ['oauth_2']), {
+			auth: 'api_key',
+		});
+	}
+});
+
+it('ignores sample imports and unrelated qualified type names', () => {
+	const source = [
+		'const help = "import { PickAuth as Login } from \'corsair/core\'";',
+		"type Other = Login<'oauth_2'> | SDK.Other<'api_key'>;",
+		"/* type Methods = SDK.PickAuth<'api_key'>; */",
+		"const example = `SDK.PickAuth<'oauth_2'>`;",
+		"import { PickAuth as Local } from 'corsair/core';",
+		"type Separate = Another.Local<'bot_token'>;",
+	].join('\n');
+	assert.deepEqual(offeredAuthTypes(source), []);
+});

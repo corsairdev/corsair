@@ -1,0 +1,2420 @@
+---
+title: "Trakt API: Sync"
+sidebarTitle: "Sync"
+description: "Trakt API reference for Sync: 21 `trakt.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Trakt API reference](/plugins/trakt/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activities
+
+`sync.activities`
+
+Get timestamps to detect activity since the last sync.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.activities({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  all: string,
+  movies?: Record<string, string | null>,
+  episodes?: Record<string, string | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addCollection
+
+`sync.addCollection`
+
+Add entries to your collection. When updating metadata, include every value to keep because Trakt clears omitted fields. Inspect not_found before assuming success.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.sync.addCollection({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    collected_at?: string | released | unknown | now | null,
+    resolution?: uhd_4k | hd_1080p | hd_1080i | hd_720p | sd_480p | sd_480i | sd_576p | sd_576i | null,
+    hdr?: dolby_vision | hdr10 | hdr10_plus | hlg | null,
+    audio?: lpcm | mp3 | mp2 | aac | ogg | ogg_opus | wma | flac | dts | dts_ma | dts_hr | dts_x | auro_3d | dolby_digital | dolby_digital_plus | dolby_digital_plus_atmos | dolby_atmos | dolby_truehd | dolby_prologic | null,
+    audio_channels?: 1.0 | 2.0 | 2.1 | 3.0 | 3.1 | 4.0 | 4.1 | 5.0 | 5.1 | 5.1.2 | 5.1.4 | 6.1 | 7.1 | 7.1.2 | 7.1.4 | 9.1 | 10.1 | null,
+    3d?: boolean | null,
+    media_type?: digital | bluray | hddvd | dvd | vcd | vhs | betamax | laserdisc | null
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    collected_at?: string | released | unknown | now | null,
+    resolution?: uhd_4k | hd_1080p | hd_1080i | hd_720p | sd_480p | sd_480i | sd_576p | sd_576i | null,
+    hdr?: dolby_vision | hdr10 | hdr10_plus | hlg | null,
+    audio?: lpcm | mp3 | mp2 | aac | ogg | ogg_opus | wma | flac | dts | dts_ma | dts_hr | dts_x | auro_3d | dolby_digital | dolby_digital_plus | dolby_digital_plus_atmos | dolby_atmos | dolby_truehd | dolby_prologic | null,
+    audio_channels?: 1.0 | 2.0 | 2.1 | 3.0 | 3.1 | 4.0 | 4.1 | 5.0 | 5.1 | 5.1.2 | 5.1.4 | 6.1 | 7.1 | 7.1.2 | 7.1.4 | 9.1 | 10.1 | null,
+    3d?: boolean | null,
+    media_type?: digital | bluray | hddvd | dvd | vcd | vhs | betamax | laserdisc | null
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    collected_at?: string | released | unknown | now | null,
+    resolution?: uhd_4k | hd_1080p | hd_1080i | hd_720p | sd_480p | sd_480i | sd_576p | sd_576i | null,
+    hdr?: dolby_vision | hdr10 | hdr10_plus | hlg | null,
+    audio?: lpcm | mp3 | mp2 | aac | ogg | ogg_opus | wma | flac | dts | dts_ma | dts_hr | dts_x | auro_3d | dolby_digital | dolby_digital_plus | dolby_digital_plus_atmos | dolby_atmos | dolby_truehd | dolby_prologic | null,
+    audio_channels?: 1.0 | 2.0 | 2.1 | 3.0 | 3.1 | 4.0 | 4.1 | 5.0 | 5.1 | 5.1.2 | 5.1.4 | 6.1 | 7.1 | 7.1.2 | 7.1.4 | 9.1 | 10.1 | null,
+    3d?: boolean | null,
+    media_type?: digital | bluray | hddvd | dvd | vcd | vhs | betamax | laserdisc | null
+  }[],
+  episodes?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    collected_at?: string | released | unknown | now | null,
+    resolution?: uhd_4k | hd_1080p | hd_1080i | hd_720p | sd_480p | sd_480i | sd_576p | sd_576i | null,
+    hdr?: dolby_vision | hdr10 | hdr10_plus | hlg | null,
+    audio?: lpcm | mp3 | mp2 | aac | ogg | ogg_opus | wma | flac | dts | dts_ma | dts_hr | dts_x | auro_3d | dolby_digital | dolby_digital_plus | dolby_digital_plus_atmos | dolby_atmos | dolby_truehd | dolby_prologic | null,
+    audio_channels?: 1.0 | 2.0 | 2.1 | 3.0 | 3.1 | 4.0 | 4.1 | 5.0 | 5.1 | 5.1.2 | 5.1.4 | 6.1 | 7.1 | 7.1.2 | 7.1.4 | 9.1 | 10.1 | null,
+    3d?: boolean | null,
+    media_type?: digital | bluray | hddvd | dvd | vcd | vhs | betamax | laserdisc | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  added: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>,
+  existing?: Record<string, number>,
+  updated?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addFavorites
+
+`sync.addFavorites`
+
+Add entries to your favorites. Inspect not_found before assuming success.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.sync.addFavorites({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  added: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>,
+  existing?: Record<string, number>,
+  updated?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addHistory
+
+`sync.addHistory`
+
+Add entries to your history. Inspect not_found before assuming success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.sync.addHistory({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+			watched_at: '2024-03-12T00:00:00.000Z',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    watched_at?: string
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    watched_at?: string
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    watched_at?: string
+  }[],
+  episodes?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    watched_at?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  added: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>,
+  existing?: Record<string, number>,
+  updated?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addRatings
+
+`sync.addRatings`
+
+Add entries to your ratings. Inspect not_found before assuming success.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.sync.addRatings({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+			rating: 9,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    rating: number,
+    rated_at?: string
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    rating: number,
+    rated_at?: string
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    rating: number,
+    rated_at?: string
+  }[],
+  episodes?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    },
+    rating: number,
+    rated_at?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  added: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>,
+  existing?: Record<string, number>,
+  updated?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addWatchlist
+
+`sync.addWatchlist`
+
+Add entries to your watchlist. Inspect not_found before assuming success.
+
+**Risk:** `write`
+
+```ts
+await corsair.trakt.api.sync.addWatchlist({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  episodes?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  added: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>,
+  existing?: Record<string, number>,
+  updated?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## allRatings
+
+`sync.allRatings`
+
+Read your ratings across all titles.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.allRatings({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  rated_at: string,
+  rating: number,
+  type: string,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## collection
+
+`sync.collection`
+
+Read movies and shows in your collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.collection({ type: 'movies', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `movies \| shows` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images \| metadata \| full,metadata \| metadata,full` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+(
+  {
+    movie: {
+      ids: {
+        trakt: number,
+        slug?: string | null,
+        tmdb?: number | null,
+        tvdb?: number | null,
+        imdb?: string | null
+      },
+      title: string,
+      year: number | null,
+      released?: string | null,
+      first_aired?: string | null,
+      rating?: number | null,
+      votes?: number | null,
+      overview?: string | null,
+      runtime?: number | null,
+      genres?: string[] | null,
+      status?: string | null,
+      network?: string | null,
+      trailer?: string | null
+    },
+    collected_at?: string | null,
+    metadata?: {
+      media_type?: string | null,
+      resolution?: string | null,
+      hdr?: string | null,
+      audio?: string | null,
+      audio_channels?: string | null,
+      3d?: boolean | null
+    } | null
+  } | {
+    show: {
+      ids: {
+        trakt: number,
+        slug?: string | null,
+        tmdb?: number | null,
+        tvdb?: number | null,
+        imdb?: string | null
+      },
+      title: string,
+      year: number | null,
+      released?: string | null,
+      first_aired?: string | null,
+      rating?: number | null,
+      votes?: number | null,
+      overview?: string | null,
+      runtime?: number | null,
+      genres?: string[] | null,
+      status?: string | null,
+      network?: string | null,
+      trailer?: string | null
+    },
+    last_collected_at?: string | null,
+    seasons?: {
+      number: number,
+      episodes?: {
+        number: number,
+        collected_at?: string | null,
+        metadata?: {
+          media_type?: string | null,
+          resolution?: string | null,
+          hdr?: string | null,
+          audio?: string | null,
+          audio_channels?: string | null,
+          3d?: boolean | null
+        } | null
+      }[] | null
+    }[] | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## favorites
+
+`sync.favorites`
+
+Read your favorites in the requested order.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.favorites({
+	type: 'movies',
+	sort_by: 'rank',
+	sort_how: 'asc',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `movies \| shows` | Yes | — |
+| `sort_by` | `rank \| added \| title \| released \| runtime \| popularity \| percentage \| votes \| my_rating` | Yes | — |
+| `sort_how` | `asc \| desc` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  rank: number,
+  listed_at: string,
+  type: string,
+  notes?: string | null,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## history
+
+`sync.history`
+
+Read viewing history for a specific title.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.history({ type: 'movies', id: 1, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `movies \| shows \| episodes` | Yes | — |
+| `id` | `number` | Yes | — |
+| `start_at` | `string` | No | — |
+| `end_at` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  watched_at: string,
+  action: string,
+  type: string,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## playback
+
+`sync.playback`
+
+Read paused playback positions.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.playback({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_at` | `string` | No | — |
+| `end_at` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  progress: number,
+  paused_at: string,
+  type: string,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ratings
+
+`sync.ratings`
+
+Read your ratings by category and score.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.ratings({ type: 'movies', rating: 8, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `movies \| shows \| seasons \| episodes` | Yes | — |
+| `rating` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  rated_at: string,
+  rating: number,
+  type: string,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recent
+
+`sync.recent`
+
+Page through recent plays across all titles.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.recent({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_at` | `string` | No | — |
+| `end_at` | `string` | No | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  watched_at: string,
+  action: string,
+  type: string,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCollection
+
+`sync.removeCollection`
+
+Remove entries from your collection. Inspect not_found before assuming success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.sync.removeCollection({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  episodes?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  deleted: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFavorites
+
+`sync.removeFavorites`
+
+Remove entries from your favorites. Inspect not_found before assuming success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.sync.removeFavorites({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  deleted: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeHistory
+
+`sync.removeHistory`
+
+Remove entries from your history. Inspect not_found before assuming success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.sync.removeHistory({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  episodes?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[]
+} | {
+  ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  deleted: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePlayback
+
+`sync.removePlayback`
+
+Delete a saved playback position.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.sync.removePlayback({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status: 204
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRatings
+
+`sync.removeRatings`
+
+Remove entries from your ratings. Inspect not_found before assuming success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.sync.removeRatings({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  episodes?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  deleted: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeWatchlist
+
+`sync.removeWatchlist`
+
+Remove entries from your watchlist. Inspect not_found before assuming success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.trakt.api.sync.removeWatchlist({
+	data: {
+		movies: [{
+			ids: { trakt: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  movies?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  shows?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  seasons?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[],
+  episodes?: {
+    ids: {
+      trakt?: number,
+      imdb?: string,
+      tmdb?: number,
+      tvdb?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  deleted: Record<string, number>,
+  not_found: Record<string, (number | string | {
+    ids?: Record<string, number | string | null>
+  })[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## watched
+
+`sync.watched`
+
+Read watched movies or shows and play counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.watched({ type: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `movies \| shows` | Yes | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  plays: number,
+  last_watched_at?: string | null,
+  last_updated_at?: string | null,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## watchlist
+
+`sync.watchlist`
+
+Read your watchlist in the requested order.
+
+**Risk:** `read`
+
+```ts
+await corsair.trakt.api.sync.watchlist({
+	type: 'movies',
+	sort_by: 'rank',
+	sort_how: 'asc',
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `movies \| shows \| seasons \| episodes` | Yes | — |
+| `sort_by` | `rank \| added \| title \| released \| runtime \| popularity \| percentage \| votes \| my_rating` | Yes | — |
+| `sort_how` | `asc \| desc` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `extended` | `full \| min \| full,images \| images` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `pageCount` | `number` | No | — |
+| `itemCount` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: number,
+  rank: number,
+  listed_at: string,
+  type: string,
+  notes?: string | null,
+  movie?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  show?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    title: string,
+    year: number | null,
+    released?: string | null,
+    first_aired?: string | null,
+    rating?: number | null,
+    votes?: number | null,
+    overview?: string | null,
+    runtime?: number | null,
+    genres?: string[] | null,
+    status?: string | null,
+    network?: string | null,
+    trailer?: string | null
+  },
+  episode?: {
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    season: number,
+    number: number,
+    title: string | null,
+    first_aired?: string | null,
+    runtime?: number | null,
+    overview?: string | null
+  },
+  person?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    biography?: string | null,
+    birthday?: string | null,
+    death?: string | null,
+    birthplace?: string | null
+  },
+  season?: {
+    number: number,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    episode_count?: number | null,
+    title?: string | null,
+    aired_episodes?: number | null,
+    overview?: string | null
+  },
+  list?: {
+    name: string,
+    ids: {
+      trakt: number,
+      slug?: string | null,
+      tmdb?: number | null,
+      tvdb?: number | null,
+      imdb?: string | null
+    },
+    description?: string | null,
+    privacy?: string,
+    item_count?: number,
+    sort_by?: string,
+    sort_how?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

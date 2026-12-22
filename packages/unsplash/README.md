@@ -44,7 +44,7 @@ pnpm add @corsair-dev/unsplash
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Public requests use an Unsplash Access Key by default. Use `unsplash({ authType: 'managed' })` to connect a user through Corsair Hub or `unsplash({ authType: 'oauth_2' })` for your own OAuth app.
 
 ## Webhooks
 

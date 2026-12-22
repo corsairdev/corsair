@@ -1,0 +1,348 @@
+---
+title: "Quo API: Deals"
+sidebarTitle: "Deals"
+description: "Quo API reference for Deals: 5 `quo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Quo API reference](/plugins/quo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deals.create`
+
+Create deal.
+
+**Risk:** `write`
+
+```ts
+await corsair.quo.api.deals.create({
+	body: {
+		pipelineId: '123',
+		statusId: '123',
+		contactIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pipelineId: string,
+  statusId: string,
+  title?: string | null,
+  value?: {
+    amount: number,
+    currency: string
+  } | null,
+  contactIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  pipelineId: string,
+  title?: string | null,
+  statusId: string,
+  stage: requests | active | won | lost,
+  value?: {
+    amount: number,
+    currency: string
+  } | null,
+  contactIds: string[],
+  ownerIds: string[],
+  archivedAt?: string | null,
+  createdAt: string,
+  status?: {
+    id: string,
+    name: string,
+    description?: string | null,
+    color: string,
+    emoji?: string | null,
+    stage: requests | active | won | lost,
+    position: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`deals.delete`
+
+Delete deal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quo.api.deals.delete({ dealId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`deals.get`
+
+Get a deal by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.deals.get({
+	dealId: '123',
+	include: ['status'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | — |
+| `include` | `status[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  pipelineId: string,
+  title?: string | null,
+  statusId: string,
+  stage: requests | active | won | lost,
+  value?: {
+    amount: number,
+    currency: string
+  } | null,
+  contactIds: string[],
+  ownerIds: string[],
+  archivedAt?: string | null,
+  createdAt: string,
+  status?: {
+    id: string,
+    name: string,
+    description?: string | null,
+    color: string,
+    emoji?: string | null,
+    stage: requests | active | won | lost,
+    position: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deals.list`
+
+List deals.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.deals.list({
+	include: ['status'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `status[]` | No | — |
+| `pipelineId` | `string \| null` | No | — |
+| `statusId` | `string \| null` | No | — |
+| `stage` | `requests \| active \| won \| lost \| null` | No | — |
+| `contactIds` | `string \| null` | No | — |
+| `ownerIds` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  pipelineId: string,
+  title?: string | null,
+  statusId: string,
+  stage: requests | active | won | lost,
+  value?: {
+    amount: number,
+    currency: string
+  } | null,
+  contactIds: string[],
+  ownerIds: string[],
+  archivedAt?: string | null,
+  createdAt: string,
+  status?: {
+    id: string,
+    name: string,
+    description?: string | null,
+    color: string,
+    emoji?: string | null,
+    stage: requests | active | won | lost,
+    position: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`deals.update`
+
+Update deal.
+
+**Risk:** `write`
+
+```ts
+await corsair.quo.api.deals.update({
+	dealId: '123',
+	body: { title: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dealId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string | null,
+  value?: {
+    amount: number,
+    currency: string
+  } | null,
+  statusId?: string,
+  contactIds?: string[],
+  ownerIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id: string,
+    pipelineId: string,
+    title?: string | null,
+    statusId: string,
+    stage: requests | active | won | lost,
+    value?: {
+      amount: number,
+      currency: string
+    } | null,
+    contactIds: string[],
+    ownerIds: string[],
+    archivedAt?: string | null,
+    createdAt: string,
+    status?: {
+      id: string,
+      name: string,
+      description?: string | null,
+      color: string,
+      emoji?: string | null,
+      stage: requests | active | won | lost,
+      position: number
+    }
+  }
+} | {
+  status: 202
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

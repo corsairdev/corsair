@@ -1,0 +1,1216 @@
+---
+title: "npm API reference"
+sidebarTitle: "API"
+description: "API reference for the npm plugin in Corsair: every `npm.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Access
+
+### collaborators
+
+`access.collaborators`
+
+List package collaborators and their permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.access.collaborators({ package: 'corsair' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+
+
+
+**Output:** `Record<string, read \| write \| read-only \| read-write>`
+
+
+---
+
+### trustedPublishers
+
+`access.trustedPublishers`
+
+List the CI workflows allowed to publish a package. Requires access to package settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.access.trustedPublishers({ package: '@example/widget' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  type: string,
+  environment?: string | null,
+  claims: {
+    repository?: string | null,
+    workflow_ref?: {
+      file: string
+    } | null,
+    project_path?: string | null,
+    ci_config_ref_uri?: {
+      file: string
+    } | null,
+    environment?: string | null,
+    project_id?: string | number | null,
+    ref_path?: string | null,
+    pipeline_source?: string | null,
+    oidc.circleci.com/org-id?: string | null,
+    oidc.circleci.com/project-id?: string | null,
+    oidc.circleci.com/pipeline-definition-id?: string | null,
+    oidc.circleci.com/vcs-origin?: string | null,
+    oidc.circleci.com/context-ids?: string[] | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### visibility
+
+`access.visibility`
+
+Check whether a package is public.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.access.visibility({ package: '@corsair-dev/github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public` | `boolean` | Yes | — |
+
+
+
+---
+
+## Account
+
+### whoami
+
+`account.whoami`
+
+Check an npm token and return the authenticated username.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.account.whoami({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+---
+
+## Dist Tags
+
+### list
+
+`distTags.list`
+
+Map distribution tags such as latest and next to versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.distTags.list({ package: 'react' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+### remove
+
+`distTags.remove`
+
+Remove a distribution tag. This can break installs by tag. Returns the confirmed tag map.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.npm.api.distTags.remove({ package: '@example/widget', tag: 'beta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+| `tag` | `string` | Yes | A distribution tag, such as latest or beta. Version ranges are not tags. |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+### set
+
+`distTags.set`
+
+Create or move a distribution tag to an existing version. This can change what users install. Returns the confirmed tag map.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.npm.api.distTags.set({ package: '@example/widget', tag: 'beta', version: '1.2.0-beta.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+| `tag` | `string` | Yes | A distribution tag, such as latest or beta. Version ranges are not tags. |
+| `version` | `string` | Yes | An exact release version, such as 1.2.3 or 1.2.3-beta.1. |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## Downloads
+
+### bulkDaily
+
+`downloads.bulkDaily`
+
+Compare daily downloads for 2 to 128 unscoped packages over up to 365 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.downloads.bulkDaily({
+	packages: ['react', 'vue'],
+	period: 'last-week',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `last-day \| last-week \| last-month \| last-year \| string` | Yes | Use last-day, last-week, last-month, last-year, YYYY-MM-DD or an inclusive YYYY-MM-DD:YYYY-MM-DD range. |
+| `packages` | `string[]` | Yes | — |
+
+Use unscoped names only. A package with no data may have a null entry. For a scoped package, use `downloads.daily` separately.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  start: string,
+  end: string,
+  package?: string,
+  downloads: {
+    day: string,
+    downloads: number
+  }[]
+} | null>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### bulkTotals
+
+`downloads.bulkTotals`
+
+Compare total downloads for 2 to 128 unscoped packages over up to 365 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.downloads.bulkTotals({
+	packages: ['react', 'vue'],
+	period: 'last-week',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `last-day \| last-week \| last-month \| last-year \| string` | Yes | Use last-day, last-week, last-month, last-year, YYYY-MM-DD or an inclusive YYYY-MM-DD:YYYY-MM-DD range. |
+| `packages` | `string[]` | Yes | — |
+
+Use unscoped names only. A package with no data may have a null entry. For a scoped package, use `downloads.total` separately.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  start: string,
+  end: string,
+  package?: string,
+  downloads: number
+} | null>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### byVersion
+
+`downloads.byVersion`
+
+Get downloads by release version over the last available week.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.downloads.byVersion({ package: 'corsair' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | — |
+| `downloads` | `Record<string, number>` | Yes | — |
+
+
+
+---
+
+### daily
+
+`downloads.daily`
+
+Get daily downloads for one package or the entire registry.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.downloads.daily({ package: 'corsair', period: '2026-01-01:2026-01-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `last-day \| last-week \| last-month \| last-year \| string` | Yes | Use last-day, last-week, last-month, last-year, YYYY-MM-DD or an inclusive YYYY-MM-DD:YYYY-MM-DD range. |
+| `package` | `string` | No | Leave empty for the entire registry. A single scoped package is allowed. |
+
+Use last-day, last-week, last-month, last-year, a YYYY-MM-DD date or an inclusive YYYY-MM-DD:YYYY-MM-DD range. Omit the package for daily registry totals.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `package` | `string` | No | — |
+| `downloads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="downloads full type">
+
+```text
+{
+  day: string,
+  downloads: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### total
+
+`downloads.total`
+
+Count downloads in a period for one package or the entire registry.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.downloads.total({ package: '@corsair-dev/github', period: 'last-month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `last-day \| last-week \| last-month \| last-year \| string` | Yes | Use last-day, last-week, last-month, last-year, YYYY-MM-DD or an inclusive YYYY-MM-DD:YYYY-MM-DD range. |
+| `package` | `string` | No | Leave empty for the entire registry. A single scoped package is allowed. |
+
+Use last-day, last-week, last-month, last-year, a date such as 2026-01-01 or an inclusive range such as 2026-01-01:2026-01-31. Omit the package for total npm downloads. The [download API](https://github.com/npm/registry/blob/main/docs/download-counts.md) updates daily in UTC and limits individual queries to 18 months.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `package` | `string` | No | — |
+| `downloads` | `number` | Yes | — |
+
+
+
+---
+
+## Organizations
+
+### members
+
+`organizations.members`
+
+List visible organization members and their roles. Omit the leading @.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.organizations.members({ org: 'corsair-dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | Organization name without the leading @. |
+
+
+
+**Output:** `Record<string, admin \| developer \| owner>`
+
+
+---
+
+### packages
+
+`organizations.packages`
+
+List packages and access levels visible for an organization. Omit the leading @.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.organizations.packages({ org: 'corsair-dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | Organization name without the leading @. |
+
+
+
+**Output:** `Record<string, read \| write \| read-only \| read-write>`
+
+
+---
+
+### teams
+
+`organizations.teams`
+
+List teams in an organization using a token with organization access.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.organizations.teams({ org: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | Organization name without the leading @. |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## Packages
+
+### attestations
+
+`packages.attestations`
+
+Read the published attestation bundles for a version that has them. This does not verify signatures.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.packages.attestations({ package: '@actions/core', version: '3.0.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+| `version` | `string` | Yes | An exact release version, such as 1.2.3 or 1.2.3-beta.1. |
+
+Use an exact version whose manifest lists `dist.attestations`. The result includes the published bundles and excludes temporary download links. Verify the signatures independently before trusting release provenance.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attestations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attestations full type">
+
+```text
+{
+  predicateType: string,
+  bundle: {
+    mediaType: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`packages.get`
+
+Get package metadata, README, timestamps, distribution tags and manifests for every version. Use abbreviated for the smaller installation metadata format.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.packages.get({ package: '@corsair-dev/github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+| `abbreviated` | `boolean` | No | Request installation metadata without the README or per-version timestamps. |
+
+Set `abbreviated: true` to request npm's smaller installation metadata. The [registry metadata](https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md) includes dependency maps, release times, dist-tags and tarball metadata. Scripts, arbitrary package configuration and publisher email fields are omitted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modified` | `string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `keywords` | `string[] \| string \| null` | No | — |
+| `homepage` | `string \| null` | No | — |
+| `bugs` | `string \| object \| null` | No | — |
+| `author` | `object \| string \| null` | No | — |
+| `repository` | `string \| object \| null` | No | — |
+| `license` | `string \| object \| null` | No | — |
+| `maintainers` | `object[] \| null` | No | — |
+| `dist-tags` | `Record<string, string>` | Yes | — |
+| `versions` | `object` | Yes | — |
+| `time` | `Record<string, string> \| null` | No | — |
+| `readme` | `string \| null` | No | — |
+| `readmeFilename` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bugs full type">
+
+```text
+string | {
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  name?: string | null,
+  username?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+string | {
+  url?: string | null,
+  type?: string | null,
+  directory?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="license full type">
+
+```text
+string | {
+  type?: string,
+  url?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="maintainers full type">
+
+```text
+(
+  {
+    name?: string | null,
+    username?: string | null
+  } | string
+)[] | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+Record<string, {
+  name: string,
+  description?: string | null,
+  keywords?: string[] | string | null,
+  homepage?: string | null,
+  bugs?: string | {
+    url?: string | null
+  } | null,
+  author?: {
+    name?: string | null,
+    username?: string | null
+  } | string | null,
+  repository?: string | {
+    url?: string | null,
+    type?: string | null,
+    directory?: string | null
+  } | null,
+  license?: string | {
+    type?: string,
+    url?: string
+  } | null,
+  maintainers?: (
+    {
+      name?: string | null,
+      username?: string | null
+    } | string
+  )[] | null,
+  version: string,
+  dist: {
+    tarball: string,
+    shasum?: string | null,
+    integrity?: string | null,
+    unpackedSize?: number | null,
+    fileCount?: number | null,
+    attestations?: {
+      url: string,
+      provenance?: {
+        predicateType: string
+      } | null
+    } | null
+  },
+  dependencies?: Record<string, string> | null,
+  devDependencies?: Record<string, string> | null,
+  peerDependencies?: Record<string, string> | null,
+  optionalDependencies?: Record<string, string> | null,
+  acceptDependencies?: Record<string, string> | null,
+  bundleDependencies?: string[] | boolean | null,
+  peerDependenciesMeta?: Record<string, {
+    optional?: boolean | null
+  }> | null,
+  bin?: Record<string, string> | string | null,
+  cpu?: string[] | string | null,
+  os?: string[] | string | null,
+  hasInstallScript?: boolean | null,
+  _hasShrinkwrap?: boolean | null,
+  funding?: string | {
+    type?: string | null,
+    url?: string | null
+  } | (string | {
+    type?: string | null,
+    url?: string | null
+  })[] | null,
+  engines?: Record<string, string> | string[] | string | null,
+  deprecated?: string | boolean | null,
+  main?: string | null,
+  types?: string | null,
+  type?: string | null,
+  gitHead?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getVersion
+
+`packages.getVersion`
+
+Get a single manifest by exact version or tag, including dependencies, integrity and tarball URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.packages.getVersion({ package: '@corsair-dev/github', version: 'latest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+| `version` | `string \| string` | Yes | Exact version or a distribution tag such as latest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `keywords` | `string[] \| string \| null` | No | — |
+| `homepage` | `string \| null` | No | — |
+| `bugs` | `string \| object \| null` | No | — |
+| `author` | `object \| string \| null` | No | — |
+| `repository` | `string \| object \| null` | No | — |
+| `license` | `string \| object \| null` | No | — |
+| `maintainers` | `object[] \| null` | No | — |
+| `version` | `string` | Yes | — |
+| `dist` | `object` | Yes | — |
+| `dependencies` | `Record<string, string> \| null` | No | — |
+| `devDependencies` | `Record<string, string> \| null` | No | — |
+| `peerDependencies` | `Record<string, string> \| null` | No | — |
+| `optionalDependencies` | `Record<string, string> \| null` | No | — |
+| `acceptDependencies` | `Record<string, string> \| null` | No | — |
+| `bundleDependencies` | `string[] \| boolean \| null` | No | — |
+| `peerDependenciesMeta` | `object \| null` | No | — |
+| `bin` | `Record<string, string> \| string \| null` | No | — |
+| `cpu` | `string[] \| string \| null` | No | — |
+| `os` | `string[] \| string \| null` | No | — |
+| `hasInstallScript` | `boolean \| null` | No | — |
+| `_hasShrinkwrap` | `boolean \| null` | No | — |
+| `funding` | `string \| object \| object[] \| null` | No | — |
+| `engines` | `Record<string, string> \| string[] \| string \| null` | No | — |
+| `deprecated` | `string \| boolean \| null` | No | — |
+| `main` | `string \| null` | No | — |
+| `types` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `gitHead` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bugs full type">
+
+```text
+string | {
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  name?: string | null,
+  username?: string | null
+} | string | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+string | {
+  url?: string | null,
+  type?: string | null,
+  directory?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="license full type">
+
+```text
+string | {
+  type?: string,
+  url?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="maintainers full type">
+
+```text
+(
+  {
+    name?: string | null,
+    username?: string | null
+  } | string
+)[] | null
+```
+</Accordion>
+
+<Accordion title="dist full type">
+
+```text
+{
+  tarball: string,
+  shasum?: string | null,
+  integrity?: string | null,
+  unpackedSize?: number | null,
+  fileCount?: number | null,
+  attestations?: {
+    url: string,
+    provenance?: {
+      predicateType: string
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="peerDependenciesMeta full type">
+
+```text
+Record<string, {
+  optional?: boolean | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="funding full type">
+
+```text
+string | {
+  type?: string | null,
+  url?: string | null
+} | (string | {
+  type?: string | null,
+  url?: string | null
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listVersions
+
+`packages.listVersions`
+
+List versions with release dates, deprecation notices and current distribution tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.packages.listVersions({ package: 'corsair' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | Yes | A registry package name, such as react or @types/node. Omit the version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `dist-tags` | `Record<string, string>` | Yes | — |
+| `versions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  version: string,
+  publishedAt?: string | null,
+  deprecated?: string | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`packages.search`
+
+Search npm packages. Page with from and size. For an exact scope, use organizations.packages.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.packages.search({ text: 'corsair', size: 10, from: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Search by package name or keyword. |
+| `size` | `number` | No | Page size, up to 250 packages. |
+| `from` | `number` | No | Zero-based offset of the first search result. |
+| `quality` | `number` | No | — |
+| `popularity` | `number` | No | — |
+| `maintenance` | `number` | No | — |
+
+Search by keyword. The registry may interpret `scope:` as free text. For a full organization list, use `organizations.packages`. Increase `from` by `size` to read the next page. The maximum page size is 250.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objects` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `time` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  package: {
+    name: string,
+    description?: string | null,
+    keywords?: string[] | string | null,
+    homepage?: string | null,
+    bugs?: string | {
+      url?: string | null
+    } | null,
+    author?: {
+      name?: string | null,
+      username?: string | null
+    } | string | null,
+    repository?: string | {
+      url?: string | null,
+      type?: string | null,
+      directory?: string | null
+    } | null,
+    license?: string | {
+      type?: string,
+      url?: string
+    } | null,
+    maintainers?: (
+      {
+        name?: string | null,
+        username?: string | null
+      } | string
+    )[] | null,
+    version: string,
+    date?: string | null,
+    links?: Record<string, string> | null,
+    publisher?: {
+      name?: string | null,
+      username?: string | null
+    } | null
+  },
+  score?: {
+    final: number,
+    detail?: {
+      quality: number,
+      popularity: number,
+      maintenance: number
+    }
+  },
+  searchScore?: number,
+  downloads?: {
+    weekly: number,
+    monthly: number
+  },
+  dependents?: string | number | null,
+  flags?: Record<string, boolean | number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Staged
+
+### get
+
+`staged.get`
+
+Inspect a staged npm release by its stage ID without approving or downloading it. Requires a maintainer token.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.staged.get({ id: '1de6f3db-2ed9-4d72-b3dd-8f0e2b474a2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Stage ID from staged.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `packageName` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `actor` | `string \| null` | No | — |
+| `actorType` | `string \| null` | No | — |
+| `shasum` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`staged.list`
+
+List releases awaiting review, optionally filtered by package. Pages start at zero and hold up to 100 items. Requires a maintainer token.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.staged.list({ package: '@example/widget', page: 0, perPage: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package` | `string` | No | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | Number of results per page. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `page` | `number` | No | — |
+| `perPage` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  packageName: string,
+  version: string,
+  status?: string | null,
+  tag?: string | null,
+  createdAt?: string | null,
+  actor?: string | null,
+  actorType?: string | null,
+  shasum?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### members
+
+`teams.members`
+
+List team members using a token with organization access.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.teams.members({ org: 'example', team: 'developers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | Organization name without the leading @. |
+| `team` | `string` | Yes | Team name within the organization, such as developers. |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### packages
+
+`teams.packages`
+
+List a team’s packages and access levels using an npm token.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.teams.packages({ org: 'example', team: 'developers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | Organization name without the leading @. |
+| `team` | `string` | Yes | Team name within the organization, such as developers. |
+
+
+
+**Output:** `Record<string, read \| write \| read-only \| read-write>`
+
+
+---
+
+## Users
+
+### packages
+
+`users.packages`
+
+List packages and access levels visible for an npm user.
+
+**Risk:** `read`
+
+```ts
+await corsair.npm.api.users.packages({ user: 'corsair.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, read \| write \| read-only \| read-write>`
+
+
+---

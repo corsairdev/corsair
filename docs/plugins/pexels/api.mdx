@@ -14,7 +14,7 @@ description: "API reference for the Pexels plugin in Corsair: every `pexels.api.
 
 `collections.list`
 
-List the collections of the API key
+List the key owner's own collections. Needs your own Pexels key
 
 **Risk:** `read`
 
@@ -26,7 +26,7 @@ await corsair.pexels.api.collections.list({ per_page: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `number` | No | Page number |
+| `page` | `number` | No | Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0 |
 | `per_page` | `number` | No | Results per page, at most 80 |
 
 
@@ -79,7 +79,7 @@ await corsair.pexels.api.collections.listFeatured({ per_page: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `number` | No | Page number |
+| `page` | `number` | No | Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0 |
 | `per_page` | `number` | No | Results per page, at most 80 |
 
 
@@ -135,7 +135,7 @@ await corsair.pexels.api.collections.listMedia({ collectionId: "9nkrlyb", type: 
 | `collectionId` | `string` | Yes | Collection id |
 | `type` | `photos \| videos` | No | Only photos or only videos; both when omitted |
 | `sort` | `asc \| desc` | No | Order by when the item was added |
-| `page` | `number` | No | Page number |
+| `page` | `number` | No | Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0 |
 | `per_page` | `number` | No | Results per page, at most 80 |
 
 Returns photos and videos together unless type is set; each item is a photo or video object with a type of Photo or Video.
@@ -146,6 +146,7 @@ Returns photos and videos together unless type is set; each item is a photo or v
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `id` | `string \| null` | No | Collection id |
 | `media` | `object[]` | Yes | Media items on this page |
 | `page` | `number \| null` | No | Page returned |
 | `per_page` | `number \| null` | No | Results per page |
@@ -198,6 +199,8 @@ Returns photos and videos together unless type is set; each item is a photo or v
     file_type?: string | null,
     width?: number | null,
     height?: number | null,
+    fps?: number | null,
+    size?: number | null,
     link?: string | null
   }[] | null,
   type?: string | null
@@ -228,7 +231,7 @@ await corsair.pexels.api.photos.curated({ per_page: 25 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `number` | No | Page number |
+| `page` | `number` | No | Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0 |
 | `per_page` | `number` | No | Results per page, at most 80 |
 
 
@@ -278,11 +281,68 @@ await corsair.pexels.api.photos.curated({ per_page: 25 });
 
 ---
 
+### download
+
+`photos.download`
+
+Download a photo in the size you pick, up to 25 MB, with who to credit. An app that takes a file URL can take the link from photos.get instead
+
+**Risk:** `read`
+
+```ts
+await corsair.pexels.api.photos.download({ photoId: 2014422, size: "large" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `photoId` | `number` | Yes | Photo id |
+| `size` | `original \| large2x \| large \| medium \| small \| portrait \| landscape \| tiny` | No | Which size to download. Defaults to original; large (940 x 650) is enough to look at |
+
+The answer carries the file, its public link as sourceUrl, and the photographer to credit under photo.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `photo` | `object` | Yes | The photo and who to credit |
+
+<AccordionGroup>
+<Accordion title="photo full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  creator?: string | null,
+  creator_url?: string | null,
+  alt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### get
 
 `photos.get`
 
-Read one photo by id with its rendition URLs
+Read one photo by id, with public links to each size
 
 **Risk:** `read`
 
@@ -340,7 +400,7 @@ await corsair.pexels.api.photos.get({ photoId: 2014422 });
 
 `photos.search`
 
-Search photos by query, orientation, size and color
+Search free stock photos by query, orientation, size, colour and language. Credit the photographer and link to Pexels where you use one
 
 **Risk:** `read`
 
@@ -355,12 +415,12 @@ await corsair.pexels.api.photos.search({ query: "nature", orientation: "landscap
 | `query` | `string` | Yes | Search query |
 | `orientation` | `landscape \| portrait \| square` | No | Aspect orientation filter |
 | `size` | `large \| medium \| small` | No | Minimum size filter |
-| `color` | `string` | No | Dominant color filter: a color name or a hex value |
-| `locale` | `string` | No | Search locale, e.g. en-US, de-DE, ja-JP |
-| `page` | `number` | No | Page number |
+| `color` | `string` | No | Colour filter: red, orange, yellow, green, turquoise, blue, violet, pink, brown, black, gray, white or a hex value such as #ff8800 |
+| `locale` | `en-US \| pt-BR \| es-ES \| ca-ES \| de-DE \| it-IT \| fr-FR \| sv-SE \| id-ID \| pl-PL \| ja-JP \| zh-TW \| zh-CN \| ko-KR \| th-TH \| nl-NL \| hu-HU \| vi-VN \| cs-CZ \| da-DK \| fi-FI \| uk-UA \| el-GR \| ro-RO \| nb-NO \| sk-SK \| tr-TR \| ru-RU` | No | Language the query is written in. Defaults to en-US |
+| `page` | `number` | No | Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0 |
 | `per_page` | `number` | No | Results per page, at most 80 |
 
-color takes a color name or a hex value; src carries all rendition URLs, original included. per_page is capped at 80 results per page across every list endpoint.
+Pexels ignores a color or locale it does not know and returns unfiltered results, so the plugin refuses one. src carries a public link to every size, original included. Pexels serves the first 8,000 results: a page past them comes back empty with total_results 0.
 
 
 
@@ -411,11 +471,70 @@ color takes a color name or a hex value; src carries all rendition URLs, origina
 
 ## Videos
 
+### download
+
+`videos.download`
+
+Download a video file, the largest up to 25 MB unless you pick one, with who to credit. An app that takes a file URL can take the link from videos.get instead
+
+**Risk:** `read`
+
+```ts
+await corsair.pexels.api.videos.download({ videoId: 2499611 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videoId` | `number` | Yes | Video id |
+| `videoFileId` | `number` | No | Which rendition: an id from the video_files of videos.get. Defaults to the largest one up to 25 MB |
+
+Without videoFileId it takes the largest file up to 25 MB. For a larger one, use its link from videos.get.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `video` | `object` | Yes | The video and who to credit |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  creator?: string | null,
+  creator_url?: string | null,
+  duration?: number | null,
+  width?: number | null,
+  height?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### get
 
 `videos.get`
 
-Read one video by id with its downloadable renditions
+Read one video by id, with public links to each file
 
 **Risk:** `read`
 
@@ -429,7 +548,7 @@ await corsair.pexels.api.videos.get({ videoId: 2499611 });
 |------|------|----------|-------------|
 | `videoId` | `number` | Yes | Video id |
 
-video_files lists every downloadable rendition with quality and file type.
+video_files lists every file with its quality, frame rate and size in bytes.
 
 
 
@@ -482,6 +601,8 @@ video_files lists every downloadable rendition with quality and file type.
   file_type?: string | null,
   width?: number | null,
   height?: number | null,
+  fps?: number | null,
+  size?: number | null,
   link?: string | null
 }[] | null
 ```
@@ -512,7 +633,7 @@ await corsair.pexels.api.videos.popular({ min_width: 1280, min_duration: 5 });
 | `min_height` | `number` | No | Minimum height in pixels |
 | `min_duration` | `number` | No | Minimum duration in seconds |
 | `max_duration` | `number` | No | Maximum duration in seconds |
-| `page` | `number` | No | Page number |
+| `page` | `number` | No | Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0 |
 | `per_page` | `number` | No | Results per page, at most 80 |
 
 
@@ -522,6 +643,7 @@ await corsair.pexels.api.videos.popular({ min_width: 1280, min_duration: 5 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `videos` | `object[]` | Yes | Popular videos on this page |
+| `url` | `string \| null` | No | Pexels page for these results |
 | `page` | `number \| null` | No | Page returned |
 | `per_page` | `number \| null` | No | Results per page |
 | `total_results` | `number \| null` | No | Total popular videos |
@@ -558,6 +680,8 @@ await corsair.pexels.api.videos.popular({ min_width: 1280, min_duration: 5 });
     file_type?: string | null,
     width?: number | null,
     height?: number | null,
+    fps?: number | null,
+    size?: number | null,
     link?: string | null
   }[] | null
 }[]
@@ -573,7 +697,7 @@ await corsair.pexels.api.videos.popular({ min_width: 1280, min_duration: 5 });
 
 `videos.search`
 
-Search videos by query and orientation
+Search free stock videos by query, orientation, size and language. Credit the creator and link to Pexels where you use one
 
 **Risk:** `read`
 
@@ -588,8 +712,8 @@ await corsair.pexels.api.videos.search({ query: "waves", orientation: "portrait"
 | `query` | `string` | Yes | Search query |
 | `orientation` | `landscape \| portrait \| square` | No | Aspect orientation filter |
 | `size` | `large \| medium \| small` | No | Minimum size: large 4K, medium full HD, small HD |
-| `locale` | `string` | No | Search locale, e.g. en-US, de-DE, ja-JP |
-| `page` | `number` | No | Page number |
+| `locale` | `en-US \| pt-BR \| es-ES \| ca-ES \| de-DE \| it-IT \| fr-FR \| sv-SE \| id-ID \| pl-PL \| ja-JP \| zh-TW \| zh-CN \| ko-KR \| th-TH \| nl-NL \| hu-HU \| vi-VN \| cs-CZ \| da-DK \| fi-FI \| uk-UA \| el-GR \| ro-RO \| nb-NO \| sk-SK \| tr-TR \| ru-RU` | No | Language the query is written in. Defaults to en-US |
+| `page` | `number` | No | Page number. Pexels serves the first 8,000 results; a page past them comes back empty with total_results 0 |
 | `per_page` | `number` | No | Results per page, at most 80 |
 
 
@@ -599,6 +723,7 @@ await corsair.pexels.api.videos.search({ query: "waves", orientation: "portrait"
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `videos` | `object[]` | Yes | Videos on this page |
+| `url` | `string \| null` | No | Pexels page for these results |
 | `page` | `number \| null` | No | Page returned |
 | `per_page` | `number \| null` | No | Results per page |
 | `total_results` | `number \| null` | No | Total matching videos |
@@ -635,6 +760,8 @@ await corsair.pexels.api.videos.search({ query: "waves", orientation: "portrait"
     file_type?: string | null,
     width?: number | null,
     height?: number | null,
+    fps?: number | null,
+    size?: number | null,
     link?: string | null
   }[] | null
 }[]

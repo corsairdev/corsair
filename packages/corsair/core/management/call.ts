@@ -5,6 +5,7 @@ import {
 	PermissionRequiredError,
 	ReadonlyForbiddenError,
 } from '../permissions';
+import { walkToBoundFn } from '../utils/callable';
 import { badRequest, ManagementApiError } from './errors';
 
 export type ResolveCallInput = {
@@ -202,18 +203,6 @@ export function resolveTenantClient(
 	cache.set(cacheKey, client);
 	evictIdle(corsair as object, cache, cacheKey);
 	return { client, tenantId, cacheKey };
-}
-
-function walkToBoundFn(apiTree: unknown, op: string): Function | null {
-	let node: unknown = apiTree;
-	for (const seg of op.split('.')) {
-		if (node == null || typeof node !== 'object') return null;
-		// Own-property only: never traverse into inherited members, or ops like
-		// `constructor` / `__proto__.constructor` would resolve to Object methods.
-		if (!Object.prototype.hasOwnProperty.call(node, seg)) return null;
-		node = (node as Record<string, unknown>)[seg];
-	}
-	return typeof node === 'function' ? (node as Function) : null;
 }
 
 function collectOpPaths(

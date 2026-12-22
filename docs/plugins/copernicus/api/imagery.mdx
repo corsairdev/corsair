@@ -1,0 +1,848 @@
+---
+title: "Copernicus Data Space API: Imagery"
+sidebarTitle: "Imagery"
+description: "Copernicus Data Space API reference for Imagery: 9 `copernicus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Copernicus Data Space API reference](/plugins/copernicus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAsync
+
+`imagery.getAsync`
+
+Check a background render. Copernicus answers 404 once it has finished, so look in your bucket for the result.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.imagery.getAsync({ requestId: '4be60c5f-7687-4a1b-a392-d53685717047' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## getCollection
+
+`imagery.getCollection`
+
+Get one Sentinel Hub collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.imagery.getCollection({ collectionId: 'sentinel-2-l2a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `license` | `string \| null` | No | — |
+| `extent` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extent full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItem
+
+`imagery.getItem`
+
+Get one Sentinel Hub image record.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.imagery.getItem({ collectionId: 'sentinel-2-l2a', itemId: 'S2B_MSIL2A_20260628T100029_N0512_R122_T33TTG_20260628T135323.SAFE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `itemId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `collection` | `string \| null` | No | — |
+| `bbox` | `number[] \| null` | No | — |
+| `geometry` | `object \| null` | No | — |
+| `properties` | `object \| null` | No | — |
+| `assets` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="geometry full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollections
+
+`imagery.listCollections`
+
+List the collections that imagery.render and imagery.statistics can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.imagery.listCollections({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  license?: string | null,
+  extent?: {
+  } | null,
+  links?: {
+    href: string,
+    rel: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQueryables
+
+`imagery.listQueryables`
+
+List the properties imagery.search can filter a collection on.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.imagery.listQueryables({ collectionId: 'sentinel-2-l2a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `properties` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## render
+
+`imagery.render`
+
+Render satellite data for an area and time as a PNG, JPEG, TIFF or JSON file. Uses processing units from your monthly allowance, about 1 for a 512 by 512 image.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.imagery.render({
+	input: {
+		bounds: {
+			bbox: [12.45, 41.86, 12.53, 41.92],
+		},
+		data: [{
+			type: 'sentinel-2-l2a',
+			dataFilter: {
+				timeRange: { from: '2026-06-01T00:00:00Z', to: '2026-06-30T00:00:00Z' },
+				mosaickingOrder: 'leastCC',
+			},
+		}],
+	},
+	output: {
+		width: 512,
+		height: 512,
+		responses: [{
+			identifier: 'default',
+			format: { type: 'image/png' },
+		}],
+	},
+	evalscript: '//VERSION=3\nfunction setup(){return{input:["B02","B03","B04"],output:{bands:3}}}\nfunction evaluatePixel(s){return[2.5*s.B04,2.5*s.B03,2.5*s.B02]}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+| `output` | `object` | No | Defaults to a 256 by 256 PNG. |
+| `evalscript` | `string` | Yes | JavaScript that Copernicus runs for each pixel. True color from sentinel-2-l2a: //VERSION=3<br />function setup()&#123;return&#123;input:["B02","B03","B04"],output:&#123;bands:3&#125;&#125;&#125;<br />function evaluatePixel(s)&#123;return[2.5*s.B04,2.5*s.B03,2.5*s.B02]&#125; |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  bounds: {
+    bbox?: number[],
+    geometry?: {
+      type: Polygon,
+      coordinates: number[][][]
+    } | {
+      type: MultiPolygon,
+      coordinates: number[][][][]
+    },
+    properties?: {
+      crs: string
+    }
+  },
+  data: {
+    type: string,
+    id?: string,
+    dataFilter?: {
+      timeRange?: {
+        from?: string,
+        to?: string
+      },
+      mosaickingOrder?: mostRecent | leastRecent | leastCC,
+      maxCloudCoverage?: number,
+      orbitDirection?: ASCENDING | DESCENDING,
+      acquisitionMode?: string,
+      polarization?: string,
+      resolution?: string,
+      timeliness?: string,
+      demInstance?: string
+    },
+    processing?: {
+      upsampling?: NEAREST | BILINEAR | BICUBIC,
+      downsampling?: NEAREST | BILINEAR | BICUBIC,
+      harmonizeValues?: boolean,
+      backCoeff?: string,
+      orthorectify?: boolean,
+      demInstance?: string,
+      speckleFilter?: {
+      },
+      radiometricTerrainOversampling?: number,
+      view?: NADIR | OBLIQUE,
+      minQa?: number,
+      clampNegative?: boolean,
+      egm?: boolean
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  width?: number,
+  height?: number,
+  resx?: number,
+  resy?: number,
+  responses?: {
+    identifier: string,
+    format: {
+      type: image/png | image/jpeg | image/tiff | application/json,
+      quality?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## search
+
+`imagery.search`
+
+Find which images Sentinel Hub can render for a place and time. Use catalog.search for more collections and without an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.imagery.search({
+	collections: ['sentinel-2-l2a'],
+	bbox: [12.45, 41.86, 12.53, 41.92],
+	datetime: '2026-06-01T00:00:00Z/2026-06-30T00:00:00Z',
+	filter: {
+		op: '<=',
+		args: [{ property: 'eo:cloud_cover' }, 20],
+	},
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datetime` | `string` | Yes | An RFC 3339 time or range, for example 2026-06-01T00:00:00Z/2026-06-10T00:00:00Z. Use .. for an open end. |
+| `bbox` | `number[]` | No | [west, south, east, north] in degrees, longitude first. |
+| `intersects` | `object` | No | GeoJSON geometry. Use this or bbox. |
+| `ids` | `string[]` | No | — |
+| `filter` | `object` | No | CQL2 JSON, for example &#123;"op":"&lt;=","args":[&#123;"property":"eo:cloud_cover"&#125;,20]&#125;. |
+| `fields` | `object` | No | — |
+| `collections` | `string[]` | Yes | One collection ID, for example ["sentinel-2-l2a"]. |
+| `limit` | `number` | No | — |
+| `distinct` | `string` | No | Return only the distinct values, for example date. |
+| `next` | `string \| number` | No | context.next from the previous page. |
+
+<AccordionGroup>
+<Accordion title="intersects full type">
+
+```text
+{
+  type: Point,
+  coordinates: number[]
+} | {
+  type: LineString,
+  coordinates: number[][]
+} | {
+  type: Polygon,
+  coordinates: number[][][]
+} | {
+  type: MultiPolygon,
+  coordinates: number[][][][]
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `features` | `object[]` | Yes | — |
+| `context` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+(
+  {
+    id: string,
+    collection?: string | null,
+    bbox?: number[] | null,
+    geometry?: {
+    } | null,
+    properties?: {
+    } | null,
+    assets?: Record<string, {
+    }> | null,
+    links?: {
+      href: string,
+      rel: string
+    }[] | null
+  } | string | number
+)[]
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  next?: string | number | null,
+  returned?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startAsync
+
+`imagery.startAsync`
+
+Render an image of up to 10,000 by 10,000 pixels in the background and save it to your S3 bucket. Uses processing units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.copernicus.api.imagery.startAsync({
+	input: {
+		bounds: {
+			bbox: [12.45, 41.86, 12.53, 41.92],
+		},
+		data: [{
+			type: 'sentinel-2-l2a',
+			dataFilter: {
+				timeRange: { from: '2026-06-01T00:00:00Z', to: '2026-06-30T00:00:00Z' },
+				mosaickingOrder: 'leastCC',
+			},
+		}],
+	},
+	output: {
+		width: 4000,
+		height: 4000,
+		responses: [{
+			identifier: 'default',
+			format: { type: 'image/tiff' },
+		}],
+		delivery: {
+			s3: { url: 's3://my-bucket/rome' },
+		},
+	},
+	evalscript: '//VERSION=3\nfunction setup(){return{input:["B02","B03","B04"],output:{bands:3}}}\nfunction evaluatePixel(s){return[2.5*s.B04,2.5*s.B03,2.5*s.B02]}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+| `output` | `object` | Yes | — |
+| `evalscript` | `string` | Yes | JavaScript that Copernicus runs for each pixel. True color from sentinel-2-l2a: //VERSION=3<br />function setup()&#123;return&#123;input:["B02","B03","B04"],output:&#123;bands:3&#125;&#125;&#125;<br />function evaluatePixel(s)&#123;return[2.5*s.B04,2.5*s.B03,2.5*s.B02]&#125; |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  bounds: {
+    bbox?: number[],
+    geometry?: {
+      type: Polygon,
+      coordinates: number[][][]
+    } | {
+      type: MultiPolygon,
+      coordinates: number[][][][]
+    },
+    properties?: {
+      crs: string
+    }
+  },
+  data: {
+    type: string,
+    id?: string,
+    dataFilter?: {
+      timeRange?: {
+        from?: string,
+        to?: string
+      },
+      mosaickingOrder?: mostRecent | leastRecent | leastCC,
+      maxCloudCoverage?: number,
+      orbitDirection?: ASCENDING | DESCENDING,
+      acquisitionMode?: string,
+      polarization?: string,
+      resolution?: string,
+      timeliness?: string,
+      demInstance?: string
+    },
+    processing?: {
+      upsampling?: NEAREST | BILINEAR | BICUBIC,
+      downsampling?: NEAREST | BILINEAR | BICUBIC,
+      harmonizeValues?: boolean,
+      backCoeff?: string,
+      orthorectify?: boolean,
+      demInstance?: string,
+      speckleFilter?: {
+      },
+      radiometricTerrainOversampling?: number,
+      view?: NADIR | OBLIQUE,
+      minQa?: number,
+      clampNegative?: boolean,
+      egm?: boolean
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  width?: number,
+  height?: number,
+  resx?: number,
+  resy?: number,
+  responses: {
+    identifier: string,
+    format: {
+      type: image/png | image/jpeg | image/tiff | application/json,
+      quality?: number
+    }
+  }[],
+  delivery: {
+    s3: {
+      url: string,
+      accessKey?: string,
+      secretAccessKey?: string,
+      region?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## statistics
+
+`imagery.statistics`
+
+Calculate statistics for an area over time without downloading images, for example average vegetation every 10 days. Uses processing units from your monthly allowance.
+
+**Risk:** `read`
+
+```ts
+await corsair.copernicus.api.imagery.statistics({
+	input: {
+		bounds: {
+			bbox: [12.45, 41.86, 12.53, 41.92],
+		},
+		data: [{ type: 'sentinel-2-l2a' }],
+	},
+	aggregation: {
+		timeRange: { from: '2026-06-01T00:00:00Z', to: '2026-06-30T00:00:00Z' },
+		aggregationInterval: { of: 'P10D' },
+		width: 256,
+		height: 256,
+		evalscript: '//VERSION=3\nfunction setup(){return{input:["B04","B08","dataMask"],output:[{id:"ndvi",bands:1},{id:"dataMask",bands:1}]}}\nfunction evaluatePixel(s){return{ndvi:[(s.B08-s.B04)/(s.B08+s.B04)],dataMask:[s.dataMask]}}',
+	},
+	calculations: {
+		ndvi: {
+			histograms: {
+				default: { nBins: 4, lowEdge: -1, highEdge: 1 },
+			},
+			statistics: {
+				default: {
+					percentiles: {
+						k: [25, 50, 75],
+					},
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+| `aggregation` | `object` | Yes | — |
+| `calculations` | `object` | No | Extra histograms and percentiles, by evalscript output. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  bounds: {
+    bbox?: number[],
+    geometry?: {
+      type: Polygon,
+      coordinates: number[][][]
+    } | {
+      type: MultiPolygon,
+      coordinates: number[][][][]
+    },
+    properties?: {
+      crs: string
+    }
+  },
+  data: {
+    type: string,
+    id?: string,
+    dataFilter?: {
+      timeRange?: {
+        from?: string,
+        to?: string
+      },
+      mosaickingOrder?: mostRecent | leastRecent | leastCC,
+      maxCloudCoverage?: number,
+      orbitDirection?: ASCENDING | DESCENDING,
+      acquisitionMode?: string,
+      polarization?: string,
+      resolution?: string,
+      timeliness?: string,
+      demInstance?: string
+    },
+    processing?: {
+      upsampling?: NEAREST | BILINEAR | BICUBIC,
+      downsampling?: NEAREST | BILINEAR | BICUBIC,
+      harmonizeValues?: boolean,
+      backCoeff?: string,
+      orthorectify?: boolean,
+      demInstance?: string,
+      speckleFilter?: {
+      },
+      radiometricTerrainOversampling?: number,
+      view?: NADIR | OBLIQUE,
+      minQa?: number,
+      clampNegative?: boolean,
+      egm?: boolean
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="aggregation full type">
+
+```text
+{
+  timeRange: {
+    from: string,
+    to: string
+  },
+  aggregationInterval: {
+    of: string,
+    lastIntervalBehavior?: SKIP | SHORTEN | EXTEND
+  },
+  width?: number,
+  height?: number,
+  resx?: number,
+  resy?: number,
+  evalscript: string
+}
+```
+</Accordion>
+
+<Accordion title="calculations full type">
+
+```text
+Record<string, {
+  histograms?: Record<string, {
+    valueType: float | integer,
+    nBins?: number,
+    binWidth?: number,
+    lowEdge?: number,
+    highEdge?: number,
+    bins?: number[]
+  }>,
+  statistics?: Record<string, {
+    percentiles?: {
+      k: number[]
+    }
+  }>
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  interval?: {
+    from: string,
+    to: string
+  } | null,
+  outputs?: Record<string, {
+    bands?: Record<string, {
+      stats?: {
+        min?: number | string | null,
+        max?: number | string | null,
+        mean?: number | string | null,
+        stDev?: number | string | null,
+        sampleCount?: number | null,
+        noDataCount?: number | null,
+        percentiles?: Record<string, number | string | null> | null
+      } | null,
+      histogram?: {
+      } | null
+    }> | null
+  }> | null,
+  error?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

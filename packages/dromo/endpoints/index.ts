@@ -1,170 +1,99 @@
-import { z } from 'zod';
-import type { DromoContext } from '..';
-import { dromoCall, dromoUpload } from '../client';
-import { EndpointInputSchemas as inputs } from './types';
+import type { CorsairEndpoint } from 'corsair/core';
+import type { z } from 'zod';
+import { send } from '../client';
+import type { DromoContext } from '../index';
+import { routes } from './routes';
+import {
+	dromoEndpointInputSchemas as inputs,
+	dromoEndpointOutputSchemas as outputs,
+} from './types';
 
-const field = z.object({
-	key: z.string().min(1),
-	type: z.union([z.string().min(1), z.array(z.string())]),
-	label: z.string(),
-});
-const schemaRow = z.object({
-	id: z.string().min(1),
-	name: z.string(),
-	fields: z.array(field),
-});
+type Id = keyof typeof routes;
+type Input<K extends Id> = z.input<(typeof inputs)[K]>;
+type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-function schemaOf(body: unknown) {
-	const parsed = schemaRow.safeParse(body);
-	if (!parsed.success) throw new Error('Invalid Dromo response');
-	return {
-		id: parsed.data.id,
-		name: parsed.data.name,
-		fields: parsed.data.fields.map((row) => ({
-			key: row.key,
-			type: Array.isArray(row.type) ? row.type.join(',') : row.type,
-			label: row.label,
-		})),
+function operation<K extends Id>(
+	id: K,
+): CorsairEndpoint<DromoContext, Input<K>, Output<K>> {
+	const { riskLevel } = routes[id];
+	return async (ctx, args) => {
+		const input = inputs[id].safeParse(args);
+		if (!input.success)
+			throw new Error(
+				'Invalid Dromo ' +
+					id +
+					' input at ' +
+					(input.error.issues[0]?.path.join('.') || 'request'),
+			);
+		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
+		// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
+		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const output = outputs[id].safeParse(raw);
+		if (!output.success)
+			throw new Error(
+				'Invalid or empty Dromo ' +
+					id +
+					' response.' +
+					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
+			);
+		// The schema selected by this ID validated the result, but indexing widened the union.
+		return output.data as Output<K>;
 	};
 }
 
-async function call(
-	ctx: DromoContext,
-	method: 'GET' | 'POST' | 'PUT' | 'DELETE',
-	url: string,
-	extra?: { query?: Record<string, number>; body?: Record<string, unknown> },
-) {
-	return dromoCall({ key: ctx.key, method, url, ...extra });
-}
+// Project the same ID into the public schema and metadata maps.
+const ids = Object.keys(routes) as Id[];
+export const endpointMeta = Object.fromEntries(
+	ids.map((id) => {
+		const { description, riskLevel } = routes[id];
+		return [id, { description, riskLevel }];
+	}),
+) as { [K in Id]: Pick<(typeof routes)[K], 'description' | 'riskLevel'> };
+export const endpointSchemas = Object.fromEntries(
+	ids.map((id) => [id, { input: inputs[id], output: outputs[id] }]),
+) as { [K in Id]: { input: (typeof inputs)[K]; output: (typeof outputs)[K] } };
 
-export const dromoEndpointsNested = {
+export const endpoints = {
 	schemas: {
-		list: async (ctx: DromoContext, input: Record<string, never>) => {
-			const parsed = inputs['schemas.list'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Dromo input');
-			const body = await call(ctx, 'GET', '/schemas/');
-			const rows = z.array(schemaRow).safeParse(body);
-			if (!rows.success) throw new Error('Invalid Dromo response');
-			return { schemas: rows.data.slice(0, 20).map(schemaOf) };
-		},
-		get: async (ctx: DromoContext, input: { id: string }) => {
-			const parsed = inputs['schemas.get'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Dromo input');
-			return schemaOf(await call(ctx, 'GET', `/schemas/${parsed.data.id}/`));
-		},
-		create: async (
-			ctx: DromoContext,
-			input: {
-				name: string;
-				fields: { key: string; type: string; label: string }[];
-				settings: { importIdentifier?: string; invalidDataBehavior?: string };
-			},
-		) => {
-			const parsed = inputs['schemas.create'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Dromo input');
-			return schemaOf(
-				await call(ctx, 'POST', '/schemas/', { body: parsed.data }),
-			);
-		},
-		update: async (
-			ctx: DromoContext,
-			input: {
-				id: string;
-				name: string;
-				fields: { key: string; type: string; label: string }[];
-				settings: { importIdentifier?: string; invalidDataBehavior?: string };
-			},
-		) => {
-			const parsed = inputs['schemas.update'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Dromo input');
-			const { id, ...body } = parsed.data;
-			return schemaOf(await call(ctx, 'PUT', `/schemas/${id}/`, { body }));
-		},
-		delete: async (ctx: DromoContext, input: { id: string }) => {
-			const parsed = inputs['schemas.delete'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Dromo input');
-			await call(ctx, 'DELETE', `/schemas/${parsed.data.id}/`);
-			return { ok: true as const };
-		},
+		list: operation('schemas.list'),
+		get: operation('schemas.get'),
+		create: operation('schemas.create'),
+		update: operation('schemas.update'),
+		delete: operation('schemas.delete'),
 	},
 	uploads: {
-		list: async (
-			ctx: DromoContext,
-			input: { start?: number; end?: number },
-		) => {
-			const parsed = inputs['uploads.list'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Dromo input');
-			const query: Record<string, number> = {};
-			if (parsed.data.start !== undefined) query.start = parsed.data.start;
-			if (parsed.data.end !== undefined) query.end = parsed.data.end;
-			const body = await call(ctx, 'GET', '/uploads/', {
-				...(Object.keys(query).length ? { query } : {}),
-			});
-			const page = z
-				.object({
-					data: z.array(
-						z.object({
-							id: z.string().min(1),
-							raw_upload: z
-								.object({ filename: z.string().optional() })
-								.optional(),
-							upload_status: z.string().optional(),
-						}),
-					),
-				})
-				.safeParse(body);
-			if (!page.success) throw new Error('Invalid Dromo response');
-			return {
-				uploads: page.data.data.slice(0, 20).map((row) => ({
-					id: row.id,
-					...(row.raw_upload?.filename
-						? { filename: row.raw_upload.filename }
-						: {}),
-					...(row.upload_status ? { status: row.upload_status } : {}),
-				})),
-			};
-		},
+		list: operation('uploads.list'),
+		get: operation('uploads.get'),
+		delete: operation('uploads.delete'),
+		getDownloadUrl: operation('uploads.getDownloadUrl'),
 	},
 	imports: {
-		create: async (
-			ctx: DromoContext,
-			input: {
-				schema_id: string;
-				original_filename?: string;
-				initial_data?: Record<string, unknown>[];
-			},
-		) => {
-			const parsed = inputs['imports.create'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Dromo input');
-			const body = await call(ctx, 'POST', '/headless/imports/', {
-				body: parsed.data,
-			});
-			const row = z
-				.object({
-					id: z.string().min(1),
-					status: z.string().optional(),
-					upload: z.string().optional(),
-				})
-				.safeParse(body);
-			if (!row.success) throw new Error('Invalid Dromo response');
-			return row.data;
-		},
-		upload: async (
-			ctx: DromoContext,
-			input: { upload_url: string; content_base64: string },
-		) => {
-			const parsed = inputs['imports.upload'].safeParse(input);
-			if (!parsed.success) throw new Error('Invalid Dromo input');
-			const bytes = Uint8Array.from(
-				Buffer.from(parsed.data.content_base64, 'base64'),
-			);
-			if (!bytes.length) throw new Error('Invalid Dromo input');
-			await dromoUpload({
-				key: ctx.key,
-				url: parsed.data.upload_url,
-				bytes,
-			});
-			return { ok: true as const };
-		},
+		getDownloadUrl: operation('imports.getDownloadUrl'),
+		list: operation('imports.list'),
+		get: operation('imports.get'),
+		create: operation('imports.create'),
+		createBatch: operation('imports.createBatch'),
+		delete: operation('imports.delete'),
+		upload: operation('imports.upload'),
+	},
+	sftpCredentials: {
+		list: operation('sftpCredentials.list'),
+		get: operation('sftpCredentials.get'),
+		create: operation('sftpCredentials.create'),
+		update: operation('sftpCredentials.update'),
+		delete: operation('sftpCredentials.delete'),
+		test: operation('sftpCredentials.test'),
+	},
+	sftpConnectors: {
+		list: operation('sftpConnectors.list'),
+		get: operation('sftpConnectors.get'),
+		create: operation('sftpConnectors.create'),
+		update: operation('sftpConnectors.update'),
+		delete: operation('sftpConnectors.delete'),
+	},
+	sessions: {
+		create: operation('sessions.create'),
+		delete: operation('sessions.delete'),
 	},
 };
+export { endpoints as dromoEndpointsNested };

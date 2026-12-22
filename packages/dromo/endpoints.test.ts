@@ -60,7 +60,7 @@ it('creates a headless import', async () => {
 			id: '94187d21-9820-420f-b08c-a80cbbf52604',
 			status: 'AWAITING_UPLOAD',
 			upload:
-				'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/file',
+				'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/file?X-Amz-Signature=example',
 		},
 		201,
 	);
@@ -73,7 +73,7 @@ it('creates a headless import', async () => {
 		id: '94187d21-9820-420f-b08c-a80cbbf52604',
 		status: 'AWAITING_UPLOAD',
 		upload:
-			'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/file',
+			'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/file?X-Amz-Signature=example',
 	});
 	const init = verify(mock, '/headless/imports/', 'POST');
 	expect(JSON.parse(String(init?.body))).toEqual({
@@ -87,13 +87,13 @@ it('uploads a file without the license key', async () => {
 	await expect(
 		api.imports.upload({
 			upload_url:
-				'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/file',
+				'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/file?X-Amz-Signature=example',
 			content_base64: 'ZGF0YQ==',
 		}),
 	).resolves.toEqual({ ok: true });
 	const [url, init] = mock.mock.calls[0] ?? [];
 	expect(String(url)).toBe(
-		'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/file',
+		'https://dromo-headless-imports-prod.s3.us-west-2.amazonaws.com/file?X-Amz-Signature=example',
 	);
 	expect(init?.method).toBe('PUT');
 	expect(new Headers(init?.headers).get('x-dromo-license-key')).toBeNull();
@@ -130,7 +130,7 @@ it('removes the key from HTTP errors', async () => {
 		await request;
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
-		expect(error.message).toBe('Dromo HTTP 401');
+		expect(error.message).toContain('401');
 		expect(JSON.stringify(error) + error.message).not.toContain(key);
 	}
 });

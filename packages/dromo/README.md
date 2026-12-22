@@ -1,6 +1,6 @@
 # @corsair-dev/dromo
 
-Dromo plugin for Corsair.
+Manage Dromo schemas, start and track headless imports, upload files, retrieve results, and configure scheduled SFTP imports.
 
 ## Install
 
@@ -12,18 +12,39 @@ pnpm add @corsair-dev/dromo
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `imports.create` | `dromo.api.imports.create` | `write` | Create a Dromo headless import |
-| `imports.upload` | `dromo.api.imports.upload` | `write` | Upload a file to a Dromo headless import |
-| `schemas.create` | `dromo.api.schemas.create` | `write` | Create a Dromo import schema |
-| `schemas.delete` | `dromo.api.schemas.delete` | `destructive` | Delete a Dromo import schema |
-| `schemas.get` | `dromo.api.schemas.get` | `read` | Get a Dromo import schema |
-| `schemas.list` | `dromo.api.schemas.list` | `read` | List Dromo import schemas |
-| `schemas.update` | `dromo.api.schemas.update` | `write` | Replace a Dromo import schema |
-| `uploads.list` | `dromo.api.uploads.list` | `read` | List Dromo uploads |
+| `imports.create` | `dromo.api.imports.create` | `destructive` | Start a headless import using a saved or inline schema. This can consume credits. |
+| `imports.createBatch` | `dromo.api.imports.createBatch` | `destructive` | Create up to ten imports in request order. Each import can consume credits. |
+| `imports.delete` | `dromo.api.imports.delete` | `destructive` | Delete a headless import permanently. |
+| `imports.get` | `dromo.api.imports.get` | `read` | Check a job and retrieve any review or upload URL. |
+| `imports.getDownloadUrl` | `dromo.api.imports.getDownloadUrl` | `read` | Get a short-lived link to the import data. |
+| `imports.list` | `dromo.api.imports.list` | `read` | Page through headless import jobs. |
+| `imports.upload` | `dromo.api.imports.upload` | `destructive` | Upload bytes to a Dromo-issued S3 slot. The license key stays on the API host. |
+| `schemas.create` | `dromo.api.schemas.create` | `write` | Create a saved import schema. |
+| `schemas.delete` | `dromo.api.schemas.delete` | `destructive` | Permanently delete a saved schema. |
+| `schemas.get` | `dromo.api.schemas.get` | `read` | Get a saved schema and its parameterized fields. |
+| `schemas.list` | `dromo.api.schemas.list` | `read` | List saved import schemas and their fields. |
+| `schemas.update` | `dromo.api.schemas.update` | `destructive` | Replace the fields, settings and hooks of a saved schema. |
+| `sessions.create` | `dromo.api.sessions.create` | `destructive` | Create a partial import session and receive its initial one-time hydration token. |
+| `sessions.delete` | `dromo.api.sessions.delete` | `destructive` | Permanently remove a saved session and invalidate all hydration tokens. |
+| `sftpConnectors.create` | `dromo.api.sftpConnectors.create` | `destructive` | Create a scheduled SFTP connector. |
+| `sftpConnectors.delete` | `dromo.api.sftpConnectors.delete` | `destructive` | Remove the scheduled SFTP connector. |
+| `sftpConnectors.get` | `dromo.api.sftpConnectors.get` | `read` | Retrieve one scheduled SFTP connector. |
+| `sftpConnectors.list` | `dromo.api.sftpConnectors.list` | `read` | List scheduled SFTP connectors. |
+| `sftpConnectors.update` | `dromo.api.sftpConnectors.update` | `destructive` | Replace a scheduled SFTP connector. |
+| `sftpCredentials.create` | `dromo.api.sftpCredentials.create` | `destructive` | Create a SFTP credential configuration. |
+| `sftpCredentials.delete` | `dromo.api.sftpCredentials.delete` | `destructive` | Remove the SFTP credential configuration. |
+| `sftpCredentials.get` | `dromo.api.sftpCredentials.get` | `read` | Retrieve one SFTP credential configuration. |
+| `sftpCredentials.list` | `dromo.api.sftpCredentials.list` | `read` | List SFTP credential configurations. |
+| `sftpCredentials.test` | `dromo.api.sftpCredentials.test` | `destructive` | Open a test SFTP connection using a saved configuration. |
+| `sftpCredentials.update` | `dromo.api.sftpCredentials.update` | `destructive` | Replace a SFTP credential configuration. |
+| `uploads.delete` | `dromo.api.uploads.delete` | `destructive` | Permanently delete the upload and its stored results. |
+| `uploads.get` | `dromo.api.uploads.get` | `read` | Retrieve upload metadata and the original file link. |
+| `uploads.getDownloadUrl` | `dromo.api.uploads.getDownloadUrl` | `read` | Get a short-lived link to the import data. |
+| `uploads.list` | `dromo.api.uploads.list` | `read` | List completed uploads within an optional time range. |
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Backend license key from the Dromo dashboard.
 
 ## Webhooks
 
