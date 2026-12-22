@@ -189,12 +189,21 @@ it.each(['/shop', '/shop/admin123/index.php?tab=1#section'])(
 			],
 		}).prestashop;
 		await account.api.products.list({ limit: '0,1' });
-		expect(String(mock.mock.calls[0]?.[0])).toContain(
-			'https://shop.example.org/shop/',
+		expect(new URL(String(mock.mock.calls[0]?.[0])).pathname).toBe(
+			'/shop/api/products',
 		);
 		expect(String(mock.mock.calls[0]?.[0])).not.toMatch(/tab=|#section/);
 	},
 );
+it('uses delivery and a product_quantity field on order details', () => {
+	expect(
+		endpointSchemas['deliveries.get'].output.safeParse({ delivery: { id: 1 } })
+			.success,
+	).toBe(true);
+	expect(expectedXml['orderDetails.update']).toContain(
+		'<product_quantity>2</product_quantity>',
+	);
+});
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {

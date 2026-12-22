@@ -221,6 +221,34 @@ export const prestashopEndpointInputSchemas = {
 		body: xmlFields,
 	}),
 	'contacts.remove': z.strictObject({ id: z.number().int().positive() }),
+	'contentManagementSystem.list': z.strictObject({
+		limit: z
+			.string()
+			.regex(/^(?:\d+,)?[1-9]\d*$/)
+			.optional(),
+		display: z.literal('full').optional(),
+		sort: z.string().min(1).optional(),
+		'filter[id]': z.string().min(1).optional(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'contentManagementSystem.get': z.strictObject({
+		id: z.number().int().positive(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'contentManagementSystem.create': z.strictObject({ body: xmlFields }),
+	'contentManagementSystem.replace': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'contentManagementSystem.update': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'contentManagementSystem.remove': z.strictObject({
+		id: z.number().int().positive(),
+	}),
 	'countries.list': z.strictObject({
 		limit: z
 			.string()
@@ -717,6 +745,32 @@ export const prestashopEndpointInputSchemas = {
 		body: xmlFields,
 	}),
 	'orderReturns.remove': z.strictObject({ id: z.number().int().positive() }),
+	'orderSlip.list': z.strictObject({
+		limit: z
+			.string()
+			.regex(/^(?:\d+,)?[1-9]\d*$/)
+			.optional(),
+		display: z.literal('full').optional(),
+		sort: z.string().min(1).optional(),
+		'filter[id]': z.string().min(1).optional(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'orderSlip.get': z.strictObject({
+		id: z.number().int().positive(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'orderSlip.create': z.strictObject({ body: xmlFields }),
+	'orderSlip.replace': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'orderSlip.update': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'orderSlip.remove': z.strictObject({ id: z.number().int().positive() }),
 	'orderStates.list': z.strictObject({
 		limit: z
 			.string()
@@ -795,6 +849,142 @@ export const prestashopEndpointInputSchemas = {
 		body: xmlFields,
 	}),
 	'priceRanges.remove': z.strictObject({ id: z.number().int().positive() }),
+	'productCustomizationFields.list': z.strictObject({
+		limit: z
+			.string()
+			.regex(/^(?:\d+,)?[1-9]\d*$/)
+			.optional(),
+		display: z.literal('full').optional(),
+		sort: z.string().min(1).optional(),
+		'filter[id]': z.string().min(1).optional(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productCustomizationFields.get': z.strictObject({
+		id: z.number().int().positive(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productCustomizationFields.create': z.strictObject({ body: xmlFields }),
+	'productCustomizationFields.replace': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productCustomizationFields.update': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productCustomizationFields.remove': z.strictObject({
+		id: z.number().int().positive(),
+	}),
+	'productFeatureValues.list': z.strictObject({
+		limit: z
+			.string()
+			.regex(/^(?:\d+,)?[1-9]\d*$/)
+			.optional(),
+		display: z.literal('full').optional(),
+		sort: z.string().min(1).optional(),
+		'filter[id]': z.string().min(1).optional(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productFeatureValues.get': z.strictObject({
+		id: z.number().int().positive(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productFeatureValues.create': z.strictObject({ body: xmlFields }),
+	'productFeatureValues.replace': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productFeatureValues.update': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productFeatureValues.remove': z.strictObject({
+		id: z.number().int().positive(),
+	}),
+	'productFeatures.list': z.strictObject({
+		limit: z
+			.string()
+			.regex(/^(?:\d+,)?[1-9]\d*$/)
+			.optional(),
+		display: z.literal('full').optional(),
+		sort: z.string().min(1).optional(),
+		'filter[id]': z.string().min(1).optional(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productFeatures.get': z.strictObject({
+		id: z.number().int().positive(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productFeatures.create': z.strictObject({ body: xmlFields }),
+	'productFeatures.replace': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productFeatures.update': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productFeatures.remove': z.strictObject({ id: z.number().int().positive() }),
+	'productOptionValues.list': z.strictObject({
+		limit: z
+			.string()
+			.regex(/^(?:\d+,)?[1-9]\d*$/)
+			.optional(),
+		display: z.literal('full').optional(),
+		sort: z.string().min(1).optional(),
+		'filter[id]': z.string().min(1).optional(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productOptionValues.get': z.strictObject({
+		id: z.number().int().positive(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productOptionValues.create': z.strictObject({ body: xmlFields }),
+	'productOptionValues.replace': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productOptionValues.update': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productOptionValues.remove': z.strictObject({
+		id: z.number().int().positive(),
+	}),
+	'productOptions.list': z.strictObject({
+		limit: z
+			.string()
+			.regex(/^(?:\d+,)?[1-9]\d*$/)
+			.optional(),
+		display: z.literal('full').optional(),
+		sort: z.string().min(1).optional(),
+		'filter[id]': z.string().min(1).optional(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productOptions.get': z.strictObject({
+		id: z.number().int().positive(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'productOptions.create': z.strictObject({ body: xmlFields }),
+	'productOptions.replace': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productOptions.update': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'productOptions.remove': z.strictObject({ id: z.number().int().positive() }),
 	'productSuppliers.list': z.strictObject({
 		limit: z
 			.string()
@@ -1004,6 +1194,50 @@ export const prestashopEndpointInputSchemas = {
 	'stockAvailables.update': z.strictObject({
 		id: z.number().int().positive(),
 		body: xmlFields,
+	}),
+	'stockMovementReasons.list': z.strictObject({
+		limit: z
+			.string()
+			.regex(/^(?:\d+,)?[1-9]\d*$/)
+			.optional(),
+		display: z.literal('full').optional(),
+		sort: z.string().min(1).optional(),
+		'filter[id]': z.string().min(1).optional(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'stockMovementReasons.get': z.strictObject({
+		id: z.number().int().positive(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'stockMovementReasons.create': z.strictObject({ body: xmlFields }),
+	'stockMovementReasons.replace': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'stockMovementReasons.update': z.strictObject({
+		id: z.number().int().positive(),
+		body: xmlFields,
+	}),
+	'stockMovementReasons.remove': z.strictObject({
+		id: z.number().int().positive(),
+	}),
+	'stockMovements.list': z.strictObject({
+		limit: z
+			.string()
+			.regex(/^(?:\d+,)?[1-9]\d*$/)
+			.optional(),
+		display: z.literal('full').optional(),
+		sort: z.string().min(1).optional(),
+		'filter[id]': z.string().min(1).optional(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
+	}),
+	'stockMovements.get': z.strictObject({
+		id: z.number().int().positive(),
+		language: z.number().int().positive().optional(),
+		id_shop: z.number().int().positive().optional(),
 	}),
 	'stocks.list': z.strictObject({
 		limit: z
@@ -1764,6 +1998,67 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'contacts.remove': z.null(),
+	'contentManagementSystem.list': z.union([
+		z.looseObject({
+			content_management_system: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					name: z
+						.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+						.nullish(),
+					date_add: z.string().nullish(),
+					date_upd: z.string().nullish(),
+					active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+				}),
+			),
+		}),
+		z.tuple([]),
+	]),
+	'contentManagementSystem.get': z.looseObject({
+		content: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'contentManagementSystem.create': z.looseObject({
+		content: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'contentManagementSystem.replace': z.looseObject({
+		content: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'contentManagementSystem.update': z.looseObject({
+		content: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'contentManagementSystem.remove': z.null(),
 	'countries.list': z.union([
 		z.looseObject({
 			countries: z.array(
@@ -2147,7 +2442,7 @@ export const prestashopEndpointOutputSchemas = {
 		z.tuple([]),
 	]),
 	'deliveries.get': z.looseObject({
-		deliverie: z.looseObject({
+		delivery: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -2158,7 +2453,7 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'deliveries.create': z.looseObject({
-		deliverie: z.looseObject({
+		delivery: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -2169,7 +2464,7 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'deliveries.replace': z.looseObject({
-		deliverie: z.looseObject({
+		delivery: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -2180,7 +2475,7 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'deliveries.update': z.looseObject({
-		deliverie: z.looseObject({
+		delivery: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -2923,6 +3218,67 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'orderReturns.remove': z.null(),
+	'orderSlip.list': z.union([
+		z.looseObject({
+			order_slip: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					name: z
+						.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+						.nullish(),
+					date_add: z.string().nullish(),
+					date_upd: z.string().nullish(),
+					active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+				}),
+			),
+		}),
+		z.tuple([]),
+	]),
+	'orderSlip.get': z.looseObject({
+		order_slip: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'orderSlip.create': z.looseObject({
+		order_slip: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'orderSlip.replace': z.looseObject({
+		order_slip: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'orderSlip.update': z.looseObject({
+		order_slip: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'orderSlip.remove': z.null(),
 	'orderStates.list': z.union([
 		z.looseObject({
 			order_states: z.array(
@@ -3126,6 +3482,311 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'priceRanges.remove': z.null(),
+	'productCustomizationFields.list': z.union([
+		z.looseObject({
+			product_customization_fields: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					name: z
+						.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+						.nullish(),
+					date_add: z.string().nullish(),
+					date_upd: z.string().nullish(),
+					active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+				}),
+			),
+		}),
+		z.tuple([]),
+	]),
+	'productCustomizationFields.get': z.looseObject({
+		customization_field: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productCustomizationFields.create': z.looseObject({
+		customization_field: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productCustomizationFields.replace': z.looseObject({
+		customization_field: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productCustomizationFields.update': z.looseObject({
+		customization_field: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productCustomizationFields.remove': z.null(),
+	'productFeatureValues.list': z.union([
+		z.looseObject({
+			product_feature_values: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					name: z
+						.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+						.nullish(),
+					date_add: z.string().nullish(),
+					date_upd: z.string().nullish(),
+					active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+				}),
+			),
+		}),
+		z.tuple([]),
+	]),
+	'productFeatureValues.get': z.looseObject({
+		product_feature_value: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productFeatureValues.create': z.looseObject({
+		product_feature_value: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productFeatureValues.replace': z.looseObject({
+		product_feature_value: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productFeatureValues.update': z.looseObject({
+		product_feature_value: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productFeatureValues.remove': z.null(),
+	'productFeatures.list': z.union([
+		z.looseObject({
+			product_features: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					name: z
+						.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+						.nullish(),
+					date_add: z.string().nullish(),
+					date_upd: z.string().nullish(),
+					active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+				}),
+			),
+		}),
+		z.tuple([]),
+	]),
+	'productFeatures.get': z.looseObject({
+		product_feature: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productFeatures.create': z.looseObject({
+		product_feature: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productFeatures.replace': z.looseObject({
+		product_feature: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productFeatures.update': z.looseObject({
+		product_feature: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productFeatures.remove': z.null(),
+	'productOptionValues.list': z.union([
+		z.looseObject({
+			product_option_values: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					name: z
+						.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+						.nullish(),
+					date_add: z.string().nullish(),
+					date_upd: z.string().nullish(),
+					active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+				}),
+			),
+		}),
+		z.tuple([]),
+	]),
+	'productOptionValues.get': z.looseObject({
+		product_option_value: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productOptionValues.create': z.looseObject({
+		product_option_value: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productOptionValues.replace': z.looseObject({
+		product_option_value: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productOptionValues.update': z.looseObject({
+		product_option_value: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productOptionValues.remove': z.null(),
+	'productOptions.list': z.union([
+		z.looseObject({
+			product_options: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					name: z
+						.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+						.nullish(),
+					date_add: z.string().nullish(),
+					date_upd: z.string().nullish(),
+					active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+				}),
+			),
+		}),
+		z.tuple([]),
+	]),
+	'productOptions.get': z.looseObject({
+		product_option: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productOptions.create': z.looseObject({
+		product_option: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productOptions.replace': z.looseObject({
+		product_option: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productOptions.update': z.looseObject({
+		product_option: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'productOptions.remove': z.null(),
 	'productSuppliers.list': z.union([
 		z.looseObject({
 			product_suppliers: z.array(
@@ -3143,7 +3804,7 @@ export const prestashopEndpointOutputSchemas = {
 		z.tuple([]),
 	]),
 	'productSuppliers.get': z.looseObject({
-		product_supplier: z.looseObject({
+		product_suppliers: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -3154,7 +3815,7 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'productSuppliers.create': z.looseObject({
-		product_supplier: z.looseObject({
+		product_suppliers: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -3165,7 +3826,7 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'productSuppliers.replace': z.looseObject({
-		product_supplier: z.looseObject({
+		product_suppliers: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -3176,7 +3837,7 @@ export const prestashopEndpointOutputSchemas = {
 		}),
 	}),
 	'productSuppliers.update': z.looseObject({
-		product_supplier: z.looseObject({
+		product_suppliers: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
@@ -3593,6 +4254,94 @@ export const prestashopEndpointOutputSchemas = {
 	}),
 	'stockAvailables.update': z.looseObject({
 		stock_available: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'stockMovementReasons.list': z.union([
+		z.looseObject({
+			stock_movement_reasons: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					name: z
+						.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+						.nullish(),
+					date_add: z.string().nullish(),
+					date_upd: z.string().nullish(),
+					active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+				}),
+			),
+		}),
+		z.tuple([]),
+	]),
+	'stockMovementReasons.get': z.looseObject({
+		stock_movement_reason: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'stockMovementReasons.create': z.looseObject({
+		stock_movement_reason: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'stockMovementReasons.replace': z.looseObject({
+		stock_movement_reason: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'stockMovementReasons.update': z.looseObject({
+		stock_movement_reason: z.looseObject({
+			id: z.union([z.number(), z.string()]),
+			name: z
+				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+				.nullish(),
+			date_add: z.string().nullish(),
+			date_upd: z.string().nullish(),
+			active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+		}),
+	}),
+	'stockMovementReasons.remove': z.null(),
+	'stockMovements.list': z.union([
+		z.looseObject({
+			stock_movements: z.array(
+				z.looseObject({
+					id: z.union([z.number(), z.string()]),
+					name: z
+						.union([z.string(), z.array(z.looseObject({ value: z.string() }))])
+						.nullish(),
+					date_add: z.string().nullish(),
+					date_upd: z.string().nullish(),
+					active: z.union([z.boolean(), z.number(), z.string()]).nullish(),
+				}),
+			),
+		}),
+		z.tuple([]),
+	]),
+	'stockMovements.get': z.looseObject({
+		stock_mvt: z.looseObject({
 			id: z.union([z.number(), z.string()]),
 			name: z
 				.union([z.string(), z.array(z.looseObject({ value: z.string() }))])

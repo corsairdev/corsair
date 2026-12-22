@@ -68,7 +68,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:passwd|password|secure_key|reset_password_token|reset_password_validity|ws_key|access_key|download_hash|private_key|api_key|token|__proto__|constructor|prototype)$/i;
 const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields)$/;
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;

@@ -25,7 +25,7 @@ export const routes = {
 	'products.replace': {
 		method: 'PUT',
 		path: '/api/products/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a product. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -74,7 +74,7 @@ export const routes = {
 	'addresses.replace': {
 		method: 'PUT',
 		path: '/api/addresses/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a address. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -270,7 +270,7 @@ export const routes = {
 	'categories.replace': {
 		method: 'PUT',
 		path: '/api/categories/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a category. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -319,7 +319,7 @@ export const routes = {
 	'combinations.replace': {
 		method: 'PUT',
 		path: '/api/combinations/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a combination. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -368,7 +368,7 @@ export const routes = {
 	'contacts.replace': {
 		method: 'PUT',
 		path: '/api/contacts/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a contact. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -390,6 +390,55 @@ export const routes = {
 		description: 'Delete a contact.',
 		empty: false,
 		resource: 'contact',
+	},
+	'contentManagementSystem.list': {
+		method: 'GET',
+		path: '/api/content_management_system',
+		riskLevel: 'read',
+		description: 'List content management system by page or ID range.',
+		empty: false,
+	},
+	'contentManagementSystem.get': {
+		method: 'GET',
+		path: '/api/content_management_system/{id}',
+		riskLevel: 'read',
+		description: 'Read a single content by ID.',
+		empty: false,
+	},
+	'contentManagementSystem.create': {
+		method: 'POST',
+		path: '/api/content_management_system',
+		riskLevel: 'write',
+		description:
+			'Create a content. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'content',
+	},
+	'contentManagementSystem.replace': {
+		method: 'PUT',
+		path: '/api/content_management_system/{id}',
+		riskLevel: 'write',
+		description:
+			'Replace a content. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'content',
+	},
+	'contentManagementSystem.update': {
+		method: 'PATCH',
+		path: '/api/content_management_system/{id}',
+		riskLevel: 'write',
+		description:
+			'Update a content. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'content',
+	},
+	'contentManagementSystem.remove': {
+		method: 'DELETE',
+		path: '/api/content_management_system/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete a content.',
+		empty: false,
+		resource: 'content',
 	},
 	'countries.list': {
 		method: 'GET',
@@ -417,7 +466,7 @@ export const routes = {
 	'countries.replace': {
 		method: 'PUT',
 		path: '/api/countries/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a country. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -466,7 +515,7 @@ export const routes = {
 	'currencies.replace': {
 		method: 'PUT',
 		path: '/api/currencies/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a currency. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -515,7 +564,7 @@ export const routes = {
 	'customerMessages.replace': {
 		method: 'PUT',
 		path: '/api/customer_messages/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a customer message. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -564,7 +613,7 @@ export const routes = {
 	'customerThreads.replace': {
 		method: 'PUT',
 		path: '/api/customer_threads/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a customer thread. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -662,7 +711,7 @@ export const routes = {
 	'customizations.replace': {
 		method: 'PUT',
 		path: '/api/customizations/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a customization. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -696,7 +745,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/deliveries/{id}',
 		riskLevel: 'read',
-		description: 'Read a single deliverie by ID.',
+		description: 'Read a single delivery by ID.',
 		empty: false,
 	},
 	'deliveries.create': {
@@ -704,35 +753,35 @@ export const routes = {
 		path: '/api/deliveries',
 		riskLevel: 'destructive',
 		description:
-			'Create a deliverie. Supply the writable fields from the shop schema.',
+			'Create a delivery. Supply the writable fields from the shop schema.',
 		empty: false,
-		resource: 'deliverie',
+		resource: 'delivery',
 	},
 	'deliveries.replace': {
 		method: 'PUT',
 		path: '/api/deliveries/{id}',
 		riskLevel: 'destructive',
 		description:
-			'Replace a deliverie. Supply the writable fields from the shop schema.',
+			'Replace a delivery. Supply the writable fields from the shop schema.',
 		empty: false,
-		resource: 'deliverie',
+		resource: 'delivery',
 	},
 	'deliveries.update': {
 		method: 'PATCH',
 		path: '/api/deliveries/{id}',
 		riskLevel: 'destructive',
 		description:
-			'Update a deliverie. Supply the writable fields from the shop schema.',
+			'Update a delivery. Supply the writable fields from the shop schema.',
 		empty: false,
-		resource: 'deliverie',
+		resource: 'delivery',
 	},
 	'deliveries.remove': {
 		method: 'DELETE',
 		path: '/api/deliveries/{id}',
 		riskLevel: 'destructive',
-		description: 'Delete a deliverie.',
+		description: 'Delete a delivery.',
 		empty: false,
-		resource: 'deliverie',
+		resource: 'delivery',
 	},
 	'groups.list': {
 		method: 'GET',
@@ -809,7 +858,7 @@ export const routes = {
 	'guests.replace': {
 		method: 'PUT',
 		path: '/api/guests/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a guest. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -858,7 +907,7 @@ export const routes = {
 	'imageTypes.replace': {
 		method: 'PUT',
 		path: '/api/image_types/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a image type. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -907,7 +956,7 @@ export const routes = {
 	'languages.replace': {
 		method: 'PUT',
 		path: '/api/languages/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a language. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -956,7 +1005,7 @@ export const routes = {
 	'manufacturers.replace': {
 		method: 'PUT',
 		path: '/api/manufacturers/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a manufacturer. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1103,7 +1152,7 @@ export const routes = {
 	'orderCartRules.replace': {
 		method: 'PUT',
 		path: '/api/order_cart_rules/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a order cart rule. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1201,7 +1250,7 @@ export const routes = {
 	'orderHistories.replace': {
 		method: 'PUT',
 		path: '/api/order_histories/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a order history. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1250,7 +1299,7 @@ export const routes = {
 	'orderInvoices.replace': {
 		method: 'PUT',
 		path: '/api/order_invoices/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a order invoice. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1321,6 +1370,55 @@ export const routes = {
 		description: 'Delete a order return.',
 		empty: false,
 		resource: 'order_return',
+	},
+	'orderSlip.list': {
+		method: 'GET',
+		path: '/api/order_slip',
+		riskLevel: 'read',
+		description: 'List order slip by page or ID range.',
+		empty: false,
+	},
+	'orderSlip.get': {
+		method: 'GET',
+		path: '/api/order_slip/{id}',
+		riskLevel: 'read',
+		description: 'Read a single order slip by ID.',
+		empty: false,
+	},
+	'orderSlip.create': {
+		method: 'POST',
+		path: '/api/order_slip',
+		riskLevel: 'write',
+		description:
+			'Create a order slip. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'order_slip',
+	},
+	'orderSlip.replace': {
+		method: 'PUT',
+		path: '/api/order_slip/{id}',
+		riskLevel: 'write',
+		description:
+			'Replace a order slip. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'order_slip',
+	},
+	'orderSlip.update': {
+		method: 'PATCH',
+		path: '/api/order_slip/{id}',
+		riskLevel: 'write',
+		description:
+			'Update a order slip. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'order_slip',
+	},
+	'orderSlip.remove': {
+		method: 'DELETE',
+		path: '/api/order_slip/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete a order slip.',
+		empty: false,
+		resource: 'order_slip',
 	},
 	'orderStates.list': {
 		method: 'GET',
@@ -1437,7 +1535,7 @@ export const routes = {
 	'priceRanges.create': {
 		method: 'POST',
 		path: '/api/price_ranges',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Create a price range. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1446,7 +1544,7 @@ export const routes = {
 	'priceRanges.replace': {
 		method: 'PUT',
 		path: '/api/price_ranges/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a price range. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1455,7 +1553,7 @@ export const routes = {
 	'priceRanges.update': {
 		method: 'PATCH',
 		path: '/api/price_ranges/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Update a price range. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1469,6 +1567,251 @@ export const routes = {
 		empty: false,
 		resource: 'price_range',
 	},
+	'productCustomizationFields.list': {
+		method: 'GET',
+		path: '/api/product_customization_fields',
+		riskLevel: 'read',
+		description: 'List product customization fields by page or ID range.',
+		empty: false,
+	},
+	'productCustomizationFields.get': {
+		method: 'GET',
+		path: '/api/product_customization_fields/{id}',
+		riskLevel: 'read',
+		description: 'Read a single customization field by ID.',
+		empty: false,
+	},
+	'productCustomizationFields.create': {
+		method: 'POST',
+		path: '/api/product_customization_fields',
+		riskLevel: 'write',
+		description:
+			'Create a customization field. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'customization_field',
+	},
+	'productCustomizationFields.replace': {
+		method: 'PUT',
+		path: '/api/product_customization_fields/{id}',
+		riskLevel: 'write',
+		description:
+			'Replace a customization field. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'customization_field',
+	},
+	'productCustomizationFields.update': {
+		method: 'PATCH',
+		path: '/api/product_customization_fields/{id}',
+		riskLevel: 'write',
+		description:
+			'Update a customization field. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'customization_field',
+	},
+	'productCustomizationFields.remove': {
+		method: 'DELETE',
+		path: '/api/product_customization_fields/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete a customization field.',
+		empty: false,
+		resource: 'customization_field',
+	},
+	'productFeatureValues.list': {
+		method: 'GET',
+		path: '/api/product_feature_values',
+		riskLevel: 'read',
+		description: 'List product feature values by page or ID range.',
+		empty: false,
+	},
+	'productFeatureValues.get': {
+		method: 'GET',
+		path: '/api/product_feature_values/{id}',
+		riskLevel: 'read',
+		description: 'Read a single product feature value by ID.',
+		empty: false,
+	},
+	'productFeatureValues.create': {
+		method: 'POST',
+		path: '/api/product_feature_values',
+		riskLevel: 'write',
+		description:
+			'Create a product feature value. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_feature_value',
+	},
+	'productFeatureValues.replace': {
+		method: 'PUT',
+		path: '/api/product_feature_values/{id}',
+		riskLevel: 'write',
+		description:
+			'Replace a product feature value. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_feature_value',
+	},
+	'productFeatureValues.update': {
+		method: 'PATCH',
+		path: '/api/product_feature_values/{id}',
+		riskLevel: 'write',
+		description:
+			'Update a product feature value. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_feature_value',
+	},
+	'productFeatureValues.remove': {
+		method: 'DELETE',
+		path: '/api/product_feature_values/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete a product feature value.',
+		empty: false,
+		resource: 'product_feature_value',
+	},
+	'productFeatures.list': {
+		method: 'GET',
+		path: '/api/product_features',
+		riskLevel: 'read',
+		description: 'List product features by page or ID range.',
+		empty: false,
+	},
+	'productFeatures.get': {
+		method: 'GET',
+		path: '/api/product_features/{id}',
+		riskLevel: 'read',
+		description: 'Read a single product feature by ID.',
+		empty: false,
+	},
+	'productFeatures.create': {
+		method: 'POST',
+		path: '/api/product_features',
+		riskLevel: 'write',
+		description:
+			'Create a product feature. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_feature',
+	},
+	'productFeatures.replace': {
+		method: 'PUT',
+		path: '/api/product_features/{id}',
+		riskLevel: 'write',
+		description:
+			'Replace a product feature. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_feature',
+	},
+	'productFeatures.update': {
+		method: 'PATCH',
+		path: '/api/product_features/{id}',
+		riskLevel: 'write',
+		description:
+			'Update a product feature. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_feature',
+	},
+	'productFeatures.remove': {
+		method: 'DELETE',
+		path: '/api/product_features/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete a product feature.',
+		empty: false,
+		resource: 'product_feature',
+	},
+	'productOptionValues.list': {
+		method: 'GET',
+		path: '/api/product_option_values',
+		riskLevel: 'read',
+		description: 'List product option values by page or ID range.',
+		empty: false,
+	},
+	'productOptionValues.get': {
+		method: 'GET',
+		path: '/api/product_option_values/{id}',
+		riskLevel: 'read',
+		description: 'Read a single product option value by ID.',
+		empty: false,
+	},
+	'productOptionValues.create': {
+		method: 'POST',
+		path: '/api/product_option_values',
+		riskLevel: 'write',
+		description:
+			'Create a product option value. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_option_value',
+	},
+	'productOptionValues.replace': {
+		method: 'PUT',
+		path: '/api/product_option_values/{id}',
+		riskLevel: 'write',
+		description:
+			'Replace a product option value. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_option_value',
+	},
+	'productOptionValues.update': {
+		method: 'PATCH',
+		path: '/api/product_option_values/{id}',
+		riskLevel: 'write',
+		description:
+			'Update a product option value. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_option_value',
+	},
+	'productOptionValues.remove': {
+		method: 'DELETE',
+		path: '/api/product_option_values/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete a product option value.',
+		empty: false,
+		resource: 'product_option_value',
+	},
+	'productOptions.list': {
+		method: 'GET',
+		path: '/api/product_options',
+		riskLevel: 'read',
+		description: 'List product options by page or ID range.',
+		empty: false,
+	},
+	'productOptions.get': {
+		method: 'GET',
+		path: '/api/product_options/{id}',
+		riskLevel: 'read',
+		description: 'Read a single product option by ID.',
+		empty: false,
+	},
+	'productOptions.create': {
+		method: 'POST',
+		path: '/api/product_options',
+		riskLevel: 'write',
+		description:
+			'Create a product option. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_option',
+	},
+	'productOptions.replace': {
+		method: 'PUT',
+		path: '/api/product_options/{id}',
+		riskLevel: 'write',
+		description:
+			'Replace a product option. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_option',
+	},
+	'productOptions.update': {
+		method: 'PATCH',
+		path: '/api/product_options/{id}',
+		riskLevel: 'write',
+		description:
+			'Update a product option. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'product_option',
+	},
+	'productOptions.remove': {
+		method: 'DELETE',
+		path: '/api/product_options/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete a product option.',
+		empty: false,
+		resource: 'product_option',
+	},
 	'productSuppliers.list': {
 		method: 'GET',
 		path: '/api/product_suppliers',
@@ -1480,7 +1823,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/product_suppliers/{id}',
 		riskLevel: 'read',
-		description: 'Read a single product supplier by ID.',
+		description: 'Read a single product suppliers by ID.',
 		empty: false,
 	},
 	'productSuppliers.create': {
@@ -1488,35 +1831,35 @@ export const routes = {
 		path: '/api/product_suppliers',
 		riskLevel: 'write',
 		description:
-			'Create a product supplier. Supply the writable fields from the shop schema.',
+			'Create a product suppliers. Supply the writable fields from the shop schema.',
 		empty: false,
-		resource: 'product_supplier',
+		resource: 'product_suppliers',
 	},
 	'productSuppliers.replace': {
 		method: 'PUT',
 		path: '/api/product_suppliers/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Replace a product supplier. Supply the writable fields from the shop schema.',
+			'Replace a product suppliers. Supply the writable fields from the shop schema.',
 		empty: false,
-		resource: 'product_supplier',
+		resource: 'product_suppliers',
 	},
 	'productSuppliers.update': {
 		method: 'PATCH',
 		path: '/api/product_suppliers/{id}',
 		riskLevel: 'write',
 		description:
-			'Update a product supplier. Supply the writable fields from the shop schema.',
+			'Update a product suppliers. Supply the writable fields from the shop schema.',
 		empty: false,
-		resource: 'product_supplier',
+		resource: 'product_suppliers',
 	},
 	'productSuppliers.remove': {
 		method: 'DELETE',
 		path: '/api/product_suppliers/{id}',
 		riskLevel: 'destructive',
-		description: 'Delete a product supplier.',
+		description: 'Delete a product suppliers.',
 		empty: false,
-		resource: 'product_supplier',
+		resource: 'product_suppliers',
 	},
 	'shopGroups.list': {
 		method: 'GET',
@@ -1789,7 +2132,7 @@ export const routes = {
 	'states.replace': {
 		method: 'PUT',
 		path: '/api/states/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a state. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1844,6 +2187,69 @@ export const routes = {
 		empty: false,
 		resource: 'stock_available',
 	},
+	'stockMovementReasons.list': {
+		method: 'GET',
+		path: '/api/stock_movement_reasons',
+		riskLevel: 'read',
+		description: 'List stock movement reasons by page or ID range.',
+		empty: false,
+	},
+	'stockMovementReasons.get': {
+		method: 'GET',
+		path: '/api/stock_movement_reasons/{id}',
+		riskLevel: 'read',
+		description: 'Read a single stock movement reason by ID.',
+		empty: false,
+	},
+	'stockMovementReasons.create': {
+		method: 'POST',
+		path: '/api/stock_movement_reasons',
+		riskLevel: 'write',
+		description:
+			'Create a stock movement reason. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'stock_movement_reason',
+	},
+	'stockMovementReasons.replace': {
+		method: 'PUT',
+		path: '/api/stock_movement_reasons/{id}',
+		riskLevel: 'write',
+		description:
+			'Replace a stock movement reason. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'stock_movement_reason',
+	},
+	'stockMovementReasons.update': {
+		method: 'PATCH',
+		path: '/api/stock_movement_reasons/{id}',
+		riskLevel: 'write',
+		description:
+			'Update a stock movement reason. Supply the writable fields from the shop schema.',
+		empty: false,
+		resource: 'stock_movement_reason',
+	},
+	'stockMovementReasons.remove': {
+		method: 'DELETE',
+		path: '/api/stock_movement_reasons/{id}',
+		riskLevel: 'destructive',
+		description: 'Delete a stock movement reason.',
+		empty: false,
+		resource: 'stock_movement_reason',
+	},
+	'stockMovements.list': {
+		method: 'GET',
+		path: '/api/stock_movements',
+		riskLevel: 'read',
+		description: 'List stock movements by page or ID range.',
+		empty: false,
+	},
+	'stockMovements.get': {
+		method: 'GET',
+		path: '/api/stock_movements/{id}',
+		riskLevel: 'read',
+		description: 'Read a single stock mvt by ID.',
+		empty: false,
+	},
 	'stocks.list': {
 		method: 'GET',
 		path: '/api/stocks',
@@ -1884,7 +2290,7 @@ export const routes = {
 	'stores.replace': {
 		method: 'PUT',
 		path: '/api/stores/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a store. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1933,7 +2339,7 @@ export const routes = {
 	'suppliers.replace': {
 		method: 'PUT',
 		path: '/api/suppliers/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a supplier. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -1982,7 +2388,7 @@ export const routes = {
 	'tags.replace': {
 		method: 'PUT',
 		path: '/api/tags/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a tag. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -2178,7 +2584,7 @@ export const routes = {
 	'warehouses.replace': {
 		method: 'PUT',
 		path: '/api/warehouses/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a warehouse. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -2219,7 +2625,7 @@ export const routes = {
 	'weightRanges.replace': {
 		method: 'PUT',
 		path: '/api/weight_ranges/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a weight range. Supply the writable fields from the shop schema.',
 		empty: false,
@@ -2268,7 +2674,7 @@ export const routes = {
 	'zones.replace': {
 		method: 'PUT',
 		path: '/api/zones/{id}',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Replace a zone. Supply the writable fields from the shop schema.',
 		empty: false,
