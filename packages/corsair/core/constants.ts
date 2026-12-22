@@ -452,6 +452,7 @@ export const BaseProviders = [
 	'dopplermarketingautomation',
 	'dovetail',
 	'draftable',
+	'drata',
 	'dreamstudio',
 	'dribbble',
 	'dripcel',
@@ -1564,6 +1565,7 @@ export const BaseProviders = [
 	'userstack',
 	'usgsearthquakes',
 	'valyu',
+	'vanta',
 	'vapi',
 	'vaquill',
 	'vectorshift',
@@ -2128,6 +2130,7 @@ export const ProviderDisplayNames = {
 	dopplermarketingautomation: 'Doppler Marketing Automation',
 	dovetail: 'Dovetail',
 	draftable: 'Draftable',
+	drata: 'Drata',
 	dreamstudio: 'DreamStudio',
 	dribbble: 'Dribbble',
 	dripcel: 'Dripcel',
@@ -3240,6 +3243,7 @@ export const ProviderDisplayNames = {
 	userstack: 'Userstack',
 	usgsearthquakes: 'USGS Earthquakes',
 	valyu: 'Valyu',
+	vanta: 'Vanta',
 	vapi: 'Vapi',
 	vaquill: 'Vaquill',
 	vectorshift: 'VectorShift',
@@ -3811,6 +3815,7 @@ export type AllProviders =
 	| 'dopplermarketingautomation'
 	| 'dovetail'
 	| 'draftable'
+	| 'drata'
 	| 'dreamstudio'
 	| 'dribbble'
 	| 'dripcel'
@@ -4923,6 +4928,7 @@ export type AllProviders =
 	| 'userstack'
 	| 'usgsearthquakes'
 	| 'valyu'
+	| 'vanta'
 	| 'vapi'
 	| 'vaquill'
 	| 'vectorshift'
