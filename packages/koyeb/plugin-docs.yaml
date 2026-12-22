@@ -6,23 +6,37 @@ readmeAuthLine: "Create an API token in the Koyeb control panel under account se
 recommendedAuth: api_key
 connect:
   fields: {"api_key": {"required": true, "label": "Koyeb API token", "placeholder": "Create an API token in the Koyeb control panel under account settings"}}
-  check: {"op": "apps.list", "args": {"limit": "1", "offset": "1"}}
+  check: {"op": "apps.list", "args": {"limit": "1", "offset": "0"}}
 overviewNote: |
-  Create an API token in the Koyeb control panel under account settings. Connect lists apps available to the token. Use limit and offset to request another page. Deployments and service changes are destructive. Configure a restrictive permissions mode to require approval. Service and deployment results exclude environment variables.
+  Create an API token in the Koyeb control panel under account settings. Connect lists apps available to the token. Use limit and offset to request another page. Deployments and service changes are destructive. Configure a restrictive permissions mode to require approval. Environment and config file values appear as [Koyeb value hidden]. Keep these markers when editing a deployment definition. Use services.setImage or services.setEnv for a targeted redeploy. Use secrets.list to find references.
 
   See the [Koyeb API reference](https://www.koyeb.com/docs/reference/api).
 examples:
   read:
     path: apps.list
     title: "List App."
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
 apiExamples:
+  services.setEnv:
+    args: {"id": "example", "body": {"env": [{"key": "APP_KEY", "secret": "APP_KEY"}]}}
+  services.setImage:
+    args: {"id": "example", "body": {"image": "nginx:alpine"}}
+  secrets.update:
+    args: {"id": "example", "body": {"value": "example-only"}}
+  secrets.create:
+    args: {"body": {"name": "APP_KEY", "type": "SIMPLE", "value": "example-only"}}
+  secrets.list:
+    args: {"offset": 0, "limit": 10}
+  metrics.get:
+    args: {"service_id": "example", "name": "CPU_USAGE"}
+  logs.query:
+    args: {"service_id": "example", "type": "runtime"}
   account.listActivities:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   account.getCurrentOrganization:
     args: {}
   account.listUserOrganizations:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   account.getCurrentUser:
     args: {}
   account.getSettings:
@@ -66,7 +80,7 @@ apiExamples:
   coupons.check:
     args: {"code": "example"}
   organizationInvitations.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   organizationInvitations.create:
     args: {"body": {}}
   organizationInvitations.get:
@@ -76,11 +90,11 @@ apiExamples:
   organizationInvitations.resend:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
   organizationMembers.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   organizationMembers.remove:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   projects.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   projects.create:
     args: {"body": {}}
   projects.get:
@@ -98,17 +112,17 @@ apiExamples:
   users.delete:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   activities.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   notifications.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   catalog.listDatacenters:
     args: {}
   catalog.listInstances:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   catalog.getInstance:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   catalog.listRegions:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   catalog.getRegion:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   catalog.listUsage:
@@ -118,9 +132,9 @@ apiExamples:
   search.query:
     args: {}
   appEvents.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   apps.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   apps.create:
     args: {"body": {"name": "demo"}}
   apps.get:
@@ -136,15 +150,15 @@ apiExamples:
   deployments.getScaling:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   deploymentEvents.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   deployments.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   deployments.get:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   deployments.cancel:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   domains.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   domains.create:
     args: {"body": {}}
   domains.get:
@@ -154,9 +168,9 @@ apiExamples:
   domains.update:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
   instanceSnapshotEvents.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   instanceSnapshots.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   instanceSnapshots.create:
     args: {"body": {}}
   instanceSnapshots.get:
@@ -164,15 +178,15 @@ apiExamples:
   instanceSnapshots.delete:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   instanceEvents.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   instances.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   instances.get:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   volumeEvents.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   volumes.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   volumes.create:
     args: {"body": {}}
   volumes.get:
@@ -184,13 +198,13 @@ apiExamples:
   quotas.getUsage:
     args: {"organization_id": "01234567-89ab-4cde-8123-456789abcdef"}
   regionalDeploymentEvents.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   regionalDeployments.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   regionalDeployments.get:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   servicePools.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   servicePools.create:
     args: {"body": {}}
   servicePools.get:
@@ -200,17 +214,17 @@ apiExamples:
   servicePools.update:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
   serviceEvents.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   services.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   services.create:
-    args: {"body": {}}
+    args: {"body": {"app_id": "example", "definition": {"name": "web", "type": "WEB", "docker": {"image": "nginx:alpine"}, "regions": ["fra"]}}}
   services.get:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   services.delete:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   services.update:
-    args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"definition": {"name": "web", "type": "WEB", "docker": {"image": "nginx:alpine"}}}}
   services.pause:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   services.redeploy:
@@ -222,11 +236,11 @@ apiExamples:
   services.deleteScaling:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef"}
   services.updateScaling:
-    args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+    args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"scalings": [{"instances": 2}]}}
   views.queryServices:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   snapshots.list:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   snapshots.create:
     args: {"body": {}}
   snapshots.get:
@@ -238,7 +252,7 @@ apiExamples:
   usages.getOrganization:
     args: {}
   usages.getOrganizationDetails:
-    args: {"limit": "1", "offset": "1"}
+    args: {"limit": "1", "offset": "0"}
   organizations.updateAdministration:
     args: {"id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"email_domain_allowlist": ["example.org"]}}
   apps.createWithLifecycle:

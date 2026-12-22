@@ -2,7 +2,7 @@
 
 Manage Koyeb apps, services, deployments, domains, projects, instances and persistent volumes.
 
-Create an API token in the Koyeb control panel under account settings. Connect lists apps available to the token. Use limit and offset to request another page. Deployments and service changes are destructive. Configure a restrictive permissions mode to require approval. Service and deployment results exclude environment variables.
+Create an API token in the Koyeb control panel under account settings. Connect lists apps available to the token. Use limit and offset to request another page. Deployments and service changes are destructive. Configure a restrictive permissions mode to require approval. Environment and config file values appear as [Koyeb value hidden]. Keep these markers when editing a deployment definition. Use services.setImage or services.setEnv for a targeted redeploy. Use secrets.list to find references.
 
 Install with `pnpm add corsair @corsair-dev/koyeb zod`.
 

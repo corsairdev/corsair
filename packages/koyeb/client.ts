@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { maskDefinitions, mergeDefinition } from './definitions';
 import { routes } from './endpoints/routes';
 
 // Surface only the provider's short machine code. Error messages can echo credentials.
@@ -55,137 +56,22 @@ async function read(response: Response) {
 	}
 }
 
-// Only these response paths contain provider credentials. Array entries follow the
-// same contract. Do not search customer-defined maps, headers or text for secrets.
-const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
-	{
-		'deployments.get': [
-			'definition.env',
-			'definition.routes.security_policies.api_keys',
-			'deployment.connection_string',
-			'deployment.connection_uri',
-			'deployment.definition.config_files',
-			'deployment.definition.database.neon_postgres.roles.secret',
-			'deployment.definition.docker.image_registry_secret',
-			'deployment.definition.env',
-			'deployment.definition.git.credential_source',
-			'deployment.definition.routes.security_policies.api_keys',
-			'deployment.definition.routes.security_policies.basic_auths.password',
-		],
-		'deployments.list': [
-			'deployments.definition.config_files',
-			'deployments.definition.database.neon_postgres.roles.secret',
-			'deployments.definition.docker.image_registry_secret',
-			'deployments.definition.env',
-			'deployments.definition.git.credential_source',
-			'deployments.definition.routes.security_policies.api_keys',
-			'deployments.definition.routes.security_policies.basic_auths.password',
-		],
-		'regionalDeployments.get': [
-			'regional_deployment.definition.config_files',
-			'regional_deployment.definition.docker.image_registry_secret',
-			'regional_deployment.definition.env',
-			'regional_deployment.definition.git.credential_source',
-			'regional_deployment.definition.routes.security_policies.api_keys',
-			'regional_deployment.definition.routes.security_policies.basic_auths.password',
-		],
-		'regionalDeployments.list': [
-			'regional_deployments.definition.config_files',
-			'regional_deployments.definition.docker.image_registry_secret',
-			'regional_deployments.definition.env',
-			'regional_deployments.definition.git.credential_source',
-			'regional_deployments.definition.routes.security_policies.api_keys',
-			'regional_deployments.definition.routes.security_policies.basic_auths.password',
-		],
-		'servicePools.create': [
-			'service_pool.definition.config_files',
-			'service_pool.definition.database.neon_postgres.roles.secret',
-			'service_pool.definition.docker.image_registry_secret',
-			'service_pool.definition.env',
-			'service_pool.definition.git.credential_source',
-			'service_pool.definition.routes.security_policies.api_keys',
-			'service_pool.definition.routes.security_policies.basic_auths.password',
-		],
-		'servicePools.get': [
-			'service_pool.definition.config_files',
-			'service_pool.definition.database.neon_postgres.roles.secret',
-			'service_pool.definition.docker.image_registry_secret',
-			'service_pool.definition.env',
-			'service_pool.definition.git.credential_source',
-			'service_pool.definition.routes.security_policies.api_keys',
-			'service_pool.definition.routes.security_policies.basic_auths.password',
-		],
-		'servicePools.list': [
-			'service_pools.definition.config_files',
-			'service_pools.definition.database.neon_postgres.roles.secret',
-			'service_pools.definition.docker.image_registry_secret',
-			'service_pools.definition.env',
-			'service_pools.definition.git.credential_source',
-			'service_pools.definition.routes.security_policies.api_keys',
-			'service_pools.definition.routes.security_policies.basic_auths.password',
-		],
-		'servicePools.update': [
-			'service_pool.definition.config_files',
-			'service_pool.definition.database.neon_postgres.roles.secret',
-			'service_pool.definition.docker.image_registry_secret',
-			'service_pool.definition.env',
-			'service_pool.definition.git.credential_source',
-			'service_pool.definition.routes.security_policies.api_keys',
-			'service_pool.definition.routes.security_policies.basic_auths.password',
-		],
-		'services.create': [
-			'service.connection_string',
-			'service.connection_uri',
-			'service.definition.config_files',
-			'service.definition.docker.image_registry_secret',
-			'service.definition.env',
-			'service.definition.git.credential_source',
-			'service.definition.routes.security_policies.api_keys',
-			'service.definition.routes.security_policies.basic_auths.password',
-		],
-		'services.get': [
-			'service.connection_string',
-			'service.connection_uri',
-			'service.definition.config_files',
-			'service.definition.docker.image_registry_secret',
-			'service.definition.env',
-			'service.definition.git.credential_source',
-			'service.definition.routes.security_policies.api_keys',
-			'service.definition.routes.security_policies.basic_auths.password',
-		],
-		'services.list': [
-			'services.definition.config_files',
-			'services.definition.docker.image_registry_secret',
-			'services.definition.env',
-			'services.definition.git.credential_source',
-			'services.definition.routes.security_policies.api_keys',
-			'services.definition.routes.security_policies.basic_auths.password',
-		],
-		'services.redeploy': [
-			'deployment.connection_string',
-			'deployment.connection_uri',
-			'deployment.definition.config_files',
-			'deployment.definition.database.neon_postgres.roles.secret',
-			'deployment.definition.docker.image_registry_secret',
-			'deployment.definition.env',
-			'deployment.definition.git.credential_source',
-			'deployment.definition.routes.security_policies.api_keys',
-			'deployment.definition.routes.security_policies.basic_auths.password',
-		],
-		'services.update': [
-			'service.connection_string',
-			'service.connection_uri',
-			'service.definition.config_files',
-			'service.definition.docker.image_registry_secret',
-			'service.definition.env',
-			'service.definition.git.credential_source',
-			'service.definition.routes.security_policies.api_keys',
-			'service.definition.routes.security_policies.basic_auths.password',
-		],
-		'subscriptions.get': [
-			'subscription.payment_failure.stripe_sdk.client_secret_key',
-		],
-	};
+const credentialPaths: Partial<Record<keyof typeof routes, string[]>> = {
+	'deployments.get': [
+		'deployment.connection_string',
+		'deployment.connection_uri',
+	],
+	'services.create': ['service.connection_string', 'service.connection_uri'],
+	'services.get': ['service.connection_string', 'service.connection_uri'],
+	'services.redeploy': [
+		'deployment.connection_string',
+		'deployment.connection_uri',
+	],
+	'services.update': ['service.connection_string', 'service.connection_uri'],
+	'subscriptions.get': [
+		'subscription.payment_failure.stripe_sdk.client_secret_key',
+	],
+};
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
 		node: unknown,
@@ -237,10 +123,49 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('koyeb', 'api_key');
 	headers.set('Authorization', 'Bearer ' + key);
-	const body =
+	let body =
 		id === 'apps.create'
 			? { ...(fields.body as object), life_cycle: { delete_when_empty: false } }
 			: fields.body;
+	if (
+		[
+			'services.update',
+			'servicePools.update',
+			'services.setImage',
+			'services.setEnv',
+		].includes(id)
+	) {
+		body = await mergeDefinition(id, String(args.id), body, async (path) => {
+			const current = await fetch('https://app.koyeb.com' + path, {
+				method: 'GET',
+				headers,
+				credentials: 'omit',
+				redirect: 'manual',
+				signal: AbortSignal.timeout(60000),
+			}).catch(() => {
+				throw new Error('Koyeb definition lookup failed. No changes sent.');
+			});
+			if (!current.ok)
+				throw new ApiError(
+					{ method: 'GET', url: id },
+					{
+						status: current.status,
+						ok: false,
+						statusText: 'Lookup failed',
+						url: id,
+						body: undefined,
+					},
+					'Koyeb definition lookup failed (' +
+						current.status +
+						'). No changes sent.',
+				);
+			try {
+				return JSON.parse(await read(current)) as unknown;
+			} catch {
+				throw new Error('Invalid live Koyeb definition. No changes sent.');
+			}
+		});
+	}
 	fields.body = undefined;
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
@@ -294,7 +219,9 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
-		return omitCredentials(id, JSON.parse(text));
+		const result = omitCredentials(id, JSON.parse(text));
+		maskDefinitions(result);
+		return result;
 	} catch (error) {
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;

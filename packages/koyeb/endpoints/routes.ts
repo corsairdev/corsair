@@ -40,7 +40,7 @@ export const routes = {
 		path: '/v1/account/settings',
 		description:
 			'Enable or disable email notifications for failed deployments.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'billing.checkUnpaidInvoices': {
@@ -431,7 +431,8 @@ export const routes = {
 	'deployments.get': {
 		method: 'GET',
 		path: '/v1/deployments/{id}',
-		description: 'Get Deployment.',
+		description:
+			'Read the deployment definition including environment names and secret references. Hidden values must stay marked when editing.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -636,7 +637,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/v1/service_pools/{id}',
 		description:
-			'Replace the pool definition. Reads omit environment and configuration secrets. No partial pool edit is available, so supply the original private values.',
+			'Replace the full pool definition. Preserve every hidden marker. The SDK reads the current pool to restore private values before saving.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -657,7 +658,8 @@ export const routes = {
 	'services.create': {
 		method: 'POST',
 		path: '/v1/services',
-		description: 'Create Service.',
+		description:
+			'Provision and deploy a service. Running instances can incur charges. Use provisioning_only_service_account with service_account_id to limit credentials to the init container.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -679,7 +681,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v1/services/{id}',
 		description:
-			'Update a service definition. Reads omit private environment and configuration values. Use services.updateScaling for scaling alone. Supply the original private values for a full replacement.',
+			'Send a deployment definition and redeploy the service. Hidden values are restored from the latest deployment. Prefer services.setImage or services.setEnv to preserve other settings.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -693,7 +695,8 @@ export const routes = {
 	'services.redeploy': {
 		method: 'POST',
 		path: '/v1/services/{id}/redeploy',
-		description: 'Start a new deployment of the current service.',
+		description:
+			'Redeploy the current service. Running instances can incur charges. Check deployments.get for progress.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -802,6 +805,61 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v1/apps/{id}',
 		description: 'Configure automatic deletion when the app becomes empty.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'logs.query': {
+		method: 'GET',
+		path: '/v1/streams/logs/query',
+		description:
+			'Read build or runtime logs for an app, service, deployment or instance. Pass pagination.next_start and next_end back as start and end.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'metrics.get': {
+		method: 'GET',
+		path: '/v1/streams/metrics',
+		description:
+			'Query metrics by service or instance ID, metric name and time window.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'secrets.list': {
+		method: 'GET',
+		path: '/v1/secrets',
+		description:
+			'List secret IDs and names for environment references. Credential values are never returned.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'secrets.create': {
+		method: 'POST',
+		path: '/v1/secrets',
+		description: 'Create a simple secret for service environment references.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'secrets.update': {
+		method: 'PATCH',
+		path: '/v1/secrets/{id}',
+		description:
+			'Change a secret value without returning it. Redeploy dependent services to use the new value.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'services.setImage': {
+		method: 'PATCH',
+		path: '/v1/services/{id}',
+		description:
+			'Change the Docker image in the latest deployment and redeploy. Other private settings are preserved. Check services.get.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'services.setEnv': {
+		method: 'PATCH',
+		path: '/v1/services/{id}',
+		description:
+			'Merge environment entries by key and scopes in the latest deployment and redeploy. Other private settings are preserved. Check services.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

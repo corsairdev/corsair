@@ -1,7 +1,7 @@
 ---
 title: "Koyeb API: Services"
 sidebarTitle: "Services"
-description: "Koyeb API reference for Services: 11 `koyeb.api.*` operations with input and output types."
+description: "Koyeb API reference for Services: 13 `koyeb.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,13 +13,21 @@ Part of the [Koyeb API reference](/plugins/koyeb/api), which lists every operati
 
 `services.create`
 
-Create Service.
+Provision and deploy a service. Running instances can incur charges. Use provisioning_only_service_account with service_account_id to limit credentials to the init container.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.koyeb.api.services.create({
-	body: {},
+	body: {
+		app_id: 'example',
+		definition: {
+			name: 'web',
+			type: 'WEB',
+			docker: { image: 'nginx:alpine' },
+			regions: ['fra'],
+		},
+	},
 });
 ```
 
@@ -193,6 +201,7 @@ await corsair.koyeb.api.services.create({
   },
   instance_snapshot_id?: string | number,
   name?: string,
+  provisioning_only_service_account?: boolean,
   service_account_id?: string | number
 }
 ```
@@ -408,7 +417,7 @@ List Services.
 **Risk:** `read`
 
 ```ts
-await corsair.koyeb.api.services.list({ limit: '1', offset: '1' });
+await corsair.koyeb.api.services.list({ limit: '1', offset: '0' });
 ```
 
 **Input**
@@ -485,7 +494,7 @@ await corsair.koyeb.api.services.pause({ id: '01234567-89ab-4cde-8123-456789abcd
 
 `services.redeploy`
 
-Start a new deployment of the current service.
+Redeploy the current service. Running instances can incur charges. Check deployments.get for progress.
 
 **Risk:** `destructive`
 
@@ -597,18 +606,145 @@ await corsair.koyeb.api.services.resume({ id: '01234567-89ab-4cde-8123-456789abc
 
 ---
 
+## setEnv
+
+`services.setEnv`
+
+Merge environment entries by key and scopes in the latest deployment and redeploy. Other private settings are preserved. Check services.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.setEnv({
+	id: 'example',
+	body: {
+		env: [{ key: 'APP_KEY', secret: 'APP_KEY' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  env: {
+    key: string,
+    scopes?: string[],
+    value?: string,
+    secret?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  id: string | number,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setImage
+
+`services.setImage`
+
+Change the Docker image in the latest deployment and redeploy. Other private settings are preserved. Check services.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.setImage({
+	id: 'example',
+	body: { image: 'nginx:alpine' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  image: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  id: string | number,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `services.update`
 
-Update a service definition. Reads omit private environment and configuration values. Use services.updateScaling for scaling alone. Supply the original private values for a full replacement.
+Send a deployment definition and redeploy the service. Hidden values are restored from the latest deployment. Prefer services.setImage or services.setEnv to preserve other settings.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.koyeb.api.services.update({
 	id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: {
+		definition: {
+			name: 'web',
+			type: 'WEB',
+			docker: { image: 'nginx:alpine' },
+		},
+	},
 });
 ```
 
@@ -894,7 +1030,9 @@ Stores or updates the scaling configuration for a service to use manual scaling.
 ```ts
 await corsair.koyeb.api.services.updateScaling({
 	id: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {},
+	body: {
+		scalings: [{ instances: 2 }],
+	},
 });
 ```
 

@@ -62,10 +62,14 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
+		const partial = c.id === 'services.setEnv' || c.id === 'services.setImage';
+		const definition = { docker: { image: 'original' } };
+		if (partial)
+			mock.mockResolvedValueOnce(Response.json({ service: { definition } }));
 		mock.mockResolvedValueOnce(reply(c.response, c.status));
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
-		const [target, init] = mock.mock.calls[0]!;
+		const [target, init] = mock.mock.calls[partial ? 1 : 0]!;
 		const url = new URL(String(target));
 		expect(url.origin + url.pathname).toBe('https://app.koyeb.com' + c.path);
 		// Identify path variables from the template, independent of the query
@@ -99,7 +103,16 @@ it.each(cases)(
 						...(c.args.body as object),
 						life_cycle: { delete_when_empty: false },
 					}
-				: c.args.body,
+				: c.id === 'services.setImage'
+					? { definition: { docker: { image: 'nginx:alpine' } } }
+					: c.id === 'services.setEnv'
+						? {
+								definition: {
+									...definition,
+									env: [{ key: 'APP_KEY', secret: 'APP_KEY' }],
+								},
+							}
+						: c.args.body,
 		);
 		const h = new Headers(init?.headers);
 		expect(h.get('Accept')).toBe('application/json');
@@ -109,6 +122,8 @@ it.each(cases)(
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		if (c.status !== 204 && c.response !== null) {
+			if (partial)
+				mock.mockResolvedValueOnce(Response.json({ service: { definition } }));
 			mock.mockResolvedValueOnce(new Response('invalid JSON'));
 			await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 		}
@@ -337,6 +352,7 @@ it('distinguishes a successful mutation with an unreadable receipt', async () =>
 
 it('rejects an empty object in place of a resource or collection', () => {
 	const acknowledgements: string[] = [
+		'apps.list',
 		'apps.delete',
 		'apps.pause',
 		'apps.resume',
@@ -383,7 +399,7 @@ it.each([
 	['catalog.listInstances', 'instances'],
 	['catalog.listRegions', 'regions'],
 	['appEvents.list', 'events'],
-	['apps.list', 'apps'],
+
 	['deploymentEvents.list', 'events'],
 	['deployments.list', 'deployments'],
 	['domains.list', 'domains'],
@@ -450,13 +466,74 @@ it.each([
 			string,
 			{ definition: typeof definition }
 		>;
-		expect(result[resource]!.definition).toEqual(definition);
+		expect(result[resource]!.definition).toMatchObject(definition);
+		expect(JSON.stringify(result)).not.toContain(key);
+		mock
+			.mockReset()
+			.mockResolvedValueOnce(Response.json(data))
+			.mockResolvedValueOnce(Response.json(save.response));
 		await call(edit, {
 			...save.args,
 			body: { definition: result[resource]!.definition },
 		});
 		expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).definition).toEqual(
-			definition,
+			data[resource]!.definition,
 		);
 	},
 );
+
+it('preserves env values and config files through a deployment read, image edit and save', async () => {
+	const definition = {
+		env: [
+			{ key: 'APP', scopes: ['region:fra'], value: key },
+			{ key: 'PORT', secret: 'PORT' },
+		],
+		config_files: [{ path: '/config', content: key }],
+		docker: { image: 'old', image_registry_secret: 'registry' },
+	};
+	const deployment = { id: 'dep', service_id: 'svc', definition };
+	mock
+		.mockResolvedValueOnce(Response.json({ deployment }))
+		.mockResolvedValueOnce(
+			Response.json({ service: { latest_deployment_id: 'dep' } }),
+		)
+		.mockResolvedValueOnce(Response.json({ deployment }))
+		.mockResolvedValueOnce(Response.json({ service: { id: 'svc' } }));
+	const item = (await call('deployments.get', { id: 'dep' })) as {
+		deployment: { definition: typeof definition };
+	};
+	expect(JSON.stringify(item)).not.toContain(key);
+	expect(item.deployment.definition.env[1]!.secret).toBe('PORT');
+	item.deployment.definition.docker.image = 'new';
+	await call('services.update', {
+		id: 'svc',
+		body: { definition: item.deployment.definition },
+	});
+	expect(JSON.parse(String(mock.mock.calls[3]![1]?.body)).definition).toEqual({
+		...definition,
+		docker: { ...definition.docker, image: 'new' },
+	});
+});
+it('refuses an unresolved private placeholder before a write', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ service: { definition: { env: [] } } }),
+	);
+	await expect(
+		call('services.update', {
+			id: 'svc',
+			body: {
+				definition: { env: [{ key: 'OLD', value: '[Koyeb value hidden]' }] },
+			},
+		}),
+	).rejects.toThrow('restore');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+it('accepts an empty app account and omits secret values', async () => {
+	mock
+		.mockResolvedValueOnce(Response.json({}))
+		.mockResolvedValueOnce(
+			Response.json({ secrets: [{ id: 's', name: 'KEY', value: key }] }),
+		);
+	await expect(api.apps.list({ offset: 0 })).resolves.toEqual({});
+	expect(JSON.stringify(await api.secrets.list({}))).not.toContain(key);
+});

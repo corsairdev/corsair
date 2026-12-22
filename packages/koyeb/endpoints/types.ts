@@ -1358,6 +1358,7 @@ export const koyebEndpointInputSchemas = {
 				.optional(),
 			instance_snapshot_id: z.union([z.string(), z.number().int()]).optional(),
 			name: z.string().optional(),
+			provisioning_only_service_account: z.boolean().optional(),
 			service_account_id: z.union([z.string(), z.number().int()]).optional(),
 		}),
 		dry_run: z.boolean().optional(),
@@ -1981,7 +1982,83 @@ export const koyebEndpointInputSchemas = {
 		}),
 		update_mask: z.string().optional(),
 	}),
+	'logs.query': z.strictObject({
+		type: z.string().optional(),
+		app_id: z.union([z.string(), z.number().int()]).optional(),
+		service_id: z.union([z.string(), z.number().int()]).optional(),
+		deployment_id: z.union([z.string(), z.number().int()]).optional(),
+		regional_deployment_id: z.union([z.string(), z.number().int()]).optional(),
+		instance_ids: z.array(z.string()).optional(),
+		streams: z.array(z.string()).optional(),
+		start: z.string().optional(),
+		end: z.string().optional(),
+		order: z.string().optional(),
+		limit: z.union([z.string(), z.number().int()]).optional(),
+		regex: z.string().optional(),
+		text: z.string().optional(),
+		regions: z.array(z.string()).optional(),
+	}),
+	'metrics.get': z.strictObject({
+		service_id: z.union([z.string(), z.number().int()]).optional(),
+		instance_id: z.union([z.string(), z.number().int()]).optional(),
+		name: z.string().optional(),
+		start: z.string().optional(),
+		end: z.string().optional(),
+		step: z.string().optional(),
+	}),
+	'secrets.list': z.strictObject({
+		name: z.string().optional(),
+		limit: z.union([z.string(), z.number().int()]).optional(),
+		offset: z.union([z.string(), z.number().int()]).optional(),
+		types: z.array(z.string()).optional(),
+		ids: z.array(z.string()).optional(),
+	}),
+	'secrets.create': z.strictObject({
+		body: z.strictObject({
+			name: z.string().min(1),
+			type: z.literal('SIMPLE').default('SIMPLE'),
+			value: z.string().min(1),
+		}),
+	}),
+	'secrets.update': z.strictObject({
+		id: pathId,
+		body: z.strictObject({
+			name: z.string().optional(),
+			value: z.string().min(1),
+		}),
+	}),
+	'services.setImage': z.strictObject({
+		id: pathId,
+		body: z.strictObject({ image: z.string().min(1) }),
+	}),
+	'services.setEnv': z.strictObject({
+		id: pathId,
+		body: z.strictObject({
+			env: z
+				.array(
+					z
+						.strictObject({
+							key: z.string().min(1),
+							scopes: z.array(z.string()).optional(),
+							value: z.string().optional(),
+							secret: z.string().optional(),
+						})
+						.refine(
+							(x) => (x.value === undefined) !== (x.secret === undefined),
+							'Specify value or secret',
+						),
+				)
+				.min(1),
+		}),
+	}),
 };
+const secretInfo = z.object({
+	id: pathId,
+	name: z.string().optional(),
+	type: z.string().optional(),
+	created_at: z.string().optional(),
+	updated_at: z.string().optional(),
+});
 export const koyebEndpointOutputSchemas = {
 	'account.listActivities': z
 		.looseObject({
@@ -3136,27 +3213,22 @@ export const koyebEndpointOutputSchemas = {
 			(value) => Array.isArray(value) || hasCollection(value, 'events'),
 			'Expected events collection',
 		),
-	'apps.list': z
-		.looseObject({
-			apps: z
-				.array(
-					z.looseObject({
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						created_at: z.string().nullish(),
-						status: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-			limit: numeric.nullish(),
-			offset: numeric.nullish(),
-			count: numeric.nullish(),
-			has_next: z.boolean().nullish(),
-		})
-		.refine(
-			(value) => Array.isArray(value) || hasCollection(value, 'apps'),
-			'Expected apps collection',
-		),
+	'apps.list': z.looseObject({
+		apps: z
+			.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					created_at: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		limit: numeric.nullish(),
+		offset: numeric.nullish(),
+		count: numeric.nullish(),
+		has_next: z.boolean().nullish(),
+	}),
 	'apps.create': z
 		.looseObject({
 			app: z
@@ -4331,4 +4403,44 @@ export const koyebEndpointOutputSchemas = {
 				.nullish(),
 		})
 		.refine(hasResult, 'Missing response fields'),
+	'logs.query': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				msg: z.string().optional(),
+				created_at: z.string().optional(),
+				labels: z.record(z.string(), z.string()).optional(),
+			}),
+		),
+		pagination: z
+			.looseObject({
+				has_more: z.boolean().optional(),
+				next_start: z.string().optional(),
+				next_end: z.string().optional(),
+			})
+			.optional(),
+	}),
+	'metrics.get': z.looseObject({
+		metrics: z.array(
+			z.looseObject({
+				labels: z.record(z.string(), z.string()).optional(),
+				samples: z
+					.array(z.looseObject({ timestamp: z.string(), value: numeric }))
+					.optional(),
+			}),
+		),
+	}),
+	'secrets.list': z.object({
+		secrets: z.array(secretInfo),
+		limit: numeric.optional(),
+		offset: numeric.optional(),
+		count: numeric.optional(),
+	}),
+	'secrets.create': z.object({ secret: secretInfo }),
+	'secrets.update': z.object({ secret: secretInfo }),
+	'services.setImage': z.looseObject({
+		service: z.looseObject({ id: pathId, status: z.string().optional() }),
+	}),
+	'services.setEnv': z.looseObject({
+		service: z.looseObject({ id: pathId, status: z.string().optional() }),
+	}),
 };

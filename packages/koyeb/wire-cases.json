@@ -146,7 +146,7 @@
     "method": "PATCH",
     "path": "/v1/account/settings",
     "status": 200,
-    "risk": "destructive"
+    "risk": "write"
   },
   {
     "id": "billing.checkUnpaidInvoices",
@@ -3172,6 +3172,154 @@
     },
     "method": "PATCH",
     "path": "/v1/apps/01234567-89ab-4cde-8123-456789abcdef",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "logs.query",
+    "args": {
+      "service_id": "example",
+      "type": "runtime"
+    },
+    "response": {
+      "data": [
+        {
+          "msg": "server ready",
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "pagination": {
+        "has_more": false
+      }
+    },
+    "method": "GET",
+    "path": "/v1/streams/logs/query",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "metrics.get",
+    "args": {
+      "service_id": "example",
+      "name": "CPU_USAGE"
+    },
+    "response": {
+      "metrics": [
+        {
+          "samples": [
+            {
+              "timestamp": "2026-01-01T00:00:00Z",
+              "value": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    "method": "GET",
+    "path": "/v1/streams/metrics",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "secrets.list",
+    "args": {
+      "offset": 0,
+      "limit": 10
+    },
+    "response": {
+      "secrets": [
+        {
+          "id": "id",
+          "name": "APP_KEY",
+          "value": "unused"
+        }
+      ],
+      "count": 1
+    },
+    "method": "GET",
+    "path": "/v1/secrets",
+    "status": 200,
+    "risk": "read"
+  },
+  {
+    "id": "secrets.create",
+    "args": {
+      "body": {
+        "name": "APP_KEY",
+        "type": "SIMPLE",
+        "value": "example-only"
+      }
+    },
+    "response": {
+      "secret": {
+        "id": "id",
+        "name": "APP_KEY",
+        "value": "do not echo"
+      }
+    },
+    "method": "POST",
+    "path": "/v1/secrets",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "secrets.update",
+    "args": {
+      "id": "example",
+      "body": {
+        "value": "example-only"
+      }
+    },
+    "response": {
+      "secret": {
+        "id": "id",
+        "name": "APP_KEY",
+        "value": "do not echo"
+      }
+    },
+    "method": "PATCH",
+    "path": "/v1/secrets/example",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "services.setImage",
+    "args": {
+      "id": "example",
+      "body": {
+        "image": "nginx:alpine"
+      }
+    },
+    "response": {
+      "service": {
+        "id": "example"
+      }
+    },
+    "method": "PATCH",
+    "path": "/v1/services/example",
+    "status": 200,
+    "risk": "destructive"
+  },
+  {
+    "id": "services.setEnv",
+    "args": {
+      "id": "example",
+      "body": {
+        "env": [
+          {
+            "key": "APP_KEY",
+            "secret": "APP_KEY"
+          }
+        ]
+      }
+    },
+    "response": {
+      "service": {
+        "id": "example"
+      }
+    },
+    "method": "PATCH",
+    "path": "/v1/services/example",
     "status": 200,
     "risk": "destructive"
   }

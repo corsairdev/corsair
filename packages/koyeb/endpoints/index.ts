@@ -207,6 +207,8 @@ export const endpoints = {
 		list: operation('serviceEvents.list'),
 	},
 	services: {
+		setEnv: operation('services.setEnv'),
+		setImage: operation('services.setImage'),
 		list: operation('services.list'),
 		create: operation('services.create'),
 		get: operation('services.get'),
@@ -232,5 +234,16 @@ export const endpoints = {
 	usages: {
 		getOrganization: operation('usages.getOrganization'),
 		getOrganizationDetails: operation('usages.getOrganizationDetails'),
+	},
+	logs: {
+		query: operation('logs.query'),
+	},
+	metrics: {
+		get: operation('metrics.get'),
+	},
+	secrets: {
+		update: operation('secrets.update'),
+		create: operation('secrets.create'),
+		list: operation('secrets.list'),
 	},
 };
