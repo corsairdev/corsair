@@ -11,7 +11,7 @@ type Engine = CloroSnapshot['engine'];
  * header, so the result says what the call cost (Hub meters managed-pricing
  * calls by it). The schema then parses the whole answer.
  */
-async function runMonitor(path: string, key: string, body: object) {
+export async function runMonitor(path: string, key: string, body: object) {
 	const answer = await sendCloroRequest(path, key, { method: 'POST', body });
 	const parsed = answer.body;
 	if (
@@ -26,7 +26,9 @@ async function runMonitor(path: string, key: string, body: object) {
 
 type Snapshot = Pick<CloroSnapshot, 'text' | 'model' | 'sourceUrls'>;
 
-function urls(items: readonly { url?: string; link?: string }[] | undefined) {
+type Linked = { url?: string | null; link?: string | null };
+
+function urls(items: readonly Linked[] | null | undefined) {
 	return (items ?? []).flatMap((item) => {
 		const url = item.url ?? item.link;
 		return url ? [url] : [];
@@ -83,7 +85,7 @@ export const chatgpt: CloroEndpoints['monitorChatgpt'] = async (ctx, input) => {
 		? parsed.prompt
 		: [parsed.prompt];
 	const snapshot = {
-		text: last?.text,
+		text: last?.text ?? undefined,
 		model: last?.model ?? undefined,
 		sourceUrls: urls(last?.sources),
 	};
@@ -105,7 +107,7 @@ export const gemini: CloroEndpoints['monitorGemini'] = async (ctx, input) => {
 	);
 
 	const snapshot = {
-		text: response.result.text,
+		text: response.result.text ?? undefined,
 		sourceUrls: urls(response.result.sources),
 	};
 	await saveSnapshot(
@@ -129,7 +131,7 @@ export const googleAiMode: CloroEndpoints['monitorGoogleAiMode'] = async (
 	);
 
 	const snapshot = {
-		text: response.result.text,
+		text: response.result.text ?? undefined,
 		sourceUrls: urls(response.result.sources),
 	};
 	await saveSnapshot(
@@ -156,7 +158,7 @@ export const googleSearch: CloroEndpoints['monitorGoogleSearch'] = async (
 	);
 
 	const snapshot = {
-		text: response.result.aioverview?.text,
+		text: response.result.aioverview?.text ?? undefined,
 		sourceUrls: urls(response.result.organicResults),
 	};
 	await saveSnapshot(
@@ -194,6 +196,24 @@ export const googleNews: CloroEndpoints['monitorGoogleNews'] = async (
 	return response;
 };
 
+export const googleProduct: CloroEndpoints['monitorGoogleProduct'] = async (
+	ctx,
+	input,
+) => {
+	const parsed = CloroEndpointInputSchemas.monitorGoogleProduct.parse(input);
+	const response = CloroEndpointOutputSchemas.monitorGoogleProduct.parse(
+		await runMonitor('v1/monitor/google/product', ctx.key, parsed),
+	);
+	// No snapshot: the token doesn't say which search it came from.
+	await logEventFromContext(
+		ctx,
+		'cloro.monitor.googleProduct',
+		{ count: response.result.productResults?.length ?? 0 },
+		'completed',
+	);
+	return response;
+};
+
 export const bingSearch: CloroEndpoints['monitorBingSearch'] = async (
 	ctx,
 	input,
@@ -204,7 +224,7 @@ export const bingSearch: CloroEndpoints['monitorBingSearch'] = async (
 	);
 
 	const snapshot = {
-		text: response.result.aioverview?.text,
+		text: response.result.aioverview?.text ?? undefined,
 		sourceUrls: urls(response.result.organicResults),
 	};
 	await saveSnapshot(
@@ -228,7 +248,7 @@ export const bingAiMode: CloroEndpoints['monitorBingAiMode'] = async (
 	);
 
 	const snapshot = {
-		text: response.result.text,
+		text: response.result.text ?? undefined,
 		sourceUrls: urls(response.result.sources),
 	};
 	await saveSnapshot(
@@ -249,7 +269,7 @@ export const metaAi: CloroEndpoints['monitorMetaAi'] = async (ctx, input) => {
 	);
 
 	const snapshot = {
-		text: response.result.text,
+		text: response.result.text ?? undefined,
 		sourceUrls: urls(response.result.sources),
 	};
 	await saveSnapshot(

@@ -5,7 +5,7 @@ function statusOf(error: Error): number | undefined {
 	return error instanceof CloroAPIError ? error.status : undefined;
 }
 
-// https://cloro.dev/docs/guides/error-handling — non-2xx responses are not billed.
+// https://cloro.com/docs/guides/error-handling — non-2xx responses are not billed.
 export const errorHandlers = {
 	VALIDATION_ERROR: {
 		match: (error: Error) =>
@@ -40,7 +40,8 @@ export const errorHandlers = {
 			return status !== undefined && status >= 500;
 		},
 		handler: async (error: Error) => ({
-			maxRetries: 2,
+			// A task submission may have landed before the 5xx.
+			maxRetries: error instanceof CloroAPIError && error.replayable ? 2 : 0,
 			headersRetryAfterMs:
 				error instanceof CloroAPIError ? error.retryAfter : undefined,
 			retryStrategy: 'exponential_backoff' as const,

@@ -16,7 +16,7 @@ import {
 	createManagedPricingCredentialCache,
 	resolveManagedPricingApiKey,
 } from 'corsair/hub';
-import { Monitor, Utility } from './endpoints';
+import { Monitor, Tasks, Utility } from './endpoints';
 import type {
 	CloroEndpointInputs,
 	CloroEndpointOutputs,
@@ -61,12 +61,19 @@ export type CloroEndpoints = {
 	monitorGoogleAiMode: CloroEndpoint<'monitorGoogleAiMode'>;
 	monitorGoogleSearch: CloroEndpoint<'monitorGoogleSearch'>;
 	monitorGoogleNews: CloroEndpoint<'monitorGoogleNews'>;
+	monitorGoogleProduct: CloroEndpoint<'monitorGoogleProduct'>;
 	monitorBingSearch: CloroEndpoint<'monitorBingSearch'>;
 	monitorBingAiMode: CloroEndpoint<'monitorBingAiMode'>;
 	monitorMetaAi: CloroEndpoint<'monitorMetaAi'>;
 	utilityCountries: CloroEndpoint<'utilityCountries'>;
 	utilityStates: CloroEndpoint<'utilityStates'>;
 	utilityCredits: CloroEndpoint<'utilityCredits'>;
+	utilityResolveGoogleLink: CloroEndpoint<'utilityResolveGoogleLink'>;
+	tasksCreate: CloroEndpoint<'tasksCreate'>;
+	tasksCreateBatch: CloroEndpoint<'tasksCreateBatch'>;
+	tasksGet: CloroEndpoint<'tasksGet'>;
+	tasksQueueStatus: CloroEndpoint<'tasksQueueStatus'>;
+	tasksClearQueue: CloroEndpoint<'tasksClearQueue'>;
 };
 
 const cloroEndpointsNested = {
@@ -76,6 +83,7 @@ const cloroEndpointsNested = {
 		googleAiMode: Monitor.googleAiMode,
 		googleSearch: Monitor.googleSearch,
 		googleNews: Monitor.googleNews,
+		googleProduct: Monitor.googleProduct,
 		bingSearch: Monitor.bingSearch,
 		bingAiMode: Monitor.bingAiMode,
 		metaAi: Monitor.metaAi,
@@ -84,6 +92,14 @@ const cloroEndpointsNested = {
 		countries: Utility.countries,
 		states: Utility.states,
 		credits: Utility.credits,
+		resolveGoogleLink: Utility.resolveGoogleLink,
+	},
+	tasks: {
+		create: Tasks.create,
+		createBatch: Tasks.createBatch,
+		get: Tasks.get,
+		queueStatus: Tasks.queueStatus,
+		clearQueue: Tasks.clearQueue,
 	},
 } as const;
 
@@ -107,6 +123,10 @@ export const cloroEndpointSchemas = {
 	'monitor.googleNews': {
 		input: CloroEndpointInputSchemas.monitorGoogleNews,
 		output: CloroEndpointOutputSchemas.monitorGoogleNews,
+	},
+	'monitor.googleProduct': {
+		input: CloroEndpointInputSchemas.monitorGoogleProduct,
+		output: CloroEndpointOutputSchemas.monitorGoogleProduct,
 	},
 	'monitor.bingSearch': {
 		input: CloroEndpointInputSchemas.monitorBingSearch,
@@ -132,50 +152,80 @@ export const cloroEndpointSchemas = {
 		input: CloroEndpointInputSchemas.utilityCredits,
 		output: CloroEndpointOutputSchemas.utilityCredits,
 	},
+	'utility.resolveGoogleLink': {
+		input: CloroEndpointInputSchemas.utilityResolveGoogleLink,
+		output: CloroEndpointOutputSchemas.utilityResolveGoogleLink,
+	},
+	'tasks.create': {
+		input: CloroEndpointInputSchemas.tasksCreate,
+		output: CloroEndpointOutputSchemas.tasksCreate,
+	},
+	'tasks.createBatch': {
+		input: CloroEndpointInputSchemas.tasksCreateBatch,
+		output: CloroEndpointOutputSchemas.tasksCreateBatch,
+	},
+	'tasks.get': {
+		input: CloroEndpointInputSchemas.tasksGet,
+		output: CloroEndpointOutputSchemas.tasksGet,
+	},
+	'tasks.queueStatus': {
+		input: CloroEndpointInputSchemas.tasksQueueStatus,
+		output: CloroEndpointOutputSchemas.tasksQueueStatus,
+	},
+	'tasks.clearQueue': {
+		input: CloroEndpointInputSchemas.tasksClearQueue,
+		output: CloroEndpointOutputSchemas.tasksClearQueue,
+	},
 } as const satisfies RequiredPluginEndpointSchemas<typeof cloroEndpointsNested>;
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
 const cloroManagedPricingCache = createManagedPricingCredentialCache();
 
-// Every monitor call spends credits (3-7 per call), so they are `write`.
+// Monitor calls are metered lookups, so they are `read` (PLUGIN_PR_RULES R8).
+// Starting a task is a `write`: it leaves a job behind.
 const cloroEndpointMeta = {
 	'monitor.chatgpt': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Ask ChatGPT a prompt as a user in a given country and get the structured answer, sources, and shopping cards',
 	},
 	'monitor.gemini': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Ask Google Gemini a prompt in a given country and get the structured answer and sources',
 	},
 	'monitor.googleAiMode': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Ask Google AI Mode a prompt and get the structured answer, sources, places, and products',
 	},
 	'monitor.googleSearch': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Run a Google search (1-10 pages) and get organic results, ads, People Also Ask, and the AI Overview',
 	},
 	'monitor.googleNews': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description: 'Run a Google News search (1-10 pages) and get articles',
 	},
+	'monitor.googleProduct': {
+		riskLevel: 'read',
+		description:
+			'Get the merchant offers, specifications, reviews and images of a product from a Google Search or AI Mode answer, within 5 minutes of it',
+	},
 	'monitor.bingSearch': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Run a Bing search (1-10 pages) and get organic results, ads, local results, and the AI Overview',
 	},
 	'monitor.bingAiMode': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Ask Bing AI Mode a prompt in a given country and get the structured answer, sources, places, and ads',
 	},
 	'monitor.metaAi': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Ask Meta AI a prompt in a given country and get the structured answer, sources, search queries, and places',
 	},
@@ -190,6 +240,46 @@ const cloroEndpointMeta = {
 	'utility.credits': {
 		riskLevel: 'read',
 		description: 'Get the remaining cloro credit balance and billing cycle',
+	},
+	'utility.resolveGoogleLink': {
+		riskLevel: 'read',
+		description:
+			'Resolve a Google redirect link (redirectLink) to the page it points to',
+	},
+	'tasks.create': {
+		riskLevel: 'write',
+		description:
+			'Queue one monitor call to run in the background; read the answer with tasks.get',
+		job: {
+			idPath: 'task.id',
+			status: {
+				op: 'tasks.get',
+				idArg: 'taskId',
+				statusPath: 'task.status',
+				done: ['COMPLETED'],
+				failed: ['FAILED'],
+			},
+		},
+	},
+	'tasks.createBatch': {
+		riskLevel: 'write',
+		description:
+			'Queue up to 500 monitor calls at once; each is accepted or refused on its own',
+	},
+	'tasks.get': {
+		riskLevel: 'read',
+		description:
+			'Get where a queued task stands and, once finished, its answer (kept about 24 hours)',
+	},
+	'tasks.queueStatus': {
+		riskLevel: 'read',
+		description: 'Count queued and running tasks and the concurrency in use',
+	},
+	'tasks.clearQueue': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Remove every queued task of the cloro account; running and finished tasks stay',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof cloroEndpointsNested>;
 
@@ -275,10 +365,24 @@ export type {
 	GoogleAiModeResponse,
 	GoogleNewsInput,
 	GoogleNewsResponse,
+	GoogleProductInput,
+	GoogleProductResponse,
 	GoogleSearchInput,
 	GoogleSearchResponse,
 	MetaAiInput,
 	MetaAiResponse,
+	ResolveGoogleLinkInput,
+	ResolveGoogleLinkResponse,
 	StatesInput,
 	StatesResponse,
+	TasksClearQueueInput,
+	TasksClearQueueResponse,
+	TasksCreateBatchInput,
+	TasksCreateBatchResponse,
+	TasksCreateInput,
+	TasksCreateResponse,
+	TasksGetInput,
+	TasksGetResponse,
+	TasksQueueStatusInput,
+	TasksQueueStatusResponse,
 } from './endpoints/types';

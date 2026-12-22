@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 export const CLORO_API_BASE = 'https://api.cloro.dev';
 
 // cloro stops starting new attempts after 5 minutes and asks for a client
-// timeout of at least 300s: https://cloro.dev/docs/guides/error-handling
+// timeout of at least 300s: https://cloro.com/docs/guides/error-handling
 const CLORO_TIMEOUT_MS = 310_000;
 
 export class CloroAPIError extends Error {
@@ -12,10 +12,13 @@ export class CloroAPIError extends Error {
 	readonly retryAfter?: number;
 	// unknown: error bodies follow { success, error } but proxies can answer with text.
 	readonly body?: unknown;
+	/** Whether error-handlers.ts may send the request again after a 5xx. */
+	readonly replayable: boolean;
 
-	constructor(message: string, cause?: Error) {
+	constructor(message: string, cause?: Error, replayable = true) {
 		super(message, cause ? { cause } : undefined);
 		this.name = 'CloroAPIError';
+		this.replayable = replayable;
 		if (cause instanceof ApiError) {
 			this.status = cause.status;
 			this.body = cause.body;
@@ -25,15 +28,35 @@ export class CloroAPIError extends Error {
 	}
 }
 
+// What a validation error says about each field, or the task that already holds
+// an idempotency key: the message alone names neither.
+// unknown: details is a list, an object or absent, depending on the error.
+function readReason(details: unknown): string | undefined {
+	if (Array.isArray(details)) {
+		const fields = details.flatMap((item) => {
+			if (!item || typeof item !== 'object') return [];
+			const { field, message } = item as Record<string, unknown>;
+			if (typeof message !== 'string') return [];
+			return [typeof field === 'string' ? `${field}: ${message}` : message];
+		});
+		return fields.length ? fields.join(' ') : undefined;
+	}
+	if (details && typeof details === 'object' && 'taskId' in details) {
+		return `Its task id is ${String(details.taskId)}.`;
+	}
+	return undefined;
+}
+
 // unknown: error body shape is not guaranteed.
 function readError(
 	body: unknown,
-): { code?: string; message?: string } | undefined {
+): { code?: string; message?: string; reason?: string } | undefined {
 	if (!body || typeof body !== 'object' || !('error' in body)) return undefined;
 	const error = (body as { error: unknown }).error;
 	if (!error || typeof error !== 'object') return undefined;
-	const { code, message } = error as Record<string, unknown>;
+	const { code, message, details } = error as Record<string, unknown>;
 	return {
+		reason: readReason(details),
 		code: typeof code === 'string' ? code : undefined,
 		message: typeof message === 'string' ? message : undefined,
 	};
@@ -42,15 +65,18 @@ function readError(
 function describe(error: ApiError): string {
 	const detail = readError(error.body);
 	if (detail?.code || detail?.message) {
-		return `${error.status} ${[detail.code, detail.message].filter(Boolean).join(': ')}`;
+		const text = [detail.code, detail.message].filter(Boolean).join(': ');
+		return `${error.status} ${text}${detail.reason ? `. ${detail.reason}` : ''}`;
 	}
 	return error.message;
 }
 
 type CloroRequestOptions = {
-	method?: 'GET' | 'POST';
+	method?: 'GET' | 'POST' | 'DELETE';
 	body?: object;
 	query?: Record<string, string | undefined>;
+	/** False when a repeat could start, and charge for, the same work twice. */
+	replayable?: boolean;
 };
 
 /** A successful answer: the body and what cloro charged for it. */
@@ -59,7 +85,7 @@ export type CloroAnswer = {
 	body: unknown;
 	/**
 	 * `X-Credits-Charged` on a sync monitor answer: the exact credits the call
-	 * cost (https://cloro.dev/docs/guides/providers). Missing on routes that
+	 * cost (https://cloro.com/docs/guides/providers). Missing on routes that
 	 * charge nothing.
 	 */
 	creditsCharged?: number;
@@ -107,7 +133,7 @@ export async function sendCloroRequest(
 	apiKey: string,
 	options: CloroRequestOptions = {},
 ): Promise<CloroAnswer> {
-	const { method = 'GET', body, query } = options;
+	const { method = 'GET', body, query, replayable } = options;
 	const url = new URL(path.replace(/^\/+/, ''), `${CLORO_API_BASE}/`);
 	for (const [name, value] of Object.entries(query ?? {})) {
 		if (value !== undefined) url.searchParams.append(name, value);
@@ -171,7 +197,7 @@ export async function sendCloroRequest(
 			`cloro HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}`,
 			{ retryAfter: retryAfterMs(response.headers.get('retry-after')) },
 		);
-		throw new CloroAPIError(describe(error), error);
+		throw new CloroAPIError(describe(error), error, replayable);
 	}
 
 	const creditsCharged = creditsHeader(response.headers);

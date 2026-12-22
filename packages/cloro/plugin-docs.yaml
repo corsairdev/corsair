@@ -1,5 +1,5 @@
 displayName: cloro
-description: Search monitoring API. Run prompts on ChatGPT, Gemini, Meta AI, Google AI Mode and Bing AI Mode, run Google, Google News and Bing searches, and check credits.
+description: AI answer and search monitoring API. Ask ChatGPT, Gemini, Meta AI, Google AI Mode and Bing AI Mode, run Google, Google News and Bing searches, look up Google products, and queue tasks in bulk.
 domain: cloro.dev
 recommendedAuth: api_key
 connect:
@@ -10,17 +10,37 @@ overviewNote: |
 
   With `authType: 'managed_pricing'`, monitor calls run on Corsair's cloro key and are billed in Corsair credits by what cloro charged. Do not pass `key` with managed pricing. `utility.credits` reads the balance of the account behind the key, so it is refused with managed pricing.
 
-  Every monitor result has `creditsCharged`, the credits cloro charged for the call (its `X-Credits-Charged` header). A sync ChatGPT call costs 7, Gemini and AI Mode 6, Google Search and News 5 for the first page, Bing AI Mode and Meta AI 4, and Bing Search 3 for the first page; state targeting, extra pages and other add-ons cost more (https://cloro.com/docs/guides/providers). Answers cloro refuses or fails are not charged.
+  Every monitor result has `creditsCharged`, the credits cloro charged for the call (its `X-Credits-Charged` header). cloro charges only for answers it returns:
+
+  | Call | Credits | Extras |
+  | --- | --- | --- |
+  | `monitor.chatgpt` | 5 | state +2, each follow-up prompt +1, each shopping product with offers +0.5, `productDetails` +2, each place profile (`maps`) +1 |
+  | `monitor.gemini`, `monitor.googleAiMode` | 4 | state +2 (Gemini) |
+  | `monitor.bingAiMode` | 4 | state +2, `ads` +1 |
+  | `monitor.metaAi` | 4 | state +2, `placeDetails` +2 |
+  | `monitor.googleSearch`, `monitor.bingSearch` | 3 | AI Overview +2, each extra page +2 |
+  | `monitor.googleNews` | 3 | each extra page +2 |
+  | `monitor.googleProduct` | 1 | |
+  | `utility.resolveGoogleLink` | 0.1 | |
+
+  Prices are cloro's, from https://cloro.com/docs/guides/providers.
+
+  `tasks.create` and `tasks.createBatch` run the same calls in the background at the same price; read each answer with `tasks.get` within 24 hours. The queue belongs to the cloro account behind the key, so `tasks` needs your own key and is refused with managed pricing.
 examples:
   read:
-    path: utility.credits
-    title: Check your credits
-  write:
     path: monitor.chatgpt
     title: Monitor a ChatGPT answer
     args:
       prompt: What are the best project management tools?
       country: US
+  write:
+    path: tasks.create
+    title: Queue a Google search
+    args:
+      taskType: GOOGLE
+      payload:
+        query: best project management tools
+        country: US
 dbExample:
   entity: snapshots
   note: Search synced snapshots without hitting Cloro.

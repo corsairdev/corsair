@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // One row per engine, country, area and prompt: the latest answer cloro returned.
 // Fields come from the monitor result objects in
-// https://cloro.dev/docs/api-reference/openapi.json (text, model, sources,
+// https://cloro.com/docs/api-reference/openapi.json (text, model, sources,
 // organicResults, newsResults).
 export const CloroSnapshot = z.object({
 	id: z.string(),
