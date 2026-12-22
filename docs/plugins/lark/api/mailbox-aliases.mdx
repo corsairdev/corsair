@@ -1,0 +1,124 @@
+---
+title: "Lark API: Mailbox Aliases"
+sidebarTitle: "Mailbox Aliases"
+description: "Lark API reference for Mailbox Aliases: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailboxAliases.create`
+
+Create A Member's Email Alias. Creates a member's email alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailboxAliases.create({ user_mailbox_id: 'sam@acme.com', email_alias: 'sales-team@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | Member's email address |
+| `email_alias` | `string` | No | Alias address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_alias` | `object \| null` | No | Member's email alias |
+
+<AccordionGroup>
+<Accordion title="user_mailbox_alias full type">
+
+```text
+{
+  primary_email?: string | null,
+  email_alias?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`mailboxAliases.delete`
+
+Delete A Member's Email Alias. Deletes a member's email alias. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.mailboxAliases.delete({ user_mailbox_id: 'sam@acme.com', alias_id: 'sales-team@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | Member's email address |
+| `alias_id` | `string` | Yes | Alias email address |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`mailboxAliases.list`
+
+Obtain All Member's Email Aliases. Obtains all member's email aliases. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `mail:user_mailbox`, `mail:user_mailbox:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailboxAliases.list({ user_mailbox_id: 'sam@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | — |
+| `user_mailbox_id` | `string` | Yes | Member's email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Member's email alias |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  primary_email?: string | null,
+  email_alias?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

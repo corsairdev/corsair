@@ -1,9 +1,13 @@
 import { logEventFromContext } from 'corsair/core';
+import { toFileOutput } from 'corsair/http';
 import {
 	countWords,
 	DOCS_API_BASE,
 	DRIVE_API_BASE,
+	documentGetQuery,
 	extractPlainText,
+	findTab,
+	listTabSummaries,
 	makeAuthenticatedGoogleRequest,
 	runBatchUpdate,
 	summarizeStructure,
@@ -81,6 +85,36 @@ function documentEndIndex(document: Document): number {
 	const content = document.body?.content ?? [];
 	const last = content[content.length - 1];
 	return last?.endIndex ?? 1;
+}
+
+function wantsTabContent(input: {
+	includeTabsContent?: boolean;
+	tabId?: string;
+	tabTitle?: string;
+	tabIndex?: number;
+}): boolean {
+	return Boolean(
+		input.includeTabsContent ||
+			input.tabId ||
+			input.tabTitle ||
+			input.tabIndex !== undefined,
+	);
+}
+
+async function fetchDocumentResource(
+	ctx: Parameters<GoogleDocsEndpoints['getDocument']>[0],
+	documentId: string,
+	options?: { includeTabsContent?: boolean },
+): Promise<Document> {
+	return makeAuthenticatedGoogleRequest<Document>(
+		DOCS_API_BASE,
+		`/documents/${documentId}`,
+		ctx,
+		{
+			method: 'GET',
+			query: documentGetQuery(options),
+		},
+	);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -197,9 +231,9 @@ export const getDocument: GoogleDocsEndpoints['getDocument'] = async (
 	ctx,
 	input,
 ) => {
-	const document = await makeAuthenticatedGoogleRequest<
-		GoogleDocsEndpointOutputs['getDocument']
-	>(DOCS_API_BASE, `/documents/${input.documentId}`, ctx, { method: 'GET' });
+	const document = await fetchDocumentResource(ctx, input.documentId, {
+		includeTabsContent: input.includeTabsContent,
+	});
 
 	await persistDocument(ctx, document);
 	await logEventFromContext(
@@ -213,16 +247,41 @@ export const getDocument: GoogleDocsEndpoints['getDocument'] = async (
 
 export const getDocumentPlaintext: GoogleDocsEndpoints['getDocumentPlaintext'] =
 	async (ctx, input) => {
-		const document = await makeAuthenticatedGoogleRequest<
-			GoogleDocsEndpointOutputs['getDocument']
-		>(DOCS_API_BASE, `/documents/${input.documentId}`, ctx, { method: 'GET' });
+		const targetingTab =
+			Boolean(input.tabId) ||
+			Boolean(input.tabTitle) ||
+			input.tabIndex !== undefined;
+		const includeTabsContent = wantsTabContent(input);
+		const document = await fetchDocumentResource(ctx, input.documentId, {
+			includeTabsContent,
+		});
 
-		const text = extractPlainText(document);
+		const text = extractPlainText(document, {
+			tabId: input.tabId,
+			tabTitle: input.tabTitle,
+			tabIndex: input.tabIndex,
+			allTabs: includeTabsContent && !targetingTab,
+		});
+
+		let tabId: string | undefined = input.tabId;
+		let tabTitle: string | undefined;
+		if (targetingTab) {
+			const tab = findTab(document, {
+				tabId: input.tabId,
+				tabTitle: input.tabTitle,
+				tabIndex: input.tabIndex,
+			});
+			tabId = tab?.tabProperties?.tabId ?? input.tabId;
+			tabTitle = tab?.tabProperties?.title;
+		}
+
 		const result = {
 			documentId: input.documentId,
 			title: document.title,
 			text,
 			wordCount: countWords(text),
+			...(tabId ? { tabId } : {}),
+			...(tabTitle ? { tabTitle } : {}),
 		};
 
 		await persistDocument(ctx, document);
@@ -234,6 +293,29 @@ export const getDocumentPlaintext: GoogleDocsEndpoints['getDocumentPlaintext'] =
 		);
 		return result;
 	};
+
+export const listDocumentTabs: GoogleDocsEndpoints['listDocumentTabs'] = async (
+	ctx,
+	input,
+) => {
+	const document = await fetchDocumentResource(ctx, input.documentId, {
+		includeTabsContent: true,
+	});
+
+	const result = {
+		documentId: input.documentId,
+		title: document.title,
+		tabs: listTabSummaries(document),
+	};
+
+	await logEventFromContext(
+		ctx,
+		'googledocs.documents.listDocumentTabs',
+		{ ...input },
+		'completed',
+	);
+	return result;
+};
 
 export const updateDocumentMarkdown: GoogleDocsEndpoints['updateDocumentMarkdown'] =
 	async (ctx, input) => {
@@ -353,6 +435,30 @@ export const updateDocumentBatch: GoogleDocsEndpoints['updateDocumentBatch'] =
 		return response;
 	};
 
+/**
+ * Most bytes of an exported PDF returned inline to a caller without a host. A
+ * host that keeps files (setFileSink) caps it at its own limit and gets a fileId.
+ */
+const EXPORT_MAX_BYTES = 100_000_000;
+
+/** The document's Drive name, for the exported file's name; undefined if it can't be read. */
+async function documentName(
+	ctx: Parameters<GoogleDocsEndpoints['exportDocumentAsPdf']>[0],
+	fileId: string,
+): Promise<string | undefined> {
+	try {
+		const meta = await makeAuthenticatedGoogleRequest<{ name?: string }>(
+			DRIVE_API_BASE,
+			`/files/${fileId}`,
+			ctx,
+			{ method: 'GET', query: { fields: 'name', supportsAllDrives: true } },
+		);
+		return meta.name || undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 export const exportDocumentAsPdf: GoogleDocsEndpoints['exportDocumentAsPdf'] =
 	async (ctx, input) => {
 		// Export returns raw PDF bytes, so it cannot go through the JSON
@@ -379,11 +485,19 @@ export const exportDocumentAsPdf: GoogleDocsEndpoints['exportDocumentAsPdf'] =
 			throw new Error(`Failed to export document as PDF: ${error}`);
 		}
 
-		const buffer = Buffer.from(await response.arrayBuffer());
+		const bytes = new Uint8Array(await response.arrayBuffer());
+		const name = await documentName(ctx, input.fileId);
+		// The PDF keeps its own key, data; the rest is core's file output, so a
+		// host that keeps files gets a fileId for a large PDF instead.
+		const { contentBase64, ...file } = toFileOutput(bytes, 'application/pdf', {
+			filename: `${name ?? input.fileId}.pdf`,
+			maxBytes: EXPORT_MAX_BYTES,
+			text: false,
+		});
 		const result = {
-			fileId: input.fileId,
 			mimeType: 'application/pdf',
-			data: buffer.toString('base64'),
+			...file,
+			...(contentBase64 !== undefined ? { data: contentBase64 } : {}),
 		};
 
 		await logEventFromContext(
@@ -478,6 +592,7 @@ export const DocumentsEndpoints = {
 	copyDocument,
 	getDocument,
 	getDocumentPlaintext,
+	listDocumentTabs,
 	updateDocumentMarkdown,
 	updateDocumentSectionMarkdown,
 	updateDocumentStyle,

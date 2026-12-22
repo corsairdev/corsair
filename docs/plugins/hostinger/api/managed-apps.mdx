@@ -1,0 +1,1494 @@
+---
+title: "Hostinger API: Managed Apps"
+sidebarTitle: "Managed Apps"
+description: "Hostinger API reference for Managed Apps: 34 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activateFirewall
+
+`managedApps.activateFirewall`
+
+Enable this firewall on a running or stopped VM. Unmatched inbound traffic will be blocked. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.activateFirewall({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', firewallId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `firewallId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## addFirewallRule
+
+`managedApps.addFirewallRule`
+
+Add an allow rule to a firewall of a Managed apps virtual machine, up to 100 rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.addFirewallRule({
+	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
+	firewallId: 1,
+	body: { protocol: 'TCP', source: 'any' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `firewallId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  protocol: TCP | UDP | ICMP | ICMPv6 | GRE | ESP | AH | any | SSH | HTTP | HTTPS | MySQL | PostgreSQL,
+  port?: string | null,
+  source: any | custom,
+  source_detail?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `is_synced` | `boolean \| null` | No | — |
+| `rules_count` | `number \| string \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFirewall
+
+`managedApps.createFirewall`
+
+Create a firewall on a Managed apps virtual machine.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.managedApps.createFirewall({
+	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `is_synced` | `boolean \| null` | No | — |
+| `rules_count` | `number \| string \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivateFirewall
+
+`managedApps.deactivateFirewall`
+
+Disable the firewall without deleting its rules. Disabling the last enabled firewall allows all inbound traffic. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.deactivateFirewall({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', firewallId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `firewallId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`managedApps.delete`
+
+Permanently delete the installed app, containers, data volumes and project files including .env. None of this data can be restored. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.delete({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', projectName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `projectName` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteSnapshot
+
+`managedApps.deleteSnapshot`
+
+Delete the VM snapshot permanently. It cannot be restored. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.deleteSnapshot({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## deploy
+
+`managedApps.deploy`
+
+Install a catalog app on an empty VM or redeploy the installed app with a new .env. Send the full current .env on redeploy because omitted generated settings get new values. The compose file is retained. Check managedApps.getCatalogItem for required settings. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.deploy({
+	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
+	catalogApplicationId: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `catalogApplicationId` | `number \| string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  environment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## editFirewallRule
+
+`managedApps.editFirewallRule`
+
+Replace a rule of a firewall of a Managed apps virtual machine.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.editFirewallRule({
+	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
+	firewallId: 1,
+	ruleId: 1,
+	body: { protocol: 'TCP', source: 'any' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `firewallId` | `number \| string` | Yes | — |
+| `ruleId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  protocol: TCP | UDP | ICMP | ICMPv6 | GRE | ESP | AH | any | SSH | HTTP | HTTPS | MySQL | PostgreSQL,
+  port?: string | null,
+  source: any | custom,
+  source_detail?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `is_synced` | `boolean \| null` | No | — |
+| `rules_count` | `number \| string \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAction
+
+`managedApps.getAction`
+
+Retrieve one action run on a Managed apps virtual machine, with its state.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.getAction({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', actionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `actionId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getCatalogItem
+
+`managedApps.getCatalogItem`
+
+Inspect an app and required .env settings before deploying or recreating it. Generated defaults can contain credentials and are omitted. Find IDs with managedApps.listVirtualMachines and managedApps.listCatalogItems.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.getCatalogItem({ virtualMachineId: 1, catalogApplicationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `catalogApplicationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  name: string,
+  label?: string | null,
+  description?: string | null,
+  type?: string | null,
+  is_input_visible?: boolean | null,
+  is_required?: boolean | null,
+  role?: string | null,
+  provider?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`managedApps.getLogs`
+
+Read the last 300 log lines of every container of an installed app, grouped by container and oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.getLogs({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', projectName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `projectName` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  service?: string | null,
+  entries?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSnapshot
+
+`managedApps.getSnapshot`
+
+Retrieve the snapshot of a Managed apps virtual machine.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.getSnapshot({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getVirtualMachine
+
+`managedApps.getVirtualMachine`
+
+Retrieve a Managed apps virtual machine with its domains, IP addresses and installed apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.getVirtualMachine({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `hostname` | `string \| null` | No | — |
+| `data_center` | `object \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `action_lock` | `string \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+| `ip_addresses` | `string[] \| null` | No | — |
+| `cpu_count` | `number \| string \| null` | No | — |
+| `memory_bytes` | `number \| string \| null` | No | — |
+| `disk_bytes` | `number \| string \| null` | No | — |
+| `bandwidth_bytes` | `number \| string \| null` | No | — |
+| `applications` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_center full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  state?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`managedApps.list`
+
+Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose project name, state and catalog app.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.list({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  project_name?: string | null,
+  state?: string | null,
+  application?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActions
+
+`managedApps.listActions`
+
+Retrieve the actions run on a Managed apps virtual machine, such as setup, start, restart, app deploys and changes, newest first, 50 per page, each with its state.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.listActions({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackups
+
+`managedApps.listBackups`
+
+Retrieve the backups of a Managed apps virtual machine, newest first: queued, running and completed ones, and failed or cancelled ones for two days.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.listBackups({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `type` | `daily \| weekly` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  state?: string | null,
+  size?: number | string | null,
+  created_at?: string | null,
+  completed_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCatalogItems
+
+`managedApps.listCatalogItems`
+
+Retrieve the complete list of Managed apps catalog apps, ordered by name; the list is the same for every virtual machine.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.listCatalogItems({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  slug?: string | null,
+  category?: string | null,
+  family?: string | null,
+  channels?: JsonValue[] | null,
+  login_username?: string | null,
+  version?: string | null,
+  documentation_url?: string | null,
+  kb_url?: string | null,
+  is_recommended?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDataCenters
+
+`managedApps.listDataCenters`
+
+Retrieve the complete list of data centers a Managed apps virtual machine can be set up in or moved to, ordered by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.listDataCenters({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | null,
+  name?: string | null,
+  city?: string | null,
+  location?: string | null,
+  continent?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFirewalls
+
+`managedApps.listFirewalls`
+
+Retrieve the firewalls of a Managed apps virtual machine with their rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.listFirewalls({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  is_enabled?: boolean | null,
+  is_synced?: boolean | null,
+  rules_count?: number | string | null,
+  rules?: JsonValue[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVirtualMachines
+
+`managedApps.listVirtualMachines`
+
+Retrieve the complete list of your Managed apps virtual machines, newest first, with their domains, IP addresses and installed apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.managedApps.listVirtualMachines({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  hostname?: string | null,
+  data_center?: JsonValue | null,
+  state?: string | null,
+  action_lock?: string | null,
+  domains?: JsonValue[] | null,
+  ip_addresses?: string[] | null,
+  cpu_count?: number | string | null,
+  memory_bytes?: number | string | null,
+  disk_bytes?: number | string | null,
+  bandwidth_bytes?: number | string | null,
+  applications?: JsonValue[] | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## moveToDataCenter
+
+`managedApps.moveToDataCenter`
+
+Recreate the VM with new IPs, permanently losing disk data, SSH keys, root password and snapshot. A stopped or unreachable VM also loses its app. Old backups cannot be restored and expire after nine days. Only one successful move per 30 days. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.moveToDataCenter({
+	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { data_center_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data_center_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## powerOn
+
+`managedApps.powerOn`
+
+Start a stopped VM. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.powerOn({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## recreateWithApp
+
+`managedApps.recreateWithApp`
+
+Permanently erase the VM files, apps and snapshot and reinstall the catalog app. Check managedApps.getCatalogItem for settings and managedApps.listActions for the subsequent deployment. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.recreateWithApp({
+	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { catalog_application_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  catalog_application_id: number | string,
+  environment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## removeFirewall
+
+`managedApps.removeFirewall`
+
+Permanently delete this firewall and all its rules. The remaining firewalls take effect. With none enabled, all inbound traffic is allowed. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.removeFirewall({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', firewallId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `firewallId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## removeFirewallRule
+
+`managedApps.removeFirewallRule`
+
+Delete a rule of a firewall of a Managed apps virtual machine.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.removeFirewallRule({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', firewallId: 1, ruleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `firewallId` | `number \| string` | Yes | — |
+| `ruleId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `is_enabled` | `boolean \| null` | No | — |
+| `is_synced` | `boolean \| null` | No | — |
+| `rules_count` | `number \| string \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restart
+
+`managedApps.restart`
+
+Restart the installed app containers on a running VM. The app will be temporarily unavailable. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.restart({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', projectName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `projectName` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## restoreBackup
+
+`managedApps.restoreBackup`
+
+Restore a completed backup, overwriting all later changes and deleting the current snapshot. The VM restarts. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.restoreBackup({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', backupId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `backupId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## restoreSnapshot
+
+`managedApps.restoreSnapshot`
+
+Overwrite the disk and lose every change since the snapshot. The VM restarts and the snapshot is retained. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.restoreSnapshot({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## setUpVirtualMachine
+
+`managedApps.setUpVirtualMachine`
+
+Initialize a VM waiting for setup in the chosen data center. If installing an app, also follow its separate deploy action with managedApps.listActions. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.setUpVirtualMachine({
+	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { data_center_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data_center_id: number | string,
+  catalog_application_id?: number | string,
+  environment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## start
+
+`managedApps.start`
+
+Start the stopped app containers on a running VM. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.start({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', projectName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `projectName` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`managedApps.stop`
+
+Stop the app containers on a running VM. Files and volumes remain. Restarting the VM does not restart a stopped app. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.stop({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', projectName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `projectName` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## syncFirewalls
+
+`managedApps.syncFirewalls`
+
+Apply the rules of every enabled firewall to the VM. This can interrupt access. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.syncFirewalls({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## takeSnapshot
+
+`managedApps.takeSnapshot`
+
+Replace the current snapshot permanently. The new snapshot is kept for one day. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.takeSnapshot({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`managedApps.update`
+
+Pull the latest images and recreate the app containers on a running VM. This interrupts the app. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.managedApps.update({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', projectName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `projectName` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `virtual_machine_id` | `string \| number \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+

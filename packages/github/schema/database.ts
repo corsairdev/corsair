@@ -110,6 +110,13 @@ export const GithubIssue = z.object({
 	updatedAt: z.coerce.date().nullable().optional(),
 	closedAt: z.coerce.date().nullable().optional(),
 	deletedAt: z.coerce.date().nullable().optional(),
+	pullRequest: z.unknown().optional(),
+});
+
+// The branch a pull request comes from (head) and goes into (base): its name is how a branch is found back to its PR.
+const GithubPullRequestRef = z.object({
+	ref: z.string().optional(),
+	sha: z.string().optional(),
 });
 
 export const GithubPullRequest = z.object({
@@ -124,6 +131,8 @@ export const GithubPullRequest = z.object({
 	state: z.enum(['open', 'closed']),
 	locked: z.boolean().optional(),
 	title: z.string(),
+	head: GithubPullRequestRef.optional(),
+	base: GithubPullRequestRef.optional(),
 	user: GithubUser.optional(),
 	body: z.string().nullable().optional(),
 	createdAt: z.coerce.date().nullable().optional(),

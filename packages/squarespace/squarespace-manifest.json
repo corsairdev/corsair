@@ -1,0 +1,4997 @@
+{
+  "source": "https://developers.squarespace.com/commerce-apis/latest/schema-processor-version-version-latest.json",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "addresses.create",
+      "method": "POST",
+      "path": "/v1/contacts/{contactId}/address-book",
+      "tag": "Contacts",
+      "summary": "Create address book entry",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact's ID.",
+            "x-corsair-in": "path"
+          },
+          "address": {
+            "$ref": "ContactAddress"
+          },
+          "defaultShipping": {
+            "type": "boolean",
+            "description": "Whether this entry should be the default shipping address. If this is the only address book entry for the contact after creation, it becomes the default even when set to false."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactId", "address"]
+      },
+      "output": {
+        "$ref": "CreateAddressBookEntryResponse"
+      }
+    },
+    {
+      "id": "addresses.delete",
+      "method": "DELETE",
+      "path": "/v1/contacts/{contactId}/address-book/{addressBookEntryId}",
+      "tag": "Contacts",
+      "summary": "Delete address book entry",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact's ID.",
+            "x-corsair-in": "path"
+          },
+          "addressBookEntryId": {
+            "type": "string",
+            "description": "The address book entry's ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactId", "addressBookEntryId"]
+      }
+    },
+    {
+      "id": "addresses.get",
+      "method": "GET",
+      "path": "/v1/contacts/{contactId}/address-book/{addressBookEntryId}",
+      "tag": "Contacts",
+      "summary": "Get address book entry",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact's ID.",
+            "x-corsair-in": "path"
+          },
+          "addressBookEntryId": {
+            "type": "string",
+            "description": "The address book entry's ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactId", "addressBookEntryId"]
+      },
+      "output": {
+        "$ref": "GetAddressBookEntryResponse"
+      }
+    },
+    {
+      "id": "addresses.list",
+      "method": "GET",
+      "path": "/v1/contacts/{contactId}/address-book",
+      "tag": "Contacts",
+      "summary": "Get address book",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact's ID.",
+            "x-corsair-in": "path"
+          },
+          "pageSize": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer",
+            "default": 50,
+            "description": "number of contacts to retrieve per request",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "where next page of results begins. should be {pagination.nextPageCursor} from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactId"]
+      },
+      "output": {
+        "$ref": "GetAddressBookResponse"
+      }
+    },
+    {
+      "id": "addresses.update",
+      "method": "PUT",
+      "path": "/v1/contacts/{contactId}/address-book/{addressBookEntryId}",
+      "tag": "Contacts",
+      "summary": "Replace address book entry",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact's ID.",
+            "x-corsair-in": "path"
+          },
+          "addressBookEntryId": {
+            "type": "string",
+            "description": "The address book entry's ID.",
+            "x-corsair-in": "path"
+          },
+          "address": {
+            "$ref": "ContactAddress"
+          },
+          "defaultShipping": {
+            "type": "boolean",
+            "description": "Whether this entry should be the default shipping address. When updating the entry that is currently the default, changing this value from true to false has no effect."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactId", "addressBookEntryId", "address"]
+      },
+      "output": {
+        "$ref": "UpdateAddressBookEntryResponse"
+      }
+    },
+    {
+      "id": "analytics.listTransactionSummaries",
+      "method": "POST",
+      "path": "/v1/analytics/transaction-summaries",
+      "tag": "Analytics",
+      "summary": "Retrieve transaction summaries grouped by contact",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactIds": {
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Unique contactId"
+            }
+          },
+          "groupBy": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Field to group results by, should be a contactId",
+            "enum": ["contactId"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactIds", "groupBy"]
+      },
+      "output": {
+        "$ref": "RetrieveTransactionsSummariesResponse"
+      }
+    },
+    {
+      "id": "contacts.create",
+      "method": "POST",
+      "path": "/v1/contacts",
+      "tag": "Contacts",
+      "summary": "Create contact",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "Contact's first name"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Contact's last name"
+          },
+          "locale": {
+            "type": "string",
+            "description": "Contact's locale"
+          },
+          "primaryEmail": {
+            "$ref": "CreateEmail"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["firstName", "lastName", "locale", "primaryEmail"]
+      },
+      "output": {
+        "$ref": "CreateContactResponse"
+      }
+    },
+    {
+      "id": "contacts.delete",
+      "method": "DELETE",
+      "path": "/v1/contacts/{contactId}",
+      "tag": "Contacts",
+      "summary": "Delete contact",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact's ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactId"]
+      }
+    },
+    {
+      "id": "contacts.get",
+      "method": "GET",
+      "path": "/v1/contacts/{contactId}",
+      "tag": "Contacts",
+      "summary": "Get contact",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact's ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactId"]
+      },
+      "output": {
+        "$ref": "GetContactResponse"
+      }
+    },
+    {
+      "id": "contacts.list",
+      "method": "GET",
+      "path": "/v1/contacts",
+      "tag": "Contacts",
+      "summary": "List contacts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageSize": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer",
+            "default": 50,
+            "description": "number of contacts to retrieve per request",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "where next page of results begins. should be {pagination.nextPageCursor} from previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedGetContactsResponse"
+      }
+    },
+    {
+      "id": "contacts.query",
+      "method": "POST",
+      "path": "/v1/contacts/query",
+      "tag": "Contacts",
+      "summary": "Query contacts",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "acceptsMarketingWithDate": {
+            "$ref": "AcceptsMarketingWithDate"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The cursor for the next page of results. Use the value of `pagination.nextPageCursor` from the previous response."
+          },
+          "donationAmount": {
+            "$ref": "IntegerFilter"
+          },
+          "donationCount": {
+            "$ref": "IntegerFilter"
+          },
+          "firstDonationOn": {
+            "$ref": "DateFilter"
+          },
+          "firstOrderOn": {
+            "$ref": "DateFilter"
+          },
+          "lastDonationOn": {
+            "$ref": "DateFilter"
+          },
+          "lastOrderOn": {
+            "$ref": "DateFilter"
+          },
+          "orderAmount": {
+            "$ref": "IntegerFilter"
+          },
+          "orderCount": {
+            "$ref": "IntegerFilter"
+          },
+          "pageSize": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The number of contacts to return per request.",
+            "default": 50
+          },
+          "searchString": {
+            "type": "string",
+            "description": "Search string for Name and Email address"
+          },
+          "sortDirection": {
+            "type": "string",
+            "description": "Direction to sort results, ASCENDING or DESCENDING",
+            "enum": ["ASCENDING", "DESCENDING"]
+          },
+          "sortField": {
+            "type": "string",
+            "description": "Field to sort results by",
+            "enum": [
+              "ID",
+              "CREATED_ON",
+              "EMAIL",
+              "ACCEPTS_MARKETING_JOINED_ON",
+              "FIRST_NAME",
+              "LAST_NAME",
+              "ORDER_COUNT",
+              "LAST_ORDER_ON",
+              "ORDER_AMOUNT",
+              "DONATION_COUNT",
+              "LAST_DONATION_ON",
+              "DONATION_AMOUNT"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedQueryContactsResponse"
+      }
+    },
+    {
+      "id": "contacts.update",
+      "method": "PATCH",
+      "path": "/v1/contacts/{contactId}",
+      "tag": "Contacts",
+      "summary": "Update contact",
+      "request": "json",
+      "response": "json",
+      "bodyMediaType": "application/merge-patch+json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact's ID.",
+            "x-corsair-in": "path"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "The contact's first name."
+          },
+          "lastName": {
+            "type": "string",
+            "description": "The contact's last name."
+          },
+          "locale": {
+            "type": "string",
+            "description": "The contact's locale."
+          },
+          "primaryEmail": {
+            "$ref": "PatchEmail"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contactId"]
+      },
+      "output": {
+        "$ref": "PatchContactResponse"
+      }
+    },
+    {
+      "id": "discounts.create",
+      "method": "POST",
+      "path": "/v1/commerce/discounts",
+      "tag": "Discounts",
+      "summary": "Create discount",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "criteria": {
+            "oneOf": [
+              {
+                "$ref": "AnyOrderCriteria"
+              },
+              {
+                "$ref": "BuyXGetYCriteria"
+              },
+              {
+                "$ref": "CartTotalCriteria"
+              },
+              {
+                "$ref": "ProductCriteria"
+              }
+            ]
+          },
+          "isLimitedUses": {
+            "type": "boolean",
+            "description": "If true, the discount can only be used `maxUsesAllowed` times site-wide."
+          },
+          "isOncePerCustomer": {
+            "type": "boolean",
+            "description": "If true, a given customer can only use this discount once."
+          },
+          "maxUsesAllowed": {
+            "type": "integer",
+            "description": "Maximum site-wide redemptions. Required when isLimitedUses=true; null otherwise."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name for the discount."
+          },
+          "paymentPlanOptions": {
+            "$ref": "PaymentPlanOptions"
+          },
+          "subscriptionOptions": {
+            "$ref": "SubscriptionOptions"
+          },
+          "template": {
+            "oneOf": [
+              {
+                "$ref": "BuyXGetYFixedAmountTemplate"
+              },
+              {
+                "$ref": "BuyXGetYPercentageTemplate"
+              },
+              {
+                "$ref": "FixedAmountTemplate"
+              },
+              {
+                "$ref": "FreeShippingTemplate"
+              },
+              {
+                "$ref": "PercentageTemplate"
+              }
+            ]
+          },
+          "trigger": {
+            "oneOf": [
+              {
+                "$ref": "AutoTrigger"
+              },
+              {
+                "$ref": "PromoCodeTrigger"
+              }
+            ]
+          },
+          "validFrom": {
+            "type": "string",
+            "description": "When the discount becomes active."
+          },
+          "validTo": {
+            "type": "string",
+            "description": "When the discount expires. Null = no expiry."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["criteria", "name", "template", "trigger", "validFrom"]
+      },
+      "output": {
+        "$ref": "DiscountResponse"
+      }
+    },
+    {
+      "id": "discounts.delete",
+      "method": "DELETE",
+      "path": "/v1/commerce/discounts/{discountId}",
+      "tag": "Discounts",
+      "summary": "Delete discount",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "discountId": {
+            "type": "string",
+            "description": "The discount's ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["discountId"]
+      }
+    },
+    {
+      "id": "discounts.get",
+      "method": "GET",
+      "path": "/v1/commerce/discounts/{discountId}",
+      "tag": "Discounts",
+      "summary": "Get discount",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "discountId": {
+            "type": "string",
+            "description": "The discount's ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["discountId"]
+      },
+      "output": {
+        "$ref": "DiscountResponse"
+      }
+    },
+    {
+      "id": "discounts.list",
+      "method": "GET",
+      "path": "/v1/commerce/discounts",
+      "tag": "Discounts",
+      "summary": "List discounts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sortBy": {
+            "type": "string",
+            "default": "CREATED_ON",
+            "enum": ["CREATED_ON", "PROMO_CODE", "USES_COUNT"],
+            "description": "Sort field for the result set.",
+            "x-corsair-in": "query"
+          },
+          "sortDirection": {
+            "type": "string",
+            "default": "DESCENDING",
+            "enum": ["ASCENDING", "DESCENDING"],
+            "description": "Sort direction.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Free-text search across a discount's name and promo code.",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "default": "ALL",
+            "enum": ["ALL", "ACTIVE", "EXPIRED", "SCHEDULED"],
+            "description": "Filter by discount lifecycle status.",
+            "x-corsair-in": "query"
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["ANY_ORDER", "CART_TOTAL", "PRODUCT", "BUY_X_GET_Y"]
+            },
+            "description": "Filter by one or more criteria types (comma-separated). When omitted, defaults to all allowable values.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "template": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "FIXED_AMOUNT",
+                "PERCENTAGE",
+                "BUY_X_GET_Y_FIXED_AMOUNT",
+                "BUY_X_GET_Y_PERCENTAGE",
+                "FREE_SHIPPING"
+              ]
+            },
+            "description": "Filter by one or more template types (comma-separated). When omitted, defaults to all allowable values.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "trigger": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["AUTO", "CODE"]
+            },
+            "enum": ["AUTO", "CODE"],
+            "description": "Filter by one or more trigger types (comma-separated): AUTO (auto-applied) or CODE (promo code). When omitted, or when all allowable values are supplied, defaults to all allowable values.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "limitedUseOnly": {
+            "type": "boolean",
+            "default": false,
+            "description": "When true, only discounts with limited-use semantics (per product rules) are returned.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "default": 0,
+            "description": "Zero-based offset into the result set. Must be non-negative. Default 0.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "default": 50,
+            "description": "Page size (1–1000; default 50).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedDiscountListResponse"
+      }
+    },
+    {
+      "id": "discounts.update",
+      "method": "PUT",
+      "path": "/v1/commerce/discounts/{discountId}",
+      "tag": "Discounts",
+      "summary": "Update discount",
+      "request": "json",
+      "response": "json",
+      "serverSetFields": [
+        "id",
+        "lastRedeemedAt",
+        "numberOfUses",
+        "status",
+        "websiteId"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "discountId": {
+            "type": "string",
+            "description": "The discount's unique identifier.",
+            "x-corsair-in": "path"
+          },
+          "criteria": {
+            "oneOf": [
+              {
+                "$ref": "AnyOrderCriteria"
+              },
+              {
+                "$ref": "BuyXGetYCriteria"
+              },
+              {
+                "$ref": "CartTotalCriteria"
+              },
+              {
+                "$ref": "ProductCriteria"
+              }
+            ]
+          },
+          "isLimitedUses": {
+            "type": "boolean",
+            "description": "If true, the discount can only be used `maxUsesAllowed` times site-wide."
+          },
+          "isOncePerCustomer": {
+            "type": "boolean",
+            "description": "If true, a given customer can only use this discount once."
+          },
+          "maxUsesAllowed": {
+            "type": "integer",
+            "description": "Maximum site-wide redemptions. Required when isLimitedUses=true; null otherwise."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name for the discount."
+          },
+          "paymentPlanOptions": {
+            "$ref": "PaymentPlanOptions"
+          },
+          "subscriptionOptions": {
+            "$ref": "SubscriptionOptions"
+          },
+          "template": {
+            "oneOf": [
+              {
+                "$ref": "BuyXGetYFixedAmountTemplate"
+              },
+              {
+                "$ref": "BuyXGetYPercentageTemplate"
+              },
+              {
+                "$ref": "FixedAmountTemplate"
+              },
+              {
+                "$ref": "FreeShippingTemplate"
+              },
+              {
+                "$ref": "PercentageTemplate"
+              }
+            ]
+          },
+          "trigger": {
+            "oneOf": [
+              {
+                "$ref": "AutoTrigger"
+              },
+              {
+                "$ref": "PromoCodeTrigger"
+              }
+            ]
+          },
+          "validFrom": {
+            "type": "string",
+            "description": "When the discount becomes active."
+          },
+          "validTo": {
+            "type": "string",
+            "description": "When the discount expires. Null = no expiry."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "discountId",
+          "criteria",
+          "name",
+          "template",
+          "trigger",
+          "validFrom"
+        ]
+      },
+      "output": {
+        "$ref": "DiscountResponse"
+      }
+    },
+    {
+      "id": "fulfillmentOptions.list",
+      "method": "GET",
+      "path": "/v1/fulfillments/fulfillment-options",
+      "tag": "Discounts",
+      "summary": "Get fulfillment options",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FulfillmentOptionsList"
+      }
+    },
+    {
+      "id": "inventory.adjust",
+      "method": "POST",
+      "path": "/1.0/commerce/inventory/adjustments",
+      "tag": "Inventory",
+      "summary": "Adjust stock quantities",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Required for idempotent requests. Refer to the idempotency key guide for requirements.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "decrementOperations": {
+            "type": "array",
+            "description": "Optional; array of objects. Subtracts stock quantity for InventoryItems.",
+            "items": {
+              "$ref": "InventoryQuantityExpression"
+            }
+          },
+          "incrementOperations": {
+            "type": "array",
+            "description": "Optional; array of objects. Increments stock quantity for InventoryItems.",
+            "items": {
+              "$ref": "InventoryQuantityExpression"
+            }
+          },
+          "setFiniteOperations": {
+            "type": "array",
+            "description": "Optional; array of objects. Sets the exact stock quantity for InventoryItems.",
+            "items": {
+              "$ref": "InventoryQuantityExpression"
+            }
+          },
+          "setUnlimitedOperations": {
+            "type": "array",
+            "description": "Optional; array of InventoryItem ids. Marks stock quantity as \"unlimited\" for the given InventoryItems.",
+            "items": {
+              "type": "string",
+              "description": "Optional; array of InventoryItem ids. Marks stock quantity as \"unlimited\" for the given InventoryItems."
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["idempotencyKey"]
+      }
+    },
+    {
+      "id": "inventory.get",
+      "method": "GET",
+      "path": "/1.0/commerce/inventory/{variantIdCsvs}",
+      "tag": "Inventory",
+      "summary": "Get inventory",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "variantIdCsvs": {
+            "type": "string",
+            "description": "Specifies the InventoryItems to retrieve. Multiple InventoryItems can be retrieved by providing a comma-separated list: {id1},{id2}..., though the same sequence is not guaranteed in the response.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["variantIdCsvs"]
+      },
+      "output": {
+        "$ref": "InventoryItemListResponse"
+      }
+    },
+    {
+      "id": "inventory.list",
+      "method": "GET",
+      "path": "/1.0/commerce/inventory",
+      "tag": "Inventory",
+      "summary": "List inventory",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. If not present or empty, the endpoint returns up to 50 InventoryItems.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedInventoryItemListResponse"
+      }
+    },
+    {
+      "id": "orders.create",
+      "method": "POST",
+      "path": "/1.0/commerce/orders",
+      "tag": "Orders",
+      "summary": "Create order",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Idempotency key to prevent duplicate order creation.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "billingAddress": {
+            "$ref": "AddressRequest"
+          },
+          "channelName": {
+            "maxLength": 30,
+            "type": "string",
+            "description": "Name of third-party sales channel."
+          },
+          "createdOn": {
+            "type": "string",
+            "description": "ISO 8601 UTC date and time string. Represents the date and time when the order was placed through the third-party sales channel."
+          },
+          "customerEmail": {
+            "type": "string",
+            "description": "Email address provided at checkout on the third-party sales channel."
+          },
+          "discountLines": {
+            "type": "array",
+            "description": "Array of discount line items. Describes the promotions redeemed during checkout.",
+            "items": {
+              "$ref": "CreateDiscountLineRequest"
+            }
+          },
+          "discountTotal": {
+            "$ref": "MonetaryAmount"
+          },
+          "externalOrderReference": {
+            "maxLength": 200,
+            "type": "string",
+            "description": "Order reference identifier used by the third-party sales channel."
+          },
+          "fulfilledOn": {
+            "type": "string",
+            "description": "ISO 8601 UTC date and time string. Represents the moment the order was fulfilled. Required if fulfillmentStatus is FULFILLED."
+          },
+          "fulfillmentStatus": {
+            "$ref": "OrderCreateFulfillmentStatus"
+          },
+          "fulfillments": {
+            "type": "array",
+            "description": "Array of shipping fulfillments; up to 100 entries. Describes shipment information for the order.",
+            "items": {
+              "$ref": "CreateOrderShipmentRequest"
+            }
+          },
+          "grandTotal": {
+            "$ref": "MonetaryAmount"
+          },
+          "inventoryBehavior": {
+            "$ref": "CreateOrderInventoryBehavior"
+          },
+          "lineItems": {
+            "type": "array",
+            "description": "Array of purchased line items; cannot be empty.",
+            "items": {
+              "$ref": "CreateLineItemRequest"
+            }
+          },
+          "priceTaxInterpretation": {
+            "$ref": "TaxInterpretation"
+          },
+          "shippingAddress": {
+            "$ref": "AddressRequest"
+          },
+          "shippingLines": {
+            "type": "array",
+            "description": "Array of shipping line items. Describes the shipping options chosen at checkout. Currently accepts only one shipping entry.",
+            "items": {
+              "$ref": "CreateShippingLineRequest"
+            }
+          },
+          "shippingTotal": {
+            "$ref": "MonetaryAmount"
+          },
+          "shopperFulfillmentNotificationBehavior": {
+            "$ref": "ShopperFulfillmentNotificationBehavior"
+          },
+          "subtotal": {
+            "$ref": "MonetaryAmount"
+          },
+          "taxTotal": {
+            "$ref": "MonetaryAmount"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "channelName",
+          "createdOn",
+          "externalOrderReference",
+          "fulfillments",
+          "grandTotal",
+          "lineItems",
+          "priceTaxInterpretation",
+          "idempotencyKey"
+        ]
+      },
+      "output": {
+        "$ref": "Order"
+      }
+    },
+    {
+      "id": "orders.fulfill",
+      "method": "POST",
+      "path": "/1.0/commerce/orders/{id}/fulfillments",
+      "tag": "Orders",
+      "summary": "Fulfill order",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Specifies the Order to update.",
+            "x-corsair-in": "path"
+          },
+          "shipments": {
+            "type": "array",
+            "description": "Array of shipment data.",
+            "items": {
+              "$ref": "CreateOrderShipmentRequest"
+            }
+          },
+          "shouldSendNotification": {
+            "type": "boolean",
+            "description": "Indicates whether the customer should receive an email notification about the added shipments."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "orders.get",
+      "method": "GET",
+      "path": "/1.0/commerce/orders/{id}",
+      "tag": "Orders",
+      "summary": "Get order",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Specifies the Order to retrieve.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Order"
+      }
+    },
+    {
+      "id": "orders.list",
+      "method": "GET",
+      "path": "/1.0/commerce/orders",
+      "tag": "Orders",
+      "summary": "List orders",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "description": "Used to filter Orders by Customer ID.",
+            "x-corsair-in": "query"
+          },
+          "modifiedAfter": {
+            "type": "string",
+            "description": "Time-boxes the request to Orders that were modified after a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). Required when modifiedBefore is passed; cannot be used with cursor.",
+            "x-corsair-in": "query"
+          },
+          "modifiedBefore": {
+            "type": "string",
+            "description": "Time-boxes the request to Orders that were modified before a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ). Required when modifiedAfter is passed; cannot be used with cursor.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. Cannot be used with other parameters.",
+            "x-corsair-in": "query"
+          },
+          "fulfillmentStatus": {
+            "type": "string",
+            "description": "Used to filter Orders by fulfillment status. Values may be PENDING, FULFILLED, or CANCELED.",
+            "x-corsair-in": "query"
+          },
+          "paymentStates": {
+            "type": "string",
+            "description": "Used to filter Orders by payment state. Accepts a comma-separated list of values. Possible values are: NOT_CHARGED, AUTHORIZED, PAID, REFUNDED, PENDING, FAILED, REFUND_PENDING, REFUND_FAILED, PARTIALLY_PAID. If not specified, defaults to NOT_CHARGED, AUTHORIZED, PAID, and REFUNDED.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "OrderListResponse"
+      }
+    },
+    {
+      "id": "productImages.delete",
+      "method": "DELETE",
+      "path": "/v2/commerce/products/{productId}/images/{imageId}",
+      "tag": "Products",
+      "summary": "Delete one product image",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "imageId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId", "imageId"]
+      }
+    },
+    {
+      "id": "productImages.getStatus",
+      "method": "GET",
+      "path": "/v2/commerce/products/{productId}/images/{imageId}/status",
+      "tag": "Products",
+      "summary": "Get image processing status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "imageId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId", "imageId"]
+      },
+      "output": {
+        "$ref": "ProductImageProcessingStatus"
+      }
+    },
+    {
+      "id": "productImages.reorder",
+      "method": "POST",
+      "path": "/v2/commerce/products/{productId}/images/{imageId}/order",
+      "tag": "Products",
+      "summary": "Update product image order",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "imageId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "afterImageId": {
+            "$ref": "ChangeString"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId", "imageId"]
+      }
+    },
+    {
+      "id": "productImages.update",
+      "method": "POST",
+      "path": "/v2/commerce/products/{productId}/images/{imageId}",
+      "tag": "Products",
+      "summary": "Update product image",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "imageId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "altText": {
+            "$ref": "ChangeString"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId", "imageId"]
+      },
+      "output": {
+        "$ref": "ProductImage"
+      }
+    },
+    {
+      "id": "productImages.upload",
+      "method": "POST",
+      "path": "/v2/commerce/products/{productId}/images",
+      "tag": "Products",
+      "summary": "Upload product image",
+      "request": "multipart",
+      "response": "json",
+      "maxUploadBytes": 20000000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "JPEG, PNG or GIF image up to 20 MB."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId", "file"]
+      },
+      "output": {
+        "$ref": "UploadProductImageResponse"
+      }
+    },
+    {
+      "id": "products.create",
+      "method": "POST",
+      "path": "/v2/commerce/products",
+      "tag": "Products",
+      "summary": "Create product",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "storePageId": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string"
+          },
+          "urlSlug": {
+            "type": "string"
+          },
+          "variants": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "CreateGiftCardProductVariantRequest"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "CreatePhysicalProductVariantRequest"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "CreateServiceProductVariantRequest"
+                }
+              }
+            ]
+          },
+          "variantAttributes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "ProductV2"
+      }
+    },
+    {
+      "id": "products.delete",
+      "method": "DELETE",
+      "path": "/v2/commerce/products/{productId}",
+      "tag": "Products",
+      "summary": "Delete specified product",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId"]
+      }
+    },
+    {
+      "id": "products.get",
+      "method": "GET",
+      "path": "/v2/commerce/products/{productIdCsvs}",
+      "tag": "Products",
+      "summary": "Get products",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productIdCsvs": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productIdCsvs"]
+      },
+      "output": {
+        "$ref": "ProductListResponseV2"
+      }
+    },
+    {
+      "id": "products.list",
+      "method": "GET",
+      "path": "/v2/commerce/products",
+      "tag": "Products",
+      "summary": "List products",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "modifiedAfter": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "modifiedBefore": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "query": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedProductListResponseV2"
+      }
+    },
+    {
+      "id": "products.update",
+      "method": "POST",
+      "path": "/v2/commerce/products/{productId}",
+      "tag": "Products",
+      "summary": "Update product",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "description": {
+            "$ref": "ChangeString"
+          },
+          "isVisible": {
+            "$ref": "ChangeBoolean"
+          },
+          "name": {
+            "$ref": "ChangeString"
+          },
+          "pricing": {
+            "$ref": "ChangeUpdateProductPricing"
+          },
+          "productAttributeNames": {
+            "$ref": "ChangeListString"
+          },
+          "seoData": {
+            "$ref": "ChangeSeoOptions"
+          },
+          "tags": {
+            "$ref": "ChangeListString"
+          },
+          "urlSlug": {
+            "$ref": "ChangeString"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId"]
+      },
+      "output": {
+        "$ref": "ProductV2"
+      }
+    },
+    {
+      "id": "profiles.get",
+      "method": "GET",
+      "path": "/1.0/profiles/{profileIdCsvs}",
+      "tag": "Profiles",
+      "summary": "Get profiles",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profileIdCsvs": {
+            "type": "string",
+            "description": "Specifies the profiles to retrieve. Multiple Profiles can be retrieved by providing a comma-separated list of profile ids.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["profileIdCsvs"]
+      },
+      "output": {
+        "$ref": "ProfileListResponse"
+      }
+    },
+    {
+      "id": "profiles.list",
+      "method": "GET",
+      "path": "/1.0/profiles",
+      "tag": "Profiles",
+      "summary": "List profiles",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sortDirection": {
+            "type": "string",
+            "description": "Identifies the sort direction of the result list; asc for ascending or dsc for descending. If not specified, the returned list is in descending order.",
+            "x-corsair-in": "query"
+          },
+          "sortField": {
+            "type": "string",
+            "description": "Identifies the sort field of the result list. Values include: createdOn, id, email, or lastName. If not specified, the returned list is sorted by id.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "string",
+            "description": "Semicolon separated list used to filter profile results. Values include: isCustomer and/or hasAccount, or email. The email filter cannot be used with isCustomer or hasAccount.",
+            "x-corsair-in": "query"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email address filter (URL-encoded, case insensitive).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response. Cannot be used with other parameters.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedProfileListResponse"
+      }
+    },
+    {
+      "id": "storePages.list",
+      "method": "GET",
+      "path": "/1.0/commerce/store_pages",
+      "tag": "Websites",
+      "summary": "List store pages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedStorePagesResponse"
+      }
+    },
+    {
+      "id": "transactions.get",
+      "method": "GET",
+      "path": "/1.0/commerce/transactions/{documentIds}",
+      "tag": "Transactions",
+      "summary": "Get transactions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "documentIds": {
+            "type": "string",
+            "description": "Specifies the Documents to retrieve. Multiple Documents can be retrieved by providing a comma-separated list of Document ids.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["documentIds"]
+      },
+      "output": {
+        "$ref": "TransactionListResponse"
+      }
+    },
+    {
+      "id": "transactions.list",
+      "method": "GET",
+      "path": "/1.0/commerce/transactions",
+      "tag": "Transactions",
+      "summary": "List transactions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "Identifies where the next page of results should begin. Should be the value of pagination.nextPageCursor from a previous response.",
+            "x-corsair-in": "query"
+          },
+          "modifiedAfter": {
+            "type": "string",
+            "description": "Time-boxes the request to Documents that were modified after a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ).",
+            "x-corsair-in": "query"
+          },
+          "modifiedBefore": {
+            "type": "string",
+            "description": "Time-boxes the request to Documents that were modified before a given ISO 8601 UTC date and time string (YYYY-MM-DDThh:mm:ss.sZ).",
+            "x-corsair-in": "query"
+          },
+          "orderId": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PaginatedTransactionListResponse"
+      }
+    },
+    {
+      "id": "variants.associateImage",
+      "method": "POST",
+      "path": "/v2/commerce/products/{productId}/variants/{variantId}/image",
+      "tag": "Products",
+      "summary": "Associate variant image",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "variantId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "imageId": {
+            "$ref": "ChangeString"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId", "variantId", "imageId"]
+      }
+    },
+    {
+      "id": "variants.create",
+      "method": "POST",
+      "path": "/v2/commerce/products/{productId}/variants",
+      "tag": "Products",
+      "summary": "Create product variant",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "description": "Specifies attribute-value pairs for the variant. 100 char limit per key and per value with no more than six key-value pairs. Supported for PHYSICAL products only."
+            },
+            "description": "Specifies attribute-value pairs for the variant. 100 char limit per key and per value with no more than six key-value pairs. Supported for PHYSICAL products only."
+          },
+          "gtin": {
+            "type": "string",
+            "description": "Global Trade Item Number (GTIN). Optional. Must be 8, 12, 13, or 14 numeric digits. Whitespace, hyphens, and underscores are stripped before validation. Supported for PHYSICAL products only."
+          },
+          "mpn": {
+            "type": "string",
+            "description": "Manufacturer Part Number (MPN). Optional. Must be alphanumeric and 70 characters or fewer. Whitespace, hyphens, and underscores are stripped before validation. Supported for PHYSICAL products only."
+          },
+          "pricing": {
+            "$ref": "ProductPricing"
+          },
+          "shippingMeasurements": {
+            "$ref": "ProductMeasurements"
+          },
+          "sku": {
+            "maxLength": 60,
+            "type": "string",
+            "description": "Merchant-defined code that identifies the product variant. Value must be unique among variants. Leading and trailing whitespace is removed."
+          },
+          "stock": {
+            "$ref": "ProductStock"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId", "pricing", "sku"]
+      },
+      "output": {
+        "$ref": "ProductVariantV2"
+      }
+    },
+    {
+      "id": "variants.delete",
+      "method": "DELETE",
+      "path": "/v2/commerce/products/{productId}/variants/{variantId}",
+      "tag": "Products",
+      "summary": "Delete one product variant",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "variantId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId", "variantId"]
+      }
+    },
+    {
+      "id": "variants.update",
+      "method": "POST",
+      "path": "/v2/commerce/products/{productId}/variants/{variantId}",
+      "tag": "Products",
+      "summary": "Update product variant",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "variantId": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "attributes": {
+            "$ref": "ChangeMapStringString"
+          },
+          "gtin": {
+            "$ref": "ChangeString"
+          },
+          "mpn": {
+            "$ref": "ChangeString"
+          },
+          "pricing": {
+            "$ref": "ChangeUpdateProductPricing"
+          },
+          "shippingMeasurements": {
+            "$ref": "ChangeUpdateProductMeasurements"
+          },
+          "sku": {
+            "$ref": "ChangeString"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["productId", "variantId"]
+      },
+      "output": {
+        "$ref": "ProductVariantV2"
+      }
+    },
+    {
+      "id": "websites.get",
+      "method": "GET",
+      "path": "/1.0/authorization/website",
+      "tag": "Websites",
+      "summary": "Retrieves basic details about the website that owns the provided API key or OAuth token",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "WebsiteProfile"
+      }
+    }
+  ],
+  "definitions": {
+    "AcceptsMarketing": {
+      "type": "object",
+      "properties": {
+        "acceptsMarketing": {
+          "type": "boolean",
+          "description": "Whether the contact accepts marketing email."
+        },
+        "joinedOn": {
+          "type": "string",
+          "description": "The date and time the contact was added to the marketing list.The value returned in the creation response is a near-real-time estimate; the Get Contact endpoint should be used to verify the exact persisted timestamp."
+        },
+        "leftOn": {
+          "type": "string",
+          "description": "The date and time the contact left Marketing list"
+        }
+      },
+      "description": "Marketing subscription state for the contact's email."
+    },
+    "AcceptsMarketingWithDate": {
+      "type": "object",
+      "properties": {
+        "acceptsMarketing": {
+          "type": "boolean",
+          "description": "If contact's email accepts marketing"
+        },
+        "joinedOn": {
+          "$ref": "DateFilter"
+        }
+      },
+      "description": "Contact's marketing settings with joined on date"
+    },
+    "Address": {
+      "type": "object",
+      "properties": {
+        "address1": {
+          "type": "string",
+          "description": "Primary street address"
+        },
+        "address2": {
+          "type": "string",
+          "description": "Secondary address line"
+        },
+        "city": {
+          "type": "string",
+          "description": "City"
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country code"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name"
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number"
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "Postal or ZIP code"
+        },
+        "state": {
+          "type": "string",
+          "description": "State or province"
+        }
+      },
+      "description": "Customer's shipping address provided at checkout or, for recurring subscription orders, the customer's current mailing address."
+    },
+    "AddressBook": {
+      "type": "object",
+      "properties": {
+        "addressBookEntries": {
+          "type": "array",
+          "description": "List of Address Book Entries",
+          "items": {
+            "$ref": "AddressBookEntry"
+          }
+        },
+        "defaultShippingAddressId": {
+          "type": "string",
+          "description": "The id of the address book entry that is the default shipping address."
+        }
+      },
+      "description": "Address settings for a contact. When there is at least one address book entry, exactly one is the default shipping address; default shipping address is always returned on the first page of paginated results)."
+    },
+    "AddressBookEntry": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "$ref": "ContactAddress"
+        },
+        "defaultShipping": {
+          "type": "boolean",
+          "description": "Whether this entry is the current default shipping address. When the contact has any address book entries, exactly one entry has this value set to true."
+        },
+        "id": {
+          "type": "string",
+          "description": "The address book entry's ID.",
+          "readOnly": true
+        }
+      },
+      "description": "An address book entry for a contact."
+    },
+    "AddressRequest": {
+      "type": "object",
+      "properties": {
+        "address1": {
+          "type": "string"
+        },
+        "address2": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "countryCode": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "description": "Customer's shipping address."
+    },
+    "AnyOrderCriteria": {
+      "type": "object",
+      "description": "Discount applies to any order. No additional conditions.",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "AutoTrigger": {
+      "type": "object",
+      "description": "Trigger for a discount that is automatically applied; no promo code required.",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "BuyXGetYCriteria": {
+      "required": [
+        "eligibleForDiscountQuantity",
+        "requiredFullPriceQuantity",
+        "type"
+      ],
+      "type": "object",
+      "description": "Discount applies when the cart contains a required quantity of qualifying items (buy side), granting a discount on a quantity of eligible items (reward side).",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "criteriaAppliesTo": {
+          "type": "string",
+          "description": "Specifies the possible targets for a BuyXGetYCriteria buy-side.",
+          "enum": ["PRODUCT"]
+        },
+        "criteriaProductIds": {
+          "type": "array",
+          "description": "Product ids the cart must contain. Required if criteriaAppliesTo=PRODUCT.",
+          "items": {
+            "type": "string",
+            "description": "Product ids the cart must contain. Required if criteriaAppliesTo=PRODUCT."
+          }
+        },
+        "eligibleForDiscountQuantity": {
+          "minimum": 1,
+          "type": "integer",
+          "description": "Quantity of eligible items the discount applies to."
+        },
+        "requiredFullPriceQuantity": {
+          "minimum": 1,
+          "type": "integer",
+          "description": "Quantity of qualifying items required at full price."
+        },
+        "rewardAppliesTo": {
+          "type": "string",
+          "description": "Specifies the possible targets for a BuyXGetYCriteria reward-side.",
+          "enum": ["PRODUCT"]
+        },
+        "rewardProductIds": {
+          "type": "array",
+          "description": "Product ids eligible for the reward. Required if rewardAppliesTo=PRODUCT.",
+          "items": {
+            "type": "string",
+            "description": "Product ids eligible for the reward. Required if rewardAppliesTo=PRODUCT."
+          }
+        }
+      }
+    },
+    "BuyXGetYFixedAmountTemplate": {
+      "required": ["discountAmount", "type"],
+      "type": "object",
+      "description": "Apply a fixed monetary amount off each reward item in a BUY_X_GET_Y discount.",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "discountAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "maxApplicationsPerCart": {
+          "minimum": 0,
+          "type": "integer",
+          "description": "Caps how many times the discount can be applied per cart. 0 means unlimited."
+        }
+      }
+    },
+    "BuyXGetYPercentageTemplate": {
+      "required": ["discountPercentage", "type"],
+      "type": "object",
+      "description": "Apply a percentage discount off each reward item in a BUY_X_GET_Y discount.",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "discountPercentage": {
+          "maximum": 100,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "description": "Percentage to subtract from each reward item. Range (0, 100]."
+        },
+        "maxApplicationsPerCart": {
+          "minimum": 0,
+          "type": "integer",
+          "description": "Caps how many times the discount can be applied per cart. 0 means unlimited."
+        }
+      }
+    },
+    "CarrierService": {
+      "required": ["description", "name"],
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "Human-readable carrier service name."
+        },
+        "name": {
+          "type": "string",
+          "description": "Carrier service identifier."
+        }
+      },
+      "description": "Carrier service identifier and display name."
+    },
+    "CartTotalCriteria": {
+      "required": ["minimumCartTotal", "type"],
+      "type": "object",
+      "description": "Discount applies when the cart total meets or exceeds a minimum.",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "minimumCartTotal": {
+          "$ref": "MonetaryAmount"
+        }
+      }
+    },
+    "ChangeBoolean": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ChangeListString": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Optional; list of event topics that trigger a webhook notification. Possible values include: extension.uninstall, order.create, order.update."
+    },
+    "ChangeMapStringString": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Specifies attribute-value pairs for the variant. Supported for PHYSICAL products only."
+    },
+    "ChangeMonetaryAmount": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "$ref": "MonetaryAmount"
+        }
+      }
+    },
+    "ChangeProductDimensions": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "$ref": "ProductDimensions"
+        }
+      }
+    },
+    "ChangeProductWeight": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "$ref": "ProductWeight"
+        }
+      }
+    },
+    "ChangeSeoOptions": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "$ref": "SeoOptions"
+        }
+      },
+      "description": "Options for search engine optimization."
+    },
+    "ChangeString": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "description": "Optional; HTTPS URL to receive webhook notifications."
+    },
+    "ChangeUpdateProductMeasurements": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "$ref": "UpdateProductMeasurements"
+        }
+      },
+      "description": "Measurements of the variant when it's shipped. Supported for PHYSICAL products only."
+    },
+    "ChangeUpdateProductPricing": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "value": {
+          "$ref": "UpdateProductPricing"
+        }
+      },
+      "description": "Pricing data for the product."
+    },
+    "Contact": {
+      "type": "object",
+      "properties": {
+        "createdOn": {
+          "type": "string",
+          "description": "The date and time when the contact was created.",
+          "readOnly": true
+        },
+        "defaultShippingAddress": {
+          "$ref": "AddressBookEntry"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The contact's first name."
+        },
+        "id": {
+          "type": "string",
+          "description": "The contact's ID.",
+          "readOnly": true
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The contact's last name."
+        },
+        "locale": {
+          "type": "string",
+          "description": "The contact's locale."
+        },
+        "primaryEmail": {
+          "$ref": "Email"
+        }
+      },
+      "description": "A contact."
+    },
+    "ContactAddress": {
+      "required": ["countryCode"],
+      "type": "object",
+      "properties": {
+        "city": {
+          "type": "string",
+          "description": "Address' city"
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "ISO 3166 alpha-2 country code string.",
+          "enum": [
+            "AF",
+            "AX",
+            "AL",
+            "DZ",
+            "AS",
+            "AD",
+            "AO",
+            "AI",
+            "AQ",
+            "AG",
+            "AR",
+            "AM",
+            "AW",
+            "AU",
+            "AT",
+            "AZ",
+            "BS",
+            "BH",
+            "BD",
+            "BB",
+            "BY",
+            "BE",
+            "BZ",
+            "BJ",
+            "BM",
+            "BT",
+            "BO",
+            "BA",
+            "BW",
+            "BV",
+            "BR",
+            "IO",
+            "BN",
+            "BG",
+            "BF",
+            "BI",
+            "BQ",
+            "KH",
+            "CM",
+            "CA",
+            "CV",
+            "KY",
+            "CF",
+            "TD",
+            "CL",
+            "CN",
+            "CX",
+            "CC",
+            "CO",
+            "KM",
+            "CG",
+            "CD",
+            "CK",
+            "CR",
+            "CI",
+            "CW",
+            "HR",
+            "CU",
+            "CY",
+            "CZ",
+            "DK",
+            "DJ",
+            "DM",
+            "DO",
+            "EC",
+            "EG",
+            "SV",
+            "GQ",
+            "ER",
+            "EE",
+            "ET",
+            "FK",
+            "FO",
+            "FJ",
+            "FI",
+            "FR",
+            "GF",
+            "PF",
+            "TF",
+            "GA",
+            "GM",
+            "GE",
+            "DE",
+            "GH",
+            "GI",
+            "GR",
+            "GL",
+            "GD",
+            "GP",
+            "GU",
+            "GT",
+            "GG",
+            "GN",
+            "GW",
+            "GY",
+            "HT",
+            "HM",
+            "VA",
+            "HN",
+            "HK",
+            "HU",
+            "IS",
+            "IN",
+            "ID",
+            "IR",
+            "IQ",
+            "IE",
+            "IM",
+            "IL",
+            "IT",
+            "JM",
+            "JP",
+            "JE",
+            "JO",
+            "KZ",
+            "KE",
+            "KI",
+            "XK",
+            "KP",
+            "KR",
+            "KW",
+            "KG",
+            "LA",
+            "LV",
+            "LB",
+            "LS",
+            "LR",
+            "LY",
+            "LI",
+            "LT",
+            "LU",
+            "MO",
+            "MF",
+            "MK",
+            "MG",
+            "MW",
+            "MY",
+            "MV",
+            "ML",
+            "MT",
+            "MH",
+            "MQ",
+            "MR",
+            "MU",
+            "YT",
+            "MX",
+            "FM",
+            "MD",
+            "MC",
+            "MN",
+            "ME",
+            "MS",
+            "MA",
+            "MZ",
+            "MM",
+            "NA",
+            "NR",
+            "NP",
+            "NL",
+            "AN",
+            "NC",
+            "NZ",
+            "NI",
+            "NE",
+            "NG",
+            "NU",
+            "NF",
+            "MP",
+            "NO",
+            "OM",
+            "PK",
+            "PW",
+            "PS",
+            "PA",
+            "PG",
+            "PY",
+            "PE",
+            "PH",
+            "PN",
+            "PL",
+            "PT",
+            "PR",
+            "QA",
+            "RE",
+            "RO",
+            "RU",
+            "RW",
+            "BL",
+            "SH",
+            "KN",
+            "LC",
+            "PM",
+            "VC",
+            "WS",
+            "SM",
+            "ST",
+            "SA",
+            "SN",
+            "RS",
+            "SC",
+            "SL",
+            "SG",
+            "SK",
+            "SI",
+            "SB",
+            "SO",
+            "SX",
+            "ZA",
+            "GS",
+            "ES",
+            "LK",
+            "SD",
+            "SR",
+            "SJ",
+            "SS",
+            "SZ",
+            "SY",
+            "SE",
+            "CH",
+            "TW",
+            "TJ",
+            "TZ",
+            "TH",
+            "TL",
+            "TG",
+            "TK",
+            "TO",
+            "TT",
+            "TN",
+            "TR",
+            "TM",
+            "TC",
+            "TV",
+            "UG",
+            "UA",
+            "AE",
+            "GB",
+            "US",
+            "UM",
+            "UY",
+            "UZ",
+            "VU",
+            "VE",
+            "VN",
+            "VG",
+            "VI",
+            "WF",
+            "EH",
+            "YE",
+            "ZM",
+            "ZW"
+          ]
+        },
+        "firstName": {
+          "type": "string",
+          "description": "Contact's first name"
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Contact's last name"
+        },
+        "line1": {
+          "type": "string",
+          "description": "First line of address"
+        },
+        "line2": {
+          "type": "string",
+          "description": "Second line of address"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Contact's phone number"
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "zip/postal code"
+        },
+        "region": {
+          "type": "string",
+          "description": "General region (State, Province, County, etc...)"
+        }
+      },
+      "description": "Address properties for a contact."
+    },
+    "CreateAddressBookEntryResponse": {
+      "type": "object",
+      "properties": {
+        "addressBookEntry": {
+          "$ref": "AddressBookEntry"
+        }
+      }
+    },
+    "CreateContactResponse": {
+      "type": "object",
+      "properties": {
+        "contact": {
+          "$ref": "Contact"
+        }
+      }
+    },
+    "CreateDiscountLineRequest": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "name": {
+          "type": "string"
+        },
+        "promoCode": {
+          "type": "string"
+        }
+      },
+      "description": "Array of discount line items. Describes the promotions redeemed during checkout."
+    },
+    "CreateEmail": {
+      "required": ["email"],
+      "type": "object",
+      "properties": {
+        "acceptsMarketing": {
+          "type": "boolean",
+          "description": "If contact's email accepts marketing",
+          "default": false
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address."
+        }
+      },
+      "description": "Primary email supplied when creating a contact."
+    },
+    "CreateGiftCardProductVariantRequest": {
+      "type": "object",
+      "properties": {
+        "pricing": {
+          "$ref": "SimpleProductPricing"
+        },
+        "sku": {
+          "type": "string"
+        }
+      }
+    },
+    "CreateLineItemRequest": {
+      "required": ["lineItemType", "quantity", "unitPricePaid"],
+      "type": "object",
+      "properties": {
+        "lineItemType": {
+          "$ref": "OrderCreateLineItemType"
+        },
+        "nonSaleUnitPrice": {
+          "$ref": "MonetaryAmount"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Amount of the item purchased. 1,000,000 limit."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the custom line item."
+        },
+        "unitPricePaid": {
+          "$ref": "MonetaryAmount"
+        },
+        "variantId": {
+          "type": "string",
+          "description": "Required if lineItemType is PHYSICAL_PRODUCT. Unique id of the ProductVariant sold."
+        }
+      },
+      "description": "Array of purchased line items; cannot be empty."
+    },
+    "CreateOrderInventoryBehavior": {
+      "type": "string",
+      "description": "Indicates whether to deduct stock quantity for the product variant upon Order creation. Values may be DEDUCT or SKIP. Defaults to SKIP.",
+      "enum": ["DEDUCT", "SKIP"]
+    },
+    "CreateOrderShipmentRequest": {
+      "required": ["carrierName", "service", "shipDate", "trackingNumber"],
+      "type": "object",
+      "properties": {
+        "carrierName": {
+          "maxLength": 100,
+          "type": "string",
+          "description": "Name of the carrier handling the shipment."
+        },
+        "service": {
+          "maxLength": 100,
+          "type": "string",
+          "description": "Carrier's level of service for shipping."
+        },
+        "shipDate": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string. Represents the moment the shipment occurred."
+        },
+        "trackingNumber": {
+          "maxLength": 100,
+          "type": "string",
+          "description": "Carrier's parcel tracking number."
+        },
+        "trackingUrl": {
+          "type": "string",
+          "description": "URL provided by carrier to track the shipment; must adhere to valid URL formatting."
+        }
+      },
+      "description": "Array of shipping fulfillments; up to 100 entries. Describes shipment information for the order."
+    },
+    "CreatePhysicalProductVariantRequest": {
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "gtin": {
+          "type": "string",
+          "description": "Global Trade Item Number (GTIN). Optional. Must be 8, 12, 13, or 14 numeric digits. Whitespace, hyphens, and underscores are stripped before validation."
+        },
+        "mpn": {
+          "type": "string",
+          "description": "Manufacturer Part Number (MPN). Optional. Must be alphanumeric and 70 characters or fewer. Whitespace, hyphens, and underscores are stripped before validation."
+        },
+        "pricing": {
+          "$ref": "FullProductPricing"
+        },
+        "shippingMeasurements": {
+          "$ref": "ProductMeasurements"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "stock": {
+          "$ref": "ProductStock"
+        }
+      }
+    },
+    "CreateServiceProductVariantRequest": {
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "pricing": {
+          "$ref": "FullProductPricing"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "stock": {
+          "$ref": "ProductStock"
+        }
+      }
+    },
+    "CreateShippingLineRequest": {
+      "required": ["amount", "method"],
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "method": {
+          "maxLength": 100,
+          "type": "string",
+          "description": "Description of the shipping option."
+        }
+      },
+      "description": "Array of shipping line items. Describes the shipping options chosen at checkout. Currently accepts only one shipping entry."
+    },
+    "DateFilter": {
+      "type": "object",
+      "properties": {
+        "after": {
+          "type": "string",
+          "description": "Filter out any dates after"
+        },
+        "before": {
+          "type": "string",
+          "description": "Filter out any dates before"
+        }
+      },
+      "description": "Object for filtering by before and after dates"
+    },
+    "DigitalGood": {
+      "type": "object",
+      "properties": {
+        "filename": {
+          "type": "string",
+          "description": "Filename of the downloadable file."
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique DigitalGood id."
+        }
+      },
+      "description": "Present for DIGITAL products only."
+    },
+    "DigitalProduct": {
+      "required": ["createdOn", "id", "modifiedOn", "storePageId", "type"],
+      "type": "object",
+      "description": "A DIGITAL product.",
+      "properties": {
+        "createdOn": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "ProductImage"
+          }
+        },
+        "isVisible": {
+          "type": "boolean"
+        },
+        "modifiedOn": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "seoOptions": {
+          "$ref": "SeoOptions"
+        },
+        "storePageId": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type": {
+          "$ref": "ProductTypeV2"
+        },
+        "url": {
+          "type": "string"
+        },
+        "urlSlug": {
+          "type": "string"
+        },
+        "digitalGood": {
+          "$ref": "DigitalGood"
+        },
+        "pricing": {
+          "$ref": "ProductPricing"
+        }
+      }
+    },
+    "Discount": {
+      "required": ["criteria", "name", "template", "trigger", "validFrom"],
+      "type": "object",
+      "properties": {
+        "criteria": {
+          "oneOf": [
+            {
+              "$ref": "AnyOrderCriteria"
+            },
+            {
+              "$ref": "BuyXGetYCriteria"
+            },
+            {
+              "$ref": "CartTotalCriteria"
+            },
+            {
+              "$ref": "ProductCriteria"
+            }
+          ]
+        },
+        "id": {
+          "type": "string",
+          "description": "Discount id.",
+          "readOnly": true
+        },
+        "isLimitedUses": {
+          "type": "boolean",
+          "description": "If true, the discount can only be used `maxUsesAllowed` times site-wide."
+        },
+        "isOncePerCustomer": {
+          "type": "boolean",
+          "description": "If true, a given customer can only use this discount once."
+        },
+        "lastRedeemedAt": {
+          "type": "string",
+          "description": "Timestamp of the most recent redemption. Null if never redeemed.",
+          "readOnly": true
+        },
+        "maxUsesAllowed": {
+          "type": "integer",
+          "description": "Maximum site-wide redemptions. Required when isLimitedUses=true; null otherwise."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name for the discount."
+        },
+        "numberOfUses": {
+          "type": "integer",
+          "description": "Number of times this discount has been redeemed.",
+          "readOnly": true
+        },
+        "paymentPlanOptions": {
+          "$ref": "PaymentPlanOptions"
+        },
+        "status": {
+          "type": "string",
+          "description": "Defines the lifecycle status of a discount.",
+          "readOnly": true,
+          "enum": ["ACTIVE", "SCHEDULED", "EXPIRED"]
+        },
+        "subscriptionOptions": {
+          "$ref": "SubscriptionOptions"
+        },
+        "template": {
+          "oneOf": [
+            {
+              "$ref": "BuyXGetYFixedAmountTemplate"
+            },
+            {
+              "$ref": "BuyXGetYPercentageTemplate"
+            },
+            {
+              "$ref": "FixedAmountTemplate"
+            },
+            {
+              "$ref": "FreeShippingTemplate"
+            },
+            {
+              "$ref": "PercentageTemplate"
+            }
+          ]
+        },
+        "trigger": {
+          "oneOf": [
+            {
+              "$ref": "AutoTrigger"
+            },
+            {
+              "$ref": "PromoCodeTrigger"
+            }
+          ]
+        },
+        "validFrom": {
+          "type": "string",
+          "description": "When the discount becomes active."
+        },
+        "validTo": {
+          "type": "string",
+          "description": "When the discount expires. Null = no expiry."
+        },
+        "websiteId": {
+          "type": "string",
+          "description": "24-char website id.",
+          "readOnly": true
+        }
+      },
+      "description": "Discount configured for a Commerce store."
+    },
+    "DiscountLine": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "description": {
+          "type": "string",
+          "description": "A plain-English description of the promotion"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the promotion"
+        },
+        "promoCode": {
+          "type": "string",
+          "description": "The user-entered promo code that triggered the discount"
+        }
+      },
+      "description": "Array of discount line items; describes the promotions redeemed during checkout."
+    },
+    "DiscountResponse": {
+      "required": ["discount"],
+      "type": "object",
+      "properties": {
+        "discount": {
+          "$ref": "Discount"
+        }
+      },
+      "description": "Envelope for a single discount response."
+    },
+    "Email": {
+      "type": "object",
+      "properties": {
+        "acceptsMarketing": {
+          "$ref": "AcceptsMarketing"
+        },
+        "createdOn": {
+          "type": "string",
+          "description": "The date and time when the email was created.",
+          "readOnly": true
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address."
+        }
+      },
+      "description": "The contact's primary email."
+    },
+    "ExternalTransactionProperty": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "description": "Array of properties for the payment transaction provided by the payment gateway. Properties are listed in key/value pairs."
+    },
+    "FixedAmountTemplate": {
+      "required": ["discountAmount", "type"],
+      "type": "object",
+      "description": "Apply a fixed monetary amount off the cart total.",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "discountAmount": {
+          "$ref": "MonetaryAmount"
+        }
+      }
+    },
+    "FormItem": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The name of the form field"
+        },
+        "value": {
+          "type": "string",
+          "description": "The value of the field, as entered by the shopper"
+        }
+      },
+      "description": "Array of form data submitted via the checkout page."
+    },
+    "FreeShippingTemplate": {
+      "type": "object",
+      "description": "Waive shipping cost for eligible carts.",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "appliesToFulfillmentOptionType": {
+          "type": "string",
+          "description": "Fulfillment channel a free-shipping discount applies to.",
+          "enum": ["SHIPPING", "PICKUP", "LOCAL_DELIVERY"]
+        },
+        "selectedShippingOption": {
+          "$ref": "SelectedShippingOption"
+        }
+      }
+    },
+    "Fulfillment": {
+      "type": "object",
+      "properties": {
+        "carrierName": {
+          "type": "string",
+          "description": "Name of the carrier handling the shipment."
+        },
+        "service": {
+          "type": "string",
+          "description": "Carrier's level of service for shipping."
+        },
+        "shipDate": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents the moment the fulfillment was shipped."
+        },
+        "trackingNumber": {
+          "type": "string",
+          "description": "Carrier's parcel tracking number."
+        },
+        "trackingUrl": {
+          "type": "string",
+          "description": "URL provided by the carrier to track the shipment."
+        }
+      },
+      "description": "Array of shipping fulfillments; describes shipment information for the order."
+    },
+    "FulfillmentOption": {
+      "required": ["availableServices", "id", "name", "type"],
+      "type": "object",
+      "properties": {
+        "availableServices": {
+          "type": "array",
+          "description": "Available carrier services.",
+          "items": {
+            "$ref": "CarrierService"
+          }
+        },
+        "id": {
+          "type": "string",
+          "description": "Fulfillment option id."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name for the option."
+        },
+        "type": {
+          "type": "string",
+          "description": "Fulfillment channel for this option.",
+          "enum": ["SHIPPING", "PICKUP", "LOCAL_DELIVERY"]
+        }
+      },
+      "description": "Fulfillment option IDs and carrier services for a website."
+    },
+    "FulfillmentOptionsList": {
+      "required": ["fulfillmentOptions"],
+      "type": "object",
+      "properties": {
+        "fulfillmentOptions": {
+          "type": "array",
+          "description": "Fulfillment option IDs and carrier services for this website.",
+          "items": {
+            "$ref": "FulfillmentOption"
+          }
+        }
+      },
+      "description": "List of fulfillment option IDs and carrier services."
+    },
+    "FulfillmentStatus": {
+      "type": "string",
+      "description": "Current fulfillment status of the order. Value may be: PENDING, FULFILLED, or CANCELED.",
+      "enum": ["PENDING", "FULFILLED", "CANCELED"]
+    },
+    "FullProductPricing": {
+      "type": "object",
+      "properties": {
+        "basePrice": {
+          "$ref": "MonetaryAmount"
+        },
+        "onSale": {
+          "type": "boolean"
+        },
+        "salePrice": {
+          "$ref": "MonetaryAmount"
+        }
+      }
+    },
+    "GetAddressBookEntryResponse": {
+      "type": "object",
+      "properties": {
+        "addressBookEntry": {
+          "$ref": "AddressBookEntry"
+        }
+      }
+    },
+    "GetAddressBookResponse": {
+      "type": "object",
+      "properties": {
+        "addressBook": {
+          "$ref": "AddressBook"
+        },
+        "pagination": {
+          "$ref": "PaginationDetails"
+        }
+      }
+    },
+    "GetContactResponse": {
+      "type": "object",
+      "properties": {
+        "contact": {
+          "$ref": "Contact"
+        }
+      }
+    },
+    "GiftCardProduct": {
+      "required": ["createdOn", "id", "modifiedOn", "storePageId", "type"],
+      "type": "object",
+      "description": "A GIFT_CARD product.",
+      "properties": {
+        "createdOn": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "ProductImage"
+          }
+        },
+        "isVisible": {
+          "type": "boolean"
+        },
+        "modifiedOn": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "seoOptions": {
+          "$ref": "SeoOptions"
+        },
+        "storePageId": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type": {
+          "$ref": "ProductTypeV2"
+        },
+        "url": {
+          "type": "string"
+        },
+        "urlSlug": {
+          "type": "string"
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "GiftCardProductVariant"
+          }
+        }
+      }
+    },
+    "GiftCardProductVariant": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "image": {
+          "$ref": "ProductImage"
+        },
+        "pricing": {
+          "$ref": "SimpleProductPricing"
+        },
+        "sku": {
+          "type": "string"
+        }
+      },
+      "description": "A variant of a GIFT_CARD product."
+    },
+    "ImageProcessingStatus": {
+      "type": "string",
+      "enum": ["QUEUED", "PROCESSING", "READY", "ERROR"]
+    },
+    "IntegerFilter": {
+      "type": "object",
+      "properties": {
+        "max": {
+          "type": "integer",
+          "description": "Filter out any numbers greater"
+        },
+        "min": {
+          "type": "integer",
+          "description": "Filter out any numbers lower"
+        }
+      },
+      "description": "Object for filtering by a min and max integer"
+    },
+    "InventoryItem": {
+      "type": "object",
+      "properties": {
+        "descriptor": {
+          "type": "string",
+          "description": "Generated description using the product's title and any available variant attributes including, but not limited to, color and size."
+        },
+        "isUnlimited": {
+          "type": "boolean",
+          "description": "Indicates whether stock is currently tracked for the item."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Current amount in stock, or the last known stock amount prior to becoming unlimited. This value is modified by purchases and returns only when `isUnlimited` is `false`."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Stock keeping unit (SKU) code assigned by the Squarespace merchant for the variant; used to identify an exact variant of a product using a naming scheme preferred by the merchant."
+        },
+        "variantId": {
+          "type": "string",
+          "description": "The product variant id, which also serves as a unique id for the InventoryItem."
+        }
+      },
+      "description": "Array of InventoryItem resources. If the merchant site doesn't have any physical or service products, this array is empty."
+    },
+    "InventoryItemListResponse": {
+      "type": "object",
+      "properties": {
+        "inventory": {
+          "type": "array",
+          "description": "Array of InventoryItem resources. If the merchant site doesn't have any physical or service products, this array is empty.",
+          "items": {
+            "$ref": "InventoryItem"
+          }
+        }
+      }
+    },
+    "InventoryQuantityExpression": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": "integer",
+          "description": "Quantity value for the inventory operation."
+        },
+        "variantId": {
+          "type": "string",
+          "description": "Unique id for the InventoryItem."
+        }
+      },
+      "description": "Optional; array of objects. Sets the exact stock quantity for InventoryItems."
+    },
+    "LineItem": {
+      "type": "object",
+      "properties": {
+        "customizations": {
+          "type": "array",
+          "description": "Array of form data submitted via a product's custom form prior to being added to the cart.",
+          "items": {
+            "$ref": "FormItem"
+          }
+        },
+        "height": {
+          "type": "number",
+          "description": "Shipping height of the physical product variant. 0.0 when not specified or when the variant is not a physical product."
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique line item id."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the primary image for the item."
+        },
+        "length": {
+          "type": "number",
+          "description": "Shipping length of the physical product variant. 0.0 when not specified or when the variant is not a physical product."
+        },
+        "lineItemType": {
+          "type": "string",
+          "description": "Product type of the item."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Unique product id; unless null, every line item with a variantId is a variant of a product with productId."
+        },
+        "productName": {
+          "type": "string",
+          "description": "Name of the purchased product."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Amount of the item purchased."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Stock keeping unit (SKU) code assigned by the Squarespace merchant for a variant. Null for digital products."
+        },
+        "unitPricePaid": {
+          "$ref": "MonetaryAmount"
+        },
+        "variantId": {
+          "type": "string",
+          "description": "Unique id of the ProductVariant sold. Populated for physical, service, or gift card line items created on or after May 28, 2019."
+        },
+        "variantOptions": {
+          "type": "array",
+          "description": "Array of variant options; represents variant choices made by the customer. Null for download and gift card products.",
+          "items": {
+            "$ref": "VariantOption"
+          }
+        },
+        "weight": {
+          "type": "number",
+          "description": "Shipping weight of the physical product variant. 0.0 when not specified or when the variant is not a physical product."
+        },
+        "width": {
+          "type": "number",
+          "description": "Shipping width of the physical product variant. 0.0 when not specified or when the variant is not a physical product."
+        }
+      },
+      "description": "Array of purchased line items; line items describe what product or product variant was purchased, how many of that item were purchased, and additional details."
+    },
+    "Location": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        }
+      }
+    },
+    "MeasurementStandard": {
+      "type": "string",
+      "enum": ["IMPERIAL", "METRIC"]
+    },
+    "MonetaryAmount": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "ISO 4217 currency code, such as USD."
+        },
+        "value": {
+          "type": "number",
+          "description": "Decimal monetary value."
+        }
+      },
+      "description": "A monetary amount with currency code and decimal value."
+    },
+    "Order": {
+      "type": "object",
+      "properties": {
+        "billingAddress": {
+          "$ref": "Address"
+        },
+        "channel": {
+          "type": "string",
+          "description": "Where the order originated; possible values are: web and pos."
+        },
+        "channelName": {
+          "type": "string",
+          "description": "Name of the third-party sales channel."
+        },
+        "createdOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents the moment when the order was placed."
+        },
+        "customerEmail": {
+          "type": "string",
+          "description": "Email address entered at checkout or, for recurring subscription orders, the customer's current email address."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Unique customer id."
+        },
+        "discountLines": {
+          "type": "array",
+          "description": "Array of discount line items; describes the promotions redeemed during checkout.",
+          "items": {
+            "$ref": "DiscountLine"
+          }
+        },
+        "discountTotal": {
+          "$ref": "MonetaryAmount"
+        },
+        "externalOrderReference": {
+          "type": "string",
+          "description": "Order reference identifier used by the third-party sales channel."
+        },
+        "formSubmission": {
+          "type": "array",
+          "description": "Array of form data submitted via the checkout page.",
+          "items": {
+            "$ref": "FormItem"
+          }
+        },
+        "fulfilledOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents the moment the order was fulfilled."
+        },
+        "fulfillmentStatus": {
+          "$ref": "FulfillmentStatus"
+        },
+        "fulfillments": {
+          "type": "array",
+          "description": "Array of shipping fulfillments; describes shipment information for the order.",
+          "items": {
+            "$ref": "Fulfillment"
+          }
+        },
+        "grandTotal": {
+          "$ref": "MonetaryAmount"
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique Order id."
+        },
+        "internalNotes": {
+          "type": "array",
+          "description": "Array of internal notes added to the order by the merchant.",
+          "items": {
+            "$ref": "OrderNote"
+          }
+        },
+        "lineItems": {
+          "type": "array",
+          "description": "Array of purchased line items; line items describe what product or product variant was purchased, how many of that item were purchased, and additional details.",
+          "items": {
+            "$ref": "LineItem"
+          }
+        },
+        "modifiedOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the order was last modified."
+        },
+        "orderNumber": {
+          "type": "string",
+          "description": "Unique, sequential number for the Order."
+        },
+        "paymentState": {
+          "$ref": "PaymentState"
+        },
+        "priceTaxInterpretation": {
+          "type": "string",
+          "description": "Indicates whether lineItems.unitPricePaid includes tax. Values may be EXCLUSIVE or INCLUSIVE."
+        },
+        "refundedTotal": {
+          "$ref": "MonetaryAmount"
+        },
+        "shippingAddress": {
+          "$ref": "Address"
+        },
+        "shippingLines": {
+          "type": "array",
+          "description": "Array of shipping line items; describes the shipping options chosen at checkout.",
+          "items": {
+            "$ref": "ShippingLine"
+          }
+        },
+        "shippingOptionName": {
+          "type": "string",
+          "description": "the specific shipping service name selected at checkout (e.g. \"USPS Ground Advantage\", \"Royal Mail Tracked 48\")."
+        },
+        "shippingOptionServiceType": {
+          "type": "string",
+          "description": "The carrier service type identifier.",
+          "enum": [
+            "FEDEX_GROUND",
+            "FEDEX_GROUND_HOME_DELIVERY",
+            "FEDEX_PRIORITY_OVERNIGHT",
+            "FEDEX_STANDARD_OVERNIGHT",
+            "FEDEX_2_DAY",
+            "FEDEX_2_DAY_AM",
+            "FEDEX_EXPRESS_SAVER",
+            "FEDEX_FIRST_FREIGHT",
+            "FEDEX_FREIGHT_PRIORITY",
+            "FEDEX_FREIGHT_ECONOMY",
+            "FEDEX_FIRST_OVERNIGHT",
+            "FEDEX_SAME_DAY",
+            "FEDEX_SAME_DAY_CITY",
+            "FEDEX_EUROPE_FIRST_INTERNATIONAL_PRIORITY",
+            "FEDEX_INTERNATIONAL_ECONOMY",
+            "FEDEX_INTERNATIONAL_FIRST",
+            "FEDEX_INTERNATIONAL_PRIORITY",
+            "FEDEX_INTERNATIONAL_ECONOMY_FREIGHT",
+            "FEDEX_INTERNATIONAL_PRIORITY_FREIGHT",
+            "UPS_GROUND",
+            "UPS_NEXT_DAY_AIR",
+            "UPS_NEXT_DAY_AIR_SAVER",
+            "UPS_NEXT_DAY_AIR_EARLY_AM",
+            "UPS_TWO_DAY_AIR",
+            "UPS_THREE_DAY_SELECT",
+            "UPS_TWO_DAY_AIR_AM",
+            "USPS_UNKNOWN",
+            "USPS_FIRST_CLASS",
+            "USPS_PRIORITY",
+            "USPS_EXPRESS",
+            "USPS_STANDARD",
+            "USPS_ALL",
+            "USPS_ONLINE",
+            "OTHER"
+          ]
+        },
+        "shippingTotal": {
+          "$ref": "MonetaryAmount"
+        },
+        "subtotal": {
+          "$ref": "MonetaryAmount"
+        },
+        "taxTotal": {
+          "$ref": "MonetaryAmount"
+        },
+        "testmode": {
+          "type": "boolean",
+          "description": "If true, the order is a test order created using a payment method in test mode."
+        }
+      }
+    },
+    "OrderCreateFulfillmentStatus": {
+      "type": "string",
+      "description": "Current fulfillment status of the order. Value may be PENDING or FULFILLED.",
+      "enum": ["PENDING", "FULFILLED"]
+    },
+    "OrderCreateLineItemType": {
+      "type": "string",
+      "description": "Product type sold; values may be PHYSICAL_PRODUCT or CUSTOM.",
+      "enum": ["PHYSICAL_PRODUCT", "CUSTOM"]
+    },
+    "OrderListResponse": {
+      "type": "object",
+      "properties": {
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "nextPageCursor": {
+              "type": "string"
+            },
+            "nextPageUrl": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "array",
+          "items": {
+            "$ref": "Order"
+          }
+        }
+      }
+    },
+    "OrderNote": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "description": "Content for the note"
+        }
+      },
+      "description": "Array of internal notes added to the order by the merchant."
+    },
+    "PaginatedDiscountListResponse": {
+      "required": ["discounts"],
+      "type": "object",
+      "properties": {
+        "discounts": {
+          "type": "array",
+          "description": "Discounts for this page.",
+          "items": {
+            "$ref": "Discount"
+          }
+        },
+        "hasNextPage": {
+          "type": "boolean",
+          "description": "True when more results exist after the current window."
+        },
+        "hasPreviousPage": {
+          "type": "boolean",
+          "description": "True when a page of results exists before the current window."
+        }
+      },
+      "description": "Offset-paginated list of discounts for a website."
+    },
+    "PaginatedGetContactsResponse": {
+      "type": "object",
+      "properties": {
+        "contacts": {
+          "type": "array",
+          "description": "paginated list of contacts retrieved",
+          "items": {
+            "$ref": "Contact"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "nextPageCursor": {
+              "type": "string"
+            },
+            "nextPageUrl": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "PaginatedInventoryItemListResponse": {
+      "type": "object",
+      "properties": {
+        "inventory": {
+          "type": "array",
+          "description": "Array of InventoryItem resources. If the merchant site doesn't have any physical or service product variants, this array is empty.",
+          "items": {
+            "$ref": "InventoryItem"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "nextPageCursor": {
+              "type": "string"
+            },
+            "nextPageUrl": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "PaginatedProductListResponseV2": {
+      "type": "object",
+      "properties": {
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "nextPageCursor": {
+              "type": "string"
+            },
+            "nextPageUrl": {
+              "type": "string"
+            }
+          }
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "DigitalProduct"
+              },
+              {
+                "$ref": "GiftCardProduct"
+              },
+              {
+                "$ref": "PhysicalProduct"
+              },
+              {
+                "$ref": "ServiceProduct"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "PaginatedProfileListResponse": {
+      "type": "object",
+      "properties": {
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "nextPageCursor": {
+              "type": "string"
+            },
+            "nextPageUrl": {
+              "type": "string"
+            }
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "Profile"
+          }
+        }
+      }
+    },
+    "PaginatedQueryContactsResponse": {
+      "type": "object",
+      "properties": {
+        "contacts": {
+          "type": "array",
+          "description": "paginated list of contacts retrieved",
+          "items": {
+            "$ref": "Contact"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "nextPageCursor": {
+              "type": "string"
+            },
+            "nextPageUrl": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "PaginatedStorePagesResponse": {
+      "type": "object",
+      "properties": {
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "nextPageCursor": {
+              "type": "string"
+            },
+            "nextPageUrl": {
+              "type": "string"
+            }
+          }
+        },
+        "storePages": {
+          "type": "array",
+          "items": {
+            "$ref": "StorePage"
+          }
+        }
+      }
+    },
+    "PaginatedTransactionListResponse": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "array",
+          "description": "Array of Document resources. If the merchant site doesn't have any payment transactions for orders or donations, this array is empty.",
+          "items": {
+            "$ref": "TransactionDocument"
+          }
+        },
+        "pagination": {
+          "type": "object",
+          "properties": {
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "nextPageCursor": {
+              "type": "string"
+            },
+            "nextPageUrl": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "PaginationDetails": {
+      "type": "object",
+      "properties": {
+        "hasNextPage": {
+          "type": "boolean"
+        },
+        "nextPageCursor": {
+          "type": "string"
+        },
+        "nextPageUrl": {
+          "type": "string"
+        }
+      }
+    },
+    "PatchContactResponse": {
+      "type": "object",
+      "properties": {
+        "contact": {
+          "$ref": "Contact"
+        }
+      }
+    },
+    "PatchEmail": {
+      "type": "object",
+      "properties": {
+        "acceptsMarketing": {
+          "type": "boolean",
+          "description": "If contact's email accepts marketing"
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address."
+        }
+      },
+      "description": "Primary email fields for an update request."
+    },
+    "PaymentGatewayError": {
+      "type": "string",
+      "description": "Captures errors from the payment gateway; value is null if not applicable.",
+      "enum": [
+        "GATEWAY_FEE_PROCEESING_ERROR",
+        "GATEWAY_API_PERMISSION_ERROR",
+        "GATEWAY_DISCONNNECTED"
+      ]
+    },
+    "PaymentPlanOptions": {
+      "required": ["type"],
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Defines how the discount applies to payment-plan payments.",
+          "enum": ["NONE", "ALL_PAYMENTS"]
+        }
+      },
+      "description": "Payment-plan applicability settings for this discount. When omitted from a create or update request, defaults to NONE."
+    },
+    "PaymentState": {
+      "type": "string",
+      "description": "Current state of payment for the order.",
+      "enum": [
+        "NOT_CHARGED",
+        "AUTHORIZED",
+        "PAID",
+        "REFUNDED",
+        "PENDING",
+        "FAILED",
+        "REFUND_PENDING",
+        "REFUND_FAILED",
+        "PARTIALLY_PAID"
+      ]
+    },
+    "PercentageTemplate": {
+      "required": ["percentage", "type"],
+      "type": "object",
+      "description": "Apply a percentage discount off the cart total.",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "percentage": {
+          "maximum": 100,
+          "exclusiveMinimum": 0,
+          "type": "number",
+          "description": "Percentage to subtract from the cart total. Range (0, 100]."
+        }
+      }
+    },
+    "PhysicalProduct": {
+      "required": ["createdOn", "id", "modifiedOn", "storePageId", "type"],
+      "type": "object",
+      "description": "A PHYSICAL product.",
+      "properties": {
+        "createdOn": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "ProductImage"
+          }
+        },
+        "isVisible": {
+          "type": "boolean"
+        },
+        "modifiedOn": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "seoOptions": {
+          "$ref": "SeoOptions"
+        },
+        "storePageId": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type": {
+          "$ref": "ProductTypeV2"
+        },
+        "url": {
+          "type": "string"
+        },
+        "urlSlug": {
+          "type": "string"
+        },
+        "variantAttributes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "PhysicalProductVariant"
+          }
+        }
+      }
+    },
+    "PhysicalProductVariant": {
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "gtin": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "image": {
+          "$ref": "ProductImage"
+        },
+        "mpn": {
+          "type": "string"
+        },
+        "pricing": {
+          "$ref": "FullProductPricing"
+        },
+        "shippingMeasurements": {
+          "$ref": "ProductMeasurements"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "stock": {
+          "$ref": "ProductStock"
+        }
+      },
+      "description": "A variant of a PHYSICAL product."
+    },
+    "ProductCriteria": {
+      "type": "object",
+      "description": "Discount applies when the cart contains a specific product.",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Identifier of the product the discount targets."
+        },
+        "productName": {
+          "type": "string",
+          "description": "Display-time snapshot of the product name at the time the discount was created."
+        }
+      }
+    },
+    "ProductDimensions": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": "number",
+          "description": "Height of the variant."
+        },
+        "length": {
+          "type": "number",
+          "description": "Length of the variant."
+        },
+        "unit": {
+          "$ref": "ProductDimensionsUnit"
+        },
+        "width": {
+          "type": "number",
+          "description": "Width of the variant."
+        }
+      },
+      "description": "Physical dimensions of the variant."
+    },
+    "ProductDimensionsUnit": {
+      "type": "string",
+      "description": "Unit of measurement. Supported values: `INCH`, `CENTIMETER`.",
+      "enum": ["CENTIMETER", "INCH"]
+    },
+    "ProductImage": {
+      "type": "object",
+      "properties": {
+        "altText": {
+          "type": "string",
+          "description": "Alt text for the image; impacts SEO and appears in search results."
+        },
+        "availableFormats": {
+          "type": "array",
+          "description": "Available image sizes. Use with `images.url` and a `format` query parameter to retrieve the image at a particular width.",
+          "items": {
+            "type": "string",
+            "description": "Available image sizes. Use with `images.url` and a `format` query parameter to retrieve the image at a particular width."
+          }
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique ProductImage id."
+        },
+        "orderIndex": {
+          "type": "integer",
+          "description": "Position of the image in the product's image list."
+        },
+        "originalSize": {
+          "type": "object",
+          "description": "Image size when first uploaded."
+        },
+        "url": {
+          "type": "string",
+          "description": "Absolute URL of the image hosted on Squarespace."
+        }
+      },
+      "description": "Product image assigned to the variant."
+    },
+    "ProductImageProcessingStatus": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "ImageProcessingStatus"
+        }
+      }
+    },
+    "ProductListResponseV2": {
+      "type": "object",
+      "properties": {
+        "products": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "DigitalProduct"
+              },
+              {
+                "$ref": "GiftCardProduct"
+              },
+              {
+                "$ref": "PhysicalProduct"
+              },
+              {
+                "$ref": "ServiceProduct"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "ProductMeasurements": {
+      "type": "object",
+      "properties": {
+        "dimensions": {
+          "$ref": "ProductDimensions"
+        },
+        "weight": {
+          "$ref": "ProductWeight"
+        }
+      },
+      "description": "Measurements of the variant when it's shipped. Present for PHYSICAL products only."
+    },
+    "ProductPricing": {
+      "type": "object",
+      "properties": {
+        "basePrice": {
+          "$ref": "MonetaryAmount"
+        },
+        "onSale": {
+          "type": "boolean",
+          "description": "Indicates whether the variant is sold according to its sale price. Present for PHYSICAL products only."
+        },
+        "salePrice": {
+          "$ref": "MonetaryAmount"
+        }
+      },
+      "description": "Present for DIGITAL products only. Digital products don't have variants, so pricing is at the product level."
+    },
+    "ProductStock": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "type": "integer",
+          "description": "Number of units that can be purchased."
+        },
+        "unlimited": {
+          "type": "boolean",
+          "description": "Indicates whether the variant has unlimited stock."
+        }
+      },
+      "description": "Available stock for the variant. Present for PHYSICAL products only."
+    },
+    "ProductTypeV2": {
+      "type": "string",
+      "enum": ["PHYSICAL", "SERVICE", "GIFT_CARD", "DIGITAL"]
+    },
+    "ProductV2": {
+      "required": ["createdOn", "id", "modifiedOn", "storePageId", "type"],
+      "type": "object",
+      "properties": {
+        "createdOn": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "ProductImage"
+          }
+        },
+        "isVisible": {
+          "type": "boolean"
+        },
+        "modifiedOn": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "seoOptions": {
+          "$ref": "SeoOptions"
+        },
+        "storePageId": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type": {
+          "$ref": "ProductTypeV2"
+        },
+        "url": {
+          "type": "string"
+        },
+        "urlSlug": {
+          "type": "string"
+        }
+      }
+    },
+    "ProductVariantV2": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "image": {
+          "$ref": "ProductImage"
+        },
+        "sku": {
+          "type": "string"
+        }
+      },
+      "description": "A product variant. The shape depends on the product type.",
+      "oneOf": [
+        {
+          "$ref": "PhysicalProductVariant"
+        },
+        {
+          "$ref": "GiftCardProductVariant"
+        },
+        {
+          "$ref": "ServiceProductVariant"
+        }
+      ]
+    },
+    "ProductWeight": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "$ref": "ProductWeightUnit"
+        },
+        "value": {
+          "type": "number",
+          "description": "Weight amount."
+        }
+      },
+      "description": "Weight of the variant."
+    },
+    "ProductWeightUnit": {
+      "type": "string",
+      "description": "Unit of measurement. Supported values: `KILOGRAM`, `POUND`.",
+      "enum": ["KILOGRAM", "POUND"]
+    },
+    "Profile": {
+      "type": "object",
+      "properties": {
+        "acceptsMarketing": {
+          "type": "boolean",
+          "description": "Indicates whether the profile opted to receive marketing."
+        },
+        "address": {
+          "$ref": "Address"
+        },
+        "createdOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the profile was created."
+        },
+        "email": {
+          "type": "string",
+          "description": "Profile email address."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "Profile first name."
+        },
+        "hasAccount": {
+          "type": "boolean",
+          "description": "Indicates whether the profile has an account with the website."
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique Profile id."
+        },
+        "isCustomer": {
+          "type": "boolean",
+          "description": "Indicates whether the profile has any commerce orders or donations with the website."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Profile last name."
+        },
+        "transactionsSummary": {
+          "$ref": "TransactionsSummary"
+        }
+      }
+    },
+    "ProfileListResponse": {
+      "type": "object",
+      "properties": {
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "Profile"
+          }
+        }
+      }
+    },
+    "PromoCodeTrigger": {
+      "required": ["promoCode", "type"],
+      "type": "object",
+      "description": "Trigger for a discount that is unlocked by a shopper-entered promo code.",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "promoCode": {
+          "pattern": "^[A-Za-z0-9_\\-]{1,50}$",
+          "type": "string",
+          "description": "Shopper-entered promo code. Required, non-empty, 1–50 characters; allowed characters: letters, digits, underscore, hyphen."
+        }
+      }
+    },
+    "RetrieveTransactionsSummariesResponse": {
+      "type": "object",
+      "properties": {
+        "transactionsSummaryWrappers": {
+          "type": "array",
+          "description": "List of transaction summary wrappers",
+          "items": {
+            "$ref": "TransactionsSummaryWrapper"
+          }
+        }
+      }
+    },
+    "SelectedShippingOption": {
+      "required": ["shippingOptionId", "shippingOptionName"],
+      "type": "object",
+      "properties": {
+        "isAllServicesSelected": {
+          "type": "boolean",
+          "description": "If true, all services within the shipping option are eligible."
+        },
+        "selectedService": {
+          "type": "string",
+          "description": "Carrier service eligible for a free-shipping discount.",
+          "enum": [
+            "FEDEX_GROUND",
+            "FEDEX_GROUND_HOME_DELIVERY",
+            "FEDEX_PRIORITY_OVERNIGHT",
+            "FEDEX_STANDARD_OVERNIGHT",
+            "FEDEX_2_DAY",
+            "FEDEX_2_DAY_AM",
+            "FEDEX_EXPRESS_SAVER",
+            "FEDEX_FIRST_OVERNIGHT",
+            "FEDEX_SAME_DAY",
+            "FEDEX_SAME_DAY_CITY",
+            "UPS_GROUND",
+            "UPS_NEXT_DAY_AIR",
+            "UPS_NEXT_DAY_AIR_SAVER",
+            "UPS_NEXT_DAY_AIR_EARLY_AM",
+            "UPS_TWO_DAY_AIR",
+            "UPS_TWO_DAY_AIR_AM",
+            "UPS_THREE_DAY_SELECT",
+            "USPS_PRIORITY",
+            "USPS_EXPRESS",
+            "USPS_STANDARD"
+          ]
+        },
+        "shippingOptionId": {
+          "type": "string",
+          "description": "Identifier of the shipping option."
+        },
+        "shippingOptionName": {
+          "type": "string",
+          "description": "Display-time snapshot of the shipping option name."
+        }
+      },
+      "description": "A shipping option targeted by a free-shipping discount."
+    },
+    "SeoOptions": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "description": "Options for search engine optimization."
+    },
+    "ServiceProduct": {
+      "required": ["createdOn", "id", "modifiedOn", "storePageId", "type"],
+      "type": "object",
+      "description": "A SERVICE product.",
+      "properties": {
+        "createdOn": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "ProductImage"
+          }
+        },
+        "isVisible": {
+          "type": "boolean"
+        },
+        "modifiedOn": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "seoOptions": {
+          "$ref": "SeoOptions"
+        },
+        "storePageId": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type": {
+          "$ref": "ProductTypeV2"
+        },
+        "url": {
+          "type": "string"
+        },
+        "urlSlug": {
+          "type": "string"
+        },
+        "variantAttributes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "ServiceProductVariant"
+          }
+        }
+      }
+    },
+    "ServiceProductVariant": {
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "image": {
+          "$ref": "ProductImage"
+        },
+        "pricing": {
+          "$ref": "FullProductPricing"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "stock": {
+          "$ref": "ProductStock"
+        }
+      },
+      "description": "A variant of a SERVICE product."
+    },
+    "ShippingLine": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "method": {
+          "type": "string",
+          "description": "Description of the shipping option"
+        }
+      },
+      "description": "Array of shipping line items; describes the shipping options chosen at checkout."
+    },
+    "ShopperFulfillmentNotificationBehavior": {
+      "type": "string",
+      "description": "Indicates whether to send a fulfillment notification email to the customer. Value may be SEND or SKIP.",
+      "enum": ["SEND", "SKIP"]
+    },
+    "SimpleProductPricing": {
+      "type": "object",
+      "properties": {
+        "basePrice": {
+          "$ref": "MonetaryAmount"
+        }
+      }
+    },
+    "StorePage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "isEnabled": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        },
+        "urlSlug": {
+          "type": "string"
+        }
+      }
+    },
+    "SubscriptionOptions": {
+      "required": ["type"],
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Defines how the discount applies to subscription payments.",
+          "enum": ["EXCLUDED", "ALL_PAYMENTS", "LIMITED_PAYMENTS"]
+        }
+      },
+      "description": "Subscription applicability settings for this discount. When omitted from a create or update request, defaults to EXCLUDED."
+    },
+    "TaxInterpretation": {
+      "type": "string",
+      "description": "Indicates that lineItems.unitPricePaid includes tax. Values may be EXCLUSIVE or INCLUSIVE.",
+      "enum": ["INCLUSIVE", "EXCLUSIVE"]
+    },
+    "TransactionDiscount": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "description": {
+          "type": "string",
+          "description": "Discount description."
+        },
+        "name": {
+          "type": "string",
+          "description": "Discount name."
+        }
+      },
+      "description": "Array of discounts for an order payment transaction; empty for donations."
+    },
+    "TransactionDocument": {
+      "type": "object",
+      "properties": {
+        "createdOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the Document was created."
+        },
+        "customerEmail": {
+          "type": "string",
+          "description": "Customer or donor email address. May be null for point of sale orders because email wasn't collected."
+        },
+        "discounts": {
+          "type": "array",
+          "description": "Array of discounts for an order payment transaction; empty for donations.",
+          "items": {
+            "$ref": "TransactionDiscount"
+          }
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique Document id."
+        },
+        "modifiedOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the Document was last modified."
+        },
+        "paymentGatewayError": {
+          "$ref": "PaymentGatewayError"
+        },
+        "payments": {
+          "type": "array",
+          "description": "Array of payment transactions for the order or donation.",
+          "items": {
+            "$ref": "TransactionPayment"
+          }
+        },
+        "salesLineItems": {
+          "type": "array",
+          "description": "Array of sales items for an order payment transaction; empty for donations.",
+          "items": {
+            "$ref": "TransactionSalesLineItem"
+          }
+        },
+        "salesOrderId": {
+          "type": "string",
+          "description": "Unique order id; not applicable if payment transaction is a donation."
+        },
+        "shippingLineItems": {
+          "type": "array",
+          "description": "Array of shipping line items.",
+          "items": {
+            "$ref": "TransactionShippingLineItem"
+          }
+        },
+        "total": {
+          "$ref": "MonetaryAmount"
+        },
+        "totalNetPayment": {
+          "$ref": "MonetaryAmount"
+        },
+        "totalNetSales": {
+          "$ref": "MonetaryAmount"
+        },
+        "totalNetShipping": {
+          "$ref": "MonetaryAmount"
+        },
+        "totalSales": {
+          "$ref": "MonetaryAmount"
+        },
+        "totalTaxes": {
+          "$ref": "MonetaryAmount"
+        },
+        "voided": {
+          "type": "boolean",
+          "description": "Flag; indicates order cancellation."
+        }
+      },
+      "description": "Array of Document resources."
+    },
+    "TransactionListResponse": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "array",
+          "description": "Array of Document resources.",
+          "items": {
+            "$ref": "TransactionDocument"
+          }
+        }
+      }
+    },
+    "TransactionPayment": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "creditCardType": {
+          "type": "string",
+          "description": "Payment credit card type; possible values: VISA, MASTERCARD, DISCOVER, AMEX, JCB, and OTHER. null if credit card processing isn't available for the payment gateway."
+        },
+        "externalCustomerId": {
+          "type": "string",
+          "description": "Unique customer id for the payment transaction provided by the payment gateway. Value is null if not available."
+        },
+        "externalTransactionId": {
+          "type": "string",
+          "description": "Unique id for the payment transaction provided by the payment gateway."
+        },
+        "externalTransactionProperties": {
+          "type": "array",
+          "description": "Array of properties for the payment transaction provided by the payment gateway. Properties are listed in key/value pairs.",
+          "items": {
+            "$ref": "ExternalTransactionProperty"
+          }
+        },
+        "giftCardId": {
+          "type": "string",
+          "description": "Unique id for a Squarespace gift card. Value is null if a gift card was not used."
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique payment id."
+        },
+        "netAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "paidOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the payment was made."
+        },
+        "processingFees": {
+          "type": "array",
+          "description": "Array of processing fees associated with the payment.",
+          "items": {
+            "$ref": "TransactionProcessingFee"
+          }
+        },
+        "provider": {
+          "type": "string",
+          "description": "Payment gateway used for processing."
+        },
+        "refundedAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "refunds": {
+          "type": "array",
+          "description": "Array of refunds for the payment transaction.",
+          "items": {
+            "$ref": "TransactionRefund"
+          }
+        }
+      },
+      "description": "Array of payment transactions for the order or donation."
+    },
+    "TransactionProcessingFee": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "amountGatewayCurrency": {
+          "$ref": "MonetaryAmount"
+        },
+        "exchangeRate": {
+          "type": "number",
+          "description": "Foreign exchange rate between the payment gateway's and payment's currencies; determined when the payment is processed."
+        },
+        "feeRefunds": {
+          "type": "array",
+          "description": "Array of processing fee refunds for the payment.",
+          "items": {
+            "$ref": "TransactionProcessingFeeRefund"
+          }
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique processing fee id."
+        },
+        "netAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "netAmountGatewayCurrency": {
+          "$ref": "MonetaryAmount"
+        },
+        "refundedAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "refundedAmountGatewayCurrency": {
+          "$ref": "MonetaryAmount"
+        }
+      },
+      "description": "Array of processing fees associated with the payment."
+    },
+    "TransactionProcessingFeeRefund": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "amountGatewayCurrency": {
+          "$ref": "MonetaryAmount"
+        },
+        "exchangeRate": {
+          "type": "number",
+          "description": "Foreign exchange rate between the payment gateway's and payment's currencies; determined when the payment is processed."
+        },
+        "externalTransactionId": {
+          "type": "string",
+          "description": "Unique id for the processing fee refund transaction provided by the payment gateway."
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique processing fee refund id."
+        },
+        "refundedOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the processing fee refund was issued."
+        }
+      },
+      "description": "Array of processing fee refunds for the payment."
+    },
+    "TransactionRefund": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "externalTransactionId": {
+          "type": "string",
+          "description": "Unique id for the refund transaction provided by the payment gateway."
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique refund id."
+        },
+        "refundedOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents refund issue date."
+        }
+      },
+      "description": "Array of refunds for the payment transaction."
+    },
+    "TransactionSalesLineItem": {
+      "type": "object",
+      "properties": {
+        "discountAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique id for the sales item."
+        },
+        "taxes": {
+          "type": "array",
+          "description": "Array of taxes for the sale item.",
+          "items": {
+            "$ref": "TransactionTax"
+          }
+        },
+        "total": {
+          "$ref": "MonetaryAmount"
+        },
+        "totalNetSales": {
+          "$ref": "MonetaryAmount"
+        },
+        "totalSales": {
+          "$ref": "MonetaryAmount"
+        }
+      },
+      "description": "Array of sales items for an order payment transaction; empty for donations."
+    },
+    "TransactionShippingLineItem": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the shipping line item as defined by the Squarespace merchant."
+        },
+        "discountAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique id for the shipping line item."
+        },
+        "netAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "taxes": {
+          "type": "array",
+          "description": "Array of taxes for the shipping line item.",
+          "items": {
+            "$ref": "TransactionTax"
+          }
+        }
+      },
+      "description": "Array of shipping line items."
+    },
+    "TransactionTax": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "$ref": "MonetaryAmount"
+        },
+        "jurisdiction": {
+          "type": "string",
+          "description": "Tax jurisdiction in COUNTRY:{value},STATE:{value},LOCAL:{value} format. Examples: COUNTRY:US, COUNTRY:US,STATE:NY, and COUNTRY:US,STATE:NY,LOCAL:10001."
+        },
+        "name": {
+          "type": "string",
+          "description": "Tax classification as defined by the Squarespace merchant."
+        },
+        "rate": {
+          "type": "string",
+          "description": "Tax rate as a percent. For example, a value of 7.00 is a 7% tax."
+        }
+      },
+      "description": "Array of taxes for the shipping line item."
+    },
+    "TransactionsSummary": {
+      "type": "object",
+      "properties": {
+        "donationCount": {
+          "type": "integer",
+          "description": "Count of donations submitted."
+        },
+        "firstDonationSubmittedOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the profile's first donation was submitted."
+        },
+        "firstOrderSubmittedOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the profile's first order was submitted."
+        },
+        "lastDonationSubmittedOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the profile's latest donation was submitted."
+        },
+        "lastOrderSubmittedOn": {
+          "type": "string",
+          "description": "ISO 8601 UTC date and time string; represents when the profile's latest order was submitted."
+        },
+        "orderCount": {
+          "type": "integer",
+          "description": "Count of orders submitted."
+        },
+        "totalDonationAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "totalOrderAmount": {
+          "$ref": "MonetaryAmount"
+        },
+        "totalRefundAmount": {
+          "$ref": "MonetaryAmount"
+        }
+      },
+      "description": "Summary of profile's commerce transactions. If a profile has no commerce transactions, the object is still returned with null or 0 values. This information is calculated asynchronously; there may be a slight delay between when an order is created, and when it's reflected in the object."
+    },
+    "TransactionsSummaryWrapper": {
+      "type": "object",
+      "properties": {
+        "contactId": {
+          "type": "string",
+          "description": "Unique contact identifier"
+        },
+        "transactionsSummary": {
+          "$ref": "TransactionsSummary"
+        }
+      },
+      "description": "List of transaction summary wrappers"
+    },
+    "UpdateAddressBookEntryResponse": {
+      "type": "object",
+      "properties": {
+        "addressBookEntry": {
+          "$ref": "AddressBookEntry"
+        }
+      }
+    },
+    "UpdateProductMeasurements": {
+      "type": "object",
+      "properties": {
+        "dimensions": {
+          "$ref": "ChangeProductDimensions"
+        },
+        "weight": {
+          "$ref": "ChangeProductWeight"
+        }
+      }
+    },
+    "UpdateProductPricing": {
+      "type": "object",
+      "properties": {
+        "basePrice": {
+          "$ref": "ChangeMonetaryAmount"
+        },
+        "onSale": {
+          "$ref": "ChangeBoolean"
+        },
+        "salePrice": {
+          "$ref": "ChangeMonetaryAmount"
+        }
+      }
+    },
+    "UploadProductImageResponse": {
+      "type": "object",
+      "properties": {
+        "imageId": {
+          "type": "string",
+          "description": "Unique ProductImage id."
+        }
+      }
+    },
+    "VariantOption": {
+      "type": "object",
+      "properties": {
+        "optionName": {
+          "type": "string",
+          "description": "The name of the option (e.g. color, size, material)"
+        },
+        "value": {
+          "type": "string",
+          "description": "The shopper-selected value for the option (e.g. red, small, cotton)"
+        }
+      },
+      "description": "Array of variant options; represents variant choices made by the customer. Null for download and gift card products."
+    },
+    "WebsiteProfile": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "location": {
+          "$ref": "Location"
+        },
+        "measurementStandard": {
+          "$ref": "MeasurementStandard"
+        },
+        "siteId": {
+          "type": "string"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

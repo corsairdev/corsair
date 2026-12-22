@@ -1,0 +1,146 @@
+import { setTimeout as delay } from 'node:timers/promises';
+import { ApiError } from 'corsair/http';
+import type { DemodeskContext } from './index';
+import { errorRedactor } from './privacy';
+
+function record(value: unknown) {
+	return value && typeof value === 'object' && !Array.isArray(value)
+		? (value as Record<string, unknown>)
+		: {};
+}
+
+function waitFor(response: Response, attempt: number) {
+	const value = response.headers.get('Retry-After');
+	if (!value) return 1_000 * 2 ** attempt;
+	const seconds = Number(value);
+	const wait = Number.isFinite(seconds)
+		? seconds * 1_000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
+}
+
+type DemodeskRequest = {
+	method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+	path: string;
+	query: URLSearchParams;
+	body: unknown;
+	sent: Record<string, unknown>;
+	read: boolean;
+	preserveText?: boolean;
+};
+
+export async function requestDemodesk(
+	ctx: DemodeskContext,
+	request: DemodeskRequest,
+) {
+	const key = ctx.key;
+	if (!/^[\x21-\x7e]+$/.test(key)) throw new Error('Invalid Demodesk API key.');
+	const { method, path, query, body, sent, read, preserveText } = request;
+	const url = new URL(path, 'https://demodesk.com');
+	url.search = query.toString();
+	const headers = new Headers({ Accept: 'application/json' });
+	if (body !== undefined) headers.set('Content-Type', 'application/json');
+	let response: Response;
+
+	let waited = 0;
+	for (let attempt = 0; ; attempt++) {
+		headers.set('Authorization', `Bearer ${key}`);
+		try {
+			response = await fetch(url, {
+				method,
+				headers,
+				redirect: 'manual',
+				signal: AbortSignal.timeout(30_000),
+				body: body === undefined ? undefined : JSON.stringify(body),
+			});
+		} catch {
+			throw new Error('Could not reach the Demodesk API.');
+		}
+		if (
+			attempt >= 3 ||
+			(response.status !== 429 && !(read && response.status >= 500))
+		)
+			break;
+		const wait = waitFor(response, attempt);
+		if (wait === undefined || waited + wait > 20_000) break;
+		await response.body?.cancel().catch(() => undefined);
+		await delay(wait);
+		waited += wait;
+	}
+
+	const raw = await response.text().catch(() => undefined);
+	const scrub = errorRedactor([key], sent);
+	let data: unknown;
+	if (
+		preserveText &&
+		response.ok &&
+		response.headers.get('Content-Type')?.startsWith('text/plain') &&
+		raw?.trim()
+	) {
+		data = raw;
+	} else if (raw?.trim()) {
+		try {
+			data = JSON.parse(raw);
+		} catch {
+			data = response.ok && !preserveText ? scrub(raw) : raw;
+		}
+	}
+	if (response.ok) {
+		return {
+			status: response.status,
+			value: data,
+			unreadable: raw === undefined,
+		};
+	}
+	const text = (value: unknown) =>
+		typeof value === 'string' ? scrub(value).slice(0, 4_096) : undefined;
+	const details = record(data);
+	const error = record(details.error);
+	const code = text(error.code) ?? text(details.code);
+	const message =
+		text(error.message) ??
+		text(error.detail) ??
+		text(details.error_description) ??
+		text(details.message) ??
+		text(details.error) ??
+		text(data);
+	const nested = Array.isArray(details.errors)
+		? details.errors.slice(0, 20).map((item: unknown) => {
+				const row = record(item);
+				return text(row.message) ?? text(row.error) ?? text(item);
+			})
+		: [];
+	const requestId = response.headers.get('X-Request-Id') ?? error.requestId;
+	const correlation =
+		typeof requestId === 'string' && /^[a-f0-9-]{12,64}$/i.test(requestId)
+			? text(requestId)
+			: undefined;
+	const reason = [
+		code,
+		message,
+		...nested,
+		correlation ? `Request ID ${correlation}` : undefined,
+	]
+		.filter(Boolean)
+		.join('. ');
+	throw new ApiError(
+		{ method, url: 'Demodesk API' },
+		{
+			status: response.status,
+			statusText: '',
+			ok: false,
+			url: url.origin,
+			body: {
+				error: { code, message },
+				requestId: correlation,
+				errors: nested,
+			},
+		},
+		`Demodesk HTTP ${response.status}${reason ? `: ${reason}` : ''}`,
+		{
+			retryAfter: response.headers.has('Retry-After')
+				? (waitFor(response, 0) ?? 0) / 1_000
+				: undefined,
+		},
+	);
+}

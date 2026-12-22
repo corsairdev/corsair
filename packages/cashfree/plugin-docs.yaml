@@ -1,0 +1,482 @@
+displayName: Cashfree
+description: Manage Cashfree orders, payment links, refunds, subscriptions, settlements and Payouts V2 transfers.
+category: commerce
+domain: cashfree.com
+connect:
+  fields:
+    client_id: { required: true }
+    environment: { example: sandbox }
+  check:
+    none: no read is free and runs without input
+overviewNote: Store the Cashfree client secret as api_key and the app ID as client_id. Use separate accounts for Payment Gateway and Payouts credentials.
+  Set environment to sandbox or live. The API versions are 2026-01-01 for payments and 2024-01-01 for payouts. Payouts require an allowlisted IP or the
+  x-cf-signature header. Store webhook_signing_secret on each account and send the raw body to processWebhook at a tenant-specific URL. Verification uses
+  base64 HMAC-SHA256 of x-webhook-timestamp followed by the raw body. Store the matching client secret as the signing secret.
+apiExamples:
+  customers.pgcreateCustomer:
+    x-api-version: '2026-01-01'
+    body:
+      customer_phone: sampleaaaa
+  tokenVault.pgcustomerFetchInstrument:
+    x-api-version: '2026-01-01'
+    customer_id: sample
+    instrument_id: sample
+  tokenVault.pgcustomerDeleteInstrument:
+    x-api-version: '2026-01-01'
+    customer_id: sample
+    instrument_id: sample
+  eligibility.pgeligibilityFetchCardlessEmi:
+    x-api-version: '2026-01-01'
+    body:
+      queries:
+        order_id: sample
+  eligibility.pgeligibilityFetchOffers:
+    x-api-version: '2026-01-01'
+    body:
+      queries:
+        order_id: sample
+  eligibility.pgeligibilityFetchPaylater:
+    x-api-version: '2026-01-01'
+    body:
+      queries:
+        order_id: sample
+  eligibility.pgeligibilityFetchPaymentMethods:
+    x-api-version: '2026-01-01'
+    body:
+      queries:
+        amount: 1
+  paymentLinks.pgcreateLink:
+    x-api-version: '2026-01-01'
+    body:
+      link_amount: 1
+      link_currency: sample
+      customer_details:
+        customer_phone: sample
+  paymentLinks.pgfetchLink:
+    x-api-version: '2026-01-01'
+    link_id: sample
+  paymentLinks.pgcancelLink:
+    x-api-version: '2026-01-01'
+    link_id: sample
+  paymentLinks.pglinkFetchOrders:
+    x-api-version: '2026-01-01'
+    link_id: sample
+  offers.pgcreateOffer:
+    x-api-version: '2026-01-01'
+    body:
+      offer_meta:
+        offer_title: sample
+        offer_description: sample
+        offer_code: sample
+        offer_start_time: sample
+        offer_end_time: sample
+      offer_tnc:
+        offer_tnc_type: text
+        offer_tnc_value: sample
+      offer_details:
+        offer_type: DISCOUNT
+      offer_validations:
+        max_allowed: 1
+        payment_method:
+          all:
+            item: sample
+  offers.pgfetchOffer:
+    x-api-version: '2026-01-01'
+    offer_id: sample
+  orders.pgcreateOrder:
+    x-api-version: '2026-01-01'
+    body:
+      order_amount: 1
+      order_currency: sample
+  payments.pgorderAuthenticatePayment:
+    x-api-version: '2026-01-01'
+    cf_payment_id: sample
+    body:
+      action: SUBMIT_OTP
+  payments.pgpayOrder:
+    x-api-version: '2026-01-01'
+    body:
+      payment_session_id: sample
+      payment_method: {}
+  orders.pgfetchOrder:
+    x-api-version: '2026-01-01'
+    order_id: sample
+  orders.pgterminateOrder:
+    x-api-version: '2026-01-01'
+    order_id: sample
+    body: {}
+  orders.pgfetchOrderExtendedData:
+    x-api-version: '2026-01-01'
+    order_id: sample
+  orders.pgupdateOrderExtendedData:
+    x-api-version: '2026-01-01'
+    order_id: sample
+    body: {}
+  payments.pgauthorizeOrder:
+    x-api-version: '2026-01-01'
+    order_id: sample
+    body:
+      action: sample
+  payments.pgorderFetchPayments:
+    x-api-version: '2026-01-01'
+    order_id: sample
+  payments.pgorderFetchPayment:
+    x-api-version: '2026-01-01'
+    order_id: sample
+    cf_payment_id: sample
+  refunds.pgorderCreateRefund:
+    x-api-version: '2026-01-01'
+    order_id: sample
+    body:
+      refund_amount: 1
+  refunds.pgorderFetchRefunds:
+    x-api-version: '2026-01-01'
+    order_id: sample
+  refunds.pgorderFetchRefund:
+    x-api-version: '2026-01-01'
+    order_id: sample
+    refund_id: sample
+  refunds.pgorderUpdateRefund:
+    x-api-version: '2026-01-01'
+    order_id: sample
+    refund_id: sample
+    body:
+      refund_status: CANCELLED
+  settlements.pgorderFetchSettlement:
+    x-api-version: '2026-01-01'
+    order_id: sample
+  settlements.markForSettlement:
+    x-api-version: '2026-01-01'
+    body:
+      order_id: sample
+      meta_data:
+        cbriks_id: sample
+  easySplit.pgesfetchVendors:
+    x-api-version: '2026-01-01'
+    vendor_id: sample
+  easySplit.pgesupdateVendors:
+    x-api-version: '2026-01-01'
+    vendor_id: sample
+    body:
+      status: sample
+  easySplit.pgescreateVendors:
+    x-api-version: '2026-01-01'
+    body:
+      vendor_id: sample
+      status: sample
+      name: sample
+      email: sample@example.org
+      phone: sample
+      kyc_details:
+        account_type: sample
+  easySplit.pgesgetVendorsDocs:
+    x-api-version: '2026-01-01'
+    vendor_id: sample
+  easySplit.pgesgetVendorBalance:
+    x-api-version: '2026-01-01'
+    vendor_id: sample
+  easySplit.pgesgetVendorBalanceTransferCharges:
+    x-api-version: '2026-01-01'
+    amount: 1
+    rate_type: sample
+  easySplit.pgescreateOnDemandTransfer:
+    x-api-version: '2026-01-01'
+    vendor_id: sample
+    body:
+      transfer_from: sample
+      transfer_type: sample
+      transfer_amount: 1
+  easySplit.pgorderSplitAfterPayment:
+    x-api-version: '2026-01-01'
+    order_id: sample
+    body: {}
+  easySplit.pgorderStaticSplit:
+    x-api-version: '2026-01-01'
+    body:
+      active: true
+      product_type: sample
+      scheme:
+      - merchantVendorId: sample
+  easySplit.pgescreateAdjustment:
+    x-api-version: '2026-01-01'
+    vendor_id: sample
+    body:
+      vendor_id: sample
+      adjustment_id: 1
+      amount: 1
+      type: sample
+  easySplit.pgsplitOrderRecon:
+    x-api-version: '2026-01-01'
+    order_id: sample
+  easySplit.pgesorderRecon:
+    x-api-version: '2026-01-01'
+    body:
+      filters:
+        start_date: sample
+      pagination:
+        cursor: sample
+  pgReconciliation.pgfetchRecon:
+    x-api-version: '2026-01-01'
+    body:
+      pagination:
+        limit: 1
+  disputes.pgfetchOrderDisputes:
+    x-api-version: '2026-01-01'
+    order_id: sample
+  disputes.pgfetchPaymentDisputes:
+    x-api-version: '2026-01-01'
+    cf_payment_id: 1
+  disputes.pgfetchDisputeById:
+    x-api-version: '2026-01-01'
+    dispute_id: 1
+  disputes.pgacceptDisputeById:
+    x-api-version: '2026-01-01'
+    dispute_id: 1
+  disputes.pgcontestArbitrationById:
+    x-api-version: '2026-01-01'
+    dispute_id: 1
+    body:
+      note: sample
+  settlementReconciliation.pgsettlementFetchRecon:
+    x-api-version: '2026-01-01'
+    body:
+      pagination:
+        limit: 1
+      filters:
+        cf_settlement_ids:
+        - 1
+  settlementReconciliation.pgfetchSettlements:
+    x-api-version: '2026-01-01'
+    body:
+      pagination:
+        limit: 1
+      filters:
+        cf_settlement_ids:
+        - sample
+  reconciliation.pgesreconVendor:
+    x-api-version: '2026-01-01'
+    body:
+      pagination:
+        limit: 1
+      filters:
+        settlement_id: 1
+  softPos.sposCreateTerminal:
+    x-api-version: '2026-01-01'
+    body:
+      terminal_id: sample
+      terminal_phone_no: sampleaaaa
+      terminal_name: sample
+      terminal_email: sample
+      terminal_type: sample
+  softPos.sposFetchTerminalTransactions:
+    x-api-version: '2026-01-01'
+    body:
+      filter:
+        start_date: sample
+  softPos.sposFetchTerminalQrcodes:
+    x-api-version: '2026-01-01'
+  softPos.sposCreateTerminalTransaction:
+    x-api-version: '2026-01-01'
+    body:
+      cf_order_id: sample
+  softPos.sposOnboardSoundboxVpa:
+    x-api-version: '2026-01-01'
+    body:
+      vpa: sample
+      cf_terminal_id: 1
+  softPos.sposUpdateSoundboxVpa:
+    x-api-version: '2026-01-01'
+    cf_terminal_id: 1
+    body:
+      vpa: sample
+      cf_terminal_id: 1
+  softPos.sposDemapSoundboxVpa:
+    x-api-version: '2026-01-01'
+    body:
+      cf_terminal_id: 1
+  softPos.sposFetchTerminalSoundboxVpa:
+    x-api-version: '2026-01-01'
+    device_serial_no: sample
+    cf_terminal_id: 1
+  softPos.sposFetchTerminalTransaction:
+    x-api-version: '2026-01-01'
+    utr: sample
+    cf_terminal_id: 1
+  softPos.sposUpdateTerminal:
+    x-api-version: '2026-01-01'
+    cf_terminal_id: 1
+    body:
+      terminal_type: sample
+  softPos.sposUpdateTerminalStatus:
+    x-api-version: '2026-01-01'
+    cf_terminal_id: 1
+    body:
+      terminal_status: sample
+  softPos.sposFetchTerminal:
+    x-api-version: '2026-01-01'
+    terminal_phone_no: sample
+  simulation.pgsimulatePayment:
+    x-api-version: '2026-01-01'
+    body:
+      entity: PAYMENTS
+  simulation.pgfetchSimulation:
+    x-api-version: '2026-01-01'
+    simulation_id: sample
+  simulation.pgsimulateSettlement:
+    x-api-version: '2026-01-01'
+    body: {}
+  simulation.pgfetchSettlementSimulation:
+    x-api-version: '2026-01-01'
+    simulation_id: sample
+  simulation.pgsimulateVendorSettlement:
+    x-api-version: '2026-01-01'
+    body:
+      merchant_vendor_id: sample
+      status: INITIATED
+  simulation.pgfetchEasySplitSandboxStatus:
+    x-api-version: '2026-01-01'
+  subscription.subsFetchSubscription:
+    x-api-version: '2026-01-01'
+    subscription_id: sample
+  subscription.subsCreateSubscription:
+    x-api-version: '2026-01-01'
+    body:
+      subscription_id: sample
+      customer_details:
+        customer_email: sample@example.org
+        customer_phone: sample
+      plan_details:
+        plan_id: sample
+  subscription.subsManageSubscription:
+    x-api-version: '2026-01-01'
+    subscription_id: sample
+    body:
+      subscription_id: sample
+      action: sample
+  subscription.subsFetchPlan:
+    x-api-version: '2026-01-01'
+    plan_id: sample
+  subscription.subsCreatePlan:
+    x-api-version: '2026-01-01'
+    body:
+      plan_id: sample
+      plan_name: sample
+      plan_type: sample
+      plan_max_amount: 1
+  subscription.subsFetchSubscriptionPayments:
+    x-api-version: '2026-01-01'
+    subscription_id: sample
+  subscription.subsFetchSubscriptionPayment:
+    x-api-version: '2026-01-01'
+    subscription_id: sample
+    payment_id: sample
+  subscription.subsManageSubscriptionPayment:
+    x-api-version: '2026-01-01'
+    subscription_id: sample
+    payment_id: sample
+    body:
+      subscription_id: sample
+      payment_id: sample
+      action: sample
+  subscription.subsFetchSubscriptionRefund:
+    x-api-version: '2026-01-01'
+    subscription_id: sample
+    refund_id: sample
+  subscription.subsCreateRefund:
+    x-api-version: '2026-01-01'
+    subscription_id: sample
+    body:
+      subscription_id: sample
+      payment_id: sample
+      refund_id: sample
+      refund_amount: 1
+  subscription.subsCreatePayment:
+    x-api-version: '2026-01-01'
+    body:
+      subscription_id: sample
+      payment_id: sample
+      payment_type: sample
+  subscription.subsCreateControlledNotification:
+    x-api-version: '2026-01-01'
+    body:
+      notification_id: sample
+      payment_amount: 1
+      payment_id: sample
+      subscription_id: sample
+  subscription.subsFetchControlledNotification:
+    x-api-version: '2026-01-01'
+    payment_id: sample
+    notification_id: sample
+  subscription.subsFetchControlledNotifications:
+    x-api-version: '2026-01-01'
+    payment_id: sample
+  subscription.subsCreateControlledExecution:
+    x-api-version: '2026-01-01'
+    body:
+      execution_id: sample
+      payment_id: sample
+  subscription.subsFetchControlledExecution:
+    x-api-version: '2026-01-01'
+    payment_id: sample
+    execution_id: sample
+  subscription.subsFetchControlledExecutions:
+    x-api-version: '2026-01-01'
+    payment_id: sample
+  subscription.subscriptionEligibility:
+    x-api-version: '2026-01-01'
+    body:
+      queries:
+        subscription_id: sample
+  subscription.generateTransactionReturnSummary:
+    x-api-version: '2026-01-01'
+    payment_id: sample
+  utilities.pggetCardBin:
+    x-api-version: '2026-01-01'
+    body:
+      card_number: sample
+  utilities.pgcreatePar:
+    x-api-version: '2026-01-01'
+    body:
+      card_number: sample
+      card_cvv: sample
+      card_expiry_mm: sample
+      card_expiry_yy: sample
+  downtime.fetchActiveEcosystemDowntimes:
+    x-api-version: '2026-01-01'
+  intellisense.fetchDowntimeById:
+    id: sample
+    x-api-version: '2026-01-01'
+  payments.pgpayOrderAuthorizeOnly:
+    x-api-version: '2026-01-01'
+    body:
+      payment_session_id: sample
+      authorization_data:
+        authentication_token: sample
+  transfersV2.payoutInitiateBatchTransfer:
+    x-api-version: '2024-01-01'
+    body:
+      batch_transfer_id: sample
+  transfersV2.payoutFetchBatchTransfer:
+    x-api-version: '2024-01-01'
+  beneficiaryV2.payoutCreateBeneficiary:
+    x-api-version: '2024-01-01'
+    body:
+      beneficiary_id: sample
+      beneficiary_name: sample
+  beneficiaryV2.payoutFetchBeneficiary:
+    x-api-version: '2024-01-01'
+  beneficiaryV2.payoutDeleteBeneficiary:
+    x-api-version: '2024-01-01'
+  transfersV2.payoutFetchTransfer:
+    x-api-version: '2024-01-01'
+  transfersV2.payoutInitiateTransfer:
+    x-api-version: '2024-01-01'
+    body:
+      transfer_id: sample
+      transfer_amount: 1
+      beneficiary_details:
+        beneficiary_id: sample
+  tokenVault.pgcustomerFetchInstruments:
+    x-api-version: '2026-01-01'
+    customer_id: sample
+    instrument_type: card

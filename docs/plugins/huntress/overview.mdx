@@ -1,0 +1,129 @@
+---
+title: "Huntress plugin"
+sidebarTitle: "Overview"
+description: "Review Huntress agents, incident reports, remediations, identities, escalations, signals, posture, security controls and SIEM sources. Schedule agent isolation or release."
+---
+
+Use **Huntress** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store the Basic authentication pair as api_key and api_secret. Huntress documents a single API origin, https://api.huntress.io. Use a read-only account key for reports. Isolation requires a user credential with the relevant permission. Recheck firewall_status after a response action. Stored values take precedence. Only the implicit default account can use options for missing fields.
+
+Configure an HTTPS endpoint under Integrations → Webhooks in Huntress. Save its Svix signing secret as webhook_signature. Pass the unchanged raw body and all three signing headers (id, timestamp and signature) with either the svix- or webhook- prefix. The handler verifies HMAC-SHA256 within five minutes and returns only the delivery ID and timestamp. Svix headers alone cannot identify the sender. Give each provider its own route. On the Huntress route, pass `{ plugin: 'huntress' }` as the fifth argument to `processWebhook`. Select the corresponding plugin on every other route and leave `hubVerified` unset so signatures are checked. Deduplicate by delivery ID.
+
+**What you get:**
+
+- 28 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/huntress better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/huntress better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/huntress better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/huntress better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { huntress } from '@corsair-dev/huntress';
+
+export const corsair = createCorsair({
+	plugins: [
+		huntress(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `huntress({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'huntress',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the current account status**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.huntress.api.account.get({});
+```
+
+
+**`agents.isolate`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.huntress.api.agents.isolate({ id: 1, reason: 'Incident response', strict_isolation: false });
+```
+
+
+See the full list on the [API](/plugins/huntress/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/huntress/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/huntress/api">
+    Every `huntress.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/huntress/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

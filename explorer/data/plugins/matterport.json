@@ -1,0 +1,1355 @@
+{
+  "id": "matterport",
+  "displayName": "Matterport",
+  "description": "Find Matterport models, manage tags and folders, and receive model events.",
+  "npmPackageName": "@corsair-dev/matterport",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 26,
+    "webhooks": 10,
+    "db": 0
+  },
+  "category": "design",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "api_secret",
+        "webhook_id",
+        "callback_user",
+        "callback_secret"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_secret": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "models.list",
+      "refused": {
+        "status": 403,
+        "says": "invalid key/secret request.unauthorized"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "matterport.api.callbacks.create",
+      "shortPath": "callbacks.create",
+      "description": "Register an Enterprise v2 model-event callback using HTTPS and Basic credentials.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ eventTypes: (activation_state_changed | bundle_updated | created | deleted | details_changed | processed | restored | transferred_in | transferred_out | visibility_changed)[], customKey?: string, callback: { host: string, path?: string, port?: number, credKey: string, credSecret: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, version?: number | null, eventTypes?: (string | null)[] | null, callback?: { scheme?: string | null, host?: string | null, port?: number | null, path?: string | null } | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.callbacks.delete",
+      "shortPath": "callbacks.delete",
+      "description": "Remove an Enterprise model-event callback by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.callbacks.list",
+      "shortPath": "callbacks.list",
+      "description": "List registered Enterprise model webhook callbacks without returning credentials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextOffset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totalResults",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id: string, version?: number | null, eventTypes?: (string | null)[] | null, callback?: { scheme?: string | null, host?: string | null, port?: number | null, path?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matterport.api.callbacks.test",
+      "shortPath": "callbacks.test",
+      "description": "Ask Matterport to send a test delivery to a registered Enterprise callback.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.callbacks.update",
+      "shortPath": "callbacks.update",
+      "description": "Replace the event selection or HTTPS Basic credentials for a registered Enterprise callback.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ eventTypes?: (activation_state_changed | bundle_updated | created | deleted | details_changed | processed | restored | transferred_in | transferred_out | visibility_changed)[], customKey?: string, callback?: { host?: string, path?: string, port?: number, credKey?: string, credSecret?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, version?: number | null, eventTypes?: (string | null)[] | null, callback?: { scheme?: string | null, host?: string | null, port?: number | null, path?: string | null } | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a folder under the specified parent in an Enterprise organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderDetails",
+            "optional": false,
+            "type": "{ name: string, parent: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, depth: number, created?: string | null, modified?: string | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Delete the selected Enterprise folder.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.folders.get",
+      "shortPath": "folders.get",
+      "description": "Retrieve metadata for an Enterprise folder using its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "depth",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matterport.api.folders.getRoot",
+      "shortPath": "folders.getRoot",
+      "description": "Retrieve the root folder for an Enterprise organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "depth",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matterport.api.folders.listChildren",
+      "shortPath": "folders.listChildren",
+      "description": "Page through subfolders of the selected folder. This requires Enterprise folder access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextOffset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totalResults",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id: string, name: string, depth: number, created?: string | null, modified?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matterport.api.folders.listModels",
+      "shortPath": "folders.listModels",
+      "description": "Page through models in the selected folder, optionally including subfolders. This requires Enterprise folder access. The maximum page size is 100.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "recursive",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextOffset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totalResults",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id: string, name?: string | null, state?: string | null, accessVisibility?: string | null, internalId?: string | null, created?: string | null, modified?: string | null, demo?: boolean }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matterport.api.folders.moveItems",
+      "shortPath": "folders.moveItems",
+      "description": "Move up to 25 models and folders combined into an Enterprise destination folder.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destinationFolderId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "modelIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "folderIds",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, depth: number, created?: string | null, modified?: string | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.folders.update",
+      "shortPath": "folders.update",
+      "description": "Rename an Enterprise folder.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "patchInput",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, depth: number, created?: string | null, modified?: string | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.models.get",
+      "shortPath": "models.get",
+      "description": "Retrieve model metadata by its ID, internal ID or MLS ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accessVisibility",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "internalId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "demo",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matterport.api.models.getProcessing",
+      "shortPath": "models.getProcessing",
+      "description": "Read the current processing state and completion time for a model.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processingState",
+            "optional": true,
+            "type": "complete | failed | inprogress | staging | null"
+          },
+          {
+            "key": "processingCompletedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matterport.api.models.getPublication",
+      "shortPath": "models.getPublication",
+      "description": "Read the viewer URL and public summary from the model publication.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "published",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matterport.api.models.list",
+      "shortPath": "models.list",
+      "description": "Search the account for models. Use nextOffset as offset to continue scanning the search results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(demo | inactive)[]"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "{ field: created | internalId | last30ImpressionsEventCount | last30ModelsLoadedEventCount | last30ModelsLoadedUserCount | last7ImpressionsEventCount | last7ModelsLoadedEventCount | last7ModelsLoadedUserCount | lifetimeImpressionsEventCount | lifetimeModelsLoadedEventCount | lifetimeModelsLoadedUserCount | mlsId | modified | name | postalCode | score, order?: asc | desc }[]"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextOffset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totalResults",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id: string, name?: string | null, state?: string | null, accessVisibility?: string | null, internalId?: string | null, created?: string | null, modified?: string | null, demo?: boolean }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "matterport.api.models.listFloors",
+      "shortPath": "models.listFloors",
+      "description": "Read model floors, optionally restricted to the supplied floor IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, label?: string | null, sequence?: number | null }[]"
+      }
+    },
+    {
+      "path": "matterport.api.models.listRooms",
+      "shortPath": "models.listRooms",
+      "description": "Read rooms for a model, optionally filtering by IDs or tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, label?: string | null, tags?: (string | null)[] | null, floor?: { id: string } | null }[]"
+      }
+    },
+    {
+      "path": "matterport.api.models.update",
+      "shortPath": "models.update",
+      "description": "Change the name, internal notes, or internal ID of the specified model.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          },
+          {
+            "key": "patch",
+            "optional": false,
+            "type": "{ name?: string, description?: string, internalId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name?: string | null, state?: string | null, accessVisibility?: string | null, internalId?: string | null, created?: string | null, modified?: string | null, demo?: boolean } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Add a Mattertag on a given floor. Use setMedia for embedded media.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mattertag",
+            "optional": false,
+            "type": "{ floorId: string, enabled: boolean, label?: string, description?: string, color?: string, icon?: string, keywords?: string[], anchorPosition?: { x: number, y: number, z: number }, stemEnabled?: boolean, stemLength?: number, stemNormal?: { x: number, y: number, z: number } }"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, label?: string | null, description?: string | null, color?: string | null, enabled?: boolean | null, icon?: string | null, keywords?: string[] | null, stemEnabled?: boolean | null, stemLength?: number | null, anchorPosition?: { x: number, y: number, z: number } | null, floor?: { id: string } | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Remove the Mattertag from its model.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mattertagId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List the model tags, with an option to include disabled tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          },
+          {
+            "key": "includeDisabled",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, label?: string | null, description?: string | null, color?: string | null, enabled?: boolean | null, icon?: string | null, keywords?: string[] | null, stemEnabled?: boolean | null, stemLength?: number | null, anchorPosition?: { x: number, y: number, z: number } | null, floor?: { id: string } | null }[]"
+      }
+    },
+    {
+      "path": "matterport.api.tags.removeMedia",
+      "shortPath": "tags.removeMedia",
+      "description": "Remove embedded media from the Mattertag while preserving its other fields.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mattertagId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, label?: string | null, description?: string | null, color?: string | null, enabled?: boolean | null, icon?: string | null, keywords?: string[] | null, stemEnabled?: boolean | null, stemLength?: number | null, anchorPosition?: { x: number, y: number, z: number } | null, floor?: { id: string } | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.tags.setMedia",
+      "shortPath": "tags.setMedia",
+      "description": "Set the external media URL and optional photo, video, or rich media type for a Mattertag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mattertagId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "photo | rich | video"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, label?: string | null, description?: string | null, color?: string | null, enabled?: boolean | null, icon?: string | null, keywords?: string[] | null, stemEnabled?: boolean | null, stemLength?: number | null, anchorPosition?: { x: number, y: number, z: number } | null, floor?: { id: string } | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    },
+    {
+      "path": "matterport.api.tags.update",
+      "shortPath": "tags.update",
+      "description": "Change selected text, position, and visibility fields for a Mattertag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mattertagId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "id | internalId | mlsId"
+          },
+          {
+            "key": "patch",
+            "optional": false,
+            "type": "{ floorId?: string, enabled?: boolean, label?: string, description?: string, color?: string, icon?: string, keywords?: string[], anchorPosition?: { x: number, y: number, z: number }, stemEnabled?: boolean, stemLength?: number, stemNormal?: { x: number, y: number, z: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, label?: string | null, description?: string | null, color?: string | null, enabled?: boolean | null, icon?: string | null, keywords?: string[] | null, stemEnabled?: boolean | null, stemLength?: number | null, anchorPosition?: { x: number, y: number, z: number } | null, floor?: { id: string } | null } | { ok: true, status: number, responseVerified?: false, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "matterport.webhooks.models.activationChanged",
+      "shortPath": "models.activationChanged",
+      "description": "A model activation status changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "activation_state_changed"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            activationChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "matterport.webhooks.models.bundleUpdated",
+      "shortPath": "models.bundleUpdated",
+      "description": "An add-on bundle changed its status.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "bundle_updated"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            bundleUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "matterport.webhooks.models.created",
+      "shortPath": "models.created",
+      "description": "A new model was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "created"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "matterport.webhooks.models.deleted",
+      "shortPath": "models.deleted",
+      "description": "A model was removed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "deleted"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "matterport.webhooks.models.detailsChanged",
+      "shortPath": "models.detailsChanged",
+      "description": "A model changed its details.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "details_changed"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            detailsChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "matterport.webhooks.models.processed",
+      "shortPath": "models.processed",
+      "description": "Model processing completed or failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "processed"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            processed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "matterport.webhooks.models.restored",
+      "shortPath": "models.restored",
+      "description": "A model was restored.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "restored"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            restored: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "matterport.webhooks.models.transferredIn",
+      "shortPath": "models.transferredIn",
+      "description": "A model was transferred into the organization.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "transferred_in"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            transferredIn: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "matterport.webhooks.models.transferredOut",
+      "shortPath": "models.transferredOut",
+      "description": "A model was transferred out of the organization.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "transferred_out"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            transferredOut: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "matterport.webhooks.models.visibilityChanged",
+      "shortPath": "models.visibilityChanged",
+      "description": "A model changed its visibility.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "modelId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "visibility_changed"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ type?: copy | demo | transfer | processing | unknown, status?: requested | delivered | canceled | failed | succeeded, bundleId?: string }"
+          }
+        ]
+      },
+      "usageExample": "matterport({\n    webhookHooks: {\n        models: {\n            visibilityChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

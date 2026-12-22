@@ -1,0 +1,50 @@
+displayName: AfterShip
+description: "Identify couriers and create, monitor, update and complete AfterShip shipments."
+category: commerce
+domain: aftership.com
+recommendedAuth: api_key
+connect:
+  check:
+    op: couriers.list
+overviewNote: |
+  Use a Tracking API key with courier read access for the smoke test. Pass pagination.next_cursor as cursor. Creating or restarting tracking may consume shipment quota. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+
+  Create an AfterShip Tracking account and add a tenant-specific webhook URL in the dashboard. Store that account's webhook secret with `set_webhook_signing_secret`. Pass the original body and `aftership-hmac-sha256` to `processWebhook` for direct verification. Deduplicate by `event_id`. With `multiTenancy` and `multiAccount` enabled, bind each receiver server-side to its tenant and Corsair account row ID. Pass the tenant as `query.tenantId` and set `options.accountId` and `options.accountRequired: true` in `processWebhook`. Never select an account from the payload or query string.
+
+  For `tracking_ship_date`, send `YYYYMMDD` to `couriers.detect` and an ISO date or timestamp to `trackings.create`.
+
+  `events.receive` accepts `tracking_update`, `edd_revise` and `tracking_pending_time` with a shipment ID and tracking number.
+
+  Reject duplicate signature headers before SDK normalization. Only the verified Hub adapter may set `hubVerified` with a trusted plugin ID, tenant and selected account. It skips local HMAC verification. Use `webhookHooks.events.receive.after` for the validated event.
+examples:
+  read:
+    path: couriers.list
+    title: "List couriers and their required tracking fields"
+    args: {"active": true}
+  write:
+    path: trackings.create
+    title: "Start tracking a shipment"
+    args: {"body": {"tracking_number": "1Z999AA10123456784", "slug": "ups"}}
+apiExamples:
+  couriers.list:
+    args: {"active": true}
+  couriers.detect:
+    args: {"body": {"tracking_number": "1Z999AA10123456784"}}
+  trackings.list:
+    args: {"limit": 10, "slug": "ups"}
+  trackings.create:
+    args: {"body": {"tracking_number": "1Z999AA10123456784", "slug": "ups"}}
+  trackings.get:
+    args: {"id": "abc123456"}
+  trackings.delete:
+    args: {"id": "abc123456"}
+  trackings.retrack:
+    args: {"id": "abc123456"}
+  trackings.complete:
+    args: {"id": "abc123456", "body": {"reason": "DELIVERED"}}
+  trackings.update:
+    args: {"id": "abc123456", "body": {"note": ""}}
+  connections.list:
+    args: {"limit": 10}
+  connections.get:
+    args: {"id": "connection123"}

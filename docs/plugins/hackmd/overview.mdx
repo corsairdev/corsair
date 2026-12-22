@@ -1,0 +1,131 @@
+---
+title: "HackMD plugin"
+sidebarTitle: "Overview"
+description: "Organize HackMD folders, create and revise notes, name versions and restore trashed notes."
+---
+
+Use **HackMD** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a bearer token in Settings → API. Use only authorized workspaces and follow the HackMD API policy on access and retention. Choose read and write permissions explicitly. Guest access can expose a note publicly. A 202 means accepted. A partial creation returns the note and a warning flag. Store the API key on the account. The key option only applies when the SDK confirms the default tenant with no account selected.
+
+Sign up at [HackMD](https://hackmd.io/). In personal or team Settings, open Webhooks and create a workspace or folder subscription pointing to your HTTPS endpoint. On the same Corsair account, use `set_webhook_id` for the public hook ID and `set_webhook_secret` for the one-time signing secret. Use a distinct subscription per account. Preserve the raw JSON and HackMD headers. Reject repeated headers before SDK normalization.
+
+`events.received` accepts `ping`, `note.created`, `note.updated`, `note.moved`, `note.deleted`, `note.published`, `note.unpublished`, `folder.created`, `folder.updated`, `folder.moved` and `folder.deleted`. The result includes only event metadata and the resource ID. Deduplicate by eventId. Direct requests require a raw-body HMAC-SHA256 and a matching hook ID and event header. Corsair applies a five-minute window to the delivery timestamp and signed creation time. Trusted Hub retries still require the hook ID. See the [setup guide](https://hackmd.io/@docs/webhooks-guide) and [event catalog](https://hackmd.io/@docs/webhooks-events).
+
+**What you get:**
+
+- 15 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hackmd better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hackmd better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hackmd better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hackmd better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hackmd } from '@corsair-dev/hackmd';
+
+export const corsair = createCorsair({
+	plugins: [
+		hackmd(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `hackmd({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hackmd',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read account status**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hackmd.api.account.me({});
+```
+
+
+**Create a personal folder**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hackmd.api.folders.create({ name: 'Notes' });
+```
+
+
+See the full list on the [API](/plugins/hackmd/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/hackmd/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hackmd/api">
+    Every `hackmd.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/hackmd/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

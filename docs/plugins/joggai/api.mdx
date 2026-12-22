@@ -1,0 +1,419 @@
+---
+title: "JoggAI API reference"
+sidebarTitle: "API"
+description: "API reference for the JoggAI plugin in Corsair: every `joggai.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### quota
+
+`account.quota`
+
+Read the current API quota.
+
+**Risk:** `read`
+
+```ts
+await corsair.joggai.api.account.quota({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `0` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  remaining_quota: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Avatars
+
+### list
+
+`avatars.list`
+
+Find public avatars by aspect ratio, style or scene.
+
+**Risk:** `read`
+
+```ts
+await corsair.joggai.api.avatars.list({ page: 1, page_size: 10, aspect_ratio: 'portrait' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `aspect_ratio` | `portrait \| landscape \| square` | No | — |
+| `style` | `professional \| social` | No | — |
+| `gender` | `male \| female` | No | — |
+| `age` | `adult \| senior \| young_adult` | No | — |
+| `scene` | `lifestyle \| outdoors \| business \| studio \| health_fitness \| education \| news` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `0` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatars: {
+    id: number,
+    name: string,
+    aspect_ratio?: number | null,
+    style?: string | null,
+    video_url?: string | null,
+    cover_url?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Translations
+
+### create
+
+`translations.create`
+
+Spend credits to translate an authorized video into a target language.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.joggai.api.translations.create({ video_url: 'https://example.com/video.mp4', output_language: 'spanish', add_subtitles: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_url` | `string` | Yes | — |
+| `output_language` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `translate_audio_only` | `boolean` | No | — |
+| `output_voice` | `string` | No | — |
+| `add_subtitles` | `boolean` | No | — |
+| `enable_dynamic_duration` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `0` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_translate_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`translations.get`
+
+Poll translation status and obtain video and subtitle URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.joggai.api.translations.get({ video_translate_id: 'vt_123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_translate_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `0` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_translate_id: string,
+  status: pending | processing | completed | failed,
+  title?: string | null,
+  url?: string | "" | null,
+  subtitle_url?: string | "" | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### languages
+
+`translations.languages`
+
+List target languages for video translation.
+
+**Risk:** `read`
+
+```ts
+await corsair.joggai.api.translations.languages({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `0` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  languages: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Videos
+
+### create
+
+`videos.create`
+
+Spend credits to create a video from a public avatar and a script.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.joggai.api.videos.create({
+	avatar: { avatar_type: 0, avatar_id: 123 },
+	voice: { type: 'script', voice_id: 'en-US-ChristopherNeural', script: 'Welcome to the studio.' },
+	aspect_ratio: 'portrait',
+	screen_style: 1,
+	caption: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar` | `object` | Yes | — |
+| `voice` | `object` | Yes | — |
+| `aspect_ratio` | `portrait \| landscape \| square` | Yes | — |
+| `screen_style` | `1 \| 2 \| 3` | Yes | — |
+| `caption` | `boolean` | No | — |
+| `video_name` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="avatar full type">
+
+```text
+{
+  avatar_type: 0,
+  avatar_id: number
+}
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  type: script,
+  voice_id: string,
+  script: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `0` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`videos.get`
+
+Check an avatar video and retrieve its output URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.joggai.api.videos.get({ id: 'video_123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `0` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  video_id: string,
+  status: pending | processing | completed | failed,
+  video_url?: string | "" | null,
+  cover_url?: string | null,
+  created_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Voices
+
+### list
+
+`voices.list`
+
+Find a voice ID by language and use case.
+
+**Risk:** `read`
+
+```ts
+await corsair.joggai.api.voices.list({ page: 2, page_size: 10, language: 'english' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `language` | `string` | No | — |
+| `gender` | `male \| female` | No | — |
+| `age` | `young \| middle_aged \| old` | No | — |
+| `use_case` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `0` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voices: {
+    voice_id: string,
+    name: string,
+    language?: string | null,
+    accent?: string | null,
+    audio_url?: string | null,
+    use_case?: string | null
+  }[],
+  has_more?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

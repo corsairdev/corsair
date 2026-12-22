@@ -1,41 +1,45 @@
 import { logEventFromContext } from 'corsair/core';
 import { LinkedInAPIError, makeAuthenticatedLinkedInRequest } from '../client';
 import type { LinkedInEndpoints } from '../index';
+import { restliList } from '../restli';
+import type { BatchGetResponse } from './images';
+import { associatedAccountQuery, withBatchElements } from './images';
 import type { LinkedInEndpointOutputs } from './types';
 
-type Query = Record<
-	string,
-	string | number | boolean | ReadonlyArray<string> | undefined
->;
+type Video = LinkedInEndpointOutputs['GetVideos']['elements'][number];
 
 export const getVideos: LinkedInEndpoints['GetVideos'] = async (ctx, input) => {
-	const query: Query = {};
+	const urns = input.video_urn
+		? [input.video_urn]
+		: input.urns && input.urns.length > 0
+			? input.urns
+			: undefined;
 
-	if (input.video_urn) {
-		query.q = 'urns';
-		query.urns = input.video_urn;
-	} else if (input.urns && input.urns.length > 0) {
-		query.q = 'urns';
-		// Pass the array through so the HTTP layer emits repeated urns= keys;
-		// a comma-joined value is not a valid Restli multi-value for this finder.
-		query.urns = input.urns;
-	} else if (input.owner) {
-		query.q = 'owner';
-		query.owner = input.owner;
+	let result: LinkedInEndpointOutputs['GetVideos'];
+	if (urns) {
+		// BATCH_GET: /rest/videos?ids=List(urn%3Ali%3Avideo%3A...,...)
+		const batch = await makeAuthenticatedLinkedInRequest<
+			BatchGetResponse<Video>
+		>('/rest/videos', ctx, {
+			method: 'GET',
+			query: { ids: restliList(urns) },
+		});
+		result = withBatchElements(urns, batch);
 	} else {
-		// LinkedIn's Videos finder requires q=urns|owner; calling without it
-		// returns a 400. Schema refine should catch this first.
-		throw new LinkedInAPIError(
-			'getVideos requires video_urn, owner, or a non-empty urns list',
-		);
+		// LinkedIn has no finder by member or organization owner; the schema
+		// refine catches this first, the check covers direct handler calls.
+		if (!input.associated_account) {
+			throw new LinkedInAPIError(
+				'getVideos requires video_urn, a non-empty urns list, or associated_account (LinkedIn has no finder by owner)',
+			);
+		}
+		result = await makeAuthenticatedLinkedInRequest<
+			LinkedInEndpointOutputs['GetVideos']
+		>('/rest/videos', ctx, {
+			method: 'GET',
+			query: associatedAccountQuery(input),
+		});
 	}
-
-	if (input.start !== undefined) query.start = input.start;
-	if (input.count !== undefined) query.count = input.count;
-
-	const result = await makeAuthenticatedLinkedInRequest<
-		LinkedInEndpointOutputs['GetVideos']
-	>('/v2/videos', ctx, { method: 'GET', query });
 
 	await logEventFromContext(
 		ctx,

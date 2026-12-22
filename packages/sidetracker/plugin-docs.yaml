@@ -1,0 +1,167 @@
+displayName: Sidetracker
+domain: sidetracker.io
+description: Manage Sidetracker lists and rows, review sessions and conversions, add notes, and run saved triggers.
+category: marketing
+readmeAuthLine: API key from Sidetracker Settings → API.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key from Sidetracker Settings → API
+  check:
+    op: lists.list
+    args:
+      page: 1
+      page_size: 10
+overviewNote: 'Copy your API key from Settings → API. The client accepts a pasted Token or Bearer prefix. It sends the raw
+  key first and retries once with the Token prefix only after the specific organization authentication refusal. This fallback
+  has not been verified with a live key. Use lists.list for list IDs, and copy your tracked domain and trigger IDs from Sidetracker.
+  Use page and page_size for pagination. Conversions allow 100 items per page with attribution (default), or 500 with attribution
+  set to 0. Repeat tag, label and sales_status filters. Check filters before acting because Sidetracker ignores malformed
+  filters. Use content for a note, lowercase name, description and metadata for sessions, and the exact column names in your
+  list for rows.
+
+
+  See the [API quick start](https://sidetracker.io/api-quick-start/) and [Postman requests](https://sidetracker.io/wp-content/uploads/2024/02/SideTracker-V1.postman_collection.json_.zip).'
+examples:
+  read:
+    path: lists.list
+    title: Retrieve all lists.
+    args:
+      page: 1
+      page_size: 10
+apiExamples:
+  lists.list:
+    args:
+      page: 1
+      page_size: 10
+  lists.get:
+    args:
+      unique_id: example
+  rows.add:
+    args:
+      unique_id: example
+      body:
+        SessionID: a6c818e6-e357-4ca0-90db-***
+        Name: Sander
+        Description: 'Created account with id: 123456789'
+        DomainName: Tester
+        IpAddress: 0.0.0.0:8000
+        Browser: Chrome
+        Device: Browser
+        Referrer: https://www.google.com
+        ReferrerParams: '{''gclid'': ''some-google-ppc-value''}'
+        TrackData:
+          clickEvents: []
+          parameterEvents: []
+        MetaData:
+          tags: []
+        Message: Row added today
+        TriggerID: '1212'
+        EventID: abab
+        EventKey: gclid
+        EventValue: some-google-ppc-value
+        EventElementType: referrer
+        EventDescription: Event for testing
+        Country: US
+        DomainID: abc
+  lists.delete:
+    args:
+      unique_id: example
+  rows.delete:
+    args:
+      row_id: example
+      unique_id: example
+  rows.deleteBySession:
+    args:
+      session_id: example
+      unique_id: example
+  rows.get:
+    args:
+      row_id: example
+      unique_id: example
+  rows.update:
+    args:
+      row_id: example
+      unique_id: example
+      body:
+        Name: Jane Doe
+  lists.create:
+    args:
+      preset: tracking
+      body:
+        preset: tracking
+        name: Tester
+        description: Test list
+        columns:
+        - SessionID
+        - IpAddress
+        - Country
+        - Browser
+  sessions.listConversions:
+    args:
+      page: 1
+      page_size: 10
+      tag:
+      - trial
+      - lead
+      sales_status:
+      - CUSTOMER
+      - LEAD
+  sessions.delete:
+    args:
+      session_id: example
+  sessions.get:
+    args:
+      session_id: example
+  notes.delete:
+    args:
+      note_id: example
+      session_id: example
+  notes.get:
+    args:
+      note_id: example
+      session_id: example
+  notes.add:
+    args:
+      session_id: example
+      body:
+        content: Note content here
+  notes.list:
+    args:
+      session_id: example
+  sessions.update:
+    args:
+      session_id: example
+      body:
+        name: Jane Doe
+        description: Any description thats relevant to this visitor.
+        metadata:
+          tags:
+          - Signed up
+          - Activated
+          signup: true
+          activation: true
+  visits.delete:
+    args:
+      session_id: example
+      unique_id: example
+  visits.get:
+    args:
+      session_id: example
+      unique_id: example
+  visits.list:
+    args:
+      page: 1
+      page_size: 10
+      session_id: example
+  sessions.list:
+    args:
+      domain_id: example
+      page: 1
+      page_size: 10
+  triggers.execute:
+    args:
+      session_id: example
+      unique_id: example

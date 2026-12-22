@@ -1,0 +1,56 @@
+displayName: EmailListVerify
+domain: emaillistverify.com
+category: crm
+description: "Verify addresses, find contacts and manage EmailListVerify bulk jobs and recurring checks."
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.getCredits
+overviewNote: |
+  Use a customer API key. Upload CSV or TXT data, poll progress with the returned ID and download the default CSV columns. Bulk verification, Deep Scan and deletion require approval in cautious mode. Store the API key on the account. The key option works only when the SDK confirms default tenant scope with no account selected. Older SDKs require a stored key.
+
+  Create an EmailListVerify account. Use the customer API to set webhookUrl on a scheduled list verification. Save the numeric schedule ID and the one-time webhookSecret returned on creation, first setup or rotation. Scheduled runs consume credits. Only event, schedule and run identifiers and timestamps are retained. Inbox placement callbacks lack documented authentication and are excluded. [Provider setup](https://api.emaillistverify.com/api-doc-json). Store one subscription per Corsair account with `keys.set_webhook_id` (string) and `keys.set_webhook_secret`. For named accounts enable `multiTenancy` and `multiAccount`. Bind each receiver route to a tenant and Corsair account row ID in server configuration. Pass the original UTF-8 body to `processWebhook` with `query.tenantId`, `options.accountId` and `options.accountRequired: true`. The schedule ID is separate from the account row ID. Reject duplicate signature headers before SDK normalization. Register callbacks at `webhookHooks.schedules.completed.after`, `webhookHooks.schedules.skipped.after`, `webhookHooks.schedules.failed.after` and `webhookHooks.schedules.test.after`. The provider uses `scheduled_verification.*` for payload event types. Never log the SDK’s raw body.
+examples:
+  read:
+    path: account.getCredits
+    title: "Read on-demand and subscription credit balances"
+    args: {}
+  write:
+    path: lists.delete
+    title: "Delete a list only after confirming its ID. Replace the example ID before running."
+    args: {"id": "15"}
+apiExamples:
+  account.getCredits:
+    args: {}
+  email.verify:
+    args: {"email": "reader@example.org"}
+  email.getDetails:
+    args: {"email": "reader@example.org"}
+  jobs.create:
+    args: {"email": "reader@example.org", "quality": "standard"}
+  jobs.get:
+    args: {"id": "67fa2fb9eff3c4a985b4ee52"}
+  contacts.find:
+    args: {"firstName": "River", "lastName": "Reed", "domain": "example.org"}
+  domains.checkDisposable:
+    args: {"domain": "example.org"}
+  domains.checkBlocklists:
+    args: {"value": "example.org"}
+  lists.upload:
+    args: {"filename": "readers.csv", "content": "reader@example.org", "quality": "standard", "deepScan": false}
+  lists.getProgress:
+    args: {"id": "15"}
+  lists.reverify:
+    args: {"id": "15"}
+  lists.download:
+    args: {"id": "15", "results": ["ok", "unknown"]}
+  lists.delete:
+    args: {"id": "15"}
+  schedules.list:
+    args: {}
+  schedules.get:
+    args: {"id": "15"}
+  schedules.listRuns:
+    args: {"id": "15"}
+  schedules.delete:
+    args: {"id": "15"}

@@ -1,0 +1,259 @@
+---
+title: "Expo webhooks"
+sidebarTitle: "Webhooks"
+description: "Expo incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Expo plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/expo/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `build`
+  - `completed` (`build.completed`)
+- `submission`
+  - `completed` (`submission.completed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Build
+
+### Completed
+
+`build.completed`
+
+Signed Expo build.completed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `parentBuildId` | `string` | Yes | — |
+| `parentSubmissionId` | `string` | Yes | — |
+| `turtleBuildId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `platform` | `android \| ios` | Yes | — |
+| `status` | `errored \| finished \| canceled` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `error` | `object \| null` | Yes | — |
+| `submissionInfo` | `object` | Yes | — |
+| `buildDetailsPageUrl` | `string` | No | — |
+| `submissionDetailsPageUrl` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  buildProfile: string,
+  appVersion: string
+}
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errorCode?: string,
+  message?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="submissionInfo full type">
+
+```text
+{
+  error: {
+    errorCode?: string,
+    message?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: build | submit,
+  appId: string,
+  parentBuildId: string,
+  parentSubmissionId: string,
+  turtleBuildId: string,
+  buildProfile?: string | null,
+  appVersion?: string | null,
+  error?: {
+    errorCode?: string,
+    message?: string
+  } | null,
+  id: string,
+  platform: android | ios,
+  status: errored | finished | canceled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+expo({
+    webhookHooks: {
+        build: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Submission
+
+### Completed
+
+`submission.completed`
+
+Signed Expo submission.completed event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `parentBuildId` | `string` | Yes | — |
+| `parentSubmissionId` | `string` | Yes | — |
+| `turtleBuildId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `platform` | `android \| ios` | Yes | — |
+| `status` | `errored \| finished \| canceled` | Yes | — |
+| `metadata` | `object` | Yes | — |
+| `error` | `object \| null` | Yes | — |
+| `submissionInfo` | `object` | Yes | — |
+| `buildDetailsPageUrl` | `string` | No | — |
+| `submissionDetailsPageUrl` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  buildProfile: string,
+  appVersion: string
+}
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errorCode?: string,
+  message?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="submissionInfo full type">
+
+```text
+{
+  error: {
+    errorCode?: string,
+    message?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: build | submit,
+  appId: string,
+  parentBuildId: string,
+  parentSubmissionId: string,
+  turtleBuildId: string,
+  buildProfile?: string | null,
+  appVersion?: string | null,
+  error?: {
+    errorCode?: string,
+    message?: string
+  } | null,
+  id: string,
+  platform: android | ios,
+  status: errored | finished | canceled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+expo({
+    webhookHooks: {
+        submission: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

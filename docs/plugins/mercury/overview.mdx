@@ -1,0 +1,146 @@
+---
+title: "Mercury plugin"
+sidebarTitle: "Overview"
+description: "Read Mercury accounts and transactions, manage recipients and invoices, and send payments with explicit approval."
+---
+
+Use **Mercury** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use the Mercury API Tokens settings to create a token scoped to the endpoints you need. For the default tenant, set `sandbox` with a sandbox token. For named tenants, store `api_domain` with the token and set it to `https://api-sandbox.mercury.com` for sandbox or `https://api.mercury.com` for production. Direct disbursements require a write token and an approved source IP. Payment requests use Mercury's dashboard approval workflow.
+
+Register the initial callback with `webhooks.create` using the bare HTTPS URL. Store the returned ID and secret on the receiving tenant as `webhook_endpoint_id` and `webhook_signature`. Then call `webhooks.update` with that endpoint ID and the callback URL containing `?webhook_endpoint_id=<returned-id>`. Mercury returns the signing secret only at creation. Passing `webhookSecret` overrides the stored secret for the default tenant. Mercury does not deliver webhooks from its sandbox. Find Books counterparty IDs with `books.listVendors` and invoicing customer IDs with `customers.list`.
+
+**What you get:**
+
+- 145 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mercury better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mercury better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mercury better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mercury better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mercury } from '@corsair-dev/mercury';
+
+export const corsair = createCorsair({
+	plugins: [
+		mercury(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Mercury API key before the first call: `pnpm corsair setup --plugin=mercury --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+mercury()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mercury',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List Mercury accounts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mercury.api.accounts.list({});
+```
+
+
+**Create an expense category**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mercury.api.categories.create({
+	name: 'Office supplies',
+	visibleForCardSpend: true,
+	visibleForOther: true,
+	visibleForReimbursements: true,
+});
+```
+
+
+See the full list on the [API](/plugins/mercury/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/mercury/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mercury/api">
+    Every `mercury.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/mercury/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,2457 @@
+{
+  "id": "semgrep",
+  "displayName": "Semgrep",
+  "description": "Review and triage Semgrep findings, manage projects, tags, policies and teams, and track scans and tickets.",
+  "npmPackageName": "@corsair-dev/semgrep",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 60,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Web API token from Semgrep Settings → Tokens"
+      }
+    },
+    "check": {
+      "op": "deployments.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "semgrep.api.deployments.list",
+      "shortPath": "deployments.list",
+      "description": "Request the deployments your auth can access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployments",
+            "optional": true,
+            "type": "{ id?: number | string | null, slug?: string | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.findings.list",
+      "shortPath": "findings.list",
+      "description": "Request the list of code, supply chain, or AI-powered detection findings in an organization, paginated in pages of 100 entries and limited by the since timestamp.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "issue_type",
+            "optional": true,
+            "type": "sast | sca | ai_sast"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dedup",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "repository_ids",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "open | fixed | ignored | reviewing | fixing | provisionally_ignored"
+          },
+          {
+            "key": "triage_reasons",
+            "optional": true,
+            "type": "(acceptable_risk | false_positive | no_time | no_triage_reason | duplicate)[]"
+          },
+          {
+            "key": "severities",
+            "optional": true,
+            "type": "(low | medium | high | critical)[]"
+          },
+          {
+            "key": "ref",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "policies",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "confidence",
+            "optional": true,
+            "type": "low | medium | high"
+          },
+          {
+            "key": "autotriage_verdict",
+            "optional": true,
+            "type": "true_positive | false_positive"
+          },
+          {
+            "key": "component_tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "exposures",
+            "optional": true,
+            "type": "(reachable | always_reachable | conditionally_reachable | unpinned_dependency | unreachable | unknown)[]"
+          },
+          {
+            "key": "transitivities",
+            "optional": true,
+            "type": "(direct | transitive | unknown)[]"
+          },
+          {
+            "key": "is_malicious",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "click_to_fix_pr_state",
+            "optional": true,
+            "type": "(open | merged)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "findings",
+            "optional": true,
+            "type": "{ id?: string | number | string | null, severity?: string | null, status?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.issues.get",
+      "shortPath": "issues.get",
+      "description": "Get one Agentic Workflows issue, optionally including stored remediation guidance. This API is experimental.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "includeGuidance",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, deploymentId?: string | null, title?: string | null, description?: string | null, reasoning?: string | null, createdAt?: string | null, lastDetectedAt?: string | null, detectionState?: string | null, severity?: string | null, triageState?: string | null, triageReason?: string | null, triagedAt?: string | null, actions?: string[] | null, workflowIds?: string[] | null, identities?: string[] | null, triggerSources?: string[] | null, projectIds?: string[] | null, refIds?: string[] | null, filePaths?: string[] | null, dependencyPaths?: string[] | null, directDependencies?: string[] | null, domains?: string[] | null, cwes?: string[] | null, owasps?: string[] | null, issueUrl?: string | null, ruleIds?: string[] | null, remediation?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.policies.applyDetectionPolicy",
+      "shortPath": "policies.applyDetectionPolicy",
+      "description": "Strictly applies a candidate detection policy bundle for one product: the submitted bundle replaces the current state, and exceptions absent from it are deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ifMatch",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bundle: { deployment_slug?: string, product?: string, rulesets?: string[], rules?: string[], disabled?: string[], exceptions?: { exception_type: string, project?: string, project_tag_name?: string, rule: string, rule_type: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "state_version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.policies.applyRemediationPolicies",
+      "shortPath": "policies.applyRemediationPolicies",
+      "description": "Strictly applies a candidate remediation policies bundle: the submitted list replaces the current state, and policies absent from it are deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ifMatch",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bundle: { deployment_slug?: string, policies?: { slug?: string, name: string, description?: string, active?: boolean, filters: { mode: any, conditions?: any }, actions: { type: any, config?: any }[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "state_version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.policies.dryRunDetectionPolicy",
+      "shortPath": "policies.dryRunDetectionPolicy",
+      "description": "Validates a candidate detection policy bundle and returns the diff a strict apply would produce, without changing anything.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bundle: { deployment_slug?: string, product?: string, rulesets?: string[], rules?: string[], disabled?: string[], exceptions?: { exception_type: string, project?: string, project_tag_name?: string, rule: string, rule_type: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "creates",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "updates",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "deletes",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "state_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "validation_errors",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.policies.dryRunRemediationPolicies",
+      "shortPath": "policies.dryRunRemediationPolicies",
+      "description": "Validates a candidate remediation policies bundle and returns the diff a strict apply would produce, without changing anything.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bundle: { deployment_slug?: string, policies?: { slug?: string, name: string, description?: string, active?: boolean, filters: { mode: any, conditions?: any }, actions: { type: any, config?: any }[] }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "creates",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "updates",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "deletes",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "state_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "validation_errors",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.policies.getDetectionPolicy",
+      "shortPath": "policies.getDetectionPolicy",
+      "description": "Returns the detection policy bundle for one product (code or secrets), including its exceptions, plus the state_version required to apply changes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "state_version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.policies.getDetectionPolicySummary",
+      "shortPath": "policies.getDetectionPolicySummary",
+      "description": "Returns the detection policy bundles and state_versions for every enabled product in one read-only call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.policies.getRemediationPolicies",
+      "shortPath": "policies.getRemediationPolicies",
+      "description": "Returns the remediation policies bundle for the deployment plus the state_version required to apply changes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundle",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "state_version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.policies.getVocab",
+      "shortPath": "policies.getVocab",
+      "description": "Returns the condition types, action types, and value enums this API accepts, so bundles can be validated client-side (for example in CI) without a round trip.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "condition_types",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "action_types",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "value_enums",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "detection_constraints",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.projects.addTags",
+      "shortPath": "projects.addTags",
+      "description": "Add tags to a project for a deployment you have access to.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tags?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ created_at?: string | null, default_branch?: string | null, id: number | string, latest_scan_at?: string | null, managed_scan_config?: Record<string, any> | null, name: string, primary_branch?: string | null, tags: string | string[], url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.projects.archive",
+      "shortPath": "projects.archive",
+      "description": "Archive or unarchive a project in Semgrep.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "repoId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ isArchived?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, tags?: string[] | null, provisionedAt?: string | null, latestScan?: Record<string, any> | null, deploymentId?: string | null, url?: string | null, ignoredFiles?: string[] | null, productIgnoredFiles?: Record<string, any> | null, firstScanId?: string | null, isArchived?: boolean | null, isDisconnected?: boolean | null, hasCodeAccess?: boolean | null, managedScans?: Record<string, any> | null, isSetup?: boolean | null, scmLastSyncedAt?: number | string | null, authorizedScopes?: string[] | null, provider?: string | null, defaultBranch?: string | null, refs?: Record<string, any>[] | null, primaryRef?: Record<string, any> | null, defaultRef?: Record<string, any> | null, lastScannedRef?: Record<string, any> | null, latestFullScaScanParserErrors?: Record<string, any> | null, latestFullScaScanAt?: string | null, scaInfo?: Record<string, any> | null, linkedRepos?: string[] | null, scmType?: string | null, repositoryScmLinkId?: string | null, tokenScopes?: Record<string, any> | null, cloudContext?: Record<string, any> | null, aiScans?: Record<string, any> | null, isScmArchived?: boolean | null, isSemgrepArchived?: boolean | null, archivedAt?: string | null, deletionPending?: boolean | null, latestWorkflow?: Record<string, any> | null, workflowAvailability?: string | null, refsTruncated?: boolean | null, cliVersionNotices?: Record<string, any>[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.projects.archiveMany",
+      "shortPath": "projects.archiveMany",
+      "description": "Archive or unarchive many projects that match the given filters.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { search?: string, codeAccess?: boolean, lastScanSince?: string, setup?: boolean, archived?: boolean, ids?: string[], hasSmsSetup?: boolean, isScmRepository?: boolean, invertSearch?: boolean, isLocalScanProject?: boolean, scmType?: SCM_TYPE_GITHUB | SCM_TYPE_GITHUB_ENTERPRISE | SCM_TYPE_GITLAB | SCM_TYPE_GITLAB_SELFMANAGED | SCM_TYPE_BITBUCKET | SCM_TYPE_BITBUCKET_DATACENTER | SCM_TYPE_AZURE_DEVOPS | SCM_TYPE_UNKNOWN | SCM_TYPE_HARNESS | SCM_TYPE_CURSOR_ORIGIN | SCM_TYPE_CODE_STORAGE, tagId?: number, latestScanStatus?: LATEST_SCAN_STATUS_BUCKET_SUCCESSFUL | LATEST_SCAN_STATUS_BUCKET_HAD_PROBLEMS | LATEST_SCAN_STATUS_BUCKET_NEVER_SCANNED | LATEST_SCAN_STATUS_BUCKET_SUCCESSFUL_WITH_ISSUES | LATEST_SCAN_STATUS_BUCKET_SUCCESSFUL_WITHOUT_ISSUES, cliUpgradeNeeded?: boolean }, excludeIds?: string[], isArchived?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updatedRepoIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete a project for a deployment you have access to.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.projects.deleteTags",
+      "shortPath": "projects.deleteTags",
+      "description": "Remove tags from a project for a deployment you have access to.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ created_at?: string | null, default_branch?: string | null, id: number | string, latest_scan_at?: string | null, managed_scan_config?: Record<string, any> | null, name: string, primary_branch?: string | null, tags: string | string[], url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Retrieve details for a single project associated with a deployment that you have access to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ created_at?: string | null, default_branch?: string | null, id: number | string, latest_scan_at?: string | null, managed_scan_config?: Record<string, any> | null, name: string, primary_branch?: string | null, tags: string | string[], url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Request the list of projects that have been scanned or onboarded to Managed Scans.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projects",
+            "optional": false,
+            "type": "{ id: number | string, name: string, tags: string | string[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.projects.toggleManagedScan",
+      "shortPath": "projects.toggleManagedScan",
+      "description": "Enable or disable Semgrep Managed Scans for a project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ diff_scan?: { enabled?: boolean }, full_scan?: { enabled?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ created_at?: string | null, default_branch?: string | null, id: number | string, latest_scan_at?: string | null, managed_scan_config?: Record<string, any> | null, name: string, primary_branch?: string | null, tags: string | string[], url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Change the primary branch or tags for a project. Use toggleManagedScan for scan settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ primary_branch?: string, tags?: string | string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ created_at?: string | null, default_branch?: string | null, id: number | string, latest_scan_at?: string | null, managed_scan_config?: Record<string, any> | null, name: string, primary_branch?: string | null, tags: string | string[], url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getBacklogByProduct",
+      "shortPath": "reports.getBacklogByProduct",
+      "description": "Counts open findings over time, split into Code, Supply Chain, and Secrets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getBacklogByRule",
+      "shortPath": "reports.getBacklogByRule",
+      "description": "Counts open findings over time for each rule in filters.ruleIds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getBacklogBySeverity",
+      "shortPath": "reports.getBacklogBySeverity",
+      "description": "Counts open findings over time, split by severity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getFindings",
+      "shortPath": "reports.getFindings",
+      "description": "Lists the findings behind a report's counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ reportType?: REPORT_TYPE_TOTAL_OPEN | REPORT_TYPE_TOTAL_FIXED | REPORT_TYPE_TOTAL_IGNORED | REPORT_TYPE_TOTAL_PROVISIONALLY_IGNORED | REPORT_TYPE_OPEN_BACKLOG | REPORT_TYPE_BACKLOG_ACTIVITY | REPORT_TYPE_PROJECT | REPORT_TYPE_GUARDRAILS_ACTIVITY, filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] }, cursor?: string, limit?: number, bucketStart?: string, findingState?: AGGREGATE_ISSUE_STATE_OPEN | AGGREGATE_ISSUE_STATE_FIXED | AGGREGATE_ISSUE_STATE_REMOVED | AGGREGATE_ISSUE_STATE_IGNORED_APP | AGGREGATE_ISSUE_STATE_IGNORED_CODE | AGGREGATE_ISSUE_STATE_UNKNOWN | AGGREGATE_ISSUE_STATE_REVIEWING | AGGREGATE_ISSUE_STATE_FIXING | AGGREGATE_ISSUE_STATE_PROVISIONALLY_IGNORED_APP, guardrailsState?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "findings",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalCode",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalSca",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "brioFindings",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getFindingsActivity",
+      "shortPath": "reports.getFindingsActivity",
+      "description": "Counts findings opened, fixed, ignored, provisionally ignored, and removed over time, with totals for this period and the previous one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "totalNew",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalFixed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalIgnored",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalNetNew",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalProvisionallyIgnored",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "thisPeriod",
+            "optional": true,
+            "type": "{ totalNew?: number | string | null, totalFixed?: number | string | null, totalIgnored?: number | string | null, totalNetNew?: number | string | null, totalProvisionallyIgnored?: number | string | null } | null"
+          },
+          {
+            "key": "previousPeriod",
+            "optional": true,
+            "type": "{ totalNew?: number | string | null, totalFixed?: number | string | null, totalIgnored?: number | string | null, totalNetNew?: number | string | null, totalProvisionallyIgnored?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getFindingsByProjectAndProduct",
+      "shortPath": "reports.getFindingsByProjectAndProduct",
+      "description": "Counts open findings in the 10 projects with the most, split into Code, Supply Chain, and Secrets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "byProject",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getFindingsByProjectAndSeverity",
+      "shortPath": "reports.getFindingsByProjectAndSeverity",
+      "description": "Counts open findings in the 10 projects with the most, split by severity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "byProject",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getFindingsFunnel",
+      "shortPath": "reports.getFindingsFunnel",
+      "description": "Get findings funnel report.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allFindings",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "possiblyExploitable",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "internetExposed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "priorityFindings",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "byProduct",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getGuardrailsActivity",
+      "shortPath": "reports.getGuardrailsActivity",
+      "description": "Counts the findings Semgrep commented on in pull requests or merge requests that are open, fixed, ignored, or silenced, over time and in total.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "totalFixed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalOpened",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getGuardrailsAdoption",
+      "shortPath": "reports.getGuardrailsAdoption",
+      "description": "Counts new findings and how many of them developers saw as pull request or merge request comments, over time and in total.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "totalShownToDeveloper",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalOpened",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getMalwareFirewallBlockedMalDepsByAdvisory",
+      "shortPath": "reports.getMalwareFirewallBlockedMalDepsByAdvisory",
+      "description": "Get Malware Firewall blocked malicious dependencies by advisory report.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH }, cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystem",
+      "shortPath": "reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystem",
+      "description": "Get Malware Firewall blocked malicious dependencies by dependency, version, and ecosystem report.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH }, cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getMalwareFirewallBlockedMalDepsByEcosystem",
+      "shortPath": "reports.getMalwareFirewallBlockedMalDepsByEcosystem",
+      "description": "Get Malware Firewall blocked malicious dependencies by ecosystem report.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH }, cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getMalwareFirewallScanActivity",
+      "shortPath": "reports.getMalwareFirewallScanActivity",
+      "description": "Get Malware Firewall scan activity report.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getMalwareFirewallSummary",
+      "shortPath": "reports.getMalwareFirewallSummary",
+      "description": "Get Malware Firewall summary report.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "thisPeriod",
+            "optional": true,
+            "type": "{ totalScans?: number | string | null, totalBlockingScans?: number | string | null, totalScanningUsers?: number | string | null } | null"
+          },
+          {
+            "key": "previousPeriod",
+            "optional": true,
+            "type": "{ totalScans?: number | string | null, totalBlockingScans?: number | string | null, totalScanningUsers?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getMedianOpenAgeByProduct",
+      "shortPath": "reports.getMedianOpenAgeByProduct",
+      "description": "Returns the median age, in days, of open findings over time, split into Code, Supply Chain, and Secrets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.reports.getMedianOpenAgeBySeverity",
+      "shortPath": "reports.getMedianOpenAgeBySeverity",
+      "description": "Returns the median age, in days, of open findings over time, split by severity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters?: { timePeriod?: { since?: string, until?: string }, timeBucketSize?: TIME_BUCKET_SIZE_DAY | TIME_BUCKET_SIZE_WEEK | TIME_BUCKET_SIZE_MONTH, findingTypes?: (FINDING_TYPE_CODE | FINDING_TYPE_SCA | FINDING_TYPE_SECRETS)[], findingSeverities?: (FINDING_SEVERITY_LOW | FINDING_SEVERITY_MEDIUM | FINDING_SEVERITY_HIGH | FINDING_SEVERITY_CRITICAL)[], projects?: string[], tags?: string[], confidence?: (FINDING_CONFIDENCE_LOW | FINDING_CONFIDENCE_MEDIUM | FINDING_CONFIDENCE_HIGH)[], reachability?: (FINDING_REACHABILITY_REACHABLE | FINDING_REACHABILITY_ALWAYS_REACHABLE | FINDING_REACHABILITY_CONDITIONALLY_REACHABLE | FINDING_REACHABILITY_NO_REACHABILITY_ANALYSIS | FINDING_REACHABILITY_UNREACHABLE | FINDING_REACHABILITY_UNPINNED_DEPENDENCY)[], validity?: (FINDING_VALIDITY_VALID | FINDING_VALIDITY_INVALID | FINDING_VALIDITY_ERROR | FINDING_VALIDITY_NO_VALIDATOR)[], teams?: string[], ruleIds?: string[], aiVerdicts?: (VERDICT_TRUE_POSITIVE | VERDICT_FALSE_POSITIVE | VERDICT_NO_VERDICT)[], deploymentStatuses?: (DEPLOYMENT_STATUS_UNKNOWN | DEPLOYMENT_STATUS_DEPLOYED | DEPLOYMENT_STATUS_NOT_DEPLOYED)[], publicExposures?: (PUBLIC_EXPOSURE_UNKNOWN | PUBLIC_EXPOSURE_PUBLIC | PUBLIC_EXPOSURE_NOT_PUBLIC)[], findingCategories?: string[], projectIds?: string[], detectionTypes?: (DETECTION_TYPE_AI_POWERED | DETECTION_TYPE_RULE_BASED)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.scans.get",
+      "shortPath": "scans.get",
+      "description": "Get a scan by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "scanId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scan",
+            "optional": true,
+            "type": "{ id?: string | null, deploymentId?: string | null, projectId?: string | null, branchId?: string | null, commit?: string | null, startTime?: string | null, completeTime?: string | null, exitCode?: string | number | null, isFullScan?: boolean | null, duration?: string | number | null, findingsCounts?: Record<string, any> | null, reportedFindingsCounts?: Record<string, any> | null, status?: string | null, enabledProducts?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.scans.list",
+      "shortPath": "scans.list",
+      "description": "List the scans associated with a particular project from the past 30 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ cursor?: string, limit?: number, filters?: { branch?: string, createdSince?: string, duration?: { min?: number, max?: number }, includeEnabledProducts?: (PRODUCT_SAST | PRODUCT_SCA | PRODUCT_SECRETS | PRODUCT_AI_SAST)[], statuses?: (SCAN_STATUS_RUNNING | SCAN_STATUS_COMPLETED | SCAN_STATUS_PENDING | SCAN_STATUS_CANCELLED | SCAN_STATUS_ERROR | SCAN_STATUS_NEVER_FINISHED | SCAN_STATUS_SKIPPED)[], types?: (SCAN_TYPE_FULL | SCAN_TYPE_DIFF)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scans",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.scans.retry",
+      "shortPath": "scans.retry",
+      "description": "Retry one or more failed Semgrep Managed Scans (SMS).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ scanIds?: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.scans.search",
+      "shortPath": "scans.search",
+      "description": "List the scans associated with a particular repository over the past 30 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ branch?: string, cursor?: string, is_full_scan?: number, is_partial_scan?: boolean, limit?: number, products?: (PRODUCT_SAST | PRODUCT_SCA | PRODUCT_SECRETS | PRODUCT_AI_SAST)[], repository_id?: string | number, since?: string, statuses?: SCAN_STATUS_RUNNING | SCAN_STATUS_COMPLETED | SCAN_STATUS_PENDING | SCAN_STATUS_CANCELLED | SCAN_STATUS_ERROR | SCAN_STATUS_NEVER_FINISHED | SCAN_STATUS_SKIPPED | (SCAN_STATUS_RUNNING | SCAN_STATUS_COMPLETED | SCAN_STATUS_PENDING | SCAN_STATUS_CANCELLED | SCAN_STATUS_ERROR | SCAN_STATUS_NEVER_FINISHED | SCAN_STATUS_SKIPPED)[], total_time?: { max?: number, min?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scans",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.secrets.list",
+      "shortPath": "secrets.list",
+      "description": "List secrets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "validationState",
+            "optional": true,
+            "type": "(VALIDATION_STATE_UNSPECIFIED | VALIDATION_STATE_CONFIRMED_VALID | VALIDATION_STATE_CONFIRMED_INVALID | VALIDATION_STATE_VALIDATION_ERROR | VALIDATION_STATE_NO_VALIDATOR)[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "FINDING_STATUS_UNSPECIFIED | FINDING_STATUS_OPEN | FINDING_STATUS_IGNORED | FINDING_STATUS_FIXED | FINDING_STATUS_REMOVED | FINDING_STATUS_UNKNOWN | FINDING_STATUS_PROVISIONALLY_IGNORED"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "(SEVERITY_UNSPECIFIED | SEVERITY_HIGH | SEVERITY_MEDIUM | SEVERITY_LOW | SEVERITY_CRITICAL)[]"
+          },
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "findings",
+            "optional": true,
+            "type": "{ id?: number | string | string | null, severity?: string | null, status?: string | null, type?: string | null, confidence?: string | null, validationState?: string | null, findingPath?: string | null, createdAt?: string | null, updatedAt?: string | null, ref?: string | null, refUrl?: string | null, mode?: string | null, findingPathUrl?: string | null, reviewComments?: Record<string, any>[] | null, externalTicket?: Record<string, any> | null, historicalInfo?: Record<string, any> | null, repository?: { name?: string | null, url?: string | null, scmType?: string | null, visibility?: string | null } | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.supplyChain.createSbomExport",
+      "shortPath": "supplyChain.createSbomExport",
+      "description": "Create a new SBOM export job.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ formatVersion?: { cyclonedxVersion?: SBOM_CYCLONE_DX_VERSION_V1_4 | SBOM_CYCLONE_DX_VERSION_V1_5 | SBOM_CYCLONE_DX_VERSION_V1_6 | SBOM_CYCLONE_DX_VERSION_V1_7, format?: SBOM_FORMAT_CYCLONEDX | SBOM_FORMAT_SPDX, spdxVersion?: SBOM_SPDX_VERSION_V2_3 }, metadataComponentType?: SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_APPLICATION | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_FRAMEWORK | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_LIBRARY | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_CONTAINER | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_PLATFORM | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_OPERATING_SYSTEM | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_DEVICE | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_DEVICE_DRIVER | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_FIRMWARE | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_FILE | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_MACHINE_LEARNING_MODEL | SBOM_METADATA_COMPONENT_TYPE_CYCLONE_DX_V15_DATA, metadataSupplier?: { contact?: { email?: string, name?: string, phone?: string }, name?: string, url?: string }, ref?: string, repositoryId?: string | number, sbomOutputFormat?: SBOM_OUTPUT_FORMAT_JSON | SBOM_OUTPUT_FORMAT_XML, spdxPrimaryPackagePurpose?: SBOM_SPDX_PACKAGE_PURPOSE_OTHER | SBOM_SPDX_PACKAGE_PURPOSE_INSTALL | SBOM_SPDX_PACKAGE_PURPOSE_ARCHIVE | SBOM_SPDX_PACKAGE_PURPOSE_FIRMWARE | SBOM_SPDX_PACKAGE_PURPOSE_APPLICATION | SBOM_SPDX_PACKAGE_PURPOSE_FRAMEWORK | SBOM_SPDX_PACKAGE_PURPOSE_LIBRARY | SBOM_SPDX_PACKAGE_PURPOSE_CONTAINER | SBOM_SPDX_PACKAGE_PURPOSE_SOURCE | SBOM_SPDX_PACKAGE_PURPOSE_DEVICE | SBOM_SPDX_PACKAGE_PURPOSE_OPERATING_SYSTEM | SBOM_SPDX_PACKAGE_PURPOSE_FILE }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.supplyChain.getSbomExport",
+      "shortPath": "supplyChain.getSbomExport",
+      "description": "Get the status of a SBOM export job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "taskToken",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "downloadUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.supplyChain.listDependencies",
+      "shortPath": "supplyChain.listDependencies",
+      "description": "List dependencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ cursor?: string, dependencyFilter?: { ecosystem?: (no_package_manager | npm | pypi | gomod | cargo | maven | gem | composer | nuget | pub | swiftpm | hex | cocoapods | mix | opam)[], includeArchived?: boolean, isPinned?: boolean, license?: string[], licensePolicySettings?: (LICENSE_POLICY_SETTING_ALLOW | LICENSE_POLICY_SETTING_COMMENT | LICENSE_POLICY_SETTING_BLOCK)[], lockfilePath?: string, name?: string, packageFilters?: { exactNameMatch?: boolean, exactVersion?: string, name?: string, versionLowerBound?: string, versionUpperBound?: string }[], repositoryId?: number[], transitivity?: (UNKNOWN_TRANSITIVITY | TRANSITIVE | DIRECT)[], version?: string }, pageSize?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dependencies",
+            "optional": false,
+            "type": "Record<string, any>[]"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.supplyChain.listLockfiles",
+      "shortPath": "supplyChain.listLockfiles",
+      "description": "List lockfiles in a given repository with dependencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "repositoryId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ cursor?: string, dependencyFilter?: { ecosystem?: (no_package_manager | npm | pypi | gomod | cargo | maven | gem | composer | nuget | pub | swiftpm | hex | cocoapods | mix | opam)[], includeArchived?: boolean, isPinned?: boolean, license?: string[], licensePolicySettings?: (LICENSE_POLICY_SETTING_ALLOW | LICENSE_POLICY_SETTING_COMMENT | LICENSE_POLICY_SETTING_BLOCK)[], lockfilePath?: string, name?: string, packageFilters?: { exactNameMatch?: boolean, exactVersion?: string, name?: string, versionLowerBound?: string, versionUpperBound?: string }[], repositoryId?: number[], transitivity?: (UNKNOWN_TRANSITIVITY | TRANSITIVE | DIRECT)[], version?: string }, pageSize?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lockfileSummaries",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.supplyChain.listRepositories",
+      "shortPath": "supplyChain.listRepositories",
+      "description": "List repositories with dependencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ cursor?: string | number, dependencyFilter?: { ecosystem?: (no_package_manager | npm | pypi | gomod | cargo | maven | gem | composer | nuget | pub | swiftpm | hex | cocoapods | mix | opam)[], includeArchived?: boolean, isPinned?: boolean, license?: string[], licensePolicySettings?: (LICENSE_POLICY_SETTING_ALLOW | LICENSE_POLICY_SETTING_COMMENT | LICENSE_POLICY_SETTING_BLOCK)[], lockfilePath?: string, name?: string, packageFilters?: { exactNameMatch?: boolean, exactVersion?: string, name?: string, versionLowerBound?: string, versionUpperBound?: string }[], repositoryId?: number[], transitivity?: (UNKNOWN_TRANSITIVITY | TRANSITIVE | DIRECT)[], version?: string }, pageSize?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "repositorySummaries",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.teams.checkRbacStatus",
+      "shortPath": "teams.checkRbacStatus",
+      "description": "Indicates if deployment has Role-Based Access Control enabled.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "selfServeEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.teams.create",
+      "shortPath": "teams.create",
+      "description": "Create a new Role-Based Access Control team for a deployment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ team?: { name?: string, repositoryIds?: string[], users?: { userId?: string, role?: TEAM_ROLE_MEMBER | TEAM_ROLE_MANAGER | TEAM_ROLE_READONLY }[], parentTeamId?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.teams.delete",
+      "shortPath": "teams.delete",
+      "description": "Delete a deployment's Role-Based Access Control team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, any>"
+      }
+    },
+    {
+      "path": "semgrep.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Get a deployment's Role-Based Access Control team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": true,
+            "type": "{ id?: string | null, deploymentId?: string | null, name?: string | null, slug?: string | null, parentTeamId?: string | null, repositoryCount?: string | null, userCount?: string | null, childTeamCount?: string | null, isProjectDefault?: boolean | null, isUserDefault?: boolean | null, scimManaged?: boolean | null, authorizedScopes?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List a deployment's Role-Based Access Control teams.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ limit?: string, cursor?: string, filter?: { name?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.teams.listRepos",
+      "shortPath": "teams.listRepos",
+      "description": "List the projects assigned to a Role-Based Access Control team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "repositoryIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.teams.listUsers",
+      "shortPath": "teams.listUsers",
+      "description": "List the users assigned to a Role-Based Access Control team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.teams.update",
+      "shortPath": "teams.update",
+      "description": "Update a deployment team's name, users, and projects.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ team?: { name?: string, repositories?: { repositoryId?: string | number, action?: UPDATE_ACTION_ADD | UPDATE_ACTION_UPDATE | UPDATE_ACTION_REMOVE }[], users?: { userId?: string | number, action?: UPDATE_ACTION_ADD | UPDATE_ACTION_UPDATE | UPDATE_ACTION_REMOVE, role?: TEAM_ROLE_MEMBER | TEAM_ROLE_MANAGER | TEAM_ROLE_READONLY }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.ticketing.createTicket",
+      "shortPath": "ticketing.createTicket",
+      "description": "Create Jira tickets for your findings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ autotriage_verdict?: true_positive | false_positive, categories?: string[], component_tags?: string[], confidence?: low | medium | high, dependencies?: string[], epss_probability?: (low | medium | high | none)[], exposures?: (reachable | always_reachable | conditionally_reachable | unpinned_dependency | unreachable | unknown)[], group_issues?: boolean, include_historical?: boolean, issue_ids?: (string | number)[], issue_type: sast | sca | secrets, jira_project_id?: string, limit?: number, policies?: string[], policy_mode?: (monitor | comment | block)[], pro_only?: boolean, project_tags?: string[], ref?: string, repos?: string[], repository_visibility?: (public | private | unknown)[], rules?: string[], ruleset?: string[], secret_types?: string[], severities?: (low | medium | high | critical)[], since?: string, status?: open | fixed | ignored | reviewing | fixing | provisionally_ignored, transitivities?: (direct | transitive | unknown)[], triage_reasons?: (acceptable_risk | false_positive | no_time | no_triage_reason | duplicate)[], validation_state?: (confirmed_valid | confirmed_invalid | validation_error | no_validator)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "failed",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "skipped",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          },
+          {
+            "key": "succeeded",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.ticketing.deleteTicket",
+      "shortPath": "ticketing.deleteTicket",
+      "description": "Unlink a Jira ticket by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "externalTicketId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueIds",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.ticketing.linkTicket",
+      "shortPath": "ticketing.linkTicket",
+      "description": "Link the selected issues to an existing external ticket by URL.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ issue_ids: (string | number)[], ticket_url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "external_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "linked_issue_ids",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "replaced_issue_ids",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "ticket_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ticket_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.ticketing.unlinkTicket",
+      "shortPath": "ticketing.unlinkTicket",
+      "description": "Remove the ticket association from one or more Semgrep findings by providing a list of finding IDs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ issue_ids: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unlinked_issue_ids",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "semgrep.api.triage.apply",
+      "shortPath": "triage.apply",
+      "description": "Change the triage state or internal note of the selected findings. The operation affects all matching findings up to the supplied limit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deploymentSlug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ autotriage_verdict?: true_positive | false_positive, categories?: string[], component_tags?: string[], confidence?: low | medium | high, dependencies?: string[], epss_probability?: (low | medium | high | none)[], exposures?: (reachable | always_reachable | conditionally_reachable | unreachable | unknown)[], include_historical?: boolean, issue_ids?: number[], issue_type: sast | sca | secrets, limit?: number, new_note?: string, new_triage_reason?: acceptable_risk | false_positive | no_time | no_triage_reason | duplicate, new_triage_state?: ignored | reviewing | fixing | reopened | provisionally_ignored, policies?: string[], policy_mode?: (monitor | comment | block)[], pro_only?: boolean, project_tags?: string[], ref?: string, repos?: string[], repository_visibility?: (public | private | unknown)[], rules?: string[], ruleset?: string[], secret_types?: string[], severities?: (low | medium | high | critical)[], since?: string, status?: open | fixed | ignored | reviewing | fixing | provisionally_ignored, transitivities?: (direct | transitive | unknown)[], triage_reasons?: (acceptable_risk | false_positive | no_time | no_triage_reason | duplicate)[], validation_state?: (confirmed_valid | confirmed_invalid | validation_error | no_validator)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "num_triaged",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "triaged_issues",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "semgrep.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "Signed scan, finding and supply chain incident identifiers. A delivery may contain multiple events.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ semgrep_finding: Record<string, any> } | { semgrep_scan: Record<string, any> } | { semgrep_supply_chain_incident: Record<string, any> } | ({ semgrep_finding: Record<string, any> } | { semgrep_scan: Record<string, any> } | { semgrep_supply_chain_incident: Record<string, any> })[]"
+      },
+      "responseType": "{ deliveryId: string, events: { eventType: semgrep_scan | semgrep_finding | semgrep_supply_chain_incident, resourceId: string | number, numericId: string | number, hashedId: string | number, checkId: string | number, firstSeenScanId: string | number, deploymentId: string | number, repositoryId: string | number, repositoryName: string | number, repositoryIds?: (string | number)[] }[] }",
+      "usageExample": "semgrep({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

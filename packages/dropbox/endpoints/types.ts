@@ -1,3 +1,4 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // ── Shared Sub-Schemas ────────────────────────────────────────────────────────
@@ -71,8 +72,16 @@ const FilesMoveInputSchema = z.object({
 });
 
 const FilesUploadInputSchema = z.object({
-	path: z.string(),
-	content: z.string(),
+	path: z
+		.string()
+		.describe('Where it goes, with the file name: /Reports/q3.pdf.'),
+	file: FileInputSchema.optional().describe(
+		'The file: a public URL to it, {url}, or {base64} for a small one. Up to 25 MB. Give this or content.',
+	),
+	content: z
+		.string()
+		.optional()
+		.describe('The content as text, for a text file. Give this or file.'),
 	mode: z.enum(['add', 'overwrite', 'update']).optional(),
 	autorename: z.boolean().optional(),
 	mute: z.boolean().optional(),
@@ -137,12 +146,7 @@ const FilesDeleteOutputSchema = z
 	})
 	.loose();
 
-const FilesDownloadOutputSchema = z.object({
-	content: z.string(),
-	name: z.string().optional(),
-	size: z.number().optional(),
-	path_lower: z.string().optional(),
-});
+const FilesDownloadOutputSchema = FileOutputSchema;
 
 const FilesMoveOutputSchema = z
 	.object({

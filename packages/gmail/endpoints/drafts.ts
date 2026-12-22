@@ -1,7 +1,19 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedGmailRequest } from '../client';
 import type { GmailBoundEndpoints, GmailEndpoints } from '../index';
+import { loggedMessage, messageRequest } from './compose';
 import type { GmailEndpointOutputs } from './types';
+
+/** A draft call's input for the event log, without what the email says. */
+const logged = (input: {
+	userId?: string;
+	id?: string;
+	draft?: { message?: Parameters<typeof loggedMessage>[0] };
+}) => ({
+	userId: input.userId,
+	...(input.id && { id: input.id }),
+	...(input.draft?.message && loggedMessage(input.draft.message)),
+});
 
 export const list: GmailEndpoints['draftsList'] = async (ctx, input) => {
 	const result = await makeAuthenticatedGmailRequest<
@@ -73,7 +85,9 @@ export const create: GmailEndpoints['draftsCreate'] = async (ctx, input) => {
 		GmailEndpointOutputs['draftsCreate']
 	>(`/users/${input.userId || 'me'}/drafts`, ctx, {
 		method: 'POST',
-		body: input.draft,
+		...(input.draft?.message
+			? await messageRequest(input.draft.message, (message) => ({ message }))
+			: { body: input.draft }),
 	});
 
 	if (result.id) {
@@ -84,7 +98,7 @@ export const create: GmailEndpoints['draftsCreate'] = async (ctx, input) => {
 	await logEventFromContext(
 		ctx,
 		'gmail.drafts.create',
-		{ ...input },
+		logged(input),
 		'completed',
 	);
 	return result;
@@ -95,7 +109,9 @@ export const update: GmailEndpoints['draftsUpdate'] = async (ctx, input) => {
 		GmailEndpointOutputs['draftsUpdate']
 	>(`/users/${input.userId || 'me'}/drafts/${input.id}`, ctx, {
 		method: 'PUT',
-		body: input.draft,
+		...(input.draft?.message
+			? await messageRequest(input.draft.message, (message) => ({ message }))
+			: { body: input.draft }),
 	});
 
 	if (result.id) {
@@ -106,7 +122,7 @@ export const update: GmailEndpoints['draftsUpdate'] = async (ctx, input) => {
 	await logEventFromContext(
 		ctx,
 		'gmail.drafts.update',
-		{ ...input },
+		logged(input),
 		'completed',
 	);
 	return result;
@@ -145,16 +161,19 @@ export const send: GmailEndpoints['draftsSend'] = async (ctx, input) => {
 		GmailEndpointOutputs['draftsSend']
 	>(`/users/${input.userId || 'me'}/drafts/send`, ctx, {
 		method: 'POST',
-		body: {
-			id: input.id,
-			message: input.message,
-		},
+		...(input.message
+			? await messageRequest(
+					input.message,
+					(message) => ({ id: input.id, message }),
+					{ recipient: input.id === undefined },
+				)
+			: { body: { id: input.id } }),
 	});
 
 	await logEventFromContext(
 		ctx,
 		'gmail.drafts.send',
-		{ ...input },
+		logged({ ...input, draft: { message: input.message } }),
 		'completed',
 	);
 	return result;

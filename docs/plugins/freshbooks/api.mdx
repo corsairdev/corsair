@@ -1,0 +1,566 @@
+---
+title: "FreshBooks API reference"
+sidebarTitle: "API"
+description: "API reference for the FreshBooks plugin in Corsair: every `freshbooks.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+FreshBooks has 191 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Abilities
+
+Reference: [Abilities](/plugins/freshbooks/api/abilities)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`abilities.list`](/plugins/freshbooks/api/abilities#list) | `read` | Read what the signed-in identity may do in the business's projects. |
+
+## Account Gateways
+
+Reference: [Account Gateways](/plugins/freshbooks/api/account-gateways)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`accountGateways.delete`](/plugins/freshbooks/api/account-gateways#delete) | `destructive` · irreversible | Disconnect a payment gateway from the account. |
+| [`accountGateways.list`](/plugins/freshbooks/api/account-gateways#list) | `read` | List the payment gateways connected to the accounting account. |
+
+## Adjustment Journal Entries
+
+Reference: [Adjustment Journal Entries](/plugins/freshbooks/api/adjustment-journal-entries)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`adjustmentJournalEntries.create`](/plugins/freshbooks/api/adjustment-journal-entries#create) | `write` | Create an adjustment journal entry: a description, a date and balanced debit and credit lines against ledger accounts. |
+| [`adjustmentJournalEntries.list`](/plugins/freshbooks/api/adjustment-journal-entries#list) | `read` | List adjustment journal entries of the business (ledger API, version 2023-09-25). |
+| [`adjustmentJournalEntries.update`](/plugins/freshbooks/api/adjustment-journal-entries#update) | `write` | Change an adjustment journal entry. |
+
+## Applications
+
+Reference: [Applications](/plugins/freshbooks/api/applications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`applications.create`](/plugins/freshbooks/api/applications#create) | `write` | Create an OAuth app (name, redirect URIs, scopes). |
+| [`applications.list`](/plugins/freshbooks/api/applications#list) | `read` | List the OAuth apps the signed-in developer owns. |
+| [`applications.update`](/plugins/freshbooks/api/applications#update) | `write` | Change an OAuth app by its client id. |
+
+## Bill Payments
+
+Reference: [Bill Payments](/plugins/freshbooks/api/bill-payments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`billPayments.create`](/plugins/freshbooks/api/bill-payments#create) | `destructive` | Create a payment made on a bill. |
+| [`billPayments.delete`](/plugins/freshbooks/api/bill-payments#delete) | `destructive` | Delete a payment made on a bill (sets vis_state to 1). |
+| [`billPayments.get`](/plugins/freshbooks/api/bill-payments#get) | `read` | Read one payment made on a bill. |
+| [`billPayments.list`](/plugins/freshbooks/api/bill-payments#list) | `read` | List payments made on bills, newest first, with search filters, includes and paging. |
+| [`billPayments.update`](/plugins/freshbooks/api/bill-payments#update) | `destructive` | Change fields of a payment made on a bill. |
+
+## Bills
+
+Reference: [Bills](/plugins/freshbooks/api/bills)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`bills.archive`](/plugins/freshbooks/api/bills#archive) | `write` | Archive a bill (sets vis_state to 2): hidden from lists, still counted. |
+| [`bills.create`](/plugins/freshbooks/api/bills#create) | `write` | Create a bill from a vendor. |
+| [`bills.delete`](/plugins/freshbooks/api/bills#delete) | `destructive` | Delete a bill from a vendor (sets vis_state to 1). |
+| [`bills.get`](/plugins/freshbooks/api/bills#get) | `read` | Read one bill from a vendor. |
+| [`bills.list`](/plugins/freshbooks/api/bills#list) | `read` | List bills from vendors, newest first, with search filters, includes and paging. |
+| [`bills.update`](/plugins/freshbooks/api/bills#update) | `write` | Change fields of a bill from a vendor. |
+
+## Bill Vendors
+
+Reference: [Bill Vendors](/plugins/freshbooks/api/bill-vendors)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`billVendors.create`](/plugins/freshbooks/api/bill-vendors#create) | `write` | Create a bill vendor. |
+| [`billVendors.delete`](/plugins/freshbooks/api/bill-vendors#delete) | `destructive` | Delete a bill vendor (sets vis_state to 1). |
+| [`billVendors.get`](/plugins/freshbooks/api/bill-vendors#get) | `read` | Read one bill vendor. |
+| [`billVendors.list`](/plugins/freshbooks/api/bill-vendors#list) | `read` | List bill vendors, newest first, with search filters, includes and paging. |
+| [`billVendors.update`](/plugins/freshbooks/api/bill-vendors#update) | `write` | Change fields of a bill vendor. |
+
+## Businesses
+
+Reference: [Businesses](/plugins/freshbooks/api/businesses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`businesses.create`](/plugins/freshbooks/api/businesses#create) | `write` | Add a business to the signed-in identity. |
+| [`businesses.delete`](/plugins/freshbooks/api/businesses#delete) | `destructive` · irreversible | Delete a business from the signed-in identity, with its data. |
+| [`businesses.listUsers`](/plugins/freshbooks/api/businesses#listusers) | `read` | List the identities (owner, team members, clients) that belong to a business. |
+
+## Callbacks
+
+Reference: [Callbacks](/plugins/freshbooks/api/callbacks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`callbacks.create`](/plugins/freshbooks/api/callbacks#create) | `write` | Register a webhook: `callback.event` (invoice.create, or a noun like invoice for all its events) and `callback.uri`. |
+| [`callbacks.delete`](/plugins/freshbooks/api/callbacks#delete) | `destructive` · irreversible | Delete a webhook callback. |
+| [`callbacks.get`](/plugins/freshbooks/api/callbacks#get) | `read` | Read one webhook callback. |
+| [`callbacks.list`](/plugins/freshbooks/api/callbacks#list) | `read` | List the webhook callbacks registered on the account. |
+| [`callbacks.resendVerification`](/plugins/freshbooks/api/callbacks#resendverification) | `write` | Ask FreshBooks to post the verification code to the webhook URI again (also re-enables a webhook it disabled). |
+| [`callbacks.verify`](/plugins/freshbooks/api/callbacks#verify) | `write` | Activate a webhook with the verifier FreshBooks posted to its URI (`callback.verifier`). |
+
+## Checkout Links
+
+Reference: [Checkout Links](/plugins/freshbooks/api/checkout-links)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`checkoutLinks.create`](/plugins/freshbooks/api/checkout-links#create) | `destructive` | Create a checkout link that takes card or bank payments for an amount. |
+| [`checkoutLinks.delete`](/plugins/freshbooks/api/checkout-links#delete) | `destructive` · irreversible | Delete a checkout link: it stops taking payments. |
+| [`checkoutLinks.setPaymentOptions`](/plugins/freshbooks/api/checkout-links#setpaymentoptions) | `destructive` | Choose the payment gateway options of a checkout link. |
+| [`checkoutLinks.update`](/plugins/freshbooks/api/checkout-links#update) | `destructive` | Change a checkout link. |
+
+## Clients
+
+Reference: [Clients](/plugins/freshbooks/api/clients)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`clients.create`](/plugins/freshbooks/api/clients#create) | `write` | Create a client. |
+| [`clients.delete`](/plugins/freshbooks/api/clients#delete) | `destructive` | Delete a client (sets vis_state to 1). |
+| [`clients.get`](/plugins/freshbooks/api/clients#get) | `read` | Read one client. |
+| [`clients.list`](/plugins/freshbooks/api/clients#list) | `read` | List clients, newest first, with search filters, includes and paging. |
+| [`clients.update`](/plugins/freshbooks/api/clients#update) | `write` | Change fields of a client. |
+
+## Contacts
+
+Reference: [Contacts](/plugins/freshbooks/api/contacts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contacts.delete`](/plugins/freshbooks/api/contacts#delete) | `destructive` · irreversible | Delete a client's secondary contact. |
+| [`contacts.update`](/plugins/freshbooks/api/contacts#update) | `write` | Change a client's secondary contact (email, name, phone). |
+
+## Credit Notes
+
+Reference: [Credit Notes](/plugins/freshbooks/api/credit-notes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`creditNotes.create`](/plugins/freshbooks/api/credit-notes#create) | `write` | Create a credit note (goodwill, prepayment or refund credit). |
+| [`creditNotes.delete`](/plugins/freshbooks/api/credit-notes#delete) | `destructive` | Delete a credit note (goodwill, prepayment or refund credit) (sets vis_state to 1). |
+| [`creditNotes.get`](/plugins/freshbooks/api/credit-notes#get) | `read` | Read one credit note (goodwill, prepayment or refund credit). |
+| [`creditNotes.list`](/plugins/freshbooks/api/credit-notes#list) | `read` | List credit notes, newest first, with search filters, includes and paging. |
+| [`creditNotes.update`](/plugins/freshbooks/api/credit-notes#update) | `write` | Change fields of a credit note (goodwill, prepayment or refund credit). |
+
+## Estimates
+
+Reference: [Estimates](/plugins/freshbooks/api/estimates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`estimates.accept`](/plugins/freshbooks/api/estimates#accept) | `write` | Mark an estimate as accepted on the client's behalf. |
+| [`estimates.create`](/plugins/freshbooks/api/estimates#create) | `write` | Create a estimate. |
+| [`estimates.delete`](/plugins/freshbooks/api/estimates#delete) | `destructive` | Delete a estimate (sets vis_state to 1). |
+| [`estimates.get`](/plugins/freshbooks/api/estimates#get) | `read` | Read one estimate. |
+| [`estimates.list`](/plugins/freshbooks/api/estimates#list) | `read` | List estimates, newest first, with search filters, includes and paging. |
+| [`estimates.markSent`](/plugins/freshbooks/api/estimates#marksent) | `write` | Mark an estimate as sent without emailing anyone. |
+| [`estimates.sendEmail`](/plugins/freshbooks/api/estimates#sendemail) | `destructive` · irreversible | Email the estimate now, to `estimate.email_recipients` with an optional customized subject and body. |
+| [`estimates.update`](/plugins/freshbooks/api/estimates#update) | `write` | Change fields of a estimate. |
+
+## Expense Categories
+
+Reference: [Expense Categories](/plugins/freshbooks/api/expense-categories)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`expenseCategories.create`](/plugins/freshbooks/api/expense-categories#create) | `write` | Create a custom expense category under a parent category. |
+| [`expenseCategories.get`](/plugins/freshbooks/api/expense-categories#get) | `read` | Read one expense category. |
+| [`expenseCategories.list`](/plugins/freshbooks/api/expense-categories#list) | `read` | List expense categories (the chart of accounts entries expenses use). |
+
+## Expense Profiles
+
+Reference: [Expense Profiles](/plugins/freshbooks/api/expense-profiles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`expenseProfiles.create`](/plugins/freshbooks/api/expense-profiles#create) | `write` | Create a recurring expense (an expense profile with a frequency). |
+
+## Expenses
+
+Reference: [Expenses](/plugins/freshbooks/api/expenses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`expenses.create`](/plugins/freshbooks/api/expenses#create) | `write` | Create a expense. |
+| [`expenses.delete`](/plugins/freshbooks/api/expenses#delete) | `destructive` | Delete a expense (sets vis_state to 1). |
+| [`expenses.get`](/plugins/freshbooks/api/expenses#get) | `read` | Read one expense. |
+| [`expenses.list`](/plugins/freshbooks/api/expenses#list) | `read` | List expenses, newest first, with search filters, includes and paging. |
+| [`expenses.listVendors`](/plugins/freshbooks/api/expenses#listvendors) | `read` | List the vendor names used on expenses. |
+| [`expenses.summaries`](/plugins/freshbooks/api/expenses#summaries) | `read` | Read expense totals grouped by category and period. |
+| [`expenses.update`](/plugins/freshbooks/api/expenses#update) | `write` | Change fields of a expense. |
+
+## Gateways
+
+Reference: [Gateways](/plugins/freshbooks/api/gateways)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`gateways.get`](/plugins/freshbooks/api/gateways#get) | `read` | Read the account's online payment gateways (Stripe, FreshBooks Payments, PayPal) and their status. |
+| [`gateways.provisionFreshBooksPayments`](/plugins/freshbooks/api/gateways#provisionfreshbookspayments) | `destructive` | Start FreshBooks Payments for the account (the money-moving gateway). |
+
+## Invitation Rates
+
+Reference: [Invitation Rates](/plugins/freshbooks/api/invitation-rates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invitationRates.list`](/plugins/freshbooks/api/invitation-rates#list) | `read` | List the rates set on pending team invitations. |
+
+## Invitations
+
+Reference: [Invitations](/plugins/freshbooks/api/invitations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invitations.create`](/plugins/freshbooks/api/invitations#create) | `destructive` · irreversible | Invite a person to the business (and optionally to projects). |
+
+## Invoice Payment Options
+
+Reference: [Invoice Payment Options](/plugins/freshbooks/api/invoice-payment-options)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invoicePaymentOptions.create`](/plugins/freshbooks/api/invoice-payment-options#create) | `destructive` | Turn on online payment options (gateway_name, has_credit_card, has_ach...) for an invoice. |
+| [`invoicePaymentOptions.get`](/plugins/freshbooks/api/invoice-payment-options#get) | `read` | Read which online payment gateways an invoice accepts. |
+
+## Invoice Profile Payment Options
+
+Reference: [Invoice Profile Payment Options](/plugins/freshbooks/api/invoice-profile-payment-options)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invoiceProfilePaymentOptions.create`](/plugins/freshbooks/api/invoice-profile-payment-options#create) | `destructive` | Turn on online payment options for a recurring invoice profile. |
+
+## Invoice Profiles
+
+Reference: [Invoice Profiles](/plugins/freshbooks/api/invoice-profiles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invoiceProfiles.create`](/plugins/freshbooks/api/invoice-profiles#create) | `destructive` | Create a recurring invoice profile. |
+| [`invoiceProfiles.delete`](/plugins/freshbooks/api/invoice-profiles#delete) | `destructive` | Delete a recurring invoice profile (sets vis_state to 1). |
+| [`invoiceProfiles.get`](/plugins/freshbooks/api/invoice-profiles#get) | `read` | Read one recurring invoice profile. |
+| [`invoiceProfiles.list`](/plugins/freshbooks/api/invoice-profiles#list) | `read` | List recurring invoice profiles, newest first, with search filters, includes and paging. |
+| [`invoiceProfiles.update`](/plugins/freshbooks/api/invoice-profiles#update) | `destructive` | Change fields of a recurring invoice profile. |
+
+## Invoices
+
+Reference: [Invoices](/plugins/freshbooks/api/invoices)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invoices.create`](/plugins/freshbooks/api/invoices#create) | `write` | Create a invoice. |
+| [`invoices.delete`](/plugins/freshbooks/api/invoices#delete) | `destructive` | Delete a invoice (sets vis_state to 1). |
+| [`invoices.downloadPdf`](/plugins/freshbooks/api/invoices#downloadpdf) | `read` | Download the invoice as a PDF. |
+| [`invoices.get`](/plugins/freshbooks/api/invoices#get) | `read` | Read one invoice. |
+| [`invoices.getShareLink`](/plugins/freshbooks/api/invoices#getsharelink) | `read` | Get a client-facing link to view and pay the invoice. |
+| [`invoices.list`](/plugins/freshbooks/api/invoices#list) | `read` | List invoices, newest first, with search filters, includes and paging. |
+| [`invoices.listPresentations`](/plugins/freshbooks/api/invoices#listpresentations) | `read` | Read the default invoice presentation styles (theme, fonts, logo, banner). |
+| [`invoices.markSent`](/plugins/freshbooks/api/invoices#marksent) | `write` | Mark a draft invoice as sent without emailing anyone. |
+| [`invoices.sendEmail`](/plugins/freshbooks/api/invoices#sendemail) | `destructive` · irreversible | Email the invoice now, to `invoice.email_recipients` (or the client) with an optional `invoice_customized_email` subject and body. |
+| [`invoices.update`](/plugins/freshbooks/api/invoices#update) | `write` | Change fields of a invoice. |
+
+## Items
+
+Reference: [Items](/plugins/freshbooks/api/items)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`items.create`](/plugins/freshbooks/api/items#create) | `write` | Create a item. |
+| [`items.delete`](/plugins/freshbooks/api/items#delete) | `destructive` | Delete a item (sets vis_state to 1). |
+| [`items.get`](/plugins/freshbooks/api/items#get) | `read` | Read one item. |
+| [`items.list`](/plugins/freshbooks/api/items#list) | `read` | List items, newest first, with search filters, includes and paging. |
+| [`items.update`](/plugins/freshbooks/api/items#update) | `write` | Change fields of a item. |
+
+## Journal Entries
+
+Reference: [Journal Entries](/plugins/freshbooks/api/journal-entries)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`journalEntries.create`](/plugins/freshbooks/api/journal-entries#create) | `write` | Add a journal entry with its debit and credit lines. |
+
+## Journal Entry Accounts
+
+Reference: [Journal Entry Accounts](/plugins/freshbooks/api/journal-entry-accounts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`journalEntryAccounts.list`](/plugins/freshbooks/api/journal-entry-accounts#list) | `read` | List the accounts journal entries can post to. |
+
+## Journal Entry Details
+
+Reference: [Journal Entry Details](/plugins/freshbooks/api/journal-entry-details)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`journalEntryDetails.list`](/plugins/freshbooks/api/journal-entry-details#list) | `read` | List journal entry detail lines (the general ledger lines). |
+
+## Ledger Accounts
+
+Reference: [Ledger Accounts](/plugins/freshbooks/api/ledger-accounts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`ledgerAccounts.create`](/plugins/freshbooks/api/ledger-accounts#create) | `write` | Create a ledger account (name, number, sub type, parent). |
+| [`ledgerAccounts.get`](/plugins/freshbooks/api/ledger-accounts#get) | `read` | Read one ledger account. |
+| [`ledgerAccounts.list`](/plugins/freshbooks/api/ledger-accounts#list) | `read` | List the chart of accounts of the business (ledger accounts and sub-accounts). |
+| [`ledgerAccounts.update`](/plugins/freshbooks/api/ledger-accounts#update) | `write` | Change a ledger account. |
+
+## Ledger Account Sub Types
+
+Reference: [Ledger Account Sub Types](/plugins/freshbooks/api/ledger-account-sub-types)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`ledgerAccountSubTypes.get`](/plugins/freshbooks/api/ledger-account-sub-types#get) | `read` | Read one ledger account sub type. |
+| [`ledgerAccountSubTypes.list`](/plugins/freshbooks/api/ledger-account-sub-types#list) | `read` | List the ledger account sub types. |
+
+## Ledger Account Types
+
+Reference: [Ledger Account Types](/plugins/freshbooks/api/ledger-account-types)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`ledgerAccountTypes.list`](/plugins/freshbooks/api/ledger-account-types#list) | `read` | List the ledger account types (asset, liability, equity, income, expense). |
+
+## Ledger Reports
+
+Reference: [Ledger Reports](/plugins/freshbooks/api/ledger-reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`ledgerReports.accountEntryDetails`](/plugins/freshbooks/api/ledger-reports#accountentrydetails) | `read` | List the journal entries that posted to one ledger account. |
+| [`ledgerReports.balanceSheet`](/plugins/freshbooks/api/ledger-reports#balancesheet) | `read` | Run the balance sheet report from the ledger. |
+| [`ledgerReports.cashFlow`](/plugins/freshbooks/api/ledger-reports#cashflow) | `read` | Run the cash flow report. |
+| [`ledgerReports.chartOfAccounts`](/plugins/freshbooks/api/ledger-reports#chartofaccounts) | `read` | Run the chart of accounts report with balances. |
+| [`ledgerReports.expenseDetails`](/plugins/freshbooks/api/ledger-reports#expensedetails) | `read` | Run the expense details report from the ledger. |
+| [`ledgerReports.generalLedger`](/plugins/freshbooks/api/ledger-reports#generalledger) | `read` | Run the general ledger report. |
+| [`ledgerReports.manualJournalEntries`](/plugins/freshbooks/api/ledger-reports#manualjournalentries) | `read` | Run the manual journal entry report. |
+| [`ledgerReports.profitAndLoss`](/plugins/freshbooks/api/ledger-reports#profitandloss) | `read` | Run the profit and loss report from the ledger. |
+| [`ledgerReports.trialBalance`](/plugins/freshbooks/api/ledger-reports#trialbalance) | `read` | Run the trial balance from the ledger. |
+
+## Other Incomes
+
+Reference: [Other Incomes](/plugins/freshbooks/api/other-incomes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`otherIncomes.create`](/plugins/freshbooks/api/other-incomes#create) | `write` | Create a other income entry (sales outside invoices). |
+| [`otherIncomes.delete`](/plugins/freshbooks/api/other-incomes#delete) | `destructive` · irreversible | Delete a other income entry (sales outside invoices). |
+| [`otherIncomes.get`](/plugins/freshbooks/api/other-incomes#get) | `read` | Read one other income entry (sales outside invoices). |
+| [`otherIncomes.list`](/plugins/freshbooks/api/other-incomes#list) | `read` | List other income entries, newest first, with search filters, includes and paging. |
+| [`otherIncomes.update`](/plugins/freshbooks/api/other-incomes#update) | `write` | Change fields of a other income entry (sales outside invoices). |
+
+## Payment Options
+
+Reference: [Payment Options](/plugins/freshbooks/api/payment-options)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`paymentOptions.getDefault`](/plugins/freshbooks/api/payment-options#getdefault) | `read` | Read the account's default online payment options. |
+
+## Payments
+
+Reference: [Payments](/plugins/freshbooks/api/payments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`payments.create`](/plugins/freshbooks/api/payments#create) | `destructive` | Create a payment record. |
+| [`payments.delete`](/plugins/freshbooks/api/payments#delete) | `destructive` | Delete a payment record (sets vis_state to 1). |
+| [`payments.get`](/plugins/freshbooks/api/payments#get) | `read` | Read one payment record. |
+| [`payments.list`](/plugins/freshbooks/api/payments#list) | `read` | List payments recorded against invoices, newest first, with search filters, includes and paging. |
+| [`payments.update`](/plugins/freshbooks/api/payments#update) | `destructive` | Change fields of a payment record. |
+
+## Projects
+
+Reference: [Projects](/plugins/freshbooks/api/projects)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`projects.create`](/plugins/freshbooks/api/projects#create) | `write` | Create a project (title, client, billing method, fixed price or hourly rate). |
+| [`projects.delete`](/plugins/freshbooks/api/projects#delete) | `destructive` · irreversible | Delete a project and its data. |
+| [`projects.get`](/plugins/freshbooks/api/projects#get) | `read` | Read one project with its services and group. |
+| [`projects.list`](/plugins/freshbooks/api/projects#list) | `read` | List projects with filters and paging. |
+| [`projects.update`](/plugins/freshbooks/api/projects#update) | `write` | Change a project. |
+| [`projects.updateServiceRate`](/plugins/freshbooks/api/projects#updateservicerate) | `write` | Set a service's rate on one project. |
+
+## Project Threads
+
+Reference: [Project Threads](/plugins/freshbooks/api/project-threads)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`projectThreads.create`](/plugins/freshbooks/api/project-threads#create) | `destructive` | Post a new message to a project's discussion. |
+| [`projectThreads.list`](/plugins/freshbooks/api/project-threads#list) | `read` | List the messages in a project's discussion. |
+
+## Reports
+
+Reference: [Reports](/plugins/freshbooks/api/reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reports.accountsAging`](/plugins/freshbooks/api/reports#accountsaging) | `read` | Run the accounts aging report (what clients owe, by age). |
+| [`reports.accountStatement`](/plugins/freshbooks/api/reports#accountstatement) | `read` | Run a client's account statement for a period. |
+| [`reports.balanceSheet`](/plugins/freshbooks/api/reports#balancesheet) | `read` | Run the balance sheet (account version). |
+| [`reports.bankReconciliationSummary`](/plugins/freshbooks/api/reports#bankreconciliationsummary) | `read` | Run the bank reconciliation summary for a bank account. |
+| [`reports.download`](/plugins/freshbooks/api/reports#download) | `read` | Download a report as CSV with the download token a report call returned (fileName like invoice_details.csv). |
+| [`reports.expenseDetails`](/plugins/freshbooks/api/reports#expensedetails) | `read` | Run the expense details report for a period (account version). |
+| [`reports.invoiceDetails`](/plugins/freshbooks/api/reports#invoicedetails) | `read` | Run the invoice details report for a period. |
+| [`reports.itemSales`](/plugins/freshbooks/api/reports#itemsales) | `read` | Run the item sales report. |
+| [`reports.paymentsCollected`](/plugins/freshbooks/api/reports#paymentscollected) | `read` | Run the payments collected report. |
+| [`reports.profitLossEntity`](/plugins/freshbooks/api/reports#profitlossentity) | `read` | Run the profit and loss report (account version). |
+| [`reports.revenueByClient`](/plugins/freshbooks/api/reports#revenuebyclient) | `read` | Run the revenue by client report. |
+| [`reports.taxSummary`](/plugins/freshbooks/api/reports#taxsummary) | `read` | Run the sales tax summary report. |
+| [`reports.trialBalance`](/plugins/freshbooks/api/reports#trialbalance) | `read` | Run the trial balance (account version). |
+
+## Retainers
+
+Reference: [Retainers](/plugins/freshbooks/api/retainers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`retainers.create`](/plugins/freshbooks/api/retainers#create) | `write` | Create a retainer for a client. |
+| [`retainers.delete`](/plugins/freshbooks/api/retainers#delete) | `destructive` | Delete a retainer (sets vis_state to 1; retainers.undelete restores it). |
+| [`retainers.get`](/plugins/freshbooks/api/retainers#get) | `read` | Read one retainer. |
+| [`retainers.list`](/plugins/freshbooks/api/retainers#list) | `read` | List retainers (recurring prepaid client agreements). |
+| [`retainers.undelete`](/plugins/freshbooks/api/retainers#undelete) | `write` | Restore a deleted retainer (sets vis_state to 0). |
+| [`retainers.update`](/plugins/freshbooks/api/retainers#update) | `write` | Change a retainer. |
+
+## Service Rates
+
+Reference: [Service Rates](/plugins/freshbooks/api/service-rates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`serviceRates.list`](/plugins/freshbooks/api/service-rates#list) | `read` | List the hourly rates of all services. |
+
+## Services
+
+Reference: [Services](/plugins/freshbooks/api/services)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`services.create`](/plugins/freshbooks/api/services#create) | `write` | Create a service (name, billable). |
+| [`services.createRate`](/plugins/freshbooks/api/services#createrate) | `write` | Set the hourly rate of a service. |
+| [`services.get`](/plugins/freshbooks/api/services#get) | `read` | Read one service. |
+| [`services.getRate`](/plugins/freshbooks/api/services#getrate) | `read` | Read a service's hourly rate. |
+| [`services.list`](/plugins/freshbooks/api/services#list) | `read` | List services (the billable work types on projects). |
+| [`services.updateRate`](/plugins/freshbooks/api/services#updaterate) | `write` | Change a service's hourly rate. |
+
+## Staff
+
+Reference: [Staff](/plugins/freshbooks/api/staff)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`staff.delete`](/plugins/freshbooks/api/staff#delete) | `destructive` | Delete a staff record (sets vis_state to 1). |
+| [`staff.get`](/plugins/freshbooks/api/staff#get) | `read` | Read one staff record. |
+| [`staff.list`](/plugins/freshbooks/api/staff#list) | `read` | List staff of the account (the legacy accounting staff records). |
+| [`staff.update`](/plugins/freshbooks/api/staff#update) | `write` | Change a staff record. |
+
+## Systems
+
+Reference: [Systems](/plugins/freshbooks/api/systems)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`systems.get`](/plugins/freshbooks/api/systems#get) | `read` | Read the account's system settings (company name, address, currency, date format...). |
+
+## Tasks
+
+Reference: [Tasks](/plugins/freshbooks/api/tasks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tasks.create`](/plugins/freshbooks/api/tasks#create) | `write` | Create a billable task. |
+| [`tasks.delete`](/plugins/freshbooks/api/tasks#delete) | `destructive` | Delete a billable task (sets vis_state to 1). |
+| [`tasks.get`](/plugins/freshbooks/api/tasks#get) | `read` | Read one billable task. |
+| [`tasks.list`](/plugins/freshbooks/api/tasks#list) | `read` | List billable tasks, newest first, with search filters, includes and paging. |
+| [`tasks.update`](/plugins/freshbooks/api/tasks#update) | `write` | Change fields of a billable task. |
+
+## Taxes
+
+Reference: [Taxes](/plugins/freshbooks/api/taxes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`taxes.create`](/plugins/freshbooks/api/taxes#create) | `write` | Create a tax. |
+| [`taxes.delete`](/plugins/freshbooks/api/taxes#delete) | `destructive` · irreversible | Delete a tax. |
+| [`taxes.get`](/plugins/freshbooks/api/taxes#get) | `read` | Read one tax. |
+| [`taxes.list`](/plugins/freshbooks/api/taxes#list) | `read` | List taxes, newest first, with search filters, includes and paging. |
+| [`taxes.update`](/plugins/freshbooks/api/taxes#update) | `write` | Change fields of a tax. |
+
+## Team Member Rates
+
+Reference: [Team Member Rates](/plugins/freshbooks/api/team-member-rates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamMemberRates.list`](/plugins/freshbooks/api/team-member-rates#list) | `read` | List the billable and cost rates of team members. |
+| [`teamMemberRates.update`](/plugins/freshbooks/api/team-member-rates#update) | `write` | Change a team member's billable or cost rate. |
+
+## Team Members
+
+Reference: [Team Members](/plugins/freshbooks/api/team-members)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teamMembers.get`](/plugins/freshbooks/api/team-members#get) | `read` | Read one team member by uuid. |
+| [`teamMembers.list`](/plugins/freshbooks/api/team-members#list) | `read` | List the team members of a business with their roles. |
+
+## Thread Comments
+
+Reference: [Thread Comments](/plugins/freshbooks/api/thread-comments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`threadComments.create`](/plugins/freshbooks/api/thread-comments#create) | `destructive` | Reply to a project discussion message. |
+
+## Time Entries
+
+Reference: [Time Entries](/plugins/freshbooks/api/time-entries)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`timeEntries.create`](/plugins/freshbooks/api/time-entries#create) | `write` | Log a time entry (duration in seconds, started_at, project, service, client), or start a timer with is_logged false. |
+| [`timeEntries.delete`](/plugins/freshbooks/api/time-entries#delete) | `destructive` · irreversible | Delete a time entry. |
+| [`timeEntries.get`](/plugins/freshbooks/api/time-entries#get) | `read` | Read one time entry. |
+| [`timeEntries.list`](/plugins/freshbooks/api/time-entries#list) | `read` | List time entries with filters (billed, client, teammate, date range) and paging. |
+| [`timeEntries.search`](/plugins/freshbooks/api/time-entries#search) | `read` | Search time entries across the business (the time entry details report). |
+| [`timeEntries.update`](/plugins/freshbooks/api/time-entries#update) | `write` | Change a time entry. |
+
+## Tokens
+
+Reference: [Tokens](/plugins/freshbooks/api/tokens)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tokens.revoke`](/plugins/freshbooks/api/tokens#revoke) | `destructive` · irreversible | Revoke an OAuth refresh or access token. |
+
+## Uploads
+
+Reference: [Uploads](/plugins/freshbooks/api/uploads)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`uploads.attachment`](/plugins/freshbooks/api/uploads#attachment) | `write` | Upload an attachment (an expense receipt, an invoice attachment). |
+| [`uploads.image`](/plugins/freshbooks/api/uploads#image) | `write` | Upload an image (an invoice logo or banner, a proposal image). |
+| [`uploads.publicImage`](/plugins/freshbooks/api/uploads#publicimage) | `write` | Upload an image that belongs to no account (an app listing logo). |
+
+## Users
+
+Reference: [Users](/plugins/freshbooks/api/users)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.me`](/plugins/freshbooks/api/users#me) | `read` | Read the signed-in identity: name, email, and business_memberships with each business id, business_uuid and accounting account_id the other… |

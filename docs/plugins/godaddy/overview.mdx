@@ -1,0 +1,135 @@
+---
+title: "GoDaddy plugin"
+sidebarTitle: "Overview"
+description: "Manage GoDaddy domains, DNS, forwarding, transfers, certificates, customer records, payments and commerce orders."
+---
+
+Use **GoDaddy** through Corsair: one client, typed API calls.
+
+Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon. Connect lists your domains through v1. Use a classic developer key and secret for certificates. For shoppers.getCustomerId, use either credential. Token users may need to supply their account number as shopperId. Domains v3 requires a personal access token. Grant domains.domain:read and only needed scopes such as domains.domain:create, domains.domain:update, domains.domain:delete, domains.dns:update, domains.nameserver:update, domains.forward:update, domains.contact:update and domains.transfer:execute. Management requires a domain or eligible plan. Purchases require a valid billing method or funded balance. Only production is supported, not OTE. Domain APIs cover v1, v2 and v3. Use the customer ID for v2 forwarding, transfers and notifications. Supply a new idempotencyKey for each v3 nameserver, auto-renew or lock change. Keep it unchanged on retry. Check agreements and prices before approving checkout. Commerce GraphQL calls require the store ID and are marked destructive because they can contain mutations. For approval of orders.execute, set permissions.mode to cautious and configure the approval database and review workflow. Without overrides, strict and readonly deny the operation.
+
+See the [GoDaddy API reference](https://developer.godaddy.com/en/docs/references/rest).
+
+**What you get:**
+
+- 101 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/godaddy better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/godaddy better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/godaddy better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/godaddy better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { godaddy } from '@corsair-dev/godaddy';
+
+export const corsair = createCorsair({
+	plugins: [
+		godaddy({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the GoDaddy credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+godaddy({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'godaddy',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Retrieve a list of Domains for the specified Shopper.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.godaddy.api.domainsV1.list({ limit: 1 });
+```
+
+
+**`certificates.addEmail`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.godaddy.api.certificates.addEmail({ certificateId: 'example', email: 'admin@example.com' });
+```
+
+
+See the full list on the [API](/plugins/godaddy/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/godaddy/api">
+    Every `godaddy.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

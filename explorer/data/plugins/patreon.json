@@ -1,0 +1,928 @@
+{
+  "id": "patreon",
+  "displayName": "Patreon",
+  "description": "Read Patreon campaigns, members, pledges and posts. Manage livestreams and receive signed events for memberships, pledges and posts.",
+  "npmPackageName": "@corsair-dev/patreon",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 14,
+    "webhooks": 9,
+    "db": 0
+  },
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Creator’s access token",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "identity.get",
+      "args": {
+        "fields": {}
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "patreon.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Read a campaign by ID and request its related resources.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List campaigns owned by this account, with optional tiers, benefits and goals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.identity.get",
+      "shortPath": "identity.get",
+      "description": "Read the signed-in user, optionally including memberships, entitled tiers and their campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.lives.create",
+      "shortPath": "lives.create",
+      "description": "Set scheduled_for for pre_live and omit it for live. Requires early access and w:campaigns.lives.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "pre_live | live"
+          },
+          {
+            "key": "scheduled_for",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "live_access_rule_ids",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.lives.get",
+      "shortPath": "lives.get",
+      "description": "Read a livestream without streaming credentials. Requires early access and campaigns.lives.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "liveId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.lives.update",
+      "shortPath": "lives.update",
+      "description": "Start a scheduled livestream or end an active one. Requires early access and w:campaigns.lives.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "liveId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "live | live_ended"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.members.get",
+      "shortPath": "members.get",
+      "description": "Read one membership by member ID, which differs from a user ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.members.list",
+      "shortPath": "members.list",
+      "description": "Page through campaign members and optionally include their tiers, pledge history or addresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.posts.get",
+      "shortPath": "posts.get",
+      "description": "Read one Patreon post by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.posts.list",
+      "shortPath": "posts.list",
+      "description": "List campaign posts, optionally requesting content and embeds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send selected campaign events to an HTTPS receiver. Store the signing secret from the creation response.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uri",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "triggers",
+            "optional": false,
+            "type": "(members:create | members:update | members:delete | members:pledge:create | members:pledge:update | members:pledge:delete | posts:publish | posts:update | posts:delete)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null, secret?: string } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Permanently delete a webhook registered by this client.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List this client’s webhook IDs, triggers, pause status and delivery failures. Secrets and receiver URLs are omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "Record<string, string[]>"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }[]"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "patreon.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change the receiver or triggers, pause delivery or resume and replay missed events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "(members:create | members:update | members:delete | members:pledge:create | members:pledge:update | members:pledge:delete | posts:publish | posts:update | posts:delete)[]"
+          },
+          {
+            "key": "paused",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> }"
+          },
+          {
+            "key": "included",
+            "optional": true,
+            "type": "({ type: user, id: string, attributes?: { about?: string | null, can_see_nsfw?: boolean | null, created?: string | null, email?: string | null, first_name?: string | null, full_name?: string | null, hide_pledges?: boolean | null, image_url?: string | null, is_creator?: boolean | null, is_email_verified?: boolean | null, last_name?: string | null, like_count?: number | string | null, social_connections?: Record<string, any> | null, thumb_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: campaign, id: string, attributes?: { created_at?: string | null, creation_name?: string | null, currency?: string | null, discord_server_id?: string | null, google_analytics_id?: string | null, has_rss?: boolean | null, has_sent_rss_notify?: boolean | null, image_small_url?: string | null, image_url?: string | null, is_charged_immediately?: boolean | null, is_eligible_for_live?: boolean | null, is_monthly?: boolean | null, is_nsfw?: boolean | null, main_video_embed?: string | null, main_video_url?: string | null, name?: string | null, one_liner?: string | null, patron_count?: number | string | null, pay_per_name?: string | null, pledge_url?: string | null, published_at?: string | null, rss_artwork_url?: string | null, rss_feed_title?: string | null, show_earnings?: boolean | null, summary?: string | null, thanks_embed?: string | null, thanks_msg?: string | null, thanks_video_url?: string | null, url?: string | null, vanity?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: member, id: string, attributes?: { campaign_lifetime_support_cents?: number | string | null, currently_entitled_amount_cents?: number | string | null, email?: string | null, full_name?: string | null, is_follower?: boolean | null, is_free_trial?: boolean | null, is_gifted?: boolean | null, last_charge_date?: string | null, last_charge_status?: string | null, lifetime_support_cents?: number | string | null, next_charge_date?: string | null, note?: string | null, patron_status?: string | null, pledge_cadence?: number | string | null, pledge_relationship_start?: string | null, will_pay_amount_cents?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: post, id: string, attributes?: { app_id?: number | string | null, app_status?: string | null, content?: string | null, embed_data?: Record<string, any> | null, embed_url?: string | null, is_paid?: boolean | null, is_public?: boolean | null, published_at?: string | null, tiers?: (number | string | { id: string, type: string })[] | null, title?: string | null, url?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: live, id: string, attributes?: { title?: string | null, description?: string | null, state?: string | null, scheduled_for?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: webhook, id: string, attributes?: { last_attempted_at?: string | null, num_consecutive_times_failed?: number | string | null, paused?: boolean | null, triggers?: string[] | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: tier, id: string, attributes?: { amount_cents?: number | string | null, created_at?: string | null, description?: string | null, discord_role_ids?: string[] | null, edited_at?: string | null, image_url?: string | null, patron_count?: number | string | null, post_count?: number | string | null, published?: boolean | null, published_at?: string | null, remaining?: number | string | null, requires_shipping?: boolean | null, title?: string | null, unpublished_at?: string | null, url?: string | null, user_limit?: number | string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: address, id: string, attributes?: { addressee?: string | null, city?: string | null, country?: string | null, created_at?: string | null, line_1?: string | null, line_2?: string | null, phone_number?: string | null, postal_code?: string | null, state?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: pledge-event, id: string, attributes?: { amount_cents?: number | string | null, currency_code?: string | null, date?: string | null, payment_status?: string | null, pledge_payment_status?: string | null, tier_id?: string | null, tier_title?: string | null, type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: benefit, id: string, attributes?: { app_external_id?: string | null, app_meta?: Record<string, any> | null, benefit_type?: string | null, created_at?: string | null, deliverables_due_today_count?: number | string | null, delivered_deliverables_count?: number | string | null, description?: string | null, is_deleted?: boolean | null, is_ended?: boolean | null, is_published?: boolean | null, next_deliverable_due_date?: string | null, not_delivered_deliverables_count?: number | string | null, rule_type?: string | null, tiers_count?: number | string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: goal, id: string, attributes?: { amount_cents?: number | string | null, completed_percentage?: number | string | null, created_at?: string | null, description?: string | null, reached_at?: string | null, title?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: access-rule, id: string, attributes?: { access_rule_type?: string | null } | null, relationships?: Record<string, { data?: { id: string, type: string } | { id: string, type: string }[] | null, links?: Record<string, string | null> }> | null, links?: Record<string, string | null> } | { type: oauth-client, id: string, attributes?: { author_name?: string | null, category?: string | null, description?: string | null, domain?: string | null, name?: string | null, version?: number | string | null } | null } | { id: string, type: string })[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, string | null> | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { count?: number | string | null, total?: number | string | null, cursors?: { next?: string | null, prev?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "patreon.webhooks.members.created",
+      "shortPath": "members.created",
+      "description": "A new membership was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ data: { id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null } }",
+      "usageExample": "patreon({\n    webhookHooks: {\n        members: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "patreon.webhooks.members.deleted",
+      "shortPath": "members.deleted",
+      "description": "A membership was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ data: { id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null } }",
+      "usageExample": "patreon({\n    webhookHooks: {\n        members: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "patreon.webhooks.members.updated",
+      "shortPath": "members.updated",
+      "description": "A member’s details or payment status changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ data: { id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null } }",
+      "usageExample": "patreon({\n    webhookHooks: {\n        members: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "patreon.webhooks.pledges.created",
+      "shortPath": "pledges.created",
+      "description": "A member made a new pledge.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ data: { id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null } }",
+      "usageExample": "patreon({\n    webhookHooks: {\n        pledges: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "patreon.webhooks.pledges.deleted",
+      "shortPath": "pledges.deleted",
+      "description": "A member cancelled their pledge.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ data: { id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null } }",
+      "usageExample": "patreon({\n    webhookHooks: {\n        pledges: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "patreon.webhooks.pledges.updated",
+      "shortPath": "pledges.updated",
+      "description": "A member changed their pledge.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ data: { id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null } }",
+      "usageExample": "patreon({\n    webhookHooks: {\n        pledges: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "patreon.webhooks.posts.deleted",
+      "shortPath": "posts.deleted",
+      "description": "A campaign deleted a post.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ data: { id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null } }",
+      "usageExample": "patreon({\n    webhookHooks: {\n        posts: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "patreon.webhooks.posts.published",
+      "shortPath": "posts.published",
+      "description": "A campaign published a post.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ data: { id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null } }",
+      "usageExample": "patreon({\n    webhookHooks: {\n        posts: {\n            published: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "patreon.webhooks.posts.updated",
+      "shortPath": "posts.updated",
+      "description": "A campaign edited a post.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ data: { id: string, type: member | post, relationships?: { campaign?: { data?: { id: string, type: campaign } | null } | null } | null } }",
+      "usageExample": "patreon({\n    webhookHooks: {\n        posts: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -6,9 +6,10 @@ export type GetCurrentUserInput = z.infer<typeof GetCurrentUserInputSchema>;
 
 const GetCurrentUserDataSchema = z.object({
 	id: z.string(),
-	username: z.string().optional(),
-	display_name: z.string().optional(),
-	email: z.string().optional(),
+	// New accounts have no username yet and WakaTime sends null for it.
+	username: z.string().nullish(),
+	display_name: z.string().nullish(),
+	email: z.string().nullish(),
 });
 
 const GetCurrentUserResponseSchema = z.object({

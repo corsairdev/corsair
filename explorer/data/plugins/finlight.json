@@ -1,0 +1,483 @@
+{
+  "id": "finlight",
+  "displayName": "Finlight",
+  "description": "Search financial news and resolve company and source records from Finlight.",
+  "npmPackageName": "@corsair-dev/finlight",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 6,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_subscription_id",
+        "webhook_subscriptions"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "sources.list",
+      "paid": true
+    }
+  },
+  "api": [
+    {
+      "path": "finlight.api.articles.get",
+      "shortPath": "articles.get",
+      "description": "Retrieve a single article by its Finlight article ID. Each call costs one credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(content | companies | events)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "article",
+            "optional": true,
+            "type": "{ id?: string | null, link?: string | null, source?: { domain?: string | null, type?: string | null } | null, title?: string | null, summary?: string | null, language?: string | null, media?: { url?: string | null }[] | null, publishedAt?: string | null, firstSeenAt?: string | null, revisedAt?: string | null, availableAt?: string | null, countries?: string[] | null, categories?: string[] | null, content?: string | null, sentiment?: { label?: string | null, confidence?: number | null } | null, companies?: { companyId?: number | null, name?: string | null, isin?: string | null, primaryListing?: { ticker?: string | null, mic?: string | null, country?: string | null, active?: boolean | null } | null, confidence?: number | null, role?: string | null, relevance?: number | null }[] | null, events?: { type?: string | null, direction?: string | null, importance?: string | null, confidence?: number | null, companyIds?: number[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "finlight.api.articles.getByLink",
+      "shortPath": "articles.getByLink",
+      "description": "Resolve an article by its source URL. Custom-source articles need the custom-source entitlement.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(content | companies | events)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "article",
+            "optional": true,
+            "type": "{ id?: string | null, link?: string | null, source?: { domain?: string | null, type?: string | null } | null, title?: string | null, summary?: string | null, language?: string | null, media?: { url?: string | null }[] | null, publishedAt?: string | null, firstSeenAt?: string | null, revisedAt?: string | null, availableAt?: string | null, countries?: string[] | null, categories?: string[] | null, content?: string | null, sentiment?: { label?: string | null, confidence?: number | null } | null, companies?: { companyId?: number | null, name?: string | null, isin?: string | null, primaryListing?: { ticker?: string | null, mic?: string | null, country?: string | null, active?: boolean | null } | null, confidence?: number | null, role?: string | null, relevance?: number | null }[] | null, events?: { type?: string | null, direction?: string | null, importance?: string | null, confidence?: number | null, companyIds?: number[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "finlight.api.articles.search",
+      "shortPath": "articles.search",
+      "description": "Search financial articles with a cursor and optional company and event data. Each result page costs one credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "optInSources",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "excludeSources",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "sourceTypes",
+            "optional": true,
+            "type": "(newswire | press_release | financial_media | general_media | aggregator | blog | government)[]"
+          },
+          {
+            "key": "excludeSourceTypes",
+            "optional": true,
+            "type": "(newswire | press_release | financial_media | general_media | aggregator | blog | government)[]"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "tickers",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "countries",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "hasContent",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "(acquirer | target | seller | defendant | subject | counterparty | supplier | customer | competitor | mentioned)[]"
+          },
+          {
+            "key": "minRelevance",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "(earnings | guidance | mna | ipo_listing | capital_action | rating_action | management_change | legal | regulatory | bankruptcy_distress | product_partnership | investment_expansion | operational_incident | labor_restructuring | macro | geopolitics)[]"
+          },
+          {
+            "key": "eventDirections",
+            "optional": true,
+            "type": "(positive | negative | neutral | unclear)[]"
+          },
+          {
+            "key": "minImportance",
+            "optional": true,
+            "type": "low | medium | high | critical"
+          },
+          {
+            "key": "sectors",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "companyCountries",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "exchanges",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "publishedAt | firstSeenAt | revisedAt | availableAt"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "(content | companies | events)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "articles",
+            "optional": true,
+            "type": "{ id?: string | null, link?: string | null, source?: { domain?: string | null, type?: string | null } | null, title?: string | null, summary?: string | null, language?: string | null, media?: { url?: string | null }[] | null, publishedAt?: string | null, firstSeenAt?: string | null, revisedAt?: string | null, availableAt?: string | null, countries?: string[] | null, categories?: string[] | null, content?: string | null, sentiment?: { label?: string | null, confidence?: number | null } | null, companies?: { companyId?: number | null, name?: string | null, isin?: string | null, primaryListing?: { ticker?: string | null, mic?: string | null, country?: string | null, active?: boolean | null } | null, confidence?: number | null, role?: string | null, relevance?: number | null }[] | null, events?: { type?: string | null, direction?: string | null, importance?: string | null, confidence?: number | null, companyIds?: number[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ limit?: number | null, returned?: number | null, hasMore?: boolean | null, nextCursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "finlight.api.companies.get",
+      "shortPath": "companies.get",
+      "description": "Retrieve one company record or revalidate a cached copy with its ETag. Each call, including a 304, costs one credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "ifNoneMatch",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ companyId?: number | null, name?: string | null, country?: string | null, sector?: string | null, industry?: string | null, isins?: string[] | null, primaryListing?: { ticker?: string | null, mic?: string | null, country?: string | null, active?: boolean | null } | null, listings?: { ticker?: string | null, mic?: string | null, country?: string | null, active?: boolean | null }[] | null, updatedAt?: string | null } | null"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cacheControl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notModified",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "finlight.api.companies.list",
+      "shortPath": "companies.list",
+      "description": "Resolve one ticker, name, ISIN or listing notation, or look up to ten company IDs. Each call costs one credit. Supply If-None-Match to revalidate using a previously returned weak ETag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mic",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "ifNoneMatch",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ companyId?: number | null, name?: string | null, country?: string | null, sector?: string | null, industry?: string | null, isins?: string[] | null, primaryListing?: { ticker?: string | null, mic?: string | null, country?: string | null, active?: boolean | null } | null, listings?: { ticker?: string | null, mic?: string | null, country?: string | null, active?: boolean | null }[] | null, updatedAt?: string | null }[] | null"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notModified",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "finlight.api.sources.list",
+      "shortPath": "sources.list",
+      "description": "List the source catalog in domain order. Each call costs one credit. Supply If-None-Match to revalidate using a previously returned weak ETag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ifNoneMatch",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ domain?: string | null, name?: string | null, type?: string | null, isDefault?: boolean | null, hasContent?: boolean | null, isCustom?: boolean | null, country?: string | null, languages?: string[] | null }[] | null"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notModified",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "finlight.webhooks.articles.created",
+      "shortPath": "articles.created",
+      "description": "Finlight indexed an article.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "article.created | article.updated"
+          },
+          {
+            "key": "occurredAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payloadVersion",
+            "optional": false,
+            "type": "3"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ eventId: string, event: article.created | article.updated, occurredAt: string, payloadVersion: 3, subscriptionId: string, changedFields?: string[], data: { id: string } }",
+      "usageExample": "finlight({\n    webhookHooks: {\n        articles: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "finlight.webhooks.articles.updated",
+      "shortPath": "articles.updated",
+      "description": "Finlight updated an indexed article.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "article.created | article.updated"
+          },
+          {
+            "key": "occurredAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payloadVersion",
+            "optional": false,
+            "type": "3"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "changedFields",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ eventId: string, event: article.created | article.updated, occurredAt: string, payloadVersion: 3, subscriptionId: string, changedFields?: string[], data: { id: string } }",
+      "usageExample": "finlight({\n    webhookHooks: {\n        articles: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

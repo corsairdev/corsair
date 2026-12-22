@@ -1,11 +1,11 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeXeroRequest } from '../client';
+import { makeXeroRequest, XERO_CONNECTIONS_URL } from '../client';
 import type { XeroEndpoints } from '../index';
 import type { XeroEndpointOutputs } from './types';
 
 export const get: XeroEndpoints['connectionsGet'] = async (ctx, input) => {
 	const response = await makeXeroRequest<XeroEndpointOutputs['connectionsGet']>(
-		'https://api.xero.com/connections',
+		XERO_CONNECTIONS_URL,
 		ctx.key,
 		{
 			method: 'GET',

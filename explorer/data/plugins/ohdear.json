@@ -1,0 +1,1238 @@
+{
+  "id": "ohdear",
+  "displayName": "Oh Dear",
+  "description": "Manage Oh Dear monitors and review uptime and incidents.",
+  "npmPackageName": "@corsair-dev/ohdear",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 15,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "statusPages.list"
+    }
+  },
+  "api": [
+    {
+      "path": "ohdear.api.availability.downtime",
+      "shortPath": "availability.downtime",
+      "description": "List downtime intervals in UTC. Ongoing outages have a null end time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "monitorId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, started_at: string, ended_at: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.availability.uptime",
+      "shortPath": "availability.uptime",
+      "description": "Read uptime percentages by UTC hour, day or month.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitorId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "split",
+            "optional": false,
+            "type": "hour | day | month"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ datetime: string, uptime_percentage: number }[]"
+      }
+    },
+    {
+      "path": "ohdear.api.checks.runs",
+      "shortPath": "checks.runs",
+      "description": "List check runs, optionally filtering by result and start time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "monitorId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "checkType",
+            "optional": false,
+            "type": "uptime | performance | certificate_health | broken_links | mixed_content | lighthouse | cron | application_health | sitemap | dns | domain | ai | ports | dns_blocklist"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "succeeded | warning | failed"
+          },
+          {
+            "key": "startedAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startedBefore",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, check_id: number, check_type: string, result: string, started_at?: string | null, ended_at: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.checks.summary",
+      "shortPath": "checks.summary",
+      "description": "Read the latest result for a check. Disabled checks return null.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitorId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "checkType",
+            "optional": false,
+            "type": "uptime | performance | certificate_health | broken_links | mixed_content | lighthouse | cron | application_health | sitemap | dns | domain | ai | ports | dns_blocklist"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.maintenance.list",
+      "shortPath": "maintenance.list",
+      "description": "List maintenance windows in the team timezone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "monitorId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startedAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endedAt",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, monitor_id?: number | string | null, name?: string | null, starts_at: string, ends_at: string }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.monitors.create",
+      "shortPath": "monitors.create",
+      "description": "Create an HTTP monitor for a team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "http"
+          },
+          {
+            "key": "friendly_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "latest_run_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summarized_check_result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "checks",
+            "optional": true,
+            "type": "{ id: number, type: string, enabled: boolean, latest_run_ended_at?: string | null, latest_run_result?: string | null, average_response_time_in_ms?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.monitors.delete",
+      "shortPath": "monitors.delete",
+      "description": "Delete a monitor and stop its checks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitorId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.monitors.get",
+      "shortPath": "monitors.get",
+      "description": "Read the latest monitor result and enabled checks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitorId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "latest_run_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summarized_check_result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "checks",
+            "optional": true,
+            "type": "{ id: number, type: string, enabled: boolean, latest_run_ended_at?: string | null, latest_run_result?: string | null, average_response_time_in_ms?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.monitors.list",
+      "shortPath": "monitors.list",
+      "description": "List visible monitors, optionally filtered by tag or comma-separated team IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "url | -url | created_at | -created_at | updated_at | -updated_at"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, team_id?: number | null, type: string, tags?: string[] | null, latest_run_date?: string | null, summarized_check_result?: string | null, checks?: { id: number, type: string, enabled: boolean, latest_run_ended_at?: string | null, latest_run_result?: string | null, average_response_time_in_ms?: number | null }[] | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.monitors.update",
+      "shortPath": "monitors.update",
+      "description": "Change the URL, name, group or tags of a monitor.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitorId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "friendly_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "latest_run_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summarized_check_result",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "checks",
+            "optional": true,
+            "type": "{ id: number, type: string, enabled: boolean, latest_run_ended_at?: string | null, latest_run_result?: string | null, average_response_time_in_ms?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.statusPages.get",
+      "shortPath": "statusPages.get",
+      "description": "Read the status and recent updates for one page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "statusPageId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summarized_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updates",
+            "optional": true,
+            "type": "{ id: number, title: string, severity: string, time: string, pinned?: boolean | null }[] | null"
+          },
+          {
+            "key": "monitors",
+            "optional": true,
+            "type": "{ id: number }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.statusPages.list",
+      "shortPath": "statusPages.list",
+      "description": "List visible status pages and their current status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, title: string, timezone?: string | null, summarized_status?: string | null, updates?: { id: number, title: string, severity: string, time: string, pinned?: boolean | null }[] | null, monitors?: { id: number }[] | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ohdear.api.statusPages.updates",
+      "shortPath": "statusPages.updates",
+      "description": "List update titles, timestamps, severity and pinned state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "statusPageId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, title: string, severity: string, time: string, pinned?: boolean | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | null, last_page?: number | null, per_page?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "ohdear.webhooks.ai.failed",
+      "shortPath": "ai.failed",
+      "description": "An AI check failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "aiCheckFailedNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: aiCheckFailedNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        ai: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.ai.succeeded",
+      "shortPath": "ai.succeeded",
+      "description": "An AI check succeeded.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "aiCheckSucceededNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: aiCheckSucceededNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        ai: {\n            succeeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.application.clientError",
+      "shortPath": "application.clientError",
+      "description": "The application health endpoint returned a client error.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "applicationHealthClientErrorNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: applicationHealthClientErrorNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        application: {\n            clientError: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.application.fixed",
+      "shortPath": "application.fixed",
+      "description": "An application health problem was resolved.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "applicationHealthProblemFixedNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: applicationHealthProblemFixedNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        application: {\n            fixed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.application.problem",
+      "shortPath": "application.problem",
+      "description": "An application health problem was detected.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "applicationHealthProblemDetectedNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: applicationHealthProblemDetectedNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        application: {\n            problem: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.certificate.expiring",
+      "shortPath": "certificate.expiring",
+      "description": "A certificate is approaching expiry.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "certificateExpiresSoonNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: certificateExpiresSoonNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        certificate: {\n            expiring: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.certificate.fixed",
+      "shortPath": "certificate.fixed",
+      "description": "A certificate problem was resolved.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "certificateFixedNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: certificateFixedNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        certificate: {\n            fixed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.certificate.unhealthy",
+      "shortPath": "certificate.unhealthy",
+      "description": "A certificate check failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "certificateUnhealthyNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: certificateUnhealthyNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        certificate: {\n            unhealthy: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.domain.issue",
+      "shortPath": "domain.issue",
+      "description": "A domain registration problem was detected.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "domainIssuesFoundNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: domainIssuesFoundNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        domain: {\n            issue: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.monitor.added",
+      "shortPath": "monitor.added",
+      "description": "A monitor was added.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "monitorAddedNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": false,
+            "type": "{ id: number, team_id?: number | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: monitorAddedNotification, monitor: { id: number, team_id?: number | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        monitor: {\n            added: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.performance.changed",
+      "shortPath": "performance.changed",
+      "description": "The performance change threshold was crossed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "performanceDeltaExceededNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: performanceDeltaExceededNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        performance: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.performance.exceeded",
+      "shortPath": "performance.exceeded",
+      "description": "Performance fell below the target.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "performanceThresholdExceededNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: performanceThresholdExceededNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        performance: {\n            exceeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.performance.recovered",
+      "shortPath": "performance.recovered",
+      "description": "Performance returned to the target.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "performanceThresholdRecoveredNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: performanceThresholdRecoveredNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        performance: {\n            recovered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.uptime.failed",
+      "shortPath": "uptime.failed",
+      "description": "An HTTP, TCP or ping uptime check failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "httpUptimeCheckFailedNotification | pingUptimeCheckFailedNotification | tcpUptimeCheckFailedNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: httpUptimeCheckFailedNotification | pingUptimeCheckFailedNotification | tcpUptimeCheckFailedNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        uptime: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "ohdear.webhooks.uptime.recovered",
+      "shortPath": "uptime.recovered",
+      "description": "An uptime check recovered or reported partial connectivity.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "httpUptimeCheckRecoveredNotification | pingUptimeCheckRecoveredNotification | tcpUptimeCheckRecoveredNotification"
+          },
+          {
+            "key": "monitor",
+            "optional": true,
+            "type": "{ id: number, team_id?: number | null }"
+          },
+          {
+            "key": "run",
+            "optional": true,
+            "type": "{ id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null }"
+          }
+        ]
+      },
+      "responseType": "{ uuid?: string, date_time: string, type: httpUptimeCheckRecoveredNotification | pingUptimeCheckRecoveredNotification | tcpUptimeCheckRecoveredNotification, monitor?: { id: number, team_id?: number | null }, run?: { id: number, check_id?: number | null, result?: string | null, check?: { id: number, monitor_id?: number | null } | null } }",
+      "usageExample": "ohdear({\n    webhookHooks: {\n        uptime: {\n            recovered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

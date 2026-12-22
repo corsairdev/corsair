@@ -1,0 +1,1413 @@
+---
+title: "Resend API: Inboxes"
+sidebarTitle: "Inboxes"
+description: "Resend API reference for Inboxes: 29 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addThreadLabels
+
+`inboxes.addThreadLabels`
+
+Applies one or more labels to the thread. Labels already on the thread stay on it. The response lists every label on the thread after the change. A label ID that is not a label of the inbox returns a 404 `Label not found.`, and nothing changes. A thread that does not exist in the inbox returns a 404 `Thread not found.`. To replace the labels of the thread, use the set thread labels endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.addThreadLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+| `labels` | `string[]` | Yes | The IDs of the labels to apply to the thread. Between 1 and 10 IDs, each a label of the inbox. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `data` | `object[] \| null` | No | Every label on the thread after the change. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`inboxes.create`
+
+Creates an inbox that sends and receives email at an address on one of your domains. The domain must belong to the team. Without `forwarding`, the domain must have receiving enabled, with DKIM and SPF verified and the inbound MX record verified or pending. With `forwarding` set to `true`, the domain only needs DKIM and SPF verified for sending, and Resend generates a `receiving_address` on the team inbound domain, and a team without an inbound domain gets a 422. A domain that does not meet these rules returns a 422 validation_error. An address or receiving address that is already in use returns a 409. A team that has reached the inbox limit of its plan returns a 403 validation_error. A blocked account returns a 451.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | Yes | The inbox email address on one of your domains. The API trims and lowercases it. The part before the `@` is at most 64 characters and contains only letters, numbers, and `. _ % -`. A `+` returns a 422. It cannot start or end with a dot or contain two dots in a row. |
+| `name` | `string` | No | Internal name for the inbox. Recipients do not see it. Max 64 characters. Defaults to `email_address`. |
+| `from_name` | `string` | No | The name recipients see when mail is sent from this inbox. A plain name, not a `Name <email>` address. Max 78 characters. It cannot contain a colon, `<`, `>`, line breaks, or other control characters. An email address inside the name must be on a domain the team has verified for sending. An empty string leaves it unset. |
+| `forwarding` | `boolean` | No | When `true`, Resend provisions a receiving address so you can receive mail without adding an MX record. The address is returned in `receiving_address`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the inbox. |
+
+
+
+---
+
+## createDraft
+
+`inboxes.createDraft`
+
+Creates an unsent draft on the inbox. Omit `thread_id` and `reply_to_email_id` for a draft that starts a new thread. Pass both together for a reply draft in an existing thread. A reply draft without `to` is addressed to the sender of the email it replies to, or to its Reply-To when set. For an email the inbox sent, it defaults to that email's `to` recipients. Send `to: []` to leave it empty. At least one of `to`, `cc`, `bcc`, `subject`, `text`, `html` or `attachments` must be non-empty. The combined recipients of `to`, `cc` and `bcc` cannot exceed 50. Attachments are stored on the draft, so a `path` file is downloaded when the request is made. Returns 201 for a new draft. Only one unsent reply draft can target an email, so a reply draft request for an email that already has one returns 200 with the ID of the existing draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.createDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique key for the request, so the draft is created only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a different body, or while the first request is still running, returns a 409. An empty key, or one longer than 256 characters, returns a 400 `invalid_idempotency_key`. |
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `to` | `string \| string[] \| null` | No | The recipients. For multiple addresses, send an array of strings. Each value can include a friendly name, for example `Ada Lovelace <ada@example.org>`. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `cc` | `string \| string[] \| null` | No | The CC recipients. For multiple addresses, send an array of strings. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `bcc` | `string \| string[] \| null` | No | The BCC recipients. For multiple addresses, send an array of strings. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `subject` | `string \| null` | No | The subject. Max 2000 characters. A string that is only whitespace, or that contains a line break, is rejected. |
+| `html` | `string \| null` | No | The HTML body. |
+| `text` | `string \| null` | No | The plain text body. |
+| `attachments` | `object[] \| null` | No | Files to store on the draft. Each one needs a `filename` and either `content` or a `path` URL. A `path` file is downloaded when the request is made and stored on the draft. When both are sent, `path` is ignored. A `content_id` returns a 422. The files on a draft, downloaded ones included, can total at most 25 MB. A `path` that does not start with `http` or `https`, or that cannot be downloaded, returns a 422, and so does a request whose downloads take more than 20 seconds together. |
+| `thread_id` | `string` | No | The Thread ID to reply in. Must be sent with `reply_to_email_id`. |
+| `reply_to_email_id` | `string` | No | The Email ID to reply to, as returned in `data[].id` by the list thread emails endpoint. Must be sent with `thread_id`. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  content?: string,
+  path?: string,
+  filename: string,
+  content_type?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the draft. |
+
+
+
+---
+
+## createLabel
+
+`inboxes.createLabel`
+
+A label is a named, colored tag that belongs to one inbox. An inbox can have at most 100 labels. Label names are unique per inbox, compared without case. A duplicate name or a full inbox returns a 422 validation_error.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.createLabel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `name` | `string` | Yes | The name of the label. Max 64 characters. Leading and trailing whitespace is trimmed. Must not match another label on the inbox, compared without case. |
+| `color` | `string` | No | The color of the label, as a `#RRGGBB` hex color. It is stored in uppercase. When omitted, a random color from the dashboard palette is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the label. |
+
+
+
+---
+
+## delete
+
+`inboxes.delete`
+
+Removes the inbox. An inbox that does not exist or was already removed returns a 404 not_found.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.inboxes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the inbox. |
+| `deleted` | `boolean \| null` | No | Indicates whether the inbox was successfully deleted. |
+
+
+
+---
+
+## deleteDraft
+
+`inboxes.deleteDraft`
+
+Discards an unsent draft. A draft that was already sent, or that changed during the request, returns a 409.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.inboxes.deleteDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `draft_id` | `string` | Yes | The Draft ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the draft. |
+| `deleted` | `true \| null` | No | Indicates whether the draft was successfully deleted. |
+
+
+
+---
+
+## deleteLabel
+
+`inboxes.deleteLabel`
+
+Deletes the label and removes it from every thread that carries it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.inboxes.deleteLabel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `label_id` | `string` | Yes | The Label ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the removed label. |
+| `deleted` | `boolean \| null` | No | Indicates whether the label was deleted. |
+
+
+
+---
+
+## forwardThreadEmail
+
+`inboxes.forwardThreadEmail`
+
+Forward an email from an inbox thread to new recipients, sent right away (no draft).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.inboxes.forwardThreadEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique key for the request, so the forward is sent only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a different body, or while the first request is still running, returns a 409. An empty key, or one longer than 256 characters, returns a 400 `invalid_idempotency_key`. |
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+| `email_id` | `string` | Yes | The Email ID of the message to forward, as returned in `data[].id` by the list thread emails endpoint. |
+| `to` | `string \| string[]` | Yes | Recipient email address. For multiple addresses, send as an array of strings. Must name at least one address. `to`, `cc` and `bcc` combined cannot exceed 50 recipients. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `cc` | `string \| string[] \| null` | No | CC recipient email address. For multiple addresses, send as an array of strings. Counts toward the 50-recipient limit. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `bcc` | `string \| string[] \| null` | No | BCC recipient email address. For multiple addresses, send as an array of strings. Counts toward the 50-recipient limit. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `html` | `string` | No | An HTML note sent above the quoted original. |
+| `text` | `string` | No | A plain-text note sent above the quoted original. |
+| `subject` | `string` | No | The subject of the forward. Cannot be only whitespace or contain a line break. When omitted, the thread subject is used, prefixed with `Fwd:` if it does not already start with it. |
+| `attachments` | `object[] \| null` | No | Files to attach, as on `POST /emails`. Each one needs `content` or `path`. They share one limit with the attachments of the original message, which the forward also sends. Together they can have at most 25 MB of `content`. A `path` file does not count toward the 25 MB, because it is fetched when the email is sent. An empty file, a blocked file type, a `path` that does not start with `http` or that starts with `http://localhost:`, or a `content_type` that is not a valid MIME type returns a 422. |
+| `headers` | `object \| null` | No | Custom headers to add to the email. The `In-Reply-To`, `References` and `Reply-To` headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the request returns a 422. `null` means no custom headers. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  content?: string,
+  filename?: string,
+  path?: string,
+  content_type?: string,
+  content_id?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the sent email. Use it with the emails endpoints. |
+
+
+
+---
+
+## get
+
+`inboxes.get`
+
+Retrieve a single inbox by ID or email address
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. Always `inbox`. |
+| `id` | `string \| null` | No | The ID of the inbox. |
+| `name` | `string \| null` | No | Internal name for the inbox. Recipients do not see it. Falls back to the inbox email address. |
+| `email_address` | `string \| null` | No | The address of the inbox. |
+| `domain_id` | `string \| null` | No | The ID of the domain that owns the address. |
+| `receiving_address` | `string \| null \| null` | No | The address to forward mail to when forwarding is enabled. `null` otherwise. |
+| `from_name` | `string \| null \| null` | No | The name recipients see when mail is sent from this inbox. `null` when not set. |
+| `unread` | `number \| null` | No | The number of unread threads in the Inbox folder. |
+| `drafts` | `number \| null` | No | The number of unsent drafts. |
+| `last_received` | `string \| null \| null` | No | ISO 8601 timestamp of the newest received email in the Inbox folder. `null` when the folder has no received email. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp when the inbox was created. |
+| `updated_at` | `string \| null` | No | ISO 8601 timestamp when the inbox was last updated. |
+
+
+
+---
+
+## getAgent
+
+`inboxes.getAgent`
+
+Returns the agent settings of the inbox. An inbox without a configured agent returns empty settings: `instructions` and `tone` are null and `actions` is an empty array.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.getAgent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. Always `inbox_agent`. |
+| `instructions` | `string \| null \| null` | No | Instructions the agent follows when it handles the threads of the inbox. Null when no instructions are set. |
+| `tone` | `concise_professional \| concise_casual \| expanded_professional \| expanded_casual \| null \| null \| null` | No | The tone the agent writes in. Null when no tone is set. |
+| `actions` | `(draft_reply \| forward_thread \| add_labels \| assign_thread \| mark_as_spam \| archive \| move_to_trash \| string \| null)[] \| null` | No | The actions the agent can take, in the order of the enum. Empty when no actions are enabled. |
+
+
+
+---
+
+## getDraft
+
+`inboxes.getDraft`
+
+Retrieve a single draft
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.getDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `draft_id` | `string` | Yes | The Draft ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the draft. |
+| `type` | `standalone \| reply \| string \| null` | No | `reply` when the draft replies to an email in an existing thread. `standalone` when the draft starts a new thread. |
+| `to` | `(string \| null)[] \| null \| null` | No | The recipients. `null` or empty when no recipients are set. |
+| `cc` | `(string \| null)[] \| null` | No | The CC recipients. |
+| `bcc` | `(string \| null)[] \| null` | No | The BCC recipients. |
+| `subject` | `string \| null \| null` | No | The subject. |
+| `html` | `string \| null \| null` | No | The HTML body. |
+| `text` | `string \| null \| null` | No | The plain text body. A reply draft created without a body has an empty string. |
+| `thread_id` | `string \| null \| null` | No | The Thread ID when the draft is a reply. `null` otherwise. |
+| `reply_to_email_id` | `string \| null \| null` | No | The Email ID the draft replies to. `null` otherwise. |
+| `email_id` | `string \| null \| null` | No | The ID of the outbound email queued when the draft was sent. `null` until the draft is sent. |
+| `created_at` | `string \| null` | No | Timestamp when the draft was created. |
+| `updated_at` | `string \| null` | No | Timestamp when the draft was last saved. |
+| `attachments` | `object[] \| null` | No | The files stored on the draft. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getThread
+
+`inboxes.getThread`
+
+Returns the thread summary. The emails in the thread are listed with the list thread emails endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.getThread({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the thread. |
+| `subject` | `string \| null \| null` | No | The subject of the thread. |
+| `folder` | `inbox \| archive \| spam \| sent \| trash \| string \| null` | No | The folder the thread is in. |
+| `labels` | `object[] \| null` | No | The labels attached to the thread. |
+| `read` | `boolean \| null` | No | True only when every email in the thread is read. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getThreadEmail
+
+`inboxes.getThreadEmail`
+
+Retrieve a single thread email
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.getThreadEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+| `email_id` | `string` | Yes | The Email ID, as returned in `data[].id` by the list thread emails endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the message. |
+| `direction` | `inbound \| outbound \| string \| null` | No | Whether the inbox received the message (`inbound`) or sent it (`outbound`). A message the inbox sent to itself is `inbound`, so a reply to it goes to its sender. |
+| `from` | `string \| null` | No | Sender email address. Includes the display name when the sender has one, in the format "Name &lt;sender@domain.com&gt;". |
+| `to` | `(string \| null)[] \| null` | No | The recipients of the message. For a received message, these are the addresses it was delivered to, not the full `To` header. |
+| `cc` | `(string \| null)[] \| null` | No | The CC recipients of the message. |
+| `bcc` | `(string \| null)[] \| null` | No | The BCC recipients of the message. Always empty for a received message. |
+| `reply_to` | `(string \| null)[] \| null` | No | The Reply-To addresses of the message. |
+| `subject` | `string \| null \| null` | No | The subject of the message. |
+| `message_id` | `string \| null \| null` | No | The Message-ID header of the message. |
+| `html` | `string \| null \| null` | No | The HTML body. |
+| `text` | `string \| null \| null` | No | The plain-text body. |
+| `attachments` | `object[] \| null` | No | The attachments of the message. |
+| `read` | `boolean \| null` | No | Whether the message has been read. |
+| `received_at` | `string \| null` | No | Timestamp when the inbox received the message, or when the inbox sent it. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    id?: string | null,
+    filename?: string | null | null,
+    size?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inboxes.list`
+
+Returns the inboxes of the team, newest first. The list items carry fewer fields than a single inbox. Retrieve an inbox to get all its fields. The `after` and `before` cursors take an inbox ID, and only one of them can be passed, or the request returns a 422. A value that is not a UUID returns a 422, and an unknown ID returns a 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing inbox information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null | null,
+    email_address?: string | null,
+    from_name?: string | null | null,
+    unread?: number | null,
+    last_received?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDrafts
+
+`inboxes.listDrafts`
+
+Returns the unsent drafts on the inbox, most recently updated first. The `after` and `before` cursors take a Draft ID from the current page, and only one of them can be passed. A cursor that is not a UUID, or both cursors together, return a 422. A cursor that is not an unsent draft on this inbox returns a 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.listDrafts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | The unsent drafts on this page, most recently updated first. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: standalone | reply | string | null,
+    to?: (string | null)[] | null | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    subject?: string | null | null,
+    snippet?: string | null | null,
+    thread_id?: string | null | null,
+    reply_to_email_id?: string | null | null,
+    updated_at?: string | null,
+    attachments?: (
+      {
+        id?: string | null,
+        filename?: string | null,
+        content_type?: string | null,
+        size?: number | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLabels
+
+`inboxes.listLabels`
+
+Returns every label on the inbox, oldest first. The list is not paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.listLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `data` | `object[] \| null` | No | The labels on the inbox, oldest first. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThreadEmails
+
+`inboxes.listThreadEmails`
+
+Returns the messages of a thread, oldest first. Pass the `id` of the last message as `after` to get the next, newer page. Pass the `id` of the first message as `before` to get the previous, older page. Passing both `after` and `before`, or a cursor that is not a UUID, returns a 422. A cursor that is not a message of the thread returns a 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.listThreadEmails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | The messages of the thread on this page, oldest first. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    direction?: inbound | outbound | string | null,
+    from?: string | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    reply_to?: (string | null)[] | null,
+    subject?: string | null | null,
+    message_id?: string | null | null,
+    html?: string | null | null,
+    text?: string | null | null,
+    attachments?: (
+      {
+        id?: string | null,
+        filename?: string | null | null,
+        size?: number | null | null
+      } | null
+    )[] | null,
+    read?: boolean | null,
+    received_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThreads
+
+`inboxes.listThreads`
+
+Returns the threads in an inbox, most recently active first. A thread is a conversation made up of one or more emails. The `after` and `before` cursors take a thread ID, and only one of them can be passed. A cursor that is not a UUID, such as a date, returns a 422 validation_error. A cursor thread that is not in the selected folders returns a 404. To find threads by text, sender, recipient, attachment, or date, use the search threads endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.listThreads({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `folders` | `(inbox \| archive \| spam \| sent \| trash)[] \| string` | No | Comma-separated folders to list, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders, so a thread in `inbox` with an email you sent matches both `inbox` and `sent`. Defaults to `inbox`, or to `inbox,archive,sent` when `labels` is set. `spam` and `trash` are only included when you name them. |
+| `labels` | `string[] \| string` | No | Comma-separated label IDs. Returns threads with any of these labels. Up to 50 IDs. An ID that does not exist in the inbox returns a 404. Repeating the parameter returns a 422 validation_error. |
+| `read` | `boolean` | No | `true` returns threads where every email is read. `false` returns threads with at least one unread email. Only the literal values `true` and `false` are accepted. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | The matching threads, most recently active first. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    subject?: string | null | null,
+    from?: string | null | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    labels?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        color?: string | null
+      } | null
+    )[] | null,
+    email_count?: number | null,
+    has_attachment?: boolean | null,
+    has_draft?: boolean | null,
+    read?: boolean | null,
+    received_at?: string | null,
+    folder?: inbox | archive | spam | sent | trash | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeThreadLabel
+
+`inboxes.removeThreadLabel`
+
+Takes one label off the thread. The label itself is kept, and stays on every other thread that carries it. To delete the label, use the remove inbox label endpoint. The response lists every label on the thread after the change. A label that is not on the thread returns a 200 with the current labels. A label ID that is not a label of the inbox returns a 404 `Label not found.`. A thread that does not exist in the inbox returns a 404 `Thread not found.`.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.removeThreadLabel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+| `label_id` | `string` | Yes | The Label ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `data` | `object[] \| null` | No | Every label on the thread after the change. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replyToThreadEmail
+
+`inboxes.replyToThreadEmail`
+
+Reply to an email in an inbox thread, sent from the inbox address right away (no draft).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.inboxes.replyToThreadEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique key for the request, so the reply is sent only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a different body, or while the first request is still running, returns a 409. An empty key, or one longer than 256 characters, returns a 400 `invalid_idempotency_key`. |
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+| `email_id` | `string` | Yes | The Email ID of the message to reply to, as returned in `data[].id` by the list thread emails endpoint. |
+| `cc` | `string \| string[] \| null` | No | CC recipient email address. For multiple addresses, send as an array of strings. Without `reply_all`, the reply copies only these addresses. With `reply_all`, these addresses are merged with the copied recipients, without duplicates. `cc` and `bcc` combined must be fewer than 50 addresses. After the `to` recipients are added, the reply cannot exceed 50 recipients. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `bcc` | `string \| string[] \| null` | No | BCC recipient email address. For multiple addresses, send as an array of strings. BCC recipients of the original message are never copied. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `html` | `string` | No | The HTML body of the reply. |
+| `text` | `string` | No | The plain-text body of the reply. |
+| `subject` | `string` | No | The subject of the reply. Cannot be only whitespace or contain a line break. When omitted, the thread subject is used, prefixed with `Re:` if it does not already start with it. |
+| `reply_all` | `boolean` | No | Reply to everyone on the original message. For a message the inbox received, the reply goes to its `Reply-To` addresses, or to its sender when it has none, and copies the other addresses of its `To` header and its `cc` recipients in `cc`. For a message the inbox sent, the reply goes to that message's `Reply-To` addresses when they are not the inbox address, otherwise to its `to` recipients, and copies its `cc` recipients. The inbox address is always excluded, and duplicates are removed. |
+| `attachments` | `object[] \| null` | No | Files to attach, as on `POST /emails`. Each one needs `content` or `path`. The `content` of all files can total at most 25 MB. A `path` file does not count toward the 25 MB, because it is fetched when the email is sent. An empty file, a blocked file type, a `path` that does not start with `http` or that starts with `http://localhost:`, or a `content_type` that is not a valid MIME type returns a 422. Other `path` problems fail the email when it is sent, not the request. |
+| `headers` | `object \| null` | No | Custom headers to add to the email. The `In-Reply-To`, `References` and `Reply-To` headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the request returns a 422. `null` means no custom headers. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  content?: string,
+  filename?: string,
+  path?: string,
+  content_type?: string,
+  content_id?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the sent email. Use it with the emails endpoints. |
+
+
+
+---
+
+## searchThreads
+
+`inboxes.searchThreads`
+
+Finds threads by the text of their emails, who sent or received them, whether they have attachments, and their dates. Results are ordered by latest activity, newest first, and paginate like the list threads endpoint, so a cursor that is not a thread ID returns a 422. Search can be up to about a minute behind new emails. Different parameters combine, so a thread must match all of them. `folders`, `labels`, and `read` apply to the thread. `query`, `from`, `to`, `cc`, `bcc`, `has_attachment`, `start_date`, and `end_date` must all match the same email in the thread. When any of these email filters is set, the matching email must itself be in one of `folders`. For `sent`, that means an email the inbox sent. When more than 10,000 threads match, search covers the 10,000 with the newest matching email.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.inboxes.searchThreads({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `query` | `string` | No | Free text to search for in the subject, body, sender, recipients, and attachment names. Every word must match. Wrap words in double quotes to match an exact phrase. Start a word or quoted phrase with `-` to exclude it. Max 256 characters and 32 words. |
+| `from` | `string[] \| string` | No | Comma-separated senders. Each value matches part of the sender's address or name, without case. Returns threads that match any of them. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
+| `to` | `string[] \| string` | No | Comma-separated recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
+| `cc` | `string[] \| string` | No | Comma-separated CC recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
+| `bcc` | `string[] \| string` | No | Comma-separated BCC recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
+| `has_attachment` | `boolean` | No | `true` matches emails with an attachment. `false` matches emails without one. Only the literal values `true` and `false` are accepted. |
+| `start_date` | `string` | No | Matches emails sent on or after this date. Accepts a date like `2026-09-01` or an ISO 8601 timestamp, in UTC unless the timestamp has an offset. An empty value returns a 422. |
+| `end_date` | `string` | No | Matches emails sent on or before this date. Same formats as `start_date`. A date covers that whole day, so `start_date=2026-09-01&end_date=2026-09-30` covers all of September. A timestamp is used as given. An `end_date` before `start_date` returns a 422 validation_error. An empty value returns a 422. |
+| `folders` | `(inbox \| archive \| spam \| sent \| trash)[] \| string` | No | Comma-separated folders to search, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders. Defaults to `inbox`, or to `inbox,archive,sent` when `labels` is set. `spam` and `trash` are only included when you name them. |
+| `labels` | `string[] \| string` | No | Comma-separated label IDs. Returns threads with any of these labels. Up to 50 IDs. An ID that does not exist in the inbox returns a 404. Repeating the parameter returns a 422 validation_error. |
+| `read` | `boolean` | No | `true` returns threads where every email is read. `false` returns threads with at least one unread email. Only the literal values `true` and `false` are accepted. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | The matching threads, most recently active first. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    subject?: string | null | null,
+    from?: string | null | null,
+    to?: (string | null)[] | null,
+    cc?: (string | null)[] | null,
+    bcc?: (string | null)[] | null,
+    labels?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        color?: string | null
+      } | null
+    )[] | null,
+    email_count?: number | null,
+    has_attachment?: boolean | null,
+    has_draft?: boolean | null,
+    read?: boolean | null,
+    received_at?: string | null,
+    folder?: inbox | archive | spam | sent | trash | string | null,
+    matched_email_id?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendDraft
+
+`inboxes.sendDraft`
+
+Send a draft from its inbox address. A reply draft goes into its thread.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.inboxes.sendDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique key for the request, so the draft is sent only once. A retry with the same key within 24 hours returns the first successful (2xx) response, with the `idempotent-replayed: true` header. A failed request is not stored, so it can be retried with the same key. Reusing the key with a different body, or while the first request is still running, returns a 409. An empty key, or one longer than 256 characters, returns a 400 `invalid_idempotency_key`. |
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `draft_id` | `string` | Yes | The Draft ID. |
+| `headers` | `object \| null` | No | Custom headers to add to the email. The `In-Reply-To`, `References` and `Reply-To` headers are set by Resend and cannot be set here. Sending one of them, in any letter case, returns a 422. Header names cannot be empty, and names and values cannot contain line breaks or null characters, or the request returns a 422. `null` means no custom headers. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the sent email. Use it with the emails endpoints. |
+
+
+
+---
+
+## setThreadLabels
+
+`inboxes.setThreadLabels`
+
+Replaces every label on the thread with the given labels, in one atomic change. Labels on the thread that are not in the list are taken off it. The labels themselves are kept. An empty array takes every label off the thread. The response lists every label on the thread after the change. A label ID that is not a label of the inbox returns a 404 `Label not found.`, and nothing changes. A thread that does not exist in the inbox returns a 404 `Thread not found.`.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.setThreadLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+| `labels` | `string[]` | Yes | The IDs of the labels the thread carries after the change. Up to 100 IDs, each a label of the inbox. Pass an empty array to take every label off the thread. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `data` | `object[] \| null` | No | Every label on the thread after the change. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trashThread
+
+`inboxes.trashThread`
+
+Move an inbox thread to trash. Resend deletes it after 30 days; until then inboxes.updateThread with folder inbox brings it back.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.trashThread({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the thread. |
+| `deleted` | `boolean \| null` | No | True when this call moved the thread to `trash`. False when the thread was already there. |
+
+
+
+---
+
+## update
+
+`inboxes.update`
+
+Updates the internal name of the inbox or the name recipients see when mail is sent from it. At least one of `name` or `from_name` is required.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `name` | `string` | No | New internal name for the inbox. Recipients do not see it. Between 1 and 64 characters after trimming. |
+| `from_name` | `string` | No | The name recipients see when mail is sent from this inbox. A plain name, not a `Name <email>` address. Max 78 characters. It cannot contain a colon, `<`, `>`, line breaks, or other control characters. An email address inside the name must be on a domain the team has verified for sending. An empty string removes it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the inbox. |
+
+
+
+---
+
+## updateAgent
+
+`inboxes.updateAgent`
+
+Updates the agent settings of the inbox. The agent is created when the inbox has none. Omitted fields keep their current value.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.updateAgent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `instructions` | `string \| null` | No | Instructions the agent follows when it handles the threads of the inbox. Max 4000 characters. Leading and trailing whitespace is trimmed, and the trimmed value must not be empty. Send null to clear the instructions. |
+| `tone` | `concise_professional \| concise_casual \| expanded_professional \| expanded_casual \| null \| null` | No | The tone the agent writes in. Send null to clear the tone. |
+| `actions` | `(draft_reply \| forward_thread \| add_labels \| assign_thread \| mark_as_spam \| archive \| move_to_trash)[]` | No | The actions the agent can take. Replaces the whole set. Duplicates are removed. Send an empty array to disable all actions. The old names `archive_thread` and `delete_thread` return a 422. Use `archive` and `move_to_trash`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. Always `inbox_agent`. |
+| `id` | `string \| null` | No | The ID of the inbox agent. |
+
+
+
+---
+
+## updateDraft
+
+`inboxes.updateDraft`
+
+Updates the content of an unsent draft. Omitted fields are left unchanged. Send at least one of `to`, `cc`, `bcc`, `subject`, `text`, `html` or `attachments`. Sending `attachments` replaces every attachment on the draft. A request that sets `text` or `html` replaces the whole body. The body part you omit from that request becomes `null`. The merged draft must still contain at least one non-empty field, and its combined recipients cannot exceed 50. A draft that was already sent, or that changed during the request, returns a 409. The response holds only the Draft ID. Retrieve the draft to read its content.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.updateDraft({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `draft_id` | `string` | Yes | The Draft ID. |
+| `to` | `string \| string[] \| null` | No | The recipients. For multiple addresses, send an array of strings. Each value can include a friendly name. Pass `null` to clear. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `cc` | `string \| string[] \| null` | No | The CC recipients. Pass `null` or `[]` to clear. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `bcc` | `string \| string[] \| null` | No | The BCC recipients. Pass `null` or `[]` to clear. Each address is `email@example.com` or `Name <email@example.com>`. An address that is not valid returns a 422. |
+| `subject` | `string \| null` | No | The subject. Max 2000 characters. Cannot be only whitespace or contain a line break. Pass `null` to clear. |
+| `html` | `string \| null` | No | The HTML body. Pass `null` to clear. |
+| `text` | `string \| null` | No | The plain text body. Pass `null` to clear. |
+| `attachments` | `object[] \| null` | No | Files to store on the draft. Each one needs a `filename` and either `content` or a `path` URL. A `path` file is downloaded when the request is made and stored on the draft. When both are sent, `path` is ignored. A `content_id` returns a 422. The files on a draft, downloaded ones included, can total at most 25 MB. A `path` that does not start with `http` or `https`, or that cannot be downloaded, returns a 422, and so does a request whose downloads take more than 20 seconds together. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  content?: string,
+  path?: string,
+  filename: string,
+  content_type?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. Always `inbox_draft`. |
+| `id` | `string \| null` | No | The ID of the draft. |
+
+
+
+---
+
+## updateLabel
+
+`inboxes.updateLabel`
+
+Renames or recolors a label. Omitted fields keep their current value. A new name must not match another label on the inbox, compared without case, or the request returns a 422 validation_error.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.updateLabel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `label_id` | `string` | Yes | The Label ID. |
+| `name` | `string` | No | A new name for the label. Max 64 characters. Leading and trailing whitespace is trimmed. Must not match another label on the inbox, compared without case. |
+| `color` | `string` | No | A new color for the label, as a `#RRGGBB` hex color. It is stored in uppercase. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | The ID of the updated label. |
+
+
+
+---
+
+## updateThread
+
+`inboxes.updateThread`
+
+Marks a thread read or unread, or moves it to a folder. At least one of `read` or `folder` is required. To change the labels of a thread, use the add, set, and remove thread labels endpoints. This endpoint ignores the removed `add_label_ids` and `remove_label_ids` fields, so a body with only those fields returns a 422 validation_error. Moving a thread out of `trash` restores it and clears its deletion deadline. The changes apply in this order: `read`, then `folder`. They are not atomic.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.inboxes.updateThread({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches no inbox returns a 404. |
+| `thread_id` | `string` | Yes | The Thread ID. |
+| `read` | `boolean` | No | Marks every email in the thread read or unread. |
+| `folder` | `inbox \| archive \| spam \| trash` | No | Moves the thread to this folder. `sent` is assigned automatically and cannot be set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the thread. |
+| `subject` | `string \| null \| null` | No | The subject of the thread. |
+| `folder` | `inbox \| archive \| spam \| sent \| trash \| string \| null` | No | The folder the thread is in. |
+| `labels` | `object[] \| null` | No | The labels attached to the thread. |
+| `read` | `boolean \| null` | No | True only when every email in the thread is read. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    color?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

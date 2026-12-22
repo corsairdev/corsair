@@ -1,0 +1,46 @@
+displayName: reAPI
+domain: reapi.ai
+category: ai
+description: Run reAPI text, image, video and audio requests and read asynchronous task results.
+recommendedAuth: api_key
+connect:
+  check:
+    none: no read is free and runs without input
+overviewNote: |
+  Set api_key on the connection or pass key to reapi() for its default tenant. The plugin chooses the authentication header for the selected API protocol.
+
+  Send the operation's documented fields under request. Chat and native model calls return a single JSON response. Select a model from the vendor catalog. Generation returns a task id. Poll tasks.get every one to two seconds until the task completes or fails.
+
+  Model calls spend prepaid credits and are marked destructive for clients that enforce operation permissions. The provider does not deduplicate generation POSTs. Webhook notifications are unsigned, so use authenticated task polling.
+examples:
+  read:
+    path: tasks.get
+    title: Read a generation result
+    args: {"id":"task_018f5a3a1b6e7d9f8c2b4d6e8f0a2c4e","include":["billing"]}
+  write:
+    path: images.generate
+    title: Submit an image generation task
+    args: {"request":{"model":"gpt-image-2.5-flare","prompt":"A cat astronaut on the Moon."}}
+apiExamples:
+  audio.generate:
+    args: {"request": {"model": "suno-music", "prompt": "A short instrumental piano piece."}}
+  chat.complete:
+    args: {"request": {"model": "deepseek-v4.1-flash", "messages": [{"role": "user", "content": "Explain this design clearly."}], "stream": false}}
+  gemini.generateContent:
+    args: {"request": {"contents": [{"role": "user", "parts": [{"text": "Explain this design clearly."}]}], "generationConfig": {"maxOutputTokens": 4096, "thinkingConfig": {"thinkingLevel": "medium"}}}, "model": "gemini-4-argon"}
+  images.generate:
+    args: {"request": {"model": "gpt-image-2.5-flare", "prompt": "A cat astronaut on the Moon."}}
+  messages.create:
+    args: {"request": {"model": "claude-opus-5-5", "messages": [{"role": "user", "content": "Explain this design clearly."}], "max_tokens": 4096, "output_config": {"effort": "medium"}, "stream": false}, "anthropicVersion": "2023-06-01"}
+  tasks.get:
+    args: {"id": "task_018f5a3a1b6e7d9f8c2b4d6e8f0a2c4e", "include": ["billing", "webhook"]}
+  text.detect:
+    args: {"request": {"model": "ai-text-detector", "prompt": "The report summarizes the results."}}
+  text.generateEssay:
+    args: {"request": {"model": "ai-essay-writer", "prompt": "How renewable energy helps communities"}}
+  text.humanize:
+    args: {"request": {"model": "humanize", "prompt": "The report summarizes the results."}}
+  text.moderate:
+    args: {"request": {"model": "omni-moderation-latest", "input": "Product announcement"}}
+  videos.generate:
+    args: {"request": {"model": "doubao-seedance-2.0", "prompt": "Sunrise over a quiet harbor."}}

@@ -1,0 +1,684 @@
+---
+title: "Mitti API reference"
+sidebarTitle: "API"
+description: "API reference for the Mitti plugin in Corsair: every `mitti.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Assets
+
+### archive
+
+`assets.archive`
+
+Archive an asset while preserving its data. A hierarchy change can return an asynchronous operation ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.mitti.api.assets.archive({ id: 'asset_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `operation_id` | `string \| null` | No | — |
+
+
+
+---
+
+### byCode
+
+`assets.byCode`
+
+Look up a single asset by its user-defined code.
+
+**Risk:** `read`
+
+```ts
+await corsair.mitti.api.assets.byCode({ code: 'DEMO-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: string,
+  code?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  inspected_at?: string | null,
+  site?: {
+    id: string,
+    name?: string | null
+  } | null,
+  type?: {
+    name?: string | null,
+    type_id?: string | null,
+    type?: string | null
+  } | null,
+  statuses?: {
+    status_option_id?: string | null,
+    status_group_id?: string | null,
+    status_group_name?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`assets.create`
+
+Create an asset with a unique code and assign at most one initial status.
+
+**Risk:** `write`
+
+```ts
+await corsair.mitti.api.assets.create({
+	code: 'PUMP-42',
+	type_id: 'type_pump',
+	site: 'site_main',
+	status_option_ids: ['status_ready'],
+	fields: [{ field_id: 'field_1', string_value: 'Line 1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `type_id` | `string` | Yes | — |
+| `site` | `string` | No | — |
+| `fields` | `object[]` | No | — |
+| `status_option_ids` | `string[]` | No | — |
+| `parent_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    field_id: string,
+    string_value: string
+  } | {
+    field_id: string,
+    timestamp_value: string
+  } | {
+    field_id: string,
+    money_value: {
+      currency_code: string,
+      units: string,
+      nanos: number
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`assets.delete`
+
+Permanently delete an asset and its associated data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mitti.api.assets.delete({ id: 'asset_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`assets.get`
+
+Check asset details, status and inspection date by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mitti.api.assets.get({ id: 'asset_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+| `sourced_from_external_system` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: string,
+  code?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  inspected_at?: string | null,
+  site?: {
+    id: string,
+    name?: string | null
+  } | null,
+  type?: {
+    name?: string | null,
+    type_id?: string | null,
+    type?: string | null
+  } | null,
+  statuses?: {
+    status_option_id?: string | null,
+    status_group_id?: string | null,
+    status_group_name?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`assets.list`
+
+Search the assets accessible to this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.mitti.api.assets.list({ page_size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id: string,
+  code?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  inspected_at?: string | null,
+  site?: {
+    id: string,
+    name?: string | null
+  } | null,
+  type?: {
+    name?: string | null,
+    type_id?: string | null,
+    type?: string | null
+  } | null,
+  statuses?: {
+    status_option_id?: string | null,
+    status_group_id?: string | null,
+    status_group_name?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restore
+
+`assets.restore`
+
+Restore an archived asset for use in inspections.
+
+**Risk:** `write`
+
+```ts
+await corsair.mitti.api.assets.restore({ id: 'asset_42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### updateFields
+
+`assets.updateFields`
+
+Change selected text, timestamp or monetary fields without clearing unrelated fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.mitti.api.assets.updateFields({
+	asset_id: 'asset_42',
+	fields: [{ field_id: 'field_1', string_value: 'Line 2' }, { field_id: 'field_2', timestamp_value: '2026-01-08T12:00:00Z' }, {
+		field_id: 'field_3',
+		money_value: { currency_code: 'USD', units: '42', nanos: 500000000 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    field_id: string,
+    string_value: string
+  } | {
+    field_id: string,
+    timestamp_value: string
+  } | {
+    field_id: string,
+    money_value: {
+      currency_code: string,
+      units: string,
+      nanos: number
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: string,
+  code?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  inspected_at?: string | null,
+  site?: {
+    id: string,
+    name?: string | null
+  } | null,
+  type?: {
+    name?: string | null,
+    type_id?: string | null,
+    type?: string | null
+  } | null,
+  statuses?: {
+    status_option_id?: string | null,
+    status_group_id?: string | null,
+    status_group_name?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Fields
+
+### list
+
+`fields.list`
+
+Find the asset field definitions available to this organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.mitti.api.fields.list({ search: 'Serial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  field_type?: string | null,
+  value_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Status Groups
+
+### get
+
+`statusGroups.get`
+
+Read the allowed options for a status group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mitti.api.statusGroups.get({ id: 'group_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status_group full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  types?: {
+    id: string,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  options?: {
+    id: string,
+    name?: string | null,
+    position?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`statusGroups.list`
+
+List status options and associated asset types.
+
+**Risk:** `read`
+
+```ts
+await corsair.mitti.api.statusGroups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status_groups full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  types?: {
+    id: string,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  options?: {
+    id: string,
+    name?: string | null,
+    position?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Types
+
+### get
+
+`types.get`
+
+Read an asset type by its system ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mitti.api.types.get({ id: 'type_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`types.list`
+
+List asset types matching a search term.
+
+**Risk:** `read`
+
+```ts
+await corsair.mitti.api.types.list({ page_size: 5, search: 'Pump' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type_list` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type_list full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

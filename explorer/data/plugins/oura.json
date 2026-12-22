@@ -1,27 +1,821 @@
 {
   "id": "oura",
   "displayName": "Oura",
-  "description": "Wearable health platform API for sleep, readiness, activity, and wellness ring data.",
+  "description": "Read Oura profiles, sleep, activity, readiness, workouts, heart health and ring data. Manage webhook subscriptions.",
   "npmPackageName": "@corsair-dev/oura",
-  "authTypes": ["api_key"],
+  "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "api_key",
+  "recommendedAuth": "oauth_2",
   "counts": {
-    "api": 4,
-    "webhooks": 3,
+    "api": 41,
+    "webhooks": 16,
     "db": 4
   },
+  "docsUrl": "https://cloud.ouraring.com/v2/docs",
+  "category": "data",
   "auth": [
     {
       "authType": "api_key",
       "integrationFields": [],
       "accountFields": ["api_key", "webhook_signature", "user_id"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "user_id"
+      ]
     }
   ],
+  "connect": {
+    "fields": {
+      "user_id": {
+        "optional": true
+      }
+    },
+    "check": {
+      "op": "profile.get"
+    }
+  },
   "api": [
+    {
+      "path": "oura.api.dailyActivity.get",
+      "shortPath": "dailyActivity.get",
+      "description": "Get daily activity by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active_calories",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "average_met_minutes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "class_5_min",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contributors",
+            "optional": false,
+            "type": "{ meet_daily_targets?: number | null, move_every_hour?: number | null, recovery_time?: number | null, stay_active?: number | null, training_frequency?: number | null, training_volume?: number | null }"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "equivalent_walking_distance",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "high_activity_met_minutes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "high_activity_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "inactivity_alerts",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "low_activity_met_minutes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "low_activity_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "medium_activity_met_minutes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "medium_activity_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "met",
+            "optional": false,
+            "type": "{ interval: number, items: (number | null)[], timestamp: string }"
+          },
+          {
+            "key": "meters_to_target",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "non_wear_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "resting_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sedentary_met_minutes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "sedentary_time",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "target_calories",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "target_meters",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "total_calories",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailyCardiovascularAge.get",
+      "shortPath": "dailyCardiovascularAge.get",
+      "description": "Get daily cardiovascular age by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pulse_wave_velocity",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "vascular_age",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "v1 | v2 | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailyCardiovascularAge.list",
+      "shortPath": "dailyCardiovascularAge.list",
+      "description": "List daily cardiovascular age",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, day?: string, pulse_wave_velocity?: number | null, vascular_age?: number | null, version?: v1 | v2 | null }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailyReadiness.get",
+      "shortPath": "dailyReadiness.get",
+      "description": "Get daily readiness by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contributors",
+            "optional": false,
+            "type": "{ activity_balance?: number | null, body_temperature?: number | null, hrv_balance?: number | null, previous_day_activity?: number | null, previous_night?: number | null, recovery_index?: number | null, resting_heart_rate?: number | null, sleep_balance?: number | null, sleep_regularity?: number | null }"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "temperature_deviation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "temperature_trend_deviation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailyResilience.get",
+      "shortPath": "dailyResilience.get",
+      "description": "Get daily resilience by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contributors",
+            "optional": false,
+            "type": "{ sleep_recovery: number, daytime_recovery: number, stress: number }"
+          },
+          {
+            "key": "level",
+            "optional": false,
+            "type": "limited | adequate | solid | strong | exceptional"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailyResilience.list",
+      "shortPath": "dailyResilience.list",
+      "description": "List daily resilience",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, day?: string, contributors?: { sleep_recovery: number, daytime_recovery: number, stress: number }, level?: limited | adequate | solid | strong | exceptional }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailySleep.get",
+      "shortPath": "dailySleep.get",
+      "description": "Get daily sleep by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contributors",
+            "optional": false,
+            "type": "{ deep_sleep?: number | null, efficiency?: number | null, latency?: number | null, rem_sleep?: number | null, restfulness?: number | null, timing?: number | null, total_sleep?: number | null }"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailySpO2.get",
+      "shortPath": "dailySpO2.get",
+      "description": "Get daily spo2 by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "breathing_disturbance_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "spo2_percentage",
+            "optional": true,
+            "type": "{ average: number } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailySpO2.list",
+      "shortPath": "dailySpO2.list",
+      "description": "List daily spo2",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, breathing_disturbance_index?: number | null, day?: string, spo2_percentage?: { average: number } | null }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailyStress.get",
+      "shortPath": "dailyStress.get",
+      "description": "Get daily stress by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "day_summary",
+            "optional": true,
+            "type": "restored | normal | stressful | null"
+          },
+          {
+            "key": "recovery_high",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "stress_high",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.dailyStress.list",
+      "shortPath": "dailyStress.list",
+      "description": "List daily stress",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, day?: string, day_summary?: restored | normal | stressful | null, recovery_high?: number | null, stress_high?: number | null }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.enhancedTag.get",
+      "shortPath": "enhancedTag.get",
+      "description": "Get enhanced tag by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag_type_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_day",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.enhancedTag.list",
+      "shortPath": "enhancedTag.list",
+      "description": "List enhanced tag",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, tag_type_code?: string | null, start_time?: string, end_time?: string | null, start_day?: string, end_day?: string | null, comment?: string | null, custom_name?: string | null }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.heartRate.list",
+      "shortPath": "heartRate.list",
+      "description": "List heartrate",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_datetime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_datetime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ timestamp?: string, timestamp_unix?: number, bpm?: number, source?: awake | workout | rest | sleep | live | session }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
     {
       "path": "oura.api.profile.get",
       "shortPath": "profile.get",
-      "description": "Get the authenticated user Oura profile and personal info",
+      "description": "Get personal info",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -38,26 +832,951 @@
           {
             "key": "age",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "weight",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "height",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "biological_sex",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "email",
             "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.restModePeriod.get",
+      "shortPath": "restModePeriod.get",
+      "description": "Get rest mode period by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_day",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "episodes",
+            "optional": false,
+            "type": "{ tags: string[], timestamp: string }[]"
+          },
+          {
+            "key": "start_day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.restModePeriod.list",
+      "shortPath": "restModePeriod.list",
+      "description": "List rest mode period",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, end_day?: string | null, end_time?: string | null, episodes?: { tags: string[], timestamp: string }[], start_day?: string, start_time?: string | null }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.ringBatteryLevel.list",
+      "shortPath": "ringBatteryLevel.list",
+      "description": "List ring battery level",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_datetime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_datetime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ timestamp?: string, timestamp_unix?: number, charging?: boolean | null, in_charger?: boolean | null, level?: number }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.ringConfiguration.get",
+      "shortPath": "ringConfiguration.get",
+      "description": "Get ring configuration by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "brushed_silver | glossy_black | glossy_gold | glossy_white | gucci | matt_gold | rose | silver | stealth_black | titanium | titanium_and_gold | cloud | petal | midnight | tide | deep_rose | null"
+          },
+          {
+            "key": "design",
+            "optional": true,
+            "type": "heritage | balance | balance_diamond | horizon | ceramic | null"
+          },
+          {
+            "key": "firmware_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hardware_type",
+            "optional": true,
+            "type": "gen1 | gen2 | gen2m | gen3 | gen4 | or5 | null"
+          },
+          {
+            "key": "set_up_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.ringConfiguration.list",
+      "shortPath": "ringConfiguration.list",
+      "description": "List ring configuration",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, color?: brushed_silver | glossy_black | glossy_gold | glossy_white | gucci | matt_gold | rose | silver | stealth_black | titanium | titanium_and_gold | cloud | petal | midnight | tide | deep_rose | null, design?: heritage | balance | balance_diamond | horizon | ceramic | null, firmware_version?: string | null, hardware_type?: gen1 | gen2 | gen2m | gen3 | gen4 | or5 | null, set_up_at?: string | null, size?: number | null }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.session.get",
+      "shortPath": "session.get",
+      "description": "Get session by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_datetime",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "heart_rate",
+            "optional": true,
+            "type": "{ interval: number, items: (number | null)[], timestamp: string } | null"
+          },
+          {
+            "key": "heart_rate_variability",
+            "optional": true,
+            "type": "{ interval: number, items: (number | null)[], timestamp: string } | null"
+          },
+          {
+            "key": "mood",
+            "optional": true,
+            "type": "bad | worse | same | good | great | null"
+          },
+          {
+            "key": "motion_count",
+            "optional": true,
+            "type": "{ interval: number, items: (number | null)[], timestamp: string } | null"
+          },
+          {
+            "key": "start_datetime",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "breathing | meditation | nap | relaxation | rest | body_status"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.session.list",
+      "shortPath": "session.list",
+      "description": "List session",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, day?: string, end_datetime?: string, heart_rate?: { interval: number, items: (number | null)[], timestamp: string } | null, heart_rate_variability?: { interval: number, items: (number | null)[], timestamp: string } | null, mood?: bad | worse | same | good | great | null, motion_count?: { interval: number, items: (number | null)[], timestamp: string } | null, start_datetime?: string, type?: breathing | meditation | nap | relaxation | rest | body_status }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.sleep.get",
+      "shortPath": "sleep.get",
+      "description": "Get sleep by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "average_breath",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "average_heart_rate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "average_hrv",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "awake_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bedtime_end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bedtime_start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deep_sleep_duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "efficiency",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "heart_rate",
+            "optional": true,
+            "type": "{ interval: number, items: (number | null)[], timestamp: string } | null"
+          },
+          {
+            "key": "hrv",
+            "optional": true,
+            "type": "{ interval: number, items: (number | null)[], timestamp: string } | null"
+          },
+          {
+            "key": "latency",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "light_sleep_duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "low_battery_alert",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "lowest_heart_rate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "movement_30_sec",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "readiness",
+            "optional": true,
+            "type": "{ contributors: { activity_balance?: number | null, body_temperature?: number | null, hrv_balance?: number | null, previous_day_activity?: number | null, previous_night?: number | null, recovery_index?: number | null, resting_heart_rate?: number | null, sleep_balance?: number | null, sleep_regularity?: number | null }, score?: number | null, temperature_deviation?: number | null, temperature_trend_deviation?: number | null } | null"
+          },
+          {
+            "key": "readiness_score_delta",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "rem_sleep_duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "restless_periods",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sleep_algorithm_version",
+            "optional": true,
+            "type": "v1 | v2 | null"
+          },
+          {
+            "key": "sleep_analysis_reason",
+            "optional": true,
+            "type": "foreground_sleep_analysis | bedtime_edit | background_sleep_analysis | background_created_foreground_updated | null"
+          },
+          {
+            "key": "sleep_phase_30_sec",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sleep_phase_5_min",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sleep_score_delta",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "time_in_bed",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "total_sleep_duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "deleted | sleep | long_sleep | late_nap | rest | null"
+          },
+          {
+            "key": "ring_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "app_sleep_phase_5_min",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.sleep.list",
+      "shortPath": "sleep.list",
+      "description": "List sleep",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, average_breath?: number | null, average_heart_rate?: number | null, average_hrv?: number | null, awake_time?: number | null, bedtime_end?: string, bedtime_start?: string, day?: string, deep_sleep_duration?: number | null, efficiency?: number | null, heart_rate?: { interval: number, items: (number | null)[], timestamp: string } | null, hrv?: { interval: number, items: (number | null)[], timestamp: string } | null, latency?: number | null, light_sleep_duration?: number | null, low_battery_alert?: boolean, lowest_heart_rate?: number | null, movement_30_sec?: string | null, period?: number, readiness?: { contributors: { activity_balance?: number | null, body_temperature?: number | null, hrv_balance?: number | null, previous_day_activity?: number | null, previous_night?: number | null, recovery_index?: number | null, resting_heart_rate?: number | null, sleep_balance?: number | null, sleep_regularity?: number | null }, score?: number | null, temperature_deviation?: number | null, temperature_trend_deviation?: number | null } | null, readiness_score_delta?: number | null, rem_sleep_duration?: number | null, restless_periods?: number | null, sleep_algorithm_version?: v1 | v2 | null, sleep_analysis_reason?: foreground_sleep_analysis | bedtime_edit | background_sleep_analysis | background_created_foreground_updated | null, sleep_phase_30_sec?: string | null, sleep_phase_5_min?: string | null, sleep_score_delta?: number | null, time_in_bed?: number, total_sleep_duration?: number | null, type?: deleted | sleep | long_sleep | late_nap | rest | null, ring_id?: string | null, app_sleep_phase_5_min?: string | null }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.sleepTime.get",
+      "shortPath": "sleepTime.get",
+      "description": "Get sleep time by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "optimal_bedtime",
+            "optional": true,
+            "type": "{ day_tz: number, end_offset: number, start_offset: number } | null"
+          },
+          {
+            "key": "recommendation",
+            "optional": true,
+            "type": "improve_efficiency | earlier_bedtime | later_bedtime | earlier_wake_up_time | later_wake_up_time | follow_optimal_bedtime | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "not_enough_nights | not_enough_recent_nights | bad_sleep_quality | only_recommended_found | optimal_found | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.sleepTime.list",
+      "shortPath": "sleepTime.list",
+      "description": "List sleep time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, day?: string, optimal_bedtime?: { day_tz: number, end_offset: number, start_offset: number } | null, recommendation?: improve_efficiency | earlier_bedtime | later_bedtime | earlier_wake_up_time | later_wake_up_time | follow_optimal_bedtime | null, status?: not_enough_nights | not_enough_recent_nights | bad_sleep_quality | only_recommended_found | optimal_found | null }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Create an Oura webhook subscription",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "verification_token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "tag | enhanced_tag | workout | session | sleep | daily_sleep | daily_readiness | daily_activity | daily_spo2 | sleep_time | rest_mode_period | ring_configuration | daily_stress | daily_cardiovascular_age | daily_resilience | vo2_max"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "tag | enhanced_tag | workout | session | sleep | daily_sleep | daily_readiness | daily_activity | daily_spo2 | sleep_time | rest_mode_period | ring_configuration | daily_stress | daily_cardiovascular_age | daily_resilience | vo2_max"
+          },
+          {
+            "key": "expiration_time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Delete an Oura webhook subscription",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "oura.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Get an Oura webhook subscription",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "tag | enhanced_tag | workout | session | sleep | daily_sleep | daily_readiness | daily_activity | daily_spo2 | sleep_time | rest_mode_period | ring_configuration | daily_stress | daily_cardiovascular_age | daily_resilience | vo2_max"
+          },
+          {
+            "key": "expiration_time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List all Oura webhook subscriptions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, callback_url: string, event_type: create | update | delete, data_type: tag | enhanced_tag | workout | session | sleep | daily_sleep | daily_readiness | daily_activity | daily_spo2 | sleep_time | rest_mode_period | ring_configuration | daily_stress | daily_cardiovascular_age | daily_resilience | vo2_max, expiration_time: string }[]"
+      }
+    },
+    {
+      "path": "oura.api.subscriptions.renew",
+      "shortPath": "subscriptions.renew",
+      "description": "Renew an Oura webhook subscription",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "tag | enhanced_tag | workout | session | sleep | daily_sleep | daily_readiness | daily_activity | daily_spo2 | sleep_time | rest_mode_period | ring_configuration | daily_stress | daily_cardiovascular_age | daily_resilience | vo2_max"
+          },
+          {
+            "key": "expiration_time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.subscriptions.update",
+      "shortPath": "subscriptions.update",
+      "description": "Update an Oura webhook subscription",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "verification_token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "create | update | delete | null"
+          },
+          {
+            "key": "data_type",
+            "optional": true,
+            "type": "tag | enhanced_tag | workout | session | sleep | daily_sleep | daily_readiness | daily_activity | daily_spo2 | sleep_time | rest_mode_period | ring_configuration | daily_stress | daily_cardiovascular_age | daily_resilience | vo2_max | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "tag | enhanced_tag | workout | session | sleep | daily_sleep | daily_readiness | daily_activity | daily_spo2 | sleep_time | rest_mode_period | ring_configuration | daily_stress | daily_cardiovascular_age | daily_resilience | vo2_max"
+          },
+          {
+            "key": "expiration_time",
+            "optional": false,
             "type": "string"
           }
         ]
@@ -66,25 +1785,30 @@
     {
       "path": "oura.api.summary.getActivity",
       "shortPath": "summary.getActivity",
-      "description": "Get daily activity summary data for a date range",
+      "description": "List daily activity",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "start_date",
+            "key": "next_token",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
           },
           {
             "key": "end_date",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "next_token",
-            "optional": true,
-            "type": "string"
+            "type": "string | string"
           }
         ]
       },
@@ -94,12 +1818,12 @@
           {
             "key": "data",
             "optional": false,
-            "type": "{ id: string, class_5_min?: string | null, score?: number | null, active_calories?: number, average_met_minutes?: number, contributors?: { meet_daily_targets?: number | null, move_every_hour?: number | null, recovery_time?: number | null, stay_active?: number | null, training_frequency?: number | null, training_volume?: number | null }, equivalent_walking_distance?: number, high_activity_met_minutes?: number, high_activity_time?: number, inactivity_alerts?: number, low_activity_met_minutes?: number, low_activity_time?: number, medium_activity_met_minutes?: number, medium_activity_time?: number, meters_to_target?: number, non_wear_time?: number, resting_time?: number, sedentary_met_minutes?: number, sedentary_time?: number, steps?: number, target_calories?: number, target_meters?: number, total_calories?: number, day: string, timestamp: string }[]"
+            "type": "{ id?: string, active_calories?: number, average_met_minutes?: number, class_5_min?: string | null, contributors?: { meet_daily_targets?: number | null, move_every_hour?: number | null, recovery_time?: number | null, stay_active?: number | null, training_frequency?: number | null, training_volume?: number | null }, day?: string, equivalent_walking_distance?: number, high_activity_met_minutes?: number, high_activity_time?: number, inactivity_alerts?: number, low_activity_met_minutes?: number, low_activity_time?: number, medium_activity_met_minutes?: number, medium_activity_time?: number, met?: { interval: number, items: (number | null)[], timestamp: string }, meters_to_target?: number, non_wear_time?: number, resting_time?: number, score?: number | null, sedentary_met_minutes?: number, sedentary_time?: number, steps?: number, target_calories?: number, target_meters?: number, timestamp?: string, total_calories?: number }[]"
           },
           {
             "key": "next_token",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -107,25 +1831,30 @@
     {
       "path": "oura.api.summary.getReadiness",
       "shortPath": "summary.getReadiness",
-      "description": "Get daily readiness summary data for a date range",
+      "description": "List daily readiness",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "start_date",
+            "key": "next_token",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
           },
           {
             "key": "end_date",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "next_token",
-            "optional": true,
-            "type": "string"
+            "type": "string | string"
           }
         ]
       },
@@ -135,12 +1864,12 @@
           {
             "key": "data",
             "optional": false,
-            "type": "{ id: string, contributors?: { activity_balance?: number | null, body_temperature?: number | null, hrv_balance?: number | null, previous_day_activity?: number | null, previous_night?: number | null, recovery_index?: number | null, resting_heart_rate?: number | null, sleep_balance?: number | null }, day: string, score?: number | null, temperature_deviation?: number | null, temperature_trend_deviation?: number | null, timestamp: string }[]"
+            "type": "{ id?: string, contributors?: { activity_balance?: number | null, body_temperature?: number | null, hrv_balance?: number | null, previous_day_activity?: number | null, previous_night?: number | null, recovery_index?: number | null, resting_heart_rate?: number | null, sleep_balance?: number | null, sleep_regularity?: number | null }, day?: string, score?: number | null, temperature_deviation?: number | null, temperature_trend_deviation?: number | null, timestamp?: string }[]"
           },
           {
             "key": "next_token",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -148,25 +1877,30 @@
     {
       "path": "oura.api.summary.getSleep",
       "shortPath": "summary.getSleep",
-      "description": "Get daily sleep summary data for a date range",
+      "description": "List daily sleep",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
-            "key": "start_date",
+            "key": "next_token",
             "optional": true,
             "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
           },
           {
             "key": "end_date",
             "optional": true,
-            "type": "string"
-          },
-          {
-            "key": "next_token",
-            "optional": true,
-            "type": "string"
+            "type": "string | string"
           }
         ]
       },
@@ -176,12 +1910,308 @@
           {
             "key": "data",
             "optional": false,
-            "type": "{ id: string, contributors?: { deep_sleep?: number | null, efficiency?: number | null, latency?: number | null, rem_sleep?: number | null, restfulness?: number | null, timing?: number | null, total_sleep?: number | null }, day: string, score?: number | null, timestamp: string }[]"
+            "type": "{ id?: string, contributors?: { deep_sleep?: number | null, efficiency?: number | null, latency?: number | null, rem_sleep?: number | null, restfulness?: number | null, timing?: number | null, total_sleep?: number | null }, day?: string, score?: number | null, timestamp?: string }[]"
           },
           {
             "key": "next_token",
             "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.tag.get",
+      "shortPath": "tag.get",
+      "description": "Get tag by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
             "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.tag.list",
+      "shortPath": "tag.list",
+      "description": "List tag",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, day?: string, text?: string | null, timestamp?: string, tags?: string[] }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.vo2Max.get",
+      "shortPath": "vo2Max.get",
+      "description": "Get VO2 max by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "vo2_max",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.vo2Max.list",
+      "shortPath": "vo2Max.list",
+      "description": "List VO2 max",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, day?: string, timestamp?: string, vo2_max?: number }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.workout.get",
+      "shortPath": "workout.get",
+      "description": "Get workout by document ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "activity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calories",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "day",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "distance",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "end_datetime",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "intensity",
+            "optional": false,
+            "type": "easy | moderate | hard"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "manual | autodetected | confirmed | workout_heart_rate | live_third_party_heart_rate | live_oura_heart_rate"
+          },
+          {
+            "key": "start_datetime",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oura.api.workout.list",
+      "shortPath": "workout.list",
+      "description": "List workout",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string, activity?: string, calories?: number | null, day?: string, distance?: number | null, end_datetime?: string, intensity?: easy | moderate | hard, label?: string | null, source?: manual | autodetected | confirmed | workout_heart_rate | live_third_party_heart_rate | live_oura_heart_rate, start_datetime?: string }[]"
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null"
           }
         ]
       }
@@ -191,29 +2221,674 @@
     {
       "path": "oura.webhooks.summary.dailyActivity",
       "shortPath": "summary.dailyActivity",
+      "description": "Oura daily activity changes",
       "payload": {
-        "kind": "inline",
-        "type": "unknown"
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "daily_activity"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
       },
+      "responseType": "{ event_type: create | update | delete, data_type: daily_activity, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
       "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            dailyActivity: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.dailyCardiovascularAge",
+      "shortPath": "summary.dailyCardiovascularAge",
+      "description": "Oura daily cardiovascular age changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "daily_cardiovascular_age"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: daily_cardiovascular_age, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            dailyCardiovascularAge: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     },
     {
       "path": "oura.webhooks.summary.dailyReadiness",
       "shortPath": "summary.dailyReadiness",
+      "description": "Oura daily readiness changes",
       "payload": {
-        "kind": "inline",
-        "type": "unknown"
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "daily_readiness"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
       },
+      "responseType": "{ event_type: create | update | delete, data_type: daily_readiness, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
       "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            dailyReadiness: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.dailyResilience",
+      "shortPath": "summary.dailyResilience",
+      "description": "Oura daily resilience changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "daily_resilience"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: daily_resilience, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            dailyResilience: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     },
     {
       "path": "oura.webhooks.summary.dailySleep",
       "shortPath": "summary.dailySleep",
+      "description": "Oura daily sleep changes",
       "payload": {
-        "kind": "inline",
-        "type": "unknown"
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "daily_sleep"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
       },
+      "responseType": "{ event_type: create | update | delete, data_type: daily_sleep, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
       "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            dailySleep: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.dailySpO2",
+      "shortPath": "summary.dailySpO2",
+      "description": "Oura daily spo2 changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "daily_spo2"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: daily_spo2, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            dailySpO2: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.dailyStress",
+      "shortPath": "summary.dailyStress",
+      "description": "Oura daily stress changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "daily_stress"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: daily_stress, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            dailyStress: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.enhancedTag",
+      "shortPath": "summary.enhancedTag",
+      "description": "Oura enhanced tag changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "enhanced_tag"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: enhanced_tag, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            enhancedTag: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.restModePeriod",
+      "shortPath": "summary.restModePeriod",
+      "description": "Oura rest mode period changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "rest_mode_period"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: rest_mode_period, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            restModePeriod: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.ringConfiguration",
+      "shortPath": "summary.ringConfiguration",
+      "description": "Oura ring configuration changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "ring_configuration"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: ring_configuration, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            ringConfiguration: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.session",
+      "shortPath": "summary.session",
+      "description": "Oura session changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "session"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: session, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            session: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.sleep",
+      "shortPath": "summary.sleep",
+      "description": "Oura sleep changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "sleep"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: sleep, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            sleep: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.sleepTime",
+      "shortPath": "summary.sleepTime",
+      "description": "Oura sleep time changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "sleep_time"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: sleep_time, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            sleepTime: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.tag",
+      "shortPath": "summary.tag",
+      "description": "Oura tag changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "tag"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: tag, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            tag: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.vo2Max",
+      "shortPath": "summary.vo2Max",
+      "description": "Oura vo2 max changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "vo2_max"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: vo2_max, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            vo2Max: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "oura.webhooks.summary.workout",
+      "shortPath": "summary.workout",
+      "description": "Oura workout changes",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "create | update | delete"
+          },
+          {
+            "key": "data_type",
+            "optional": false,
+            "type": "workout"
+          },
+          {
+            "key": "object_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event_type: create | update | delete, data_type: workout, object_id: string, user_id: string, event_time?: string, timestamp?: string }",
+      "usageExample": "oura({\n    webhookHooks: {\n        summary: {\n            workout: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     }
   ],
   "db": [

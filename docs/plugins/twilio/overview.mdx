@@ -1,9 +1,19 @@
 ---
-title: Overview
+title: "Twilio plugin"
+sidebarTitle: "Overview"
 description: "Communications API for SMS, voice calls, WhatsApp messaging, and programmable telephony."
 ---
 
 Use **Twilio** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
+
+Two ways to connect:
+
+- **Your own credentials (`api_key`, default).** Store `AccountSid:AuthToken` (or the Auth Token with `accountSid` as the account field); calls go straight to `api.twilio.com`.
+- **One click (`managed`).** The tenant approves Corsair's Twilio Connect App on twilio.com through Hub. Twilio Connect isn't OAuth: Corsair's Auth Token speaks for every account that approved the app, so it never reaches your app. Every call goes to Hub (`POST /managed/twilio/request`), which runs it on that tenant's approved account. Needs `hub` in `createCorsair()`.
+  - Reads (`messages.list`, `calls.list`, `messages.get`, `calls.get`) see the account the person approved from, their own numbers and history. A single lookup that isn't there is tried in Corsair's subaccount.
+  - Sends (`messages.send`, `calls.create`) go out from the "Subaccount for ConnectApp: Corsair" that Twilio creates in their account. It starts with no phone numbers: the person moves a number into it in the Twilio Console first. US texting also needs that number registered for A2P 10DLC.
+  - Twilio Connect requires an upgraded (paid) Twilio account and works in the US1 region only.
+- **A `key` option wins over `authType: 'managed'`.** With `twilio({ key, authType: 'managed' })` calls go straight to Twilio with that key. Remove `key` when you switch to managed.
 
 **What you get:**
 
@@ -18,16 +28,20 @@ Use **Twilio** through Corsair: one client, typed API calls, local DB sync, and 
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/twilio
+npm install corsair @corsair-dev/twilio better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/twilio
+yarn add corsair @corsair-dev/twilio better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/twilio
+pnpm install corsair @corsair-dev/twilio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/twilio
+bun add corsair @corsair-dev/twilio better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -45,6 +59,7 @@ export const corsair = createCorsair({
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -52,7 +67,7 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
@@ -60,13 +75,26 @@ Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See 
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-No setup required yet. When you make your first request as a tenant, Corsair prompts for the API key.
+Store the Twilio API key before the first call: `pnpm corsair setup --plugin=twilio --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
 ```ts
 twilio()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Twilio** — your tenants connect through Hub when they sign in.
+
+```ts
+twilio({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 </Tabs>

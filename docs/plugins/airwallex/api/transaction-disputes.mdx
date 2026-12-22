@@ -1,0 +1,492 @@
+---
+title: "Airwallex API: Transaction Disputes"
+sidebarTitle: "Transaction Disputes"
+description: "Airwallex API reference for Transaction Disputes: 6 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTransactionDispute
+
+`transactionDisputes.createTransactionDispute`
+
+Create a Transaction Dispute
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.transactionDisputes.createTransactionDispute({
+	body: { card_transaction_event_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  additional_info?: {
+    actual_delivery_date?: string,
+    attempted_return_date?: string,
+    card_charge_permission_withdrawn_date?: string,
+    expected_delivery_date?: string,
+    order_cancellation_date?: string,
+    returned_date?: string
+  },
+  amount?: number,
+  card_transaction_event_id: string,
+  evidence_files?: string[],
+  notes?: string,
+  reason?: SUSPECTED_FRAUD | UNAUTHORIZED_TRANSACTION | DUPLICATED_TRANSACTION | PAID_BY_OTHER_MEANS | GOODS_SERVICE_NOT_AS_DESCRIBED | GOODS_DAMAGED | GOODS_SERVICE_NOT_RECEIVED | REFUND_UNPROCESSED | GOODS_SERVICE_CANCELED | RECURRING_CANCELED | OTHER,
+  reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_info` | `object \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `card_transaction_event_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `detailed_status` | `DISPUTE_FILED \| PRE_ARB_RECEIVED \| PRE_ARB_DECLINED_BY_ISSUER \| ARBITRATION_RECEIVED \| DISPUTE_DECLINED \| PRE_ARB_DELIVERED \| PRE_ARB_DECLINED_BY_ACQUIRER \| ARB_DELIVERED \| WON \| LOST \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `notes` | `string \| null` | No | — |
+| `reason` | `SUSPECTED_FRAUD \| UNAUTHORIZED_TRANSACTION \| DUPLICATED_TRANSACTION \| PAID_BY_OTHER_MEANS \| GOODS_SERVICE_NOT_AS_DESCRIBED \| GOODS_DAMAGED \| GOODS_SERVICE_NOT_RECEIVED \| REFUND_UNPROCESSED \| GOODS_SERVICE_CANCELED \| RECURRING_CANCELED \| OTHER \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `DRAFT \| EXPIRED \| SUBMITTED \| REJECTED \| CANCELED \| IN_PROGRESS \| WON \| LOST \| null` | No | — |
+| `update_history` | `object[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `CUSTOMER \| AIRWALLEX \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="additional_info full type">
+
+```text
+{
+  actual_delivery_date?: string | null,
+  attempted_return_date?: string | null,
+  card_charge_permission_withdrawn_date?: string | null,
+  expected_delivery_date?: string | null,
+  order_cancellation_date?: string | null,
+  returned_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="update_history full type">
+
+```text
+{
+  evidence_files?: string[] | null,
+  note?: string | null,
+  updated_at?: string | null,
+  updated_by?: CUSTOMER | AIRWALLEX | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactionDisputes
+
+`transactionDisputes.listTransactionDisputes`
+
+List all Transaction Disputes
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.transactionDisputes.listTransactionDisputes({ page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_transaction_event_id` | `string` | No | — |
+| `card_transaction_id` | `string` | No | — |
+| `detailed_status` | `DISPUTE_FILED \| PRE_ARB_RECEIVED \| PRE_ARB_DECLINED_BY_ISSUER \| ARBITRATION_RECEIVED \| DISPUTE_DECLINED \| PRE_ARB_DELIVERED \| PRE_ARB_DECLINED_BY_ACQUIRER \| ARB_DELIVERED \| WON \| LOST` | No | — |
+| `from_created_at` | `string` | No | — |
+| `from_updated_at` | `string` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `reason` | `SUSPECTED_FRAUD \| UNAUTHORIZED_TRANSACTION \| DUPLICATED_TRANSACTION \| PAID_BY_OTHER_MEANS \| GOODS_SERVICE_NOT_AS_DESCRIBED \| GOODS_DAMAGED \| GOODS_SERVICE_NOT_RECEIVED \| REFUND_UNPROCESSED \| GOODS_SERVICE_CANCELED \| RECURRING_CANCELED \| OTHER` | No | — |
+| `reference` | `string` | No | — |
+| `status` | `DRAFT \| EXPIRED \| SUBMITTED \| REJECTED \| CANCELED \| IN_PROGRESS \| WON \| LOST` | No | — |
+| `to_created_at` | `string` | No | — |
+| `to_updated_at` | `string` | No | — |
+| `updated_by` | `CUSTOMER \| AIRWALLEX` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  additional_info?: {
+    actual_delivery_date?: string | null,
+    attempted_return_date?: string | null,
+    card_charge_permission_withdrawn_date?: string | null,
+    expected_delivery_date?: string | null,
+    order_cancellation_date?: string | null,
+    returned_date?: string | null
+  } | null,
+  amount?: number | null,
+  card_transaction_event_id?: string | null,
+  created_at?: string | null,
+  detailed_status?: DISPUTE_FILED | PRE_ARB_RECEIVED | PRE_ARB_DECLINED_BY_ISSUER | ARBITRATION_RECEIVED | DISPUTE_DECLINED | PRE_ARB_DELIVERED | PRE_ARB_DECLINED_BY_ACQUIRER | ARB_DELIVERED | WON | LOST | null,
+  id: string,
+  notes?: string | null,
+  reason?: SUSPECTED_FRAUD | UNAUTHORIZED_TRANSACTION | DUPLICATED_TRANSACTION | PAID_BY_OTHER_MEANS | GOODS_SERVICE_NOT_AS_DESCRIBED | GOODS_DAMAGED | GOODS_SERVICE_NOT_RECEIVED | REFUND_UNPROCESSED | GOODS_SERVICE_CANCELED | RECURRING_CANCELED | OTHER | null,
+  reference?: string | null,
+  status?: DRAFT | EXPIRED | SUBMITTED | REJECTED | CANCELED | IN_PROGRESS | WON | LOST | null,
+  update_history?: {
+    evidence_files?: string[] | null,
+    note?: string | null,
+    updated_at?: string | null,
+    updated_by?: CUSTOMER | AIRWALLEX | null
+  }[] | null,
+  updated_at?: string | null,
+  updated_by?: CUSTOMER | AIRWALLEX | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveTransactionDispute
+
+`transactionDisputes.retrieveTransactionDispute`
+
+Retrieve a Transaction Dispute
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.transactionDisputes.retrieveTransactionDispute({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_info` | `object \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `card_transaction_event_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `detailed_status` | `DISPUTE_FILED \| PRE_ARB_RECEIVED \| PRE_ARB_DECLINED_BY_ISSUER \| ARBITRATION_RECEIVED \| DISPUTE_DECLINED \| PRE_ARB_DELIVERED \| PRE_ARB_DECLINED_BY_ACQUIRER \| ARB_DELIVERED \| WON \| LOST \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `notes` | `string \| null` | No | — |
+| `reason` | `SUSPECTED_FRAUD \| UNAUTHORIZED_TRANSACTION \| DUPLICATED_TRANSACTION \| PAID_BY_OTHER_MEANS \| GOODS_SERVICE_NOT_AS_DESCRIBED \| GOODS_DAMAGED \| GOODS_SERVICE_NOT_RECEIVED \| REFUND_UNPROCESSED \| GOODS_SERVICE_CANCELED \| RECURRING_CANCELED \| OTHER \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `DRAFT \| EXPIRED \| SUBMITTED \| REJECTED \| CANCELED \| IN_PROGRESS \| WON \| LOST \| null` | No | — |
+| `update_history` | `object[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `CUSTOMER \| AIRWALLEX \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="additional_info full type">
+
+```text
+{
+  actual_delivery_date?: string | null,
+  attempted_return_date?: string | null,
+  card_charge_permission_withdrawn_date?: string | null,
+  expected_delivery_date?: string | null,
+  order_cancellation_date?: string | null,
+  returned_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="update_history full type">
+
+```text
+{
+  evidence_files?: string[] | null,
+  note?: string | null,
+  updated_at?: string | null,
+  updated_by?: CUSTOMER | AIRWALLEX | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactionDisputesCancel
+
+`transactionDisputes.transactionDisputesCancel`
+
+Cancel a Transaction Dispute
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.transactionDisputes.transactionDisputesCancel({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_info` | `object \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `card_transaction_event_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `detailed_status` | `DISPUTE_FILED \| PRE_ARB_RECEIVED \| PRE_ARB_DECLINED_BY_ISSUER \| ARBITRATION_RECEIVED \| DISPUTE_DECLINED \| PRE_ARB_DELIVERED \| PRE_ARB_DECLINED_BY_ACQUIRER \| ARB_DELIVERED \| WON \| LOST \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `notes` | `string \| null` | No | — |
+| `reason` | `SUSPECTED_FRAUD \| UNAUTHORIZED_TRANSACTION \| DUPLICATED_TRANSACTION \| PAID_BY_OTHER_MEANS \| GOODS_SERVICE_NOT_AS_DESCRIBED \| GOODS_DAMAGED \| GOODS_SERVICE_NOT_RECEIVED \| REFUND_UNPROCESSED \| GOODS_SERVICE_CANCELED \| RECURRING_CANCELED \| OTHER \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `DRAFT \| EXPIRED \| SUBMITTED \| REJECTED \| CANCELED \| IN_PROGRESS \| WON \| LOST \| null` | No | — |
+| `update_history` | `object[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `CUSTOMER \| AIRWALLEX \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="additional_info full type">
+
+```text
+{
+  actual_delivery_date?: string | null,
+  attempted_return_date?: string | null,
+  card_charge_permission_withdrawn_date?: string | null,
+  expected_delivery_date?: string | null,
+  order_cancellation_date?: string | null,
+  returned_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="update_history full type">
+
+```text
+{
+  evidence_files?: string[] | null,
+  note?: string | null,
+  updated_at?: string | null,
+  updated_by?: CUSTOMER | AIRWALLEX | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactionDisputesSubmit
+
+`transactionDisputes.transactionDisputesSubmit`
+
+Submit a Transaction Dispute
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.transactionDisputes.transactionDisputesSubmit({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_info` | `object \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `card_transaction_event_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `detailed_status` | `DISPUTE_FILED \| PRE_ARB_RECEIVED \| PRE_ARB_DECLINED_BY_ISSUER \| ARBITRATION_RECEIVED \| DISPUTE_DECLINED \| PRE_ARB_DELIVERED \| PRE_ARB_DECLINED_BY_ACQUIRER \| ARB_DELIVERED \| WON \| LOST \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `notes` | `string \| null` | No | — |
+| `reason` | `SUSPECTED_FRAUD \| UNAUTHORIZED_TRANSACTION \| DUPLICATED_TRANSACTION \| PAID_BY_OTHER_MEANS \| GOODS_SERVICE_NOT_AS_DESCRIBED \| GOODS_DAMAGED \| GOODS_SERVICE_NOT_RECEIVED \| REFUND_UNPROCESSED \| GOODS_SERVICE_CANCELED \| RECURRING_CANCELED \| OTHER \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `DRAFT \| EXPIRED \| SUBMITTED \| REJECTED \| CANCELED \| IN_PROGRESS \| WON \| LOST \| null` | No | — |
+| `update_history` | `object[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `CUSTOMER \| AIRWALLEX \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="additional_info full type">
+
+```text
+{
+  actual_delivery_date?: string | null,
+  attempted_return_date?: string | null,
+  card_charge_permission_withdrawn_date?: string | null,
+  expected_delivery_date?: string | null,
+  order_cancellation_date?: string | null,
+  returned_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="update_history full type">
+
+```text
+{
+  evidence_files?: string[] | null,
+  note?: string | null,
+  updated_at?: string | null,
+  updated_by?: CUSTOMER | AIRWALLEX | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTransactionDispute
+
+`transactionDisputes.updateTransactionDispute`
+
+Update a Transaction Dispute
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.transactionDisputes.updateTransactionDispute({
+	id: 'sample',
+	body: { request_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  additional_info?: {
+    actual_delivery_date?: string,
+    attempted_return_date?: string,
+    card_charge_permission_withdrawn_date?: string,
+    expected_delivery_date?: string,
+    order_cancellation_date?: string,
+    returned_date?: string
+  },
+  amount?: number,
+  evidence_files?: string[],
+  notes?: string,
+  reason?: SUSPECTED_FRAUD | UNAUTHORIZED_TRANSACTION | DUPLICATED_TRANSACTION | PAID_BY_OTHER_MEANS | GOODS_SERVICE_NOT_AS_DESCRIBED | GOODS_DAMAGED | GOODS_SERVICE_NOT_RECEIVED | REFUND_UNPROCESSED | GOODS_SERVICE_CANCELED | RECURRING_CANCELED | OTHER,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additional_info` | `object \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `card_transaction_event_id` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `detailed_status` | `DISPUTE_FILED \| PRE_ARB_RECEIVED \| PRE_ARB_DECLINED_BY_ISSUER \| ARBITRATION_RECEIVED \| DISPUTE_DECLINED \| PRE_ARB_DELIVERED \| PRE_ARB_DECLINED_BY_ACQUIRER \| ARB_DELIVERED \| WON \| LOST \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `notes` | `string \| null` | No | — |
+| `reason` | `SUSPECTED_FRAUD \| UNAUTHORIZED_TRANSACTION \| DUPLICATED_TRANSACTION \| PAID_BY_OTHER_MEANS \| GOODS_SERVICE_NOT_AS_DESCRIBED \| GOODS_DAMAGED \| GOODS_SERVICE_NOT_RECEIVED \| REFUND_UNPROCESSED \| GOODS_SERVICE_CANCELED \| RECURRING_CANCELED \| OTHER \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `status` | `DRAFT \| EXPIRED \| SUBMITTED \| REJECTED \| CANCELED \| IN_PROGRESS \| WON \| LOST \| null` | No | — |
+| `update_history` | `object[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `CUSTOMER \| AIRWALLEX \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="additional_info full type">
+
+```text
+{
+  actual_delivery_date?: string | null,
+  attempted_return_date?: string | null,
+  card_charge_permission_withdrawn_date?: string | null,
+  expected_delivery_date?: string | null,
+  order_cancellation_date?: string | null,
+  returned_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="update_history full type">
+
+```text
+{
+  evidence_files?: string[] | null,
+  note?: string | null,
+  updated_at?: string | null,
+  updated_by?: CUSTOMER | AIRWALLEX | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

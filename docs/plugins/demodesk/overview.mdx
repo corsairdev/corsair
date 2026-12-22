@@ -1,0 +1,168 @@
+---
+title: "Demodesk plugin"
+sidebarTitle: "Overview"
+description: "Read Demodesk recordings and manage meeting and coaching settings."
+---
+
+Use **Demodesk** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Generate an API key in Settings &gt; Integrations &gt; Connections. The API key inherits the creator's permissions. Enterprise plans include REST API access.
+
+For a self-hosted webhook, configure Demodesk to send an `X-Demodesk-Webhook-Token` custom header. Store its value as `webhook_token`. Set a distinct `routing_id` in the callback query, store it as `webhook_routing_id`, and link it to the tenant. For the default tenant, you can also set `webhookToken` and `routingId`. Hub delivery needs a Demodesk verifier.
+
+Successful `after` hooks receive the verified event name, resource identifiers, and timing metadata. For recording events, use `data.attributes.token` as the recording identifier for authenticated API lookups such as `recordings.get`. The verified data omits temporary download URLs and customer content. The `before` hook receives the raw request before the plugin verifies and filters it.
+
+Get recording and clip metadata before downloading. The download operations fetch temporary media server-side and return files.
+
+**What you get:**
+
+- 39 typed API operations
+- 10 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/demodesk better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/demodesk better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/demodesk better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/demodesk better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { demodesk } from '@corsair-dev/demodesk';
+
+export const corsair = createCorsair({
+	plugins: [
+		demodesk({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Demodesk API key before the first call: `pnpm corsair setup --plugin=demodesk --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+demodesk({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'demodesk',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List recordings**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.demodesk.api.recordings.list({
+	filter: { status_eq: 'ready', postprocessing_status_eq: 'done', created_at_gteq: '2026-03-04T00:00:00Z' },
+	limit: 20,
+});
+```
+
+
+**Create a group**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.demodesk.api.groups.create({
+	body: { name: 'Sales DACH', visibility: 'restricted' },
+});
+```
+
+
+See the full list on the [API](/plugins/demodesk/api) page.
+
+## Webhooks
+
+This plugin registers **10** webhook event types. Example: `events.meetingStarted`.
+
+```ts
+demodesk({
+    webhookHooks: {
+        events: {
+            meetingStarted: {
+                after: async (ctx, result) => {
+                    // handle events.meetingStarted
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/demodesk/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/demodesk/api">
+    Every `demodesk.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/demodesk/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

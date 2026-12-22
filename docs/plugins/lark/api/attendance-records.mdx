@@ -1,0 +1,210 @@
+---
+title: "Lark API: Attendance Records"
+sidebarTitle: "Attendance Records"
+description: "Lark API reference for Attendance Records: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`attendanceRecords.createMany`
+
+Import Attendance Records / Import Attendance Flow Records. Imports the attendance flow record of authorized employees. After the import, the final attendance status and result can be calculated according to the shift rules of the employee's attendance group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.attendanceRecords.createMany({
+	employee_type: 'employee_id',
+	flow_records: [{
+		user_id: 'abd754f7',
+		creator_id: 'abd754f7',
+		location_name: 'Xixi Ba Fang City',
+		check_time: '1611476284',
+		comment: 'Clock-in',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | Type of employee ID for user_id and creator_id in request body and response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `flow_records` | `object[]` | Yes | Attendance flow record list |
+
+<AccordionGroup>
+<Accordion title="flow_records full type">
+
+```text
+{
+  user_id: string,
+  creator_id: string,
+  location_name: string,
+  check_time: string,
+  comment: string,
+  record_id?: string,
+  longitude?: number,
+  latitude?: number,
+  ssid?: string,
+  bssid?: string,
+  is_field?: boolean,
+  is_wifi?: boolean,
+  type?: number,
+  photo_urls?: string[],
+  device_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_records` | `object[] \| null` | No | Attendance flow record list |
+
+<AccordionGroup>
+<Accordion title="flow_records full type">
+
+```text
+{
+  user_id?: string | null,
+  creator_id?: string | null,
+  location_name?: string | null,
+  check_time?: string | null,
+  comment?: string | null,
+  record_id?: string | null,
+  longitude?: number | null,
+  latitude?: number | null,
+  ssid?: string | null,
+  bssid?: string | null,
+  is_field?: boolean | null,
+  is_wifi?: boolean | null,
+  type?: number | null,
+  photo_urls?: string[] | null,
+  device_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`attendanceRecords.get`
+
+Get Attendance Records / Get Attendance Flow Records. Obtains user attendance flow record via the attendance record ID. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task`, `attendance:task:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceRecords.get({ user_flow_id: '6708236686834352397', employee_type: 'employee_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_flow_id` | `string` | Yes | Attendance flow record ID, which is obtained as follows: 1) Batch query of attendance flow record 2) Obtain attendance results 3) Import attendance flow record |
+| `employee_type` | `string` | Yes | Type of employee ID for user_id and creator_id in response body - `open_id`: Open ID - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| null` | No | User ID |
+| `creator_id` | `string \| null` | No | Record creator ID |
+| `location_name` | `string \| null` | No | Attendance location name information |
+| `check_time` | `string \| null` | No | Attendance time, with the timestamp accurate to seconds |
+| `comment` | `string \| null` | No | Attendance note |
+| `record_id` | `string \| null` | No | Attendance record ID |
+| `longitude` | `number \| null` | No | Attendance longitude |
+| `latitude` | `number \| null` | No | Attendance latitude |
+| `ssid` | `string \| null` | No | SSID of attendance Wi-Fi |
+| `bssid` | `string \| null` | No | MAC address of attendance Wi-Fi |
+| `is_field` | `boolean \| null` | No | Whether it is offsite attendance |
+| `is_wifi` | `boolean \| null` | No | Whether Wi-Fi is used for attendance |
+| `type` | `number \| null` | No | Record generation method - `0`: User attendance - `1`: Administrator modification - `2`: User correction - `3`: Automatically generated by the system - `4`: Clock-out is not required - `5`: Attendance machine - `6`: Express attendance - `7`: Imports to attendance open platform |
+| `photo_urls` | `string[] \| null` | No | Attendance image list |
+| `device_id` | `string \| null` | No | Attendance device ID |
+
+
+
+---
+
+## list
+
+`attendanceRecords.list`
+
+Batch Query Attendance Records / Batch Query the Attendance Flow Records. This API is used to batch query the actual attendance flow records of employees within your authorization scope. If the shift set by the company for an employee is clock-in at 9:00 am and clock-out at 6:00 pm and the employee punches in and out several times during this period, this API will return all attendance records. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `attendance:task:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceRecords.list({
+	employee_type: 'employee_id',
+	user_ids: ['abd754f7'],
+	check_time_from: '1566641088',
+	check_time_to: '1566641088',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | Type of employee ID for user_ids in request body and user_id in response body - `employee_id`: Employee's employee ID, that is the user ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details - `employee_no`: Employee ID, that is the employee ID in Lark Admin &gt; Organization &gt; Member and Department &gt; Member Details |
+| `include_terminated_user` | `boolean` | No | Since new employees can reuse the employee_no/employee_id of resigned employees, if true, the data of all employee users in service and resigned employees corresponding to employee_no/employee_id is returned. If false, only the data of the employees who are in service or have recently resigned corresponding to employee_no/employee_id is returned |
+| `user_ids` | `string[]` | Yes | employee_no or employee_id list, with length of no more than 50 |
+| `check_time_from` | `string` | Yes | The start time of the query, timestamp |
+| `check_time_to` | `string` | Yes | The end time of the query, timestamp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_flow_results` | `object[] \| null` | No | Attendance record list |
+
+<AccordionGroup>
+<Accordion title="user_flow_results full type">
+
+```text
+{
+  user_id?: string | null,
+  creator_id?: string | null,
+  location_name?: string | null,
+  check_time?: string | null,
+  comment?: string | null,
+  record_id?: string | null,
+  longitude?: number | null,
+  latitude?: number | null,
+  ssid?: string | null,
+  bssid?: string | null,
+  is_field?: boolean | null,
+  is_wifi?: boolean | null,
+  type?: number | null,
+  photo_urls?: string[] | null,
+  device_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

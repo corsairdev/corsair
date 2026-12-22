@@ -1,0 +1,134 @@
+---
+title: "Gem plugin"
+sidebarTitle: "Overview"
+description: "Work with Gem recruiting CRM records, ATS jobs and applications, and public job boards."
+---
+
+Use **Gem** through Corsair: one client, typed API calls.
+
+Use users.list for CRM team members and atsUsers.list for ATS users. ATS write operations that attribute changes to a user take on_behalf_of. Paginated lists return items and pagination metadata.
+
+**What you get:**
+
+- 93 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/gem better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/gem better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/gem better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/gem better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { gem } from '@corsair-dev/gem';
+
+export const corsair = createCorsair({
+	plugins: [
+		gem(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Gem API key before the first call: `pnpm corsair setup --plugin=gem --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+gem()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'gem',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the second page of CRM users**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gem.api.users.list({ page: 2, page_size: 10 });
+```
+
+
+**Create a draft job from the engineering template**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gem.api.jobs.create({
+	template_job_id: 'am9iOjow5tPIFVWnI3q3Zt4pFT8',
+	number_of_openings: 2,
+	job_name: 'Senior Backend Engineer',
+	on_behalf_of: 'dXNlcjp1c3JfMTIzNDU2',
+});
+```
+
+
+See the full list on the [API](/plugins/gem/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/gem/api">
+    Every `gem.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,298 @@
+---
+title: "Airwallex API: Deposits"
+sidebarTitle: "Deposits"
+description: "Airwallex API reference for Deposits: 3 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDeposit
+
+`deposits.createDeposit`
+
+Create a Deposit Via Direct Debit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.deposits.createDeposit({
+	body: {
+		amount: 1,
+		currency: 'sample',
+		funding_source_id: 'sample',
+		request_id: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  deposit_type?: DIRECT_DEBIT | FASTER_DIRECT_DEBIT,
+  funding_source_id: string,
+  reference?: string,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `estimated_settled_at` | `string \| null` | No | — |
+| `failure_details` | `object \| null` | No | — |
+| `fee` | `object \| null` | No | — |
+| `funding_source_id` | `string \| null` | No | — |
+| `global_account_id` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `payer` | `object \| null` | No | — |
+| `provider_transaction_id` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `settled_at` | `string \| null` | No | — |
+| `status` | `PENDING \| SETTLED \| REJECTED \| REVERSED \| null` | No | — |
+| `type` | `BANK_TRANSFER \| DIRECT_DEBIT \| DIGITAL_WALLET_TRANSFER \| AGGREGATE_FUNDS \| STABLECOIN_TRANSFER \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failure_details full type">
+
+```text
+{
+  code?: string | null,
+  iso_code?: string | null,
+  provider_failure_details?: {
+    code?: string | null,
+    local_clearing_system?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fee full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payer full type">
+
+```text
+{
+  country_code?: string | null,
+  digital_wallet?: {
+    account_name: string,
+    id_type?: string | null,
+    id_value?: string | null,
+    provider: string
+  } | null,
+  name?: string | null,
+  stablecoin_wallet?: {
+    asset?: string | null,
+    network?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeposits
+
+`deposits.listDeposits`
+
+List all Deposits
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.deposits.listDeposits({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_created_at` | `string` | No | — |
+| `page_num` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `to_created_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  amount?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  estimated_settled_at?: string | null,
+  failure_details?: {
+    code?: string | null,
+    iso_code?: string | null,
+    provider_failure_details?: {
+      code?: string | null,
+      local_clearing_system?: string | null,
+      message?: string | null
+    } | null
+  } | null,
+  fee?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  funding_source_id?: string | null,
+  global_account_id?: string | null,
+  id: string,
+  payer?: {
+    country_code?: string | null,
+    digital_wallet?: {
+      account_name: string,
+      id_type?: string | null,
+      id_value?: string | null,
+      provider: string
+    } | null,
+    name?: string | null,
+    stablecoin_wallet?: {
+      asset?: string | null,
+      network?: string | null
+    } | null
+  } | null,
+  provider_transaction_id?: string | null,
+  reference?: string | null,
+  settled_at?: string | null,
+  status?: PENDING | SETTLED | REJECTED | REVERSED | null,
+  type?: BANK_TRANSFER | DIRECT_DEBIT | DIGITAL_WALLET_TRANSFER | AGGREGATE_FUNDS | STABLECOIN_TRANSFER | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveDeposit
+
+`deposits.retrieveDeposit`
+
+Retrieve a Deposit
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.deposits.retrieveDeposit({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `estimated_settled_at` | `string \| null` | No | — |
+| `failure_details` | `object \| null` | No | — |
+| `fee` | `object \| null` | No | — |
+| `funding_source_id` | `string \| null` | No | — |
+| `global_account_id` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `payer` | `object \| null` | No | — |
+| `provider_transaction_id` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `settled_at` | `string \| null` | No | — |
+| `status` | `PENDING \| SETTLED \| REJECTED \| REVERSED \| null` | No | — |
+| `type` | `BANK_TRANSFER \| DIRECT_DEBIT \| DIGITAL_WALLET_TRANSFER \| AGGREGATE_FUNDS \| STABLECOIN_TRANSFER \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failure_details full type">
+
+```text
+{
+  code?: string | null,
+  iso_code?: string | null,
+  provider_failure_details?: {
+    code?: string | null,
+    local_clearing_system?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fee full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payer full type">
+
+```text
+{
+  country_code?: string | null,
+  digital_wallet?: {
+    account_name: string,
+    id_type?: string | null,
+    id_value?: string | null,
+    provider: string
+  } | null,
+  name?: string | null,
+  stablecoin_wallet?: {
+    asset?: string | null,
+    network?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

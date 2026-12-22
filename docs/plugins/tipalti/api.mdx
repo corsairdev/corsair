@@ -1,0 +1,2645 @@
+---
+title: "Tipalti API reference"
+sidebarTitle: "API"
+description: "API reference for the Tipalti plugin in Corsair: every `tipalti.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Custom Fields
+
+### createValueOption
+
+`customFields.createValueOption`
+
+The create custom field value option action creates a new value option for a custom field using the provided request body data, and returns the newly created value option object. Required scope: tipalti.api.custom-field.write.
+
+**Risk:** `write`
+
+```ts
+await corsair.tipalti.api.customFields.createValueOption({ id: '1111489550001234567890000', externalId: 'ExternalId1234', value: 'Value1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the custom field in Tipalti. |
+| `externalId` | `string` | Yes | The unique identifier of the custom field value option as generated outside of Tipalti. |
+| `value` | `string` | Yes | The value of the custom field value option. |
+| `payerEntityIds` | `string[] \| null` | No | The IDs of the payer entities to which the custom field value option belongs. If the array is empty, it indicates that the value option is relevant to all payer entities. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field value option in Tipalti. |
+| `externalId` | `string \| null` | No | The unique identifier of the custom field value option as generated outside of Tipalti. |
+| `isActive` | `boolean \| null` | No | Indicates if the custom field value option is active. |
+| `payerEntityIds` | `string[] \| null` | No | The IDs of the payer entities to which the custom field value option belongs. If the array is empty, it indicates that the value option is relevant to all payer entities. |
+| `value` | `string \| null` | No | The value of the custom field value option. |
+
+
+
+---
+
+### get
+
+`customFields.get`
+
+The get custom field by ID action retrieves information about a specific custom field by using its given ID. Required scope: tipalti.api.custom-field.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.customFields.get({ id: '1111489550001234567890000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the custom field in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field in Tipalti. |
+| `externalId` | `string \| null` | No | The unique identifier of the custom field as generated outside of Tipalti. |
+| `name` | `string \| null` | No | The name of the custom field as displayed in Tipalti. |
+| `description` | `string \| null \| null` | No | The description of the custom field. |
+| `resources` | `string[] \| null` | No | The resources that the custom field belongs to. For more information see &lt;a href="/reference/custom-fields " target="_blank"&gt;Custom fields&lt;/a&gt;. |
+| `valueType` | `string \| null` | No | The custom field's value type. For more information see &lt;a href="/docs/custom-fields " target="_blank"&gt;Custom fields&lt;/a&gt;. |
+| `isActive` | `boolean \| null` | No | Indicates if the custom field is active. For more information see &lt;a href="/reference/custom-fields " target="_blank"&gt;Custom fields&lt;/a&gt;. |
+| `attributes` | `object[] \| null` | No | Attributes that are relevant for a specific domain. For more information see &lt;a href="/reference/custom-fields " target="_blank"&gt;Custom fields&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getValueOption
+
+`customFields.getValueOption`
+
+The get custom field value option by ID action retrieves information about a specific custom field value option by using its given ID. Required scope: tipalti.api.custom-field.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.customFields.getValueOption({ id: '1111489550001234567890000', 'option-id': '2222333344441234567890000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `option-id` | `string` | Yes | The unique identifier of the custom field value option in Tipalti. |
+| `id` | `string` | Yes | The unique identifier of the custom field in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field value option in Tipalti. |
+| `externalId` | `string \| null` | No | The unique identifier of the custom field value option as generated outside of Tipalti. |
+| `isActive` | `boolean \| null` | No | Indicates if the custom field value option is active. |
+| `payerEntityIds` | `string[] \| null` | No | The IDs of the payer entities to which the custom field value option belongs. If the array is empty, it indicates that the value option is relevant to all payer entities. |
+| `value` | `string \| null` | No | The value of the custom field value option. |
+
+
+
+---
+
+### list
+
+`customFields.list`
+
+The get list of custom fields action retrieves a list of custom fields according to specific search/ filtering criteria. If a filter is not specified, the API response will include all custom fields. Required scope: tipalti.api.custom-field.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.customFields.list({ 'page-size': 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The filter query string. See &lt;a href="/reference/filtering-1 " target="_blank"&gt;Filtering&lt;/a&gt; for query specifications. Available filterable parameters are described below. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of custom fields that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of custom fields. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  resources?: string[] | null,
+  valueType?: string | null,
+  isActive?: boolean | null,
+  attributes?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listValueOptions
+
+`customFields.listValueOptions`
+
+The get list of custom field value options action retrieves a list of custom field value options according to specific search/ filtering criteria. If a filter is not specified, the API response will include all custom field value options for the given custom field. Required scope: tipalti.api.custom-field.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.customFields.listValueOptions({ id: '1111489550001234567890000', 'page-size': 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the custom field in Tipalti. |
+| `filter` | `string` | No | The filter query string. See &lt;a href="/reference/filtering-1 " target="_blank"&gt;Filtering&lt;/a&gt; for query specifications. Available filterable parameters are described below. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of custom field value options that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of custom field value options. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  isActive?: boolean | null,
+  payerEntityIds?: string[] | null,
+  value?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateValueOption
+
+`customFields.updateValueOption`
+
+The update custom field value option action updates an existing value option for a custom field using the provided request body data, and returns the updated value option object. Required scope: tipalti.api.custom-field.write.
+
+**Risk:** `write`
+
+```ts
+await corsair.tipalti.api.customFields.updateValueOption({
+	id: '1111489550001234567890000',
+	'option-id': '2222333344441234567890000',
+	value: 'Value1234',
+	isActive: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `option-id` | `string` | Yes | The unique identifier of the custom field value option in Tipalti. |
+| `id` | `string` | Yes | The unique identifier of the custom field in Tipalti. |
+| `externalId` | `string \| null` | No | The unique identifier of the custom field value option as generated outside of Tipalti. |
+| `value` | `string \| null` | No | The value of the custom field value option. |
+| `isActive` | `boolean \| null` | No | Indicates if the custom field value option is active. |
+| `payerEntityIds` | `string[] \| null` | No | The IDs of the payer entities to which the custom field value option belongs. If the array is empty, it indicates that the value option is relevant to all payer entities. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the custom field value option in Tipalti. |
+| `externalId` | `string \| null` | No | The unique identifier of the custom field value option as generated outside of Tipalti. |
+| `isActive` | `boolean \| null` | No | Indicates if the custom field value option is active. |
+| `payerEntityIds` | `string[] \| null` | No | The IDs of the payer entities to which the custom field value option belongs. If the array is empty, it indicates that the value option is relevant to all payer entities. |
+| `value` | `string \| null` | No | The value of the custom field value option. |
+
+
+
+---
+
+## Gl Accounts
+
+### get
+
+`glAccounts.get`
+
+Retrieves information about a specific GL account by using its given ID. Required scope: tipalti.api.gl-account.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.glAccounts.get({ id: '5512489550001234567890000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the GL account in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the GL account in Tipalti. |
+| `externalId` | `string \| null` | No | The unique identifier of the GL account in the ERP. |
+| `name` | `string \| null` | No | The GL account's name. |
+| `number` | `string \| null \| null` | No | The GL account's number. |
+| `description` | `string \| null \| null` | No | A short description of the GL account. |
+| `currency` | `string \| null \| null` | No | The GL account's selected payment currency, as per ISO 4217 standard. |
+| `isClosed` | `boolean \| null` | No | Indicates if the GL account is closed. Closed accounts are not deleted from the system and can be displayed in certain searches. These accounts are uneditable. |
+| `report1099Type` | `string \| null \| null` | No | The type of income for 1099 filling purposes, according to the box numbers of the Federal tax authorities. |
+| `category` | `string \| null` | No | The GL account's category. |
+| `erpAccountType` | `string \| null` | No | The GL account's type received from the ERP. |
+| `payerEntityIds` | `string[] \| null` | No | The payer entities assigned to the GL account. If the array is empty, it indicates that the GL account is relevant to all payer entities. |
+
+
+
+---
+
+### list
+
+`glAccounts.list`
+
+Retrieves a list of GL accounts according to specific search/filtering criteria. If a filter is not specified, the API response will include all GL accounts. Required scope: tipalti.api.gl-account.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.glAccounts.list({ 'page-size': 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The filter query string. See &lt;a href="/reference/filtering-1 " target="_blank"&gt;Filtering&lt;/a&gt; for query specifications. Available filterable parameters are described below. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of GL accounts that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of GL accounts. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  number?: string | null | null,
+  description?: string | null | null,
+  currency?: string | null | null,
+  isClosed?: boolean | null,
+  report1099Type?: string | null | null,
+  category?: string | null,
+  erpAccountType?: string | null,
+  payerEntityIds?: string[] | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invoice Batches
+
+### create
+
+`invoiceBatches.create`
+
+Initiates an asynchronous process for creating a batch of invoices. Important: Batches containing over 200 invoices or individual invoices exceeding 100 lines will return errors. Required scope: tipalti.api.invoice-batch.write. The invoices become payables that Tipalti payment runs pay once they are approved. Track the batch with invoiceBatches.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tipalti.api.invoiceBatches.create({
+	batchHeader: { operationType: 'CREATE' },
+	items: [{
+		batchItemId: 'aBc123',
+		refCode: 'MyRefCode123',
+		invoiceNumber: 'INV_11223344',
+		subject: 'Beverages for company meeting',
+		invoiceDate: '2023-01-08T00:00:00Z',
+		dueDate: '2023-01-08T00:00:00Z',
+		currency: 'USD',
+		payeeId: '3468489550001234567890000',
+		payerEntityId: '1234489550001234567891111',
+		apAccountId: '5512489550001234567890000',
+		customFieldValues: [],
+		lines: [{
+			description: 'Pizza with toppings',
+			quantity: 1,
+			unitPrice: 100.5,
+			netAmount: 100.5,
+			customFieldValues: [],
+			externalLineId: 'LINE-001',
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchHeader` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batchHeader full type">
+
+```text
+{
+  operationType: CREATE
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  batchItemId: string,
+  refCode: string,
+  invoiceNumber?: string | null,
+  subject: string,
+  payeeVatNumber?: string | null,
+  invoiceDate: string,
+  dueDate?: string | null,
+  currency: string,
+  payeeId: string,
+  description?: string | null,
+  payerEntityId: string,
+  apAccountId: string,
+  incomeType?: Patents | Film&TV | Copyrights | OtherIncome | null,
+  customFieldValues: {
+    customFieldId: string,
+    valuesIds?: string[] | null,
+    value?: string | null
+  }[],
+  lines: {
+    description?: string | null,
+    quantity?: number | null,
+    unitPrice?: number | null,
+    netAmount: number,
+    taxAmount?: number | null,
+    taxCodeId?: string | null,
+    expenseAccountId?: string | null,
+    customFieldValues: {
+      customFieldId: string,
+      valuesIds?: string[] | null,
+      value?: string | null
+    }[],
+    externalLineId?: string | null
+  }[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationType` | `string \| null` | No | Request type. |
+| `id` | `string \| null \| null` | No | Unique identifier of the batch. |
+| `status` | `string \| null` | No | Status of the batch. See &lt;a href="../reference/statuses" target="_blank"&gt;batch statuses&lt;/a&gt; for more information. |
+| `timeCreated` | `string \| null` | No | Date and time the batch was created. |
+| `timeCompleted` | `string \| null \| null` | No | Date and time the batch processing was completed. If the process is not yet completed, this field will be empty. |
+| `successfulItemsCount` | `number \| null \| null` | No | Number of items successfully processed. |
+| `failedItemsCount` | `number \| null \| null` | No | Number of items that failed processing. |
+
+
+
+---
+
+### get
+
+`invoiceBatches.get`
+
+Returns the processing status of the entire batch and the processing statuses of each invoice within the batch. Required scope: tipalti.api.invoice-batch.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.invoiceBatches.get({ id: '4463092781618608436150100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the invoice batch in Tipalti. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchHeader` | `object \| null` | No | Details of the batch. |
+| `totalCount` | `number \| null \| null` | No | Total number of items in the request. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | List of items in the batch. |
+| `batchErrors` | `object[] \| null` | No | List of errors when the batch status is FAILED. |
+
+<AccordionGroup>
+<Accordion title="batchHeader full type">
+
+```text
+{
+  operationType?: string | null,
+  id?: string | null | null,
+  status?: string | null,
+  timeCreated?: string | null,
+  timeCompleted?: string | null | null,
+  successfulItemsCount?: number | null | null,
+  failedItemsCount?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  batchItemId?: string | null | null,
+  id?: string | null | null,
+  status?: string | null,
+  errors?: {
+    code?: string | null,
+    message?: string | null,
+    docUrl?: string | null | null,
+    parameter?: string | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="batchErrors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  docUrl?: string | null | null,
+  parameter?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invoices
+
+### get
+
+`invoices.get`
+
+Retrieves information about a specific invoice by using its given ID. Required scope: tipalti.api.invoice.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.invoices.get({ id: '4463092781618608436150000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the invoice in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the invoice in Tipalti. |
+| `invoiceNumber` | `string \| null \| null` | No | The invoice number. Usually unique per payee, unless it's a duplicate invoice. |
+| `subject` | `string \| null \| null` | No | The invoice subject. A short description displayed at the top of the generated invoice. |
+| `payeeVatNumber` | `string \| null \| null` | No | The payee's VAT number. |
+| `invoiceDate` | `string \| null \| null` | No | The date the invoice was issued by the payer's system in UTC time, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO-8601&lt;/a&gt; standard. |
+| `dueDate` | `string \| null \| null` | No | The invoice's due date in UTC time, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO-8601&lt;/a&gt; standard. |
+| `netAmount` | `object \| null` | No | The total net amount as presented on the invoice. The currency must be the same in all invoice amounts. |
+| `taxAmount` | `object \| null` | No | The total tax amount as presented on the invoice. The currency must be the same in all invoice amounts. |
+| `totalAmount` | `object \| null` | No | The total invoice amount. Equal to the sum of net and tax amounts. The currency must be the same in all invoice amounts. |
+| `paidAmount` | `object \| null` | No | The total amount paid on the invoice to date. The currency must be the same in all invoice amounts. |
+| `unpaidAmount` | `object \| null` | No | The remaining amount of the invoice still outstanding. The currency must be the same in all invoice amounts. |
+| `payeeId` | `string \| null \| null` | No | The unique identifier of the payee in Tipalti. |
+| `creationDate` | `string \| null` | No | The invoice's creation date, automatically generated by Tipalti in UTC time, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO-8601&lt;/a&gt; standard. |
+| `updatedDate` | `string \| null \| null` | No | The invoice's last updated date, not including custom fields updates. Automatically generated by Tipalti in UTC time, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO-8601&lt;/a&gt; standard. |
+| `description` | `string \| null \| null` | No | The invoice description. Can be used for internal notes. |
+| `refCode` | `string \| null` | No | The invoice's unique reference code generated by Tipalti. |
+| `status` | `string \| null` | No | The invoice's current processing status. |
+| `payerEntityId` | `string \| null \| null` | No | The unique identifier of the subsidiary associated with the invoice. |
+| `apAccountId` | `string \| null \| null` | No | The unique identifier of the AP account (a GL account of type "AP account") associated with the invoice. |
+| `incomeType` | `string \| null \| null` | No | The invoice &lt;a href="https://documentation.tipalti.com/docs/income-types" target="_blank"&gt;income type&lt;/a&gt;. Required for tax purposes when using Tipalti's tax withholding (US only). |
+| `customFieldValues` | `object[] \| null` | No | The custom fields used on the invoice. To learn which custom fields are mandatory on your invoices go to Tipalti Hub, Administration -&gt; Bill settings -&gt; Bill field settings. |
+| `lines` | `object[] \| null` | No | The invoice lines. Invoices may have up to 100 lines. |
+| `links` | `object[] \| null` | No | Related resource links for the invoice. Contains a "payment" entry per associated payment and a "vendor-credit" entry per associated vendor credit. Empty when there are no related resources. |
+
+<AccordionGroup>
+<Accordion title="netAmount full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="taxAmount full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="totalAmount full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paidAmount full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="unpaidAmount full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId?: string | null,
+  valueType?: string | null,
+  valuesIds?: string[] | null | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null | null,
+  quantity?: number | null | null,
+  unitPrice?: number | null | null,
+  netAmount?: number | null | null,
+  taxAmount?: number | null | null,
+  totalAmount?: number | null | null,
+  taxCodeId?: string | null | null,
+  expenseAccountId?: string | null | null,
+  customFieldValues?: {
+    customFieldId?: string | null,
+    valueType?: string | null,
+    valuesIds?: string[] | null | null,
+    value?: string | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  rel?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getLine
+
+`invoices.getLine`
+
+Retrieves information about a specific invoice line by using its given invoice line ID. Required scope: tipalti.api.invoice.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.invoices.getLine({ id: '4463092781618608436150000', 'line-id': '4463092781618608436150001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line-id` | `string` | Yes | The unique identifier of the invoice line in Tipalti. |
+| `id` | `string` | Yes | The unique identifier of the invoice in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the invoice line in Tipalti. |
+| `description` | `string \| null \| null` | No | A description of the expense in the line. |
+| `quantity` | `number \| null \| null` | No | The quantity of the good or service purchased. |
+| `unitPrice` | `number \| null \| null` | No | The price of a single unit of the good or service purchased. |
+| `netAmount` | `number \| null \| null` | No | The net amount of the invoice line. If quantity and unitPrice are also provided for this line, net amount must equal quantity multiplied by unitPrice. |
+| `taxAmount` | `number \| null \| null` | No | The tax amount of the invoice line. If provided, taxAmount must equal the line's netAmount multiplied by the tax rate of the taxCodeId. |
+| `totalAmount` | `number \| null \| null` | No | The total amount (net + tax) of the invoice line. |
+| `taxCodeId` | `string \| null \| null` | No | The unique identifier of the tax code in Tipalti. If either taxAmount or Tax code has a value, the other field must also have a value. |
+| `expenseAccountId` | `string \| null \| null` | No | The unique identifier of the expense account (a GL account of types such as "Expense account", "Asset account" etc.) associated with the invoice line. |
+| `customFieldValues` | `object[] \| null` | No | The custom fields that will be included in each of the invoice lines. |
+
+<AccordionGroup>
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId?: string | null,
+  valueType?: string | null,
+  valuesIds?: string[] | null | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`invoices.list`
+
+Retrieves a list of invoices according to pre-defined search/filtering criteria. If a filter is not specified, the API response will include all invoices. Required scope: tipalti.api.invoice.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.invoices.list({ filter: 'status=="PENDING_PAYMENT"', 'page-size': 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The filter query string. See &lt;a href="/reference/filtering-1 " target="_blank"&gt;Filtering&lt;/a&gt; for query specifications. Available filterable parameters are described below. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of invoices that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of invoices. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  invoiceNumber?: string | null | null,
+  subject?: string | null | null,
+  payeeVatNumber?: string | null | null,
+  invoiceDate?: string | null | null,
+  dueDate?: string | null | null,
+  netAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  taxAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  totalAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  paidAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  unpaidAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  payeeId?: string | null | null,
+  creationDate?: string | null,
+  updatedDate?: string | null | null,
+  description?: string | null | null,
+  refCode?: string | null,
+  status?: string | null,
+  payerEntityId?: string | null | null,
+  apAccountId?: string | null | null,
+  incomeType?: string | null | null,
+  customFieldValues?: {
+    customFieldId?: string | null,
+    valueType?: string | null,
+    valuesIds?: string[] | null | null,
+    value?: string | null | null
+  }[] | null | null,
+  lines?: {
+    id?: string | null,
+    description?: string | null | null,
+    quantity?: number | null | null,
+    unitPrice?: number | null | null,
+    netAmount?: number | null | null,
+    taxAmount?: number | null | null,
+    totalAmount?: number | null | null,
+    taxCodeId?: string | null | null,
+    expenseAccountId?: string | null | null,
+    customFieldValues?: {
+      customFieldId?: string | null,
+      valueType?: string | null,
+      valuesIds?: string[] | null | null,
+      value?: string | null | null
+    }[] | null | null
+  }[] | null,
+  links?: {
+    rel?: string | null,
+    href?: string | null
+  }[] | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listLines
+
+`invoices.listLines`
+
+Retrieves a list of invoice lines by using the invoice's given ID. Required scope: tipalti.api.invoice.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.invoices.listLines({ id: '4463092781618608436150000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the invoice in Tipalti. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of invoice lines that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of invoice lines. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null | null,
+  quantity?: number | null | null,
+  unitPrice?: number | null | null,
+  netAmount?: number | null | null,
+  taxAmount?: number | null | null,
+  totalAmount?: number | null | null,
+  taxCodeId?: string | null | null,
+  expenseAccountId?: string | null | null,
+  customFieldValues?: {
+    customFieldId?: string | null,
+    valueType?: string | null,
+    valuesIds?: string[] | null | null,
+    value?: string | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Payees
+
+### create
+
+`payees.create`
+
+The Create Payee action creates a new payee using the provided request body data, and returns the newly created payee information. Required scope: tipalti.api.payee.write. Bank account, routing, IBAN and VAT numbers in the answer are masked to their last 4 characters, and a date of birth is masked whole; a masked value sent back in a write is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tipalti.api.payees.create({
+	refCode: 'RefCode1234',
+	entityType: 'INDIVIDUAL',
+	contactInformation: {
+		email: 'james.smith@example.com',
+		firstName: 'James',
+		middleName: 'William',
+		lastName: 'Smith',
+		companyName: 'Tipalti',
+		address: '1051 E. Hillsdale Boulevard',
+		address2: 'Suite 600',
+		city: 'Foster City',
+		zip: '94404',
+		stateProvinceCode: 'CA',
+		beneficiaryCountryCode: 'US',
+		paymentCountryCode: 'US',
+		languageCode: 'en',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refCode` | `string` | Yes | The payee's unique reference code provided by the payer. |
+| `preferredPayerEntityId` | `string \| null` | No | The unique identifier of the payer entity assigned to the payee. |
+| `entityType` | `INDIVIDUAL \| COMPANY \| null` | No | The type of payee. See &lt;a href="/reference/entity-types " target="_blank"&gt;Entity types&lt;/a&gt; for more information. |
+| `contactInformation` | `object \| null` | No | The payee's contact information. |
+| `customFieldValues` | `object[] \| null` | No | Represents the input model for custom field resource values. Values can be selected from a closed values list using their IDs or provided as free text. Either the ValuesIds or Value property must have a value. |
+
+<AccordionGroup>
+<Accordion title="contactInformation full type">
+
+```text
+{
+  email?: string | null,
+  firstName?: string | null,
+  middleName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  alias?: string | null,
+  address?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  stateProvinceCode?: string | null,
+  beneficiaryCountryCode?: string | null,
+  paymentCountryCode?: string | null,
+  phone?: string | null,
+  phoneCountryCode?: string | null,
+  countryOfBirthCode?: string | null,
+  dateOfBirth?: string | null,
+  languageCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId: string,
+  valuesIds?: string[] | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The unique identifier of the payee in Tipalti. |
+| `refCode` | `string \| null \| null` | No | The payee's unique reference code provided by the payer. Across Tipalti system, refCode may be also referred to as IDAP or Payee ID. |
+| `preferredPayerEntityId` | `string \| null \| null` | No | The unique identifier of the payer entity assigned to the payee. This ID is provided by the payer. |
+| `status` | `string \| null \| null` | No | The payee's current status. See &lt;a href="/reference/statuses#payees-statuses " target="_blank"&gt;Payee's status&lt;/a&gt; for more information. |
+| `statusChangeDateTimeUTC` | `string \| null \| null` | No | The timestamp of the payee's latest status change in UTC time zone, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard. |
+| `statusReason` | `string \| null \| null` | No | The reason for the payee's status (blocked, suspended or closed). Tipalti can set the reasons automatically, or you can set them yourself. |
+| `entityType` | `string \| null \| null` | No | The type of payee. See &lt;a href="/reference/entity-types " target="_blank"&gt;Entity types&lt;/a&gt; for more information. |
+| `isAccountClosed` | `boolean \| null` | No | Indicates whether this payee account is closed. Closed accounts are not deleted from the system and can be displayed in certain searches. These accounts are uneditable. |
+| `isPayable` | `boolean \| null` | No | Indicates if the payee is currently payable. If false, check the unpayableReasons for details |
+| `unpayableReasons` | `string[] \| null \| null` | No | The reasons why the payee can't be paid (isPayable property is set to false). View &lt;a href="/reference/statuses#payee-unpayable-status-reason" target="_blank"&gt;reasons&lt;/a&gt;. |
+| `lastChangeDateTimeUTC` | `string \| null \| null` | No | The timestamp of the payee's latest change in UTC time zone, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard. |
+| `apAccountId` | `string \| null \| null` | No | The unique identifier of the payee's AP account (a GL account of type &lt;code&gt;AP account&lt;/code&gt;). |
+| `paymentTermId` | `string \| null \| null` | No | The unique identifier of the payee's payment term. |
+| `contactInformation` | `object \| null` | No | The payee's contact information. |
+| `paymentMethod` | `object \| null` | No | The payee's payment method information. |
+| `customFieldValues` | `object[] \| null` | No | The payee's custom fields values. |
+
+<AccordionGroup>
+<Accordion title="contactInformation full type">
+
+```text
+{
+  email?: string | null | null,
+  firstName?: string | null | null,
+  middleName?: string | null | null,
+  lastName?: string | null | null,
+  companyName?: string | null | null,
+  alias?: string | null | null,
+  address?: string | null | null,
+  address2?: string | null | null,
+  city?: string | null | null,
+  zip?: string | null | null,
+  stateProvinceCode?: string | null | null,
+  beneficiaryCountryCode?: string | null | null,
+  paymentCountryCode?: string | null | null,
+  phone?: string | null | null,
+  phoneCountryCode?: string | null | null,
+  countryOfBirthCode?: string | null | null,
+  dateOfBirth?: string | null | null,
+  languageCode?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  paymentMethodType?: string | null,
+  currency?: string | null | null,
+  paymentMethodInformation?: any | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId?: string | null,
+  valueType?: string | null,
+  valuesIds?: string[] | null | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createInvitation
+
+`payees.createInvitation`
+
+The Create Supplier Hub invitation by payee ID creates a payee invitation to Supplier Hub using the provided payee ID. The API returns any info related to the payee's newly created Supplier Hub invitation. Required scope: tipalti.api.payee.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tipalti.api.payees.createInvitation({ id: '3468489550001234567890000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payee in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payeeId` | `string \| null` | No | The unique identifier of the payee in Tipalti. |
+| `sentTime` | `string \| null` | No | The timestamp of the invite request. |
+| `status` | `string \| null` | No | The invitation current status. See &lt;a href="/reference/statuses#supplier-hub-invitation-status " target="_blank"&gt;Supplier Hub invitation status&lt;/a&gt; for more information. |
+
+
+
+---
+
+### get
+
+`payees.get`
+
+The Get Payee by ID action retrieves information about a specific payee by using its given ID. Required scope: tipalti.api.payee.read. Bank account, routing, IBAN and VAT numbers in the answer are masked to their last 4 characters, and a date of birth is masked whole; a masked value sent back in a write is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.payees.get({ id: '3468489550001234567890000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payee in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The unique identifier of the payee in Tipalti. |
+| `refCode` | `string \| null \| null` | No | The payee's unique reference code provided by the payer. Across Tipalti system, refCode may be also referred to as IDAP or Payee ID. |
+| `preferredPayerEntityId` | `string \| null \| null` | No | The unique identifier of the payer entity assigned to the payee. This ID is provided by the payer. |
+| `status` | `string \| null \| null` | No | The payee's current status. See &lt;a href="/reference/statuses#payees-statuses " target="_blank"&gt;Payee's status&lt;/a&gt; for more information. |
+| `statusChangeDateTimeUTC` | `string \| null \| null` | No | The timestamp of the payee's latest status change in UTC time zone, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard. |
+| `statusReason` | `string \| null \| null` | No | The reason for the payee's status (blocked, suspended or closed). Tipalti can set the reasons automatically, or you can set them yourself. |
+| `entityType` | `string \| null \| null` | No | The type of payee. See &lt;a href="/reference/entity-types " target="_blank"&gt;Entity types&lt;/a&gt; for more information. |
+| `isAccountClosed` | `boolean \| null` | No | Indicates whether this payee account is closed. Closed accounts are not deleted from the system and can be displayed in certain searches. These accounts are uneditable. |
+| `isPayable` | `boolean \| null` | No | Indicates if the payee is currently payable. If false, check the unpayableReasons for details |
+| `unpayableReasons` | `string[] \| null \| null` | No | The reasons why the payee can't be paid (isPayable property is set to false). View &lt;a href="/reference/statuses#payee-unpayable-status-reason" target="_blank"&gt;reasons&lt;/a&gt;. |
+| `lastChangeDateTimeUTC` | `string \| null \| null` | No | The timestamp of the payee's latest change in UTC time zone, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard. |
+| `apAccountId` | `string \| null \| null` | No | The unique identifier of the payee's AP account (a GL account of type &lt;code&gt;AP account&lt;/code&gt;). |
+| `paymentTermId` | `string \| null \| null` | No | The unique identifier of the payee's payment term. |
+| `contactInformation` | `object \| null` | No | The payee's contact information. |
+| `paymentMethod` | `object \| null` | No | The payee's payment method information. |
+| `customFieldValues` | `object[] \| null` | No | The payee's custom fields values. |
+
+<AccordionGroup>
+<Accordion title="contactInformation full type">
+
+```text
+{
+  email?: string | null | null,
+  firstName?: string | null | null,
+  middleName?: string | null | null,
+  lastName?: string | null | null,
+  companyName?: string | null | null,
+  alias?: string | null | null,
+  address?: string | null | null,
+  address2?: string | null | null,
+  city?: string | null | null,
+  zip?: string | null | null,
+  stateProvinceCode?: string | null | null,
+  beneficiaryCountryCode?: string | null | null,
+  paymentCountryCode?: string | null | null,
+  phone?: string | null | null,
+  phoneCountryCode?: string | null | null,
+  countryOfBirthCode?: string | null | null,
+  dateOfBirth?: string | null | null,
+  languageCode?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  paymentMethodType?: string | null,
+  currency?: string | null | null,
+  paymentMethodInformation?: any | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId?: string | null,
+  valueType?: string | null,
+  valuesIds?: string[] | null | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getInvitation
+
+`payees.getInvitation`
+
+The Get invitation to the Supplier Hub by payee ID retrieves a specific payee's invitation to the Supplier Hub. Required scope: tipalti.api.payee.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.payees.getInvitation({ id: '3468489550001234567890000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payee in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payeeId` | `string \| null` | No | The unique identifier of the payee in Tipalti. |
+| `sentTime` | `string \| null` | No | The timestamp of the invite request. |
+| `status` | `string \| null` | No | The invitation current status. See &lt;a href="/reference/statuses#supplier-hub-invitation-status " target="_blank"&gt;Supplier Hub invitation status&lt;/a&gt; for more information. |
+
+
+
+---
+
+### list
+
+`payees.list`
+
+The Get List of Payees action retrieves a list of payees according to specific search/ filtering criteria. If a filter is not specified, the API response will include all payees. Required scope: tipalti.api.payee.read. Bank account, routing, IBAN and VAT numbers in the answer are masked to their last 4 characters, and a date of birth is masked whole; a masked value sent back in a write is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.payees.list({ filter: 'status=="ACTIVE"', 'page-size': 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The filter query string. See &lt;a href="/reference/filtering-1 " target="_blank"&gt;Filtering&lt;/a&gt; for query specifications. Available filterable parameters are described below. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of payees that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of payees. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null | null,
+  refCode?: string | null | null,
+  preferredPayerEntityId?: string | null | null,
+  status?: string | null | null,
+  statusChangeDateTimeUTC?: string | null | null,
+  statusReason?: string | null | null,
+  entityType?: string | null | null,
+  isAccountClosed?: boolean | null,
+  isPayable?: boolean | null,
+  unpayableReasons?: string[] | null | null,
+  lastChangeDateTimeUTC?: string | null | null,
+  apAccountId?: string | null | null,
+  paymentTermId?: string | null | null,
+  contactInformation?: {
+    email?: string | null | null,
+    firstName?: string | null | null,
+    middleName?: string | null | null,
+    lastName?: string | null | null,
+    companyName?: string | null | null,
+    alias?: string | null | null,
+    address?: string | null | null,
+    address2?: string | null | null,
+    city?: string | null | null,
+    zip?: string | null | null,
+    stateProvinceCode?: string | null | null,
+    beneficiaryCountryCode?: string | null | null,
+    paymentCountryCode?: string | null | null,
+    phone?: string | null | null,
+    phoneCountryCode?: string | null | null,
+    countryOfBirthCode?: string | null | null,
+    dateOfBirth?: string | null | null,
+    languageCode?: string | null | null
+  } | null | null,
+  paymentMethod?: {
+    paymentMethodType?: string | null,
+    currency?: string | null | null,
+    paymentMethodInformation?: any | null | null
+  } | null | null,
+  customFieldValues?: {
+    customFieldId?: string | null,
+    valueType?: string | null,
+    valuesIds?: string[] | null | null,
+    value?: string | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`payees.update`
+
+Updates a specific payee based on the data provided in the request body, and returns the updated payee information. Note: If a parameter is omitted, the value will not be changed. If a parameter is null or empty, the value will be deleted. The following parameters can't be null or empty: entityType, status, contactInformation and customFieldValues. Required scope: tipalti.api.payee.write. `status` BLOCKED or SUSPENDED stops payments to the payee, ACTIVE allows them again, and `isAccountClosed: true` closes the account for good and can't be undone (Tipalti: closed accounts are uneditable), so the call needs approval. Bank account, routing, IBAN and VAT numbers in the answer are masked to their last 4 characters, and a date of birth is masked whole; a masked value sent back in a write is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tipalti.api.payees.update({ id: '3468489550001234567890000', status: 'BLOCKED', statusReason: 'Duplicate of RefCode1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payee in Tipalti. |
+| `entityType` | `INDIVIDUAL \| COMPANY` | No | The type of payee. See &lt;a href="/reference/entity-types " target="_blank"&gt;Entity types&lt;/a&gt; for more information. |
+| `status` | `ACTIVE \| BLOCKED \| SUSPENDED` | No | The payee's current status. See &lt;a href="/reference/statuses#payees-statuses " target="_blank"&gt;Payee's status&lt;/a&gt; for more information. |
+| `statusReason` | `string \| null` | No | The reason for the payee's status (blocked, suspended or closed). Tipalti can set the reasons automatically, or you can set them yourself. |
+| `isAccountClosed` | `boolean \| null` | No | Indicates whether this payee account is closed. Closed accounts are not deleted from the system and can be displayed in certain searches. These accounts are uneditable. |
+| `contactInformation` | `object` | No | The payee's contact information. |
+| `customFieldValues` | `object[]` | No | The input model for custom field resource values. Values can be selected from a closed values list using their IDs or provided as free text. To update a customFieldValue, provide the new value or valuesIds, not both. To delete a customFieldValue, send only the customFieldId (omit value/valueIds). |
+
+<AccordionGroup>
+<Accordion title="contactInformation full type">
+
+```text
+{
+  email?: string | null,
+  firstName?: string | null,
+  middleName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  alias?: string | null,
+  address?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  stateProvinceCode?: string | null,
+  beneficiaryCountryCode?: string | null,
+  paymentCountryCode?: string | null,
+  phone?: string | null,
+  phoneCountryCode?: string | null,
+  countryOfBirthCode?: string | null,
+  dateOfBirth?: string | null,
+  languageCode?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId: string,
+  valuesIds?: string[] | null,
+  value?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The unique identifier of the payee in Tipalti. |
+| `refCode` | `string \| null \| null` | No | The payee's unique reference code provided by the payer. Across Tipalti system, refCode may be also referred to as IDAP or Payee ID. |
+| `preferredPayerEntityId` | `string \| null \| null` | No | The unique identifier of the payer entity assigned to the payee. This ID is provided by the payer. |
+| `status` | `string \| null \| null` | No | The payee's current status. See &lt;a href="/reference/statuses#payees-statuses " target="_blank"&gt;Payee's status&lt;/a&gt; for more information. |
+| `statusChangeDateTimeUTC` | `string \| null \| null` | No | The timestamp of the payee's latest status change in UTC time zone, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard. |
+| `statusReason` | `string \| null \| null` | No | The reason for the payee's status (blocked, suspended or closed). Tipalti can set the reasons automatically, or you can set them yourself. |
+| `entityType` | `string \| null \| null` | No | The type of payee. See &lt;a href="/reference/entity-types " target="_blank"&gt;Entity types&lt;/a&gt; for more information. |
+| `isAccountClosed` | `boolean \| null` | No | Indicates whether this payee account is closed. Closed accounts are not deleted from the system and can be displayed in certain searches. These accounts are uneditable. |
+| `isPayable` | `boolean \| null` | No | Indicates if the payee is currently payable. If false, check the unpayableReasons for details |
+| `unpayableReasons` | `string[] \| null \| null` | No | The reasons why the payee can't be paid (isPayable property is set to false). View &lt;a href="/reference/statuses#payee-unpayable-status-reason" target="_blank"&gt;reasons&lt;/a&gt;. |
+| `lastChangeDateTimeUTC` | `string \| null \| null` | No | The timestamp of the payee's latest change in UTC time zone, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard. |
+| `apAccountId` | `string \| null \| null` | No | The unique identifier of the payee's AP account (a GL account of type &lt;code&gt;AP account&lt;/code&gt;). |
+| `paymentTermId` | `string \| null \| null` | No | The unique identifier of the payee's payment term. |
+| `contactInformation` | `object \| null` | No | The payee's contact information. |
+| `paymentMethod` | `object \| null` | No | The payee's payment method information. |
+| `customFieldValues` | `object[] \| null` | No | The payee's custom fields values. |
+
+<AccordionGroup>
+<Accordion title="contactInformation full type">
+
+```text
+{
+  email?: string | null | null,
+  firstName?: string | null | null,
+  middleName?: string | null | null,
+  lastName?: string | null | null,
+  companyName?: string | null | null,
+  alias?: string | null | null,
+  address?: string | null | null,
+  address2?: string | null | null,
+  city?: string | null | null,
+  zip?: string | null | null,
+  stateProvinceCode?: string | null | null,
+  beneficiaryCountryCode?: string | null | null,
+  paymentCountryCode?: string | null | null,
+  phone?: string | null | null,
+  phoneCountryCode?: string | null | null,
+  countryOfBirthCode?: string | null | null,
+  dateOfBirth?: string | null | null,
+  languageCode?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  paymentMethodType?: string | null,
+  currency?: string | null | null,
+  paymentMethodInformation?: any | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId?: string | null,
+  valueType?: string | null,
+  valuesIds?: string[] | null | null,
+  value?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updatePaymentMethod
+
+`payees.updatePaymentMethod`
+
+Updates a specific payee's payment method based on the data provided in the request body, and returns the updated payee's payment method information. Required scope: tipalti.api.payee.write. Future payments to this payee go to the new account: a wrong or attacker's account receives them, so the call needs approval. Bank account, routing, IBAN and VAT numbers in the answer are masked to their last 4 characters, and a date of birth is masked whole; a masked value sent back in a write is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tipalti.api.payees.updatePaymentMethod({
+	id: '3468489550001234567890000',
+	paymentMethodType: 'ACH',
+	paymentMethodInformation: {
+		nameOnAccount: 'John Doe',
+		accountNumber: '123456789',
+		routingCode: '123456789',
+		bankName: 'Bank of America',
+		accountType: 'SAVINGS',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payee in Tipalti. |
+| `paymentMethodType` | `CHECK \| E_CHECK \| PAYPAL \| ACH` | Yes | The payee's new payment method. It picks the fields paymentMethodInformation takes. |
+| `paymentMethodInformation` | `object` | Yes | The details for paymentMethodType: CHECK takes the check mailing fields, E_CHECK the bank fields of an eCheck, PAYPAL `email`, and ACH `nameOnAccount`, `accountNumber`, `routingCode`, `bankName` and `accountType` (all required). |
+
+<AccordionGroup>
+<Accordion title="paymentMethodInformation full type">
+
+```text
+{
+  nameOnCheck?: string | null,
+  address?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  stateCode?: string | null
+} | {
+  nameOnAccount?: string | null,
+  accountNumber?: string | null,
+  bankName?: string | null,
+  accountType?: CHECKING | SAVINGS | INTERNAL_VALUE | null,
+  bankCode?: string | null,
+  iban?: string | null,
+  swift?: string | null,
+  ifsc?: string | null,
+  branchCode?: string | null,
+  bankGiroNumber?: string | null,
+  bankAddress?: string | null
+} | {
+  email: string
+} | {
+  nameOnAccount: string,
+  accountNumber: string,
+  routingCode: string,
+  bankName: string,
+  accountType: CHECKING | SAVINGS | INTERNAL_VALUE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  paymentMethodType?: string | null,
+  currency?: string | null,
+  paymentMethodInformation?: {
+    nameOnAccount?: string | null,
+    accountNumber?: string | null,
+    routingCode?: string | null,
+    bankName?: string | null,
+    accountType?: string | null
+  } | null
+} | {
+  paymentMethodType?: string | null,
+  currency?: string | null,
+  paymentMethodInformation?: {
+    nameOnCheck?: string | null | null,
+    address?: string | null | null,
+    address2?: string | null | null,
+    city?: string | null | null,
+    zip?: string | null | null,
+    stateCode?: string | null | null
+  } | null
+} | {
+  paymentMethodType?: string | null,
+  currency?: string | null,
+  paymentMethodInformation?: {
+    nameOnAccount?: string | null | null,
+    accountNumber?: string | null | null,
+    bankName?: string | null | null,
+    accountType?: string | null | null,
+    bankCode?: string | null | null,
+    iban?: string | null | null,
+    swift?: string | null | null,
+    ifsc?: string | null | null,
+    branchCode?: string | null | null,
+    bankGiroNumber?: string | null | null,
+    bankAddress?: string | null | null
+  } | null
+} | {
+  paymentMethodType?: string | null,
+  currency?: string | null,
+  paymentMethodInformation?: {
+    email?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Payer Entities
+
+### get
+
+`payerEntities.get`
+
+The Get payer entity action retrieves a specific payer entity's information by using its given ID. Required scope: tipalti.api.payer-entity.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.payerEntities.get({ id: '1234489550001234567891111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payer entity in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The unique identifier of the payer entity in Tipalti. |
+| `entityName` | `string \| null \| null` | No | The name of the payer entity. |
+| `legalName` | `string \| null \| null` | No | The legal name of the payer entity, as officially registered. |
+| `isDefault` | `boolean \| null` | No | Indicates whether the payer entity is the default entity of the payer. |
+| `brandName` | `string \| null \| null` | No | The name of the payer entity displayed to the payee. |
+| `externalId` | `string \| null \| null` | No | The ID of the payer entity in the payer's ERP. |
+| `incomeTypes` | `string[] \| null \| null` | No | The &lt;a href="/docs/income-types " target="_blank"&gt;income types&lt;/a&gt; associated with the payer entity. Only applicable to payer entities collecting W8 tax forms. If null, indicates that the payer entity has no income type associated with it. |
+
+
+
+---
+
+### list
+
+`payerEntities.list`
+
+The Get list of payer entities action retrieves a list of payer entities according to specific search/filtering criteria. If a filter is not specified, the API response will include all payer entities. Required scope: tipalti.api.payer-entity.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.payerEntities.list({ 'page-size': 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The filter query string. See &lt;a href="/reference/filtering-1 " target="_blank"&gt;Filtering&lt;/a&gt; for query specifications. Available filterable parameters are described below. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of payer entities that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of payer entities. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null | null,
+  entityName?: string | null | null,
+  legalName?: string | null | null,
+  isDefault?: boolean | null,
+  brandName?: string | null | null,
+  externalId?: string | null | null,
+  incomeTypes?: string[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Payment Batches
+
+### create
+
+`paymentBatches.create`
+
+The Create payment batch action joins together a list of payments into a single request. Important: A payment batch with more than 5,000 instructions will return an error. Required scope: tipalti.api.payment-batch.write. Payments go out once the batch is approved in Tipalti (at once when the account auto-approves), to each payee's payment method on file. `isThresholdIgnored` overrides the payee's payment threshold and `isTaxValidationIgnored` overrides Tipalti's TIN check, so a payment goes out that those checks would hold. On a timeout, send the batch again with the same `refCode`s: Tipalti refuses a reused refCode (PYMTB-010008), so a retry can't pay twice. Track the batch with paymentBatches.get and paymentBatches.listInstructions. Each payment carries Tipalti's per-payment fees (and FX fees for a currency change), charged to the payer's account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tipalti.api.paymentBatches.create({
+	paymentInstructions: [{
+		payeeId: '3468489550001234567890000',
+		amountSubmitted: { amount: 11, currency: 'USD' },
+		refCode: 'RefCode1234',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentInstructions` | `object[]` | Yes | An array of objects representing payment instructions. |
+| `name` | `string \| null` | No | The name of the payment batch that contains the payments. |
+
+<AccordionGroup>
+<Accordion title="paymentInstructions full type">
+
+```text
+{
+  payeeId: string,
+  amountSubmitted: {
+    amount?: number,
+    currency?: string | null
+  },
+  refCode: string,
+  scheduledDate?: string | null,
+  scheduleType?: ARRIVAL | DEPARTURE | null,
+  isVisibleToPayeeWhenScheduled?: boolean | null,
+  isThresholdIgnored?: boolean | null,
+  isMaxWithholdingApplied?: boolean | null,
+  isTaxValidationIgnored?: boolean | null,
+  eWalletMessage?: string | null,
+  bankingMessage?: string | null,
+  emailMessage?: string | null,
+  incomeType?: string | null,
+  additionalWithholding?: number | null,
+  usSource?: number | null,
+  payingEntityId?: string | null,
+  customFieldValues?: {
+    customFieldId: string,
+    value: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The unique identifier of the payment batch in Tipalti. This ID is used in the Get payment batch summary to track the batch. |
+
+
+
+---
+
+### get
+
+`paymentBatches.get`
+
+The Get payment batch upload summary by ID action retrieves the payment batch's creation status by using its tracking batch ID. Upon successful batch creation, verify the status of each individual payment instruction within the batch via the 'Get payment instructions by ID' endpoint. Required scope: tipalti.api.payment-batch.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.paymentBatches.get({ id: '7781489550001234567890000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payment batch in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The unique identifier of the payment batch in Tipalti. |
+| `status` | `string \| null` | No | Indicates the upload status of the batch. For more information see &lt;a href="/reference/statuses#payment-batch-upload-statuses " target="_blank"&gt;Payment batch upload status&lt;/a&gt;. |
+| `name` | `string \| null \| null` | No | The name of the batch displayed for the payer. |
+| `submissionDateTime` | `string \| null \| null` | No | The date and time the batch was submitted to Tipalti, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601#Dates " target="_blank"&gt;ISO 8601&lt;/a&gt; format standard. |
+| `isValidForSubmission` | `boolean \| null` | No | Indicates whether the batch can be submitted to Tipalti systems. |
+| `fundsProvidersSummary` | `object[] \| null` | No | A summary of the payments per payer's funding account. |
+| `exchangeRateCautionBufferPercentage` | `number \| null` | No | A percentage added on top of the exchange rate when the actual exchange rate used by the bank is higher than the actual rate charged. |
+| `paymentsBatchErrors` | `object[] \| null` | No | The error message displayed to the payer when the payment batch upload status is **FAILURE**. |
+
+<AccordionGroup>
+<Accordion title="fundsProvidersSummary full type">
+
+```text
+{
+  provider?: string | null | null,
+  totalAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  }[] | null | null,
+  immediateAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  }[] | null | null,
+  payerFees?: {
+    amount?: number | null,
+    currency?: string | null | null
+  }[] | null | null,
+  scheduledAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  }[] | null | null,
+  withholding?: {
+    amount?: number | null,
+    currency?: string | null | null
+  }[] | null | null,
+  additionalWithholding?: {
+    amount?: number | null,
+    currency?: string | null | null
+  }[] | null | null,
+  estimatedProviderFees?: {
+    amount?: number | null,
+    currency?: string | null | null
+  }[] | null | null,
+  fundsRequired?: {
+    amount?: number | null,
+    currency?: string | null | null
+  }[] | null | null,
+  outstandingPaymentsAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  paymentAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="paymentsBatchErrors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  docUrl?: string | null | null,
+  parameter?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listInstructions
+
+`paymentBatches.listInstructions`
+
+The Get payment batch instructions by ID action retrieves information about all of the individual payment instructions in the batch, by using its tracking batch ID. Required scope: tipalti.api.payment-batch.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.paymentBatches.listInstructions({ id: '7781489550001234567890000', 'page-size': 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payment batch in Tipalti. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of payment instructions that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of payment instructions. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null | null,
+  refCode?: string | null | null,
+  payeeId?: string | null | null,
+  amountSubmitted?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  scheduledDate?: string | null | null,
+  instructionStatus?: string | null,
+  alerts?: {
+    code?: string | null | null,
+    message?: string | null | null,
+    type?: string | null,
+    docUrl?: string | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Payments
+
+### get
+
+`payments.get`
+
+The Get payment by ID action retrieves a specific payment's information by using its given ID. Required scope: tipalti.api.payment.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.payments.get({ id: '8842489550001234567890000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payment in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | The unique identifier of the payment in Tipalti. |
+| `batchId` | `string \| null \| null` | No | The payment batch's unique identifier generated by Tipalti. |
+| `payeeId` | `string \| null \| null` | No | The unique identifier of the payee receiving the payment. |
+| `payerEntityId` | `string \| null \| null` | No | The unique identifier of the payer entity sending the payment. |
+| `refCode` | `string \| null \| null` | No | The payment's unique reference code provided by the payer. |
+| `providerTransactionRefCode` | `string \| null \| null` | No | The reference code of the payment as defined by the provider. |
+| `eWalletMessage` | `string \| null \| null` | No | The payment's e-wallet message attached to the payment by the payer. |
+| `bankingMessage` | `string \| null \| null` | No | The payment's banking message attached to the payment by the payer. |
+| `emailSubject` | `string \| null \| null` | No | The email subject of the message attached to the payment by the payer. |
+| `submissionDate` | `string \| null \| null` | No | The date and time the payment was submitted to Tipalti, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard. |
+| `scheduledDate` | `string \| null \| null` | No | The date and time the payment is scheduled to be made, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard. |
+| `valueDate` | `string \| null \| null` | No | The provider's estimated date and time that the payment will reach the payee, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard. |
+| `transactionCompletionDate` | `string \| null \| null` | No | The date and time the payment is finalized according to the provider, as per &lt;a href="https://en.wikipedia.org/wiki/ISO_8601 " target="_blank"&gt;ISO 8601&lt;/a&gt; standard including a trailing Z offset. |
+| `paymentMethod` | `string \| null` | No | The payee's selected payment method. See &lt;a href="/docs/payment-methods " target="_blank"&gt;Payment methods&lt;/a&gt; for more information. |
+| `status` | `string \| null` | No | The payment's current status. See &lt;a href="/reference/statuses#payment-statuses " target="_blank"&gt;Payment's status&lt;/a&gt; for more information. |
+| `detailedStatus` | `string \| null \| null` | No | The payment's current status. See &lt;a href="/reference/statuses#payment-statuses " target="_blank"&gt;Payment's status&lt;/a&gt; for more information. |
+| `payeePaidAmount` | `object \| null` | No | The amount paid to the payee in the payment currency. |
+| `payerWithdrawAmount` | `object \| null` | No | The total amount deducted, by Tipalti, from the payer account. |
+| `amountSubmitted` | `object \| null` | No | The amount submitted for payment. |
+| `payeeReceivedAmountInPayerAccountCurrency` | `object \| null` | No | The amount (in the payer's account currency) paid to the payee. This amount includes foreign exchange fees if applicable. |
+| `fees` | `object[] \| null` | No | An array of all the payment's fee information. |
+| `exchangeRates` | `object[] \| null` | No | An array of all the payment's exchange rate information. |
+| `tax` | `object \| null` | No | The payment's tax information. |
+| `customFieldValues` | `object[] \| null` | No | The payment's custom fields values. |
+
+<AccordionGroup>
+<Accordion title="payeePaidAmount full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payerWithdrawAmount full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="amountSubmitted full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payeeReceivedAmountInPayerAccountCurrency full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  type?: string | null,
+  entityType?: string | null,
+  amount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="exchangeRates full type">
+
+```text
+{
+  type?: string | null,
+  value?: number | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tax full type">
+
+```text
+{
+  region?: string | null,
+  usTaxInfo?: {
+    withholdingAmount?: {
+      amount?: number | null,
+      currency?: string | null | null
+    } | null | null,
+    taxWithholdingRate?: number | null | null,
+    treatyCountryCode?: string | null | null,
+    incomeTypes?: string[] | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customFieldValues full type">
+
+```text
+{
+  customFieldId?: string | null,
+  value?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`payments.list`
+
+The Get list of payments action retrieves a list of payments according to pre-defined search/filtering criteria. If a filter is not specified, the API response will include all payments. Required scope: tipalti.api.payment.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.payments.list({ filter: 'status=="SUBMITTED"', 'page-size': 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The filter query string. See &lt;a href="/reference/filtering-1 " target="_blank"&gt;Filtering&lt;/a&gt; for query specifications. Available filterable parameters are described below. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of payments that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of payments. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null | null,
+  batchId?: string | null | null,
+  payeeId?: string | null | null,
+  payerEntityId?: string | null | null,
+  refCode?: string | null | null,
+  providerTransactionRefCode?: string | null | null,
+  eWalletMessage?: string | null | null,
+  bankingMessage?: string | null | null,
+  emailSubject?: string | null | null,
+  submissionDate?: string | null | null,
+  scheduledDate?: string | null | null,
+  valueDate?: string | null | null,
+  transactionCompletionDate?: string | null | null,
+  paymentMethod?: string | null,
+  status?: string | null,
+  detailedStatus?: string | null | null,
+  payeePaidAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  payerWithdrawAmount?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  amountSubmitted?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  payeeReceivedAmountInPayerAccountCurrency?: {
+    amount?: number | null,
+    currency?: string | null | null
+  } | null | null,
+  fees?: {
+    type?: string | null,
+    entityType?: string | null,
+    amount?: {
+      amount?: number | null,
+      currency?: string | null | null
+    } | null | null
+  }[] | null | null,
+  exchangeRates?: {
+    type?: string | null,
+    value?: number | null
+  }[] | null | null,
+  tax?: {
+    region?: string | null,
+    usTaxInfo?: {
+      withholdingAmount?: {
+        amount?: number | null,
+        currency?: string | null | null
+      } | null | null,
+      taxWithholdingRate?: number | null | null,
+      treatyCountryCode?: string | null | null,
+      incomeTypes?: string[] | null | null
+    } | null | null
+  } | null | null,
+  customFieldValues?: {
+    customFieldId?: string | null,
+    value?: string | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Payment Terms
+
+### create
+
+`paymentTerms.create`
+
+Creates a new payment term. Required scope: tipalti.api.payment-term.write. `isDefault: true` makes it the term new invoices and payees get, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tipalti.api.paymentTerms.create({
+	externalId: 'ExternalId1234',
+	name: 'Net 30',
+	days: 30,
+	isDefault: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | The unique external ID of the payment terms from the ERP. If no ERP integration exists, this is a GUID. |
+| `name` | `string` | Yes | The name of the payment term. |
+| `days` | `number` | Yes | The number of business days added to the invoice date to determine the payment due date. |
+| `isDefault` | `boolean \| null` | No | Sets the default payment term. Only one term can be set to default. Creating a new term with isDefault=true will automatically change the previous default term to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the payment term in Tipalti. |
+| `externalId` | `string \| null` | No | The unique external ID of the payment terms from the ERP. If no ERP integration exists, this is a GUID. |
+| `name` | `string \| null` | No | The name of the payment term. |
+| `days` | `number \| null` | No | The number of business days added to the invoice date to determine the payment due date. |
+| `isDefault` | `boolean \| null` | No | This indicates if this is the default payment term. If isDefault=true, it's set as your default payment term. If isDefault=false, it's not a default payment term. |
+
+
+
+---
+
+### get
+
+`paymentTerms.get`
+
+Retrieves information about a specific payment term identified by its ID. Required scope: tipalti.api.payment-term.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.paymentTerms.get({ id: '6631489550001234567890000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payment term in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the payment term in Tipalti. |
+| `externalId` | `string \| null` | No | The unique external ID of the payment terms from the ERP. If no ERP integration exists, this is a GUID. |
+| `name` | `string \| null` | No | The name of the payment term. |
+| `days` | `number \| null` | No | The number of business days added to the invoice date to determine the payment due date. |
+| `isDefault` | `boolean \| null` | No | This indicates if this is the default payment term. If isDefault=true, it's set as your default payment term. If isDefault=false, it's not a default payment term. |
+
+
+
+---
+
+### list
+
+`paymentTerms.list`
+
+Retrieves a list of payment terms based on your search or filter selection. If no filter is applied, all payment terms are returned. Required scope: tipalti.api.payment-term.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.paymentTerms.list({ filter: 'isDefault==true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The filter query string. See &lt;a href="/reference/filtering-1 " target="_blank"&gt;Filtering&lt;/a&gt; for query specifications. Available filterable parameters are described below. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of payment terms that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of payment terms. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  days?: number | null,
+  isDefault?: boolean | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`paymentTerms.update`
+
+Partially updates an existing payment term with your requested changes, returning the updated details. Required scope: tipalti.api.payment-term.write. `days` moves the due date of every invoice on the term and `isDefault` changes the default term, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tipalti.api.paymentTerms.update({ id: '6631489550001234567890000', days: 45 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the payment term in Tipalti. |
+| `name` | `string \| null` | No | The name of the payment term. |
+| `days` | `number \| null` | No | The number of business days added to the invoice date to determine the payment due date. |
+| `isDefault` | `boolean \| null` | No | Sets the default payment term. To change the default, set another term to isDefault=true. This automatically changes the previous default to false. If there's only one payment term, it can't be set to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the payment term in Tipalti. |
+| `externalId` | `string \| null` | No | The unique external ID of the payment terms from the ERP. If no ERP integration exists, this is a GUID. |
+| `name` | `string \| null` | No | The name of the payment term. |
+| `days` | `number \| null` | No | The number of business days added to the invoice date to determine the payment due date. |
+| `isDefault` | `boolean \| null` | No | This indicates if this is the default payment term. If isDefault=true, it's set as your default payment term. If isDefault=false, it's not a default payment term. |
+
+
+
+---
+
+## Tax Codes
+
+### create
+
+`taxCodes.create`
+
+Creates a new tax code and returns the tax code details. Required scope: tipalti.api.tax-code.write.
+
+**Risk:** `write`
+
+```ts
+await corsair.tipalti.api.taxCodes.create({
+	externalId: 'ExternalId1234',
+	name: 'Standard rate',
+	rate: 0.6,
+	isActive: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tax code's name. |
+| `isActive` | `boolean` | Yes | Indicates if the tax code is active. Inactive tax codes are not deleted from the system and can be displayed in certain searches. |
+| `rate` | `number` | Yes | The tax code's rate. |
+| `externalId` | `string` | Yes | The unique identifier of the tax code in the ERP. |
+| `payerEntityIds` | `string[] \| null` | No | The payer entities assigned to the tax code. If the array is empty, it indicates the tax code is relevant to all payer entities. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the tax code in Tipalti. |
+| `externalId` | `string \| null` | No | The unique identifier of the tax code in the ERP. |
+| `name` | `string \| null` | No | The tax code's name. |
+| `rate` | `number \| null` | No | The tax code's rate. |
+| `isActive` | `boolean \| null` | No | Indicates if the tax code is active. Inactive tax codes are not deleted from the system and can be displayed in certain searches. |
+| `payerEntityIds` | `string[] \| null` | No | The payer entities assigned to the tax code. If the array is empty, it indicates the tax code is relevant to all payer entities. |
+
+
+
+---
+
+### get
+
+`taxCodes.get`
+
+Retrieves information about a specific tax code by using its given ID. Required scope: tipalti.api.tax-code.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.taxCodes.get({ id: '4463092781618608436152222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the tax code in Tipalti. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the tax code in Tipalti. |
+| `externalId` | `string \| null` | No | The unique identifier of the tax code in the ERP. |
+| `name` | `string \| null` | No | The tax code's name. |
+| `rate` | `number \| null` | No | The tax code's rate. |
+| `isActive` | `boolean \| null` | No | Indicates if the tax code is active. Inactive tax codes are not deleted from the system and can be displayed in certain searches. |
+| `payerEntityIds` | `string[] \| null` | No | The payer entities assigned to the tax code. If the array is empty, it indicates the tax code is relevant to all payer entities. |
+
+
+
+---
+
+### list
+
+`taxCodes.list`
+
+Retrieves a list of tax codes according to a specific search/filtering criteria. If a filter is not specified, the API response will include all tax codes. Required scope: tipalti.api.tax-code.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.tipalti.api.taxCodes.list({ 'page-size': 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The filter query string. See &lt;a href="/reference/filtering-1 " target="_blank"&gt;Filtering&lt;/a&gt; for query specifications. Available filterable parameters are described below. |
+| `page-size` | `number` | No | The number of results displayed per page. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page size&lt;/a&gt; for details and limitations. |
+| `page-cursor` | `string` | No | A cursor for pagination across multiple pages of results. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination - page cursor&lt;/a&gt; for details and limitations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | The total number of tax codes that matched the query. |
+| `pageInfo` | `object \| null` | No | The pagination details. It indicates whether there is a next page and the page cursor location. See &lt;a href="/reference/pagination-1 " target="_blank"&gt;Pagination&lt;/a&gt; for more information. |
+| `items` | `object[] \| null` | No | A list of tax codes. |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  nextPageCursor?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  name?: string | null,
+  rate?: number | null,
+  isActive?: boolean | null,
+  payerEntityIds?: string[] | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`taxCodes.update`
+
+Updates an existing tax code and returns the updated details. Required scope: tipalti.api.tax-code.write. `rate` and `isActive` change the tax on invoices that use the code, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tipalti.api.taxCodes.update({ id: '4463092781618608436152222', isActive: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the tax code in Tipalti. |
+| `name` | `string \| null` | No | The tax code's name. |
+| `isActive` | `boolean \| null` | No | Indicates if the tax code is active. Inactive tax codes are not deleted from the system and can be displayed in certain searches. |
+| `rate` | `number \| null` | No | The tax code's rate. |
+| `payerEntityIds` | `string[] \| null` | No | The payer entities assigned to the tax code. If the array is empty, it indicates the tax code is relevant to all payer entities. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the tax code in Tipalti. |
+| `externalId` | `string \| null` | No | The unique identifier of the tax code in the ERP. |
+| `name` | `string \| null` | No | The tax code's name. |
+| `rate` | `number \| null` | No | The tax code's rate. |
+| `isActive` | `boolean \| null` | No | Indicates if the tax code is active. Inactive tax codes are not deleted from the system and can be displayed in certain searches. |
+| `payerEntityIds` | `string[] \| null` | No | The payer entities assigned to the tax code. If the array is empty, it indicates the tax code is relevant to all payer entities. |
+
+
+
+---
+

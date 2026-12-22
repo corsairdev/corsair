@@ -1,0 +1,40 @@
+displayName: Heap
+domain: heap.io
+category: analytics
+description: "Track Heap events, update user and account properties, and submit or inspect privacy deletion requests."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { example: "1234567890" }
+    region: { required: true, example: us }
+    deletion_key: { needed_for: user deletion requests }
+  check:
+    none: no read is free and runs without input
+overviewNote: |
+  Use api_key for the numeric environment ID (app_id) and region for us or eu. Only deletion requests and their status need a deletion_key, generated in Privacy & Security. Use the Main Production environment ID there. Deletion spans every environment. For the live test supply HEAP_DELETION_ID from an existing request. Factory options apply only to the default tenant when the SDK confirms that no account was selected. Store a complete set on each account.
+examples:
+  read:
+    path: privacy.status
+    title: "Check a deletion request"
+    args: {"id": "c93fae81-f67a-46d6-acf1-0c3ba1c3e5a6"}
+  write:
+    path: users.setProperties
+    title: "Set user properties"
+    args: {"identity": "buyer", "properties": {"plan": "trial"}}
+apiExamples:
+  privacy.status:
+    args: {"id": "c93fae81-f67a-46d6-acf1-0c3ba1c3e5a6"}
+  events.track:
+    args: {"event": "Order completed", "identity": "buyer"}
+  events.trackBulk:
+    args: {"events": [{"event": "Order completed", "identity": "buyer"}]}
+  users.setProperties:
+    args: {"identity": "buyer", "properties": {"plan": "trial"}}
+  users.setPropertiesBulk:
+    args: {"users": [{"identity": "buyer", "properties": {"plan": "trial"}}]}
+  accounts.setProperties:
+    args: {"account_id": "shop", "properties": {"plan": "trial"}}
+  accounts.setPropertiesBulk:
+    args: {"accounts": [{"account_id": "shop", "properties": {"plan": "trial"}}]}
+  privacy.deleteUsers:
+    args: {"users": [{"identity": "buyer"}]}

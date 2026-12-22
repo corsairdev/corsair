@@ -1,0 +1,589 @@
+{
+  "id": "gelato",
+  "displayName": "Gelato",
+  "description": "Find Gelato products and prices, quote shipping, create drafts and submit print orders.",
+  "npmPackageName": "@corsair-dev/gelato",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "catalogs.list"
+    }
+  },
+  "api": [
+    {
+      "path": "gelato.api.catalogs.get",
+      "shortPath": "catalogs.get",
+      "description": "Inspect supported attributes and values for a catalog.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalogUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "productAttributes",
+            "optional": false,
+            "type": "{ productAttributeUid: string, title: string, values: { productAttributeValueUid: string, title: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.catalogs.list",
+      "shortPath": "catalogs.list",
+      "description": "List available print catalogs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ catalogUid: string, title: string }[]"
+      }
+    },
+    {
+      "path": "gelato.api.orders.createDraft",
+      "shortPath": "orders.createDraft",
+      "description": "Save an editable draft with public artwork URLs. This does not submit it for production.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orderReferenceId: string, customerReferenceId: string, currency: string, orderType: draft, shippingAddress: { firstName: string, lastName: string, addressLine1: string, addressLine2?: string, companyName?: string, isBusiness?: boolean, federalTaxId?: string, stateTaxId?: string, registrationStateCode?: string, city: string, postCode: string, country: string, state?: string, email: string, phone?: string }, shipmentMethodUid: string, items: { itemReferenceId: string, productUid: string, quantity: number, pageCount?: number, files: { type: default | back, url: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderReferenceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderType",
+            "optional": false,
+            "type": "draft | order | not_connected"
+          },
+          {
+            "key": "fulfillmentStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "financialStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "itemsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalInclVat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get print order status and item references.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderReferenceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderType",
+            "optional": false,
+            "type": "draft | order | not_connected"
+          },
+          {
+            "key": "fulfillmentStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "financialStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "itemsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalInclVat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.quote",
+      "shortPath": "orders.quote",
+      "description": "Quote shipment methods and prices without submitting an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orderReferenceId: string, customerReferenceId: string, currency: string, recipient: { firstName: string, lastName: string, addressLine1: string, addressLine2?: string, companyName?: string, isBusiness?: boolean, federalTaxId?: string, stateTaxId?: string, registrationStateCode?: string, city: string, postCode: string, country: string, state?: string, email: string, phone?: string }, allowMultipleQuotes?: boolean, products: { itemReferenceId: string, productUid: string, quantity: number, pageCount?: number, files?: { type: default | back, url: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderReferenceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quotes",
+            "optional": false,
+            "type": "{ id: string, itemReferenceIds: string[], fulfillmentCountry?: string, shipmentMethods: { shipmentMethodUid: string, name: string, type?: string, isBusiness?: boolean, isPrivate?: boolean, price: number, currency: string, minDeliveryDays?: number, maxDeliveryDays?: number }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.search",
+      "shortPath": "orders.search",
+      "description": "Search orders by reference, type, store or destination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ limit?: number, offset?: number, orderTypes?: (draft | order)[], orderReferenceId?: string, orderReferenceIds?: string[], ids?: string[], countries?: string[], currencies?: string[], storeIds?: string[], search?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orders",
+            "optional": false,
+            "type": "{ id: string, orderReferenceId: string, orderType: draft | order | not_connected, fulfillmentStatus?: string | null, financialStatus?: string | null, currency?: string, createdAt?: string, itemsCount?: number, totalInclVat?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.submit",
+      "shortPath": "orders.submit",
+      "description": "Convert a draft to a live print order. Charges production, shipping and applicable taxes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orderType: order }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderReferenceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderType",
+            "optional": false,
+            "type": "draft | order | not_connected"
+          },
+          {
+            "key": "fulfillmentStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "financialStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "itemsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalInclVat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.products.availability",
+      "shortPath": "products.availability",
+      "description": "Check regional inventory for up to 250 products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ products: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productsAvailability",
+            "optional": false,
+            "type": "{ productUid: string, availability: { stockRegionUid: string, status: string, replenishmentDate?: string | null }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.products.cover",
+      "shortPath": "products.cover",
+      "description": "Calculate multipage cover dimensions for a page count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pageCount",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pagesCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "measureUnit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "wraparoundInsideSize",
+            "optional": true,
+            "type": "{ width: number | string, height: number | string, left: number | string, top: number | string, thickness?: number | string } | null"
+          },
+          {
+            "key": "wraparoundEdgeSize",
+            "optional": true,
+            "type": "{ width: number | string, height: number | string, left: number | string, top: number | string, thickness?: number | string } | null"
+          },
+          {
+            "key": "contentBackSize",
+            "optional": true,
+            "type": "{ width: number | string, height: number | string, left: number | string, top: number | string, thickness?: number | string } | null"
+          },
+          {
+            "key": "jointBackSize",
+            "optional": true,
+            "type": "{ width: number | string, height: number | string, left: number | string, top: number | string, thickness?: number | string } | null"
+          },
+          {
+            "key": "spineSize",
+            "optional": true,
+            "type": "{ width: number | string, height: number | string, left: number | string, top: number | string, thickness?: number | string } | null"
+          },
+          {
+            "key": "jointFrontSize",
+            "optional": true,
+            "type": "{ width: number | string, height: number | string, left: number | string, top: number | string, thickness?: number | string } | null"
+          },
+          {
+            "key": "contentFrontSize",
+            "optional": true,
+            "type": "{ width: number | string, height: number | string, left: number | string, top: number | string, thickness?: number | string } | null"
+          },
+          {
+            "key": "bleedSize",
+            "optional": true,
+            "type": "{ width: number | string, height: number | string, left: number | string, top: number | string, thickness?: number | string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get a product and its attributes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productUid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "weight",
+            "optional": true,
+            "type": "{ value: number, measureUnit: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.products.prices",
+      "shortPath": "products.prices",
+      "description": "List quantity prices. Include pageCount for multipage products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pageCount",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ productUid: string, country: string, currency: string, quantity: number, price: number, pageCount?: number | null }[]"
+      }
+    },
+    {
+      "path": "gelato.api.products.search",
+      "shortPath": "products.search",
+      "description": "Find products by catalog attributes with limit and offset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ limit?: number, offset?: number, attributeFilters?: Record<string, string[]> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ productUid: string, attributes: Record<string, string>, weight?: { value: number, measureUnit: string } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.shipping.methods",
+      "shortPath": "shipping.methods",
+      "description": "List international shipping methods.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shipmentMethods",
+            "optional": false,
+            "type": "{ shipmentMethodUid: string, name: string, type?: string, isBusiness?: boolean, isPrivate?: boolean }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

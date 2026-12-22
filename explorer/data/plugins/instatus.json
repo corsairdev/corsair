@@ -1,0 +1,757 @@
+{
+  "id": "instatus",
+  "displayName": "Instatus",
+  "description": "Track status pages, uptime and maintenance, publish incident updates and verify page notifications.",
+  "npmPackageName": "@corsair-dev/instatus",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "hook_secret",
+        "page_id"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "pages.list"
+    }
+  },
+  "api": [
+    {
+      "path": "instatus.api.components.delete",
+      "shortPath": "components.delete",
+      "description": "Delete a record from components",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "componentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.components.get",
+      "shortPath": "components.get",
+      "description": "Get a component",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "componentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "showUptime",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.components.list",
+      "shortPath": "components.list",
+      "description": "List page components",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, status: string, description?: string | null, showUptime?: boolean, order?: number }[]"
+      }
+    },
+    {
+      "path": "instatus.api.incidents.create",
+      "shortPath": "incidents.create",
+      "description": "Create an incident with explicit publishing and notification choices",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shouldPublish",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "INVESTIGATING | IDENTIFIED | MONITORING | RESOLVED"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notify",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "components",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "{ id: string, status: OPERATIONAL | UNDERMAINTENANCE | DEGRADEDPERFORMANCE | PARTIALOUTAGE | MAJOROUTAGE, customImpactPercentage?: number }[]"
+          },
+          {
+            "key": "translations",
+            "optional": true,
+            "type": "{ message?: Record<string, string>, name?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resolved",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updates",
+            "optional": true,
+            "type": "{ id: string, message: string, status: string, started?: string, notify?: boolean }[]"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "{ id: string, name: string, status: string, description?: string | null, showUptime?: boolean, order?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.incidents.delete",
+      "shortPath": "incidents.delete",
+      "description": "Delete a record from incidents",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "incidentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.incidents.get",
+      "shortPath": "incidents.get",
+      "description": "Get an incident",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "incidentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resolved",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updates",
+            "optional": true,
+            "type": "{ id: string, message: string, status: string, started?: string, notify?: boolean }[]"
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "{ id: string, name: string, status: string, description?: string | null, showUptime?: boolean, order?: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.incidents.list",
+      "shortPath": "incidents.list",
+      "description": "List page incidents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, status: string, started: string, resolved?: string | null, updates?: { id: string, message: string, status: string, started?: string, notify?: boolean }[], components?: { id: string, name: string, status: string, description?: string | null, showUptime?: boolean, order?: number }[] }[]"
+      }
+    },
+    {
+      "path": "instatus.api.maintenances.delete",
+      "shortPath": "maintenances.delete",
+      "description": "Delete a record from maintenances",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "maintenanceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.maintenances.get",
+      "shortPath": "maintenances.get",
+      "description": "Get a maintenance",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "maintenanceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "updates",
+            "optional": true,
+            "type": "{ id: string, message: string, status: string, started?: string, notify?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.maintenances.list",
+      "shortPath": "maintenances.list",
+      "description": "List page maintenances",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, status: string, start: string, duration: number | null, updates?: { id: string, message: string, status: string, started?: string, notify?: boolean }[] }[]"
+      }
+    },
+    {
+      "path": "instatus.api.pages.list",
+      "shortPath": "pages.list",
+      "description": "List status pages",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, status: string, subdomain: string }[]"
+      }
+    },
+    {
+      "path": "instatus.api.pages.uptime",
+      "shortPath": "pages.uptime",
+      "description": "Read uptime by component",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uptime",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "components",
+            "optional": false,
+            "type": "{ id: string, name: string, uptime: number | null, children?: { id: string, name: string, uptime: number | null }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.updates.create",
+      "shortPath": "updates.create",
+      "description": "Post an incident update or resolution",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "incidentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "INVESTIGATING | IDENTIFIED | MONITORING | RESOLVED"
+          },
+          {
+            "key": "started",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notify",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "components",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "statuses",
+            "optional": false,
+            "type": "{ id: string, status: OPERATIONAL | UNDERMAINTENANCE | DEGRADEDPERFORMANCE | PARTIALOUTAGE | MAJOROUTAGE, customImpactPercentage?: number }[]"
+          },
+          {
+            "key": "translations",
+            "optional": true,
+            "type": "{ message?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "started",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notify",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.updates.delete",
+      "shortPath": "updates.delete",
+      "description": "Delete a record from updates",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "incidentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updateId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "instatus.api.updates.get",
+      "shortPath": "updates.get",
+      "description": "Get one incident update",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "incidentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updateId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "started",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notify",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "instatus.webhooks.pages.changed",
+      "shortPath": "pages.changed",
+      "description": "Signed incident, maintenance or component status change.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ page: { id: string }, incident: { id: string, status: string } } | { page: { id: string }, maintenance: { id: string, status: string } } | { page: { id: string }, component: { id: string, status: string } }"
+      },
+      "usageExample": "instatus({\n    webhookHooks: {\n        pages: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

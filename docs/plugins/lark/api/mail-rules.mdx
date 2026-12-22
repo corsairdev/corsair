@@ -1,0 +1,299 @@
+---
+title: "Lark API: Mail Rules"
+sidebarTitle: "Mail Rules"
+description: "Lark API reference for Mail Rules: 5 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailRules.create`
+
+Create Auto FIlter. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 1 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailRules.create({
+	user_mailbox_id: 'sam@acme.com',
+	condition: {
+		match_type: 1,
+		items: [{ type: 1, operator: 1, input: 'hello@world.com' }],
+	},
+	action: {
+		items: [{ type: 1, input: '283412371233' }],
+	},
+	ignore_the_rest_of_rules: false,
+	name: 'Mark mail from hello@world.com as spam',
+	is_enable: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address, use me when using user_access_token |
+| `condition` | `object` | Yes | Match condition |
+| `action` | `object` | Yes | Action after match hit |
+| `ignore_the_rest_of_rules` | `boolean` | Yes | Is terminal filter |
+| `name` | `string` | Yes | Name |
+| `is_enable` | `boolean` | Yes | Is enable |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+  match_type: 1 | 2,
+  items: {
+    type: 1 | 2 | 3 | 4 | 6 | 7 | 8 | 9 | 10 | 12 | 13 | 14 | 15 | 16,
+    operator: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 10,
+    input?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="action full type">
+
+```text
+{
+  items: {
+    type: 1 | 2 | 3 | 4 | 5 | 8 | 9 | 10 | 11 | 12 | 13,
+    input?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object \| null` | No | Auto filter |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | null,
+  condition?: {
+    match_type?: number | null,
+    items?: {
+      type?: number | null,
+      operator?: number | null,
+      input?: string | null
+    }[] | null
+  } | null,
+  action?: {
+    items?: {
+      type?: number | null,
+      input?: string | null
+    }[] | null
+  } | null,
+  ignore_the_rest_of_rules?: boolean | null,
+  name?: string | null,
+  is_enable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`mailRules.delete`
+
+Delete Auto Filter. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 1 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.mailRules.delete({ user_mailbox_id: 'sam@acme.com', rule_id: '123123123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | — |
+| `rule_id` | `string` | Yes | Rule ID. The method for obtaining ID is shown in List Auto Filters |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`mailRules.list`
+
+List Auto FIlters. Scopes (any one): `mail:user_mailbox.rule:read`, `mail:user_mailbox.rule:write`. Rate limit: 5 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailRules.list({ user_mailbox_id: 'sam@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | list of auto filters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  condition?: {
+    match_type?: number | null,
+    items?: {
+      type?: number | null,
+      operator?: number | null,
+      input?: string | null
+    }[] | null
+  } | null,
+  action?: {
+    items?: {
+      type?: number | null,
+      input?: string | null
+    }[] | null
+  } | null,
+  ignore_the_rest_of_rules?: boolean | null,
+  name?: string | null,
+  is_enable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorder
+
+`mailRules.reorder`
+
+Reorder Auto Filters. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 1 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailRules.reorder({
+	user_mailbox_id: 'sam@acme.com',
+	rule_ids: ['11111111'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | — |
+| `rule_ids` | `string[]` | Yes | Auto filter ID list. The method for obtaining ID is shown in List Auto Filters |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`mailRules.update`
+
+Update Auto FIlter. Scopes (any one): `mail:user_mailbox.rule:write`. Rate limit: 5 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailRules.update({
+	user_mailbox_id: 'sam@acme.com',
+	rule_id: '123123123',
+	condition: {
+		match_type: 1,
+		items: [{ type: 1, operator: 1, input: 'hello@world.com' }],
+	},
+	action: {
+		items: [{ type: 1, input: '283412371233' }],
+	},
+	ignore_the_rest_of_rules: false,
+	name: 'Mark mail from hello@world.com as spam',
+	is_enable: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+| `rule_id` | `string` | Yes | Rule ID. The method for obtaining ID is shown in List Auto Filters |
+| `condition` | `object` | Yes | Match condition |
+| `action` | `object` | Yes | Action after match hit |
+| `ignore_the_rest_of_rules` | `boolean` | Yes | Is terminal filter |
+| `name` | `string` | Yes | Name |
+| `is_enable` | `boolean` | Yes | Is enable |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+  match_type: 1 | 2,
+  items: {
+    type: 1 | 2 | 3 | 4 | 6 | 7 | 8 | 9 | 10 | 12 | 13 | 14 | 15 | 16,
+    operator: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 10,
+    input?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="action full type">
+
+```text
+{
+  items: {
+    type: 1 | 2 | 3 | 4 | 5 | 8 | 9 | 10 | 11 | 12 | 13,
+    input?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

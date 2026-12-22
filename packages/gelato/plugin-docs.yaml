@@ -1,0 +1,46 @@
+displayName: Gelato
+description: "Find Gelato products and prices, quote shipping, create drafts and submit print orders."
+category: commerce
+domain: gelato.com
+recommendedAuth: api_key
+connect:
+  check:
+    op: catalogs.list
+overviewNote: |
+  Use a Gelato API key from an authorized merchant account. Search the catalog for a product UID, quote delivery to the recipient, then create a draft with publicly accessible HTTPS artwork. For Brazil supply `federalTaxId` on the quote recipient and draft shipping address. Businesses also need `isBusiness: true`, `stateTaxId` and `registrationStateCode`. Review the draft before calling submit. A response with `orderType: "not_connected"` means the order was saved without placement. Check artwork and product connections before submitting again. Placed orders incur production, shipping and applicable taxes. Use your order reference to reconcile any uncertain result. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+examples:
+  read:
+    path: catalogs.list
+    title: "List available print catalogs"
+    args: {}
+  write:
+    path: orders.createDraft
+    title: "Save an editable draft with public artwork URLs"
+    args: {"body": {"orderReferenceId": "print-51", "customerReferenceId": "customer-21", "currency": "USD", "orderType": "draft", "shippingAddress": {"firstName": "Alex", "lastName": "Example", "addressLine1": "101 Example St", "city": "New York", "state": "NY", "postCode": "10001", "country": "US", "email": "buyer@example.com", "phone": "+12025550123"}, "shipmentMethodUid": "ups_surepost", "items": [{"itemReferenceId": "cards-1", "productUid": "cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor", "quantity": 30, "files": [{"type": "default", "url": "https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf"}]}]}}
+apiExamples:
+  catalogs.list:
+    args: {}
+  catalogs.get:
+    args: {"uid": "posters"}
+  products.search:
+    args: {"uid": "cards", "body": {"attributeFilters": {"Orientation": ["hor"]}, "limit": 20, "offset": 0}}
+  products.get:
+    args: {"uid": "cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor"}
+  products.prices:
+    args: {"uid": "cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor", "country": "US", "currency": "USD"}
+  products.cover:
+    args: {"uid": "photobooks-hardcover_pf_210x280-mm-8x11-inch_pt_170-gsm-65lb-coated-silk_cl_4-4_ccl_4-4_bt_glued-left_ct_matt-lamination_prt_1-0_cpt_130-gsm-65-lb-cover-coated-silk_ver", "pageCount": 34}
+  products.availability:
+    args: {"body": {"products": ["wall_hanger_product_whs_290-mm_whc_white_whm_wood_whp_w14xt20-mm"]}}
+  shipping.methods:
+    args: {}
+  orders.search:
+    args: {"body": {"orderReferenceId": "print-51", "limit": 10, "offset": 0}}
+  orders.get:
+    args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85"}
+  orders.quote:
+    args: {"body": {"orderReferenceId": "print-51", "customerReferenceId": "customer-21", "currency": "USD", "recipient": {"firstName": "Alex", "lastName": "Example", "addressLine1": "101 Example St", "city": "New York", "state": "NY", "postCode": "10001", "country": "US", "email": "buyer@example.com", "phone": "+12025550123"}, "products": [{"itemReferenceId": "cards-1", "productUid": "cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor", "quantity": 30, "files": [{"type": "default", "url": "https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf"}]}]}}
+  orders.createDraft:
+    args: {"body": {"orderReferenceId": "print-51", "customerReferenceId": "customer-21", "currency": "USD", "orderType": "draft", "shippingAddress": {"firstName": "Alex", "lastName": "Example", "addressLine1": "101 Example St", "city": "New York", "state": "NY", "postCode": "10001", "country": "US", "email": "buyer@example.com", "phone": "+12025550123"}, "shipmentMethodUid": "ups_surepost", "items": [{"itemReferenceId": "cards-1", "productUid": "cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor", "quantity": 30, "files": [{"type": "default", "url": "https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf"}]}]}}
+  orders.submit:
+    args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85", "body": {"orderType": "order"}}

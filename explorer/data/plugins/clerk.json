@@ -1,0 +1,1168 @@
+{
+  "id": "clerk",
+  "displayName": "Clerk",
+  "description": "Manage Clerk organizations and memberships and audit roles and permissions.",
+  "npmPackageName": "@corsair-dev/clerk",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 6,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "roles.list"
+    }
+  },
+  "api": [
+    {
+      "path": "clerk.api.memberships.create",
+      "shortPath": "memberships.create",
+      "description": "Grant an existing user membership and a role.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "public_user_data",
+            "optional": true,
+            "type": "{ user_id: string } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.memberships.delete",
+      "shortPath": "memberships.delete",
+      "description": "Remove a user from an organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "public_user_data",
+            "optional": true,
+            "type": "{ user_id: string } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.memberships.list",
+      "shortPath": "memberships.list",
+      "description": "Inspect user IDs, roles and permissions within an organization. Date filters use Unix milliseconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at_before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created_at_after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_active_at_before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_active_at_after",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, role: string, role_name?: string | null, permissions: string[], public_user_data?: { user_id: string } | null, created_at: number, updated_at: number }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.memberships.update",
+      "shortPath": "memberships.update",
+      "description": "Change the role of an organization member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "public_user_data",
+            "optional": true,
+            "type": "{ user_id: string } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.organizations.create",
+      "shortPath": "organizations.create",
+      "description": "Create an organization with an optional founding member.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "max_allowed_memberships",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "members_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pending_invitations_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_allowed_memberships",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "missing_member_with_elevated_permissions",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "role_set_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.organizations.delete",
+      "shortPath": "organizations.delete",
+      "description": "Permanently delete an organization and remove its memberships and invitations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Read organization limits and its assigned role set.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include_members_count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_missing_member_with_elevated_permissions",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "members_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pending_invitations_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_allowed_memberships",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "missing_member_with_elevated_permissions",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "role_set_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "List organizations and optionally include member counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_members_count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_missing_member_with_elevated_permissions",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "name | +name | -name | created_at | +created_at | -created_at | members_count | +members_count | -members_count"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, slug: string, members_count?: number | null, pending_invitations_count?: number | null, max_allowed_memberships?: number | null, missing_member_with_elevated_permissions?: boolean | null, role_set_key?: string | null, created_at: number, updated_at: number }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.organizations.update",
+      "shortPath": "organizations.update",
+      "description": "Update the name, slug or membership limit.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "max_allowed_memberships",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "members_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "pending_invitations_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_allowed_memberships",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "missing_member_with_elevated_permissions",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "role_set_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.permissions.get",
+      "shortPath": "permissions.get",
+      "description": "Read a single organization permission by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permission_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.permissions.list",
+      "shortPath": "permissions.list",
+      "description": "Search the instance for organization permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, type: string }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Read a single organization role by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_role_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "is_creator_eligible",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "{ id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, type: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "Search the instance for organization roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, is_creator_eligible?: boolean | null, permissions: { id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, type: string }[] }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.roleSets.get",
+      "shortPath": "roleSets.get",
+      "description": "Read a single organization role set by ID or key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role_set_key_or_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updated_at",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "{ id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, members_count?: number | null, has_members?: boolean | null }[]"
+          },
+          {
+            "key": "default_role",
+            "optional": true,
+            "type": "{ id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, members_count?: number | null, has_members?: boolean | null } | null"
+          },
+          {
+            "key": "creator_role",
+            "optional": true,
+            "type": "{ id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, members_count?: number | null, has_members?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "clerk.api.roleSets.list",
+      "shortPath": "roleSets.list",
+      "description": "Search the instance for organization role sets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, type: string, roles: { id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, members_count?: number | null, has_members?: boolean | null }[], default_role?: { id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, members_count?: number | null, has_members?: boolean | null } | null, creator_role?: { id: string, name: string, key: string, description?: string | null, created_at: number, updated_at: number, members_count?: number | null, has_members?: boolean | null } | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "clerk.webhooks.organization.created",
+      "shortPath": "organization.created",
+      "description": "An organization was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "event"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "organization.created"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "instance_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ object: event, type: organization.created, timestamp: number, instance_id: string, data: { id: string } }",
+      "usageExample": "clerk({\n    webhookHooks: {\n        organization: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "clerk.webhooks.organization.deleted",
+      "shortPath": "organization.deleted",
+      "description": "An organization was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "event"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "organization.deleted"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "instance_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, deleted: true }"
+          }
+        ]
+      },
+      "responseType": "{ object: event, type: organization.deleted, timestamp: number, instance_id: string, data: { id: string, deleted: true } }",
+      "usageExample": "clerk({\n    webhookHooks: {\n        organization: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "clerk.webhooks.organization.updated",
+      "shortPath": "organization.updated",
+      "description": "An organization was updated.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "event"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "organization.updated"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "instance_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "responseType": "{ object: event, type: organization.updated, timestamp: number, instance_id: string, data: { id: string } }",
+      "usageExample": "clerk({\n    webhookHooks: {\n        organization: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "clerk.webhooks.organizationMembership.created",
+      "shortPath": "organizationMembership.created",
+      "description": "An organization membership was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "event"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "organizationMembership.created"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "instance_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, organization: { id: string }, role: string, public_user_data: { user_id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ object: event, type: organizationMembership.created, timestamp: number, instance_id: string, data: { id: string, organization: { id: string }, role: string, public_user_data: { user_id: string } } }",
+      "usageExample": "clerk({\n    webhookHooks: {\n        organizationMembership: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "clerk.webhooks.organizationMembership.deleted",
+      "shortPath": "organizationMembership.deleted",
+      "description": "An organization membership was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "event"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "organizationMembership.deleted"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "instance_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, organization: { id: string }, role: string, public_user_data: { user_id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ object: event, type: organizationMembership.deleted, timestamp: number, instance_id: string, data: { id: string, organization: { id: string }, role: string, public_user_data: { user_id: string } } }",
+      "usageExample": "clerk({\n    webhookHooks: {\n        organizationMembership: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "clerk.webhooks.organizationMembership.updated",
+      "shortPath": "organizationMembership.updated",
+      "description": "An organization membership was updated.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "event"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "organizationMembership.updated"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "instance_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, organization: { id: string }, role: string, public_user_data: { user_id: string } }"
+          }
+        ]
+      },
+      "responseType": "{ object: event, type: organizationMembership.updated, timestamp: number, instance_id: string, data: { id: string, organization: { id: string }, role: string, public_user_data: { user_id: string } } }",
+      "usageExample": "clerk({\n    webhookHooks: {\n        organizationMembership: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

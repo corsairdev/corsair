@@ -1,0 +1,194 @@
+displayName: Mastodon
+domain: mastodon.social
+category: social
+description: "Read Mastodon.social feeds, publish and schedule posts, manage bookmarks, notifications, relationships, filters and lists."
+recommendedAuth: oauth_2
+connect:
+  fields:
+    api_key: { label: Mastodon.social access token, needed_for: private reads and posting }
+  check:
+    op: accounts.verify
+overviewNote: |
+  This client targets [mastodon.social](https://mastodon.social) only. For your own account, create an application under Preferences → Development, grant the necessary scopes and use its access token. For other users choose `oauth_2`, register the redirect URI and supply the client ID and secret. The authorization flow uses S256 PKCE and requests `read write` by default. Set `scopes` to narrow access. The connection check needs `read:accounts`. Reauthorize a revoked token. This server does not issue refresh tokens.
+
+  Public reads work without a token where the server allows them. Use local IDs as strings, including for remote profiles. Start with `accounts.lookup`. In lists, pass `nextMaxId` as `max_id` for older rows. For newer rows use `previousMinId` or `previousSinceId` with the matching parameter. Search, directory and trends use offsets. Treat content and profile HTML as untrusted.
+
+  Use a stable `idempotencyKey` when publishing a post. To attach media, pass existing media IDs. Schedule a post at least five minutes ahead. Posting, voting and social actions can notify other accounts. Only automate interactions a user requested. The hosted account API does not expose server administrator webhooks. Poll notifications or home timelines using cursors.
+
+  See the [method reference](https://docs.joinmastodon.org/methods/) and [client guidelines](https://docs.joinmastodon.org/api/guidelines/).
+examples:
+  read:
+    path: accounts.lookup
+    title: "Find a profile by handle"
+    args: {"acct": "Mastodon"}
+  write:
+    path: lists.create
+    title: "Create a reading list"
+    args: {"data": {"title": "Photography"}}
+apiExamples:
+  accounts.verify:
+    args: {}
+  accounts.get:
+    args: {"id": "123"}
+  accounts.lookup:
+    args: {"acct": "Mastodon"}
+  accounts.search:
+    args: {"q": "Mastodon", "limit": 2}
+  accounts.relationships:
+    args: {"id": ["14715"]}
+  accounts.statuses:
+    args: {"id": "123", "limit": 2}
+  accounts.followers:
+    args: {"id": "123", "limit": 2}
+  accounts.following:
+    args: {"id": "123", "limit": 2}
+  accounts.follow:
+    args: {"id": "123", "data": {"reblogs": false}}
+  accounts.unfollow:
+    args: {"id": "123"}
+  accounts.block:
+    args: {"id": "123"}
+  accounts.unblock:
+    args: {"id": "123"}
+  accounts.mute:
+    args: {"id": "123", "data": {"duration": 3600}}
+  accounts.unmute:
+    args: {"id": "123"}
+  accounts.removeFromFollowers:
+    args: {"id": "123"}
+  accounts.muted:
+    args: {"limit": 2}
+  accounts.blocked:
+    args: {"limit": 2}
+  accounts.requests:
+    args: {"limit": 2}
+  accounts.authorizeRequest:
+    args: {"id": "123"}
+  accounts.rejectRequest:
+    args: {"id": "123"}
+  accounts.update:
+    args: {"data": {"display_name": "Alice"}}
+  search.all:
+    args: {"q": "photography", "limit": 2}
+  timelines.home:
+    args: {"limit": 2}
+  timelines.public:
+    args: {"limit": 2}
+  timelines.tag:
+    args: {"tag": "photography", "limit": 2}
+  timelines.list:
+    args: {"id": "123", "limit": 2}
+  timelines.favourites:
+    args: {"limit": 2}
+  timelines.bookmarks:
+    args: {"limit": 2}
+  statuses.get:
+    args: {"id": "123"}
+  statuses.context:
+    args: {"id": "123"}
+  statuses.history:
+    args: {"id": "123"}
+  statuses.source:
+    args: {"id": "123"}
+  statuses.boostedBy:
+    args: {"id": "123", "limit": 2}
+  statuses.favouritedBy:
+    args: {"id": "123", "limit": 2}
+  statuses.favourite:
+    args: {"id": "123"}
+  statuses.unfavourite:
+    args: {"id": "123"}
+  statuses.boost:
+    args: {"id": "123"}
+  statuses.unboost:
+    args: {"id": "123"}
+  statuses.bookmark:
+    args: {"id": "123"}
+  statuses.unbookmark:
+    args: {"id": "123"}
+  statuses.mute:
+    args: {"id": "123"}
+  statuses.unmute:
+    args: {"id": "123"}
+  statuses.pin:
+    args: {"id": "123"}
+  statuses.unpin:
+    args: {"id": "123"}
+  statuses.delete:
+    args: {"id": "123"}
+  statuses.create:
+    args: {"data": {"status": "Hello!", "visibility": "unlisted"}}
+  statuses.update:
+    args: {"id": "123", "data": {"status": "Correction"}}
+  scheduled.create:
+    args: {"data": {"status": "Hello!", "scheduled_at": "2032-01-01T00:00:00Z"}}
+  scheduled.list:
+    args: {"limit": 2}
+  scheduled.get:
+    args: {"id": "123"}
+  scheduled.reschedule:
+    args: {"id": "123", "data": {"scheduled_at": "2032-01-01T00:00:00Z"}}
+  scheduled.delete:
+    args: {"id": "123"}
+  polls.get:
+    args: {"id": "123"}
+  polls.vote:
+    args: {"id": "123", "data": {"choices": [0]}}
+  notifications.list:
+    args: {"limit": 2}
+  notifications.get:
+    args: {"id": "123"}
+  notifications.unread:
+    args: {"limit": 30}
+  notifications.dismiss:
+    args: {"id": "123"}
+  notifications.clear:
+    args: {}
+  lists.list:
+    args: {}
+  lists.get:
+    args: {"id": "123"}
+  lists.accounts:
+    args: {"id": "123", "limit": 2}
+  lists.create:
+    args: {"data": {"title": "Photography"}}
+  lists.update:
+    args: {"id": "123", "data": {"title": "Photography"}}
+  lists.addAccounts:
+    args: {"id": "123", "data": {"account_ids": ["14715"]}}
+  lists.removeAccounts:
+    args: {"id": "123", "data": {"account_ids": ["14715"]}}
+  lists.delete:
+    args: {"id": "123"}
+  filters.list:
+    args: {}
+  filters.get:
+    args: {"id": "123"}
+  filters.create:
+    args: {"data": {"title": "Spoilers", "context": ["home"], "keywords_attributes": [{"keyword": "spoiler"}]}}
+  filters.update:
+    args: {"id": "123", "data": {"title": "Spoilers", "context": ["home"], "keywords_attributes": [{"keyword": "spoiler"}]}}
+  filters.delete:
+    args: {"id": "123"}
+  tags.get:
+    args: {"tag": "photography"}
+  tags.follow:
+    args: {"tag": "photography"}
+  tags.unfollow:
+    args: {"tag": "photography"}
+  tags.followed:
+    args: {"limit": 2}
+  trends.tags:
+    args: {"limit": 2}
+  trends.statuses:
+    args: {"limit": 2}
+  trends.links:
+    args: {"limit": 2}
+  server.instance:
+    args: {}
+  server.rules:
+    args: {}
+  server.emojis:
+    args: {}
+  server.directory:
+    args: {"limit": 2}

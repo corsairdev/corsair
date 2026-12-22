@@ -346,12 +346,23 @@ const EventTypesUpdateInputSchema = z.object({
 });
 
 const EventTypesUpdateAvailabilityInputSchema = z.object({
+	// The event type's uuid, or its full URI.
 	uuid: z.string(),
 	rules: z
 		.array(
 			z.object({
-				type: z.string(),
-				wday: z.string().optional(),
+				type: z.enum(['wday', 'date']),
+				wday: z
+					.enum([
+						'sunday',
+						'monday',
+						'tuesday',
+						'wednesday',
+						'thursday',
+						'friday',
+						'saturday',
+					])
+					.optional(),
 				date: z.string().optional(),
 				intervals: z.array(
 					z.object({
@@ -363,6 +374,11 @@ const EventTypesUpdateAvailabilityInputSchema = z.object({
 		)
 		.optional(),
 	timezone: z.string().optional(),
+	// URI of a user availability schedule to use instead of custom rules.
+	user_availability_schedule: z.string().optional(),
+	// URI of the host whose availability this is.
+	user: z.string().optional(),
+	availability_setting: z.literal('host').optional(),
 });
 
 const EventTypesListAvailableTimesInputSchema = z.object({
@@ -395,16 +411,38 @@ const InviteesListInputSchema = z.object({
 });
 
 const InviteesCreateInputSchema = z.object({
-	event_type_uuid: z.string(),
-	email: z.string(),
-	name: z.string().optional(),
-	timezone: z.string().optional(),
-	additional_guests: z
-		.array(
-			z.object({
-				email: z.string(),
-			}),
-		)
+	// Event type URI, e.g. https://api.calendly.com/event_types/<uuid>.
+	event_type: z.string(),
+	// Start of the booked slot, ISO 8601 in UTC.
+	start_time: z.string(),
+	invitee: z.object({
+		email: z.string(),
+		timezone: z.string(),
+		name: z.string().optional(),
+		first_name: z.string().optional(),
+		last_name: z.string().optional(),
+		text_reminder_number: z.string().optional(),
+	}),
+	// Must match a location on the event type; leave out for round robin.
+	location: z
+		.object({
+			kind: z.string(),
+			location: z.string().optional(),
+		})
+		.loose()
+		.optional(),
+	// Guest emails, at most 10.
+	event_guests: z.array(z.string()).max(10).optional(),
+	tracking: z
+		.object({
+			utm_campaign: z.string().nullable(),
+			utm_source: z.string().nullable(),
+			utm_medium: z.string().nullable(),
+			utm_content: z.string().nullable(),
+			utm_term: z.string().nullable(),
+			salesforce_uuid: z.string().nullable(),
+		})
+		.partial()
 		.optional(),
 	questions_and_answers: z
 		.array(
@@ -583,6 +621,10 @@ const WebhookSubscriptionsCreateInputSchema = z.object({
 	organization: z.string(),
 	scope: z.string(),
 	user: z.string().optional(),
+	group: z.string().optional(),
+	// Calendly signs deliveries with this key (Calendly-Webhook-Signature).
+	signing_key: z.string().optional(),
+	// Old name for signing_key, still accepted and sent as signing_key.
 	signature_secret: z.string().optional(),
 });
 
@@ -616,6 +658,8 @@ const ActivityLogListInputSchema = z.object({
 const ActivityLogListOutgoingCommunicationsInputSchema = z.object({
 	organization: z.string(),
 	count: z.number().optional(),
+	min_created_at: z.string().optional(),
+	max_created_at: z.string().optional(),
 	page_token: z.string().optional(),
 });
 
@@ -674,11 +718,19 @@ const EventTypesUpdateResponseSchema = z.object({
 const EventTypesUpdateAvailabilityResponseSchema = z.object({
 	resource: z
 		.object({
-			uri: z.string(),
-			user: z.string(),
-			timezone: z.string(),
-			// Availability rule objects vary in shape by type (wday, date, etc.); structure is not stable in the public API
-			rules: z.array(z.record(z.string(), z.unknown())).optional(),
+			event_type: z.string().optional(),
+			availability_setting: z.string().optional(),
+			availability_rule: z
+				.object({
+					uri: z.string().optional(),
+					name: z.string().optional(),
+					user: z.string().optional(),
+					timezone: z.string().optional(),
+					// Rule objects vary in shape by type (wday, date).
+					rules: z.array(z.record(z.string(), z.unknown())).optional(),
+				})
+				.loose()
+				.optional(),
 		})
 		.loose(),
 });
@@ -793,6 +845,7 @@ const UsersListMeetingLocationsResponseSchema = z.object({
 		z
 			.object({
 				kind: z.string(),
+				connected: z.boolean().optional(),
 				additional_info: z.string().optional(),
 				location: z.string().optional(),
 			})
@@ -1002,6 +1055,7 @@ const ActivityLogListOutgoingCommunicationsResponseSchema = z.object({
 			.loose(),
 	),
 	pagination: PaginationSchema,
+	total_count: z.number().optional(),
 });
 
 // ── Input/Output Schema Maps ──────────────────────────────────────────────────

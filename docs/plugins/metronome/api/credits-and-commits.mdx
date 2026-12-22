@@ -1,0 +1,2233 @@
+---
+title: "Metronome API: Credits And Commits"
+sidebarTitle: "Credits And Commits"
+description: "Metronome API reference for Credits And Commits: 18 `metronome.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metronome API reference](/plugins/metronome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addManualBalanceLedgerEntryV1
+
+`creditsAndCommits.addManualBalanceLedgerEntryV1`
+
+Add a manual balance entry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.addManualBalanceLedgerEntryV1({
+	'Idempotency-Key': 'sample',
+	body: {
+		customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+		id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+		segment_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+		amount: 1,
+		reason: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  contract_id?: string,
+  id: string,
+  segment_id: string,
+  amount: number,
+  per_group_amounts?: Record<string, number>,
+  reason: string,
+  timestamp?: string,
+  uniqueness_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## archiveCommitV2
+
+`creditsAndCommits.archiveCommitV2`
+
+Archive a commit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.archiveCommitV2({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', commit_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  commit_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archiveCreditV2
+
+`creditsAndCommits.archiveCreditV2`
+
+Archive a credit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.archiveCreditV2({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', credit_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  credit_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomerCommitV1
+
+`creditsAndCommits.createCustomerCommitV1`
+
+Create a commit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.createCustomerCommitV1({
+	'Idempotency-Key': 'sample',
+	body: {
+		customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+		type: 'PREPAID',
+		priority: 1,
+		product_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+		access_schedule: {
+			schedule_items: [{ amount: 1, starting_at: '2026-01-01T00:00:00Z', ending_before: '2026-01-01T00:00:00Z' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  type: PREPAID | prepaid | POSTPAID | postpaid,
+  rate_type?: COMMIT_RATE | commit_rate | LIST_RATE | list_rate,
+  name?: string,
+  description?: string,
+  priority: number,
+  product_id: string,
+  access_schedule: {
+    access_type?: SPEND | spend | QUANTITY | quantity,
+    credit_type_id?: string,
+    schedule_items: {
+      amount: number,
+      starting_at: string,
+      ending_before: string
+    }[]
+  },
+  invoice_schedule?: {
+    quantity_to_fiat_conversion_rate?: number,
+    credit_type_id?: string,
+    schedule_items?: {
+      unit_price?: number,
+      quantity?: number,
+      amount?: number,
+      timestamp: string
+    }[],
+    recurring_schedule?: {
+      starting_at: string,
+      ending_before: string,
+      frequency: MONTHLY | monthly | QUARTERLY | quarterly | SEMI_ANNUAL | semi_annual | ANNUAL | annual,
+      unit_price?: number,
+      quantity?: number,
+      amount?: number,
+      amount_distribution: DIVIDED | divided | DIVIDED_ROUNDED | divided_rounded | EACH | each
+    },
+    do_not_invoice?: boolean
+  },
+  invoice_contract_id?: string,
+  applicable_product_ids?: string[],
+  applicable_product_tags?: string[],
+  applicable_contract_ids?: string[],
+  specifiers?: {
+    product_id?: string,
+    product_tags?: string[],
+    pricing_group_values?: Record<string, string>,
+    presentation_group_values?: Record<string, string>,
+    exclude?: {
+      product_tags?: string[]
+    }[]
+  }[],
+  netsuite_sales_order_id?: string,
+  salesforce_opportunity_id?: string,
+  custom_fields?: Record<string, string>,
+  uniqueness_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomerCreditV1
+
+`creditsAndCommits.createCustomerCreditV1`
+
+Create a credit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.createCustomerCreditV1({
+	'Idempotency-Key': 'sample',
+	body: {
+		customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+		priority: 1,
+		product_id: 'aceb1045-b648-41ff-a953-ac3717f197c1',
+		access_schedule: {
+			schedule_items: [{ amount: 1, starting_at: '2026-01-01T00:00:00Z', ending_before: '2026-01-01T00:00:00Z' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  name?: string,
+  description?: string,
+  priority: number,
+  product_id: string,
+  access_schedule: {
+    access_type?: SPEND | spend | QUANTITY | quantity,
+    credit_type_id?: string,
+    schedule_items: {
+      amount: number,
+      starting_at: string,
+      ending_before: string
+    }[]
+  },
+  applicable_product_ids?: string[],
+  applicable_product_tags?: string[],
+  specifiers?: {
+    product_id?: string,
+    product_tags?: string[],
+    pricing_group_values?: Record<string, string>,
+    presentation_group_values?: Record<string, string>,
+    exclude?: {
+      product_tags?: string[]
+    }[]
+  }[],
+  applicable_contract_ids?: string[],
+  netsuite_sales_order_id?: string,
+  salesforce_opportunity_id?: string,
+  custom_fields?: Record<string, string>,
+  rate_type?: COMMIT_RATE | commit_rate | LIST_RATE | list_rate,
+  uniqueness_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableCommitTrueupV1
+
+`creditsAndCommits.disableCommitTrueupV1`
+
+Disable trueup for commit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.disableCommitTrueupV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', commit_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', contract_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  commit_id: string,
+  contract_id: string,
+  amendment_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editCommitV2
+
+`creditsAndCommits.editCommitV2`
+
+Edit a commit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.editCommitV2({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', commit_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  commit_id: string,
+  name?: string,
+  description?: string,
+  access_schedule?: {
+    add_schedule_items?: {
+      amount: number,
+      starting_at: string,
+      ending_before: string
+    }[],
+    update_schedule_items?: {
+      id: string,
+      amount?: number,
+      starting_at?: string,
+      ending_before?: string
+    }[],
+    remove_schedule_items?: {
+      id: string
+    }[]
+  },
+  invoice_schedule?: {
+    quantity_to_fiat_conversion_rate?: number,
+    add_schedule_items?: {
+      timestamp: string,
+      amount?: number,
+      quantity?: number,
+      unit_price?: number
+    }[],
+    update_schedule_items?: {
+      id: string,
+      timestamp?: string,
+      amount?: number,
+      quantity?: number,
+      unit_price?: number
+    }[],
+    remove_schedule_items?: {
+      id: string
+    }[]
+  },
+  invoice_contract_id?: string,
+  applicable_product_ids?: string[] | null,
+  applicable_product_tags?: string[] | null,
+  applicable_contract_ids?: string[] | null,
+  specifiers?: {
+    product_id?: string,
+    product_tags?: string[],
+    pricing_group_values?: Record<string, string>,
+    presentation_group_values?: Record<string, string>,
+    exclude?: {
+      product_tags?: string[]
+    }[]
+  }[] | null,
+  product_id?: string,
+  priority?: number | null,
+  rate_type?: LIST_RATE | list_rate | COMMIT_RATE | commit_rate,
+  hierarchy_configuration?: {
+    child_access: {
+      type: ALL | all
+    } | {
+      type: NONE | none
+    } | {
+      type: CONTRACT_IDS | contract_ids,
+      contract_ids: string[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editCreditV2
+
+`creditsAndCommits.editCreditV2`
+
+Edit a credit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.editCreditV2({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', credit_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  credit_id: string,
+  name?: string,
+  description?: string,
+  access_schedule?: {
+    add_schedule_items?: {
+      amount: number,
+      starting_at: string,
+      ending_before: string
+    }[],
+    update_schedule_items?: {
+      id: string,
+      amount?: number,
+      starting_at?: string,
+      ending_before?: string
+    }[],
+    remove_schedule_items?: {
+      id: string
+    }[]
+  },
+  applicable_product_ids?: string[] | null,
+  applicable_product_tags?: string[] | null,
+  applicable_contract_ids?: string[] | null,
+  specifiers?: {
+    product_id?: string,
+    product_tags?: string[],
+    pricing_group_values?: Record<string, string>,
+    presentation_group_values?: Record<string, string>,
+    exclude?: {
+      product_tags?: string[]
+    }[]
+  }[] | null,
+  product_id?: string,
+  priority?: number | null,
+  rate_type?: LIST_RATE | list_rate | COMMIT_RATE | commit_rate,
+  hierarchy_configuration?: {
+    child_access: {
+      type: ALL | all
+    } | {
+      type: NONE | none
+    } | {
+      type: CONTRACT_IDS | contract_ids,
+      contract_ids: string[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetBalanceV1
+
+`creditsAndCommits.getNetBalanceV1`
+
+Get the net balance of a customer
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.getNetBalanceV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  credit_type_id?: string,
+  access_type?: SPEND | spend | QUANTITY | quantity,
+  filters?: {
+    balance_types?: (PREPAID_COMMIT | POSTPAID_COMMIT | CREDIT)[],
+    ids?: string[],
+    custom_fields?: Record<string, string>
+  }[],
+  invoice_inclusion_mode?: FINALIZED | FINALIZED_AND_DRAFT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance: number,
+  credit_type_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomerBalancesV1
+
+`creditsAndCommits.listCustomerBalancesV1`
+
+List balances
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.listCustomerBalancesV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  id?: string,
+  access_type?: SPEND | spend | QUANTITY | quantity,
+  covering_date?: string,
+  starting_at?: string,
+  effective_before?: string,
+  include_contract_balances?: boolean,
+  include_archived?: boolean,
+  include_ledgers?: boolean,
+  include_balance?: boolean,
+  next_page?: string,
+  limit?: number,
+  exclude_zero_balances?: boolean,
+  webhook_notification_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id: string,
+    contract?: {
+      id: string
+    } | null,
+    type: PREPAID | POSTPAID,
+    rate_type?: COMMIT_RATE | LIST_RATE | null,
+    name?: string | null,
+    priority?: number | null,
+    cost_basis?: number | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_schedule?: {
+      access_type?: SPEND | QUANTITY | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null,
+      schedule_items: {
+        id: string,
+        amount: number,
+        starting_at: string,
+        ending_before: string
+      }[]
+    } | null,
+    invoice_schedule?: {
+      quantity_to_fiat_conversion_rate?: number | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null,
+      schedule_items?: {
+        id: string,
+        invoice_id?: string | null | null,
+        amount: number,
+        unit_price: number,
+        quantity: number,
+        timestamp: string
+      }[] | null,
+      do_not_invoice?: boolean | null
+    } | null,
+    invoice_contract?: {
+      id: string
+    } | null,
+    recurring_commit_id?: string | null,
+    subscription_config?: {
+      subscription_id?: string | null,
+      allocation?: INDIVIDUAL | POOLED | null,
+      apply_seat_increase_config?: {
+        is_prorated: boolean
+      } | null,
+      access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+    } | null,
+    rolled_over_from?: {
+      commit_id: string,
+      contract_id: string
+    } | null,
+    description?: string | null,
+    rollover_fraction?: number | null,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    applicable_contract_ids?: string[] | null,
+    netsuite_sales_order_id?: string | null,
+    amount?: number | null,
+    salesforce_opportunity_id?: string | null,
+    ledger?: (
+      {
+        type: PREPAID_COMMIT_SEGMENT_START,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: PREPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: PREPAID_COMMIT_ROLLOVER,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        new_contract_id: string
+      } | {
+        type: PREPAID_COMMIT_EXPIRATION,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: PREPAID_COMMIT_CANCELED,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: PREPAID_COMMIT_CREDITED,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: PREPAID_COMMIT_SEAT_BASED_ADJUSTMENT,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: POSTPAID_COMMIT_INITIAL_BALANCE,
+        timestamp: string,
+        amount: number
+      } | {
+        type: POSTPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: POSTPAID_COMMIT_ROLLOVER,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        new_contract_id: string
+      } | {
+        type: POSTPAID_COMMIT_TRUEUP,
+        timestamp: string,
+        amount: number,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: PREPAID_COMMIT_MANUAL,
+        timestamp: string,
+        amount: number,
+        reason: string
+      } | {
+        type: POSTPAID_COMMIT_MANUAL,
+        timestamp: string,
+        amount: number,
+        reason: string
+      } | {
+        type: POSTPAID_COMMIT_EXPIRATION,
+        timestamp: string,
+        amount: number
+      }
+    )[] | null,
+    balance?: number | null,
+    uniqueness_key?: string | null,
+    archived_at?: string | null,
+    hierarchy_configuration?: {
+      child_access: {
+        type: ALL | all
+      } | {
+        type: NONE | none
+      } | {
+        type: CONTRACT_IDS | contract_ids,
+        contract_ids: string[]
+      }
+    } | null,
+    spend_tracker_attributes?: {
+      counts_as_discounted: boolean
+    } | null,
+    created_at: string,
+    created_by?: string | null
+  } | {
+    id: string,
+    contract?: {
+      id: string
+    } | null,
+    type: CREDIT,
+    name?: string | null,
+    priority?: number | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_schedule?: {
+      access_type?: SPEND | QUANTITY | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null,
+      schedule_items: {
+        id: string,
+        amount: number,
+        starting_at: string,
+        ending_before: string
+      }[]
+    } | null,
+    description?: string | null,
+    recurring_credit_id?: string | null,
+    subscription_config?: {
+      subscription_id?: string | null,
+      allocation?: INDIVIDUAL | POOLED | null,
+      apply_seat_increase_config?: {
+        is_prorated: boolean
+      } | null,
+      access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+    } | null,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    applicable_contract_ids?: string[] | null,
+    netsuite_sales_order_id?: string | null,
+    salesforce_opportunity_id?: string | null,
+    ledger?: (
+      {
+        type: CREDIT_SEGMENT_START,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: CREDIT_AUTOMATED_INVOICE_DEDUCTION,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: CREDIT_EXPIRATION,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: CREDIT_CANCELED,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: CREDIT_CREDITED,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: CREDIT_MANUAL,
+        timestamp: string,
+        amount: number,
+        reason: string
+      } | {
+        type: CREDIT_SEAT_BASED_ADJUSTMENT,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: CREDIT_ROLLOVER,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        new_contract_id: string
+      }
+    )[] | null,
+    balance?: number | null,
+    rate_type?: COMMIT_RATE | LIST_RATE | null,
+    uniqueness_key?: string | null,
+    hierarchy_configuration?: {
+      child_access: {
+        type: ALL | all
+      } | {
+        type: NONE | none
+      } | {
+        type: CONTRACT_IDS | contract_ids,
+        contract_ids: string[]
+      }
+    } | null,
+    rolled_over_from?: {
+      credit_id: string,
+      contract_id: string
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomerCommitsV1
+
+`creditsAndCommits.listCustomerCommitsV1`
+
+List commits
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.listCustomerCommitsV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  commit_id?: string,
+  access_type?: SPEND | spend | QUANTITY | quantity,
+  covering_date?: string,
+  starting_at?: string,
+  effective_before?: string,
+  include_contract_commits?: boolean,
+  include_archived?: boolean,
+  include_ledgers?: boolean,
+  include_balance?: boolean,
+  next_page?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  contract?: {
+    id: string
+  } | null,
+  type: PREPAID | POSTPAID,
+  rate_type?: COMMIT_RATE | LIST_RATE | null,
+  name?: string | null,
+  priority?: number | null,
+  cost_basis?: number | null,
+  product: {
+    id: string,
+    name: string
+  },
+  access_schedule?: {
+    access_type?: SPEND | QUANTITY | null,
+    credit_type?: {
+      name: string,
+      id: string
+    } | null,
+    schedule_items: {
+      id: string,
+      amount: number,
+      starting_at: string,
+      ending_before: string
+    }[]
+  } | null,
+  invoice_schedule?: {
+    quantity_to_fiat_conversion_rate?: number | null,
+    credit_type?: {
+      name: string,
+      id: string
+    } | null,
+    schedule_items?: {
+      id: string,
+      invoice_id?: string | null | null,
+      amount: number,
+      unit_price: number,
+      quantity: number,
+      timestamp: string
+    }[] | null,
+    do_not_invoice?: boolean | null
+  } | null,
+  invoice_contract?: {
+    id: string
+  } | null,
+  recurring_commit_id?: string | null,
+  subscription_config?: {
+    subscription_id?: string | null,
+    allocation?: INDIVIDUAL | POOLED | null,
+    apply_seat_increase_config?: {
+      is_prorated: boolean
+    } | null,
+    access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+  } | null,
+  rolled_over_from?: {
+    commit_id: string,
+    contract_id: string
+  } | null,
+  description?: string | null,
+  rollover_fraction?: number | null,
+  applicable_product_ids?: string[] | null,
+  applicable_product_tags?: string[] | null,
+  specifiers?: {
+    product_id?: string | null,
+    product_tags?: string[] | null,
+    pricing_group_values?: Record<string, string> | null,
+    presentation_group_values?: Record<string, string> | null,
+    exclude?: {
+      product_tags?: string[] | null
+    }[] | null
+  }[] | null,
+  applicable_contract_ids?: string[] | null,
+  netsuite_sales_order_id?: string | null,
+  amount?: number | null,
+  salesforce_opportunity_id?: string | null,
+  ledger?: (
+    {
+      type: PREPAID_COMMIT_SEGMENT_START,
+      timestamp: string,
+      amount: number,
+      segment_id: string
+    } | {
+      type: PREPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      invoice_id: string,
+      contract_id?: string | null
+    } | {
+      type: PREPAID_COMMIT_ROLLOVER,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      new_contract_id: string
+    } | {
+      type: PREPAID_COMMIT_EXPIRATION,
+      timestamp: string,
+      amount: number,
+      segment_id: string
+    } | {
+      type: PREPAID_COMMIT_CANCELED,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      invoice_id: string,
+      contract_id?: string | null
+    } | {
+      type: PREPAID_COMMIT_CREDITED,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      invoice_id: string,
+      contract_id?: string | null
+    } | {
+      type: PREPAID_COMMIT_SEAT_BASED_ADJUSTMENT,
+      timestamp: string,
+      amount: number,
+      segment_id: string
+    } | {
+      type: POSTPAID_COMMIT_INITIAL_BALANCE,
+      timestamp: string,
+      amount: number
+    } | {
+      type: POSTPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      invoice_id: string,
+      contract_id?: string | null
+    } | {
+      type: POSTPAID_COMMIT_ROLLOVER,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      new_contract_id: string
+    } | {
+      type: POSTPAID_COMMIT_TRUEUP,
+      timestamp: string,
+      amount: number,
+      invoice_id: string,
+      contract_id?: string | null
+    } | {
+      type: PREPAID_COMMIT_MANUAL,
+      timestamp: string,
+      amount: number,
+      reason: string
+    } | {
+      type: POSTPAID_COMMIT_MANUAL,
+      timestamp: string,
+      amount: number,
+      reason: string
+    } | {
+      type: POSTPAID_COMMIT_EXPIRATION,
+      timestamp: string,
+      amount: number
+    }
+  )[] | null,
+  balance?: number | null,
+  uniqueness_key?: string | null,
+  archived_at?: string | null,
+  hierarchy_configuration?: {
+    child_access: {
+      type: ALL | all
+    } | {
+      type: NONE | none
+    } | {
+      type: CONTRACT_IDS | contract_ids,
+      contract_ids: string[]
+    }
+  } | null,
+  spend_tracker_attributes?: {
+    counts_as_discounted: boolean
+  } | null,
+  created_at: string,
+  created_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomerCreditsV1
+
+`creditsAndCommits.listCustomerCreditsV1`
+
+List credits
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.listCustomerCreditsV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  credit_id?: string,
+  covering_date?: string,
+  starting_at?: string,
+  effective_before?: string,
+  include_contract_credits?: boolean,
+  include_archived?: boolean,
+  include_ledgers?: boolean,
+  include_balance?: boolean,
+  next_page?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  contract?: {
+    id: string
+  } | null,
+  type: CREDIT,
+  name?: string | null,
+  priority?: number | null,
+  product: {
+    id: string,
+    name: string
+  },
+  access_schedule?: {
+    access_type?: SPEND | QUANTITY | null,
+    credit_type?: {
+      name: string,
+      id: string
+    } | null,
+    schedule_items: {
+      id: string,
+      amount: number,
+      starting_at: string,
+      ending_before: string
+    }[]
+  } | null,
+  description?: string | null,
+  recurring_credit_id?: string | null,
+  subscription_config?: {
+    subscription_id?: string | null,
+    allocation?: INDIVIDUAL | POOLED | null,
+    apply_seat_increase_config?: {
+      is_prorated: boolean
+    } | null,
+    access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+  } | null,
+  applicable_product_ids?: string[] | null,
+  applicable_product_tags?: string[] | null,
+  specifiers?: {
+    product_id?: string | null,
+    product_tags?: string[] | null,
+    pricing_group_values?: Record<string, string> | null,
+    presentation_group_values?: Record<string, string> | null,
+    exclude?: {
+      product_tags?: string[] | null
+    }[] | null
+  }[] | null,
+  applicable_contract_ids?: string[] | null,
+  netsuite_sales_order_id?: string | null,
+  salesforce_opportunity_id?: string | null,
+  ledger?: (
+    {
+      type: CREDIT_SEGMENT_START,
+      timestamp: string,
+      amount: number,
+      segment_id: string
+    } | {
+      type: CREDIT_AUTOMATED_INVOICE_DEDUCTION,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      invoice_id: string,
+      contract_id?: string | null
+    } | {
+      type: CREDIT_EXPIRATION,
+      timestamp: string,
+      amount: number,
+      segment_id: string
+    } | {
+      type: CREDIT_CANCELED,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      invoice_id: string,
+      contract_id?: string | null
+    } | {
+      type: CREDIT_CREDITED,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      invoice_id: string,
+      contract_id?: string | null
+    } | {
+      type: CREDIT_MANUAL,
+      timestamp: string,
+      amount: number,
+      reason: string
+    } | {
+      type: CREDIT_SEAT_BASED_ADJUSTMENT,
+      timestamp: string,
+      amount: number,
+      segment_id: string
+    } | {
+      type: CREDIT_ROLLOVER,
+      timestamp: string,
+      amount: number,
+      segment_id: string,
+      new_contract_id: string
+    }
+  )[] | null,
+  balance?: number | null,
+  rate_type?: COMMIT_RATE | LIST_RATE | null,
+  uniqueness_key?: string | null,
+  hierarchy_configuration?: {
+    child_access: {
+      type: ALL | all
+    } | {
+      type: NONE | none
+    } | {
+      type: CONTRACT_IDS | contract_ids,
+      contract_ids: string[]
+    }
+  } | null,
+  rolled_over_from?: {
+    credit_id: string,
+    contract_id: string
+  } | null,
+  created_at?: string | null,
+  created_by?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistoricalBalancesV1
+
+`creditsAndCommits.listHistoricalBalancesV1`
+
+List historical balances
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.listHistoricalBalancesV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  contract_id?: string,
+  id?: string,
+  covering_date?: string,
+  starting_at?: string,
+  effective_before?: string,
+  moved_to_history_after?: string,
+  moved_to_history_before?: string,
+  include_ledgers?: boolean,
+  next_page?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id: string,
+    contract?: {
+      id: string
+    } | null,
+    type: PREPAID | POSTPAID,
+    rate_type?: COMMIT_RATE | LIST_RATE | null,
+    name?: string | null,
+    priority?: number | null,
+    cost_basis?: number | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_schedule?: {
+      access_type?: SPEND | QUANTITY | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null,
+      schedule_items: {
+        id: string,
+        amount: number,
+        starting_at: string,
+        ending_before: string
+      }[]
+    } | null,
+    invoice_schedule?: {
+      quantity_to_fiat_conversion_rate?: number | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null,
+      schedule_items?: {
+        id: string,
+        invoice_id?: string | null | null,
+        amount: number,
+        unit_price: number,
+        quantity: number,
+        timestamp: string
+      }[] | null,
+      do_not_invoice?: boolean | null
+    } | null,
+    invoice_contract?: {
+      id: string
+    } | null,
+    recurring_commit_id?: string | null,
+    subscription_config?: {
+      subscription_id?: string | null,
+      allocation?: INDIVIDUAL | POOLED | null,
+      apply_seat_increase_config?: {
+        is_prorated: boolean
+      } | null,
+      access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+    } | null,
+    rolled_over_from?: {
+      commit_id: string,
+      contract_id: string
+    } | null,
+    description?: string | null,
+    rollover_fraction?: number | null,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    applicable_contract_ids?: string[] | null,
+    netsuite_sales_order_id?: string | null,
+    amount?: number | null,
+    salesforce_opportunity_id?: string | null,
+    ledger?: (
+      {
+        type: PREPAID_COMMIT_SEGMENT_START,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: PREPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: PREPAID_COMMIT_ROLLOVER,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        new_contract_id: string
+      } | {
+        type: PREPAID_COMMIT_EXPIRATION,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: PREPAID_COMMIT_CANCELED,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: PREPAID_COMMIT_CREDITED,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: PREPAID_COMMIT_SEAT_BASED_ADJUSTMENT,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: POSTPAID_COMMIT_INITIAL_BALANCE,
+        timestamp: string,
+        amount: number
+      } | {
+        type: POSTPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: POSTPAID_COMMIT_ROLLOVER,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        new_contract_id: string
+      } | {
+        type: POSTPAID_COMMIT_TRUEUP,
+        timestamp: string,
+        amount: number,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: PREPAID_COMMIT_MANUAL,
+        timestamp: string,
+        amount: number,
+        reason: string
+      } | {
+        type: POSTPAID_COMMIT_MANUAL,
+        timestamp: string,
+        amount: number,
+        reason: string
+      } | {
+        type: POSTPAID_COMMIT_EXPIRATION,
+        timestamp: string,
+        amount: number
+      }
+    )[] | null,
+    balance: number,
+    uniqueness_key?: string | null,
+    archived_at?: string | null,
+    hierarchy_configuration?: {
+      child_access: {
+        type: ALL | all
+      } | {
+        type: NONE | none
+      } | {
+        type: CONTRACT_IDS | contract_ids,
+        contract_ids: string[]
+      }
+    } | null,
+    spend_tracker_attributes?: {
+      counts_as_discounted: boolean
+    } | null,
+    created_at: string,
+    created_by?: string | null,
+    moved_to_history_at: string
+  } | {
+    id: string,
+    contract?: {
+      id: string
+    } | null,
+    type: CREDIT,
+    name?: string | null,
+    priority?: number | null,
+    product: {
+      id: string,
+      name: string
+    },
+    access_schedule?: {
+      access_type?: SPEND | QUANTITY | null,
+      credit_type?: {
+        name: string,
+        id: string
+      } | null,
+      schedule_items: {
+        id: string,
+        amount: number,
+        starting_at: string,
+        ending_before: string
+      }[]
+    } | null,
+    description?: string | null,
+    recurring_credit_id?: string | null,
+    subscription_config?: {
+      subscription_id?: string | null,
+      allocation?: INDIVIDUAL | POOLED | null,
+      apply_seat_increase_config?: {
+        is_prorated: boolean
+      } | null,
+      access_policy?: BILLING_PERIOD_PAID | INITIAL_BILLING_PERIOD_PAID_ONLY | null
+    } | null,
+    applicable_product_ids?: string[] | null,
+    applicable_product_tags?: string[] | null,
+    specifiers?: {
+      product_id?: string | null,
+      product_tags?: string[] | null,
+      pricing_group_values?: Record<string, string> | null,
+      presentation_group_values?: Record<string, string> | null,
+      exclude?: {
+        product_tags?: string[] | null
+      }[] | null
+    }[] | null,
+    applicable_contract_ids?: string[] | null,
+    netsuite_sales_order_id?: string | null,
+    salesforce_opportunity_id?: string | null,
+    ledger?: (
+      {
+        type: CREDIT_SEGMENT_START,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: CREDIT_AUTOMATED_INVOICE_DEDUCTION,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: CREDIT_EXPIRATION,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: CREDIT_CANCELED,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: CREDIT_CREDITED,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        invoice_id: string,
+        contract_id?: string | null
+      } | {
+        type: CREDIT_MANUAL,
+        timestamp: string,
+        amount: number,
+        reason: string
+      } | {
+        type: CREDIT_SEAT_BASED_ADJUSTMENT,
+        timestamp: string,
+        amount: number,
+        segment_id: string
+      } | {
+        type: CREDIT_ROLLOVER,
+        timestamp: string,
+        amount: number,
+        segment_id: string,
+        new_contract_id: string
+      }
+    )[] | null,
+    balance: number,
+    rate_type?: COMMIT_RATE | LIST_RATE | null,
+    uniqueness_key?: string | null,
+    hierarchy_configuration?: {
+      child_access: {
+        type: ALL | all
+      } | {
+        type: NONE | none
+      } | {
+        type: CONTRACT_IDS | contract_ids,
+        contract_ids: string[]
+      }
+    } | null,
+    rolled_over_from?: {
+      credit_id: string,
+      contract_id: string
+    } | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    moved_to_history_at: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSeatBalancesV1
+
+`creditsAndCommits.listSeatBalancesV1`
+
+List seat balances
+
+**Risk:** `read`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.listSeatBalancesV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', contract_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  contract_id: string,
+  subscription_ids?: string[],
+  seat_ids?: string[],
+  skip_missing_seat_ids?: boolean,
+  include_credits_and_commits?: boolean,
+  include_ledgers?: boolean,
+  starting_at?: string,
+  effective_before?: string,
+  covering_date?: string,
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  seat_id: string,
+  balances: {
+    access_type?: SPEND | QUANTITY | null,
+    credit_type_id: string,
+    balance: number,
+    starting_balance: number
+  }[],
+  commits?: {
+    id: string,
+    access_type?: SPEND | QUANTITY | null,
+    credit_type_id?: string | null,
+    balance: number,
+    start_date: string,
+    end_date?: string | null | null,
+    ledger_entries?: {
+      type: PREPAID_COMMIT_SEGMENT_START | PREPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION | PREPAID_COMMIT_ROLLOVER | PREPAID_COMMIT_EXPIRATION | PREPAID_COMMIT_CANCELED | PREPAID_COMMIT_CREDITED | PREPAID_COMMIT_MANUAL | PREPAID_COMMIT_SEAT_BASED_ADJUSTMENT,
+      amount: number,
+      timestamp: string
+    }[] | null
+  }[] | null | null,
+  credits?: {
+    id: string,
+    access_type?: SPEND | QUANTITY | null,
+    credit_type_id?: string | null,
+    balance: number,
+    start_date: string,
+    end_date?: string | null | null,
+    ledger_entries?: {
+      type: CREDIT_SEGMENT_START | CREDIT_AUTOMATED_INVOICE_DEDUCTION | CREDIT_EXPIRATION | CREDIT_CANCELED | CREDIT_CREDITED | CREDIT_MANUAL | CREDIT_SEAT_BASED_ADJUSTMENT | CREDIT_ROLLOVER,
+      amount: number,
+      timestamp: string
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  seats_included: number,
+  seats_available_for_next_page: number,
+  next_page?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveToHistoryV2
+
+`creditsAndCommits.moveToHistoryV2`
+
+Move commits and credits to historical
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.moveToHistoryV2({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', contract_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  contract_id: string,
+  commit_ids?: string[],
+  credit_ids?: string[],
+  dry_run?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  historical_count: number,
+  historical_commit_ids: string[],
+  historical_credit_ids: string[],
+  skipped_commit_reasons: {
+    commit_id: string,
+    reason: string
+  }[],
+  skipped_credit_reasons: {
+    credit_id: string,
+    reason: string
+  }[],
+  skipped_count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releaseExternalPaymentGateThresholdCommitV1
+
+`creditsAndCommits.releaseExternalPaymentGateThresholdCommitV1`
+
+Release external payment gate threshold commit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.releaseExternalPaymentGateThresholdCommitV1({
+	'Idempotency-Key': 'sample',
+	body: { workflow_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', outcome: 'paid' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  workflow_id: string,
+  outcome: paid | PAID | failed | FAILED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## updateCommitEndDateV1
+
+`creditsAndCommits.updateCommitEndDateV1`
+
+Update the commit end date
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.updateCommitEndDateV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', commit_id: 'aceb1045-b648-41ff-a953-ac3717f197c1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  commit_id: string,
+  access_ending_before?: string,
+  invoices_ending_before?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCreditEndDateV1
+
+`creditsAndCommits.updateCreditEndDateV1`
+
+Update the credit end date
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metronome.api.creditsAndCommits.updateCreditEndDateV1({
+	'Idempotency-Key': 'sample',
+	body: { customer_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', credit_id: 'aceb1045-b648-41ff-a953-ac3717f197c1', access_ending_before: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string,
+  credit_id: string,
+  access_ending_before: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

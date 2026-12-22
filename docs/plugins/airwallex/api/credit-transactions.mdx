@@ -1,0 +1,164 @@
+---
+title: "Airwallex API: Credit Transactions"
+sidebarTitle: "Credit Transactions"
+description: "Airwallex API reference for Credit Transactions: 3 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCreditTransaction
+
+`creditTransactions.createCreditTransaction`
+
+Create a Manual Balance Decrease
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.creditTransactions.createCreditTransaction({
+	body: { request_id: 'sample', credit_grant_id: 'sample', amount: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  request_id: string,
+  credit_grant_id: string,
+  amount: number,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credit_grant_id` | `string` | Yes | — |
+| `type` | `GRANT \| USAGE \| EXPIRATION \| VOIDED \| INCREASE \| DECREASE` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `credit_unit_id` | `string` | Yes | — |
+| `balance_after` | `number` | Yes | — |
+| `status` | `PENDING \| CONFIRMED` | Yes | — |
+| `confirmed_at` | `string \| null \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+
+
+
+---
+
+## listCreditTransactions
+
+`creditTransactions.listCreditTransactions`
+
+List all Credit Transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.creditTransactions.listCreditTransactions({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_grant_id` | `string` | No | — |
+| `type` | `GRANT \| USAGE \| EXPIRATION \| VOIDED \| INCREASE \| DECREASE` | No | — |
+| `credit_unit_id` | `string` | No | — |
+| `status` | `PENDING \| CONFIRMED` | No | — |
+| `from_confirmed_at` | `string` | No | — |
+| `to_confirmed_at` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_after` | `string` | No | — |
+| `page_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  credit_grant_id: string,
+  type: GRANT | USAGE | EXPIRATION | VOIDED | INCREASE | DECREASE,
+  amount: number,
+  credit_unit_id: string,
+  balance_after: number,
+  status: PENDING | CONFIRMED,
+  confirmed_at?: string | null | null,
+  reason?: string | null,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveCreditTransaction
+
+`creditTransactions.retrieveCreditTransaction`
+
+Retrieve a Credit Transaction
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.creditTransactions.retrieveCreditTransaction({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credit_grant_id` | `string` | Yes | — |
+| `type` | `GRANT \| USAGE \| EXPIRATION \| VOIDED \| INCREASE \| DECREASE` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `credit_unit_id` | `string` | Yes | — |
+| `balance_after` | `number` | Yes | — |
+| `status` | `PENDING \| CONFIRMED` | Yes | — |
+| `confirmed_at` | `string \| null \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+
+
+
+---

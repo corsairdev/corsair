@@ -1,0 +1,117 @@
+---
+title: "Publora API reference"
+sidebarTitle: "API"
+description: "API reference for the Publora plugin in Corsair: every `publora.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Publora has 57 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Accounts
+
+Reference: [Accounts](/plugins/publora/api/accounts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`accounts.getContext`](/plugins/publora/api/accounts#getcontext) | `read` | The plan, features, monthly and scheduled post quotas, latest allowed schedule date and allowed networks of the key's account. |
+| [`accounts.getPlatformLimits`](/plugins/publora/api/accounts#getplatformlimits) | `read` | Live per-network limits Publora checks before scheduling (characters, images, videos, documents, GIFs, thumbnails). |
+| [`accounts.list`](/plugins/publora/api/accounts#list) | `read` | List connected social accounts (LinkedIn, X, Instagram, Threads, TikTok, YouTube, Facebook Pages, Bluesky, Mastodon, Telegram) with… |
+| [`accounts.testConnection`](/plugins/publora/api/accounts#testconnection) | `read` | Check that one connected account still works: token status, granted permissions and the last error, if any. |
+
+## Analytics
+
+Reference: [Analytics](/plugins/publora/api/analytics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`analytics.postStatistics`](/plugins/publora/api/analytics#poststatistics) | `read` | Engagement counters (reactions, comments, reposts, quotes, saves and more) for up to 50 published Mastodon or Bluesky posts. |
+| [`analytics.profileStatistics`](/plugins/publora/api/analytics#profilestatistics) | `read` | Followers, following and post count of one connected Mastodon or Bluesky account. |
+
+## Company
+
+Reference: [Company](/plugins/publora/api/company)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`company.getWorkspaceContext`](/plugins/publora/api/company#getworkspacecontext) | `read` | Context of one Agency Account and Workspace, to refresh its capabilities before a command. |
+| [`company.listConnections`](/plugins/publora/api/company#listconnections) | `read` | Publishing channels of a Workspace. |
+| [`company.listContexts`](/plugins/publora/api/company#listcontexts) | `read` | Agency API start point: the Accounts and Workspaces the key's owner can act in, with each Workspace's capabilities. |
+| [`company.listPlatforms`](/plugins/publora/api/company#listplatforms) | `read` | Publishable networks with the text, media and platformSettings limits of Agency drafts. |
+| [`company.posts.cancelApproval`](/plugins/publora/api/company#posts-cancelapproval) | `write` | Remove the client review from a draft so it can be scheduled without the client's approval. |
+| [`company.posts.completeMedia`](/plugins/publora/api/company#posts-completemedia) | `write` | Verify an uploaded Agency media file after the PUT. |
+| [`company.posts.createDraft`](/plugins/publora/api/company#posts-createdraft) | `write` | Create an Agency draft in a Workspace (text, channels, per-channel text, settings, first comment). |
+| [`company.posts.get`](/plugins/publora/api/company#posts-get) | `read` | An Agency post group and its channel posts: status, errors, and postedId and permalink once published. |
+| [`company.posts.getApproval`](/plugins/publora/api/company#posts-getapproval) | `read` | The client review of an Agency post group: status, comment, private review URL, expiry and decision. |
+| [`company.posts.listMedia`](/plugins/publora/api/company#posts-listmedia) | `read` | Media and the selected YouTube thumbnail of an Agency post group; url is set only for ready files. |
+| [`company.posts.recover`](/plugins/publora/api/company#posts-recover) | `write` | Copy the failed channels of a failed or partly published post group into a new draft, with its media. |
+| [`company.posts.removeMedia`](/plugins/publora/api/company#posts-removemedia) | `destructive` · irreversible | Detach a file from an Agency draft; storage deletes it after deletionAfter. |
+| [`company.posts.requestApproval`](/plugins/publora/api/company#posts-requestapproval) | `write` | Start a client review round for a draft and get a private review URL. |
+| [`company.posts.reschedule`](/plugins/publora/api/company#posts-reschedule) | `destructive` | Move a scheduled Agency post to another time, before publishing starts. |
+| [`company.posts.reserveMedia`](/plugins/publora/api/company#posts-reservemedia) | `write` | Reserve an upload for an Agency draft (or a YouTube thumbnail). |
+| [`company.posts.retryApprovalNotification`](/plugins/publora/api/company#posts-retryapprovalnotification) | `destructive` | Send the review decision email to the user who requested the review again, when notificationStatus is failed. |
+| [`company.posts.schedule`](/plugins/publora/api/company#posts-schedule) | `destructive` | Schedule an Agency draft for a UTC time; the current time publishes it now. |
+| [`company.posts.unschedule`](/plugins/publora/api/company#posts-unschedule) | `write` | Return a scheduled Agency post to draft, before publishing starts. |
+| [`company.posts.updateDraft`](/plugins/publora/api/company#posts-updatedraft) | `write` | Change an Agency draft. |
+| [`company.webhooks.create`](/plugins/publora/api/company#webhooks-create) | `write` | Subscribe a URL to a Workspace's post.published and post.failed events (up to 10). |
+| [`company.webhooks.delete`](/plugins/publora/api/company#webhooks-delete) | `destructive` · irreversible | Delete a Workspace webhook subscription. |
+| [`company.webhooks.list`](/plugins/publora/api/company#webhooks-list) | `read` | Webhook subscriptions of a Workspace (post.published, post.failed). |
+| [`company.webhooks.regenerateSecret`](/plugins/publora/api/company#webhooks-regeneratesecret) | `destructive` · irreversible | Issue a new signing secret for a Workspace subscription; the old one stops working at once. |
+| [`company.webhooks.update`](/plugins/publora/api/company#webhooks-update) | `write` | Change a Workspace subscription's name, URL or events, or turn it on or off. |
+
+## Linkedin
+
+Reference: [Linkedin](/plugins/publora/api/linkedin)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`linkedin.accountStatistics`](/plugins/publora/api/linkedin#accountstatistics) | `read` | Totals or daily figures across all published LinkedIn posts of one account, optionally for a date range. |
+| [`linkedin.addReaction`](/plugins/publora/api/linkedin#addreaction) | `write` | React to a LinkedIn post as the connected account (LIKE, PRAISE, EMPATHY, INTEREST, APPRECIATION or ENTERTAINMENT). |
+| [`linkedin.createComment`](/plugins/publora/api/linkedin#createcomment) | `destructive` | Publish a comment, or a reply to a comment, on a LinkedIn post as the connected account. |
+| [`linkedin.deleteComment`](/plugins/publora/api/linkedin#deletecomment) | `destructive` · irreversible | Delete a comment from a LinkedIn post. |
+| [`linkedin.followers`](/plugins/publora/api/linkedin#followers) | `read` | LinkedIn follower count (lifetime) or daily follower growth for a date range. |
+| [`linkedin.mentionables`](/plugins/publora/api/linkedin#mentionables) | `read` | LinkedIn members you can @mention, collected from comments and reactions on connected company pages, each with a ready mention token. |
+| [`linkedin.postStatistics`](/plugins/publora/api/linkedin#poststatistics) | `read` | Analytics for one LinkedIn post: impressions, members reached, reactions, comments and reshares. |
+| [`linkedin.profileSummary`](/plugins/publora/api/linkedin#profilesummary) | `read` | LinkedIn profile summary: follower total and growth, plus aggregated post impressions, reactions, comments, reshares and reach. |
+| [`linkedin.removeReaction`](/plugins/publora/api/linkedin#removereaction) | `write` | Remove the connected account's reaction from a LinkedIn post. |
+| [`linkedin.reshare`](/plugins/publora/api/linkedin#reshare) | `destructive` | Reshare a LinkedIn post to the connected account's feed (member or company page), with optional commentary. |
+
+## Media
+
+Reference: [Media](/plugins/publora/api/media)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`media.attach`](/plugins/publora/api/media#attach) | `write` | Attach one image or video to a draft or scheduled post by reference (an HTTPS download URL and a stable file id). |
+| [`media.complete`](/plugins/publora/api/media#complete) | `write` | Check an uploaded file right away instead of when the post is scheduled. |
+| [`media.createUpload`](/plugins/publora/api/media#createupload) | `write` | Get a pre-signed URL (valid for an hour) to PUT an image, video or PDF to, attached to a draft or scheduled post group. |
+| [`media.delete`](/plugins/publora/api/media#delete) | `destructive` · irreversible | Remove an uploaded file from its post group. |
+| [`media.uploadInstagramCover`](/plugins/publora/api/media#uploadinstagramcover) | `write` | Upload a cover image for an Instagram Reel (stored as JPEG). |
+| [`media.uploadYoutubeThumbnail`](/plugins/publora/api/media#uploadyoutubethumbnail) | `write` | Upload a custom YouTube thumbnail (JPEG or PNG, 2 MB max, at least 640x360) for a draft or scheduled post. |
+
+## Posts
+
+Reference: [Posts](/plugins/publora/api/posts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`posts.create`](/plugins/publora/api/posts#create) | `destructive` | Create one post for one or more connected accounts, with text, media URLs, per-network settings and first comments. |
+| [`posts.delete`](/plugins/publora/api/posts#delete) | `destructive` · irreversible | Delete a post group with all its network copies and media. |
+| [`posts.get`](/plugins/publora/api/posts#get) | `read` | Get one post group with its status, publish time, settings, attached media and each network's delivery state, including the live post id… |
+| [`posts.getLogs`](/plugins/publora/api/posts#getlogs) | `read` | Publishing log of a post group from the last 90 days, oldest first (up to 100 events): scheduled, processing, attempts, successes, failures… |
+| [`posts.list`](/plugins/publora/api/posts#list) | `read` | List posts, newest first, filtered by status, network and scheduled date. |
+| [`posts.update`](/plugins/publora/api/posts#update) | `destructive` | Change a draft or scheduled post: text, targets (the list is replaced), publish time, status, settings, first comments or extra media. |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/publora/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/publora/api/webhooks#create) | `write` | Subscribe an HTTPS URL to post.scheduled, post.published, post.failed and post.demoted events (up to 10 per account; needs a paid plan). |
+| [`webhooks.delete`](/plugins/publora/api/webhooks#delete) | `destructive` · irreversible | Delete a webhook subscription. |
+| [`webhooks.list`](/plugins/publora/api/webhooks#list) | `read` | List webhook subscriptions (signing secrets are not returned). |
+| [`webhooks.regenerateSecret`](/plugins/publora/api/webhooks#regeneratesecret) | `destructive` · irreversible | Issue a new signing secret for a webhook subscription. |
+| [`webhooks.update`](/plugins/publora/api/webhooks#update) | `write` | Change a subscription's name, URL or events, or pause and resume it. |

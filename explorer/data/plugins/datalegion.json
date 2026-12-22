@@ -1,0 +1,1972 @@
+{
+  "id": "datalegion",
+  "displayName": "Data Legion",
+  "description": "Enrich, search, and discover people and companies with Data Legion.",
+  "npmPackageName": "@corsair-dev/datalegion",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 28,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "credits.getBalance"
+    }
+  },
+  "api": [
+    {
+      "path": "datalegion.api.companies.bulkEnrich",
+      "shortPath": "companies.bulkEnrich",
+      "description": "Enrich one to 50 records in input order. Each matched item is billed independently in production. Inspect item-level errors before retrying individual records.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_confidence",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "required_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ legion_id?: string, domain?: string, name?: string, linkedin_id?: string, social_url?: string, ticker_symbol?: string, industry?: string, metadata?: Record<string, string | number | boolean>, min_confidence?: high | moderate | low, titlecase?: boolean, required_fields?: string, include_fields?: string, exclude_fields?: string, pretty_print?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ matches?: { company?: { legion_id?: string | null, name?: { cleaned?: string | null | null, raw?: string[] | null, display?: string | null | null } | null | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, domain?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, linkedin_followers?: number | null | null, linkedin_employee_count?: number | null | null, industry?: string | null | null, type?: string | null | null, size?: string | null | null, founded?: number | null | null, legion_employee_count?: number | null | null, legion_average_tenure?: number | null | null, legion_new_hire_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_attrition_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_turnover_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_employee_growth_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_seniority_distribution?: Record<string, number> | null | null, legion_job_function_distribution?: Record<string, number> | null | null, legion_expense_category_distribution?: Record<string, number> | null | null, legion_tenure_distribution?: Record<string, number> | null | null, legion_education_distribution?: Record<string, number> | null | null, legion_seniority_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_job_function_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_expense_category_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, tickers?: { symbol?: string | null | null, exchange?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null }[] | null, domains?: { domain?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, primary?: boolean | null | null, num_sources?: number | null | null, last_seen?: string | null | null }[] | null, legion_employee_count_by_month?: { month?: string | null | null, count?: number | null | null, net_change?: number | null | null, growth_rate?: number | null | null, hires?: number | null | null, departures?: number | null | null }[] | null, num_sources?: number | null | null, last_seen?: string | null | null, build_version?: string | null | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null | null, error?: string | null | null, metadata?: Record<string, string | number | boolean> | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.companies.count",
+      "shortPath": "companies.count",
+      "description": "Get a free rounded match count using exactly one of filters, sql, or es_query. Inspect total_status for the meaning of the count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "es_query",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.companies.discover",
+      "shortPath": "companies.discover",
+      "description": "Describe the records in natural language. The production call can consume credits per returned row, up to 100 per page. Use the same query with next_cursor for paging.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ company?: { legion_id?: string | null, name?: { cleaned?: string | null | null, raw?: string[] | null, display?: string | null | null } | null | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, domain?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, linkedin_followers?: number | null | null, linkedin_employee_count?: number | null | null, industry?: string | null | null, type?: string | null | null, size?: string | null | null, founded?: number | null | null, legion_employee_count?: number | null | null, legion_average_tenure?: number | null | null, legion_new_hire_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_attrition_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_turnover_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_employee_growth_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_seniority_distribution?: Record<string, number> | null | null, legion_job_function_distribution?: Record<string, number> | null | null, legion_expense_category_distribution?: Record<string, number> | null | null, legion_tenure_distribution?: Record<string, number> | null | null, legion_education_distribution?: Record<string, number> | null | null, legion_seniority_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_job_function_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_expense_category_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, tickers?: { symbol?: string | null | null, exchange?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null }[] | null, domains?: { domain?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, primary?: boolean | null | null, num_sources?: number | null | null, last_seen?: string | null | null }[] | null, legion_employee_count_by_month?: { month?: string | null | null, count?: number | null | null, net_change?: number | null | null, growth_rate?: number | null | null, hires?: number | null | null, departures?: number | null | null }[] | null, num_sources?: number | null | null, last_seen?: string | null | null, build_version?: string | null | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.companies.enrich",
+      "shortPath": "companies.enrich",
+      "description": "Look up the best match for one company. A matched record uses one enrichment credit in production. No match returns 404.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_confidence",
+            "optional": true,
+            "type": "high | moderate | low"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "required_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "legion_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedin_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "social_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ticker_symbol",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ company?: { legion_id?: string | null, name?: { cleaned?: string | null | null, raw?: string[] | null, display?: string | null | null } | null | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, domain?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, linkedin_followers?: number | null | null, linkedin_employee_count?: number | null | null, industry?: string | null | null, type?: string | null | null, size?: string | null | null, founded?: number | null | null, legion_employee_count?: number | null | null, legion_average_tenure?: number | null | null, legion_new_hire_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_attrition_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_turnover_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_employee_growth_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_seniority_distribution?: Record<string, number> | null | null, legion_job_function_distribution?: Record<string, number> | null | null, legion_expense_category_distribution?: Record<string, number> | null | null, legion_tenure_distribution?: Record<string, number> | null | null, legion_education_distribution?: Record<string, number> | null | null, legion_seniority_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_job_function_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_expense_category_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, tickers?: { symbol?: string | null | null, exchange?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null }[] | null, domains?: { domain?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, primary?: boolean | null | null, num_sources?: number | null | null, last_seen?: string | null | null }[] | null, legion_employee_count_by_month?: { month?: string | null | null, count?: number | null | null, net_change?: number | null | null, growth_rate?: number | null | null, hires?: number | null | null, departures?: number | null | null }[] | null, num_sources?: number | null | null, last_seen?: string | null | null, build_version?: string | null | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.companies.reportIssue",
+      "shortPath": "companies.reportIssue",
+      "description": "Send a company data correction to Data Legion. Provide a corrected value or comment, and name the field for a field-level or group-level report.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "legion_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "issue_type",
+            "optional": false,
+            "type": "incorrect | outdated | misattributed | frankenstein | duplicate"
+          },
+          {
+            "key": "issue_level",
+            "optional": false,
+            "type": "record | group | field"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "observed_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "correct_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "legion_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "issue_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "issue_level",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.companies.search",
+      "shortPath": "companies.search",
+      "description": "Search using exactly one of filters, sql, or es_query. The production call can consume credits per returned row, up to 100 per page. For the next page reuse the input with next_cursor as cursor.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "es_query",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ company?: { legion_id?: string | null, name?: { cleaned?: string | null | null, raw?: string[] | null, display?: string | null | null } | null | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, domain?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, linkedin_followers?: number | null | null, linkedin_employee_count?: number | null | null, industry?: string | null | null, type?: string | null | null, size?: string | null | null, founded?: number | null | null, legion_employee_count?: number | null | null, legion_average_tenure?: number | null | null, legion_new_hire_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_attrition_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_turnover_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_employee_growth_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_seniority_distribution?: Record<string, number> | null | null, legion_job_function_distribution?: Record<string, number> | null | null, legion_expense_category_distribution?: Record<string, number> | null | null, legion_tenure_distribution?: Record<string, number> | null | null, legion_education_distribution?: Record<string, number> | null | null, legion_seniority_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_job_function_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_expense_category_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, tickers?: { symbol?: string | null | null, exchange?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null }[] | null, domains?: { domain?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, primary?: boolean | null | null, num_sources?: number | null | null, last_seen?: string | null | null }[] | null, legion_employee_count_by_month?: { month?: string | null | null, count?: number | null | null, net_change?: number | null | null, growth_rate?: number | null | null, hires?: number | null | null, departures?: number | null | null }[] | null, num_sources?: number | null | null, last_seen?: string | null | null, build_version?: string | null | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.credits.getBalance",
+      "shortPath": "credits.getBalance",
+      "description": "Check remaining credits by contract. A null remaining balance on an unlimited contract is valid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team",
+            "optional": true,
+            "type": "{ team_id?: number | null, team_name?: string | null, customer_id?: number | null } | null"
+          },
+          {
+            "key": "contracts",
+            "optional": true,
+            "type": "{ team_contract_id?: number | null, endpoint?: string | null | null, credits_purchased?: number | null, credits_used?: number | null, credits_remaining?: number | null | null, is_unlimited?: boolean | null, expiration_date?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.people.bulkEnrich",
+      "shortPath": "people.bulkEnrich",
+      "description": "Enrich one to 50 records in input order. Each matched item is billed independently in production. Inspect item-level errors before retrying individual records.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_confidence",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "required_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ email?: string, email_hash?: string, phone?: string, linkedin_id?: string, social_url?: string, legion_id?: string, npi?: string, full_name?: string, first_name?: string, last_name?: string, address?: string, city?: string, state?: string, country?: string, postal_code?: string, job_title?: string, company?: string, school?: string, birth_date?: string, metadata?: Record<string, string | number | boolean>, min_confidence?: high | moderate | low, titlecase?: boolean, required_fields?: string, include_fields?: string, exclude_fields?: string, pretty_print?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ matches?: { person?: { legion_id?: string | null, full_name?: string | null | null, first_name?: string | null | null, middle_name?: string | null | null, middle_initial?: string | null | null, last_name?: string | null | null, last_initial?: string | null | null, suffix?: string | null | null, prefix?: string | null | null, sex?: string | null | null, birth_date?: string | null | null, birth_year?: number | null | null, birth_month?: number | null | null, birth_day?: number | null | null, age?: number | null | null, work_email?: string | null | null, mobile_phone?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, job_title?: string | null | null, company_legion_id?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null, company_linkedin_url?: string | null | null, company_linkedin_id?: string | null | null, company_industry?: string | null | null, company_size?: string | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, years_of_experience?: number | null | null, avg_tenure_months?: number | null | null, highest_degree_level?: string | null | null, linkedin_followers?: number | null | null, linkedin_connections?: number | null | null, npi?: string | null | null, npi_last_updated?: string | null | null, npi_primary_taxonomy_code?: string | null | null, npi_enumeration_date?: string | null | null, npi_taxonomies?: { code?: string | null | null, grouping?: string | null | null, classification?: string | null | null, specialization?: string | null | null, primary?: boolean | null | null, license_state_codes?: string[] | null }[] | null, npi_credentials?: string[] | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, summary?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, num_sources?: number | null | null, current_jobs_last_updated?: string | null | null, current_jobs_last_confirmed?: string | null | null, current_location_last_updated?: string | null | null, current_location_last_confirmed?: string | null | null, last_seen?: string | null | null, build_version?: string | null | null, phones?: { type?: string | null | null, number?: string | null | null, current?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null }[] | null, emails?: { address?: string | null | null, type?: string | null | null, current?: boolean | null | null, validated?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null, validation_status?: string | null | null, hash_sha256?: string | null | null, hash_sha1?: string | null | null, hash_md5?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, postal_code_4?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, experience?: { title?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, organization?: { legion_id?: string | null | null, name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, industry?: string | null | null, size?: string | null | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null, tenure_months?: number | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null }[] | null, education?: { organization?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null } | null | null, degree?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, degree_level?: string | null | null, field_of_study?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null }[] | null, certifications?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, institution?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, credential_id?: string | null | null, issue_date?: string | null | null, expiration_date?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, skills?: { cleaned?: string | null | null, raw?: string[] | null }[] | null, languages?: { cleaned?: string | null | null, raw?: string[] | null, proficiency?: string | null | null }[] | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null | null, error?: string | null | null, metadata?: Record<string, string | number | boolean> | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.people.bulkEnrichContacts",
+      "shortPath": "people.bulkEnrichContacts",
+      "description": "Enrich up to 50 LinkedIn profiles with just emails, phones, or both. Each item is billed to the credit pools covering its requested groups.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ social_url: string, fields: (phones | emails)[], metadata?: Record<string, string | number | boolean> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ metadata?: Record<string, string | number | boolean> | null | null, legion_id?: string | null | null, phones?: { type?: string | null | null, number?: string | null | null, current?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null }[] | null | null, mobile_phone?: string | null | null, emails?: { address?: string | null | null, type?: string | null | null, current?: boolean | null | null, validated?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null, validation_status?: string | null | null, hash_sha256?: string | null | null, hash_sha1?: string | null | null, hash_md5?: string | null | null }[] | null | null, work_email?: string | null | null, error?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.people.count",
+      "shortPath": "people.count",
+      "description": "Get a free rounded match count using exactly one of filters, sql, or es_query. Inspect total_status for the meaning of the count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "es_query",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.people.discover",
+      "shortPath": "people.discover",
+      "description": "Describe the records in natural language. The production call can consume credits per returned row, up to 100 per page. Use the same query with next_cursor for paging.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ person?: { legion_id?: string | null, full_name?: string | null | null, first_name?: string | null | null, middle_name?: string | null | null, middle_initial?: string | null | null, last_name?: string | null | null, last_initial?: string | null | null, suffix?: string | null | null, prefix?: string | null | null, sex?: string | null | null, birth_date?: string | null | null, birth_year?: number | null | null, birth_month?: number | null | null, birth_day?: number | null | null, age?: number | null | null, work_email?: string | null | null, mobile_phone?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, job_title?: string | null | null, company_legion_id?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null, company_linkedin_url?: string | null | null, company_linkedin_id?: string | null | null, company_industry?: string | null | null, company_size?: string | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, years_of_experience?: number | null | null, avg_tenure_months?: number | null | null, highest_degree_level?: string | null | null, linkedin_followers?: number | null | null, linkedin_connections?: number | null | null, npi?: string | null | null, npi_last_updated?: string | null | null, npi_primary_taxonomy_code?: string | null | null, npi_enumeration_date?: string | null | null, npi_taxonomies?: { code?: string | null | null, grouping?: string | null | null, classification?: string | null | null, specialization?: string | null | null, primary?: boolean | null | null, license_state_codes?: string[] | null }[] | null, npi_credentials?: string[] | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, summary?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, num_sources?: number | null | null, current_jobs_last_updated?: string | null | null, current_jobs_last_confirmed?: string | null | null, current_location_last_updated?: string | null | null, current_location_last_confirmed?: string | null | null, last_seen?: string | null | null, build_version?: string | null | null, phones?: { type?: string | null | null, number?: string | null | null, current?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null }[] | null, emails?: { address?: string | null | null, type?: string | null | null, current?: boolean | null | null, validated?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null, validation_status?: string | null | null, hash_sha256?: string | null | null, hash_sha1?: string | null | null, hash_md5?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, postal_code_4?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, experience?: { title?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, organization?: { legion_id?: string | null | null, name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, industry?: string | null | null, size?: string | null | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null, tenure_months?: number | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null }[] | null, education?: { organization?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null } | null | null, degree?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, degree_level?: string | null | null, field_of_study?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null }[] | null, certifications?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, institution?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, credential_id?: string | null | null, issue_date?: string | null | null, expiration_date?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, skills?: { cleaned?: string | null | null, raw?: string[] | null }[] | null, languages?: { cleaned?: string | null | null, raw?: string[] | null, proficiency?: string | null | null }[] | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.people.enrich",
+      "shortPath": "people.enrich",
+      "description": "Look up the best match for one person. A matched record uses one enrichment credit in production. No match returns 404.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_confidence",
+            "optional": true,
+            "type": "high | moderate | low"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "required_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email_hash",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedin_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "social_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "legion_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "npi",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "school",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "birth_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ person?: { legion_id?: string | null, full_name?: string | null | null, first_name?: string | null | null, middle_name?: string | null | null, middle_initial?: string | null | null, last_name?: string | null | null, last_initial?: string | null | null, suffix?: string | null | null, prefix?: string | null | null, sex?: string | null | null, birth_date?: string | null | null, birth_year?: number | null | null, birth_month?: number | null | null, birth_day?: number | null | null, age?: number | null | null, work_email?: string | null | null, mobile_phone?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, job_title?: string | null | null, company_legion_id?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null, company_linkedin_url?: string | null | null, company_linkedin_id?: string | null | null, company_industry?: string | null | null, company_size?: string | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, years_of_experience?: number | null | null, avg_tenure_months?: number | null | null, highest_degree_level?: string | null | null, linkedin_followers?: number | null | null, linkedin_connections?: number | null | null, npi?: string | null | null, npi_last_updated?: string | null | null, npi_primary_taxonomy_code?: string | null | null, npi_enumeration_date?: string | null | null, npi_taxonomies?: { code?: string | null | null, grouping?: string | null | null, classification?: string | null | null, specialization?: string | null | null, primary?: boolean | null | null, license_state_codes?: string[] | null }[] | null, npi_credentials?: string[] | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, summary?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, num_sources?: number | null | null, current_jobs_last_updated?: string | null | null, current_jobs_last_confirmed?: string | null | null, current_location_last_updated?: string | null | null, current_location_last_confirmed?: string | null | null, last_seen?: string | null | null, build_version?: string | null | null, phones?: { type?: string | null | null, number?: string | null | null, current?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null }[] | null, emails?: { address?: string | null | null, type?: string | null | null, current?: boolean | null | null, validated?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null, validation_status?: string | null | null, hash_sha256?: string | null | null, hash_sha1?: string | null | null, hash_md5?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, postal_code_4?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, experience?: { title?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, organization?: { legion_id?: string | null | null, name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, industry?: string | null | null, size?: string | null | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null, tenure_months?: number | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null }[] | null, education?: { organization?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null } | null | null, degree?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, degree_level?: string | null | null, field_of_study?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null }[] | null, certifications?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, institution?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, credential_id?: string | null | null, issue_date?: string | null | null, expiration_date?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, skills?: { cleaned?: string | null | null, raw?: string[] | null }[] | null, languages?: { cleaned?: string | null | null, raw?: string[] | null, proficiency?: string | null | null }[] | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.people.reportIssue",
+      "shortPath": "people.reportIssue",
+      "description": "Send a person data correction to Data Legion. Provide a corrected value or comment, and name the field for a field-level or group-level report.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "legion_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "issue_type",
+            "optional": false,
+            "type": "incorrect | outdated | misattributed | frankenstein | not_a_real_person | duplicate"
+          },
+          {
+            "key": "issue_level",
+            "optional": false,
+            "type": "record | group | field"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "observed_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "correct_value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subject_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "legion_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "issue_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "issue_level",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.people.search",
+      "shortPath": "people.search",
+      "description": "Search using exactly one of filters, sql, or es_query. The production call can consume credits per returned row, up to 100 per page. For the next page reuse the input with next_cursor as cursor.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "es_query",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ person?: { legion_id?: string | null, full_name?: string | null | null, first_name?: string | null | null, middle_name?: string | null | null, middle_initial?: string | null | null, last_name?: string | null | null, last_initial?: string | null | null, suffix?: string | null | null, prefix?: string | null | null, sex?: string | null | null, birth_date?: string | null | null, birth_year?: number | null | null, birth_month?: number | null | null, birth_day?: number | null | null, age?: number | null | null, work_email?: string | null | null, mobile_phone?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, job_title?: string | null | null, company_legion_id?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null, company_linkedin_url?: string | null | null, company_linkedin_id?: string | null | null, company_industry?: string | null | null, company_size?: string | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, years_of_experience?: number | null | null, avg_tenure_months?: number | null | null, highest_degree_level?: string | null | null, linkedin_followers?: number | null | null, linkedin_connections?: number | null | null, npi?: string | null | null, npi_last_updated?: string | null | null, npi_primary_taxonomy_code?: string | null | null, npi_enumeration_date?: string | null | null, npi_taxonomies?: { code?: string | null | null, grouping?: string | null | null, classification?: string | null | null, specialization?: string | null | null, primary?: boolean | null | null, license_state_codes?: string[] | null }[] | null, npi_credentials?: string[] | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, summary?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, num_sources?: number | null | null, current_jobs_last_updated?: string | null | null, current_jobs_last_confirmed?: string | null | null, current_location_last_updated?: string | null | null, current_location_last_confirmed?: string | null | null, last_seen?: string | null | null, build_version?: string | null | null, phones?: { type?: string | null | null, number?: string | null | null, current?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null }[] | null, emails?: { address?: string | null | null, type?: string | null | null, current?: boolean | null | null, validated?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null, validation_status?: string | null | null, hash_sha256?: string | null | null, hash_sha1?: string | null | null, hash_md5?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, postal_code_4?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, experience?: { title?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, organization?: { legion_id?: string | null | null, name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, industry?: string | null | null, size?: string | null | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null, tenure_months?: number | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null }[] | null, education?: { organization?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null } | null | null, degree?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, degree_level?: string | null | null, field_of_study?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null }[] | null, certifications?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, institution?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, credential_id?: string | null | null, issue_date?: string | null | null, expiration_date?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, skills?: { cleaned?: string | null | null, raw?: string[] | null }[] | null, languages?: { cleaned?: string | null | null, raw?: string[] | null, proficiency?: string | null | null }[] | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.companies.bulkEnrich",
+      "shortPath": "sandbox.companies.bulkEnrich",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. Input validation uses the production request rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_confidence",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "required_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ legion_id?: string, domain?: string, name?: string, linkedin_id?: string, social_url?: string, ticker_symbol?: string, industry?: string, metadata?: Record<string, string | number | boolean>, min_confidence?: high | moderate | low, titlecase?: boolean, required_fields?: string, include_fields?: string, exclude_fields?: string, pretty_print?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ matches?: { company?: { legion_id?: string | null, name?: { cleaned?: string | null | null, raw?: string[] | null, display?: string | null | null } | null | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, domain?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, linkedin_followers?: number | null | null, linkedin_employee_count?: number | null | null, industry?: string | null | null, type?: string | null | null, size?: string | null | null, founded?: number | null | null, legion_employee_count?: number | null | null, legion_average_tenure?: number | null | null, legion_new_hire_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_attrition_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_turnover_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_employee_growth_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_seniority_distribution?: Record<string, number> | null | null, legion_job_function_distribution?: Record<string, number> | null | null, legion_expense_category_distribution?: Record<string, number> | null | null, legion_tenure_distribution?: Record<string, number> | null | null, legion_education_distribution?: Record<string, number> | null | null, legion_seniority_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_job_function_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_expense_category_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, tickers?: { symbol?: string | null | null, exchange?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null }[] | null, domains?: { domain?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, primary?: boolean | null | null, num_sources?: number | null | null, last_seen?: string | null | null }[] | null, legion_employee_count_by_month?: { month?: string | null | null, count?: number | null | null, net_change?: number | null | null, growth_rate?: number | null | null, hires?: number | null | null, departures?: number | null | null }[] | null, num_sources?: number | null | null, last_seen?: string | null | null, build_version?: string | null | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null | null, error?: string | null | null, metadata?: Record<string, string | number | boolean> | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.companies.count",
+      "shortPath": "sandbox.companies.count",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. Input validation uses the production request rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "es_query",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.companies.discover",
+      "shortPath": "sandbox.companies.discover",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. The sandbox accepts only fixed example queries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ company?: { legion_id?: string | null, name?: { cleaned?: string | null | null, raw?: string[] | null, display?: string | null | null } | null | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, domain?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, linkedin_followers?: number | null | null, linkedin_employee_count?: number | null | null, industry?: string | null | null, type?: string | null | null, size?: string | null | null, founded?: number | null | null, legion_employee_count?: number | null | null, legion_average_tenure?: number | null | null, legion_new_hire_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_attrition_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_turnover_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_employee_growth_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_seniority_distribution?: Record<string, number> | null | null, legion_job_function_distribution?: Record<string, number> | null | null, legion_expense_category_distribution?: Record<string, number> | null | null, legion_tenure_distribution?: Record<string, number> | null | null, legion_education_distribution?: Record<string, number> | null | null, legion_seniority_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_job_function_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_expense_category_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, tickers?: { symbol?: string | null | null, exchange?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null }[] | null, domains?: { domain?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, primary?: boolean | null | null, num_sources?: number | null | null, last_seen?: string | null | null }[] | null, legion_employee_count_by_month?: { month?: string | null | null, count?: number | null | null, net_change?: number | null | null, growth_rate?: number | null | null, hires?: number | null | null, departures?: number | null | null }[] | null, num_sources?: number | null | null, last_seen?: string | null | null, build_version?: string | null | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.companies.enrich",
+      "shortPath": "sandbox.companies.enrich",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. Input validation uses the production request rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_confidence",
+            "optional": true,
+            "type": "high | moderate | low"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "required_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "legion_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedin_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "social_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ticker_symbol",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ company?: { legion_id?: string | null, name?: { cleaned?: string | null | null, raw?: string[] | null, display?: string | null | null } | null | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, domain?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, linkedin_followers?: number | null | null, linkedin_employee_count?: number | null | null, industry?: string | null | null, type?: string | null | null, size?: string | null | null, founded?: number | null | null, legion_employee_count?: number | null | null, legion_average_tenure?: number | null | null, legion_new_hire_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_attrition_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_turnover_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_employee_growth_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_seniority_distribution?: Record<string, number> | null | null, legion_job_function_distribution?: Record<string, number> | null | null, legion_expense_category_distribution?: Record<string, number> | null | null, legion_tenure_distribution?: Record<string, number> | null | null, legion_education_distribution?: Record<string, number> | null | null, legion_seniority_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_job_function_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_expense_category_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, tickers?: { symbol?: string | null | null, exchange?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null }[] | null, domains?: { domain?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, primary?: boolean | null | null, num_sources?: number | null | null, last_seen?: string | null | null }[] | null, legion_employee_count_by_month?: { month?: string | null | null, count?: number | null | null, net_change?: number | null | null, growth_rate?: number | null | null, hires?: number | null | null, departures?: number | null | null }[] | null, num_sources?: number | null | null, last_seen?: string | null | null, build_version?: string | null | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.companies.search",
+      "shortPath": "sandbox.companies.search",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. Input validation uses the production request rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "es_query",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ company?: { legion_id?: string | null, name?: { cleaned?: string | null | null, raw?: string[] | null, display?: string | null | null } | null | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, domain?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, linkedin_followers?: number | null | null, linkedin_employee_count?: number | null | null, industry?: string | null | null, type?: string | null | null, size?: string | null | null, founded?: number | null | null, legion_employee_count?: number | null | null, legion_average_tenure?: number | null | null, legion_new_hire_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_attrition_count?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_turnover_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_employee_growth_rate?: { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null } | null | null, legion_seniority_distribution?: Record<string, number> | null | null, legion_job_function_distribution?: Record<string, number> | null | null, legion_expense_category_distribution?: Record<string, number> | null | null, legion_tenure_distribution?: Record<string, number> | null | null, legion_education_distribution?: Record<string, number> | null | null, legion_seniority_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_job_function_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, legion_expense_category_growth_rate?: Record<string, { 1m?: number | null | null, 3m?: number | null | null, 6m?: number | null | null, 12m?: number | null | null }> | null | null, tickers?: { symbol?: string | null | null, exchange?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null }[] | null, domains?: { domain?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, primary?: boolean | null | null, num_sources?: number | null | null, last_seen?: string | null | null }[] | null, legion_employee_count_by_month?: { month?: string | null | null, count?: number | null | null, net_change?: number | null | null, growth_rate?: number | null | null, hires?: number | null | null, departures?: number | null | null }[] | null, num_sources?: number | null | null, last_seen?: string | null | null, build_version?: string | null | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.people.bulkEnrich",
+      "shortPath": "sandbox.people.bulkEnrich",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. Input validation uses the production request rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_confidence",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "required_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ email?: string, email_hash?: string, phone?: string, linkedin_id?: string, social_url?: string, legion_id?: string, npi?: string, full_name?: string, first_name?: string, last_name?: string, address?: string, city?: string, state?: string, country?: string, postal_code?: string, job_title?: string, company?: string, school?: string, birth_date?: string, metadata?: Record<string, string | number | boolean>, min_confidence?: high | moderate | low, titlecase?: boolean, required_fields?: string, include_fields?: string, exclude_fields?: string, pretty_print?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ matches?: { person?: { legion_id?: string | null, full_name?: string | null | null, first_name?: string | null | null, middle_name?: string | null | null, middle_initial?: string | null | null, last_name?: string | null | null, last_initial?: string | null | null, suffix?: string | null | null, prefix?: string | null | null, sex?: string | null | null, birth_date?: string | null | null, birth_year?: number | null | null, birth_month?: number | null | null, birth_day?: number | null | null, age?: number | null | null, work_email?: string | null | null, mobile_phone?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, job_title?: string | null | null, company_legion_id?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null, company_linkedin_url?: string | null | null, company_linkedin_id?: string | null | null, company_industry?: string | null | null, company_size?: string | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, years_of_experience?: number | null | null, avg_tenure_months?: number | null | null, highest_degree_level?: string | null | null, linkedin_followers?: number | null | null, linkedin_connections?: number | null | null, npi?: string | null | null, npi_last_updated?: string | null | null, npi_primary_taxonomy_code?: string | null | null, npi_enumeration_date?: string | null | null, npi_taxonomies?: { code?: string | null | null, grouping?: string | null | null, classification?: string | null | null, specialization?: string | null | null, primary?: boolean | null | null, license_state_codes?: string[] | null }[] | null, npi_credentials?: string[] | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, summary?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, num_sources?: number | null | null, current_jobs_last_updated?: string | null | null, current_jobs_last_confirmed?: string | null | null, current_location_last_updated?: string | null | null, current_location_last_confirmed?: string | null | null, last_seen?: string | null | null, build_version?: string | null | null, phones?: { type?: string | null | null, number?: string | null | null, current?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null }[] | null, emails?: { address?: string | null | null, type?: string | null | null, current?: boolean | null | null, validated?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null, validation_status?: string | null | null, hash_sha256?: string | null | null, hash_sha1?: string | null | null, hash_md5?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, postal_code_4?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, experience?: { title?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, organization?: { legion_id?: string | null | null, name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, industry?: string | null | null, size?: string | null | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null, tenure_months?: number | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null }[] | null, education?: { organization?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null } | null | null, degree?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, degree_level?: string | null | null, field_of_study?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null }[] | null, certifications?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, institution?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, credential_id?: string | null | null, issue_date?: string | null | null, expiration_date?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, skills?: { cleaned?: string | null | null, raw?: string[] | null }[] | null, languages?: { cleaned?: string | null | null, raw?: string[] | null, proficiency?: string | null | null }[] | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null | null, error?: string | null | null, metadata?: Record<string, string | number | boolean> | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.people.count",
+      "shortPath": "sandbox.people.count",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. Input validation uses the production request rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "es_query",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.people.discover",
+      "shortPath": "sandbox.people.discover",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. The sandbox accepts only fixed example queries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ person?: { legion_id?: string | null, full_name?: string | null | null, first_name?: string | null | null, middle_name?: string | null | null, middle_initial?: string | null | null, last_name?: string | null | null, last_initial?: string | null | null, suffix?: string | null | null, prefix?: string | null | null, sex?: string | null | null, birth_date?: string | null | null, birth_year?: number | null | null, birth_month?: number | null | null, birth_day?: number | null | null, age?: number | null | null, work_email?: string | null | null, mobile_phone?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, job_title?: string | null | null, company_legion_id?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null, company_linkedin_url?: string | null | null, company_linkedin_id?: string | null | null, company_industry?: string | null | null, company_size?: string | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, years_of_experience?: number | null | null, avg_tenure_months?: number | null | null, highest_degree_level?: string | null | null, linkedin_followers?: number | null | null, linkedin_connections?: number | null | null, npi?: string | null | null, npi_last_updated?: string | null | null, npi_primary_taxonomy_code?: string | null | null, npi_enumeration_date?: string | null | null, npi_taxonomies?: { code?: string | null | null, grouping?: string | null | null, classification?: string | null | null, specialization?: string | null | null, primary?: boolean | null | null, license_state_codes?: string[] | null }[] | null, npi_credentials?: string[] | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, summary?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, num_sources?: number | null | null, current_jobs_last_updated?: string | null | null, current_jobs_last_confirmed?: string | null | null, current_location_last_updated?: string | null | null, current_location_last_confirmed?: string | null | null, last_seen?: string | null | null, build_version?: string | null | null, phones?: { type?: string | null | null, number?: string | null | null, current?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null }[] | null, emails?: { address?: string | null | null, type?: string | null | null, current?: boolean | null | null, validated?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null, validation_status?: string | null | null, hash_sha256?: string | null | null, hash_sha1?: string | null | null, hash_md5?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, postal_code_4?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, experience?: { title?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, organization?: { legion_id?: string | null | null, name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, industry?: string | null | null, size?: string | null | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null, tenure_months?: number | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null }[] | null, education?: { organization?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null } | null | null, degree?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, degree_level?: string | null | null, field_of_study?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null }[] | null, certifications?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, institution?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, credential_id?: string | null | null, issue_date?: string | null | null, expiration_date?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, skills?: { cleaned?: string | null | null, raw?: string[] | null }[] | null, languages?: { cleaned?: string | null | null, raw?: string[] | null, proficiency?: string | null | null }[] | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.people.enrich",
+      "shortPath": "sandbox.people.enrich",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. Input validation uses the production request rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "min_confidence",
+            "optional": true,
+            "type": "high | moderate | low"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "required_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email_hash",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedin_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "social_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "legion_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "npi",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "school",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "birth_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ person?: { legion_id?: string | null, full_name?: string | null | null, first_name?: string | null | null, middle_name?: string | null | null, middle_initial?: string | null | null, last_name?: string | null | null, last_initial?: string | null | null, suffix?: string | null | null, prefix?: string | null | null, sex?: string | null | null, birth_date?: string | null | null, birth_year?: number | null | null, birth_month?: number | null | null, birth_day?: number | null | null, age?: number | null | null, work_email?: string | null | null, mobile_phone?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, job_title?: string | null | null, company_legion_id?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null, company_linkedin_url?: string | null | null, company_linkedin_id?: string | null | null, company_industry?: string | null | null, company_size?: string | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, years_of_experience?: number | null | null, avg_tenure_months?: number | null | null, highest_degree_level?: string | null | null, linkedin_followers?: number | null | null, linkedin_connections?: number | null | null, npi?: string | null | null, npi_last_updated?: string | null | null, npi_primary_taxonomy_code?: string | null | null, npi_enumeration_date?: string | null | null, npi_taxonomies?: { code?: string | null | null, grouping?: string | null | null, classification?: string | null | null, specialization?: string | null | null, primary?: boolean | null | null, license_state_codes?: string[] | null }[] | null, npi_credentials?: string[] | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, summary?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, num_sources?: number | null | null, current_jobs_last_updated?: string | null | null, current_jobs_last_confirmed?: string | null | null, current_location_last_updated?: string | null | null, current_location_last_confirmed?: string | null | null, last_seen?: string | null | null, build_version?: string | null | null, phones?: { type?: string | null | null, number?: string | null | null, current?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null }[] | null, emails?: { address?: string | null | null, type?: string | null | null, current?: boolean | null | null, validated?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null, validation_status?: string | null | null, hash_sha256?: string | null | null, hash_sha1?: string | null | null, hash_md5?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, postal_code_4?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, experience?: { title?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, organization?: { legion_id?: string | null | null, name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, industry?: string | null | null, size?: string | null | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null, tenure_months?: number | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null }[] | null, education?: { organization?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null } | null | null, degree?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, degree_level?: string | null | null, field_of_study?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null }[] | null, certifications?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, institution?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, credential_id?: string | null | null, issue_date?: string | null | null, expiration_date?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, skills?: { cleaned?: string | null | null, raw?: string[] | null }[] | null, languages?: { cleaned?: string | null | null, raw?: string[] | null, proficiency?: string | null | null }[] | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.sandbox.people.search",
+      "shortPath": "sandbox.people.search",
+      "description": "Use the authenticated sandbox for this operation. Responses use synthetic records, and the call is free. Input validation uses the production request rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "sql",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "es_query",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "titlecase",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pretty_print",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": true,
+            "type": "{ person?: { legion_id?: string | null, full_name?: string | null | null, first_name?: string | null | null, middle_name?: string | null | null, middle_initial?: string | null | null, last_name?: string | null | null, last_initial?: string | null | null, suffix?: string | null | null, prefix?: string | null | null, sex?: string | null | null, birth_date?: string | null | null, birth_year?: number | null | null, birth_month?: number | null | null, birth_day?: number | null | null, age?: number | null | null, work_email?: string | null | null, mobile_phone?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, job_title?: string | null | null, company_legion_id?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null, company_linkedin_url?: string | null | null, company_linkedin_id?: string | null | null, company_industry?: string | null | null, company_size?: string | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, years_of_experience?: number | null | null, avg_tenure_months?: number | null | null, highest_degree_level?: string | null | null, linkedin_followers?: number | null | null, linkedin_connections?: number | null | null, npi?: string | null | null, npi_last_updated?: string | null | null, npi_primary_taxonomy_code?: string | null | null, npi_enumeration_date?: string | null | null, npi_taxonomies?: { code?: string | null | null, grouping?: string | null | null, classification?: string | null | null, specialization?: string | null | null, primary?: boolean | null | null, license_state_codes?: string[] | null }[] | null, npi_credentials?: string[] | null, headline?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, summary?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, num_sources?: number | null | null, current_jobs_last_updated?: string | null | null, current_jobs_last_confirmed?: string | null | null, current_location_last_updated?: string | null | null, current_location_last_confirmed?: string | null | null, last_seen?: string | null | null, build_version?: string | null | null, phones?: { type?: string | null | null, number?: string | null | null, current?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null }[] | null, emails?: { address?: string | null | null, type?: string | null | null, current?: boolean | null | null, validated?: boolean | null | null, confidence?: string | null | null, last_seen?: string | null | null, num_sources?: number | null | null, validation_status?: string | null | null, hash_sha256?: string | null | null, hash_sha1?: string | null | null, hash_md5?: string | null | null }[] | null, locations?: { street_address?: string | null | null, address_line_2?: string | null | null, city?: string | null | null, state?: string | null | null, state_code?: string | null | null, country?: string | null | null, country_code?: string | null | null, continent?: string | null | null, continent_code?: string | null | null, postal_code?: string | null | null, postal_code_4?: string | null | null, geo?: string | null | null, raw?: string[] | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, experience?: { title?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, seniority_level?: string | null | null, job_function?: string | null | null, expense_category?: string | null | null, is_decision_maker?: boolean | null | null, is_platform_worker?: boolean | null | null, organization?: { legion_id?: string | null | null, name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null, linkedin_id?: string | null | null, industry?: string | null | null, size?: string | null | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null, tenure_months?: number | null | null, description?: { cleaned?: string | null | null, raw?: string[] | null } | null | null }[] | null, education?: { organization?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, website?: string | null | null, linkedin_url?: string | null | null } | null | null, degree?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, degree_level?: string | null | null, field_of_study?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, start_date?: string | null | null, end_date?: string | null | null, current?: boolean | null | null }[] | null, certifications?: { name?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, institution?: { cleaned?: string | null | null, raw?: string[] | null } | null | null, credential_id?: string | null | null, issue_date?: string | null | null, expiration_date?: string | null | null }[] | null, socials?: { network?: string | null | null, url?: string | null | null, username?: string | null | null, id?: string | null | null, current?: boolean | null | null, num_sources?: number | null | null, confidence?: string | null | null, last_seen?: string | null | null }[] | null, skills?: { cleaned?: string | null | null, raw?: string[] | null }[] | null, languages?: { cleaned?: string | null | null, raw?: string[] | null, proficiency?: string | null | null }[] | null } | null, match_metadata?: { matched_on?: string[] | null, match_type?: string | null, match_confidence?: string | null } | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.service.getHealth",
+      "shortPath": "service.getHealth",
+      "description": "Check the current health of the Data Legion REST API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "database",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.utility.clean",
+      "shortPath": "utility.clean",
+      "description": "Normalize named email, name, phone, or address fields. This operation does not use credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "Record<string, string>"
+          },
+          {
+            "key": "default_region",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "Record<string, { original?: string | null, cleaned?: string | Record<string, string> | null | null, normalized?: boolean | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.utility.hashEmail",
+      "shortPath": "utility.hashEmail",
+      "description": "Normalize and hash an email address as SHA-256, SHA-1, and MD5 for matching. This operation does not use credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "normalized_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hashes",
+            "optional": true,
+            "type": "Record<string, string> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "datalegion.api.utility.validate",
+      "shortPath": "utility.validate",
+      "description": "Check supplied field formats and see errors, warnings, and suggestions. Email validation checks the domain and does not check the mailbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "social_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "school",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "birth_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ticker_symbol",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedin_company_url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ field?: string | null, value?: string | null | null, error?: string | null, suggestion?: string | null | null }[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ field?: string | null, value?: string | null | null, warning?: string | null, suggestion?: string | null | null }[] | null"
+          },
+          {
+            "key": "suggestions",
+            "optional": true,
+            "type": "{ field?: string | null, cleaned?: string | Record<string, string> | null | null }[] | null"
+          },
+          {
+            "key": "email_check",
+            "optional": true,
+            "type": "{ domain?: string | null, mail?: string | null, mail_servers?: string[] | null, disposable?: boolean | null, free?: boolean | null, relay?: boolean | null, intended_domain?: string | null | null } | null | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,271 @@
+---
+title: "Walmart Marketplace API: Returns"
+sidebarTitle: "Returns"
+description: "Walmart Marketplace API reference for Returns: 2 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## issueRefund
+
+`returns.issueRefund`
+
+Issue a refund against a return order and selected refund lines. This moves money to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.returns.issueRefund({
+	returnOrderId: '10000123455',
+	customerOrderId: 'example',
+	refundLines: [{ returnOrderLineNumber: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnOrderId` | `string` | Yes | Return order identifier also known as RMA number. Use to filter results. |
+| `customerOrderId` | `string` | Yes | Customer sales order identifier. Use to filter results. |
+| `refundLines` | `object[]` | Yes | List of return order lines to refund. |
+
+<AccordionGroup>
+<Accordion title="refundLines full type">
+
+```text
+{
+  returnOrderLineNumber: number,
+  quantity?: {
+    unitOfMeasure: string,
+    measurementValue: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  returnOrderId?: string | null,
+  customerOrderId?: string | null,
+  refundLines?: {
+    returnOrderLineNumber?: number | string | null,
+    quantity?: {
+      unitOfMeasure?: string | null,
+      measurementValue?: number | string | null
+    } | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`returns.list`
+
+List Marketplace returns, with optional order, status and time filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.returns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnOrderId` | `string` | No | Return order identifier also known as RMA number. Use to filter results. |
+| `customerOrderId` | `string` | No | Customer sales order identifier. Use to filter results. |
+| `status` | `string` | No | Filter by return order status. Valid values are INITIATED, DELIVERED, COMPLETED. |
+| `replacementInfo` | `string` | No | Include replacement return attributes in the response when true. Attributes include replacementCustomerOrderID, returnType, rechargeReason, and returnCancellationReason. Valid values are true or false. |
+| `returnType` | `string` | No | Filter by return type. Valid values are PREORDER, REPLACEMENT, REFUND. |
+| `isWFSEnabled` | `Y \| N` | No | Filter Walmart Fulfillment Services (WFS) returns. Allowed values: Y (WFS only), N (non-WFS only). Omit to return all. |
+| `returnCreationStartDate` | `string` | No | Return orders created on or after this date. Accepts ISO 8601 date or date time. For example 2020-03-16 or 2020-03-16T10:30:15Z. To pass a timezone offset in a query string, percent encode the plus sign. For example 2020-04-18T10:42:41.000%2B0000. |
+| `returnCreationEndDate` | `string` | No | Return orders created on or before this date. Accepts ISO 8601 date or date time. For example 2020-03-16 or 2020-03-16T10:30:15Z. To pass a timezone offset in a query string, percent encode the plus sign. For example 2020-04-18T10:42:41.000%2B0000. |
+| `returnLastModifiedStartDate` | `string` | No | Return orders modified on or after this date. Accepts ISO 8601 date or date time. For example 2020-03-16 or 2020-03-16T10:30:15Z. To pass a timezone offset in a query string, percent encode the plus sign. For example 2020-04-18T10:42:41.000%2B0000. |
+| `returnLastModifiedEndDate` | `string` | No | Return orders modified on or before this date. Accepts ISO 8601 date or date time. For example 2020-03-16 or 2020-03-16T10:30:15Z. To pass a timezone offset in a query string, percent encode the plus sign. For example 2020-04-18T10:42:41.000%2B0000. |
+| `limit` | `string` | No | Maximum number of return orders per response. Must not exceed 200. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta?: {
+    totalCount?: number | string | null,
+    limit?: number | string | null,
+    nextCursor?: string | null
+  } | null,
+  returnOrders?: {
+    returnOrderId?: string | null,
+    customerEmailId?: string | null,
+    returnType?: string | null,
+    replacementCustomerOrderId?: string | null,
+    customerName?: {
+      firstName?: string | null,
+      lastName?: string | null
+    } | null,
+    customerOrderId?: string | null,
+    returnOrderDate?: string | null,
+    returnByDate?: string | null,
+    refundMode?: string | null,
+    totalRefundAmount?: {
+      currencyAmount?: number | string | null,
+      currencyUnit?: string | null
+    } | null,
+    returnLineGroups?: {
+      groupNo?: number | string | null,
+      returnLines?: {
+        returnOrderLineNumber?: number | string | null
+      }[] | null,
+      labels?: {
+        labelImageURL?: string | null,
+        carrierInfoList?: {
+          carrierId?: string | null,
+          carrierName?: string | null,
+          serviceType?: string | null,
+          trackingNo?: string | null
+        }[] | null
+      }[] | null,
+      returnExpectedFlag?: boolean | null
+    }[] | null,
+    returnOrderLines?: {
+      returnOrderLineNumber?: number | string | null,
+      salesOrderLineNumber?: number | string | null,
+      sellerOrderId?: string | null,
+      returnReason?: string | null,
+      returnDescription?: string | null,
+      purchaseOrderId?: string | null,
+      purchaseOrderLineNumber?: number | string | null,
+      exceptionItemType?: string | null,
+      isReturnForException?: boolean | null,
+      rechargeReason?: string | null,
+      returnCancellationReason?: string | null,
+      item?: {
+        sku?: string | null,
+        condition?: string | null,
+        productName?: string | null,
+        itemWeight?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null
+      } | null,
+      charges?: {
+        chargeCategory?: string | null,
+        chargeName?: string | null,
+        chargePerUnit?: {
+          currencyAmount?: number | string | null,
+          currencyUnit?: string | null
+        } | null,
+        isDiscount?: boolean | null,
+        isBillable?: boolean | null,
+        tax?: {
+          taxName?: string | null,
+          excessTax?: {
+            currencyAmount?: number | string | null,
+            currencyUnit?: string | null
+          } | null,
+          taxPerUnit?: {
+            currencyAmount?: number | string | null,
+            currencyUnit?: string | null
+          } | null
+        }[] | null,
+        excessCharge?: {
+          currencyAmount?: number | string | null,
+          currencyUnit?: string | null
+        } | null,
+        references?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null
+      }[] | null,
+      unitPrice?: {
+        currencyAmount?: number | string | null,
+        currencyUnit?: string | null
+      } | null,
+      itemReturnSettings?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      chargeTotals?: {
+        name?: string | null,
+        value?: {
+          currencyAmount?: number | string | null,
+          currencyUnit?: string | null
+        } | null
+      }[] | null,
+      cancellableQty?: number | string | null,
+      quantity?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      returnExpectedFlag?: boolean | null,
+      isFastReplacement?: boolean | null,
+      isKeepIt?: boolean | null,
+      lastItem?: boolean | null,
+      refundedQty?: number | string | null,
+      rechargeableQty?: number | string | null,
+      refundCoveredBy?: string | null,
+      returnTrackingDetail?: {
+        sequenceNo?: number | string | null,
+        eventTag?: string | null,
+        eventDescription?: string | null,
+        eventTime?: string | null,
+        references?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null
+      }[] | null,
+      status?: string | null,
+      statusTime?: string | null,
+      currentDeliveryStatus?: string | null,
+      currentRefundStatus?: string | null,
+      currentTrackingStatuses?: {
+        status?: string | null,
+        statusTime?: string | null,
+        currentRefundStatus?: string | null,
+        quantity?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null
+      }[] | null,
+      refundChannels?: {
+        refundChannelName?: string | null,
+        quantity?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null
+      }[] | null
+    }[] | null,
+    returnChannel?: {
+      channelName?: string | null
+    } | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

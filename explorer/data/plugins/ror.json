@@ -1,0 +1,484 @@
+{
+  "id": "ror",
+  "displayName": "Research Organization Registry (ROR)",
+  "description": "Resolve ROR IDs, search research organizations, match author affiliations, and track institutional relationships and registry changes.",
+  "npmPackageName": "@corsair-dev/ror",
+  "authTypes": [],
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "ror.api.affiliations.match",
+      "shortPath": "affiliations.match",
+      "description": "Match a free-text author affiliation against active organizations. ROR marks a likely match with chosen when available.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "affiliation",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_of_results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ organization: { id: string, status: string, names: { value: string, types: string[], lang?: string | null }[], types: string[], established?: number | string | null, domains?: string[] | null, external_ids?: { all: string[], preferred?: string | null, type: string }[] | null, links?: { type: string, value: string }[] | null, locations?: { geonames_id?: number | string | null, geonames_details?: { name?: string | null, country_code?: string | null, country_name?: string | null, continent_code?: string | null, continent_name?: string | null, country_subdivision_name?: string | null, lat?: number | string | null, lng?: number | string | null } | null }[] | null, relationships?: { id: string, type: string, label?: string | null }[] | null, admin?: { created?: { date: string, schema_version?: string | null } | null, last_modified?: { date: string, schema_version?: string | null } | null } | null }, chosen: boolean, matching_type: string, score?: number | string | null, substring?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ror.api.organizations.advanced",
+      "shortPath": "organizations.advanced",
+      "description": "Run a fielded ROR query with boolean operators, date ranges or domain and link criteria.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page. ROR returns up to 20 records per page."
+          },
+          {
+            "key": "allStatus",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include inactive and withdrawn records in addition to active records."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | inactive | withdrawn"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "education | healthcare | company | archive | nonprofit | government | facility | other | funder"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter ISO country code."
+          },
+          {
+            "key": "continentCode",
+            "optional": true,
+            "type": "AF | AN | AS | EU | NA | OC | SA"
+          },
+          {
+            "key": "expression",
+            "optional": false,
+            "type": "string",
+            "description": "ROR query.advanced expression, including field names and any required escaping."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_of_results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, names: { value: string, types: string[], lang?: string | null }[], types: string[], established?: number | string | null, domains?: string[] | null, external_ids?: { all: string[], preferred?: string | null, type: string }[] | null, links?: { type: string, value: string }[] | null, locations?: { geonames_id?: number | string | null, geonames_details?: { name?: string | null, country_code?: string | null, country_name?: string | null, continent_code?: string | null, continent_name?: string | null, country_subdivision_name?: string | null, lat?: number | string | null, lng?: number | string | null } | null }[] | null, relationships?: { id: string, type: string, label?: string | null }[] | null, admin?: { created?: { date: string, schema_version?: string | null } | null, last_modified?: { date: string, schema_version?: string | null } | null } | null }[]"
+          },
+          {
+            "key": "time_taken",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ types?: { id?: string | null, title?: string | null, count: number | string }[] | null, countries?: { id?: string | null, title?: string | null, count: number | string }[] | null, continents?: { id?: string | null, title?: string | null, count: number | string }[] | null, statuses?: { id?: string | null, title?: string | null, count: number | string }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ror.api.organizations.changes",
+      "shortPath": "organizations.changes",
+      "description": "Find records created or modified during an inclusive date interval. Include inactive records to find status changes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page. ROR returns up to 20 records per page."
+          },
+          {
+            "key": "allStatus",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include inactive and withdrawn records in addition to active records."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | inactive | withdrawn"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "education | healthcare | company | archive | nonprofit | government | facility | other | funder"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter ISO country code."
+          },
+          {
+            "key": "continentCode",
+            "optional": true,
+            "type": "AF | AN | AS | EU | NA | OC | SA"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "until",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field",
+            "optional": true,
+            "type": "created | last_modified",
+            "description": "Defaults to last_modified."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_of_results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, names: { value: string, types: string[], lang?: string | null }[], types: string[], established?: number | string | null, domains?: string[] | null, external_ids?: { all: string[], preferred?: string | null, type: string }[] | null, links?: { type: string, value: string }[] | null, locations?: { geonames_id?: number | string | null, geonames_details?: { name?: string | null, country_code?: string | null, country_name?: string | null, continent_code?: string | null, continent_name?: string | null, country_subdivision_name?: string | null, lat?: number | string | null, lng?: number | string | null } | null }[] | null, relationships?: { id: string, type: string, label?: string | null }[] | null, admin?: { created?: { date: string, schema_version?: string | null } | null, last_modified?: { date: string, schema_version?: string | null } | null } | null }[]"
+          },
+          {
+            "key": "time_taken",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ types?: { id?: string | null, title?: string | null, count: number | string }[] | null, countries?: { id?: string | null, title?: string | null, count: number | string }[] | null, continents?: { id?: string | null, title?: string | null, count: number | string }[] | null, statuses?: { id?: string | null, title?: string | null, count: number | string }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ror.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Retrieve an organization by ROR ID, including its names, external IDs, locations, status and relationships.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rorId",
+            "optional": false,
+            "type": "string",
+            "description": "Bare ROR ID or canonical https://ror.org/ URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Bare ROR ID or canonical https://ror.org/ URL."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "names",
+            "optional": false,
+            "type": "{ value: string, types: string[], lang?: string | null }[]"
+          },
+          {
+            "key": "types",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "established",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "external_ids",
+            "optional": true,
+            "type": "{ all: string[], preferred?: string | null, type: string }[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ type: string, value: string }[] | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ geonames_id?: number | string | null, geonames_details?: { name?: string | null, country_code?: string | null, country_name?: string | null, continent_code?: string | null, continent_name?: string | null, country_subdivision_name?: string | null, lat?: number | string | null, lng?: number | string | null } | null }[] | null"
+          },
+          {
+            "key": "relationships",
+            "optional": true,
+            "type": "{ id: string, type: string, label?: string | null }[] | null"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "{ created?: { date: string, schema_version?: string | null } | null, last_modified?: { date: string, schema_version?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ror.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "Browse a page of registry records and inspect counts by organization type and geography.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page. ROR returns up to 20 records per page."
+          },
+          {
+            "key": "allStatus",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include inactive and withdrawn records in addition to active records."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_of_results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, names: { value: string, types: string[], lang?: string | null }[], types: string[], established?: number | string | null, domains?: string[] | null, external_ids?: { all: string[], preferred?: string | null, type: string }[] | null, links?: { type: string, value: string }[] | null, locations?: { geonames_id?: number | string | null, geonames_details?: { name?: string | null, country_code?: string | null, country_name?: string | null, continent_code?: string | null, continent_name?: string | null, country_subdivision_name?: string | null, lat?: number | string | null, lng?: number | string | null } | null }[] | null, relationships?: { id: string, type: string, label?: string | null }[] | null, admin?: { created?: { date: string, schema_version?: string | null } | null, last_modified?: { date: string, schema_version?: string | null } | null } | null }[]"
+          },
+          {
+            "key": "time_taken",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ types?: { id?: string | null, title?: string | null, count: number | string }[] | null, countries?: { id?: string | null, title?: string | null, count: number | string }[] | null, continents?: { id?: string | null, title?: string | null, count: number | string }[] | null, statuses?: { id?: string | null, title?: string | null, count: number | string }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ror.api.organizations.related",
+      "shortPath": "organizations.related",
+      "description": "Find records that link to a ROR ID, including predecessors, successors and organizational hierarchies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page. ROR returns up to 20 records per page."
+          },
+          {
+            "key": "allStatus",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include inactive and withdrawn records in addition to active records."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | inactive | withdrawn"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "education | healthcare | company | archive | nonprofit | government | facility | other | funder"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter ISO country code."
+          },
+          {
+            "key": "continentCode",
+            "optional": true,
+            "type": "AF | AN | AS | EU | NA | OC | SA"
+          },
+          {
+            "key": "rorId",
+            "optional": false,
+            "type": "string",
+            "description": "Bare ROR ID or canonical https://ror.org/ URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_of_results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, names: { value: string, types: string[], lang?: string | null }[], types: string[], established?: number | string | null, domains?: string[] | null, external_ids?: { all: string[], preferred?: string | null, type: string }[] | null, links?: { type: string, value: string }[] | null, locations?: { geonames_id?: number | string | null, geonames_details?: { name?: string | null, country_code?: string | null, country_name?: string | null, continent_code?: string | null, continent_name?: string | null, country_subdivision_name?: string | null, lat?: number | string | null, lng?: number | string | null } | null }[] | null, relationships?: { id: string, type: string, label?: string | null }[] | null, admin?: { created?: { date: string, schema_version?: string | null } | null, last_modified?: { date: string, schema_version?: string | null } | null } | null }[]"
+          },
+          {
+            "key": "time_taken",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ types?: { id?: string | null, title?: string | null, count: number | string }[] | null, countries?: { id?: string | null, title?: string | null, count: number | string }[] | null, continents?: { id?: string | null, title?: string | null, count: number | string }[] | null, statuses?: { id?: string | null, title?: string | null, count: number | string }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ror.api.organizations.search",
+      "shortPath": "organizations.search",
+      "description": "Find organizations by name, acronym or external identifier. Restrict results by geography, type or status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "One-based page. ROR returns up to 20 records per page."
+          },
+          {
+            "key": "allStatus",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include inactive and withdrawn records in addition to active records."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | inactive | withdrawn"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "education | healthcare | company | archive | nonprofit | government | facility | other | funder"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter ISO country code."
+          },
+          {
+            "key": "continentCode",
+            "optional": true,
+            "type": "AF | AN | AS | EU | NA | OC | SA"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_of_results",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, status: string, names: { value: string, types: string[], lang?: string | null }[], types: string[], established?: number | string | null, domains?: string[] | null, external_ids?: { all: string[], preferred?: string | null, type: string }[] | null, links?: { type: string, value: string }[] | null, locations?: { geonames_id?: number | string | null, geonames_details?: { name?: string | null, country_code?: string | null, country_name?: string | null, continent_code?: string | null, continent_name?: string | null, country_subdivision_name?: string | null, lat?: number | string | null, lng?: number | string | null } | null }[] | null, relationships?: { id: string, type: string, label?: string | null }[] | null, admin?: { created?: { date: string, schema_version?: string | null } | null, last_modified?: { date: string, schema_version?: string | null } | null } | null }[]"
+          },
+          {
+            "key": "time_taken",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ types?: { id?: string | null, title?: string | null, count: number | string }[] | null, countries?: { id?: string | null, title?: string | null, count: number | string }[] | null, continents?: { id?: string | null, title?: string | null, count: number | string }[] | null, statuses?: { id?: string | null, title?: string | null, count: number | string }[] | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

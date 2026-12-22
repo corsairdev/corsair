@@ -7,7 +7,6 @@ import * as https from 'node:https';
 import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import * as querystring from 'node:querystring';
 import type {
 	AuthTypes,
 	CorsairInternalConfig,
@@ -25,7 +24,18 @@ import {
 	generateDEK,
 } from 'corsair/core';
 import type { CorsairDatabase } from 'corsair/db';
+import {
+	buildOAuthAuthorizeUrl,
+	localPkceVerifier,
+	newPkceNonce,
+} from 'corsair/oauth';
 import { createCorsairOrm } from 'corsair/orm';
+import {
+	pkceNonceFile,
+	readPkceNonce,
+	removePkceNonce,
+	savePkceNonce,
+} from './pkce-nonce';
 import { getCorsairInstance } from './utils/corsair-instance';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -291,6 +301,7 @@ async function oauthExchangeCode(
 	clientId: string,
 	clientSecret: string,
 	oauthCfg: OAuthConfig,
+	codeVerifier?: string,
 ): Promise<boolean> {
 	let tokens: TokenResponse;
 	try {
@@ -300,6 +311,7 @@ async function oauthExchangeCode(
 			clientSecret,
 			oauthCfg,
 			redirectUri,
+			codeVerifier,
 		);
 	} catch (err) {
 		out({
@@ -370,7 +382,22 @@ async function oauthWithCode(
 		return;
 	}
 
-	await oauthExchangeCode(
+	let codeVerifier: string | undefined;
+	const nonceFile = oauthCfg.pkce
+		? pkceNonceFile(plugin.id, tenantId, kek)
+		: undefined;
+	const nonce = nonceFile ? readPkceNonce(nonceFile) : undefined;
+	if (nonceFile) {
+		if (!nonce) {
+			out({
+				error: `No sign-in for '${plugin.id}' is waiting for a code. Run \`corsair auth --plugin=${plugin.id}\` again for a new link.`,
+			});
+			return;
+		}
+		codeVerifier = localPkceVerifier(plugin.id, tenantId, kek, nonce);
+	}
+
+	const exchanged = await oauthExchangeCode(
 		database,
 		plugin,
 		kek,
@@ -380,7 +407,10 @@ async function oauthWithCode(
 		clientId,
 		clientSecret,
 		oauthCfg,
+		codeVerifier,
 	);
+	// Kept after a failure (a mistyped code, a dropped connection) for a retry.
+	if (exchanged && nonceFile && nonce) removePkceNonce(nonceFile, nonce);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -421,6 +451,14 @@ async function oauthListen(
 		return;
 	}
 
+	// The CLI sends no state, so each sign-in gets a fresh nonce for its PKCE
+	// verifier (see corsair/oauth). A pasted --code is exchanged in a later
+	// process, so for that path the nonce waits in a private file.
+	const pkceNonce = oauthCfg.pkce ? newPkceNonce() : undefined;
+	const codeVerifier = pkceNonce
+		? localPkceVerifier(plugin.id, tenantId, kek, pkceNonce)
+		: undefined;
+
 	const clientSecret = await integrationKm.get_client_secret();
 	if (!clientSecret) {
 		writeAuthState(sessionId, {
@@ -445,14 +483,15 @@ async function oauthListen(
 		const match = stored.match(/^https?:\/\/(?:localhost|127\.0\.0\.1):(\d+)/);
 		if (!match) {
 			// Non-localhost registered redirect — can't auto-capture; signal caller to use --code flow
-			const authParams: Record<string, string | null> = {
-				client_id: clientId,
-				redirect_uri: stored,
-				response_type: 'code',
-				scope: oauthCfg.scopes.join(' '),
-				...oauthCfg.authParams,
-			};
-			const authUrl = `${oauthCfg.authUrl}?${querystring.stringify(authParams)}`;
+			const authUrl = buildOAuthAuthorizeUrl({
+				oauthConfig: oauthCfg,
+				clientId,
+				redirectUri: stored,
+				codeVerifier,
+			});
+			// The pasted code is exchanged by a later `--code` run.
+			if (pkceNonce)
+				savePkceNonce(pkceNonceFile(plugin.id, tenantId, kek), pkceNonce);
 			writeAuthState(sessionId, {
 				status: 'needs_code',
 				url: authUrl,
@@ -467,14 +506,12 @@ async function oauthListen(
 		redirectUri = `http://localhost:${localhostPort}`;
 	}
 
-	const authParams: Record<string, string | null> = {
-		client_id: clientId,
-		redirect_uri: redirectUri,
-		response_type: 'code',
-		scope: oauthCfg.scopes.join(' '),
-		...oauthCfg.authParams,
-	};
-	const authUrl = `${oauthCfg.authUrl}?${querystring.stringify(authParams)}`;
+	const authUrl = buildOAuthAuthorizeUrl({
+		oauthConfig: oauthCfg,
+		clientId,
+		redirectUri,
+		codeVerifier,
+	});
 
 	// Write the URL immediately so the parent --agent process can read it and exit
 	writeAuthState(sessionId, { status: 'listening', url: authUrl });
@@ -513,6 +550,7 @@ async function oauthListen(
 		clientId,
 		clientSecret,
 		oauthCfg,
+		codeVerifier,
 	);
 	writeAuthState(
 		sessionId,

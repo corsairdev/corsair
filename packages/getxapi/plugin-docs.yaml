@@ -1,0 +1,112 @@
+displayName: GetXAPI
+domain: getxapi.com
+category: social
+description: Read X posts, profiles and trends and manage GetXAPI monitoring.
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.get
+overviewNote: |
+  Set api_key on the connection, or pass key to getxapi() for the default tenant. The client sends the key as a bearer credential. Page with next_cursor until has_more is false when a response includes those fields.
+
+  Monitoring needs a GetXAPI Monitoring plan. Register your self-hosted HTTPS receiver with GetXAPI. Give each tenant an account routing id and each webhook a destination routing id in the callback URL query. Store the account value as webhook_account_id and a JSON object mapping destination ids to signing secrets as webhook_signing_keys. Standalone receivers can use webhookAccountId and webhookSigningKeys for the default tenant. Set both query values on the registered URL, for example ?account=harbor&destination=primary. Keep each signing secret in the corresponding Corsair connection.
+
+  posts.received and monitoring.tested support self-hosted processWebhook delivery. Hub delivery requires a GetXAPI verifier in Hub. Subscribe monitors to existing GetXAPI webhook ids. The signing secret from destination creation goes directly into account storage.
+examples:
+  read:
+    path: users.get
+    title: Read an X user profile
+    args: {"userName":"elonmusk"}
+  write:
+    path: monitors.create
+    title: Watch a profile using an existing destination
+    args: {"userName":"elonmusk","webhook_id":"8f14e45f-ceea-467a-9f2b-1c3d4e5f6a7b","tier":"fast"}
+apiExamples:
+  account.get:
+    args: {}
+  account.listPayments:
+    args: {}
+  articles.get:
+    args: {"id": "1815432109876543210"}
+  communities.get:
+    args: {"communityId": "1720870435498217798"}
+  feedback.get:
+    args: {"id": "7c9e6679-7425-40de-944b-e07fc1f90ae7"}
+  feedback.list:
+    args: {"limit": 5}
+  feedback.send:
+    args: {"type": "bug", "title": "user/followers stops after ~800 results for large accounts", "details": "GET /twitter/user/followers?userName=nasa pages fine until roughly the 40th cursor, then returns has_more: false with an empty list. The account has 90M followers. Reproduced 3 times between 09:00 and 09:30 UTC.", "area": "user/followers", "evidence": {"userName": "nasa", "last_cursor": "DAABCgABG...", "pages_received": 40}, "client": "acme-crawler/3.2"}
+  lists.listMembers:
+    args: {"listId": "1533561195724087297"}
+  monitors.create:
+    args: {"userName": "elonmusk", "webhook_id": "8f14e45f-ceea-467a-9f2b-1c3d4e5f6a7b", "tier": "fast"}
+  monitors.delete:
+    args: {"monitor_id": "b7e2c910-4f38-4a5d-9c81-2e6a7f0d3b45"}
+  monitors.getHealth:
+    args: {}
+  monitors.list:
+    args: {}
+  monitors.update:
+    args: {"monitor_id": "b7e2c910-4f38-4a5d-9c81-2e6a7f0d3b45", "action": "pause"}
+  posts.get:
+    args: {"id": "1815432109876543210"}
+  posts.getMany:
+    args: {"tweet_ids": ["1815432109876543210"]}
+  posts.getThread:
+    args: {"id": "1815432109876543210"}
+  posts.listReplies:
+    args: {"id": "1815432109876543210"}
+  posts.listReposters:
+    args: {"id": "1815432109876543210"}
+  posts.search:
+    args: {"q": "from:nasa", "product": "Latest"}
+  posts.searchSuccessful:
+    args: {"q": "from:nasa", "product": "Top"}
+  spaces.get:
+    args: {"space_url": "https://x.com/i/spaces/1mrGmBvwaBqJy"}
+  trends.list:
+    args: {"country": "US", "count": 10}
+  trends.listLocations:
+    args: {}
+  users.checkRelationship:
+    args: {"source_user_name": "elonmusk", "target_user_name": "nasa"}
+  users.get:
+    args: {"userName": "elonmusk"}
+  users.getAbout:
+    args: {"userName": "nasa"}
+  users.getById:
+    args: {"userId": "44196397"}
+  users.getMany:
+    args: {"user_ids": ["44196397"]}
+  users.getStatus:
+    args: {"userName": "nasa"}
+  users.listAffiliates:
+    args: {"userName": "x"}
+  users.listExpandedPosts:
+    args: {"userName": "nasa"}
+  users.listFollowers:
+    args: {"userName": "nasa"}
+  users.listFollowersWithMessaging:
+    args: {"userName": "nasa"}
+  users.listFollowing:
+    args: {"userName": "elonmusk"}
+  users.listFollowingWithMessaging:
+    args: {"userName": "elonmusk"}
+  users.listMedia:
+    args: {"userName": "nasa"}
+  users.listMentions:
+    args: {"userName": "nasa"}
+  users.listPosts:
+    args: {"userName": "nasa"}
+  users.listPostsAndReplies:
+    args: {"userName": "nasa"}
+  users.listVerifiedFollowers:
+    args: {"userName": "nasa"}
+  users.search:
+    args: {"q": "NASA"}
+  webhooks.delete:
+    args: {"webhook_id": "8f14e45f-ceea-467a-9f2b-1c3d4e5f6a7b"}
+  webhooks.list:
+    args: {}
+  webhooks.sendTest:
+    args: {"webhook_id": "8f14e45f-ceea-467a-9f2b-1c3d4e5f6a7b"}

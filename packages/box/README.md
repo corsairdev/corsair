@@ -28,7 +28,7 @@ pnpm add @corsair-dev/box
 
 ## Auth
 
-Auth: OAuth 2.0. Corsair prompts your tenant for credentials on first use.
+Auth: OAuth 2.0, Managed OAuth (default OAuth 2.0). Managed OAuth signs in through Corsair's Box app. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 

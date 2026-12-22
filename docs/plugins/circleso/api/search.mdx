@@ -1,0 +1,172 @@
+---
+title: "Circle API: Search"
+sidebarTitle: "Search"
+description: "Circle API reference for Search: 1 `circleso.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`search.list`
+
+Searches the community by keyword across members, spaces, posts, comments, lessons and events. The type parameter picks what to search (general searches members and spaces), and filters narrow the results. Results are paginated and include highlighted matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.search.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 15 |
+| `query` | `string` | No | Search query. Leave empty to match everything. |
+| `type` | `general \| members \| posts \| comments \| spaces \| lessons \| events \| entity_list \| mentions` | No | Search type |
+| `mention_scope` | `space \| group_chat \| thread \| direct` | No | Mention scope |
+| `filters` | `object` | No | Filters |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  space_ids?: string[],
+  topic_ids?: string[],
+  member_tag_ids?: string[],
+  author_name?: string,
+  status?: upcoming | past
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+(
+  {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    status?: string | null,
+    highlighted_name?: string | null | null,
+    cover_image_url?: string | null | null,
+    body?: string | null | null,
+    highlighted_body?: string | null | null,
+    sgid?: string | null,
+    starts_at?: string | null | null,
+    author?: {
+      name?: string | null,
+      avatar_url?: string | null | null,
+      community_member_id?: number | null
+    } | null,
+    space?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null,
+      emoji?: string | null | null,
+      custom_emoji_url?: string | null | null,
+      custom_emoji_dark_url?: string | null | null
+    } | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    body?: string | null,
+    url?: string | null,
+    post_id?: number | null,
+    post_slug?: string | null,
+    post_name?: string | null,
+    space_id?: number | null,
+    space_slug?: string | null,
+    parent_comment_id?: number | null | null,
+    highlighted_body?: string | null | null,
+    author?: {
+      name?: string | null,
+      avatar_url?: string | null | null,
+      community_member_id?: number | null
+    } | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    body?: string | null,
+    status?: string | null,
+    section_name?: string | null,
+    section_id?: number | null,
+    created_at?: string | null,
+    highlighted_name?: string | null | null,
+    highlighted_body?: string | null | null,
+    sgid?: string | null,
+    space?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null,
+      emoji?: string | null | null,
+      custom_emoji_url?: string | null | null,
+      custom_emoji_dark_url?: string | null | null
+    } | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    slug?: string | null,
+    emoji?: string | null | null,
+    custom_emoji_url?: string | null | null,
+    custom_emoji_dark_url?: string | null | null,
+    type?: string | null,
+    highlighted_name?: string | null | null,
+    sgid?: string | null,
+    space_type?: string | null
+  } | {
+    type?: string | null,
+    id?: number | null,
+    name?: string | null,
+    email?: string | null,
+    headline?: string | null | null,
+    avatar_url?: string | null | null,
+    bio?: string | null | null,
+    public_uid?: string | null,
+    location?: string | null | null,
+    user_id?: number | null,
+    highlighted_name?: string | null | null,
+    sgid?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    name?: string | null,
+    mention_type?: string | null,
+    mention_scope?: string | null,
+    highlighted_name?: string | null | null,
+    sgid?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

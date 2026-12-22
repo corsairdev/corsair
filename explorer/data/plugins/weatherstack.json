@@ -1,0 +1,425 @@
+{
+  "id": "weatherstack",
+  "displayName": "Weatherstack",
+  "description": "Look up weather, forecasts, location suggestions and historical land and marine conditions with Weatherstack.",
+  "npmPackageName": "@corsair-dev/weatherstack",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "weather.current",
+      "args": {
+        "query": "London"
+      },
+      "refused": {
+        "status": 401,
+        "says": "invalid_access_key"
+      },
+      "paid": true
+    }
+  },
+  "api": [
+    {
+      "path": "weatherstack.api.locations.search",
+      "shortPath": "locations.search",
+      "description": "Find matching locations by name, postal code or coordinates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "major",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ name: string, country?: string | null, region?: string | null, lon?: string | number | null, lat?: string | number | null, timezone_id?: string | null, utc_offset?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weatherstack.api.marine.forecast",
+      "shortPath": "marine.forecast",
+      "description": "Get marine conditions and optional tide predictions by coordinates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "tide",
+            "optional": true,
+            "type": "yes | no"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "m | f | s"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "1 | 3 | 6 | 12 | 24"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "forecast",
+            "optional": false,
+            "type": "{ date: string, date_epoch?: number | null, astro?: { sunrise?: string | null, sunset?: string | null, moonrise?: string | null, moonset?: string | null, moon_phase?: string | null, moon_illumination?: string | number | null } | null, mintemp?: number | null, maxtemp?: number | null, avgtemp?: number | null, tides?: { tideTime?: string | null, tideHeight_mt?: string | number | null, tideDateTime?: string | null, tide_type?: string | null }[] | null, uv_index?: number | null, hourly?: { time: string | number, temperature?: number | null, wind_speed?: number | null, wind_degree?: number | null, wind_dir?: string | null, weather_code?: number | null, weather_icons?: string[] | null, weather_descriptions?: string[] | null, precip?: number | null, humidity?: number | null, visibility?: number | null, pressure?: number | null, cloudcover?: number | null, heatindex?: number | null, dewpoint?: number | null, windchill?: number | null, windgust?: number | null, feelslike?: number | null, sig_height_m?: number | null, swell_height?: number | null, swell_dir?: number | null, swell_dir_16_point?: string | null, swell_period_secs?: number | null, water_temp?: number | null, uv_index?: number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weatherstack.api.marine.history",
+      "shortPath": "marine.history",
+      "description": "Read historical marine conditions for one day or a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "tide",
+            "optional": true,
+            "type": "yes | no"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "m | f | s"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "1 | 3 | 6 | 12 | 24"
+          },
+          {
+            "key": "historical_date_start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "historical_date_end",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "historical",
+            "optional": false,
+            "type": "Record<string, { date: string, date_epoch?: number | null, astro?: { sunrise?: string | null, sunset?: string | null, moonrise?: string | null, moonset?: string | null, moon_phase?: string | null, moon_illumination?: string | number | null } | null, mintemp?: number | null, maxtemp?: number | null, avgtemp?: number | null, tides?: { tideTime?: string | null, tideHeight_mt?: string | number | null, tideDateTime?: string | null, tide_type?: string | null }[] | null, uv_index?: number | null, hourly?: { time: string | number, temperature?: number | null, wind_speed?: number | null, wind_degree?: number | null, wind_dir?: string | null, weather_code?: number | null, weather_icons?: string[] | null, weather_descriptions?: string[] | null, precip?: number | null, humidity?: number | null, visibility?: number | null, pressure?: number | null, cloudcover?: number | null, heatindex?: number | null, dewpoint?: number | null, windchill?: number | null, windgust?: number | null, feelslike?: number | null, sig_height_m?: number | null, swell_height?: number | null, swell_dir?: number | null, swell_dir_16_point?: string | null, swell_period_secs?: number | null, water_temp?: number | null, uv_index?: number | null }[] | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weatherstack.api.weather.current",
+      "shortPath": "weather.current",
+      "description": "Read current conditions for one location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "m | f | s"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ name: string, country?: string | null, region?: string | null, lat?: string | number | null, lon?: string | number | null, timezone_id?: string | null, localtime?: string | null, localtime_epoch?: number | null, utc_offset?: string | null }"
+          },
+          {
+            "key": "current",
+            "optional": false,
+            "type": "{ observation_time?: string | null, temperature: number, weather_code?: number | null, weather_icons?: string[] | null, weather_descriptions?: string[] | null, astro?: { sunrise?: string | null, sunset?: string | null, moonrise?: string | null, moonset?: string | null, moon_phase?: string | null, moon_illumination?: string | number | null } | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null, wind_speed?: number | null, wind_degree?: number | null, wind_dir?: string | null, pressure?: number | null, precip?: number | null, humidity?: number | null, cloudcover?: number | null, feelslike?: number | null, uv_index?: number | null, visibility?: number | null, is_day?: string | boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weatherstack.api.weather.forecast",
+      "shortPath": "weather.forecast",
+      "description": "Read up to fourteen forecast days, optionally with hourly conditions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "m | f | s"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "1 | 3 | 6 | 12 | 24"
+          },
+          {
+            "key": "forecast_days",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ name: string, country?: string | null, region?: string | null, lat?: string | number | null, lon?: string | number | null, timezone_id?: string | null, localtime?: string | null, localtime_epoch?: number | null, utc_offset?: string | null }"
+          },
+          {
+            "key": "current",
+            "optional": false,
+            "type": "{ observation_time?: string | null, temperature: number, weather_code?: number | null, weather_icons?: string[] | null, weather_descriptions?: string[] | null, astro?: { sunrise?: string | null, sunset?: string | null, moonrise?: string | null, moonset?: string | null, moon_phase?: string | null, moon_illumination?: string | number | null } | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null, wind_speed?: number | null, wind_degree?: number | null, wind_dir?: string | null, pressure?: number | null, precip?: number | null, humidity?: number | null, cloudcover?: number | null, feelslike?: number | null, uv_index?: number | null, visibility?: number | null, is_day?: string | boolean | null }"
+          },
+          {
+            "key": "forecast",
+            "optional": false,
+            "type": "Record<string, { date: string, date_epoch?: number | null, astro?: { sunrise?: string | null, sunset?: string | null, moonrise?: string | null, moonset?: string | null, moon_phase?: string | null, moon_illumination?: string | number | null } | null, maxtemp?: number | null, mintemp?: number | null, avgtemp?: number | null, totalprecip?: number | null, totalsnow?: number | null, sunhour?: number | null, uv_index?: number | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null, hourly?: { time: string | number, temperature?: number | null, weather_code?: number | null, weather_icons?: string[] | null, weather_descriptions?: string[] | null, precip?: number | null, humidity?: number | null, visibility?: number | null, pressure?: number | null, cloudcover?: number | null, heatindex?: number | null, dewpoint?: number | null, windchill?: number | null, windgust?: number | null, feelslike?: number | null, uv_index?: number | null, chanceofrain?: number | null, chanceofremdry?: number | null, chanceofwindy?: number | null, chanceofovercast?: number | null, chanceofsunshine?: number | null, chanceoffrost?: number | null, chanceofhightemp?: number | null, chanceoffog?: number | null, chanceofsnow?: number | null, chanceofthunder?: number | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null }[] | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weatherstack.api.weather.historical",
+      "shortPath": "weather.historical",
+      "description": "Read historical weather for one date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "m | f | s"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "1 | 3 | 6 | 12 | 24"
+          },
+          {
+            "key": "historical_date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ name: string, country?: string | null, region?: string | null, lat?: string | number | null, lon?: string | number | null, timezone_id?: string | null, localtime?: string | null, localtime_epoch?: number | null, utc_offset?: string | null }"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "{ observation_time?: string | null, temperature: number, weather_code?: number | null, weather_icons?: string[] | null, weather_descriptions?: string[] | null, astro?: { sunrise?: string | null, sunset?: string | null, moonrise?: string | null, moonset?: string | null, moon_phase?: string | null, moon_illumination?: string | number | null } | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null, wind_speed?: number | null, wind_degree?: number | null, wind_dir?: string | null, pressure?: number | null, precip?: number | null, humidity?: number | null, cloudcover?: number | null, feelslike?: number | null, uv_index?: number | null, visibility?: number | null, is_day?: string | boolean | null }"
+          },
+          {
+            "key": "historical",
+            "optional": false,
+            "type": "Record<string, { date: string, date_epoch?: number | null, astro?: { sunrise?: string | null, sunset?: string | null, moonrise?: string | null, moonset?: string | null, moon_phase?: string | null, moon_illumination?: string | number | null } | null, maxtemp?: number | null, mintemp?: number | null, avgtemp?: number | null, totalprecip?: number | null, totalsnow?: number | null, sunhour?: number | null, uv_index?: number | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null, hourly?: { time: string | number, temperature?: number | null, weather_code?: number | null, weather_icons?: string[] | null, weather_descriptions?: string[] | null, precip?: number | null, humidity?: number | null, visibility?: number | null, pressure?: number | null, cloudcover?: number | null, heatindex?: number | null, dewpoint?: number | null, windchill?: number | null, windgust?: number | null, feelslike?: number | null, uv_index?: number | null, chanceofrain?: number | null, chanceofremdry?: number | null, chanceofwindy?: number | null, chanceofovercast?: number | null, chanceofsunshine?: number | null, chanceoffrost?: number | null, chanceofhightemp?: number | null, chanceoffog?: number | null, chanceofsnow?: number | null, chanceofthunder?: number | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null }[] | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "weatherstack.api.weather.historyRange",
+      "shortPath": "weather.historyRange",
+      "description": "Read historical weather for an inclusive date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "m | f | s"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hourly",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "1 | 3 | 6 | 12 | 24"
+          },
+          {
+            "key": "historical_date_start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "historical_date_end",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ name: string, country?: string | null, region?: string | null, lat?: string | number | null, lon?: string | number | null, timezone_id?: string | null, localtime?: string | null, localtime_epoch?: number | null, utc_offset?: string | null }"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "{ observation_time?: string | null, temperature: number, weather_code?: number | null, weather_icons?: string[] | null, weather_descriptions?: string[] | null, astro?: { sunrise?: string | null, sunset?: string | null, moonrise?: string | null, moonset?: string | null, moon_phase?: string | null, moon_illumination?: string | number | null } | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null, wind_speed?: number | null, wind_degree?: number | null, wind_dir?: string | null, pressure?: number | null, precip?: number | null, humidity?: number | null, cloudcover?: number | null, feelslike?: number | null, uv_index?: number | null, visibility?: number | null, is_day?: string | boolean | null }"
+          },
+          {
+            "key": "historical",
+            "optional": false,
+            "type": "Record<string, { date: string, date_epoch?: number | null, astro?: { sunrise?: string | null, sunset?: string | null, moonrise?: string | null, moonset?: string | null, moon_phase?: string | null, moon_illumination?: string | number | null } | null, maxtemp?: number | null, mintemp?: number | null, avgtemp?: number | null, totalprecip?: number | null, totalsnow?: number | null, sunhour?: number | null, uv_index?: number | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null, hourly?: { time: string | number, temperature?: number | null, weather_code?: number | null, weather_icons?: string[] | null, weather_descriptions?: string[] | null, precip?: number | null, humidity?: number | null, visibility?: number | null, pressure?: number | null, cloudcover?: number | null, heatindex?: number | null, dewpoint?: number | null, windchill?: number | null, windgust?: number | null, feelslike?: number | null, uv_index?: number | null, chanceofrain?: number | null, chanceofremdry?: number | null, chanceofwindy?: number | null, chanceofovercast?: number | null, chanceofsunshine?: number | null, chanceoffrost?: number | null, chanceofhightemp?: number | null, chanceoffog?: number | null, chanceofsnow?: number | null, chanceofthunder?: number | null, air_quality?: { co?: string | number | null, no2?: string | number | null, o3?: string | number | null, so2?: string | number | null, pm2_5?: string | number | null, pm10?: string | number | null, us-epa-index?: string | number | null, gb-defra-index?: string | number | null } | null }[] | null }>"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

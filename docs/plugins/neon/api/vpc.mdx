@@ -1,0 +1,321 @@
+---
+title: "Neon API: Vpc"
+sidebarTitle: "Vpc"
+description: "Neon API reference for Vpc: 9 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignOrganizationVPCEndpoint
+
+`vpc.assignOrganizationVPCEndpoint`
+
+Assign or update VPC endpoint. Assigns a VPC endpoint to a Neon organization or updates its existing assignment.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.vpc.assignOrganizationVPCEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `region_id` | `string` | Yes | The Neon region ID. Azure regions are currently not supported. |
+| `vpc_endpoint_id` | `string` | Yes | The VPC endpoint ID |
+| `label` | `string` | Yes | Human-readable name for the VPC endpoint assignment, used to identify it within the organization. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## assignProjectVPCEndpoint
+
+`vpc.assignProjectVPCEndpoint`
+
+Set VPC endpoint restriction. Restricts the project to private connections from the given VPC endpoint (adds it to the project's allowed endpoints). Public connections are still accepted until you also set block_public_connections in the project settings (projects.updateProject). Neon Scale and Business plans; the VPC endpoint must be assigned to the organization first.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.vpc.assignProjectVPCEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `vpc_endpoint_id` | `string` | Yes | The VPC endpoint ID |
+| `label` | `string` | Yes | Human-readable name for the VPC endpoint assignment, used to identify it within the organization. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteOrganizationVPCEndpoint
+
+`vpc.deleteOrganizationVPCEndpoint`
+
+Delete VPC endpoint. Deletes the VPC endpoint from the specified Neon organization. If you delete a VPC endpoint from a Neon organization, that VPC endpoint cannot be added back to the Neon organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.vpc.deleteOrganizationVPCEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `region_id` | `string` | Yes | The Neon region ID. Azure regions are currently not supported. |
+| `vpc_endpoint_id` | `string` | Yes | The VPC endpoint ID |
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteProjectVPCEndpoint
+
+`vpc.deleteProjectVPCEndpoint`
+
+Delete VPC endpoint restriction. Removes the specified VPC endpoint restriction from a Neon project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.vpc.deleteProjectVPCEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `vpc_endpoint_id` | `string` | Yes | The VPC endpoint ID |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getOrganizationVPCEndpointDetails
+
+`vpc.getOrganizationVPCEndpointDetails`
+
+Retrieve VPC endpoint details. Retrieves the current state and configuration details of a specified VPC endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.vpc.getOrganizationVPCEndpointDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `region_id` | `string` | Yes | The Neon region ID. Azure regions are currently not supported. |
+| `vpc_endpoint_id` | `string` | Yes | The VPC endpoint ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vpc_endpoint_id` | `string \| null` | No | Cloud provider identifier for the VPC endpoint. |
+| `label` | `string \| null` | No | A descriptive label for the VPC endpoint |
+| `state` | `string \| null` | No | The current state of the VPC endpoint. `new` means the endpoint has just been configured and is pending acceptance by Neon. `accepted` means the VPC connection has been accepted by Neon. |
+| `num_restricted_projects` | `number \| null` | No | The number of projects that are restricted to use this VPC endpoint. |
+| `example_restricted_projects` | `(string \| null)[] \| null` | No | A list of example projects that are restricted to use this VPC endpoint. There are at most 3 projects in the list, even if more projects are restricted. |
+
+
+
+---
+
+## getRegionVPCEndpointServices
+
+`vpc.getRegionVPCEndpointServices`
+
+List VPC endpoint service names for a region. Lists the AWS VPC endpoint service names Neon currently offers in the given region, for PrivateLink / Neon Private Networking. Add every name returned for your region when configuring your VPC endpoint. The list is always empty for non-AWS regions, and for AWS regions without PrivateLink. **Note:** Not all regions are available to all organizations. Pass the `org_id` parameter to check region availability for your organization. Unknown regions, and regions not available to the caller, return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.vpc.getRegionVPCEndpointServices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_id` | `string` | Yes | Cloud region (for example, `aws-us-east-1`). |
+| `org_id` | `string` | No | Organization ID. When provided, the region must be available to this organization. Recommended for accurate region availability. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_id` | `string \| null` | No | — |
+| `vpc_endpoint_service_names` | `(string \| null)[] \| null` | No | Fully-qualified AWS VPC endpoint service names. Always empty for non-AWS regions, and for AWS regions without PrivateLink. |
+
+
+
+---
+
+## listOrganizationVPCEndpoints
+
+`vpc.listOrganizationVPCEndpoints`
+
+List VPC endpoints. Retrieves the list of VPC endpoints for the specified Neon organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.vpc.listOrganizationVPCEndpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The Neon organization ID |
+| `region_id` | `string` | Yes | The Neon region ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `object[] \| null` | No | List of VPC endpoints returned by the request. |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    vpc_endpoint_id?: string | null,
+    label?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrganizationVPCEndpointsAllRegions
+
+`vpc.listOrganizationVPCEndpointsAllRegions`
+
+List VPC endpoints across all regions. Retrieves the list of VPC endpoints for the specified Neon organization across all regions.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.vpc.listOrganizationVPCEndpointsAllRegions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The Neon organization ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `object[] \| null` | No | VPC endpoints associated with the region. |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    vpc_endpoint_id?: string | null,
+    label?: string | null,
+    region_id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectVPCEndpoints
+
+`vpc.listProjectVPCEndpoints`
+
+List VPC endpoint restrictions. Lists VPC endpoint restrictions for the specified Neon project.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.vpc.listProjectVPCEndpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `object[] \| null` | No | List of VPC endpoints returned by the request. |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    vpc_endpoint_id?: string | null,
+    label?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

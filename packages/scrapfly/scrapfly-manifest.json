@@ -1,0 +1,5295 @@
+{
+  "source": "https://scrapfly.io/docs",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/account",
+      "tag": "Other",
+      "summary": "Get the account, project and subscription details, with the credits used and left",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "object",
+            "properties": {
+              "account_id": {},
+              "currency": {},
+              "suspended": {},
+              "suspension_reason": {},
+              "timezone": {}
+            }
+          },
+          "project": {
+            "type": "object",
+            "properties": {
+              "allow_extra_usage": {},
+              "allowed_networks": {},
+              "budget_limit": {},
+              "budget_spent": {},
+              "concurrency_limit": {},
+              "name": {},
+              "quota_reached": {},
+              "scrape_request_count": {},
+              "scrape_request_limit": {},
+              "tags": {}
+            }
+          },
+          "subscription": {
+            "type": "object",
+            "properties": {
+              "billing": {
+                "type": "object",
+                "properties": {
+                  "current_extra_scrape_request_price": {},
+                  "extra_scrape_request_price_per_10k": {},
+                  "ongoing_payment": {},
+                  "plan_price": {}
+                }
+              },
+              "extra_scrape_allowed": {},
+              "max_concurrency": {},
+              "period": {
+                "type": "object",
+                "properties": {
+                  "end": {},
+                  "start": {}
+                }
+              },
+              "plan_name": {},
+              "usage": {
+                "type": "object",
+                "properties": {
+                  "schedule": {},
+                  "scrape": {},
+                  "spider": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "alerts.get",
+      "method": "GET",
+      "path": "/alert/{alert_uuid}",
+      "tag": "Other",
+      "summary": "Get one alert definition, including its webhook signing secret (hmac_key)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "alert_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The alert id (`alert_uuid`, from the dashboard or an alert webhook).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["alert_uuid"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "alerts.listMetricFamilies",
+      "method": "GET",
+      "path": "/alert/metric-families",
+      "tag": "Other",
+      "summary": "List the metrics an alert can watch, with their unit, product and allowed dimensions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {},
+            "display_name": {},
+            "description": {},
+            "unit": {},
+            "product": {},
+            "source_table": {},
+            "expression": {},
+            "bucket_grain_minutes": {},
+            "allowed_dimensions": {},
+            "default_sustained_minutes": {},
+            "time_column": {},
+            "project_column": {},
+            "default_comparator": {},
+            "default_threshold": {},
+            "zero_rows_is_zero": {},
+            "tag_dimensions": {
+              "type": "object",
+              "properties": {
+                "endpoint_slug": {}
+              }
+            },
+            "source": {},
+            "account_wide": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "alerts.test",
+      "method": "POST",
+      "path": "/alert/{alert_uuid}/test",
+      "tag": "Other",
+      "summary": "Send a test notification (transition test_fire) to every channel configured on an alert",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "alert_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The alert id (`alert_uuid`, from the dashboard or an alert webhook).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["alert_uuid"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "crawlSchedules.cancel",
+      "method": "DELETE",
+      "path": "/crawl/schedules/{id}",
+      "tag": "Other",
+      "summary": "Cancel a crawl schedule for good (it cannot be resumed)",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "crawlSchedules.create",
+      "method": "POST",
+      "path": "/crawl/schedules",
+      "tag": "Other",
+      "summary": "Create a recurring crawl schedule that posts each result to a webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_config": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The crawl configuration each fire replays: the same parameters crawl calls take (snake_case, as the API names them)."
+          },
+          "webhook_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The webhook (created in the Scrapfly dashboard) that receives each fire's result. Required: schedules run in the background."
+          },
+          "recurrence": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "When the schedule fires, in UTC: `{\"cron\": \"0 */6 * * *\"}` (5-field cron, wins when set) or `{\"interval\": 6, \"unit\": \"hour\"}`. Either can end with `ends`: `{\"type\": \"date\", \"date\": \"2027-01-01T00:00:00Z\"}` or `{\"type\": \"count\", \"count\": 10}`.",
+            "properties": {
+              "cron": {
+                "type": "string",
+                "minLength": 1
+              },
+              "interval": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "unit": {
+                "type": "string",
+                "enum": ["minute", "hour", "day", "week", "month"]
+              },
+              "ends": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["date", "count"]
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          "scheduled_date": {
+            "type": "string",
+            "description": "First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence."
+          },
+          "allow_concurrency": {
+            "type": "boolean",
+            "description": "Fire even when the previous fire is still running. Default: false."
+          },
+          "retry_on_failure": {
+            "type": "boolean",
+            "description": "Retry a fire whose run could not be started."
+          },
+          "max_retries": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Retries of a fire that could not start."
+          },
+          "notes": {
+            "type": "string",
+            "description": "A note shown with the schedule."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["crawler_config", "webhook_name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "crawlSchedules.execute",
+      "method": "POST",
+      "path": "/crawl/schedules/{id}/execute",
+      "tag": "Other",
+      "summary": "Fire a crawl schedule now, outside its recurrence",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "crawlSchedules.get",
+      "method": "GET",
+      "path": "/crawl/schedules/{id}",
+      "tag": "Other",
+      "summary": "Get one crawl schedule",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "crawlSchedules.list",
+      "method": "GET",
+      "path": "/crawl/schedules",
+      "tag": "Other",
+      "summary": "List the crawl schedules of the key's project and environment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "PAUSED", "CANCELLED"],
+            "description": "Only schedules with this status.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {},
+            "kind": {},
+            "status": {},
+            "next_scheduled_date": {},
+            "scheduled_date": {},
+            "recurrence": {
+              "type": "object",
+              "properties": {
+                "cron": {}
+              }
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "scrape_config": {
+                  "type": "object",
+                  "properties": {
+                    "url": {},
+                    "render_js": {},
+                    "country": {},
+                    "asp": {}
+                  }
+                },
+                "webhook_name": {},
+                "user_uuid": {},
+                "project_uuid": {},
+                "env": {}
+              }
+            },
+            "notes": {},
+            "created_by": {},
+            "created_at": {},
+            "updated_at": {},
+            "cancelled_at": {},
+            "allow_concurrency": {},
+            "retry_on_failure": {},
+            "max_retries": {},
+            "consecutive_failures": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "crawlSchedules.pause",
+      "method": "POST",
+      "path": "/crawl/schedules/{id}/pause",
+      "tag": "Other",
+      "summary": "Pause a crawl schedule; missed fires are not replayed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "crawlSchedules.resume",
+      "method": "POST",
+      "path": "/crawl/schedules/{id}/resume",
+      "tag": "Other",
+      "summary": "Resume a paused crawl schedule",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "crawlSchedules.update",
+      "method": "PATCH",
+      "path": "/crawl/schedules/{id}",
+      "tag": "Other",
+      "summary": "Change an active crawl schedule's recurrence, configuration, retries or notes",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          },
+          "crawler_config": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The crawl configuration each fire replays: the same parameters crawl calls take (snake_case, as the API names them)."
+          },
+          "recurrence": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "When the schedule fires, in UTC: `{\"cron\": \"0 */6 * * *\"}` (5-field cron, wins when set) or `{\"interval\": 6, \"unit\": \"hour\"}`. Either can end with `ends`: `{\"type\": \"date\", \"date\": \"2027-01-01T00:00:00Z\"}` or `{\"type\": \"count\", \"count\": 10}`.",
+            "properties": {
+              "cron": {
+                "type": "string",
+                "minLength": 1
+              },
+              "interval": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "unit": {
+                "type": "string",
+                "enum": ["minute", "hour", "day", "week", "month"]
+              },
+              "ends": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["date", "count"]
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          "scheduled_date": {
+            "type": "string",
+            "description": "First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence."
+          },
+          "allow_concurrency": {
+            "type": "boolean",
+            "description": "Fire even when the previous fire is still running. Default: false."
+          },
+          "retry_on_failure": {
+            "type": "boolean",
+            "description": "Retry a fire whose run could not be started."
+          },
+          "max_retries": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Retries of a fire that could not start."
+          },
+          "notes": {
+            "type": "string",
+            "description": "A note shown with the schedule."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "crawls.cancel",
+      "method": "POST",
+      "path": "/crawl/{crawler_uuid}/cancel",
+      "tag": "Other",
+      "summary": "Cancel a running crawl; the pages already crawled stay available",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["crawler_uuid"]
+      },
+      "output": {
+        "type": "object"
+      },
+      "emptyOk": true
+    },
+    {
+      "id": "crawls.create",
+      "method": "POST",
+      "path": "/crawl",
+      "tag": "Other",
+      "summary": "Start a crawl of a website from a seed URL or a URL list, with content formats, extraction and limits",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Starting URL for the crawl. Must be a valid HTTP/HTTPS URL, as a plain string of the JSON body. Examples: `https://web-scraping.dev`, `https://example.com/blog`. Leave it out when you send url_list or remote_url_list."
+          },
+          "page_limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000,
+            "description": "Maximum pages to crawl, 5000 at most. Left out or set to `0`, the crawl stops at 500 pages. Reaching it ends the crawl successfully with the pages it visited (`state.stop_reason` is `page_limit`). Default: 500. Examples: `100`, `1000`, `5000`."
+          },
+          "max_depth": {
+            "type": "integer",
+            "description": "Maximum path depth of a crawled URL: `/a` is 0, `/a/b` is 1, `/a/b/c` is 2. It counts the segments of the URL path, not the links followed from the starting URL. `0` sets no limit. Examples: `2`, `5`, `0`."
+          },
+          "exclude_paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Exclude URLs matching these path patterns. Supports wildcards (`*`). Max 100 paths. Examples: `[\"/admin/*\"]`, `[\"*/login\"]`."
+          },
+          "include_only_paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Only crawl URLs matching these patterns. Supports wildcards (`*`). Max 100 paths. Mutually exclusive with `exclude_paths`. Examples: `[\"/blog/*\"]`, `[\"/products/*\"]`."
+          },
+          "ignore_base_path_restriction": {
+            "type": "boolean",
+            "description": "By default, crawler stays within the starting URL's base path. Enable to crawl any path on the same domain. Default: false. Examples: `true`, `false`."
+          },
+          "follow_external_links": {
+            "type": "boolean",
+            "description": "Allow crawler to follow links to external domains. External pages are scraped but their links are not followed. Default: false. Examples: `true`, `false`."
+          },
+          "allowed_external_domains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Whitelist of external domains when `follow_external_links=true`. Max 250 domains. Supports wildcards (`*`). Examples: `[\"*.web-scraping.dev\"]`, `[\"cdn.site.com\"]`."
+          },
+          "follow_internal_subdomains": {
+            "type": "boolean",
+            "description": "Allow crawler to follow links to subdomains of the starting domain. `true` (default): all subdomains are followed. Use `allowed_internal_subdomains` to restrict to specific ones. `false`: only the seed URL's exact hostname is crawled, no subdomains at all. Default: true. Examples: `true`, `false`."
+          },
+          "allowed_internal_subdomains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Restrict crawling to specific subdomains when `follow_internal_subdomains=true`. **If empty (default): all subdomains are allowed.** If set: only the seed hostname and the listed subdomains are crawled. Each pattern must be a subdomain of the seed URL's domain. Supports wildcard patterns (`*`). Maximum 250 entries. Ignored when `follow_internal_subdomains=false`. Examples: `[\"blog.web-scraping.dev\"]`, `[\"*.cdn.web-scraping.dev\"]`."
+          },
+          "rendering_delay": {
+            "type": "integer",
+            "description": "Wait time in ms after page load before extraction. Set `0` to disable browser rendering. Range: 0-25000ms. Examples: `0`, `2000`, `5000`."
+          },
+          "max_concurrency": {
+            "type": "integer",
+            "description": "Maximum number of pages the crawl runs at once, subject to project and account limits. Omit it or send `0` for the default. Site crawls use the project limit when set, otherwise the account limit. URL list crawls default to 30% of the account limit, rounded down, with a minimum of one worker. If the URL list default exceeds your project's limit, set a lower value explicitly. Default: depends on URL source. Examples: `5`, `10`, `0`."
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Custom HTTP headers as JSON object, each value a plain string. Examples: `{\"Authorization\": \"Bearer token\"}`."
+          },
+          "delay": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 15000,
+            "description": "Pause in milliseconds after each page for each worker. Workers can still send requests in parallel. Use 1\u201315000 ms for a custom pause, or omit the parameter or send `0` to use 100 ms. When the crawler respects `robots.txt`, a `Crawl-delay` directive for the seed URL takes precedence over this pause. Default: 100. Examples: `\"1000\"`, `\"5000\"`."
+          },
+          "user_agent": {
+            "type": "string",
+            "description": "Custom User-Agent string. With `unblocker=true`, a desktop Chrome based User-Agent is replaced by the Unblocker's, the User-Agent of a mobile or tablet browser makes it scrape as that device and brand, and none is refused; a website that can only be scraped as a desktop browser through the Unblocker is scraped as one. Examples: `MyBot/1.0 (+https://example.com/bot)`."
+          },
+          "use_sitemaps": {
+            "type": "boolean",
+            "description": "Use sitemap.xml for URL discovery if available. Default: false. Examples: `true`, `false`."
+          },
+          "respect_robots_txt": {
+            "type": "boolean",
+            "description": "Respect robots.txt rules and `Disallow` directives. Default: true. Examples: `true`, `false`."
+          },
+          "cache": {
+            "type": "boolean",
+            "description": "Enable cache layer for crawled pages. Cached versions are used instead of re-crawling. Default: false. Examples: `true`, `false`."
+          },
+          "cache_ttl": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 604800,
+            "description": "Cache time-to-live in seconds. Range: 0-604800 (max 7 days). Only applies when `cache=true`. Default: 86400. Examples: `3600`, `86400`, `604800`."
+          },
+          "cache_clear": {
+            "type": "boolean",
+            "description": "Force refresh of cached pages. All pages will be re-crawled even if valid cache exists. Default: false. Examples: `true`, `false`."
+          },
+          "ignore_no_follow": {
+            "type": "boolean",
+            "description": "Ignore `rel=\"nofollow\"` attributes on links. Crawl all links regardless of nofollow. Default: false. Examples: `true`, `false`."
+          },
+          "content_formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "html",
+                "clean_html",
+                "markdown",
+                "axtree",
+                "text",
+                "json",
+                "extracted_data",
+                "page_metadata"
+              ]
+            },
+            "description": "Content formats to extract: `html`, `clean_html`, `markdown`, `axtree`, `text`, `json`, `extracted_data`, `page_metadata`. Default: [\"html\"]. Examples: `[\"markdown\"]`, `[\"axtree\"]`, `[\"html\", \"text\"]`."
+          },
+          "search": {
+            "type": "boolean",
+            "description": "Build a search index over the crawled pages while the crawl runs, so the finished crawl can be queried with `/crawl/search`, `/crawl/prompt` and `/crawl/extract`. Read once at crawl creation, it cannot be enabled afterwards. Default: false. Examples: `true`, `false`."
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "Keep this crawl fresh: re-scrape its own URLs in place on a period, under the same `crawler_uuid` and the same artifacts. Only pages whose content changed are re-indexed and pages that disappeared are dropped. Default: false. Examples: `true`, `false`."
+          },
+          "refresh_interval": {
+            "type": "integer",
+            "minimum": 3600,
+            "maximum": 7776000,
+            "description": "Seconds between refresh runs. Range: 3600-7776000 (1 hour to 90 days). Requires `refresh: true`. Default: 86400. Examples: `3600`, `86400`, `604800`."
+          },
+          "max_duration": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 10800,
+            "description": "Maximum crawl duration in seconds. Range: 15-10800 (15s to 3 hours). Crawler stops when reached, successfully with the pages it visited (`state.stop_reason` is `max_duration_reached`). Default: 900. Examples: `900`, `3600`, `10800`."
+          },
+          "max_api_credit": {
+            "type": "integer",
+            "description": "API credit threshold for stopping the crawl. Set `0` to disable it. The request that crosses it and requests already in progress can take the final cost higher. Reaching it ends the crawl successfully with the pages it visited (`state.stop_reason` is `max_api_credit`). Examples: `1000`, `5000`, `0`."
+          },
+          "extraction_rules": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Extraction rules for structured data. Types: `prompt`, `model`, `template`. Max 100 rules."
+          },
+          "webhook_name": {
+            "type": "string",
+            "description": "Name of webhook configured in dashboard. Not a URL - references webhook by name. Examples: `my-crawler-webhook`."
+          },
+          "webhook_events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Events to subscribe: `crawler_started`, `crawler_finished`, `crawler_url_visited`, `crawler_url_failed`, etc. Default: basic events. Examples: `[\"crawler_finished\"]`, `[\"crawler_url_visited\"]`."
+          },
+          "proxy_pool": {
+            "type": "string",
+            "enum": ["public_datacenter_pool", "public_residential_pool"],
+            "description": "Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`."
+          },
+          "country": {
+            "type": "string",
+            "description": "Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`."
+          },
+          "unblocker": {
+            "type": "boolean",
+            "description": "Unblocker (formerly ASP) - Enable advanced anti-bot bypass with browser rendering and fingerprinting. See `user_agent` for what it does with a custom one. Default: false. Examples: `true`, `false`."
+          },
+          "asp": {
+            "type": "boolean",
+            "description": "Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`."
+          },
+          "url_list": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "description": "Crawl exactly these URLs instead of discovering links from a seed URL (up to 100,000 URLs and 3 MB). Discovery is forced off in this mode."
+          },
+          "remote_url_list": {
+            "type": "string",
+            "minLength": 1,
+            "description": "An HTTPS URL of a text file with one URL per line to crawl instead of a seed URL. Discovery is forced off in this mode."
+          }
+        },
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["url"]
+          },
+          {
+            "required": ["url_list"]
+          },
+          {
+            "required": ["remote_url_list"]
+          }
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {},
+          "status": {},
+          "env": {},
+          "links": {
+            "type": "object",
+            "properties": {
+              "status": {}
+            }
+          },
+          "project": {}
+        }
+      }
+    },
+    {
+      "id": "crawls.extract",
+      "method": "POST",
+      "path": "/crawl/extract",
+      "tag": "Other",
+      "summary": "Extract structured data matching a JSON Schema from the pages of one or more crawls",
+      "request": "json",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What to extract. It also drives retrieval."
+          },
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The JSON Schema the result must match. Keep it tight: types, enums and required are what the answer is validated against."
+          },
+          "crawl_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 256,
+            "description": "The crawls to search (crawler_uuid values), up to 256, no duplicates."
+          },
+          "search": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50,
+                "description": "Results per page, 50 at most. Default: 10."
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["hybrid", "vector", "fts"],
+                "description": "`hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers)."
+              },
+              "filters": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Narrow the corpus before ranking: `url_prefix`, `host`, `source_format`, `content_type`, `http_status` (a number or [min, max]), `crawler_uuid`."
+              }
+            },
+            "description": "The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["prompt", "schema", "crawl_ids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "prompt": {},
+          "data": {
+            "description": "The extracted data, shaped by the JSON Schema you sent."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {},
+                "crawler_uuid": {},
+                "url": {},
+                "title": {},
+                "score": {}
+              }
+            }
+          },
+          "sources_used": {},
+          "sources_dropped": {},
+          "truncated": {},
+          "search": {
+            "type": "object",
+            "properties": {
+              "completeness": {},
+              "crawls_requested": {},
+              "crawls_searched": {},
+              "crawls_pruned_exact": {},
+              "skipped": {}
+            }
+          },
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        }
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "id": "crawls.getArtifact",
+      "method": "GET",
+      "path": "/crawl/{crawler_uuid}/artifact",
+      "tag": "Other",
+      "summary": "Download a finished crawl as a WARC or HAR archive file",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/gzip"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["warc", "har"],
+            "description": "Archive format: `warc` (Web ARChive, gzip) or `har` (HTTP Archive). Default: warc.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["crawler_uuid"]
+      }
+    },
+    {
+      "id": "crawls.getContents",
+      "method": "GET",
+      "path": "/crawl/{crawler_uuid}/contents",
+      "tag": "Other",
+      "summary": "Get the extracted content of a crawl's pages, one page by URL or every page in pages of up to 50",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "html",
+                "clean_html",
+                "markdown",
+                "axtree",
+                "text",
+                "json",
+                "extracted_data",
+                "page_metadata"
+              ]
+            },
+            "description": "Formats to return, among those the crawl extracted (content_formats). Default: html.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One crawled URL to return.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Pages per call, 50 at most. Default: 10.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pages to skip. Default: 0.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["crawler_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "contents": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "markdown": {}
+              }
+            }
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "crawled_urls": {},
+              "next": {},
+              "prev": {}
+            }
+          },
+          "markdown": {},
+          "text": {}
+        }
+      }
+    },
+    {
+      "id": "crawls.getStatus",
+      "method": "GET",
+      "path": "/crawl/{crawler_uuid}/status",
+      "tag": "Other",
+      "summary": "Get the status, counters, stop reason, search index and refresh state of a crawl",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["crawler_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {},
+          "status": {},
+          "is_finished": {},
+          "is_success": {},
+          "state": {
+            "type": "object",
+            "properties": {
+              "urls_visited": {},
+              "urls_extracted": {},
+              "urls_failed": {},
+              "urls_skipped": {},
+              "urls_to_crawl": {},
+              "api_credit_used": {},
+              "duration": {},
+              "start_time": {},
+              "stop_time": {},
+              "stop_reason": {}
+            }
+          },
+          "env": {},
+          "links": {},
+          "project": {},
+          "refresh": {
+            "type": "object",
+            "properties": {
+              "consecutive_failures": {},
+              "enabled": {},
+              "error": {},
+              "generation": {},
+              "history": {},
+              "interval_seconds": {},
+              "last_run_at": {},
+              "next_run_at": {},
+              "started_at": {},
+              "status": {}
+            }
+          },
+          "search": {
+            "type": "object",
+            "properties": {
+              "built_at": {},
+              "documents": {},
+              "dropped": {},
+              "error": {},
+              "fragments": {},
+              "generation": {},
+              "index": {},
+              "manifest": {},
+              "queue_depth": {},
+              "status": {},
+              "vectors": {}
+            }
+          },
+          "urls": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "user_uuid": {}
+        }
+      }
+    },
+    {
+      "id": "crawls.listRefreshHistory",
+      "method": "GET",
+      "path": "/crawl/{crawler_uuid}/refresh/history",
+      "tag": "Other",
+      "summary": "List a crawl's refresh runs, oldest first, with URLs added, updated, removed and failed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["crawler_uuid"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {},
+          "generation": {},
+          "history": {}
+        }
+      }
+    },
+    {
+      "id": "crawls.listUrls",
+      "method": "GET",
+      "path": "/crawl/{crawler_uuid}/urls",
+      "tag": "Other",
+      "summary": "List the URLs of a crawl, one per line, filtered by status (first 50)",
+      "request": "none",
+      "response": "text",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["visited", "failed", "skipped"],
+            "description": "Which URLs to list. Default: visited.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["crawler_uuid"]
+      }
+    },
+    {
+      "id": "crawls.prompt",
+      "method": "POST",
+      "path": "/crawl/prompt",
+      "tag": "Other",
+      "summary": "Ask a question answered from the pages of one or more crawls, with citations",
+      "request": "json",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Your question or instruction. It also drives retrieval."
+          },
+          "crawl_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 256,
+            "description": "The crawls to search (crawler_uuid values), up to 256, no duplicates."
+          },
+          "search": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50,
+                "description": "Results per page, 50 at most. Default: 10."
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["hybrid", "vector", "fts"],
+                "description": "`hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers)."
+              },
+              "filters": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Narrow the corpus before ranking: `url_prefix`, `host`, `source_format`, `content_type`, `http_status` (a number or [min, max]), `crawler_uuid`."
+              }
+            },
+            "description": "The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search."
+          },
+          "generation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "gemini-2.5-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-2.5-flash",
+                  "gemini-2.0-flash",
+                  "gemini-2.0-flash-lite",
+                  "gemini-1.5-pro-002"
+                ],
+                "description": "The model that writes the answer. Default: gemini-2.5-flash-lite."
+              }
+            },
+            "description": "Generation settings. The plugin always asks for the non-streaming answer (`stream: false`)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["prompt", "crawl_ids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "prompt": {},
+          "answer": {},
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {},
+                "crawler_uuid": {},
+                "url": {},
+                "title": {},
+                "score": {}
+              }
+            }
+          },
+          "sources_used": {
+            "type": "array",
+            "items": {}
+          },
+          "sources_dropped": {},
+          "truncated": {},
+          "search": {
+            "type": "object",
+            "properties": {
+              "completeness": {},
+              "crawls_requested": {},
+              "crawls_searched": {},
+              "crawls_pruned_exact": {},
+              "skipped": {}
+            }
+          },
+          "api_credit": {},
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        }
+      },
+      "timeoutMs": 120000,
+      "forceBody": {
+        "generation": {
+          "stream": false
+        }
+      }
+    },
+    {
+      "id": "crawls.promptOne",
+      "method": "POST",
+      "path": "/crawl/{crawler_uuid}/prompt",
+      "tag": "Other",
+      "summary": "Ask a question answered from the pages of one crawl, with citations",
+      "request": "json",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Your question or instruction. It also drives retrieval."
+          },
+          "search": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50,
+                "description": "Results per page, 50 at most. Default: 10."
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["hybrid", "vector", "fts"],
+                "description": "`hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers)."
+              },
+              "filters": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Narrow the corpus before ranking: `url_prefix`, `host`, `source_format`, `content_type`, `http_status` (a number or [min, max]), `crawler_uuid`."
+              }
+            },
+            "description": "The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search."
+          },
+          "generation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "model": {
+                "type": "string",
+                "enum": [
+                  "gemini-2.5-flash-lite",
+                  "gemini-3.5-flash-lite",
+                  "gemini-2.5-flash",
+                  "gemini-2.0-flash",
+                  "gemini-2.0-flash-lite",
+                  "gemini-1.5-pro-002"
+                ],
+                "description": "The model that writes the answer. Default: gemini-2.5-flash-lite."
+              }
+            },
+            "description": "Generation settings. The plugin always asks for the non-streaming answer (`stream: false`)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["crawler_uuid", "prompt"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "prompt": {},
+          "answer": {},
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {},
+                "crawler_uuid": {},
+                "url": {},
+                "title": {},
+                "score": {}
+              }
+            }
+          },
+          "sources_used": {
+            "type": "array",
+            "items": {}
+          },
+          "sources_dropped": {},
+          "truncated": {},
+          "search": {
+            "type": "object",
+            "properties": {
+              "completeness": {},
+              "crawls_requested": {},
+              "crawls_searched": {},
+              "crawls_pruned_exact": {},
+              "skipped": {}
+            }
+          },
+          "api_credit": {},
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        }
+      },
+      "timeoutMs": 120000,
+      "forceBody": {
+        "generation": {
+          "stream": false
+        }
+      }
+    },
+    {
+      "id": "crawls.refresh",
+      "method": "POST",
+      "path": "/crawl/{crawler_uuid}/refresh",
+      "tag": "Other",
+      "summary": "Re-crawl a crawl's URLs now (needs refresh enabled), spending credits like the first run",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["crawler_uuid"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "crawls.search",
+      "method": "POST",
+      "path": "/crawl/search",
+      "tag": "Other",
+      "summary": "Search the pages of one or more crawls created with search enabled (semantic and full-text)",
+      "request": "json",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The search text, sent on every page (also with `cursor`)."
+          },
+          "crawl_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 256,
+            "description": "The crawls to search (crawler_uuid values), up to 256, no duplicates."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Results per page, 50 at most. Default: 10."
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["hybrid", "vector", "fts"],
+            "description": "`hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers)."
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Narrow the corpus before ranking: `url_prefix`, `host`, `source_format`, `content_type`, `http_status` (a number or [min, max]), `crawler_uuid`."
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The `cursor` of the previous answer, sent with the same `query` and `crawl_ids`: \"`query` and `crawl_ids` stay required on a cursor request\" (https://scrapfly.io/docs/crawler-api/search#paging)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["query", "crawl_ids"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "query": {},
+          "mode": {},
+          "limit": {},
+          "completeness": {},
+          "crawls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "crawler_uuid": {},
+                "documents": {},
+                "vectors": {},
+                "index": {}
+              }
+            }
+          },
+          "skipped": {},
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {},
+                "score": {},
+                "scores": {},
+                "crawler_uuid": {},
+                "url": {},
+                "title": {},
+                "source_format": {},
+                "content_type": {},
+                "chunk_id": {},
+                "text": {},
+                "warc_offset": {},
+                "warc_end": {},
+                "contents_url": {}
+              }
+            }
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "duration_ms": {},
+              "crawls_searched": {},
+              "candidates": {},
+              "gcs_gets": {}
+            }
+          },
+          "crawls_requested": {},
+          "crawls_searched": {},
+          "crawls_pruned_exact": {},
+          "crawls_skipped_deadline": {},
+          "crawls_failed": {},
+          "theta": {},
+          "max_ub_unsearched": {},
+          "cursor": {},
+          "api_credit": {},
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        }
+      }
+    },
+    {
+      "id": "crawls.searchOne",
+      "method": "GET",
+      "path": "/crawl/{crawler_uuid}/search",
+      "tag": "Other",
+      "summary": "Search the pages of one crawl that was created with search enabled (semantic and full-text)",
+      "request": "none",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          },
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The search text, sent on every page: a later page resends the same `q` with `cursor` (a cursor alone is refused with 400 \"A non-empty query must be given\", live 2026-12-08).",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Results per page, 50 at most. Default: 10.",
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["hybrid", "vector", "fts"],
+            "description": "`hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The `cursor` of the previous answer, sent with the same `q`: \"Resend the request you paged from and add the cursor\" (https://scrapfly.io/docs/crawler-api/search#paging). The cursor wins over a changed `q`, `mode` or filter.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["crawler_uuid", "q"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "query": {},
+          "mode": {},
+          "limit": {},
+          "completeness": {},
+          "crawls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "crawler_uuid": {},
+                "documents": {},
+                "vectors": {},
+                "index": {}
+              }
+            }
+          },
+          "skipped": {},
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {},
+                "score": {},
+                "scores": {},
+                "crawler_uuid": {},
+                "url": {},
+                "title": {},
+                "source_format": {},
+                "content_type": {},
+                "chunk_id": {},
+                "text": {},
+                "warc_offset": {},
+                "warc_end": {},
+                "contents_url": {}
+              }
+            }
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "duration_ms": {},
+              "crawls_searched": {},
+              "candidates": {},
+              "gcs_gets": {}
+            }
+          },
+          "crawls_requested": {},
+          "crawls_searched": {},
+          "crawls_pruned_exact": {},
+          "crawls_skipped_deadline": {},
+          "crawls_failed": {},
+          "theta": {},
+          "max_ub_unsearched": {},
+          "cursor": {},
+          "api_credit": {},
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        }
+      }
+    },
+    {
+      "id": "crawls.updateRefresh",
+      "method": "PATCH",
+      "path": "/crawl/{crawler_uuid}/refresh",
+      "tag": "Other",
+      "summary": "Turn a crawl's automatic refresh on or off, or change its interval",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "crawler_uuid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The crawl id (`crawler_uuid` from crawls.create).",
+            "x-corsair-in": "path"
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "Turn automatic refresh on or off."
+          },
+          "refresh_interval": {
+            "type": "integer",
+            "minimum": 3600,
+            "maximum": 7776000,
+            "description": "Seconds between runs (1 hour to 90 days); not with refresh: false."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["crawler_uuid"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "extraction.extract",
+      "method": "POST",
+      "path": "/extraction",
+      "tag": "Other",
+      "summary": "Extract structured data from a document you send, with a template, an LLM prompt or an AI model",
+      "request": "none",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "description": "Content type of document in body. Use this parameter or `content-type` header. Parameter takes priority over header. Examples: `text/html`, `text/markdown`, `text/plain`.",
+            "minLength": 1,
+            "x-corsair-in": "queryBodyType"
+          },
+          "extraction_template": {
+            "type": "string",
+            "description": "Define an extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_prompt": {
+            "type": "string",
+            "description": "LLM instruction to extract data or ask questions. Examples: `Summarize this document`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_model": {
+            "type": "string",
+            "description": "AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`.",
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string",
+            "description": "Base URL to transform relative URLs to absolute. Examples: `https://example.com/page`.",
+            "x-corsair-in": "query"
+          },
+          "charset": {
+            "type": "string",
+            "description": "Document charset. Use `auto` for detection. Bad charset causes display issues (accents, special chars). Default: auto. Examples: `utf-8`, `ascii`, `auto`.",
+            "x-corsair-in": "query"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 155,
+            "description": "Maximum time in seconds for extraction processing. Useful for complex extractions on large documents. Default: 60. Examples: `60`, `120`, `155`.",
+            "x-corsair-in": "query"
+          },
+          "webhook_name": {
+            "type": "string",
+            "description": "Queue request and send response to webhook endpoint. Create webhooks in your dashboard. Examples: `my-webhook-name`.",
+            "x-corsair-in": "query"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The document to extract from (HTML, Markdown, text, JSON, ...), in the content_type you give.",
+            "x-corsair-in": "bodyText"
+          }
+        },
+        "required": ["content_type", "body"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "content_type": {},
+          "data": {
+            "type": "object",
+            "properties": {
+              "currency": {},
+              "price": {},
+              "aggregate_rating": {},
+              "bidding": {},
+              "brand": {},
+              "breadcrumbs": {},
+              "canonical_url": {},
+              "color": {},
+              "delivery": {},
+              "description": {},
+              "description_markdown": {},
+              "identifiers": {},
+              "images": {},
+              "main_category": {},
+              "main_image": {},
+              "name": {},
+              "offers": {
+                "type": "array",
+                "items": {}
+              },
+              "related_products": {},
+              "reviews": {},
+              "secondary_category": {},
+              "size": {},
+              "sizes": {},
+              "specifications": {},
+              "style": {},
+              "url": {},
+              "variants": {}
+            }
+          },
+          "data_quality": {
+            "type": "object",
+            "properties": {
+              "errors": {},
+              "fulfilled": {},
+              "fulfillment_percent": {}
+            }
+          },
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        }
+      },
+      "timeoutMs": 165000
+    },
+    {
+      "id": "schedules.list",
+      "method": "GET",
+      "path": "/schedules",
+      "tag": "Other",
+      "summary": "List every schedule (scrape, screenshot and crawl) of the key's project and environment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {},
+            "kind": {},
+            "status": {},
+            "next_scheduled_date": {},
+            "scheduled_date": {},
+            "recurrence": {
+              "type": "object",
+              "properties": {
+                "cron": {}
+              }
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "scrape_config": {
+                  "type": "object",
+                  "properties": {
+                    "url": {},
+                    "render_js": {},
+                    "country": {},
+                    "asp": {}
+                  }
+                },
+                "webhook_name": {},
+                "user_uuid": {},
+                "project_uuid": {},
+                "env": {}
+              }
+            },
+            "notes": {},
+            "created_by": {},
+            "created_at": {},
+            "updated_at": {},
+            "cancelled_at": {},
+            "allow_concurrency": {},
+            "retry_on_failure": {},
+            "max_retries": {},
+            "consecutive_failures": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "scrape.classify",
+      "method": "POST",
+      "path": "/classify",
+      "tag": "Other",
+      "summary": "Check whether an HTTP response you already have is a block page, and which anti-bot sent it",
+      "request": "json",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The final URL the response came from."
+          },
+          "status_code": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599,
+            "description": "The HTTP status of the response."
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The response headers (server, cf-ray, x-datadome, ...)."
+          },
+          "body": {
+            "type": "string",
+            "description": "The whole response body as text; send all of it, never a part."
+          },
+          "method": {
+            "type": "string",
+            "description": "The HTTP method the caller used. Default: GET."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url", "status_code"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "blocked": {},
+          "antibot": {},
+          "cost": {},
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        }
+      }
+    },
+    {
+      "id": "scrape.get",
+      "method": "GET",
+      "path": "/scrape",
+      "tag": "Other",
+      "summary": "Scrape a web page with optional JavaScript rendering, proxies, the Unblocker, screenshots and data extraction",
+      "request": "none",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "proxy_pool": {
+            "type": "string",
+            "enum": ["public_datacenter_pool", "public_residential_pool"],
+            "description": "Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`.",
+            "x-corsair-in": "query"
+          },
+          "lang": {
+            "type": "string",
+            "description": "Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`.",
+            "x-corsair-in": "query"
+          },
+          "os": {
+            "type": "string",
+            "enum": ["win11", "mac", "linux", "android", "ios", "chromeos"],
+            "description": "Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`.",
+            "x-corsair-in": "query"
+          },
+          "browser_brand": {
+            "type": "string",
+            "enum": ["chrome", "edge", "brave", "opera"],
+            "description": "Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`.",
+            "x-corsair-in": "query"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers.",
+            "x-corsair-in": "query"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 150000,
+            "description": "Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`.",
+            "x-corsair-in": "query"
+          },
+          "retry": {
+            "type": "boolean",
+            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "description": "Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`.",
+            "x-corsair-in": "query"
+          },
+          "debug": {
+            "type": "boolean",
+            "description": "Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "correlation_id": {
+            "type": "string",
+            "description": "Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`.",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "dns": {
+            "type": "boolean",
+            "description": "Query and retrieve target DNS information. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "ssl": {
+            "type": "boolean",
+            "description": "Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "webhook_name": {
+            "type": "string",
+            "description": "Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_template": {
+            "type": "string",
+            "description": "Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_prompt": {
+            "type": "string",
+            "description": "LLM instruction to extract data or ask questions. Examples: `Summarize this document`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_model": {
+            "type": "string",
+            "description": "AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`.",
+            "x-corsair-in": "query"
+          },
+          "unblocker": {
+            "type": "boolean",
+            "description": "Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "asp": {
+            "type": "boolean",
+            "description": "Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "cost_budget": {
+            "type": "integer",
+            "description": "Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`.",
+            "x-corsair-in": "query"
+          },
+          "render_js": {
+            "type": "boolean",
+            "description": "Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "rendering_wait": {
+            "type": "integer",
+            "description": "Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`.",
+            "x-corsair-in": "query"
+          },
+          "wait_for_selector": {
+            "type": "string",
+            "description": "Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`.",
+            "x-corsair-in": "query"
+          },
+          "js": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`.",
+            "x-corsair-in": "base64Query"
+          },
+          "screenshots": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{\"page\": \"fullpage\", \"price\": \"#price\"}`.",
+            "x-corsair-in": "query"
+          },
+          "screenshot_flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "load_images",
+                "dark_mode",
+                "block_banners",
+                "high_quality",
+                "print_media_format"
+              ]
+            },
+            "description": "Screenshot options, sent comma-separated.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "js_scenario": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Browser actions to run in order (needs render_js), as the documented list of steps such as `[{\"click\": {\"selector\": \"#submit\"}}, {\"wait\": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires.",
+            "x-corsair-in": "base64Query"
+          },
+          "geolocation": {
+            "type": "string",
+            "description": "Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`.",
+            "x-corsair-in": "query"
+          },
+          "auto_scroll": {
+            "type": "boolean",
+            "description": "Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "rendering_stage": {
+            "type": "string",
+            "enum": ["complete", "domcontentloaded"],
+            "description": "Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`.",
+            "x-corsair-in": "query"
+          },
+          "cache": {
+            "type": "boolean",
+            "description": "Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "cache_ttl": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`.",
+            "x-corsair-in": "query"
+          },
+          "cache_clear": {
+            "type": "boolean",
+            "description": "Force cache refresh on this request. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "session": {
+            "type": "string",
+            "description": "Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`.",
+            "x-corsair-in": "query"
+          },
+          "session_sticky_proxy": {
+            "type": "boolean",
+            "description": "Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "type": "object",
+            "properties": {
+              "asp": {},
+              "auto_scroll": {},
+              "body": {},
+              "browser_brand": {},
+              "cache": {},
+              "cache_clear": {},
+              "cache_ttl": {},
+              "correlation_id": {},
+              "cost_budget": {},
+              "country": {},
+              "debug": {},
+              "debug_proxy_rules": {},
+              "dns": {},
+              "effective_origin": {},
+              "env": {},
+              "extract": {},
+              "extraction_model": {},
+              "extraction_model_custom_schema": {},
+              "extraction_prompt": {},
+              "extraction_template": {},
+              "fingerprint_uuid": {},
+              "format": {},
+              "geolocation": {},
+              "headers": {},
+              "js": {},
+              "js_scenario": {},
+              "lang": {},
+              "log_eviction_date": {},
+              "method": {},
+              "origin": {},
+              "os": {},
+              "prod_mode": {},
+              "project": {},
+              "project_uuid": {},
+              "proxy_pool": {},
+              "render_js": {},
+              "rendering_stage": {},
+              "rendering_wait": {},
+              "request_id": {},
+              "retry": {},
+              "screenshot_flags": {},
+              "screenshot_resolution": {},
+              "screenshots": {},
+              "session": {},
+              "session_sticky_proxy": {},
+              "ssl": {},
+              "tags": {},
+              "timeout": {},
+              "trace_enabled": {},
+              "unblocker": {},
+              "url": {},
+              "user_uuid": {},
+              "uuid": {},
+              "vision_deficiency": {},
+              "wait_for_selector": {},
+              "webhook_name": {}
+            }
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "asp": {},
+              "cache": {
+                "type": "object",
+                "properties": {
+                  "entry": {},
+                  "state": {}
+                }
+              },
+              "cookies": {},
+              "cost": {
+                "type": "object",
+                "properties": {
+                  "details": {},
+                  "total": {}
+                }
+              },
+              "created_at": {},
+              "debug": {},
+              "env": {},
+              "headers": {},
+              "is_xml_http_request": {},
+              "job": {},
+              "lang": {},
+              "optimizations": {},
+              "os": {
+                "type": "object",
+                "properties": {
+                  "name": {},
+                  "version": {}
+                }
+              },
+              "project": {},
+              "proxy": {
+                "type": "object",
+                "properties": {
+                  "country": {},
+                  "identity": {},
+                  "network": {},
+                  "pool": {}
+                }
+              },
+              "redirects": {},
+              "retry": {},
+              "schedule": {},
+              "session": {},
+              "spider": {},
+              "throttler": {},
+              "uri": {
+                "type": "object",
+                "properties": {
+                  "base_url": {},
+                  "fragment": {},
+                  "host": {},
+                  "params": {},
+                  "port": {},
+                  "query": {},
+                  "root_domain": {},
+                  "scheme": {}
+                }
+              },
+              "url": {},
+              "webhook": {}
+            }
+          },
+          "insights": {},
+          "result": {
+            "type": "object",
+            "properties": {
+              "browser_data": {
+                "type": "object",
+                "properties": {
+                  "attachments": {},
+                  "javascript_evaluation_result": {},
+                  "js_scenario": {},
+                  "local_storage_data": {},
+                  "local_storage_deletions": {},
+                  "private_token_data": {},
+                  "session_storage_data": {},
+                  "session_storage_deletions": {},
+                  "websockets": {},
+                  "xhr_call": {}
+                }
+              },
+              "captcha": {},
+              "content": {},
+              "content_encoding": {},
+              "content_format": {},
+              "content_type": {},
+              "cookies": {},
+              "data": {},
+              "dns": {
+                "type": "object",
+                "properties": {
+                  "resolved": {}
+                }
+              },
+              "duration": {},
+              "error": {},
+              "extracted_data": {},
+              "format": {},
+              "iframes": {},
+              "log_url": {},
+              "reason": {},
+              "request_headers": {
+                "type": "object",
+                "properties": {
+                  "accept": {},
+                  "accept-encoding": {},
+                  "accept-language": {},
+                  "priority": {},
+                  "sec-ch-ua": {},
+                  "sec-ch-ua-mobile": {},
+                  "sec-ch-ua-platform": {},
+                  "sec-fetch-dest": {},
+                  "sec-fetch-mode": {},
+                  "sec-fetch-site": {},
+                  "sec-fetch-user": {},
+                  "upgrade-insecure-requests": {},
+                  "user-agent": {}
+                }
+              },
+              "response_headers": {
+                "type": "object",
+                "properties": {
+                  "alt-svc": {},
+                  "content-length": {},
+                  "content-type": {},
+                  "date": {},
+                  "permissions-policy": {},
+                  "referrer-policy": {},
+                  "server": {},
+                  "strict-transport-security": {},
+                  "x-content-type-options": {},
+                  "x-xss-protection": {}
+                }
+              },
+              "screenshots": {},
+              "size": {},
+              "ssl": {},
+              "status": {},
+              "status_code": {},
+              "success": {},
+              "url": {}
+            }
+          },
+          "uuid": {},
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        },
+        "description": "The scrape result: `config` (the configuration used), `context` (proxy, cost, cache, session, webhook and job details) and `result` (the page content, status, headers, cookies, screenshots and extracted data)."
+      },
+      "timeoutMs": 165000
+    },
+    {
+      "id": "scrape.patch",
+      "method": "PATCH",
+      "path": "/scrape",
+      "tag": "Other",
+      "summary": "Send a PATCH request to a web page through Scrapfly, forwarding a body to the target",
+      "request": "none",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "proxy_pool": {
+            "type": "string",
+            "enum": ["public_datacenter_pool", "public_residential_pool"],
+            "description": "Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`.",
+            "x-corsair-in": "query"
+          },
+          "lang": {
+            "type": "string",
+            "description": "Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`.",
+            "x-corsair-in": "query"
+          },
+          "os": {
+            "type": "string",
+            "enum": ["win11", "mac", "linux", "android", "ios", "chromeos"],
+            "description": "Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`.",
+            "x-corsair-in": "query"
+          },
+          "browser_brand": {
+            "type": "string",
+            "enum": ["chrome", "edge", "brave", "opera"],
+            "description": "Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`.",
+            "x-corsair-in": "query"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers.",
+            "x-corsair-in": "query"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 150000,
+            "description": "Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`.",
+            "x-corsair-in": "query"
+          },
+          "retry": {
+            "type": "boolean",
+            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "description": "Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`.",
+            "x-corsair-in": "query"
+          },
+          "debug": {
+            "type": "boolean",
+            "description": "Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "correlation_id": {
+            "type": "string",
+            "description": "Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`.",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "dns": {
+            "type": "boolean",
+            "description": "Query and retrieve target DNS information. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "ssl": {
+            "type": "boolean",
+            "description": "Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "webhook_name": {
+            "type": "string",
+            "description": "Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_template": {
+            "type": "string",
+            "description": "Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_prompt": {
+            "type": "string",
+            "description": "LLM instruction to extract data or ask questions. Examples: `Summarize this document`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_model": {
+            "type": "string",
+            "description": "AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`.",
+            "x-corsair-in": "query"
+          },
+          "unblocker": {
+            "type": "boolean",
+            "description": "Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "asp": {
+            "type": "boolean",
+            "description": "Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "cost_budget": {
+            "type": "integer",
+            "description": "Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`.",
+            "x-corsair-in": "query"
+          },
+          "render_js": {
+            "type": "boolean",
+            "description": "Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "rendering_wait": {
+            "type": "integer",
+            "description": "Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`.",
+            "x-corsair-in": "query"
+          },
+          "wait_for_selector": {
+            "type": "string",
+            "description": "Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`.",
+            "x-corsair-in": "query"
+          },
+          "js": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`.",
+            "x-corsair-in": "base64Query"
+          },
+          "screenshots": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{\"page\": \"fullpage\", \"price\": \"#price\"}`.",
+            "x-corsair-in": "query"
+          },
+          "screenshot_flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "load_images",
+                "dark_mode",
+                "block_banners",
+                "high_quality",
+                "print_media_format"
+              ]
+            },
+            "description": "Screenshot options, sent comma-separated.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "js_scenario": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Browser actions to run in order (needs render_js), as the documented list of steps such as `[{\"click\": {\"selector\": \"#submit\"}}, {\"wait\": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires.",
+            "x-corsair-in": "base64Query"
+          },
+          "geolocation": {
+            "type": "string",
+            "description": "Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`.",
+            "x-corsair-in": "query"
+          },
+          "auto_scroll": {
+            "type": "boolean",
+            "description": "Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "rendering_stage": {
+            "type": "string",
+            "enum": ["complete", "domcontentloaded"],
+            "description": "Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`.",
+            "x-corsair-in": "query"
+          },
+          "cache": {
+            "type": "boolean",
+            "description": "Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "cache_ttl": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`.",
+            "x-corsair-in": "query"
+          },
+          "cache_clear": {
+            "type": "boolean",
+            "description": "Force cache refresh on this request. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "session": {
+            "type": "string",
+            "description": "Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`.",
+            "x-corsair-in": "query"
+          },
+          "session_sticky_proxy": {
+            "type": "boolean",
+            "description": "Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "body": {
+            "type": "string",
+            "description": "The request body to forward to the target page.",
+            "x-corsair-in": "bodyText"
+          },
+          "content_type": {
+            "type": "string",
+            "description": "Content type of the forwarded body. Defaults to application/x-www-form-urlencoded.",
+            "x-corsair-in": "bodyType"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "type": "object",
+            "properties": {
+              "asp": {},
+              "auto_scroll": {},
+              "body": {},
+              "browser_brand": {},
+              "cache": {},
+              "cache_clear": {},
+              "cache_ttl": {},
+              "correlation_id": {},
+              "cost_budget": {},
+              "country": {},
+              "debug": {},
+              "debug_proxy_rules": {},
+              "dns": {},
+              "effective_origin": {},
+              "env": {},
+              "extract": {},
+              "extraction_model": {},
+              "extraction_model_custom_schema": {},
+              "extraction_prompt": {},
+              "extraction_template": {},
+              "fingerprint_uuid": {},
+              "format": {},
+              "geolocation": {},
+              "headers": {},
+              "js": {},
+              "js_scenario": {},
+              "lang": {},
+              "log_eviction_date": {},
+              "method": {},
+              "origin": {},
+              "os": {},
+              "prod_mode": {},
+              "project": {},
+              "project_uuid": {},
+              "proxy_pool": {},
+              "render_js": {},
+              "rendering_stage": {},
+              "rendering_wait": {},
+              "request_id": {},
+              "retry": {},
+              "screenshot_flags": {},
+              "screenshot_resolution": {},
+              "screenshots": {},
+              "session": {},
+              "session_sticky_proxy": {},
+              "ssl": {},
+              "tags": {},
+              "timeout": {},
+              "trace_enabled": {},
+              "unblocker": {},
+              "url": {},
+              "user_uuid": {},
+              "uuid": {},
+              "vision_deficiency": {},
+              "wait_for_selector": {},
+              "webhook_name": {}
+            }
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "asp": {},
+              "cache": {
+                "type": "object",
+                "properties": {
+                  "entry": {},
+                  "state": {}
+                }
+              },
+              "cookies": {},
+              "cost": {
+                "type": "object",
+                "properties": {
+                  "details": {},
+                  "total": {}
+                }
+              },
+              "created_at": {},
+              "debug": {},
+              "env": {},
+              "headers": {},
+              "is_xml_http_request": {},
+              "job": {},
+              "lang": {},
+              "optimizations": {},
+              "os": {
+                "type": "object",
+                "properties": {
+                  "name": {},
+                  "version": {}
+                }
+              },
+              "project": {},
+              "proxy": {
+                "type": "object",
+                "properties": {
+                  "country": {},
+                  "identity": {},
+                  "network": {},
+                  "pool": {}
+                }
+              },
+              "redirects": {},
+              "retry": {},
+              "schedule": {},
+              "session": {},
+              "spider": {},
+              "throttler": {},
+              "uri": {
+                "type": "object",
+                "properties": {
+                  "base_url": {},
+                  "fragment": {},
+                  "host": {},
+                  "params": {},
+                  "port": {},
+                  "query": {},
+                  "root_domain": {},
+                  "scheme": {}
+                }
+              },
+              "url": {},
+              "webhook": {}
+            }
+          },
+          "insights": {},
+          "result": {
+            "type": "object",
+            "properties": {
+              "browser_data": {
+                "type": "object",
+                "properties": {
+                  "attachments": {},
+                  "javascript_evaluation_result": {},
+                  "js_scenario": {},
+                  "local_storage_data": {},
+                  "local_storage_deletions": {},
+                  "private_token_data": {},
+                  "session_storage_data": {},
+                  "session_storage_deletions": {},
+                  "websockets": {},
+                  "xhr_call": {}
+                }
+              },
+              "captcha": {},
+              "content": {},
+              "content_encoding": {},
+              "content_format": {},
+              "content_type": {},
+              "cookies": {},
+              "data": {},
+              "dns": {
+                "type": "object",
+                "properties": {
+                  "resolved": {}
+                }
+              },
+              "duration": {},
+              "error": {},
+              "extracted_data": {},
+              "format": {},
+              "iframes": {},
+              "log_url": {},
+              "reason": {},
+              "request_headers": {
+                "type": "object",
+                "properties": {
+                  "accept": {},
+                  "accept-encoding": {},
+                  "accept-language": {},
+                  "priority": {},
+                  "sec-ch-ua": {},
+                  "sec-ch-ua-mobile": {},
+                  "sec-ch-ua-platform": {},
+                  "sec-fetch-dest": {},
+                  "sec-fetch-mode": {},
+                  "sec-fetch-site": {},
+                  "sec-fetch-user": {},
+                  "upgrade-insecure-requests": {},
+                  "user-agent": {}
+                }
+              },
+              "response_headers": {
+                "type": "object",
+                "properties": {
+                  "alt-svc": {},
+                  "content-length": {},
+                  "content-type": {},
+                  "date": {},
+                  "permissions-policy": {},
+                  "referrer-policy": {},
+                  "server": {},
+                  "strict-transport-security": {},
+                  "x-content-type-options": {},
+                  "x-xss-protection": {}
+                }
+              },
+              "screenshots": {},
+              "size": {},
+              "ssl": {},
+              "status": {},
+              "status_code": {},
+              "success": {},
+              "url": {}
+            }
+          },
+          "uuid": {},
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        },
+        "description": "The scrape result: `config` (the configuration used), `context` (proxy, cost, cache, session, webhook and job details) and `result` (the page content, status, headers, cookies, screenshots and extracted data)."
+      },
+      "timeoutMs": 165000
+    },
+    {
+      "id": "scrape.post",
+      "method": "POST",
+      "path": "/scrape",
+      "tag": "Other",
+      "summary": "Send a POST request to a web page through Scrapfly, forwarding a body to the target",
+      "request": "none",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "proxy_pool": {
+            "type": "string",
+            "enum": ["public_datacenter_pool", "public_residential_pool"],
+            "description": "Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`.",
+            "x-corsair-in": "query"
+          },
+          "lang": {
+            "type": "string",
+            "description": "Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`.",
+            "x-corsair-in": "query"
+          },
+          "os": {
+            "type": "string",
+            "enum": ["win11", "mac", "linux", "android", "ios", "chromeos"],
+            "description": "Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`.",
+            "x-corsair-in": "query"
+          },
+          "browser_brand": {
+            "type": "string",
+            "enum": ["chrome", "edge", "brave", "opera"],
+            "description": "Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`.",
+            "x-corsair-in": "query"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers.",
+            "x-corsair-in": "query"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 150000,
+            "description": "Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`.",
+            "x-corsair-in": "query"
+          },
+          "retry": {
+            "type": "boolean",
+            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "description": "Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`.",
+            "x-corsair-in": "query"
+          },
+          "debug": {
+            "type": "boolean",
+            "description": "Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "correlation_id": {
+            "type": "string",
+            "description": "Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`.",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "dns": {
+            "type": "boolean",
+            "description": "Query and retrieve target DNS information. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "ssl": {
+            "type": "boolean",
+            "description": "Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "webhook_name": {
+            "type": "string",
+            "description": "Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_template": {
+            "type": "string",
+            "description": "Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_prompt": {
+            "type": "string",
+            "description": "LLM instruction to extract data or ask questions. Examples: `Summarize this document`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_model": {
+            "type": "string",
+            "description": "AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`.",
+            "x-corsair-in": "query"
+          },
+          "unblocker": {
+            "type": "boolean",
+            "description": "Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "asp": {
+            "type": "boolean",
+            "description": "Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "cost_budget": {
+            "type": "integer",
+            "description": "Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`.",
+            "x-corsair-in": "query"
+          },
+          "render_js": {
+            "type": "boolean",
+            "description": "Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "rendering_wait": {
+            "type": "integer",
+            "description": "Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`.",
+            "x-corsair-in": "query"
+          },
+          "wait_for_selector": {
+            "type": "string",
+            "description": "Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`.",
+            "x-corsair-in": "query"
+          },
+          "js": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`.",
+            "x-corsair-in": "base64Query"
+          },
+          "screenshots": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{\"page\": \"fullpage\", \"price\": \"#price\"}`.",
+            "x-corsair-in": "query"
+          },
+          "screenshot_flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "load_images",
+                "dark_mode",
+                "block_banners",
+                "high_quality",
+                "print_media_format"
+              ]
+            },
+            "description": "Screenshot options, sent comma-separated.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "js_scenario": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Browser actions to run in order (needs render_js), as the documented list of steps such as `[{\"click\": {\"selector\": \"#submit\"}}, {\"wait\": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires.",
+            "x-corsair-in": "base64Query"
+          },
+          "geolocation": {
+            "type": "string",
+            "description": "Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`.",
+            "x-corsair-in": "query"
+          },
+          "auto_scroll": {
+            "type": "boolean",
+            "description": "Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "rendering_stage": {
+            "type": "string",
+            "enum": ["complete", "domcontentloaded"],
+            "description": "Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`.",
+            "x-corsair-in": "query"
+          },
+          "cache": {
+            "type": "boolean",
+            "description": "Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "cache_ttl": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`.",
+            "x-corsair-in": "query"
+          },
+          "cache_clear": {
+            "type": "boolean",
+            "description": "Force cache refresh on this request. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "session": {
+            "type": "string",
+            "description": "Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`.",
+            "x-corsair-in": "query"
+          },
+          "session_sticky_proxy": {
+            "type": "boolean",
+            "description": "Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "body": {
+            "type": "string",
+            "description": "The request body to forward to the target page.",
+            "x-corsair-in": "bodyText"
+          },
+          "content_type": {
+            "type": "string",
+            "description": "Content type of the forwarded body. Defaults to application/x-www-form-urlencoded.",
+            "x-corsair-in": "bodyType"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "type": "object",
+            "properties": {
+              "asp": {},
+              "auto_scroll": {},
+              "body": {},
+              "browser_brand": {},
+              "cache": {},
+              "cache_clear": {},
+              "cache_ttl": {},
+              "correlation_id": {},
+              "cost_budget": {},
+              "country": {},
+              "debug": {},
+              "debug_proxy_rules": {},
+              "dns": {},
+              "effective_origin": {},
+              "env": {},
+              "extract": {},
+              "extraction_model": {},
+              "extraction_model_custom_schema": {},
+              "extraction_prompt": {},
+              "extraction_template": {},
+              "fingerprint_uuid": {},
+              "format": {},
+              "geolocation": {},
+              "headers": {},
+              "js": {},
+              "js_scenario": {},
+              "lang": {},
+              "log_eviction_date": {},
+              "method": {},
+              "origin": {},
+              "os": {},
+              "prod_mode": {},
+              "project": {},
+              "project_uuid": {},
+              "proxy_pool": {},
+              "render_js": {},
+              "rendering_stage": {},
+              "rendering_wait": {},
+              "request_id": {},
+              "retry": {},
+              "screenshot_flags": {},
+              "screenshot_resolution": {},
+              "screenshots": {},
+              "session": {},
+              "session_sticky_proxy": {},
+              "ssl": {},
+              "tags": {},
+              "timeout": {},
+              "trace_enabled": {},
+              "unblocker": {},
+              "url": {},
+              "user_uuid": {},
+              "uuid": {},
+              "vision_deficiency": {},
+              "wait_for_selector": {},
+              "webhook_name": {}
+            }
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "asp": {},
+              "cache": {
+                "type": "object",
+                "properties": {
+                  "entry": {},
+                  "state": {}
+                }
+              },
+              "cookies": {},
+              "cost": {
+                "type": "object",
+                "properties": {
+                  "details": {},
+                  "total": {}
+                }
+              },
+              "created_at": {},
+              "debug": {},
+              "env": {},
+              "headers": {},
+              "is_xml_http_request": {},
+              "job": {},
+              "lang": {},
+              "optimizations": {},
+              "os": {
+                "type": "object",
+                "properties": {
+                  "name": {},
+                  "version": {}
+                }
+              },
+              "project": {},
+              "proxy": {
+                "type": "object",
+                "properties": {
+                  "country": {},
+                  "identity": {},
+                  "network": {},
+                  "pool": {}
+                }
+              },
+              "redirects": {},
+              "retry": {},
+              "schedule": {},
+              "session": {},
+              "spider": {},
+              "throttler": {},
+              "uri": {
+                "type": "object",
+                "properties": {
+                  "base_url": {},
+                  "fragment": {},
+                  "host": {},
+                  "params": {},
+                  "port": {},
+                  "query": {},
+                  "root_domain": {},
+                  "scheme": {}
+                }
+              },
+              "url": {},
+              "webhook": {}
+            }
+          },
+          "insights": {},
+          "result": {
+            "type": "object",
+            "properties": {
+              "browser_data": {
+                "type": "object",
+                "properties": {
+                  "attachments": {},
+                  "javascript_evaluation_result": {},
+                  "js_scenario": {},
+                  "local_storage_data": {},
+                  "local_storage_deletions": {},
+                  "private_token_data": {},
+                  "session_storage_data": {},
+                  "session_storage_deletions": {},
+                  "websockets": {},
+                  "xhr_call": {}
+                }
+              },
+              "captcha": {},
+              "content": {},
+              "content_encoding": {},
+              "content_format": {},
+              "content_type": {},
+              "cookies": {},
+              "data": {},
+              "dns": {
+                "type": "object",
+                "properties": {
+                  "resolved": {}
+                }
+              },
+              "duration": {},
+              "error": {},
+              "extracted_data": {},
+              "format": {},
+              "iframes": {},
+              "log_url": {},
+              "reason": {},
+              "request_headers": {
+                "type": "object",
+                "properties": {
+                  "accept": {},
+                  "accept-encoding": {},
+                  "accept-language": {},
+                  "priority": {},
+                  "sec-ch-ua": {},
+                  "sec-ch-ua-mobile": {},
+                  "sec-ch-ua-platform": {},
+                  "sec-fetch-dest": {},
+                  "sec-fetch-mode": {},
+                  "sec-fetch-site": {},
+                  "sec-fetch-user": {},
+                  "upgrade-insecure-requests": {},
+                  "user-agent": {}
+                }
+              },
+              "response_headers": {
+                "type": "object",
+                "properties": {
+                  "alt-svc": {},
+                  "content-length": {},
+                  "content-type": {},
+                  "date": {},
+                  "permissions-policy": {},
+                  "referrer-policy": {},
+                  "server": {},
+                  "strict-transport-security": {},
+                  "x-content-type-options": {},
+                  "x-xss-protection": {}
+                }
+              },
+              "screenshots": {},
+              "size": {},
+              "ssl": {},
+              "status": {},
+              "status_code": {},
+              "success": {},
+              "url": {}
+            }
+          },
+          "uuid": {},
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        },
+        "description": "The scrape result: `config` (the configuration used), `context` (proxy, cost, cache, session, webhook and job details) and `result` (the page content, status, headers, cookies, screenshots and extracted data)."
+      },
+      "timeoutMs": 165000
+    },
+    {
+      "id": "scrape.put",
+      "method": "PUT",
+      "path": "/scrape",
+      "tag": "Other",
+      "summary": "Send a PUT request to a web page through Scrapfly, forwarding a body to the target",
+      "request": "none",
+      "response": "metered",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "proxy_pool": {
+            "type": "string",
+            "enum": ["public_datacenter_pool", "public_residential_pool"],
+            "description": "Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`.",
+            "x-corsair-in": "query"
+          },
+          "lang": {
+            "type": "string",
+            "description": "Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`.",
+            "x-corsair-in": "query"
+          },
+          "os": {
+            "type": "string",
+            "enum": ["win11", "mac", "linux", "android", "ios", "chromeos"],
+            "description": "Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`.",
+            "x-corsair-in": "query"
+          },
+          "browser_brand": {
+            "type": "string",
+            "enum": ["chrome", "edge", "brave", "opera"],
+            "description": "Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`.",
+            "x-corsair-in": "query"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers.",
+            "x-corsair-in": "query"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 150000,
+            "description": "Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`.",
+            "x-corsair-in": "query"
+          },
+          "retry": {
+            "type": "boolean",
+            "description": "Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "description": "Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`.",
+            "x-corsair-in": "query"
+          },
+          "debug": {
+            "type": "boolean",
+            "description": "Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "correlation_id": {
+            "type": "string",
+            "description": "Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`.",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "dns": {
+            "type": "boolean",
+            "description": "Query and retrieve target DNS information. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "ssl": {
+            "type": "boolean",
+            "description": "Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "webhook_name": {
+            "type": "string",
+            "description": "Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_template": {
+            "type": "string",
+            "description": "Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_prompt": {
+            "type": "string",
+            "description": "LLM instruction to extract data or ask questions. Examples: `Summarize this document`.",
+            "x-corsair-in": "query"
+          },
+          "extraction_model": {
+            "type": "string",
+            "description": "AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`.",
+            "x-corsair-in": "query"
+          },
+          "unblocker": {
+            "type": "boolean",
+            "description": "Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "asp": {
+            "type": "boolean",
+            "description": "Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "cost_budget": {
+            "type": "integer",
+            "description": "Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`.",
+            "x-corsair-in": "query"
+          },
+          "render_js": {
+            "type": "boolean",
+            "description": "Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "rendering_wait": {
+            "type": "integer",
+            "description": "Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`.",
+            "x-corsair-in": "query"
+          },
+          "wait_for_selector": {
+            "type": "string",
+            "description": "Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`.",
+            "x-corsair-in": "query"
+          },
+          "js": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`.",
+            "x-corsair-in": "base64Query"
+          },
+          "screenshots": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{\"page\": \"fullpage\", \"price\": \"#price\"}`.",
+            "x-corsair-in": "query"
+          },
+          "screenshot_flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "load_images",
+                "dark_mode",
+                "block_banners",
+                "high_quality",
+                "print_media_format"
+              ]
+            },
+            "description": "Screenshot options, sent comma-separated.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "js_scenario": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Browser actions to run in order (needs render_js), as the documented list of steps such as `[{\"click\": {\"selector\": \"#submit\"}}, {\"wait\": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires.",
+            "x-corsair-in": "base64Query"
+          },
+          "geolocation": {
+            "type": "string",
+            "description": "Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`.",
+            "x-corsair-in": "query"
+          },
+          "auto_scroll": {
+            "type": "boolean",
+            "description": "Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "rendering_stage": {
+            "type": "string",
+            "enum": ["complete", "domcontentloaded"],
+            "description": "Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`.",
+            "x-corsair-in": "query"
+          },
+          "cache": {
+            "type": "boolean",
+            "description": "Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "cache_ttl": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`.",
+            "x-corsair-in": "query"
+          },
+          "cache_clear": {
+            "type": "boolean",
+            "description": "Force cache refresh on this request. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "session": {
+            "type": "string",
+            "description": "Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`.",
+            "x-corsair-in": "query"
+          },
+          "session_sticky_proxy": {
+            "type": "boolean",
+            "description": "Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "body": {
+            "type": "string",
+            "description": "The request body to forward to the target page.",
+            "x-corsair-in": "bodyText"
+          },
+          "content_type": {
+            "type": "string",
+            "description": "Content type of the forwarded body. Defaults to application/x-www-form-urlencoded.",
+            "x-corsair-in": "bodyType"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "type": "object",
+            "properties": {
+              "asp": {},
+              "auto_scroll": {},
+              "body": {},
+              "browser_brand": {},
+              "cache": {},
+              "cache_clear": {},
+              "cache_ttl": {},
+              "correlation_id": {},
+              "cost_budget": {},
+              "country": {},
+              "debug": {},
+              "debug_proxy_rules": {},
+              "dns": {},
+              "effective_origin": {},
+              "env": {},
+              "extract": {},
+              "extraction_model": {},
+              "extraction_model_custom_schema": {},
+              "extraction_prompt": {},
+              "extraction_template": {},
+              "fingerprint_uuid": {},
+              "format": {},
+              "geolocation": {},
+              "headers": {},
+              "js": {},
+              "js_scenario": {},
+              "lang": {},
+              "log_eviction_date": {},
+              "method": {},
+              "origin": {},
+              "os": {},
+              "prod_mode": {},
+              "project": {},
+              "project_uuid": {},
+              "proxy_pool": {},
+              "render_js": {},
+              "rendering_stage": {},
+              "rendering_wait": {},
+              "request_id": {},
+              "retry": {},
+              "screenshot_flags": {},
+              "screenshot_resolution": {},
+              "screenshots": {},
+              "session": {},
+              "session_sticky_proxy": {},
+              "ssl": {},
+              "tags": {},
+              "timeout": {},
+              "trace_enabled": {},
+              "unblocker": {},
+              "url": {},
+              "user_uuid": {},
+              "uuid": {},
+              "vision_deficiency": {},
+              "wait_for_selector": {},
+              "webhook_name": {}
+            }
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "asp": {},
+              "cache": {
+                "type": "object",
+                "properties": {
+                  "entry": {},
+                  "state": {}
+                }
+              },
+              "cookies": {},
+              "cost": {
+                "type": "object",
+                "properties": {
+                  "details": {},
+                  "total": {}
+                }
+              },
+              "created_at": {},
+              "debug": {},
+              "env": {},
+              "headers": {},
+              "is_xml_http_request": {},
+              "job": {},
+              "lang": {},
+              "optimizations": {},
+              "os": {
+                "type": "object",
+                "properties": {
+                  "name": {},
+                  "version": {}
+                }
+              },
+              "project": {},
+              "proxy": {
+                "type": "object",
+                "properties": {
+                  "country": {},
+                  "identity": {},
+                  "network": {},
+                  "pool": {}
+                }
+              },
+              "redirects": {},
+              "retry": {},
+              "schedule": {},
+              "session": {},
+              "spider": {},
+              "throttler": {},
+              "uri": {
+                "type": "object",
+                "properties": {
+                  "base_url": {},
+                  "fragment": {},
+                  "host": {},
+                  "params": {},
+                  "port": {},
+                  "query": {},
+                  "root_domain": {},
+                  "scheme": {}
+                }
+              },
+              "url": {},
+              "webhook": {}
+            }
+          },
+          "insights": {},
+          "result": {
+            "type": "object",
+            "properties": {
+              "browser_data": {
+                "type": "object",
+                "properties": {
+                  "attachments": {},
+                  "javascript_evaluation_result": {},
+                  "js_scenario": {},
+                  "local_storage_data": {},
+                  "local_storage_deletions": {},
+                  "private_token_data": {},
+                  "session_storage_data": {},
+                  "session_storage_deletions": {},
+                  "websockets": {},
+                  "xhr_call": {}
+                }
+              },
+              "captcha": {},
+              "content": {},
+              "content_encoding": {},
+              "content_format": {},
+              "content_type": {},
+              "cookies": {},
+              "data": {},
+              "dns": {
+                "type": "object",
+                "properties": {
+                  "resolved": {}
+                }
+              },
+              "duration": {},
+              "error": {},
+              "extracted_data": {},
+              "format": {},
+              "iframes": {},
+              "log_url": {},
+              "reason": {},
+              "request_headers": {
+                "type": "object",
+                "properties": {
+                  "accept": {},
+                  "accept-encoding": {},
+                  "accept-language": {},
+                  "priority": {},
+                  "sec-ch-ua": {},
+                  "sec-ch-ua-mobile": {},
+                  "sec-ch-ua-platform": {},
+                  "sec-fetch-dest": {},
+                  "sec-fetch-mode": {},
+                  "sec-fetch-site": {},
+                  "sec-fetch-user": {},
+                  "upgrade-insecure-requests": {},
+                  "user-agent": {}
+                }
+              },
+              "response_headers": {
+                "type": "object",
+                "properties": {
+                  "alt-svc": {},
+                  "content-length": {},
+                  "content-type": {},
+                  "date": {},
+                  "permissions-policy": {},
+                  "referrer-policy": {},
+                  "server": {},
+                  "strict-transport-security": {},
+                  "x-content-type-options": {},
+                  "x-xss-protection": {}
+                }
+              },
+              "screenshots": {},
+              "size": {},
+              "ssl": {},
+              "status": {},
+              "status_code": {},
+              "success": {},
+              "url": {}
+            }
+          },
+          "uuid": {},
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        },
+        "description": "The scrape result: `config` (the configuration used), `context` (proxy, cost, cache, session, webhook and job details) and `result` (the page content, status, headers, cookies, screenshots and extracted data)."
+      },
+      "timeoutMs": 165000
+    },
+    {
+      "id": "scrapeSchedules.cancel",
+      "method": "DELETE",
+      "path": "/scrape/schedules/{id}",
+      "tag": "Other",
+      "summary": "Cancel a scrape schedule for good (it cannot be resumed)",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "scrapeSchedules.create",
+      "method": "POST",
+      "path": "/scrape/schedules",
+      "tag": "Other",
+      "summary": "Create a recurring scrape schedule that posts each result to a webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scrape_config": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The scrape configuration each fire replays: the same parameters scrape calls take (snake_case, as the API names them)."
+          },
+          "webhook_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The webhook (created in the Scrapfly dashboard) that receives each fire's result. Required: schedules run in the background."
+          },
+          "recurrence": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "When the schedule fires, in UTC: `{\"cron\": \"0 */6 * * *\"}` (5-field cron, wins when set) or `{\"interval\": 6, \"unit\": \"hour\"}`. Either can end with `ends`: `{\"type\": \"date\", \"date\": \"2027-01-01T00:00:00Z\"}` or `{\"type\": \"count\", \"count\": 10}`.",
+            "properties": {
+              "cron": {
+                "type": "string",
+                "minLength": 1
+              },
+              "interval": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "unit": {
+                "type": "string",
+                "enum": ["minute", "hour", "day", "week", "month"]
+              },
+              "ends": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["date", "count"]
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          "scheduled_date": {
+            "type": "string",
+            "description": "First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence."
+          },
+          "allow_concurrency": {
+            "type": "boolean",
+            "description": "Fire even when the previous fire is still running. Default: false."
+          },
+          "retry_on_failure": {
+            "type": "boolean",
+            "description": "Retry a fire whose run could not be started."
+          },
+          "max_retries": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Retries of a fire that could not start."
+          },
+          "notes": {
+            "type": "string",
+            "description": "A note shown with the schedule."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["scrape_config", "webhook_name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "scrapeSchedules.execute",
+      "method": "POST",
+      "path": "/scrape/schedules/{id}/execute",
+      "tag": "Other",
+      "summary": "Fire a scrape schedule now, outside its recurrence",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "scrapeSchedules.get",
+      "method": "GET",
+      "path": "/scrape/schedules/{id}",
+      "tag": "Other",
+      "summary": "Get one scrape schedule",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "scrapeSchedules.list",
+      "method": "GET",
+      "path": "/scrape/schedules",
+      "tag": "Other",
+      "summary": "List the scrape schedules of the key's project and environment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "PAUSED", "CANCELLED"],
+            "description": "Only schedules with this status.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {},
+            "kind": {},
+            "status": {},
+            "next_scheduled_date": {},
+            "scheduled_date": {},
+            "recurrence": {
+              "type": "object",
+              "properties": {
+                "cron": {}
+              }
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "scrape_config": {
+                  "type": "object",
+                  "properties": {
+                    "url": {},
+                    "render_js": {},
+                    "country": {},
+                    "asp": {}
+                  }
+                },
+                "webhook_name": {},
+                "user_uuid": {},
+                "project_uuid": {},
+                "env": {}
+              }
+            },
+            "notes": {},
+            "created_by": {},
+            "created_at": {},
+            "updated_at": {},
+            "cancelled_at": {},
+            "allow_concurrency": {},
+            "retry_on_failure": {},
+            "max_retries": {},
+            "consecutive_failures": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "scrapeSchedules.pause",
+      "method": "POST",
+      "path": "/scrape/schedules/{id}/pause",
+      "tag": "Other",
+      "summary": "Pause a scrape schedule; missed fires are not replayed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "scrapeSchedules.resume",
+      "method": "POST",
+      "path": "/scrape/schedules/{id}/resume",
+      "tag": "Other",
+      "summary": "Resume a paused scrape schedule",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "scrapeSchedules.update",
+      "method": "PATCH",
+      "path": "/scrape/schedules/{id}",
+      "tag": "Other",
+      "summary": "Change an active scrape schedule's recurrence, configuration, retries or notes",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          },
+          "scrape_config": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The scrape configuration each fire replays: the same parameters scrape calls take (snake_case, as the API names them)."
+          },
+          "recurrence": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "When the schedule fires, in UTC: `{\"cron\": \"0 */6 * * *\"}` (5-field cron, wins when set) or `{\"interval\": 6, \"unit\": \"hour\"}`. Either can end with `ends`: `{\"type\": \"date\", \"date\": \"2027-01-01T00:00:00Z\"}` or `{\"type\": \"count\", \"count\": 10}`.",
+            "properties": {
+              "cron": {
+                "type": "string",
+                "minLength": 1
+              },
+              "interval": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "unit": {
+                "type": "string",
+                "enum": ["minute", "hour", "day", "week", "month"]
+              },
+              "ends": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["date", "count"]
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          "scheduled_date": {
+            "type": "string",
+            "description": "First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence."
+          },
+          "allow_concurrency": {
+            "type": "boolean",
+            "description": "Fire even when the previous fire is still running. Default: false."
+          },
+          "retry_on_failure": {
+            "type": "boolean",
+            "description": "Retry a fire whose run could not be started."
+          },
+          "max_retries": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Retries of a fire that could not start."
+          },
+          "notes": {
+            "type": "string",
+            "description": "A note shown with the schedule."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "screenshotSchedules.cancel",
+      "method": "DELETE",
+      "path": "/screenshot/schedules/{id}",
+      "tag": "Other",
+      "summary": "Cancel a screenshot schedule for good (it cannot be resumed)",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "screenshotSchedules.create",
+      "method": "POST",
+      "path": "/screenshot/schedules",
+      "tag": "Other",
+      "summary": "Create a recurring screenshot schedule that posts each result to a webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "screenshot_config": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The screenshot configuration each fire replays: the same parameters screenshot calls take (snake_case, as the API names them)."
+          },
+          "webhook_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The webhook (created in the Scrapfly dashboard) that receives each fire's result. Required: schedules run in the background."
+          },
+          "recurrence": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "When the schedule fires, in UTC: `{\"cron\": \"0 */6 * * *\"}` (5-field cron, wins when set) or `{\"interval\": 6, \"unit\": \"hour\"}`. Either can end with `ends`: `{\"type\": \"date\", \"date\": \"2027-01-01T00:00:00Z\"}` or `{\"type\": \"count\", \"count\": 10}`.",
+            "properties": {
+              "cron": {
+                "type": "string",
+                "minLength": 1
+              },
+              "interval": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "unit": {
+                "type": "string",
+                "enum": ["minute", "hour", "day", "week", "month"]
+              },
+              "ends": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["date", "count"]
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          "scheduled_date": {
+            "type": "string",
+            "description": "First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence."
+          },
+          "allow_concurrency": {
+            "type": "boolean",
+            "description": "Fire even when the previous fire is still running. Default: false."
+          },
+          "retry_on_failure": {
+            "type": "boolean",
+            "description": "Retry a fire whose run could not be started."
+          },
+          "max_retries": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Retries of a fire that could not start."
+          },
+          "notes": {
+            "type": "string",
+            "description": "A note shown with the schedule."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["screenshot_config", "webhook_name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "screenshotSchedules.execute",
+      "method": "POST",
+      "path": "/screenshot/schedules/{id}/execute",
+      "tag": "Other",
+      "summary": "Fire a screenshot schedule now, outside its recurrence",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "screenshotSchedules.get",
+      "method": "GET",
+      "path": "/screenshot/schedules/{id}",
+      "tag": "Other",
+      "summary": "Get one screenshot schedule",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "screenshotSchedules.list",
+      "method": "GET",
+      "path": "/screenshot/schedules",
+      "tag": "Other",
+      "summary": "List the screenshot schedules of the key's project and environment",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "PAUSED", "CANCELLED"],
+            "description": "Only schedules with this status.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {},
+            "kind": {},
+            "status": {},
+            "next_scheduled_date": {},
+            "scheduled_date": {},
+            "recurrence": {
+              "type": "object",
+              "properties": {
+                "cron": {}
+              }
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "scrape_config": {
+                  "type": "object",
+                  "properties": {
+                    "url": {},
+                    "render_js": {},
+                    "country": {},
+                    "asp": {}
+                  }
+                },
+                "webhook_name": {},
+                "user_uuid": {},
+                "project_uuid": {},
+                "env": {}
+              }
+            },
+            "notes": {},
+            "created_by": {},
+            "created_at": {},
+            "updated_at": {},
+            "cancelled_at": {},
+            "allow_concurrency": {},
+            "retry_on_failure": {},
+            "max_retries": {},
+            "consecutive_failures": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "screenshotSchedules.pause",
+      "method": "POST",
+      "path": "/screenshot/schedules/{id}/pause",
+      "tag": "Other",
+      "summary": "Pause a screenshot schedule; missed fires are not replayed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "screenshotSchedules.resume",
+      "method": "POST",
+      "path": "/screenshot/schedules/{id}/resume",
+      "tag": "Other",
+      "summary": "Resume a paused screenshot schedule",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "screenshotSchedules.update",
+      "method": "PATCH",
+      "path": "/screenshot/schedules/{id}",
+      "tag": "Other",
+      "summary": "Change an active screenshot schedule's recurrence, configuration, retries or notes",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The schedule id (`id` from the create or list call).",
+            "x-corsair-in": "path"
+          },
+          "screenshot_config": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The screenshot configuration each fire replays: the same parameters screenshot calls take (snake_case, as the API names them)."
+          },
+          "recurrence": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "When the schedule fires, in UTC: `{\"cron\": \"0 */6 * * *\"}` (5-field cron, wins when set) or `{\"interval\": 6, \"unit\": \"hour\"}`. Either can end with `ends`: `{\"type\": \"date\", \"date\": \"2027-01-01T00:00:00Z\"}` or `{\"type\": \"count\", \"count\": 10}`.",
+            "properties": {
+              "cron": {
+                "type": "string",
+                "minLength": 1
+              },
+              "interval": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "unit": {
+                "type": "string",
+                "enum": ["minute", "hour", "day", "week", "month"]
+              },
+              "ends": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["date", "count"]
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          "scheduled_date": {
+            "type": "string",
+            "description": "First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence."
+          },
+          "allow_concurrency": {
+            "type": "boolean",
+            "description": "Fire even when the previous fire is still running. Default: false."
+          },
+          "retry_on_failure": {
+            "type": "boolean",
+            "description": "Retry a fire whose run could not be started."
+          },
+          "max_retries": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Retries of a fire that could not start."
+          },
+          "notes": {
+            "type": "string",
+            "description": "A note shown with the schedule."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {},
+          "kind": {},
+          "status": {},
+          "next_scheduled_date": {},
+          "scheduled_date": {},
+          "recurrence": {
+            "type": "object",
+            "properties": {
+              "cron": {}
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "scrape_config": {
+                "type": "object",
+                "properties": {
+                  "url": {},
+                  "render_js": {},
+                  "country": {},
+                  "asp": {}
+                }
+              },
+              "webhook_name": {},
+              "user_uuid": {},
+              "project_uuid": {},
+              "env": {}
+            }
+          },
+          "notes": {},
+          "created_by": {},
+          "created_at": {},
+          "updated_at": {},
+          "cancelled_at": {},
+          "allow_concurrency": {},
+          "retry_on_failure": {},
+          "max_retries": {},
+          "consecutive_failures": {}
+        }
+      }
+    },
+    {
+      "id": "screenshots.capture",
+      "method": "GET",
+      "path": "/screenshot",
+      "tag": "Other",
+      "summary": "Take a screenshot of a web page (viewport, full page or one element) and return the image",
+      "request": "none",
+      "response": "page",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Target url to scrape. Examples: `https://example.com/page`.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["jpg", "png", "webp", "gif"],
+            "description": "Format of the screenshot image. Default: jpg. Examples: `jpg`, `png`, `webp`, `gif`.",
+            "x-corsair-in": "query"
+          },
+          "capture": {
+            "type": "string",
+            "description": "Area to capture: viewport, full page, or CSS selector/XPath for specific element. Default: viewport. Examples: `viewport`, `fullpage`, `#header`, `//div/img`.",
+            "x-corsair-in": "query"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Screen resolution (width x height). Default: 1920x1080. Examples: `1920x1080`, `375x812`.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Proxy country location (ISO 3166 alpha-2). Supports multiple or exclusions. Default: auto. Examples: `us`, `us,ca,mx`, `-gb`.",
+            "x-corsair-in": "query"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 60000,
+            "maximum": 120000,
+            "description": "Maximum time allowed in milliseconds (min: 60000, max: 120000). Default: 60000. Examples: `60000`, `120000`.",
+            "x-corsair-in": "query"
+          },
+          "rendering_wait": {
+            "type": "integer",
+            "description": "Delay in milliseconds to wait after page load. Default: 1000. Examples: `2000`, `5000`.",
+            "x-corsair-in": "query"
+          },
+          "wait_for_selector": {
+            "type": "string",
+            "description": "Wait until CSS selector or XPath is visible before capturing. Examples: `body`, `#content`, `//button`.",
+            "x-corsair-in": "query"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dark_mode",
+                "block_banners",
+                "print_media_format",
+                "load_images"
+              ]
+            },
+            "description": "Screenshot flags, sent comma-separated: `dark_mode`, `block_banners`, `print_media_format`, `load_images`.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "auto_scroll": {
+            "type": "boolean",
+            "description": "Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "js": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`.",
+            "x-corsair-in": "base64Query"
+          },
+          "cache": {
+            "type": "boolean",
+            "description": "Enable caching for repeated screenshots of same URL. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "cache_ttl": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Cache time-to-live in seconds. Default: 86400. Examples: `60`, `3600`, `86400`.",
+            "x-corsair-in": "query"
+          },
+          "cache_clear": {
+            "type": "boolean",
+            "description": "Force cache refresh on this request. Default: false. Examples: `true`, `false`.",
+            "x-corsair-in": "query"
+          },
+          "vision_deficiency": {
+            "type": "string",
+            "enum": [
+              "none",
+              "deuteranopia",
+              "protanopia",
+              "tritanopia",
+              "achromatopsia",
+              "blurred_vision",
+              "reduced_contrast"
+            ],
+            "description": "Simulate vision deficiency for accessibility testing (WCAG compliance). Default: none. Examples: `deuteranopia`, `protanopia`, `tritanopia`.",
+            "x-corsair-in": "query"
+          },
+          "webhook_name": {
+            "type": "string",
+            "description": "Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "type": "object",
+        "description": "The screenshot image as a file, with the credits it spent.",
+        "properties": {
+          "contentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "file": {
+            "type": "object",
+            "description": "The screenshot image."
+          },
+          "json": {
+            "description": "The JSON answer when the screenshot was queued with webhook_name."
+          },
+          "apiCost": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits the call spent (the X-Scrapfly-Api-Cost header)."
+          },
+          "remainingApiCredit": {
+            "type": "number",
+            "nullable": true,
+            "description": "API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header)."
+          }
+        }
+      },
+      "timeoutMs": 130000
+    }
+  ],
+  "definitions": {}
+}

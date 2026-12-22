@@ -1,0 +1,144 @@
+---
+title: "HaloPSA plugin"
+sidebarTitle: "Overview"
+description: "Manage HaloPSA tickets and their actions, clients, sites and users, agents and teams, assets, quotations, sales and purchase orders, invoices, contracts, knowledge base and webhooks (502 operations)."
+---
+
+Use **HaloPSA** through Corsair: one client, typed API calls.
+
+Halo serves each instance from its own URL, such as `https://acme.halopsa.com` (hosted trials use `https://<name>.trial.usehalo.com`). Its API takes an OAuth 2.0 access token from the instance's own authorisation server. Create an API application in Halo (Configuration &gt; Integrations &gt; Halo API &gt; View Applications &gt; New) with the authentication method **Client ID and Secret (Services)**, a login type of Agent and the agent the integration acts as, and give it the permissions it needs (`all`, or `read:tickets`, `edit:tickets` and the like). Store the Client ID as `client_id`, the secret as `client_secret` and the instance URL as `host`, for example `pnpm corsair setup --plugin=halopsa --tenant=acme client_id=<id> client_secret=<secret> host=acme.halopsa.com`. For a single instance you can pass `clientId`, `clientSecret` and `host` in the plugin options instead; the options apply to the default tenant only. When the instance shows a Tenant on its Halo API page, store it as `tenant`: the token request then names it.
+
+Most resources have four routes: `list` (GET), `get` (GET by id), `createOrUpdate` (POST an array in `records`: a record without an id is created, one with an id is updated) and `delete`. Some have fewer (`bookingTypes` has only `list`), so check each operation's contract. The default list size depends on the operation: some lists (`clients.list`, `assets.list`, `opportunities.list`) return the first 50 records and `count` raises the cap, while others (`invoices.list`, `items.list`, `distributorInvoices.list`) return every matching record and `count` limits the result. `agents.list` and `appointments.list` take no `count` and return every record unless paged. Check each operation's description. 49 of the 144 lists take `pageinate`, `page_size` and `page_no` (every list named above does; `faqLists.list` doesn't), so check each list's input before paging.
+
+Store `scope` (space-separated, such as `read:tickets edit:tickets`) to ask for less than `all`; the application's permissions cap it either way. The plugin keeps one access token per tenant and mints a new one before it expires (nine hours).
+
+Halo records carry stored credentials next to ordinary fields (TeamViewer passwords on clients, sites and assets, a webhook's Basic password, mailbox OAuth tokens, integration client secrets, approval and report link tokens). The plugin drops these from every answer.
+
+Halo allows 700 requests per rolling 5 minutes per instance and sends no rate-limit headers.
+
+**What you get:**
+
+- 502 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/halopsa better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/halopsa better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/halopsa better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/halopsa better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { halopsa } from '@corsair-dev/halopsa';
+
+export const corsair = createCorsair({
+	plugins: [
+		halopsa(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the HaloPSA API key before the first call: `pnpm corsair setup --plugin=halopsa --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+halopsa()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'halopsa',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List open tickets**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.halopsa.api.tickets.list({ open_only: true, count: 25 });
+```
+
+
+**Log a ticket**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.halopsa.api.tickets.createOrUpdate({
+	records: [{
+		summary: 'Printer offline',
+		details: 'The 3rd floor printer is offline.',
+		tickettype_id: 1,
+		client_id: 12,
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/halopsa/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/halopsa/api">
+    Every `halopsa.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

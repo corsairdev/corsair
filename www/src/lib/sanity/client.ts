@@ -11,6 +11,7 @@ import {
 const projectId = sanityProjectId ?? '';
 
 let readClient: SanityClient | undefined;
+let cdnClient: SanityClient | undefined;
 let writeClient: SanityClient | undefined;
 
 export function getSanityClient(): SanityClient | null {
@@ -23,11 +24,20 @@ export function getSanityClient(): SanityClient | null {
 			projectId,
 			dataset: sanityDataset,
 			apiVersion: sanityApiVersion,
-			useCdn: process.env.NODE_ENV === 'production',
+			// Next's data cache already holds these reads under the 'blog' tag, and
+			// the Sanity webhook revalidates that tag on publish. Sanity's API CDN can
+			// still serve the old result a few seconds after a publish, which would
+			// re-cache stale data. read.ts says when the CDN is used instead.
+			useCdn: false,
 		});
 	}
 
 	return readClient;
+}
+
+export function getSanityCdnClient(): SanityClient | null {
+	cdnClient ??= getSanityClient()?.withConfig({ useCdn: true });
+	return cdnClient ?? null;
 }
 
 export function getSanityWriteClient(): SanityClient | null {

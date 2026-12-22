@@ -1,0 +1,134 @@
+---
+title: "DarkEye plugin"
+sidebarTitle: "Overview"
+description: "Ransomware-leak and breach exposure checks with DarkEye - look a domain up in HaveIBeenRansom breach metadata and search Breach House ransomware, breach, lead and stealer records."
+---
+
+Use **DarkEye** through Corsair: one client, typed API calls.
+
+DarkEye is one vendor with two products that have a public API, and each product issues its own bearer token. `haveibeenransom.domainLookup` spends the HaveIBeenRansom token (the base `api_key` credential, or the plugin's `key` option); `breachhouse.search` spends the Breach House token (the `breachhouse_api_key` account field, or the `breachhouseKey` option). Either key may be left out — an operation whose product has no key fails with the usual missing-auth error, and the other product keeps working.
+
+- **Constructor keys apply to the default tenant.** The `key` and `breachhouseKey` options apply when you omit the tenant or call `withTenant('default')`. Stored credentials take precedence. Other tenants and explicitly selected accounts must have their own stored keys.
+- **Two hosts, one header.** Both calls send `Authorization: Bearer <key>`, but to different bases: `https://haveibeenransom.com` for metadata lookups and `https://breach.house/api/v1` for search. A HaveIBeenRansom token will not authenticate Breach House, or the other way round.
+- **Product and category are in the path and the shape, not invented fields.** `haveibeenransom.domainLookup` results are HaveIBeenRansom breach-metadata rows (with the provider's `dataset` echo when you filtered by one); `breachhouse.search` answers keyed by source — `ransomware`, `breaches`, `leads`, `stealers` — each with a `total` and its `results`, so a leak-site victim can be told apart from an infostealer log by where the record sits.
+- **A 429 is a spent daily quota, and it is not retried.** Both tokens are metered per day, so the plugin makes one attempt and surfaces the error; retrying inside the same call would only wait for tomorrow's reset. Raise the plan or wait for the reset at 00:00 UTC.
+- **Plan-gated fields come back locked, not missing.** Below the plans that may see them, a Telegram `post_url` is `null` with `post_url_locked: true` next to it. Treat a locked link as "exists, upgrade to see it", not as absent.
+- **Paging differs by product.** HaveIBeenRansom metadata pages by number — 20 sources per page, `page` in the path, `pagination.has_next` says when to stop. Breach House search caps `limit` at 200 per source and answers every section at once.
+- **Both operations are metered reads.** A lookup spends quota but changes nothing remotely, so both are risk level `read`. Neither API offers webhooks.
+
+**What you get:**
+
+- 2 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/darkeye better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/darkeye better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/darkeye better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/darkeye better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { darkeye } from '@corsair-dev/darkeye';
+
+export const corsair = createCorsair({
+	plugins: [
+		darkeye(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the DarkEye API key before the first call: `pnpm corsair setup --plugin=darkeye --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+darkeye()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'darkeye',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check a domain in HaveIBeenRansom breach metadata**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.darkeye.api.haveibeenransom.domainLookup({ domain: 'example.com' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/darkeye/api) reference._
+
+
+See the full list on the [API](/plugins/darkeye/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/darkeye/api">
+    Every `darkeye.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

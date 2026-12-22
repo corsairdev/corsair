@@ -1,0 +1,97 @@
+---
+title: "Leapsome API: Survey Responses"
+sidebarTitle: "Survey Responses"
+description: "Leapsome API reference for Survey Responses: 1 `leapsome.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`surveyResponses.list`
+
+Get the individual answers of a survey, one item per answer to one question. The data and the anonymity rules are the same as in the List export of the survey insights: - Rounds with fewer respondents than the survey's anonymity threshold are left out. - For anonymous surveys, the respondent and the answer time are never returned. `roundDate` is the start of the round. Only for surveys that run per employee with the raw data export enabled is it the day of the answer, without the time, as in the export. - `demographics` is only returned when the survey is not anonymous or its raw data export is enabled. Custom attributes are limited to single select, multi select and yes/no attributes. - Comment text is not part of this endpoint. Use the comments endpoint. Requires the surveys permission "Access all surveys" on an access role assigned to the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.surveyResponses.list({ surveyId: '5e3aa7a21b70585ef48d01d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `surveyId` | `string` | Yes | Leapsome ID of the survey |
+| `page` | `number` | No | Page number for pagination (starts at 0) |
+| `pageSize` | `number` | No | Maximum number of items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  roundDate?: string | null,
+  question?: {
+    id?: string | null,
+    text?: string | null,
+    category?: string | null | null,
+    categoryId?: string | null | null
+  } | null,
+  score?: number | null | null,
+  scaleType?: string | null | null,
+  multipleChoice?: string | null | null,
+  participant?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  answeredAt?: string | null | null,
+  demographics?: {
+    teams?: string | null | null,
+    manager?: string | null | null,
+    location?: string | null | null,
+    age?: number | null | null,
+    tenure?: number | null | null,
+    gender?: string | null | null,
+    employmentStartDate?: string | null | null,
+    employmentEndDate?: string | null | null,
+    customAttributes?: {
+      id?: string | null,
+      name?: string | null,
+      value?: string | number | boolean | string[] | null | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null,
+  page?: number | null,
+  pageSize?: number | null,
+  hasMoreResults?: boolean | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

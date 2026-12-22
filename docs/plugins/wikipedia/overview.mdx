@@ -1,0 +1,141 @@
+---
+title: "Wikipedia plugin"
+sidebarTitle: "Overview"
+description: "Search Wikipedia, inspect articles and revisions, edit pages and sections, move pages and manage your watchlist."
+---
+
+Use **Wikipedia** through Corsair: one client, typed API calls.
+
+Keep public reads anonymous. For a single account supply a [Wikimedia owner-only OAuth 2 access token](https://www.mediawiki.org/wiki/OAuth/Owner-only_consumers) as the API key. The `key` option applies only to the default tenant without an explicit account. For a named tenant or selected account, store the token on the connection. Choose grants for editing, creating, moving pages or updating your watchlist as needed. The connection check verifies your identity on English Wikipedia. Your rights can differ across editions.
+
+Obtain the current revision before [editing](https://www.mediawiki.org/wiki/API:Edit). For section edits, take the numeric section index and `parse.revid` from the same `pages.sections` response. Use that revision as `baserevid` and the returned `parse.title` as the target. Edits are public and require an edit summary. The client fetches a fresh token on the selected edition and sends the change once. Check history before retrying an uncertain result. Follow each edition’s editing and bot policies. Do not use the example page as a live target.
+
+Use `wikipedia()` for public reads. Set `lang` to an edition code such as `fr`. The default is English. Supply the entire top-level `continue` object as `cursor` with the original filters until no continuation remains. History windows run from the newer start to the older end in UTC. Missing pages may have a `missing` flag.
+
+The [MediaWiki Action API](https://www.mediawiki.org/wiki/API:Query) returns untrusted wiki text and HTML. Sanitize content before display, attribute the article and contributors, and follow the [Wikimedia usage policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines). Avoid parallel requests and cache responses. The plugin never fetches links embedded in page content.
+
+Send each edit once. Disable automatic retries for writes in custom handlers and client wrappers.
+
+**What you get:**
+
+- 38 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/wikipedia better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/wikipedia better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/wikipedia better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/wikipedia better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { wikipedia } from '@corsair-dev/wikipedia';
+
+export const corsair = createCorsair({
+	plugins: [
+		wikipedia({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Wikipedia credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+wikipedia({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'wikipedia',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find matching Wikipedia pages**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.wikipedia.api.search.fullText({ query: 'lunar orbit', limit: 2 });
+```
+
+
+**Add a page to your watchlist.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.wikipedia.api.watchlist.watch({ title: 'User:Example/sandbox', lang: 'fr' });
+```
+
+
+See the full list on the [API](/plugins/wikipedia/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/wikipedia/api">
+    Every `wikipedia.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

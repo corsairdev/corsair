@@ -1,0 +1,299 @@
+displayName: Zulip
+description: "Read and send Zulip messages, manage channels and topics, maintain user groups and follow event queues."
+category: chat
+domain: zulip.com
+recommendedAuth: api_key
+connect:
+  fields:
+    api_secret: { required: true }
+    base_url: { required: true }
+  check:
+    op: users.getOwnUser
+overviewNote: |
+  Use set_api_key for the bot or user email, set_api_secret for its API key and set_base_url for the HTTPS realm URL without /api/v1. Set key, secret and baseUrl together for the default client. Use anchor, num_before and num_after for message history. Supplying an array of user IDs sends a direct message. Channel messages use a channel ID and topic.
+  Uses HTTP Basic authentication with redirects disabled. Excludes key and device management, development endpoints, file uploads, temporary file links, realm export and deactivation. Outgoing bots use a shared token without a body signature, so the plugin uses event queues instead of a webhook receiver.
+  See the [API reference](https://developers.zulip.com/api/rest). Store credentials separately for each account. Configuration options apply only to the default tenant without an explicit account.
+examples:
+  read:
+    path: users.getOwnUser
+    args: {}
+  write:
+    path: drafts.createDrafts
+    args: {"body": {"drafts": [{"type": "stream", "to": [1], "topic": "Planning", "content": "Hello"}]}}
+apiExamples:
+  bots.getBotStorage:
+    args: {}
+  bots.removeBotStorage:
+    args: {"body": {"keys": ["keys_1"]}}
+  bots.updateBotStorage:
+    args: {"body": {"storage": {}}}
+  channels.addDefaultStream:
+    args: {"body": {"stream_id": 1}}
+  channels.archiveStream:
+    args: {"stream_id": 1}
+  channels.createBigBlueButtonVideoCall:
+    args: {"meeting_name": "meeting_name_1"}
+  channels.createChannel:
+    args: {"body": {"name": "Example", "subscribers": [1]}}
+  channels.createChannelFolder:
+    args: {"body": {"name": "Example"}}
+  channels.createConstructorGroupsVideoCall:
+    args: {}
+  channels.createGoogleMeetVideoCall:
+    args: {}
+  channels.createNextcloudTalkVideoCall:
+    args: {"body": {"room_name": "room_name_1"}}
+  channels.createWebexVideoCall:
+    args: {}
+  channels.deleteTopic:
+    args: {"stream_id": 1, "body": {"topic_name": "topic_name_1"}}
+  channels.getChannelFolders:
+    args: {"include_archived": false}
+  channels.getStreamById:
+    args: {"stream_id": 1}
+  channels.getStreamId:
+    args: {"stream": "stream_1"}
+  channels.getStreamTopics:
+    args: {"stream_id": 1}
+  channels.getStreams:
+    args: {}
+  channels.getSubscribers:
+    args: {"stream_id": 1}
+  channels.getSubscriptionStatus:
+    args: {"user_id": 1, "stream_id": 1}
+  channels.getSubscriptions:
+    args: {}
+  channels.getUserChannels:
+    args: {"user_id": 1}
+  channels.muteTopic:
+    args: {"body": {"topic": "topic_1", "op": "add"}}
+  channels.patchChannelFolders:
+    args: {"body": {"order": [1]}}
+  channels.removeDefaultStream:
+    args: {"body": {"stream_id": 1}}
+  channels.subscribe:
+    args: {"body": {"subscriptions": [{"name": "Example"}]}}
+  channels.unsubscribe:
+    args: {"body": {"subscriptions": ["subscriptions_1"]}}
+  channels.updateChannelFolder:
+    args: {"channel_folder_id": 1, "body": {"name": "Example"}}
+  channels.updateStream:
+    args: {"stream_id": 1, "body": {"description": "Example"}}
+  channels.updateSubscriptionProperty:
+    args: {"stream_id": 1, "body": {"property": "color", "value": false}}
+  channels.updateSubscriptionSettings:
+    args: {"body": {"subscription_data": [{"stream_id": 1, "property": "color", "value": false}]}}
+  channels.updateUserTopic:
+    args: {"body": {"stream_id": 1, "topic": "topic_1", "visibility_policy": 0}}
+  drafts.createDrafts:
+    args: {"body": {"drafts": [{"type": "stream", "to": [1], "topic": "Planning", "content": "Hello"}]}}
+  drafts.createSavedSnippet:
+    args: {"body": {"title": "title_1", "content": "Example"}}
+  drafts.deleteDraft:
+    args: {"draft_id": 1}
+  drafts.deleteSavedSnippet:
+    args: {"saved_snippet_id": 1}
+  drafts.editDraft:
+    args: {"draft_id": 1, "body": {"draft": {"type": "", "to": [1], "topic": "topic_1", "content": "Example"}}}
+  drafts.editSavedSnippet:
+    args: {"saved_snippet_id": 1, "body": {"title": "title_1"}}
+  drafts.getDrafts:
+    args: {}
+  drafts.getSavedSnippets:
+    args: {}
+  invites.createInviteLink:
+    args: {"body": {"invite_expires_in_minutes": 1}}
+  invites.getInvites:
+    args: {}
+  invites.resendEmailInvite:
+    args: {"invite_id": 1}
+  invites.revokeEmailInvite:
+    args: {"invite_id": 1}
+  invites.revokeInviteLink:
+    args: {"invite_id": 1}
+  invites.sendInvites:
+    args: {"body": {"invitee_emails": "member@example.com", "stream_ids": [1]}}
+  messages.addReaction:
+    args: {"message_id": 1, "body": {"emoji_name": "emoji_name_1"}}
+  messages.checkMessagesMatchNarrow:
+    args: {"msg_ids": "msgs_1", "narrow": "narrow_1"}
+  messages.checkThumbnailStatus:
+    args: {"realm_id_str": 1, "filename": "filename_1"}
+  messages.deleteMessage:
+    args: {"message_id": 1}
+  messages.getMessage:
+    args: {"message_id": 1}
+  messages.getMessageHistory:
+    args: {"message_id": 1}
+  messages.getMessages:
+    args: {"anchor": "newest", "num_before": 10, "num_after": 0}
+  messages.getReadReceipts:
+    args: {"message_id": 1}
+  messages.markAllAsRead:
+    args: {}
+  messages.markStreamAsRead:
+    args: {"body": {"stream_id": 1}}
+  messages.markTopicAsRead:
+    args: {"body": {"stream_id": 1, "topic_name": "topic_name_1"}}
+  messages.removeReaction:
+    args: {"message_id": 1, "body": {"emoji_name": "emoji_name_1"}}
+  messages.renderMessage:
+    args: {"body": {"content": "Example"}}
+  messages.reportMessage:
+    args: {"message_id": 1, "body": {"report_type": "report_type_1"}}
+  messages.sendMessage:
+    args: {"body": {"type": "direct", "to": [1], "content": "Hello"}}
+  messages.updateMessage:
+    args: {"message_id": 1, "body": {"topic": "topic_1"}}
+  messages.updateMessageFlags:
+    args: {"body": {"messages": [1], "op": "add", "flag": "flag_1"}}
+  messages.updateMessageFlagsForNarrow:
+    args: {"body": {"anchor": "anchor_1", "num_before": 1, "num_after": 1, "narrow": [{"operator": "operator_1", "operand": "operand_1"}], "op": "add", "flag": "flag_1"}}
+  navigationViews.addNavigationView:
+    args: {"body": {"fragment": "fragment_1", "is_pinned": false}}
+  navigationViews.editNavigationView:
+    args: {"fragment": "fragment_1", "body": {"name": "Example"}}
+  navigationViews.getNavigationViews:
+    args: {}
+  navigationViews.removeNavigationView:
+    args: {"fragment": "fragment_1"}
+  realTimeEvents.deleteQueue:
+    args: {"body": {"queue_id": "queue_1"}}
+  realTimeEvents.getEvents:
+    args: {"queue_id": "queue_1", "dont_block": true}
+  realTimeEvents.registerQueue:
+    args: {"body": {"apply_markdown": false}}
+  reminders.createMessageReminder:
+    args: {"body": {"message_id": 1}}
+  reminders.deleteReminder:
+    args: {"reminder_id": 1}
+  reminders.getReminders:
+    args: {}
+  scheduledMessages.createScheduledMessage:
+    args: {"body": {"type": "direct", "to": 1, "content": "Example", "scheduled_delivery_timestamp": 1}}
+  scheduledMessages.deleteScheduledMessage:
+    args: {"scheduled_message_id": 1}
+  scheduledMessages.getScheduledMessages:
+    args: {}
+  scheduledMessages.updateScheduledMessage:
+    args: {"scheduled_message_id": 1, "body": {"type": "direct"}}
+  serverAndOrganizations.addCodePlayground:
+    args: {"body": {"name": "Example", "pygments_language": "pygments_language_1", "url_template": "https://example.com/updates"}}
+  serverAndOrganizations.addLinkifier:
+    args: {"body": {"pattern": "pattern_1", "url_template": "https://example.com/updates"}}
+  serverAndOrganizations.addRealmDomain:
+    args: {"body": {"domain": "domain_1", "allow_subdomains": false}}
+  serverAndOrganizations.createCustomProfileField:
+    args: {"body": {"field_type": 1}}
+  serverAndOrganizations.deactivateCustomEmoji:
+    args: {"emoji_name": "emoji_name_1"}
+  serverAndOrganizations.deleteCustomProfileField:
+    args: {"field_id": 1}
+  serverAndOrganizations.deleteRealmDomain:
+    args: {"domain": "domain_1"}
+  serverAndOrganizations.deleteRealmExport:
+    args: {"export_id": 1}
+  serverAndOrganizations.getCustomEmoji:
+    args: {}
+  serverAndOrganizations.getCustomProfileFields:
+    args: {}
+  serverAndOrganizations.getLinkifiers:
+    args: {}
+  serverAndOrganizations.getPresence:
+    args: {}
+  serverAndOrganizations.getRealmDomains:
+    args: {}
+  serverAndOrganizations.getRealmExportConsents:
+    args: {}
+  serverAndOrganizations.getRealmExports:
+    args: {}
+  serverAndOrganizations.getServerSettings:
+    args: {}
+  serverAndOrganizations.patchRealmDomain:
+    args: {"domain": "domain_1", "body": {"allow_subdomains": false}}
+  serverAndOrganizations.removeCodePlayground:
+    args: {"playground_id": 1}
+  serverAndOrganizations.removeLinkifier:
+    args: {"filter_id": 1}
+  serverAndOrganizations.reorderCustomProfileFields:
+    args: {"body": {"order": [1]}}
+  serverAndOrganizations.reorderLinkifiers:
+    args: {"body": {"ordered_linkifier_ids": [1]}}
+  serverAndOrganizations.testWelcomeBotCustomMessage:
+    args: {"body": {"welcome_message_custom_text": "welcome_message_custom_text_1"}}
+  serverAndOrganizations.updateCustomProfileField:
+    args: {"field_id": 1, "body": {"name": "Example"}}
+  serverAndOrganizations.updateLinkifier:
+    args: {"filter_id": 1, "body": {"pattern": "pattern_1", "url_template": "https://example.com/updates"}}
+  serverAndOrganizations.updateRealmUserSettingsDefaults:
+    args: {"body": {"starred_message_counts": false}}
+  users.addAlertWords:
+    args: {"body": {"alert_words": ["alert_words_1"]}}
+  users.createUserGroup:
+    args: {"body": {"name": "Example", "description": "Example", "members": [1]}}
+  users.deactivateUser:
+    args: {"user_id": 1, "body": {"deactivation_notification_comment": "deactivation_notification_comment_1"}}
+  users.deactivateUserGroup:
+    args: {"user_group_id": 1}
+  users.deleteAvatar:
+    args: {}
+  users.getAlertWords:
+    args: {}
+  users.getAttachments:
+    args: {}
+  users.getIsUserGroupMember:
+    args: {"user_group_id": 1, "user_id": 1}
+  users.getOwnUser:
+    args: {}
+  users.getUser:
+    args: {"user_id": 1}
+  users.getUserByEmail:
+    args: {"email": "member@example.com"}
+  users.getUserGroupMembers:
+    args: {"user_group_id": 1}
+  users.getUserGroupSubgroups:
+    args: {"user_group_id": 1}
+  users.getUserGroups:
+    args: {"include_deactivated_groups": false}
+  users.getUserPresence:
+    args: {"user_id_or_email": "member@example.com"}
+  users.getUserStatus:
+    args: {"user_id": 1}
+  users.getUsers:
+    args: {}
+  users.muteUser:
+    args: {"muted_user_id": 1}
+  users.reactivateUser:
+    args: {"user_id": 1}
+  users.removeAlertWords:
+    args: {"body": {"alert_words": ["alert_words_1"]}}
+  users.removeAttachment:
+    args: {"attachment_id": 1}
+  users.removeProfileData:
+    args: {"body": {"data": [1]}}
+  users.setTypingStatus:
+    args: {"body": {"op": "start"}}
+  users.setTypingStatusForMessageEdit:
+    args: {"message_id": 1, "body": {"op": "start"}}
+  users.unmuteUser:
+    args: {"muted_user_id": 1}
+  users.updatePresence:
+    args: {"body": {"status": "idle"}}
+  users.updateProfileData:
+    args: {"body": {"data": [{"id": 1, "value": "value_1"}]}}
+  users.updateSettings:
+    args: {"body": {"target_users": {"user_ids": [1]}}}
+  users.updateStatus:
+    args: {"body": {"status_text": "status_text_1"}}
+  users.updateStatusForUser:
+    args: {"user_id": 1, "body": {"status_text": "status_text_1"}}
+  users.updateUser:
+    args: {"user_id": 1, "body": {"full_name": "full_name_1"}}
+  users.updateUserByEmail:
+    args: {"email": "member@example.com", "body": {"full_name": "full_name_1"}}
+  users.updateUserGroup:
+    args: {"user_group_id": 1, "body": {"name": "Example"}}
+  users.updateUserGroupMembers:
+    args: {"user_group_id": 1, "body": {"delete": [1]}}
+  users.updateUserGroupSubgroups:
+    args: {"user_group_id": 1, "body": {"delete": [1]}}

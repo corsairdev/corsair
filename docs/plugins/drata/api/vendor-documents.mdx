@@ -1,0 +1,202 @@
+---
+title: "Drata API: Vendor Documents"
+sidebarTitle: "Vendor Documents"
+description: "Drata API reference for Vendor Documents: 3 `drata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Drata API reference](/plugins/drata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`vendorDocuments.get`
+
+Get Vendor Document.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.vendorDocuments.get({ vendorId: 1, documentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `documentId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `downloadUrl` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloadUrl full type">
+
+```text
+{
+  signedUrl: string,
+  fileBuffer: Record<string, any> | null,
+  fileName: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vendorDocuments.list`
+
+Get a list of Documents for a given Vendor.
+
+**Risk:** `read`
+
+```ts
+await corsair.drata.api.vendorDocuments.list({ vendorId: 1, size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `size` | `number` | No | — |
+| `sort` | `createdAt \| updatedAt` | No | — |
+| `sortDir` | `ASC \| DESC` | No | — |
+| `includeTotalCount` | `boolean` | No | — |
+| `type` | `COMPLIANCE_REPORT \| COMPLIANCE_REPORT_REVIEW \| BRIDGE_LETTER \| UPLOADED_COMPLIANCE_REPORT_REVIEW \| QUESTIONNAIRE_ATTACHMENT \| SOC_DOCUMENT \| QUESTIONNAIRE_REPORT \| TRUST_CENTER_PAGE` | No | — |
+| `expand[]` | `downloadUrl[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  createdAt: string,
+  updatedAt: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor: string | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`vendorDocuments.upload`
+
+Upload a Vendor Document.
+
+**Risk:** `write`
+
+```ts
+await corsair.drata.api.vendorDocuments.upload({
+	vendorId: 1,
+	body: {
+		file: { fileName: 'report.txt', contentBase64: 'dGVzdA==', contentType: 'text/plain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: {
+    fileName: string,
+    contentType: string,
+    contentBase64: string
+  } | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  securityReviewId?: number | null,
+  type?: COMPLIANCE_REPORT | COMPLIANCE_REPORT_REVIEW | BRIDGE_LETTER | UPLOADED_COMPLIANCE_REPORT_REVIEW | QUESTIONNAIRE_ATTACHMENT | SOC_DOCUMENT | QUESTIONNAIRE_REPORT | TRUST_CENTER_PAGE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `downloadUrl` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="downloadUrl full type">
+
+```text
+{
+  signedUrl: string,
+  fileBuffer: Record<string, any> | null,
+  fileName: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -12,6 +12,11 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { BrightDataEndpointsImpl as Endpoints } from './endpoints';
 import type {
 	BrightDataEndpointInputs,
@@ -25,20 +30,35 @@ import { errorHandlers } from './error-handlers';
 import { BrightDataSchema } from './schema';
 
 export type BrightDataPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `managed_pricing` runs Web Unlocker and SERP API requests on Corsair's
+	 * Bright Data key and zones, billed in Corsair credits.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
+	/** Bright Data API key, sent as a Bearer token. */
 	key?: string;
 	hooks?: InternalBrightDataPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof brightDataEndpointsNested>;
 };
 
+export const brightDataAuthConfig = {
+	api_key: {
+		account: ['one'] as const,
+	},
+} as const satisfies PluginAuthConfig;
+
 export type BrightDataContext = CorsairPluginContext<
 	typeof BrightDataSchema,
-	BrightDataPluginOptions
+	BrightDataPluginOptions,
+	undefined,
+	typeof brightDataAuthConfig
 >;
 
-export type BrightDataKeyBuilderContext =
-	KeyBuilderContext<BrightDataPluginOptions>;
+export type BrightDataKeyBuilderContext = KeyBuilderContext<
+	BrightDataPluginOptions,
+	typeof brightDataAuthConfig
+>;
 
 export type BrightDataBoundEndpoints = BindEndpoints<
 	typeof brightDataEndpointsNested
@@ -179,11 +199,7 @@ const brightDataEndpointMeta = {
 	typeof brightDataEndpointsNested
 >;
 
-export const brightDataAuthConfig = {
-	api_key: {
-		account: ['one'] as const,
-	},
-} as const satisfies PluginAuthConfig;
+const brightDataManagedPricingCache = createManagedPricingCredentialCache();
 
 export type BaseBrightDataPlugin<T extends BrightDataPluginOptions> =
 	CorsairPlugin<
@@ -192,7 +208,8 @@ export type BaseBrightDataPlugin<T extends BrightDataPluginOptions> =
 		typeof brightDataEndpointsNested,
 		{},
 		T,
-		typeof defaultAuthType
+		typeof defaultAuthType,
+		typeof brightDataAuthConfig
 	>;
 
 export type InternalBrightDataPlugin =
@@ -209,6 +226,11 @@ export function brightdata<const T extends BrightDataPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"brightdata: `key` can't be used with authType 'managed_pricing', which runs on Corsair's Bright Data key. Drop `key`, or use authType 'api_key' to call Bright Data with your own key.",
+		);
+	}
 	return {
 		id: 'brightdata',
 		authConfig: brightDataAuthConfig,
@@ -229,8 +251,20 @@ export function brightdata<const T extends BrightDataPluginOptions>(
 				return options.key;
 			}
 
+			if (source === 'endpoint' && ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'brightdata',
+					cache: brightDataManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
+			}
+
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
 				return (await ctx.keys.get_api_key()) ?? '';
+			}
+
+			if (source === 'endpoint') {
+				throw new AuthMissingError('brightdata', ctx.authType ?? 'api_key');
 			}
 
 			return '';
@@ -239,6 +273,7 @@ export function brightdata<const T extends BrightDataPluginOptions>(
 }
 
 export {
+	BRIGHTDATA_MANAGED_ZONES,
 	BrightDataAPIError,
 	BrightDataRateLimitError,
 	makeBrightDataRequest,

@@ -1,0 +1,2260 @@
+{
+  "id": "sophoscentral",
+  "displayName": "Sophos Central",
+  "description": "Manage Sophos Central policies, scanning and network exclusions, allowed and blocked apps, and endpoint isolation. Read endpoints, groups and alerts, and act on alerts.",
+  "npmPackageName": "@corsair-dev/sophoscentral",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 74,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "client_secret"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "required": true
+      },
+      "client_secret": {
+        "required": true
+      },
+      "api_key": {
+        "optional": true
+      }
+    },
+    "check": {
+      "op": "userGroups.list"
+    }
+  },
+  "api": [
+    {
+      "path": "sophoscentral.api.alerts.act",
+      "shortPath": "alerts.act",
+      "description": "Take one of an alert's allowedActions, such as acknowledge, cleanVirus or clearThreat. Some actions message the user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "string",
+            "description": "Alert ID."
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "acknowledge | cleanPua | cleanVirus | authPua | clearThreat | clearHmpa | sendMsgPua | sendMsgThreat",
+            "description": "Actions that you can perform on these alerts."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Message to send for the action."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, alertId?: string | null, action?: string | null, status?: string | null, requestedAt?: string | null, completedAt?: string | null, startedAt?: string | null, result?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Read an alert by ID with its severity, category and raised time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "string",
+            "description": "Alert ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, category?: string | null, product?: string | null, raisedAt?: string | null, severity?: string | null, type?: string | null, allowedActions?: string[] | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "List alert metadata for a tenant. Use the next key to read a later page of the filtered results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "You can find alerts that were raised on or after this time."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "You can find alerts that were raised before this time."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageFromKey",
+            "optional": true,
+            "type": "string",
+            "description": "The key of the item from where to fetch a page."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, category?: string | null, product?: string | null, raisedAt?: string | null, severity?: string | null, type?: string | null, allowedActions?: string[] | null }[] | null, pages?: { fromKey?: string | null, nextKey?: string | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.allowedItems.create",
+      "shortPath": "allowedItems.create",
+      "description": "Allow an application on every endpoint by path, SHA-256 or certificate signer, so detections stop blocking it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "path | sha256 | certificateSigner | posixPath",
+            "description": "Property by which an item is allowed."
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ fileName?: string, path?: string, sha256?: string, certificateSigner?: string }",
+            "description": "Allowed item properties."
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string",
+            "description": "Comment indicating why the item should be allowed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, createdAt?: string | null, updatedAt?: string | null, properties?: { fileName?: string | null, path?: string | null, sha256?: string | null, certificateSigner?: string | null } | null, comment?: string | null, type?: string | null, createdBy?: { id?: string | null } | null, originPerson?: { id?: string | null } | null, originEndpoint?: { id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.allowedItems.delete",
+      "shortPath": "allowedItems.delete",
+      "description": "Stop allowing an application. Detections can block it again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowedItemId",
+            "optional": false,
+            "type": "string",
+            "description": "Allowed item ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { deleted?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.allowedItems.get",
+      "shortPath": "allowedItems.get",
+      "description": "Get one allowed application by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowedItemId",
+            "optional": false,
+            "type": "string",
+            "description": "Allowed item ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, createdAt?: string | null, updatedAt?: string | null, properties?: { fileName?: string | null, path?: string | null, sha256?: string | null, certificateSigner?: string | null } | null, comment?: string | null, type?: string | null, createdBy?: { id?: string | null } | null, originPerson?: { id?: string | null } | null, originEndpoint?: { id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.allowedItems.list",
+      "shortPath": "allowedItems.list",
+      "description": "List applications allowed on every endpoint by path, SHA-256 or certificate signer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, createdAt?: string | null, updatedAt?: string | null, properties?: { fileName?: string | null, path?: string | null, sha256?: string | null, certificateSigner?: string | null } | null, comment?: string | null, type?: string | null, createdBy?: { id?: string | null } | null, originPerson?: { id?: string | null } | null, originEndpoint?: { id?: string | null } | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.allowedItems.update",
+      "shortPath": "allowedItems.update",
+      "description": "Change the comment on an allowed application.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowedItemId",
+            "optional": false,
+            "type": "string",
+            "description": "Allowed item ID."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Comment indicating why the item should be allowed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, createdAt?: string | null, updatedAt?: string | null, properties?: { fileName?: string | null, path?: string | null, sha256?: string | null, certificateSigner?: string | null } | null, comment?: string | null, type?: string | null, createdBy?: { id?: string | null } | null, originPerson?: { id?: string | null } | null, originEndpoint?: { id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.blockedItems.create",
+      "shortPath": "blockedItems.create",
+      "description": "Block an application on every endpoint by its SHA-256.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "sha256",
+            "description": "Property by which an item is blocked."
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ fileName?: string, path?: string, sha256?: string, certificateSigner?: string }",
+            "description": "Blocked item properties."
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string",
+            "description": "Comment indicating why the item should be blocked."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, createdAt?: string | null, updatedAt?: string | null, properties?: { fileName?: string | null, path?: string | null, sha256?: string | null, certificateSigner?: string | null } | null, comment?: string | null, type?: string | null, createdBy?: { id?: string | null } | null, originPerson?: { id?: string | null } | null, originEndpoint?: { id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.blockedItems.delete",
+      "shortPath": "blockedItems.delete",
+      "description": "Unblock an application.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blockedItemId",
+            "optional": false,
+            "type": "string",
+            "description": "Blocked item ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { deleted?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.blockedItems.get",
+      "shortPath": "blockedItems.get",
+      "description": "Get one blocked application by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blockedItemId",
+            "optional": false,
+            "type": "string",
+            "description": "Blocked item ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, createdAt?: string | null, updatedAt?: string | null, properties?: { fileName?: string | null, path?: string | null, sha256?: string | null, certificateSigner?: string | null } | null, comment?: string | null, type?: string | null, createdBy?: { id?: string | null } | null, originPerson?: { id?: string | null } | null, originEndpoint?: { id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.blockedItems.list",
+      "shortPath": "blockedItems.list",
+      "description": "List applications blocked on every endpoint by SHA-256.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, createdAt?: string | null, updatedAt?: string | null, properties?: { fileName?: string | null, path?: string | null, sha256?: string | null, certificateSigner?: string | null } | null, comment?: string | null, type?: string | null, createdBy?: { id?: string | null } | null, originPerson?: { id?: string | null } | null, originEndpoint?: { id?: string | null } | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.addEndpoints",
+      "shortPath": "endpointGroups.addEndpoints",
+      "description": "Add endpoints to a group by ID. Reports IDs it could not find or of the wrong type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of endpoint IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { addedEndpoints?: { id?: string | null, hostname?: string | null }[] | null, errors?: { endpointsNotFound?: string[] | null, endpointsOfWrongType?: string[] | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.create",
+      "shortPath": "endpointGroups.create",
+      "description": "Create an empty computer or server group. Endpoints keep their current group assignments.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Group name."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "computer | server",
+            "description": "Endpoint group types."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Group description."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.delete",
+      "shortPath": "endpointGroups.delete",
+      "description": "Delete an endpoint group. Its endpoints stay in Sophos Central, outside the group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { deleted?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.get",
+      "shortPath": "endpointGroups.get",
+      "description": "Get the metadata and current endpoint count for a group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.list",
+      "shortPath": "endpointGroups.list",
+      "description": "List endpoint groups with numbered pagination and optional group-type filtering.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupType",
+            "optional": true,
+            "type": "computer | server",
+            "description": "Endpoint group type."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.listByType",
+      "shortPath": "endpointGroups.listByType",
+      "description": "List numbered pages of endpoint groups of the requested computer or server type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupType",
+            "optional": false,
+            "type": "computer | server",
+            "description": "Endpoint group type."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.listEndpoints",
+      "shortPath": "endpointGroups.listEndpoints",
+      "description": "List endpoints in the selected group. Send the returned next key to read another page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          },
+          {
+            "key": "pageFromKey",
+            "optional": true,
+            "type": "string",
+            "description": "The key of the item from where to fetch a page."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, type?: string | null, hostname?: string | null, health?: { overall?: string | null } | null, os?: { platform?: string | null, name?: string | null, majorVersion?: number | null, minorVersion?: number | null, build?: number | null } | null, group?: { name?: string | null, id?: string | null } | null, tamperProtectionSupported?: boolean | null, tamperProtectionEnabled?: boolean | null, lastSeenAt?: string | null, lastOsUpdateAt?: string | null, tags?: {}[] | null, online?: boolean | null, lastAgentUpdateAt?: string | null }[] | null, pages?: { fromKey?: string | null, nextKey?: string | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.removeEndpoint",
+      "shortPath": "endpointGroups.removeEndpoint",
+      "description": "Remove one endpoint from a group. The endpoint stays in Sophos Central.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          },
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { removed?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.removeEndpoints",
+      "shortPath": "endpointGroups.removeEndpoints",
+      "description": "Remove up to 50 endpoints from a group by ID. The endpoints stay in Sophos Central.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Endpoint IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { removedEndpoints?: { id?: string | null, hostname?: string | null }[] | null, errors?: { endpointsNotFound?: string[] | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.update",
+      "shortPath": "endpointGroups.update",
+      "description": "Change the display name, description or both for an existing endpoint group.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New group name."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New group description."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.get",
+      "shortPath": "endpoints.get",
+      "description": "Get operating system, group membership and health metadata for one managed endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, hostname?: string | null, health?: { overall?: string | null } | null, os?: { platform?: string | null, name?: string | null, majorVersion?: number | null, minorVersion?: number | null, build?: number | null } | null, group?: { name?: string | null, id?: string | null } | null, tamperProtectionSupported?: boolean | null, tamperProtectionEnabled?: boolean | null, lastSeenAt?: string | null, lastOsUpdateAt?: string | null, tags?: {}[] | null, online?: boolean | null, lastAgentUpdateAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.getAdaptiveProtection",
+      "shortPath": "endpoints.getAdaptiveProtection",
+      "description": "Read the actual and desired states of Adaptive Attack Protection for one endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { desiredState?: { enabled?: boolean | null } | null, actualState?: { enabled?: boolean | null, expiresAt?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.getIsolation",
+      "shortPath": "endpoints.getIsolation",
+      "description": "Read whether isolation is requested for an endpoint (enabled is the desired state, not proof the endpoint is cut off) and when it was last turned on or off.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { enabled?: boolean | null, lastEnabledAt?: string | null, lastEnabledBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, lastDisabledAt?: string | null, lastDisabledBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, comment?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.list",
+      "shortPath": "endpoints.list",
+      "description": "List managed endpoint inventory and health. Use pages.nextKey as pageFromKey for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageFromKey",
+            "optional": true,
+            "type": "string",
+            "description": "The key of the item from where to fetch a page."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "lastSeenBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Find endpoints that were last seen before the given date and time (UTC) or a duration relative to the current date and time (exclusive)."
+          },
+          {
+            "key": "lastSeenAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Find endpoints that were last seen after the given date and time (UTC) or a duration relative to the current date and time (inclusive)."
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean",
+            "description": "Find endpoints currently online."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, type?: string | null, hostname?: string | null, health?: { overall?: string | null } | null, os?: { platform?: string | null, name?: string | null, majorVersion?: number | null, minorVersion?: number | null, build?: number | null } | null, group?: { name?: string | null, id?: string | null } | null, tamperProtectionSupported?: boolean | null, tamperProtectionEnabled?: boolean | null, lastSeenAt?: string | null, lastOsUpdateAt?: string | null, tags?: {}[] | null, online?: boolean | null, lastAgentUpdateAt?: string | null }[] | null, pages?: { fromKey?: string | null, nextKey?: string | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.requestUpdateCheck",
+      "shortPath": "endpoints.requestUpdateCheck",
+      "description": "Ask an endpoint to check for current protection data and agent updates.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, status?: string | null, requestedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.scan",
+      "shortPath": "endpoints.scan",
+      "description": "Request an endpoint protection scan and return the request status.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, status?: string | null, requestedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.updateIsolation",
+      "shortPath": "endpoints.updateIsolation",
+      "description": "Request isolation of one endpoint from the network, or its end. The reply is the requested state; the endpoint applies it when it next checks in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the endpoint should be isolated or not."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Reason endpoint should be isolated or not."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { enabled?: boolean | null, lastEnabledAt?: string | null, lastEnabledBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, lastDisabledAt?: string | null, lastDisabledBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, comment?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.updateIsolationMany",
+      "shortPath": "endpoints.updateIsolationMany",
+      "description": "Request isolation of up to 500 endpoints from the network, or its end, in one call. Isolation exclusions still pass. Check per-endpoint errors in the reply.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether the endpoints should be isolated or not."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Reason the endpoints should be isolated or not."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of endpoints IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, isolation?: { enabled?: boolean | null, lastEnabledAt?: string | null, lastEnabledBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, lastDisabledAt?: string | null, lastDisabledBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, comment?: string | null } | null }[] | null, errors?: { id?: string | null, errorCode?: string | null, endpointErrorCode?: string | null, errorMessage?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.intrusionPreventionExclusions.create",
+      "shortPath": "intrusionPreventionExclusions.create",
+      "description": "Exclude traffic from intrusion prevention checks by local or remote ports, remote addresses and direction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "localPorts",
+            "optional": true,
+            "type": "number[]",
+            "description": "Local protected ports."
+          },
+          {
+            "key": "remotePorts",
+            "optional": true,
+            "type": "number[]",
+            "description": "Remote protected ports."
+          },
+          {
+            "key": "direction",
+            "optional": false,
+            "type": "inbound | outbound | both",
+            "description": "Direction property of the intrusion prevention exclusion."
+          },
+          {
+            "key": "remoteAddresses",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of remote addresses for the intrusion prevention exclusion."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Comment given to the exclusion at the time of creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, localPorts?: number[] | null, remotePorts?: number[] | null, direction?: string | null, remoteAddresses?: string[] | null, comment?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.intrusionPreventionExclusions.delete",
+      "shortPath": "intrusionPreventionExclusions.delete",
+      "description": "Delete an intrusion prevention exclusion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { deleted?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.intrusionPreventionExclusions.get",
+      "shortPath": "intrusionPreventionExclusions.get",
+      "description": "Get one intrusion prevention exclusion by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, localPorts?: number[] | null, remotePorts?: number[] | null, direction?: string | null, remoteAddresses?: string[] | null, comment?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.intrusionPreventionExclusions.list",
+      "shortPath": "intrusionPreventionExclusions.list",
+      "description": "List global intrusion prevention exclusions by ports, addresses and direction.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, type?: string | null, localPorts?: number[] | null, remotePorts?: number[] | null, direction?: string | null, remoteAddresses?: string[] | null, comment?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.intrusionPreventionExclusions.update",
+      "shortPath": "intrusionPreventionExclusions.update",
+      "description": "Change the ports, addresses, direction or comment of an intrusion prevention exclusion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion ID."
+          },
+          {
+            "key": "localPorts",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "Local protected ports."
+          },
+          {
+            "key": "remotePorts",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "Remote protected ports."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "inbound | outbound | both",
+            "description": "Direction property of the intrusion prevention exclusion."
+          },
+          {
+            "key": "remoteAddresses",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Array of remote addresses for the intrusion prevention exclusion."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null",
+            "description": "Comment given to the exclusion at the time of creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, localPorts?: number[] | null, remotePorts?: number[] | null, direction?: string | null, remoteAddresses?: string[] | null, comment?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.isolationExclusions.create",
+      "shortPath": "isolationExclusions.create",
+      "description": "Let isolated endpoints keep some traffic, by ports, remote addresses and direction.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "localPorts",
+            "optional": true,
+            "type": "number[]",
+            "description": "Local allowed ports."
+          },
+          {
+            "key": "remotePorts",
+            "optional": true,
+            "type": "number[]",
+            "description": "Remote allowed ports."
+          },
+          {
+            "key": "direction",
+            "optional": false,
+            "type": "inbound | outbound | both",
+            "description": "IP traffic direction."
+          },
+          {
+            "key": "remoteAddresses",
+            "optional": true,
+            "type": "string[]",
+            "description": "Remote addresses to exempt from isolation restrictions."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Exclusion comment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, localPorts?: number[] | null, remotePorts?: number[] | null, direction?: string | null, remoteAddresses?: string[] | null, comment?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.isolationExclusions.delete",
+      "shortPath": "isolationExclusions.delete",
+      "description": "Delete an isolation exclusion. Isolated endpoints lose that traffic.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { deleted?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.isolationExclusions.get",
+      "shortPath": "isolationExclusions.get",
+      "description": "Get one isolation exclusion by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, localPorts?: number[] | null, remotePorts?: number[] | null, direction?: string | null, remoteAddresses?: string[] | null, comment?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.isolationExclusions.list",
+      "shortPath": "isolationExclusions.list",
+      "description": "List the traffic isolated endpoints may still send or receive.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, type?: string | null, localPorts?: number[] | null, remotePorts?: number[] | null, direction?: string | null, remoteAddresses?: string[] | null, comment?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.isolationExclusions.update",
+      "shortPath": "isolationExclusions.update",
+      "description": "Change the ports, addresses, direction or comment of an isolation exclusion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion ID."
+          },
+          {
+            "key": "localPorts",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "Local protected ports."
+          },
+          {
+            "key": "remotePorts",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "Remote protected ports."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "inbound | outbound | both",
+            "description": "IP traffic direction."
+          },
+          {
+            "key": "remoteAddresses",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Remote addresses to exempt from isolation restrictions."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null",
+            "description": "Comment given to the exclusion at the time of creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, localPorts?: number[] | null, remotePorts?: number[] | null, direction?: string | null, remoteAddresses?: string[] | null, comment?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.peripherals.get",
+      "shortPath": "peripherals.get",
+      "description": "Read the model, type and last recorded action for a detected peripheral.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "peripheralId",
+            "optional": false,
+            "type": "string",
+            "description": "Peripheral ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, category?: string | null, model?: string | null, modelId?: string | null, lastActionTaken?: string | null, firstSeenAt?: string | null, lastSeenAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.peripherals.list",
+      "shortPath": "peripherals.list",
+      "description": "List detected peripherals by numbered page. Returns model, type and observation timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "lastSeenAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Find peripherals that were last seen after the given date and time (UTC) or a duration relative to the current date and time (inclusive)."
+          },
+          {
+            "key": "lastSeenBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Find peripherals that were last seen strictly before the given date and time (UTC) or a duration relative to the current date and time. Peripherals last seen exactly at the specified time are excluded."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, type?: string | null, category?: string | null, model?: string | null, modelId?: string | null, lastActionTaken?: string | null, firstSeenAt?: string | null, lastSeenAt?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.clone",
+      "shortPath": "policies.clone",
+      "description": "Copy a policy and its settings under a new name. Check enabled and appliesTo in the reply: the copy can be live for the same endpoints.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Policy ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the newly cloned policy."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, type?: string | null, lockedByManagingAccount?: boolean | null, priority?: number | null, tenant?: { id?: string | null, name?: string | null } | null, enabled?: boolean | null, settings?: Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }> | null, appliesTo?: { endpoints?: string[] | null, endpointGroups?: string[] | null, users?: string[] | null, userGroups?: string[] | null } | null, disableAt?: string | null, createdAt?: string | null, createdBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, updatedAt?: string | null, updatedBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.cloneBase",
+      "shortPath": "policies.cloneBase",
+      "description": "Copy the base policy of a policy type into a new named policy. Check enabled and appliesTo in the reply before relying on it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the newly cloned policy."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, type?: string | null, lockedByManagingAccount?: boolean | null, priority?: number | null, tenant?: { id?: string | null, name?: string | null } | null, enabled?: boolean | null, settings?: Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }> | null, appliesTo?: { endpoints?: string[] | null, endpointGroups?: string[] | null, users?: string[] | null, userGroups?: string[] | null } | null, disableAt?: string | null, createdAt?: string | null, createdBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, updatedAt?: string | null, updatedBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.create",
+      "shortPath": "policies.create",
+      "description": "Create a policy, such as a server-threat-protection policy, with assignments and settings such as scanning exclusions in endpoint.threat-protection.exclusions.scanning.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Policy name."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | web-control | agent-updating | windows-firewall | device-encryption | data-collection-and-investigation | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number",
+            "description": "Policy priority."
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the policy is turned on."
+          },
+          {
+            "key": "disableAt",
+            "optional": true,
+            "type": "string",
+            "description": "When the policy should be turned off."
+          },
+          {
+            "key": "appliesTo",
+            "optional": true,
+            "type": "{ endpoints?: string[], endpointGroups?: string[], users?: string[], userGroups?: string[] }",
+            "description": "Endpoints and endpoint groups for device policies, or users and user groups for user policies, by ID."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, { value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>, comment?: string, sophosManaged?: boolean, unit?: string, format?: string }>",
+            "description": "Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, type?: string | null, lockedByManagingAccount?: boolean | null, priority?: number | null, tenant?: { id?: string | null, name?: string | null } | null, enabled?: boolean | null, settings?: Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }> | null, appliesTo?: { endpoints?: string[] | null, endpointGroups?: string[] | null, users?: string[] | null, userGroups?: string[] | null } | null, disableAt?: string | null, createdAt?: string | null, createdBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, updatedAt?: string | null, updatedBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.delete",
+      "shortPath": "policies.delete",
+      "description": "Delete a policy. Its endpoints fall back to the next matching policy or the base policy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Policy ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { deleted?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.get",
+      "shortPath": "policies.get",
+      "description": "Get one policy with its assignments and every setting value.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Policy ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, type?: string | null, lockedByManagingAccount?: boolean | null, priority?: number | null, tenant?: { id?: string | null, name?: string | null } | null, enabled?: boolean | null, settings?: Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }> | null, appliesTo?: { endpoints?: string[] | null, endpointGroups?: string[] | null, users?: string[] | null, userGroups?: string[] | null } | null, disableAt?: string | null, createdAt?: string | null, createdBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, updatedAt?: string | null, updatedBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.getBase",
+      "shortPath": "policies.getBase",
+      "description": "Get the base policy of a policy type: the settings endpoints use when no other policy applies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, type?: string | null, lockedByManagingAccount?: boolean | null, priority?: number | null, tenant?: { id?: string | null, name?: string | null } | null, enabled?: boolean | null, settings?: Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }> | null, appliesTo?: { endpoints?: string[] | null, endpointGroups?: string[] | null, users?: string[] | null, userGroups?: string[] | null } | null, disableAt?: string | null, createdAt?: string | null, createdBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, updatedAt?: string | null, updatedBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.getBaseSetting",
+      "shortPath": "policies.getBaseSetting",
+      "description": "Get one setting of the base policy of a policy type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          },
+          {
+            "key": "settingKey",
+            "optional": false,
+            "type": "string",
+            "description": "Setting key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.getBaseSettings",
+      "shortPath": "policies.getBaseSettings",
+      "description": "Get every setting of the base policy of a policy type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }>"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.getSetting",
+      "shortPath": "policies.getSetting",
+      "description": "Get one setting of a policy by its setting key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Policy ID."
+          },
+          {
+            "key": "settingKey",
+            "optional": false,
+            "type": "string",
+            "description": "Setting key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.getSettings",
+      "shortPath": "policies.getSettings",
+      "description": "Get every setting of a policy, keyed by setting key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Policy ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }>"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.getSettingsMetadata",
+      "shortPath": "policies.getSettingsMetadata",
+      "description": "List the setting keys, value types and defaults each policy type accepts. Use it before writing settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": true,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { version?: string | null, schemas?: Record<string, { type?: string | null, description?: string | null, properties?: Record<string, { type?: string | null, description?: string | null }> | null, required?: string[] | null }> | null, items?: { type?: string | null, items?: { name?: string | null, description?: string | null, type?: string | null, useValidOnlyInBasePolicy?: boolean | null, useValidOnlyInAdditionalPolicies?: boolean | null, readOnlyInBasePolicy?: boolean | null, readOnlyInAdditionalPolicies?: boolean | null, schema?: string | null, defaultValue?: { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null } | null, allowedValues?: { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }[] | null, defaultFormat?: string | null, allowedFormats?: string[] | null, defaultUnit?: string | null, allowedUnits?: string[] | null, limit?: { min?: number | null, max?: number | null } | null, parent?: string | null }[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.list",
+      "shortPath": "policies.list",
+      "description": "List policies with their type, priority, assignments and settings. Filter by policyType.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": true,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, name?: string | null, type?: string | null, lockedByManagingAccount?: boolean | null, priority?: number | null, tenant?: { id?: string | null, name?: string | null } | null, enabled?: boolean | null, settings?: Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }> | null, appliesTo?: { endpoints?: string[] | null, endpointGroups?: string[] | null, users?: string[] | null, userGroups?: string[] | null } | null, disableAt?: string | null, createdAt?: string | null, createdBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, updatedAt?: string | null, updatedBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.resetBaseSetting",
+      "shortPath": "policies.resetBaseSetting",
+      "description": "Reset one setting of the base policy of a policy type to its Sophos default.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          },
+          {
+            "key": "settingKey",
+            "optional": false,
+            "type": "string",
+            "description": "Setting key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.resetBaseSettings",
+      "shortPath": "policies.resetBaseSettings",
+      "description": "Reset every setting of the base policy of a policy type to the Sophos defaults.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }>"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.resetSetting",
+      "shortPath": "policies.resetSetting",
+      "description": "Reset one setting of a policy to its Sophos default. The custom value is lost.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Policy ID."
+          },
+          {
+            "key": "settingKey",
+            "optional": false,
+            "type": "string",
+            "description": "Setting key."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.resetSettings",
+      "shortPath": "policies.resetSettings",
+      "description": "Reset every setting of a policy to the Sophos defaults. Custom values, exclusions included, are lost.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Policy ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }>"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.update",
+      "shortPath": "policies.update",
+      "description": "Rename, reprioritize, turn on or off, reassign, or change settings of a policy. addAppliesTo and removeAppliesTo change assignments without replacing them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Policy ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Policy name."
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number",
+            "description": "Policy priority."
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the policy is turned on."
+          },
+          {
+            "key": "disableAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the policy should be turned off. Set to null to remove the scheduled disable time."
+          },
+          {
+            "key": "appliesTo",
+            "optional": true,
+            "type": "{ endpoints?: string[], endpointGroups?: string[], users?: string[], userGroups?: string[] }",
+            "description": "Endpoints and endpoint groups for device policies, or users and user groups for user policies, by ID."
+          },
+          {
+            "key": "addAppliesTo",
+            "optional": true,
+            "type": "{ endpoints?: string[], endpointGroups?: string[], users?: string[], userGroups?: string[] }",
+            "description": "Endpoints and endpoint groups for device policies, or users and user groups for user policies, by ID."
+          },
+          {
+            "key": "removeAppliesTo",
+            "optional": true,
+            "type": "{ endpoints?: string[], endpointGroups?: string[], users?: string[], userGroups?: string[] }",
+            "description": "Endpoints and endpoint groups for device policies, or users and user groups for user policies, by ID."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, { value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>, comment?: string, sophosManaged?: boolean, unit?: string, format?: string }>",
+            "description": "Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, type?: string | null, lockedByManagingAccount?: boolean | null, priority?: number | null, tenant?: { id?: string | null, name?: string | null } | null, enabled?: boolean | null, settings?: Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }> | null, appliesTo?: { endpoints?: string[] | null, endpointGroups?: string[] | null, users?: string[] | null, userGroups?: string[] | null } | null, disableAt?: string | null, createdAt?: string | null, createdBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, updatedAt?: string | null, updatedBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.updateBase",
+      "shortPath": "policies.updateBase",
+      "description": "Change settings of the base policy of a policy type. It applies to every endpoint with no other policy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, { value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>, comment?: string, sophosManaged?: boolean, unit?: string, format?: string }>",
+            "description": "Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, type?: string | null, lockedByManagingAccount?: boolean | null, priority?: number | null, tenant?: { id?: string | null, name?: string | null } | null, enabled?: boolean | null, settings?: Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }> | null, appliesTo?: { endpoints?: string[] | null, endpointGroups?: string[] | null, users?: string[] | null, userGroups?: string[] | null } | null, disableAt?: string | null, createdAt?: string | null, createdBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null, updatedAt?: string | null, updatedBy?: { id?: string | null, type?: string | null, accountType?: string | null, accountId?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.updateBaseSetting",
+      "shortPath": "policies.updateBaseSetting",
+      "description": "Change one setting of the base policy of a policy type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          },
+          {
+            "key": "settingKey",
+            "optional": false,
+            "type": "string",
+            "description": "Setting key."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string | number | boolean | null | JsonValue[] | Record<string, JsonValue>",
+            "description": "Setting value: a boolean, number, string, object, or an array of one of those, as the setting key requires."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Why this value was chosen."
+          },
+          {
+            "key": "sophosManaged",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether Sophos manages the setting. When true, the value follows the Sophos default."
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "string",
+            "description": "Unit of a numeric value, such as days."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "string",
+            "description": "Format of a string value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.updateBaseSettings",
+      "shortPath": "policies.updateBaseSettings",
+      "description": "Change some settings of the base policy of a policy type. Settings left out keep their values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyType",
+            "optional": false,
+            "type": "threat-protection | peripheral-control | application-control | data-collection-and-investigation | device-encryption | web-control | agent-updating | windows-firewall | endpoint-dns-protection | server-threat-protection | server-peripheral-control | server-application-control | server-web-control | server-lockdown | server-agent-updating | server-windows-firewall | server-file-integrity-monitoring | server-linux-runtime-detection | server-data-collection-and-investigation",
+            "description": "Policy type."
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "Record<string, { value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>, comment?: string, sophosManaged?: boolean, unit?: string, format?: string }>",
+            "description": "Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }>"
+      }
+    },
+    {
+      "path": "sophoscentral.api.policies.updateSettings",
+      "shortPath": "policies.updateSettings",
+      "description": "Change some settings of a policy. Settings left out keep their values. An array value, such as a scanning exclusion list, replaces the whole list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policyId",
+            "optional": false,
+            "type": "string",
+            "description": "Policy ID."
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "Record<string, { value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>, comment?: string, sophosManaged?: boolean, unit?: string, format?: string }>",
+            "description": "Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | Record<string, { value?: any | null, comment?: string | null, sophosManaged?: boolean | null, recommendedValue?: any | null, unit?: string | null, format?: string | null }>"
+      }
+    },
+    {
+      "path": "sophoscentral.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Read a role and its assigned permission-set names by role ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Role ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, description?: string | null, type?: string | null, principalType?: string | null, permissionSets?: string[] | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List Sophos Central roles and their permission-set names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "predefined | custom",
+            "description": "Role type."
+          },
+          {
+            "key": "principalType",
+            "optional": true,
+            "type": "user | service",
+            "description": "Principal type of role."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, name?: string | null, description?: string | null, type?: string | null, principalType?: string | null, permissionSets?: string[] | null, createdAt?: string | null, updatedAt?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.scanningExclusions.create",
+      "shortPath": "scanningExclusions.create",
+      "description": "Add a global scanning exclusion for every endpoint: a path (end a folder with \\), a process, a website or a PUA name. Use a policy setting to exclude for some servers only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion value."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "path | posixPath | virtualPath | process | web | pua | detectedExploit | amsi | behavioral | journalHashingProcess | journalHashingPath",
+            "description": "Scanning exclusion type."
+          },
+          {
+            "key": "scanMode",
+            "optional": true,
+            "type": "onDemand | onAccess | onDemandAndOnAccess",
+            "description": "Default value of scan mode is \"onDemandAndOnAccess\" for exclusions of type path, posixPath and virtualPath, \"onAccess\" for process, web, pua, amsi. Behavioral and Detected Exploits (exploitMitigation) type exclusions do not support a scan mode."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Comment indicating why the exclusion was created."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, value?: string | null, type?: string | null, scanMode?: string | null, description?: string | null, comment?: string | null, lockedByManagingAccount?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.scanningExclusions.delete",
+      "shortPath": "scanningExclusions.delete",
+      "description": "Delete a global scanning exclusion. Endpoints scan that item again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { deleted?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.scanningExclusions.get",
+      "shortPath": "scanningExclusions.get",
+      "description": "Get one global scanning exclusion by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, value?: string | null, type?: string | null, scanMode?: string | null, description?: string | null, comment?: string | null, lockedByManagingAccount?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.scanningExclusions.list",
+      "shortPath": "scanningExclusions.list",
+      "description": "List global scanning exclusions (files, folders, processes, websites, PUAs) that apply to every endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "path | posixPath | virtualPath | process | web | pua | exploitMitigation | amsi | behavioral | journalHashingProcess | journalHashingPath",
+            "description": "Scanning Exclusion type."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, value?: string | null, type?: string | null, scanMode?: string | null, description?: string | null, comment?: string | null, lockedByManagingAccount?: boolean | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.scanningExclusions.update",
+      "shortPath": "scanningExclusions.update",
+      "description": "Change the value, scan mode or comment of a global scanning exclusion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exclusionId",
+            "optional": false,
+            "type": "string",
+            "description": "Exclusion ID."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "Exclusion value to be updated. Behavioral and Detected Exploit exclusions do not support updating this value."
+          },
+          {
+            "key": "scanMode",
+            "optional": true,
+            "type": "onDemand | onAccess | onDemandAndOnAccess",
+            "description": "Default value of scan mode is \"onDemandAndOnAccess\" for exclusions of type path, posixPath and virtualPath, \"onAccess\" for process, web, pua, amsi. Behavioral and Detected Exploits (exploitMitigation) type exclusions do not support a scan mode."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null",
+            "description": "Comment indicating why the exclusion was created."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, value?: string | null, type?: string | null, scanMode?: string | null, description?: string | null, comment?: string | null, lockedByManagingAccount?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.settings.getEventJournal",
+      "shortPath": "settings.getEventJournal",
+      "description": "Read the event journal disk limits and whether recommended settings apply to an endpoint type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointType",
+            "optional": false,
+            "type": "computer | server",
+            "description": "Endpoint type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { useRecommended?: boolean | null, diskSpaceLimitInMB?: {} | null, diskSpaceLimitAsPercentage?: {} | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.settings.getTamperProtection",
+      "shortPath": "settings.getTamperProtection",
+      "description": "Read whether the tenant has enabled global tamper protection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { enabled?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.userGroups.get",
+      "shortPath": "userGroups.get",
+      "description": "Get the display metadata for a directory group by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Group ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, displayName?: string | null, description?: string | null, users?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.userGroups.list",
+      "shortPath": "userGroups.list",
+      "description": "List directory group metadata with numbered pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Size of the page requested."
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "custom | activeDirectory | azureActiveDirectory | googleDirectory",
+            "description": "Source directory type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, name?: string | null, displayName?: string | null, description?: string | null, users?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

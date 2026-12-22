@@ -1,0 +1,130 @@
+{
+  "id": "kittai",
+  "displayName": "Kitt AI",
+  "description": "Find and verify work email addresses with Kitt AI.",
+  "npmPackageName": "@corsair-dev/kittai",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://documenter.getpostman.com/view/479833/2s93m62NHf",
+  "category": "email",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "credits.getBalance"
+    }
+  },
+  "api": [
+    {
+      "path": "kittai.api.credentials.test",
+      "shortPath": "credentials.test",
+      "description": "Check whether the API key authenticates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kittai.api.credits.getBalance",
+      "shortPath": "credits.getBalance",
+      "description": "Read the remaining credits for the current API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "kittai.api.emails.find",
+      "shortPath": "emails.find",
+      "description": "Find and verify the work email associated with a name and company domain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fullName: string, domain: string, linkedinStandardProfileURL?: string, realtime: boolean, customData?: string, strictNameMatches?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | { ok: true, status: number, body?: JsonValue, warning: string }"
+      }
+    },
+    {
+      "path": "kittai.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Verify a single email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, realtime: boolean, customData?: string, treatAliasesAsValid?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | { ok: true, status: number, body?: JsonValue, warning: string }"
+      }
+    },
+    {
+      "path": "kittai.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Read the result or state of a submitted job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

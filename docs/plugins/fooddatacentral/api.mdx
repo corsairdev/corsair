@@ -1,0 +1,320 @@
+---
+title: "FoodDataCentral API reference"
+sidebarTitle: "API"
+description: "API reference for FoodDataCentral: every `fooddatacentral.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Foods
+
+### get
+
+`foods.get`
+
+Read one food by FDC ID with optional nutrient filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.fooddatacentral.api.foods.get({
+	fdcId: 534358,
+	nutrients: [203, 204],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `abridged \| full` | No | — |
+| `nutrients` | `number[]` | No | — |
+| `fdcId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fdcId` | `number` | Yes | — |
+| `description` | `string` | Yes | — |
+| `dataType` | `string \| null` | No | — |
+| `foodCode` | `string \| number \| null` | No | — |
+| `ndbNumber` | `string \| number \| null` | No | — |
+| `publicationDate` | `string \| null` | No | — |
+| `publishedDate` | `string \| null` | No | — |
+| `scientificName` | `string \| null` | No | — |
+| `brandOwner` | `string \| null` | No | — |
+| `brandName` | `string \| null` | No | — |
+| `gtinUpc` | `string \| null` | No | — |
+| `ingredients` | `string \| null` | No | — |
+| `servingSize` | `number \| null` | No | — |
+| `servingSizeUnit` | `string \| null` | No | — |
+| `householdServingFullText` | `string \| null` | No | — |
+| `foodNutrients` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="foodNutrients full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  number?: string | number | null,
+  unitName?: string | null,
+  nutrientId?: number | null,
+  nutrientName?: string | null,
+  nutrientNumber?: string | number | null,
+  value?: number | null,
+  amount?: number | null,
+  derivationCode?: string | null,
+  nutrient?: {
+    id?: number | null,
+    name?: string | null,
+    number?: string | number | null,
+    unitName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMany
+
+`foods.getMany`
+
+Compare up to 20 foods in a single lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.fooddatacentral.api.foods.getMany({
+	fdcIds: [534358, 373052],
+	format: 'abridged',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `abridged \| full` | No | — |
+| `nutrients` | `number[]` | No | — |
+| `fdcIds` | `number[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fdcId: number,
+  description: string,
+  dataType?: string | null,
+  foodCode?: string | number | null,
+  ndbNumber?: string | number | null,
+  publicationDate?: string | null,
+  publishedDate?: string | null,
+  scientificName?: string | null,
+  brandOwner?: string | null,
+  brandName?: string | null,
+  gtinUpc?: string | null,
+  ingredients?: string | null,
+  servingSize?: number | null,
+  servingSizeUnit?: string | null,
+  householdServingFullText?: string | null,
+  foodNutrients?: {
+    id?: number | null,
+    name?: string | null,
+    number?: string | number | null,
+    unitName?: string | null,
+    nutrientId?: number | null,
+    nutrientName?: string | null,
+    nutrientNumber?: string | number | null,
+    value?: number | null,
+    amount?: number | null,
+    derivationCode?: string | null,
+    nutrient?: {
+      id?: number | null,
+      name?: string | null,
+      number?: string | number | null,
+      unitName?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`foods.list`
+
+Browse a page of abridged food records.
+
+**Risk:** `read`
+
+```ts
+await corsair.fooddatacentral.api.foods.list({
+	pageSize: 10,
+	pageNumber: 2,
+	dataType: ['Branded'],
+	sortBy: 'fdcId',
+	sortOrder: 'asc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `dataType` | `(Branded \| Foundation \| Survey (FNDDS) \| SR Legacy)[]` | No | — |
+| `sortBy` | `dataType.keyword \| lowercaseDescription.keyword \| fdcId \| publishedDate` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fdcId: number,
+  description: string,
+  dataType?: string | null,
+  foodCode?: string | number | null,
+  ndbNumber?: string | number | null,
+  publicationDate?: string | null,
+  publishedDate?: string | null,
+  scientificName?: string | null,
+  brandOwner?: string | null,
+  brandName?: string | null,
+  gtinUpc?: string | null,
+  ingredients?: string | null,
+  servingSize?: number | null,
+  servingSizeUnit?: string | null,
+  householdServingFullText?: string | null,
+  foodNutrients?: {
+    id?: number | null,
+    name?: string | null,
+    number?: string | number | null,
+    unitName?: string | null,
+    nutrientId?: number | null,
+    nutrientName?: string | null,
+    nutrientNumber?: string | number | null,
+    value?: number | null,
+    amount?: number | null,
+    derivationCode?: string | null,
+    nutrient?: {
+      id?: number | null,
+      name?: string | null,
+      number?: string | number | null,
+      unitName?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`foods.search`
+
+Search for foods by keyword, data type or brand owner.
+
+**Risk:** `read`
+
+```ts
+await corsair.fooddatacentral.api.foods.search({ query: 'cheddar cheese', pageSize: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `dataType` | `(Branded \| Foundation \| Survey (FNDDS) \| SR Legacy)[]` | No | — |
+| `sortBy` | `dataType.keyword \| lowercaseDescription.keyword \| fdcId \| publishedDate` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `query` | `string` | Yes | — |
+| `brandOwner` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalHits` | `number` | Yes | — |
+| `currentPage` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `foods` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="foods full type">
+
+```text
+{
+  fdcId: number,
+  description: string,
+  dataType?: string | null,
+  foodCode?: string | number | null,
+  ndbNumber?: string | number | null,
+  publicationDate?: string | null,
+  publishedDate?: string | null,
+  scientificName?: string | null,
+  brandOwner?: string | null,
+  brandName?: string | null,
+  gtinUpc?: string | null,
+  ingredients?: string | null,
+  servingSize?: number | null,
+  servingSizeUnit?: string | null,
+  householdServingFullText?: string | null,
+  foodNutrients?: {
+    id?: number | null,
+    name?: string | null,
+    number?: string | number | null,
+    unitName?: string | null,
+    nutrientId?: number | null,
+    nutrientName?: string | null,
+    nutrientNumber?: string | number | null,
+    value?: number | null,
+    amount?: number | null,
+    derivationCode?: string | null,
+    nutrient?: {
+      id?: number | null,
+      name?: string | null,
+      number?: string | number | null,
+      unitName?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

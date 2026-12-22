@@ -1,0 +1,151 @@
+displayName: Favro
+description: Manage collections, boards, cards, task lists, and project activity in Favro.
+category: projects
+domain: favro.com
+recommendedAuth: api_key
+connect:
+  fields:
+    api_email: { required: true }
+    organization_id: { needed_for: everything but listing organizations }
+  check:
+    op: organizations.list
+overviewNote: |
+  Create an API token in your Favro profile. Store the token as api_key, the account email as api_email and the connected workspace as organization_id. Use `key`, `email` and `organizationId` together for a standalone client without a database. For database-backed clients, store the credentials and workspace ID on each account. Selecting an account never borrows the default login or workspace. SDKs that lack the account selection flag require stored credentials even for standalone calls. Set requestId, page and backendIdentifier together when continuing a list. For self-hosted webhook processing store the exact registered callback_url and the complete hook_secret. Link the Favro organization ID as organization_id for events and the callback URL as callback_url for pings. The Favro signature covers the payload ID and callback URL. Fetch current state by ID before relying on an event for consequential actions.
+
+  A documented 204 response returns a receipt with `responseVerified: true`. If a write returns an unexpected empty or invalid response, the receipt includes the HTTP status and `responseVerified: false`. Check the result in Favro before retrying the write.
+examples:
+  read:
+    path: organizations.list
+    title: List accessible organizations
+    args: {"limit": 2}
+  write:
+    path: cards.create
+    title: Create a project card
+    args: {"name": "Design review"}
+apiExamples:
+  users.list:
+    args: {"limit": 2}
+  users.get:
+    args: {"userId": "mock-user-id"}
+  organizations.list:
+    args: {"limit": 2}
+  organizations.get:
+    args: {"organizationId": "mock-organization-id"}
+  organizations.create:
+    args: {"name": "Design review"}
+  organizations.update:
+    args: {"organizationId": "mock-organization-id"}
+  collections.list:
+    args: {"limit": 2}
+  collections.get:
+    args: {"collectionId": "mock-collection-id"}
+  collections.create:
+    args: {"name": "Design review"}
+  collections.update:
+    args: {"collectionId": "mock-collection-id"}
+  collections.delete:
+    args: {"collectionId": "mock-collection-id"}
+  widgets.list:
+    args: {"limit": 2}
+  widgets.get:
+    args: {"widgetCommonId": "mock-widget-common-id"}
+  widgets.create:
+    args: {"collectionId": "mock-collection-id", "name": "Design review", "type": "board"}
+  widgets.update:
+    args: {"widgetCommonId": "mock-widget-common-id"}
+  widgets.delete:
+    args: {"widgetCommonId": "mock-widget-common-id"}
+  columns.list:
+    args: {"widgetCommonId": "mock-widget-common-id", "limit": 2}
+  columns.get:
+    args: {"columnId": "mock-column-id"}
+  columns.create:
+    args: {"widgetCommonId": "mock-widget-common-id", "name": "Design review"}
+  columns.update:
+    args: {"columnId": "mock-column-id"}
+  columns.delete:
+    args: {"columnId": "mock-column-id"}
+  cards.list:
+    args: {"limit": 2}
+  cards.get:
+    args: {"cardId": "mock-card-id"}
+  cards.create:
+    args: {"name": "Design review"}
+  cards.update:
+    args: {"cardId": "mock-card-id"}
+  cards.delete:
+    args: {"cardId": "mock-card-id"}
+  dependencies.list:
+    args: {"cardId": "mock-card-id"}
+  dependencies.add:
+    args: {"cardId": "mock-card-id", "dependencies": [{"cardId": "mock-dependency-id", "isBefore": true}]}
+  dependencies.replace:
+    args: {"cardId": "mock-card-id", "dependencies": [{"cardId": "mock-dependency-id", "isBefore": true}]}
+  dependencies.update:
+    args: {"cardId": "mock-card-id", "dependencyCardId": "mock-dependency-card-id"}
+  dependencies.remove:
+    args: {"cardId": "mock-card-id", "dependencyCardId": "mock-dependency-card-id"}
+  dependencies.clear:
+    args: {"cardId": "mock-card-id"}
+  activities.list:
+    args: {"cardId": "mock-card-id", "limit": 2}
+  tags.list:
+    args: {"limit": 2}
+  tags.get:
+    args: {"tagId": "mock-tag-id"}
+  tags.create:
+    args: {"name": "Design review"}
+  tags.update:
+    args: {"tagId": "mock-tag-id"}
+  tags.delete:
+    args: {"tagId": "mock-tag-id"}
+  tasks.list:
+    args: {"cardCommonId": "mock-card-common-id", "limit": 2}
+  tasks.get:
+    args: {"taskId": "mock-task-id"}
+  tasks.create:
+    args: {"taskListId": "mock-task-list-id", "name": "Design review"}
+  tasks.update:
+    args: {"taskId": "mock-task-id"}
+  tasks.delete:
+    args: {"taskId": "mock-task-id"}
+  taskLists.list:
+    args: {"cardCommonId": "mock-card-common-id", "limit": 2}
+  taskLists.get:
+    args: {"taskListId": "mock-task-list-id"}
+  taskLists.create:
+    args: {"cardCommonId": "mock-card-common-id", "name": "Design review"}
+  taskLists.update:
+    args: {"taskListId": "mock-task-list-id"}
+  taskLists.delete:
+    args: {"taskListId": "mock-task-list-id"}
+  comments.list:
+    args: {"cardCommonId": "mock-card-common-id", "limit": 2}
+  comments.get:
+    args: {"commentId": "mock-comment-id"}
+  comments.create:
+    args: {"cardCommonId": "mock-card-common-id", "comment": "Draft ready for review"}
+  comments.update:
+    args: {"commentId": "mock-comment-id"}
+  comments.delete:
+    args: {"commentId": "mock-comment-id"}
+  customFields.list:
+    args: {"limit": 2}
+  customFields.get:
+    args: {"customfieldId": "mock-customfield-id"}
+  groups.list:
+    args: {"limit": 2}
+  groups.get:
+    args: {"groupId": "mock-group-id"}
+  groups.create:
+    args: {"name": "Design review"}
+  groups.update:
+    args: {"groupId": "mock-group-id"}
+  groups.delete:
+    args: {"groupId": "mock-group-id"}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args: {"widgetCommonId": "mock-widget-common-id", "name": "Design review", "postToUrl": "https://example.com/favro/webhook", "secret": "mock-signing-secret"}
+  webhooks.delete:
+    args: {"webhookId": "mock-webhook-id"}

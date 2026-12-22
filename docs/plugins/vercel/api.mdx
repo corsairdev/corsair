@@ -1,895 +1,136 @@
 ---
-title: API
-description: "API reference for Vercel: every `vercel.api.*` operation with input and output types."
+title: "Vercel API reference"
+sidebarTitle: "API"
+description: "API reference for the Vercel plugin in Corsair: every `vercel.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `vercel.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+Vercel has 55 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
 ## Aliases
 
-### assignAlias
+Reference: [Aliases](/plugins/vercel/api/aliases)
 
-`aliases.assignAlias`
-
-Assign an alias
-
-**Risk:** `write`
-
-```ts
-await corsair.vercel.api.aliases.assignAlias({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deploymentId` | `string` | Yes | — |
-| `alias` | `string` | Yes | — |
-| `redirect` | `string` | No | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | — |
-| `alias` | `string` | Yes | — |
-| `created` | `string` | Yes | — |
-| `oldDeploymentId` | `string` | No | — |
-
-
-
----
-
-### getAliases
-
-`aliases.getAliases`
-
-Get all aliases
-
-**Risk:** `read`
-
-```ts
-await corsair.vercel.api.aliases.getAliases({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | — |
-| `until` | `number` | No | — |
-| `since` | `number` | No | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `aliases` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="aliases full type">
-
-```ts
-{
-  uid: string,
-  alias: string,
-  created: string,
-  createdAt: number,
-  deploymentId?: string | null,
-  projectId?: string | null,
-  redirect?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  count: number,
-  next?: number | null,
-  prev?: number | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`aliases.assignAlias`](/plugins/vercel/api/aliases#assignalias) | `write` | Point a hostname at a deployment. |
+| [`aliases.deleteAlias`](/plugins/vercel/api/aliases#deletealias) | `destructive` | Remove an alias by id or hostname. |
+| [`aliases.getAlias`](/plugins/vercel/api/aliases#getalias) | `read` | Get one alias by id or hostname: the deployment and project it points at, redirect settings and creator. |
+| [`aliases.getAliases`](/plugins/vercel/api/aliases#getaliases) | `read` | List aliases (hostnames pointing at deployments), newest first, filtered by domain or project. |
+| [`aliases.getDeploymentAliases`](/plugins/vercel/api/aliases#getdeploymentaliases) | `read` | List the aliases (hostnames) currently pointing at a deployment. |
 
 ## Deployments
 
-### createDeployment
+Reference: [Deployments](/plugins/vercel/api/deployments)
 
-`deployments.createDeployment`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`deployments.cancelDeployment`](/plugins/vercel/api/deployments#canceldeployment) | `write` | Stop a deployment that is still queued or building. |
+| [`deployments.createDeployment`](/plugins/vercel/api/deployments#createdeployment) | `destructive` | Start a deployment from a Git ref, from inline files, or as a redeploy of an existing deployment. |
+| [`deployments.deleteDeployment`](/plugins/vercel/api/deployments#deletedeployment) | `destructive` · irreversible | Delete a deployment by id or hostname. |
+| [`deployments.getDeployment`](/plugins/vercel/api/deployments#getdeployment) | `read` | Get one deployment by id or hostname: readyState (QUEUED, BUILDING, READY, ERROR, CANCELED), URL, aliases, creator, Git metadata and error… |
+| [`deployments.getDeploymentEvents`](/plugins/vercel/api/deployments#getdeploymentevents) | `read` | Read the build logs of a deployment: stdout/stderr lines and state changes, oldest first by default. |
+| [`deployments.getDeploymentFiles`](/plugins/vercel/api/deployments#getdeploymentfiles) | `read` | Get the source file tree of a deployment made with the CLI or the API files field. |
+| [`deployments.getDeployments`](/plugins/vercel/api/deployments#getdeployments) | `read` | List deployments, newest first, filtered by project, environment, state, branch, commit or creator. |
 
-Create a deployment
+## Dns
 
-**Risk:** `write`
+Reference: [Dns](/plugins/vercel/api/dns)
 
-```ts
-await corsair.vercel.api.deployments.createDeployment({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `project` | `string` | No | — |
-| `target` | `production \| staging` | No | — |
-| `gitSource` | `object` | No | — |
-| `files` | `any[]` | No | — |
-| `meta` | `object` | No | — |
-| `env` | `object` | No | — |
-| `teamId` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="gitSource full type">
-
-```ts
-{
-  type: github | gitlab | bitbucket,
-  ref?: string,
-  repoId?: string | number,
-  sha?: string
-}
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="env full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `url` | `string` | Yes | — |
-| `created` | `number` | Yes | — |
-| `readyState` | `string` | Yes | — |
-| `type` | `LAMBDAS \| PREBUILT \| STATIC \| string` | Yes | — |
-| `creator` | `object` | No | — |
-| `meta` | `object` | No | — |
-| `target` | `production \| staging \| string` | No | — |
-| `aliasError` | `object` | No | — |
-| `aliasAssigned` | `number` | No | — |
-| `inspectorUrl` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="creator full type">
-
-```ts
-{
-  uid: string,
-  email: string,
-  username: string
-}
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="aliasError full type">
-
-```ts
-{
-  code: string,
-  message: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getDeployment
-
-`deployments.getDeployment`
-
-Get deployment details
-
-**Risk:** `read`
-
-```ts
-await corsair.vercel.api.deployments.getDeployment({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idOrUrl` | `string` | Yes | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uid` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `url` | `string` | Yes | — |
-| `created` | `number` | Yes | — |
-| `readyState` | `string` | Yes | — |
-| `type` | `LAMBDAS \| PREBUILT \| STATIC \| string` | Yes | — |
-| `creator` | `object` | No | — |
-| `meta` | `object` | No | — |
-| `target` | `production \| staging \| string` | No | — |
-| `aliasError` | `object` | No | — |
-| `aliasAssigned` | `number` | No | — |
-| `inspectorUrl` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="creator full type">
-
-```ts
-{
-  uid: string,
-  email: string,
-  username: string
-}
-```
-</Accordion>
-
-<Accordion title="meta full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="aliasError full type">
-
-```ts
-{
-  code: string,
-  message: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getDeployments
-
-`deployments.getDeployments`
-
-Get all deployments
-
-**Risk:** `read`
-
-```ts
-await corsair.vercel.api.deployments.getDeployments({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `until` | `number` | No | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deployments` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="deployments full type">
-
-```ts
-{
-  uid: string,
-  name: string,
-  url: string,
-  created: number,
-  readyState: string,
-  type: LAMBDAS | PREBUILT | STATIC | string,
-  creator?: {
-    uid: string,
-    email: string,
-    username: string
-  } | null,
-  meta?: {
-  } | null,
-  target?: production | staging | string | null,
-  aliasError?: {
-    code: string,
-    message: string
-  } | null,
-  aliasAssigned?: number | null,
-  inspectorUrl?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  count: number,
-  next?: number | null,
-  prev?: number | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dns.createRecord`](/plugins/vercel/api/dns#createrecord) | `write` | Add a DNS record to a domain whose DNS is on Vercel. |
+| [`dns.deleteRecord`](/plugins/vercel/api/dns#deleterecord) | `destructive` · irreversible | Delete a DNS record from a domain. |
+| [`dns.getRecords`](/plugins/vercel/api/dns#getrecords) | `read` | List the DNS records in a domain's Vercel DNS zone, 20 per page by default. |
+| [`dns.updateRecord`](/plugins/vercel/api/dns#updaterecord) | `write` | Change an existing DNS record by id (from getRecords): name, value, type, TTL, MX priority, SRV or HTTPS data, comment. |
 
 ## Domains
 
-### getDomains
+Reference: [Domains](/plugins/vercel/api/domains)
 
-`domains.getDomains`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`domains.addDomain`](/plugins/vercel/api/domains#adddomain) | `write` | Add a domain you already own to the account. |
+| [`domains.addProjectDomain`](/plugins/vercel/api/domains#addprojectdomain) | `write` | Assign a domain to a project, optionally as a redirect or tied to a git branch or custom environment. |
+| [`domains.deleteDomain`](/plugins/vercel/api/domains#deletedomain) | `destructive` · irreversible | Remove a domain from the account. |
+| [`domains.getDomain`](/plugins/vercel/api/domains#getdomain) | `read` | Get one account domain by name: whether ownership is verified, current and intended nameservers, whether Vercel serves its DNS… |
+| [`domains.getDomainConfig`](/plugins/vercel/api/domains#getdomainconfig) | `read` | Check whether a domain's DNS points at Vercel: misconfigured, configuredBy (A, CNAME, http or null) and the recommended A and CNAME values… |
+| [`domains.getDomains`](/plugins/vercel/api/domains#getdomains) | `read` | List the domains in the account or team (apex domains, not per-project assignments), newest first, 20 per page by default. |
+| [`domains.getProjectDomain`](/plugins/vercel/api/domains#getprojectdomain) | `read` | Get one domain on a project, including the verification challenge (the DNS record to set) when verified is false. |
+| [`domains.getProjectDomains`](/plugins/vercel/api/domains#getprojectdomains) | `read` | List the domains assigned to a project (custom domains and *.vercel.app) with their redirect, git branch and verification state. |
+| [`domains.removeProjectDomain`](/plugins/vercel/api/domains#removeprojectdomain) | `destructive` | Unassign a domain from a project; it stops serving that project immediately. |
+| [`domains.updateProjectDomain`](/plugins/vercel/api/domains#updateprojectdomain) | `write` | Change a project domain's git branch or redirect (target domain and status code). |
+| [`domains.verifyProjectDomain`](/plugins/vercel/api/domains#verifyprojectdomain) | `write` | Re-check an unverified project domain's verification challenge and mark it verified once the DNS record is in place. |
 
-Get all domains
+## Edge Config
 
-**Risk:** `read`
+Reference: [Edge Config](/plugins/vercel/api/edge-config)
 
-```ts
-await corsair.vercel.api.domains.getDomains({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | — |
-| `until` | `number` | No | — |
-| `since` | `number` | No | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domains` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="domains full type">
-
-```ts
-{
-  id: string,
-  name: string,
-  createdAt: number,
-  boughtAt?: number | null,
-  expiresAt?: number | null,
-  transferredAt?: number | null,
-  verified: boolean,
-  nameservers: string[],
-  intendedNameservers: string[]
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  count: number,
-  next?: number | null,
-  prev?: number | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getProjectDomains
-
-`domains.getProjectDomains`
-
-Get project domains
-
-**Risk:** `read`
-
-```ts
-await corsair.vercel.api.domains.getProjectDomains({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idOrName` | `string` | Yes | — |
-| `limit` | `number` | No | — |
-| `until` | `number` | No | — |
-| `since` | `number` | No | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domains` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="domains full type">
-
-```ts
-{
-  name: string,
-  apexName: string,
-  projectId: string,
-  redirect?: string | null,
-  redirectStatusCode?: number | null,
-  gitBranch?: string | null,
-  updatedAt: number,
-  createdAt: number,
-  verified: boolean
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  count: number,
-  next?: number | null,
-  prev?: number | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`edgeConfig.getEdgeConfig`](/plugins/vercel/api/edge-config#getedgeconfig) | `read` | Get one Edge Config (Global Config) by id: slug, item count, size and digest. |
+| [`edgeConfig.getEdgeConfigItem`](/plugins/vercel/api/edge-config#getedgeconfigitem) | `read` | Read one Edge Config (Global Config) item by key. |
+| [`edgeConfig.getEdgeConfigItems`](/plugins/vercel/api/edge-config#getedgeconfigitems) | `read` | List every item (key, JSON value, description) stored in an Edge Config (Global Config). |
+| [`edgeConfig.getEdgeConfigs`](/plugins/vercel/api/edge-config#getedgeconfigs) | `read` | List the team’s Edge Configs (called Global Config in Vercel’s API): id, slug, item count and size. |
+| [`edgeConfig.updateEdgeConfigItems`](/plugins/vercel/api/edge-config#updateedgeconfigitems) | `write` | Change several Edge Config (Global Config) items in one request: create, update, upsert or delete items by key. |
 
 ## Envs
 
-### createEnvVariable
+Reference: [Envs](/plugins/vercel/api/envs)
 
-`envs.createEnvVariable`
-
-Create an environment variable for a project (supports plain, secret, encrypted, and sensitive types)
-
-**Risk:** `write`
-
-```ts
-await corsair.vercel.api.envs.createEnvVariable({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idOrName` | `string` | Yes | — |
-| `key` | `string` | Yes | — |
-| `value` | `string` | Yes | — |
-| `type` | `plain \| secret \| encrypted \| sensitive` | Yes | — |
-| `target` | `production \| preview \| development[]` | Yes | — |
-| `gitBranch` | `string` | No | — |
-| `comment` | `string` | No | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `key` | `string` | Yes | — |
-| `value` | `string` | Yes | — |
-| `type` | `plain \| secret \| encrypted \| sensitive` | Yes | — |
-| `target` | `production \| preview \| development[]` | Yes | — |
-| `gitBranch` | `string` | No | — |
-| `configurationId` | `string` | No | — |
-| `createdAt` | `number` | Yes | — |
-| `updatedAt` | `number` | Yes | — |
-| `createdBy` | `string` | No | — |
-| `updatedBy` | `string` | No | — |
-
-
-
----
-
-### getEnvVariables
-
-`envs.getEnvVariables`
-
-Get environment variables for a project (may include secret/sensitive values)
-
-**Risk:** `read`
-
-```ts
-await corsair.vercel.api.envs.getEnvVariables({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idOrName` | `string` | Yes | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `envs` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="envs full type">
-
-```ts
-{
-  id: string,
-  key: string,
-  value: string,
-  type: plain | secret | encrypted | sensitive,
-  target: production | preview | development[],
-  gitBranch?: string | null,
-  configurationId?: string | null,
-  createdAt: number,
-  updatedAt: number,
-  createdBy?: string | null,
-  updatedBy?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`envs.createEnvVariable`](/plugins/vercel/api/envs#createenvvariable) | `write` | Add one or several environment variables to a project (key, value, type, target environments, optional Git branch). |
+| [`envs.deleteEnvVariable`](/plugins/vercel/api/envs#deleteenvvariable) | `destructive` · irreversible | Delete an environment variable by id. |
+| [`envs.getEnvVariable`](/plugins/vercel/api/envs#getenvvariable) | `read` | Get one environment variable by id, including its DECRYPTED value (the secret itself) for encrypted and plain variables. |
+| [`envs.getEnvVariables`](/plugins/vercel/api/envs#getenvvariables) | `read` | List a project’s environment variables: key, type, targets, Git branch and id. |
+| [`envs.updateEnvVariable`](/plugins/vercel/api/envs#updateenvvariable) | `write` | Change an environment variable by id: its value, key, type, targets, Git branch or comment. |
 
 ## Projects
 
-### getProject
+Reference: [Projects](/plugins/vercel/api/projects)
 
-`projects.getProject`
-
-Get project details
-
-**Risk:** `read`
-
-```ts
-await corsair.vercel.api.projects.getProject({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `idOrName` | `string` | Yes | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `accountId` | `string` | Yes | — |
-| `createdAt` | `number` | Yes | — |
-| `updatedAt` | `number` | Yes | — |
-| `framework` | `string` | No | — |
-| `link` | `object` | No | — |
-| `latestDeployments` | `any[]` | No | — |
-| `targets` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="link full type">
-
-```ts
-{
-  type: string,
-  repo: string,
-  repoId?: number,
-  org?: string | null,
-  gitCredentialId?: string | null,
-  productionBranch?: string | null,
-  createdAt?: number | null,
-  updatedAt?: number | null,
-  deployHooks?: any[] | null
-}
-```
-</Accordion>
-
-<Accordion title="targets full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### getProjects
-
-`projects.getProjects`
-
-Get all projects
-
-**Risk:** `read`
-
-```ts
-await corsair.vercel.api.projects.getProjects({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | — |
-| `until` | `number` | No | — |
-| `since` | `number` | No | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projects` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="projects full type">
-
-```ts
-{
-  id: string,
-  name: string,
-  accountId: string,
-  createdAt: number,
-  updatedAt: number,
-  framework?: string | null,
-  link?: {
-    type: string,
-    repo: string,
-    repoId?: number,
-    org?: string | null,
-    gitCredentialId?: string | null,
-    productionBranch?: string | null,
-    createdAt?: number | null,
-    updatedAt?: number | null,
-    deployHooks?: any[] | null
-  } | null,
-  latestDeployments?: any[] | null,
-  targets?: {
-  } | null
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  count: number,
-  next?: number | null,
-  prev?: number | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`projects.createProject`](/plugins/vercel/api/projects#createproject) | `write` | Create a project, optionally connected to a Git repo and with initial environment variables. |
+| [`projects.deleteProject`](/plugins/vercel/api/projects#deleteproject) | `destructive` · irreversible | Delete a project with all its deployments, domains and environment variables. |
+| [`projects.getProject`](/plugins/vercel/api/projects#getproject) | `read` | Get a project by id or name, with its settings and latest deployments. |
+| [`projects.getProjectMembers`](/plugins/vercel/api/projects#getprojectmembers) | `read` | List the members of a project and their project roles. |
+| [`projects.getProjects`](/plugins/vercel/api/projects#getprojects) | `read` | List projects in the team, newest first, with optional search and repo filters. |
+| [`projects.pauseProject`](/plugins/vercel/api/projects#pauseproject) | `write` | Pause a project: its production deployment stops serving until unpaused. |
+| [`projects.promoteDeployment`](/plugins/vercel/api/projects#promotedeployment) | `write` | Make an existing production build (an earlier or staged production deployment) the live production deployment, without rebuilding. |
+| [`projects.rollbackDeployment`](/plugins/vercel/api/projects#rollbackdeployment) | `write` | Roll production back to an earlier deployment (Instant Rollback). |
+| [`projects.unpauseProject`](/plugins/vercel/api/projects#unpauseproject) | `write` | Unpause a paused project so production serves again. |
+| [`projects.updateProject`](/plugins/vercel/api/projects#updateproject) | `write` | Update project settings: name, framework, build/dev/install commands, Node version, protection. |
 
 ## Teams
 
-### getTeams
+Reference: [Teams](/plugins/vercel/api/teams)
 
-`teams.getTeams`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`teams.getTeam`](/plugins/vercel/api/teams#getteam) | `read` | Get a team by id or slug (default: the connected team): name, slug, plan, creation date and the user’s membership. |
+| [`teams.getTeamMembers`](/plugins/vercel/api/teams#getteammembers) | `read` | List a team’s members (default: the connected team) with their role, username and email. |
+| [`teams.getTeams`](/plugins/vercel/api/teams#getteams) | `read` | List the teams the token’s user belongs to, with each team’s id, slug, name and the user’s role. |
 
-Get all teams
+## User
 
-**Risk:** `read`
+Reference: [User](/plugins/vercel/api/user)
 
-```ts
-await corsair.vercel.api.teams.getTeams({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `teams` | `object[]` | Yes | — |
-| `pagination` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="teams full type">
-
-```ts
-{
-  id: string,
-  slug: string,
-  name: string,
-  createdAt: number,
-  updatedAt?: number | null,
-  avatar?: string | null,
-  membership: {
-    uid: string,
-    role: OWNER | MEMBER | DEVELOPER | BILLING | VIEWER | string,
-    createdAt: number
-  }
-}[]
-```
-</Accordion>
-
-<Accordion title="pagination full type">
-
-```ts
-{
-  count: number,
-  next?: number | null,
-  prev?: number | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`user.getUser`](/plugins/vercel/api/user#getuser) | `read` | Get the user the token belongs to: id, username, name, email and default team id. |
 
 ## Webhooks
 
-### createWebhook
+Reference: [Webhooks](/plugins/vercel/api/webhooks)
 
-`webhooks.createWebhook`
-
-Create a webhook
-
-**Risk:** `write`
-
-```ts
-await corsair.vercel.api.webhooks.createWebhook({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string` | Yes | — |
-| `events` | `(deployment.created \| deployment.succeeded \| deployment.ready \| deployment.error \| deployment.canceled \| deployment.promoted \| project.created \| project.removed \| domain.created \| integration-configuration.scope-change-confirmed \| integration-configuration.removed \| integration-configuration.permission-upgraded \| string)[]` | Yes | — |
-| `projectIds` | `string[]` | No | — |
-| `teamId` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `url` | `string` | Yes | — |
-| `events` | `(deployment.created \| deployment.succeeded \| deployment.ready \| deployment.error \| deployment.canceled \| deployment.promoted \| project.created \| project.removed \| domain.created \| integration-configuration.scope-change-confirmed \| integration-configuration.removed \| integration-configuration.permission-upgraded \| string)[]` | Yes | — |
-| `ownerId` | `string` | Yes | — |
-| `projectIds` | `string[]` | No | — |
-| `createdAt` | `number` | Yes | — |
-| `updatedAt` | `number` | Yes | — |
-
-
-
----
-
-### getWebhooks
-
-`webhooks.getWebhooks`
-
-Get all webhooks
-
-**Risk:** `read`
-
-```ts
-await corsair.vercel.api.webhooks.getWebhooks({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `teamId` | `string` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```ts
-{
-  id: string,
-  url: string,
-  events: (
-    deployment.created | deployment.succeeded | deployment.ready | deployment.error | deployment.canceled | deployment.promoted | project.created | project.removed | domain.created | integration-configuration.scope-change-confirmed | integration-configuration.removed | integration-configuration.permission-upgraded | string
-  )[],
-  ownerId: string,
-  projectIds?: string[],
-  createdAt: number,
-  updatedAt: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.createWebhook`](/plugins/vercel/api/webhooks#createwebhook) | `write` | Register a URL to receive Vercel events (deployments, projects, domains, env vars and more), for all projects or chosen ones. |
+| [`webhooks.deleteWebhook`](/plugins/vercel/api/webhooks#deletewebhook) | `destructive` · irreversible | Delete a webhook: Vercel stops sending events to its URL. |
+| [`webhooks.getWebhook`](/plugins/vercel/api/webhooks#getwebhook) | `read` | Get one webhook by id: URL, events and projects. |
+| [`webhooks.getWebhooks`](/plugins/vercel/api/webhooks#getwebhooks) | `read` | List the team’s webhooks: URL, subscribed events and the projects each covers. |

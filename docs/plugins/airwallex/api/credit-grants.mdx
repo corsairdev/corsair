@@ -1,0 +1,285 @@
+---
+title: "Airwallex API: Credit Grants"
+sidebarTitle: "Credit Grants"
+description: "Airwallex API reference for Credit Grants: 4 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCreditGrant
+
+`creditGrants.createCreditGrant`
+
+Create a Promotional Credit Grant
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.creditGrants.createCreditGrant({
+	body: { entitlement_id: 'sample', subscription_id: 'sample', request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entitlement_id: string,
+  subscription_id: string,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `entitlement_id` | `string` | Yes | — |
+| `type` | `PREPAID_CREDIT \| PROMO_CREDIT` | Yes | — |
+| `credit_unit_id` | `string` | Yes | — |
+| `applicable_to` | `object` | Yes | — |
+| `initial_balance` | `number` | Yes | — |
+| `balance` | `number` | Yes | — |
+| `status` | `PENDING \| ACTIVE \| EXPIRED \| VOIDED` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applicable_to full type">
+
+```text
+{
+  subscription: {
+    included_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditGrantsCancel
+
+`creditGrants.creditGrantsCancel`
+
+Cancel a Credit Grant
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.creditGrants.creditGrantsCancel({
+	id: 'sample',
+	body: { request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  request_id: string,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `entitlement_id` | `string` | Yes | — |
+| `type` | `PREPAID_CREDIT \| PROMO_CREDIT` | Yes | — |
+| `credit_unit_id` | `string` | Yes | — |
+| `applicable_to` | `object` | Yes | — |
+| `initial_balance` | `number` | Yes | — |
+| `balance` | `number` | Yes | — |
+| `status` | `PENDING \| ACTIVE \| EXPIRED \| VOIDED` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applicable_to full type">
+
+```text
+{
+  subscription: {
+    included_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCreditGrants
+
+`creditGrants.listCreditGrants`
+
+List all Credit Grants
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.creditGrants.listCreditGrants({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_customer_id` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `type` | `PREPAID_CREDIT \| PROMO_CREDIT` | No | — |
+| `credit_unit_id` | `string` | No | — |
+| `entitlement_id` | `string` | No | — |
+| `status` | `PENDING \| ACTIVE \| EXPIRED \| VOIDED` | No | — |
+| `from_starts_at` | `string` | No | — |
+| `to_starts_at` | `string` | No | — |
+| `from_expires_at` | `string` | No | — |
+| `to_expires_at` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `page_after` | `string` | No | — |
+| `page_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  billing_customer_id: string,
+  subscription_id?: string | null,
+  entitlement_id: string,
+  type: PREPAID_CREDIT | PROMO_CREDIT,
+  credit_unit_id: string,
+  applicable_to: {
+    subscription: {
+      included_ids: string[]
+    }
+  },
+  initial_balance: number,
+  balance: number,
+  status: PENDING | ACTIVE | EXPIRED | VOIDED,
+  starts_at: string,
+  expires_at?: string | null | null,
+  voided_at?: string | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveCreditGrant
+
+`creditGrants.retrieveCreditGrant`
+
+Retrieve a Credit Grant
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.creditGrants.retrieveCreditGrant({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `subscription_id` | `string \| null` | No | — |
+| `entitlement_id` | `string` | Yes | — |
+| `type` | `PREPAID_CREDIT \| PROMO_CREDIT` | Yes | — |
+| `credit_unit_id` | `string` | Yes | — |
+| `applicable_to` | `object` | Yes | — |
+| `initial_balance` | `number` | Yes | — |
+| `balance` | `number` | Yes | — |
+| `status` | `PENDING \| ACTIVE \| EXPIRED \| VOIDED` | Yes | — |
+| `starts_at` | `string` | Yes | — |
+| `expires_at` | `string \| null \| null` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applicable_to full type">
+
+```text
+{
+  subscription: {
+    included_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

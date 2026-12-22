@@ -1,0 +1,180 @@
+---
+title: "MSG91 API: Sms"
+sidebarTitle: "Sms"
+description: "MSG91 API reference for Sms: 4 `msg91.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MSG91 API reference](/plugins/msg91/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTemplateVersions
+
+`sms.getTemplateVersions`
+
+Get Template Details
+
+**Risk:** `write`
+
+```ts
+await corsair.msg91.api.sms.getTemplateVersions({
+	body: { template_id: 'template_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[] \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `hasError` | `boolean \| null` | No | — |
+
+
+
+---
+
+## listSmsTemplates
+
+`sms.listSmsTemplates`
+
+List SMS Templates
+
+**Risk:** `read`
+
+```ts
+await corsair.msg91.api.sms.listSmsTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg_type` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  flow_id?: string,
+  flow_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markDefault
+
+`sms.markDefault`
+
+Mark Default
+
+**Risk:** `destructive`
+
+```ts
+await corsair.msg91.api.sms.markDefault({ id: 'example_1', template_id: 'template_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `template_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[] \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `hasError` | `boolean \| null` | No | — |
+
+
+
+---
+
+## sendSms
+
+`sms.sendSms`
+
+Send SMS
+
+**Risk:** `destructive`
+
+```ts
+await corsair.msg91.api.sms.sendSms({
+	body: {
+		template_id: 'template_1',
+		recipients: [{ mobiles: 'mobiles_1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template_id: string,
+  short_url?: string,
+  short_url_expiry?: string,
+  realTimeResponse?: string,
+  schtime?: string,
+  recipients: {
+    mobiles: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `type` | `string` | Yes | — |
+
+
+
+---

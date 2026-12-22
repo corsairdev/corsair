@@ -1,0 +1,38 @@
+displayName: JoggAI
+description: "Browse JoggAI avatars and voices, render scripted videos and translate existing videos."
+category: ai
+domain: jogg.ai
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.quota
+overviewNote: |
+  Use a JoggAI API key and check quota before submitting paid work. Use only authorized media. Choose a public avatar and a voice, then poll the video ID. For translations, use a target language from the catalog and poll the translation ID. For signed avatar success and failure notifications, register an HTTPS endpoint in JoggAI and save its secret as webhook_secret on the matching account. Pass the exact raw body to self-hosted processWebhook. Route from trusted configuration using query.tenantId, options.accountId and accountRequired enabled. Reject duplicate signature headers before dispatch. Use a distinct secret per account and deduplicate by event_id because JoggAI signs the body without a separate freshness check.
+  The default `cautious` mode requires approval for `videos.create` and `translations.create`. Set `permissions.mode` to `open` only if you authorize these calls without approval.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: account.quota
+    title: Read the current API quota
+    args: {}
+  write:
+    path: translations.create
+    title: Start a translation after approval
+    args: {"video_url": "https://example.com/video.mp4", "output_language": "spanish", "add_subtitles": true}
+apiExamples:
+  account.quota:
+    args: {}
+  avatars.list:
+    args: {"page": 1, "page_size": 10, "aspect_ratio": "portrait"}
+  voices.list:
+    args: {"page": 2, "page_size": 10, "language": "english"}
+  videos.create:
+    args: {"avatar": {"avatar_type": 0, "avatar_id": 123}, "voice": {"type": "script", "voice_id": "en-US-ChristopherNeural", "script": "Welcome to the studio."}, "aspect_ratio": "portrait", "screen_style": 1, "caption": true}
+  videos.get:
+    args: {"id": "video_123456"}
+  translations.languages:
+    args: {}
+  translations.create:
+    args: {"video_url": "https://example.com/video.mp4", "output_language": "spanish", "add_subtitles": true}
+  translations.get:
+    args: {"video_translate_id": "vt_123456"}

@@ -1,0 +1,241 @@
+---
+title: "Lark API: Okrs"
+sidebarTitle: "Okrs"
+description: "Lark API reference for Okrs: 2 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMany
+
+`okrs.getMany`
+
+Batch Get OKR. Get OKR in batches based on OKR id. Scopes (any one): `okr:okr:readonly`, `okr:okr`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.okrs.getMany({
+	okr_ids: ['7043693679567028244'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id \| people_admin_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: user's open id; `union_id`: user's union id; `user_id`: user's user id; `people_admin_id`: Identify users by people_admin_id |
+| `okr_ids` | `string[]` | Yes | OKR ID list, up to 10 |
+| `lang` | `string` | No | Request the language version of OKR (such as @'s name), lang = en_us/zh_cn, request Query |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `okr_list` | `object[] \| null` | No | OKR List |
+
+<AccordionGroup>
+<Accordion title="okr_list full type">
+
+```text
+{
+  id?: string | null,
+  permission?: number | null,
+  period_id?: string | null,
+  name?: string | null,
+  objective_list?: {
+    id?: string | null,
+    permission?: number | null,
+    content?: string | null,
+    progress_report?: string | null,
+    score?: number | null,
+    weight?: number | null,
+    progress_rate?: {
+      percent?: number | null,
+      status?: string | null
+    } | null,
+    kr_list?: {
+      id?: string | null,
+      content?: string | null,
+      score?: number | null,
+      weight?: number | null,
+      kr_weight?: number | null,
+      progress_rate?: {
+        percent?: number | null,
+        status?: string | null
+      } | null,
+      progress_record_list?: {
+        id?: string | null
+      }[] | null,
+      progress_rate_percent_last_updated_time?: string | null,
+      progress_rate_status_last_updated_time?: string | null,
+      progress_record_last_updated_time?: string | null,
+      progress_report_last_updated_time?: string | null,
+      score_last_updated_time?: string | null,
+      deadline?: string | null,
+      mentioned_user_list?: {
+        open_id?: string | null,
+        user_id?: string | null
+      }[] | null
+    }[] | null,
+    aligned_objective_list?: {
+      id?: string | null,
+      okr_id?: string | null,
+      owner?: {
+        open_id?: string | null,
+        user_id?: string | null
+      } | null
+    }[] | null,
+    aligning_objective_list?: {
+      id?: string | null,
+      okr_id?: string | null,
+      owner?: {
+        open_id?: string | null,
+        user_id?: string | null
+      } | null
+    }[] | null,
+    progress_record_list?: {
+      id?: string | null
+    }[] | null,
+    progress_rate_percent_last_updated_time?: string | null,
+    progress_rate_status_last_updated_time?: string | null,
+    progress_record_last_updated_time?: string | null,
+    progress_report_last_updated_time?: string | null,
+    score_last_updated_time?: string | null,
+    deadline?: string | null,
+    mentioned_user_list?: {
+      open_id?: string | null,
+      user_id?: string | null
+    }[] | null
+  }[] | null,
+  confirm_status?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUser
+
+`okrs.listForUser`
+
+Get User OKR List. Get OKR list based on user id. Scopes (any one): `okr:okr:readonly`, `okr:okr`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.okrs.listForUser({ user_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs', offset: '0', limit: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Target user id |
+| `user_id_type` | `open_id \| union_id \| user_id \| people_admin_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: user's open id; `union_id`: user's union id; `user_id`: user's user id; `people_admin_id`: Identify users by people_admin_id |
+| `offset` | `string` | Yes | Offset of request list, offset &gt; = 0, request Query |
+| `limit` | `string` | Yes | The length of the request list, 0 &lt; limit &lt; = 10, in the request Query |
+| `lang` | `string` | No | Request the language version of OKR (such as @'s name), lang = en_us/zh_cn, request Query |
+| `period_ids` | `string[]` | No | period_id list, up to 10 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Total number of OKR cycles |
+| `okr_list` | `object[] \| null` | No | OKR List |
+
+<AccordionGroup>
+<Accordion title="okr_list full type">
+
+```text
+{
+  id?: string | null,
+  permission?: number | null,
+  period_id?: string | null,
+  name?: string | null,
+  objective_list?: {
+    id?: string | null,
+    permission?: number | null,
+    content?: string | null,
+    progress_report?: string | null,
+    score?: number | null,
+    weight?: number | null,
+    progress_rate?: {
+      percent?: number | null,
+      status?: string | null
+    } | null,
+    kr_list?: {
+      id?: string | null,
+      content?: string | null,
+      score?: number | null,
+      weight?: number | null,
+      kr_weight?: number | null,
+      progress_rate?: {
+        percent?: number | null,
+        status?: string | null
+      } | null,
+      progress_record_list?: {
+        id?: string | null
+      }[] | null,
+      progress_rate_percent_last_updated_time?: string | null,
+      progress_rate_status_last_updated_time?: string | null,
+      progress_record_last_updated_time?: string | null,
+      progress_report_last_updated_time?: string | null,
+      score_last_updated_time?: string | null,
+      deadline?: string | null,
+      mentioned_user_list?: {
+        open_id?: string | null,
+        user_id?: string | null
+      }[] | null
+    }[] | null,
+    aligned_objective_list?: {
+      id?: string | null,
+      okr_id?: string | null,
+      owner?: {
+        open_id?: string | null,
+        user_id?: string | null
+      } | null
+    }[] | null,
+    aligning_objective_list?: {
+      id?: string | null,
+      okr_id?: string | null,
+      owner?: {
+        open_id?: string | null,
+        user_id?: string | null
+      } | null
+    }[] | null,
+    progress_record_list?: {
+      id?: string | null
+    }[] | null,
+    progress_rate_percent_last_updated_time?: string | null,
+    progress_rate_status_last_updated_time?: string | null,
+    progress_record_last_updated_time?: string | null,
+    progress_report_last_updated_time?: string | null,
+    score_last_updated_time?: string | null,
+    deadline?: string | null,
+    mentioned_user_list?: {
+      open_id?: string | null,
+      user_id?: string | null
+    }[] | null
+  }[] | null,
+  confirm_status?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -15,7 +15,9 @@ import type {
 	RequiredPluginEndpointSchemas,
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
-import { fetchMailchimpOAuthMetadata } from './client';
+import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
+import { fetchMailchimpOAuthMetadata, MailchimpAPIError } from './client';
 import {
 	AccountEndpoints,
 	CampaignsEndpoints,
@@ -58,7 +60,7 @@ import {
 } from './webhooks/types';
 
 export type MailchimpPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalMailchimpPlugin['hooks'];
@@ -671,6 +673,9 @@ export const mailchimpAuthConfig = {
 	oauth_2: {
 		account: ['tenant_external_id'] as const,
 	},
+	managed: {
+		account: ['tenant_external_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type BaseMailchimpPlugin<T extends MailchimpPluginOptions> =
@@ -689,6 +694,25 @@ export type InternalMailchimpPlugin =
 export type ExternalMailchimpPlugin<T extends MailchimpPluginOptions> =
 	BaseMailchimpPlugin<T>;
 
+/**
+ * The data center for an OAuth or managed token. Mailchimp tokens don't
+ * expire, so a 401 here means the token was revoked: report it as missing
+ * auth so the caller is told to reconnect.
+ */
+async function oauthDataCenter(
+	accessToken: string,
+	authType: 'oauth_2' | 'managed',
+): Promise<string> {
+	try {
+		return (await fetchMailchimpOAuthMetadata(accessToken)).dc;
+	} catch (error) {
+		if (error instanceof MailchimpAPIError && error.code === 'unauthorized') {
+			throw new AuthMissingError('mailchimp', authType);
+		}
+		throw error;
+	}
+}
+
 export function mailchimp<const T extends MailchimpPluginOptions>(
 	incomingOptions: MailchimpPluginOptions & T = {} as MailchimpPluginOptions &
 		T,
@@ -702,6 +726,13 @@ export function mailchimp<const T extends MailchimpPluginOptions>(
 		authConfig: mailchimpAuthConfig,
 		schema: MailchimpSchema,
 		options: options,
+		oauthConfig: {
+			providerName: 'Mailchimp',
+			authUrl: 'https://login.mailchimp.com/oauth2/authorize',
+			tokenUrl: 'https://login.mailchimp.com/oauth2/token',
+			scopes: [],
+			tokenAuthMethod: 'body',
+		},
 		hooks: options.hooks,
 		webhookHooks: options.webhookHooks,
 		endpoints: mailchimpEndpointsNested,
@@ -758,11 +789,17 @@ export function mailchimp<const T extends MailchimpPluginOptions>(
 				// client parses the packed key to build the correct base URL and
 				// use Bearer auth without each endpoint needing to know the
 				// auth mode.
-				const metadata = await fetchMailchimpOAuthMetadata(accessToken);
-				return packMailchimpOAuthKey(accessToken, metadata.dc);
+				const dc = await oauthDataCenter(accessToken, 'oauth_2');
+				return packMailchimpOAuthKey(accessToken, dc);
 			}
 
-			return '';
+			if (ctx.authType === 'managed') {
+				const accessToken = await resolveManagedAccessToken(ctx, 'mailchimp');
+				const dc = await oauthDataCenter(accessToken, 'managed');
+				return packMailchimpOAuthKey(accessToken, dc);
+			}
+
+			throw new AuthMissingError('mailchimp', 'oauth_2');
 		},
 	} satisfies InternalMailchimpPlugin;
 }

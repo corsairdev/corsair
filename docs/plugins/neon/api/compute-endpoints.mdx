@@ -1,0 +1,738 @@
+---
+title: "Neon API: Compute Endpoints"
+sidebarTitle: "Compute Endpoints"
+description: "Neon API reference for Compute Endpoints: 8 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProjectEndpoint
+
+`computeEndpoints.createProjectEndpoint`
+
+Create compute endpoint. Creates a compute endpoint for the specified branch. A compute endpoint is a Neon compute instance. There is a maximum of one read-write compute endpoint per branch. If the specified branch already has a read-write compute endpoint, the operation fails. A branch can have multiple read-only compute endpoints. For more information about compute endpoints, see [Manage computes](https://neon.com/docs/manage/endpoints/).
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.computeEndpoints.createProjectEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `endpoint` | `object` | Yes | Configuration for the compute endpoint to create. |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  branch_id: string,
+  region_id?: string,
+  type: read_only | read_write,
+  settings?: {
+    pg_settings?: {
+    },
+    preload_libraries?: {
+      use_defaults?: boolean,
+      enabled_libraries?: string[]
+    }
+  },
+  autoscaling_limit_min_cu?: number,
+  autoscaling_limit_max_cu?: number,
+  provisioner?: string,
+  disabled?: boolean,
+  passwordless_access?: boolean,
+  suspend_timeout_seconds?: number,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object \| null` | No | Compute endpoint created or retrieved, including its current lifecycle state. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  host?: string | null,
+  id?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  branch_id?: string | null,
+  autoscaling_limit_min_cu?: number | null,
+  autoscaling_limit_max_cu?: number | null,
+  region_id?: string | null,
+  type?: read_only | read_write | string | null,
+  current_state?: init | active | idle | string | null,
+  pending_state?: init | active | idle | string | null,
+  settings?: {
+    pg_settings?: any | null,
+    preload_libraries?: any | null
+  } | null,
+  disabled?: boolean | null,
+  passwordless_access?: boolean | null,
+  last_active?: string | null,
+  creation_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  suspended_at?: string | null,
+  proxy_host?: string | null,
+  suspend_timeout_seconds?: number | null,
+  provisioner?: string | null,
+  compute_release_version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteProjectEndpoint
+
+`computeEndpoints.deleteProjectEndpoint`
+
+Delete compute endpoint. Deletes the specified compute endpoint. A compute endpoint is a Neon compute instance. Deleting a compute endpoint drops existing network connections to the compute endpoint. The deletion is completed when the last operation in the chain finishes successfully. An `endpoint_id` has an `ep-` prefix. For information about compute endpoints, see [Manage computes](https://neon.com/docs/manage/endpoints/).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.computeEndpoints.deleteProjectEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `endpoint_id` | `string` | Yes | The endpoint ID |
+
+
+
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  endpoint?: {
+    host?: string | null,
+    id?: string | null,
+    name?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    region_id?: string | null,
+    type?: read_only | read_write | string | null,
+    current_state?: init | active | idle | string | null,
+    pending_state?: init | active | idle | string | null,
+    settings?: {
+      pg_settings?: any | null,
+      preload_libraries?: any | null
+    } | null,
+    disabled?: boolean | null,
+    passwordless_access?: boolean | null,
+    last_active?: string | null,
+    creation_source?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    started_at?: string | null,
+    suspended_at?: string | null,
+    proxy_host?: string | null,
+    suspend_timeout_seconds?: number | null,
+    provisioner?: string | null,
+    compute_release_version?: string | null
+  } | null,
+  operations?: (
+    {
+      id?: string | null,
+      project_id?: string | null,
+      branch_id?: string | null,
+      endpoint_id?: string | null,
+      action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+      status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+      error?: string | null,
+      failures_count?: number | null,
+      retry_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      total_duration_ms?: number | null
+    } | null
+  )[] | null
+} | any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProjectEndpoint
+
+`computeEndpoints.getProjectEndpoint`
+
+Retrieve compute endpoint details. Retrieves information about the specified compute endpoint. A compute endpoint is a Neon compute instance. An `endpoint_id` has an `ep-` prefix. For information about compute endpoints, see [Manage computes](https://neon.com/docs/manage/endpoints/).
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.computeEndpoints.getProjectEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `endpoint_id` | `string` | Yes | The endpoint ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object \| null` | No | Compute endpoint created or retrieved, including its current lifecycle state. |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  host?: string | null,
+  id?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  branch_id?: string | null,
+  autoscaling_limit_min_cu?: number | null,
+  autoscaling_limit_max_cu?: number | null,
+  region_id?: string | null,
+  type?: read_only | read_write | string | null,
+  current_state?: init | active | idle | string | null,
+  pending_state?: init | active | idle | string | null,
+  settings?: {
+    pg_settings?: any | null,
+    preload_libraries?: any | null
+  } | null,
+  disabled?: boolean | null,
+  passwordless_access?: boolean | null,
+  last_active?: string | null,
+  creation_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  suspended_at?: string | null,
+  proxy_host?: string | null,
+  suspend_timeout_seconds?: number | null,
+  provisioner?: string | null,
+  compute_release_version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectEndpoints
+
+`computeEndpoints.listProjectEndpoints`
+
+List compute endpoints. Retrieves a list of compute endpoints for the specified project. A compute endpoint is a Neon compute instance. For information about compute endpoints, see [Manage computes](https://neon.com/docs/manage/endpoints/).
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.computeEndpoints.listProjectEndpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `object[] \| null` | No | Compute endpoints in the project. Each includes `id`, `branch_id`, `host`, and `type`. |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    host?: string | null,
+    id?: string | null,
+    name?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    region_id?: string | null,
+    type?: read_only | read_write | string | null,
+    current_state?: init | active | idle | string | null,
+    pending_state?: init | active | idle | string | null,
+    settings?: {
+      pg_settings?: any | null,
+      preload_libraries?: any | null
+    } | null,
+    disabled?: boolean | null,
+    passwordless_access?: boolean | null,
+    last_active?: string | null,
+    creation_source?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    started_at?: string | null,
+    suspended_at?: string | null,
+    proxy_host?: string | null,
+    suspend_timeout_seconds?: number | null,
+    provisioner?: string | null,
+    compute_release_version?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restartProjectEndpoint
+
+`computeEndpoints.restartProjectEndpoint`
+
+Restart compute endpoint. Restarts the specified compute endpoint by immediately suspending it and then starting it again. An `endpoint_id` has an `ep-` prefix. For information about compute endpoints, see [Manage computes](https://neon.com/docs/manage/endpoints/).
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.computeEndpoints.restartProjectEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `endpoint_id` | `string` | Yes | The endpoint ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object \| null` | No | Compute endpoint created or retrieved, including its current lifecycle state. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  host?: string | null,
+  id?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  branch_id?: string | null,
+  autoscaling_limit_min_cu?: number | null,
+  autoscaling_limit_max_cu?: number | null,
+  region_id?: string | null,
+  type?: read_only | read_write | string | null,
+  current_state?: init | active | idle | string | null,
+  pending_state?: init | active | idle | string | null,
+  settings?: {
+    pg_settings?: any | null,
+    preload_libraries?: any | null
+  } | null,
+  disabled?: boolean | null,
+  passwordless_access?: boolean | null,
+  last_active?: string | null,
+  creation_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  suspended_at?: string | null,
+  proxy_host?: string | null,
+  suspend_timeout_seconds?: number | null,
+  provisioner?: string | null,
+  compute_release_version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startProjectEndpoint
+
+`computeEndpoints.startProjectEndpoint`
+
+Start compute endpoint. Starts a compute endpoint. The compute endpoint is ready to use after the last operation in the chain finishes successfully. An `endpoint_id` has an `ep-` prefix. For information about compute endpoints, see [Manage computes](https://neon.com/docs/manage/endpoints/).
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.computeEndpoints.startProjectEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `endpoint_id` | `string` | Yes | The endpoint ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object \| null` | No | Compute endpoint created or retrieved, including its current lifecycle state. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  host?: string | null,
+  id?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  branch_id?: string | null,
+  autoscaling_limit_min_cu?: number | null,
+  autoscaling_limit_max_cu?: number | null,
+  region_id?: string | null,
+  type?: read_only | read_write | string | null,
+  current_state?: init | active | idle | string | null,
+  pending_state?: init | active | idle | string | null,
+  settings?: {
+    pg_settings?: any | null,
+    preload_libraries?: any | null
+  } | null,
+  disabled?: boolean | null,
+  passwordless_access?: boolean | null,
+  last_active?: string | null,
+  creation_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  suspended_at?: string | null,
+  proxy_host?: string | null,
+  suspend_timeout_seconds?: number | null,
+  provisioner?: string | null,
+  compute_release_version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suspendProjectEndpoint
+
+`computeEndpoints.suspendProjectEndpoint`
+
+Suspend compute endpoint. Suspends the specified compute endpoint. An `endpoint_id` has an `ep-` prefix. For information about compute endpoints, see [Manage computes](https://neon.com/docs/manage/endpoints/).
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.computeEndpoints.suspendProjectEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `endpoint_id` | `string` | Yes | The endpoint ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object \| null` | No | Compute endpoint created or retrieved, including its current lifecycle state. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  host?: string | null,
+  id?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  branch_id?: string | null,
+  autoscaling_limit_min_cu?: number | null,
+  autoscaling_limit_max_cu?: number | null,
+  region_id?: string | null,
+  type?: read_only | read_write | string | null,
+  current_state?: init | active | idle | string | null,
+  pending_state?: init | active | idle | string | null,
+  settings?: {
+    pg_settings?: any | null,
+    preload_libraries?: any | null
+  } | null,
+  disabled?: boolean | null,
+  passwordless_access?: boolean | null,
+  last_active?: string | null,
+  creation_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  suspended_at?: string | null,
+  proxy_host?: string | null,
+  suspend_timeout_seconds?: number | null,
+  provisioner?: string | null,
+  compute_release_version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectEndpoint
+
+`computeEndpoints.updateProjectEndpoint`
+
+Update compute endpoint. Updates the specified compute endpoint. An `endpoint_id` has an `ep-` prefix. A `branch_id` has a `br-` prefix. For more information about compute endpoints, see [Manage computes](https://neon.com/docs/manage/endpoints/). If the returned list of operations is not empty, the compute endpoint is not ready to use. The client must wait for the last operation to finish before using the compute endpoint. If the compute endpoint was idle before the update, it becomes active for a short period of time, and the control plane suspends it again after the update.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.computeEndpoints.updateProjectEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `endpoint_id` | `string` | Yes | The endpoint ID |
+| `endpoint` | `object` | Yes | Parameters for the compute endpoint update. |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  autoscaling_limit_min_cu?: number,
+  autoscaling_limit_max_cu?: number,
+  provisioner?: string,
+  settings?: {
+    pg_settings?: {
+    },
+    preload_libraries?: {
+      use_defaults?: boolean,
+      enabled_libraries?: string[]
+    }
+  },
+  disabled?: boolean,
+  passwordless_access?: boolean,
+  suspend_timeout_seconds?: number,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `object \| null` | No | Compute endpoint created or retrieved, including its current lifecycle state. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  host?: string | null,
+  id?: string | null,
+  name?: string | null,
+  project_id?: string | null,
+  branch_id?: string | null,
+  autoscaling_limit_min_cu?: number | null,
+  autoscaling_limit_max_cu?: number | null,
+  region_id?: string | null,
+  type?: read_only | read_write | string | null,
+  current_state?: init | active | idle | string | null,
+  pending_state?: init | active | idle | string | null,
+  settings?: {
+    pg_settings?: any | null,
+    preload_libraries?: any | null
+  } | null,
+  disabled?: boolean | null,
+  passwordless_access?: boolean | null,
+  last_active?: string | null,
+  creation_source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  suspended_at?: string | null,
+  proxy_host?: string | null,
+  suspend_timeout_seconds?: number | null,
+  provisioner?: string | null,
+  compute_release_version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

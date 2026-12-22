@@ -1,0 +1,300 @@
+---
+title: "HelixDB API reference"
+sidebarTitle: "API"
+description: "API reference for the HelixDB plugin in Corsair: every `helixdb.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Cypher
+
+### explain
+
+`cypher.explain`
+
+Plan a Cypher statement without running it
+
+**Risk:** `read`
+
+```ts
+await corsair.helixdb.api.cypher.explain({ query: 'MATCH (n:Person) RETURN n.name AS name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `parameters` | `Record<string, any>` | No | — |
+| `query_name` | `string` | No | — |
+| `warm` | `boolean` | No | Send X-Helix-Warm |
+| `require_writer` | `boolean` | No | Send X-Helix-Require-Writer |
+| `await_durable` | `boolean` | No | Send X-Helix-Await-Durable |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### run
+
+`cypher.run`
+
+Run one Cypher statement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helixdb.api.cypher.run({ query: 'MATCH (n:Person) RETURN n.name AS name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `parameters` | `Record<string, any>` | No | — |
+| `query_name` | `string` | No | — |
+| `warm` | `boolean` | No | Send X-Helix-Warm |
+| `require_writer` | `boolean` | No | Send X-Helix-Require-Writer |
+| `await_durable` | `boolean` | No | Send X-Helix-Await-Durable |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `string[]` | Yes | — |
+| `rows` | `any[][]` | Yes | — |
+
+
+
+---
+
+## Diagnostics
+
+### get
+
+`diagnostics.get`
+
+Read server setup checks
+
+**Risk:** `read`
+
+```ts
+await corsair.helixdb.api.diagnostics.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audit` | `labels` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Health
+
+### gateway
+
+`health.gateway`
+
+Helix Cloud gateway liveness
+
+**Risk:** `read`
+
+```ts
+await corsair.helixdb.api.health.gateway({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### live
+
+`health.live`
+
+Local server liveness
+
+**Risk:** `read`
+
+```ts
+await corsair.helixdb.api.health.live({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### ready
+
+`health.ready`
+
+Server readiness
+
+**Risk:** `read`
+
+```ts
+await corsair.helixdb.api.health.ready({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## Query
+
+### run
+
+`query.run`
+
+Run a native HelixDB query
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helixdb.api.query.run({
+	request_type: 'read',
+	query: {
+		read: {
+			entries: [],
+			returns: [],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_type` | `read \| write` | Yes | — |
+| `query` | `Record<string, any>` | Yes | — |
+| `query_name` | `string` | No | — |
+| `parameters` | `Record<string, any>` | No | — |
+| `parameter_types` | `Record<string, any>` | No | — |
+| `search_consistency` | `strong \| eventual` | No | — |
+| `warm` | `boolean` | No | Send X-Helix-Warm |
+| `require_writer` | `boolean` | No | Send X-Helix-Require-Writer |
+| `await_durable` | `boolean` | No | Send X-Helix-Await-Durable |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Sql
+
+### explain
+
+`sql.explain`
+
+Plan a SQL statement without running it
+
+**Risk:** `read`
+
+```ts
+await corsair.helixdb.api.sql.explain({ query: 'SELECT p.name FROM people p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `parameters` | `Record<string, any> \| any[]` | No | — |
+| `query_name` | `string` | No | — |
+| `mappings` | `Record<string, any>` | No | — |
+| `warm` | `boolean` | No | Send X-Helix-Warm |
+| `require_writer` | `boolean` | No | Send X-Helix-Require-Writer |
+| `await_durable` | `boolean` | No | Send X-Helix-Await-Durable |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### run
+
+`sql.run`
+
+Run one SQL statement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.helixdb.api.sql.run({
+	query: 'SELECT p.name FROM people p',
+	mappings: {
+		tables: { people: 'Person' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `parameters` | `Record<string, any> \| any[]` | No | — |
+| `query_name` | `string` | No | — |
+| `mappings` | `Record<string, any>` | No | — |
+| `warm` | `boolean` | No | Send X-Helix-Warm |
+| `require_writer` | `boolean` | No | Send X-Helix-Require-Writer |
+| `await_durable` | `boolean` | No | Send X-Helix-Await-Durable |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `string[]` | Yes | — |
+| `rows` | `any[][]` | Yes | — |
+
+
+
+---
+

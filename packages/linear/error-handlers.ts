@@ -1,5 +1,36 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { linearOperation, linearOperationIds } from './endpoints/manifest';
+
+// The hand-written operations that only read.
+const HAND_WRITTEN_READS = new Set([
+	'cycles.list',
+	'workflowStates.list',
+	'issueLabels.list',
+	'issueRelations.list',
+	'issues.list',
+	'issues.get',
+	'comments.list',
+	'projects.list',
+	'projects.get',
+	'teams.list',
+	'teams.get',
+	'users.list',
+	'users.get',
+]);
+const GENERATED = new Set(linearOperationIds);
+
+/**
+ * Every Linear call is a POST. After a network failure a query is safe to
+ * send again; a mutation may already have run (a second `issues.batchCreate`
+ * would create the issues twice), so it is not retried.
+ */
+export function isLinearReadOperation(operation: string): boolean {
+	if (HAND_WRITTEN_READS.has(operation)) return true;
+	return (
+		GENERATED.has(operation) && linearOperation(operation).kind === 'query'
+	);
+}
 
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
@@ -128,7 +159,7 @@ export const errorHandlers = {
 			);
 
 			return {
-				maxRetries: 3,
+				maxRetries: isLinearReadOperation(context.operation) ? 3 : 0,
 			};
 		},
 	},

@@ -1,0 +1,476 @@
+{
+  "id": "crowdstrike",
+  "displayName": "CrowdStrike",
+  "description": "Review Falcon hosts, host groups, alerts and Spotlight vulnerabilities. Contain hosts or lift containment.",
+  "npmPackageName": "@corsair-dev/crowdstrike",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 14,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "client_id", "region"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "required": true
+      },
+      "region": {
+        "required": true,
+        "example": "us-1"
+      }
+    },
+    "check": {
+      "op": "hosts.list"
+    }
+  },
+  "api": [
+    {
+      "path": "crowdstrike.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Read alerts by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: { composite_id: string, name?: string | null, severity?: number | null, status?: string | null, description?: string | null }[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | { composite_id: string, name?: string | null, severity?: number | null, status?: string | null, description?: string | null }[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "List alerts by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: string[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | string[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Read groups by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: { id: string, name?: string | null, group_type?: string | null, description?: string | null }[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | { id: string, name?: string | null, group_type?: string | null, description?: string | null }[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List groups by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: string[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | string[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.groups.members",
+      "shortPath": "groups.members",
+      "description": "List groups members by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: string[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | string[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.groups.search",
+      "shortPath": "groups.search",
+      "description": "List groups with details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: { id: string, name?: string | null, group_type?: string | null, description?: string | null }[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | { id: string, name?: string | null, group_type?: string | null, description?: string | null }[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.hosts.contain",
+      "shortPath": "hosts.contain",
+      "description": "Contain hosts",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resources",
+            "optional": false,
+            "type": "{ id: string }[]"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code: 0 }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crowdstrike.api.hosts.get",
+      "shortPath": "hosts.get",
+      "description": "Read hosts by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: { device_id: string, hostname?: string | null, platform_name?: string | null, status?: string | null, last_seen?: string | null, agent_version?: string | null }[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | { device_id: string, hostname?: string | null, platform_name?: string | null, status?: string | null, last_seen?: string | null, agent_version?: string | null }[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.hosts.liftContainment",
+      "shortPath": "hosts.liftContainment",
+      "description": "Restore network access to contained hosts",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resources",
+            "optional": false,
+            "type": "{ id: string }[]"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ code: 0 }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crowdstrike.api.hosts.list",
+      "shortPath": "hosts.list",
+      "description": "List hosts by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: string[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | string[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.hosts.search",
+      "shortPath": "hosts.search",
+      "description": "List hosts with details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: { device_id: string, hostname?: string | null, platform_name?: string | null, status?: string | null, last_seen?: string | null, agent_version?: string | null }[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | { device_id: string, hostname?: string | null, platform_name?: string | null, status?: string | null, last_seen?: string | null, agent_version?: string | null }[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.vulnerabilities.get",
+      "shortPath": "vulnerabilities.get",
+      "description": "Read vulnerabilities by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: { id: string, aid?: string | null, status?: string | null, cve?: { id?: string | null, base_score?: number | null, severity?: string | null } | null }[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | { id: string, aid?: string | null, status?: string | null, cve?: { id?: string | null, base_score?: number | null, severity?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.vulnerabilities.list",
+      "shortPath": "vulnerabilities.list",
+      "description": "List vulnerabilities by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: string[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | string[]"
+      }
+    },
+    {
+      "path": "crowdstrike.api.vulnerabilities.search",
+      "shortPath": "vulnerabilities.search",
+      "description": "List vulnerabilities with details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ resources: { id: string, aid?: string | null, status?: string | null, cve?: { id?: string | null, base_score?: number | null, severity?: string | null } | null }[], errors?: any[] | null, meta?: { pagination?: { offset?: number | string | null, limit?: number | null, total?: number | null, after?: string | null, next?: string | null } | null } | null } | { id: string, aid?: string | null, status?: string | null, cve?: { id?: string | null, base_score?: number | null, severity?: string | null } | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

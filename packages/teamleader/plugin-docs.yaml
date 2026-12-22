@@ -1,0 +1,609 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Teamleader's API documentation;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Teamleader Focus
+domain: teamleader.eu
+description: "Teamleader Focus CRM, deals, quotations, invoices, projects, tasks, tickets, time tracking and planning (291 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  Connect with OAuth 2: register an integration on the Teamleader Marketplace (**Build** page), pick its scopes there (Teamleader asks for none in the sign-in URL) and add the redirect URI. Access tokens last about an hour; each refresh token works once and comes back with a new one, which the plugin stores.
+
+  Every call is `POST https://api.focus.teamleader.eu/<resource>.<action>` with a JSON body; responses carry `data` (and `meta` for paged lists). Lists take `page: { size, number }` (size 20 by default), `filter` and `sort`.
+
+  Collections such as tags, custom fields, addresses and line items are replaced as a whole on update: send every value to keep. Custom fields can be updated one by one with `custom_fields_update_strategy: "partial"`.
+
+  Limits (General Principles): 200 calls per minute per integration and Teamleader account, counted over a sliding minute. Over it Teamleader answers 429; the plugin waits 10, 20 and 40 seconds (past the end of the sliding minute) before giving up.
+
+  Accounts on the new projects module use `projects.*`, `projectTasks.*`, `projectGroups.*` and `projectMaterials.*`; accounts on the old one use `legacyProjects.*` and `legacyMilestones.*`. `accounts.getProjectsVersion` tells which.
+examples:
+  read:
+    path: contacts.list
+    title: Find contacts
+    args: {"filter": {"term": "James", "status": "active"}, "page": {"size": 20, "number": 1}, "sort": [{"field": "added_at"}]}
+  write:
+    path: deals.create
+    title: Add a deal
+    args: {"lead": {"customer": {"type": "company", "id": "cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5"}}, "title": "Interesting business deal"}
+apiExamples:
+  accounts.getProjectsVersion:
+    args: {}
+  activityTypes.list:
+    args: {"filter": {"ids": ["7fcf5609-25fe-47e2-97b2-dbd9c817796e", "366b6100-7005-4b1b-a16a-7e88f445f496"]}, "page": {"size": 20, "number": 1}}
+  bookkeepingSubmissions.list:
+    args: {"filter": {"subject": {"id": "d3b0805a-5ad0-5596-bb0b-16a62e8e35c9", "type": "incomingInvoice"}}}
+  businessTypes.list:
+    args: {"country": "BE"}
+  callOutcomes.list:
+    args: {"page": {"size": 20, "number": 1}}
+  calls.complete:
+    args: {"id": "6fac0bf0-e803-424e-af67-76863a3d7d16", "call_outcome_id": "2b43633b-22d1-41b6-b87b-e1fd742325d4", "outcome_summary": "Called, but was not available"}
+  calls.create:
+    args: {"participant": {"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}}, "due_at": "2016-02-04T16:00:00+00:00", "assignee": {"type": "user", "id": "98b2863e-7b01-4232-82f5-ede1f0b9db22"}, "description": "Description of the call", "deal_id": "f29abf48-337d-44b4-aad4-585f5277a456", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  calls.delete:
+    args: {"id": "6fac0bf0-e803-424e-af67-76863a3d7d16"}
+  calls.get:
+    args: {"id": "6fac0bf0-e803-424e-af67-76863a3d7d16"}
+  calls.list:
+    args: {"filter": {"scheduled_after": "2021-11-21", "scheduled_before": "2022-05-13", "relates_to": {"id": "415fa7e0-e319-0952-b973-f067f2b49d56", "type": "company"}, "call_outcome_id": "6bd20dd8-dc3f-0e68-8919-dee0be6efe55"}, "page": {"size": 20, "number": 1}}
+  calls.update:
+    args: {"id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "description": "Description of the call", "participant": {"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}}, "due_at": "2016-02-04T16:00:00+00:00", "assignee": {"type": "user", "id": "98b2863e-7b01-4232-82f5-ede1f0b9db22"}, "deal_id": "f29abf48-337d-44b4-aad4-585f5277a456", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  closingDays.create:
+    args: {"day": "2024-02-01"}
+  closingDays.delete:
+    args: {"id": "eb264fd0-0e5c-0dbf-ae1e-49e7d6a8e6b8"}
+  closingDays.list:
+    args: {"filter": {"date_before": "2023-12-31", "date_after": "2023-12-01"}, "page": {"size": 20, "number": 1}}
+  cloudPlatforms.getUrl:
+    args: {"type": "invoice", "id": "b7023c11-455e-4fa5-bb96-87f37dbc7d07"}
+  commercialDiscounts.list:
+    args: {"filter": {"department_id": "6a6343fc-fdd8-4bc0-aa69-3a004c710e87"}}
+  companies.create:
+    args: {"name": "Pied Piper", "business_type_id": "fd48d4a3-b9dc-4eac-8071-5889c9f21e5d", "vat_number": "BE0899623035", "national_identification_number": "63326426", "emails": [{"type": "primary", "email": "info@piedpiper.eu"}], "telephones": [{"type": "phone", "number": "092980615"}], "website": "http://example.com", "addresses": [{"type": "invoicing", "address": {"addressee": "Teamleader HQ", "line_1": "Dok Noord 3A 101", "postal_code": "9000", "city": "Ghent", "country": "BE", "area_level_two_id": "db232cf8-ad4a-024b-941f-15a7a74f0fd2"}}], "iban": "BE12123412341234", "bic": "BICBANK", "language": "en", "responsible_user_id": "2b12bd5d-d2d9-43ac-8755-36a1e00bd67f", "remarks": "Met at expo", "tags": ["prospect", "expo"], "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "marketing_mails_consent": false, "preferred_currency": "EUR", "price_list_id": "5a37d173-78d3-05f3-b018-d51fadc1c5d2"}
+  companies.delete:
+    args: {"id": "f3d67f3e-b8a9-45e8-99b1-17a3b14de8a6"}
+  companies.get:
+    args: {"id": "e8d31ae7-8258-4fcd-9b2d-78f41b0aa5d5", "includes": "related_companies,related_contacts"}
+  companies.list:
+    args: {"filter": {"email": {"type": "primary", "email": "info@piedpiper.eu"}, "ids": ["cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5", "f8a57a6f-dd1e-41a3-b8d3-428663f1d09e"], "term": "Acme", "updated_since": "2016-02-04T16:44:33+00:00", "tags": ["expo", "lead"], "vat_number": "BE 0899.623.035", "national_identification_number": "63326426", "status": "active"}, "page": {"size": 20, "number": 1}, "sort": [{"field": "name"}], "includes": "custom_fields"}
+  companies.tag:
+    args: {"id": "cadd94ba-a41e-4eb4-a46e-39a7f6f96070", "tags": ["prospect", "expo"]}
+  companies.untag:
+    args: {"id": "518d2e5e-99bc-4c66-8509-78e6820a1418", "tags": ["prospect", "expo"]}
+  companies.update:
+    args: {"id": "4784189d-610b-4488-b3a5-5f324f752417", "name": "Pied Piper", "business_type_id": "fd48d4a3-b9dc-4eac-8071-5889c9f21e5d", "vat_number": "BE0899623035", "national_identification_number": "63326426", "emails": [{"type": "primary", "email": "info@piedpiper.eu"}], "telephones": [{"type": "phone", "number": "092980615"}], "website": "http://example.com", "addresses": [{"type": "invoicing", "address": {"addressee": "Teamleader HQ", "line_1": "Dok Noord 3A 101", "postal_code": "9000", "city": "Ghent", "country": "BE", "area_level_two_id": "db232cf8-ad4a-024b-941f-15a7a74f0fd2"}}], "iban": "BE12123412341234", "bic": "BICBANK", "language": "en", "responsible_user_id": "0ea94804-401d-4dbd-a577-c2d60998f798", "remarks": "Met at expo", "tags": ["prospect", "expo"], "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "marketing_mails_consent": false, "preferred_currency": "EUR", "price_list_id": "5a37d173-78d3-05f3-b018-d51fadc1c5d2"}
+  companies.uploadLogo:
+    args: {"id": "4784189d-610b-4488-b3a5-5f324f752417", "image": "data:image/png;base64,0tyZUP4y8ObjsqZnRFhHANZY+Kc="}
+  contacts.create:
+    args: {"last_name": "Smith", "first_name": "John", "emails": [{"type": "primary", "email": "info@piedpiper.eu"}], "salutation": "Mr", "telephones": [{"type": "phone", "number": "092980615"}], "website": "http://example.com", "addresses": [{"type": "invoicing", "address": {"addressee": "Teamleader HQ", "line_1": "Dok Noord 3A 101", "postal_code": "9000", "city": "Ghent", "country": "BE", "area_level_two_id": "db232cf8-ad4a-024b-941f-15a7a74f0fd2"}}], "language": "en", "gender": "unknown", "birthdate": "1989-08-19", "iban": "BE12123412341234", "bic": "BICBANK", "national_identification_number": "01234567-X", "remarks": "Met at expo", "tags": ["prospect", "expo"], "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "marketing_mails_consent": false, "price_list_id": "5a37d173-78d3-05f3-b018-d51fadc1c5d2"}
+  contacts.delete:
+    args: {"id": "4e235f27-0af0-40e5-82f3-d32d0aa9edb3"}
+  contacts.get:
+    args: {"id": "cde0bc5f-8602-4e12-b5d3-f03436b54c0d"}
+  contacts.linkToCompany:
+    args: {"id": "75596038-b9c8-4a37-969d-61059e300a28", "company_id": "4da20f00-0628-4336-b885-aa90e580dd85", "position": "CEO", "decision_maker": true}
+  contacts.list:
+    args: {"filter": {"email": {"type": "primary", "email": "info@piedpiper.eu"}, "ids": ["cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5", "f8a57a6f-dd1e-41a3-b8d3-428663f1d09e"], "company_id": "cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5", "term": "James", "updated_since": "2016-02-04T16:44:33+00:00", "tags": ["expo", "prospect"], "status": "active"}, "page": {"size": 20, "number": 1}, "sort": [{"field": "added_at"}], "includes": "custom_fields"}
+  contacts.tag:
+    args: {"id": "cadd94ba-a41e-4eb4-a46e-39a7f6f96070", "tags": ["prospect", "expo"]}
+  contacts.unlinkFromCompany:
+    args: {"id": "b4b3160a-b55e-4033-bdae-25b6d22949b4", "company_id": "3f1c8650-4292-4187-bb02-4aa00bbe9632"}
+  contacts.untag:
+    args: {"id": "518d2e5e-99bc-4c66-8509-78e6820a1418", "tags": ["prospect", "expo"]}
+  contacts.update:
+    args: {"id": "76c9d03c-ec5c-4b21-9fc6-7ffee488b12d", "first_name": "John", "last_name": "Smith", "salutation": "Mr", "emails": [{"type": "primary", "email": "info@piedpiper.eu"}], "telephones": [{"type": "phone", "number": "092980615"}], "website": "http://example.com", "addresses": [{"type": "invoicing", "address": {"addressee": "Teamleader HQ", "line_1": "Dok Noord 3A 101", "postal_code": "9000", "city": "Ghent", "country": "BE", "area_level_two_id": "db232cf8-ad4a-024b-941f-15a7a74f0fd2"}}], "language": "en", "gender": "unknown", "birthdate": "1989-08-19", "iban": "BE12123412341234", "bic": "BICBANK", "national_identification_number": "19346758-T", "remarks": "Met at expo", "tags": ["prospect", "expo"], "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "marketing_mails_consent": false, "price_list_id": "5a37d173-78d3-05f3-b018-d51fadc1c5d2"}
+  contacts.updateCompanyLink:
+    args: {"id": "75596038-b9c8-4a37-969d-61059e300a28", "company_id": "4da20f00-0628-4336-b885-aa90e580dd85", "position": "CEO", "decision_maker": true}
+  contacts.uploadAvatar:
+    args: {"id": "76c9d03c-ec5c-4b21-9fc6-7ffee488b12d", "image": "data:image/png;base64,0tyZUP4y8ObjsqZnRFhHANZY+Kc="}
+  creditNotes.download:
+    args: {"id": "d885e5d5-bacb-4607-bde9-abc4a04a901b", "format": "pdf"}
+  creditNotes.get:
+    args: {"id": "27300f09-6250-4a23-8557-d84c52f99ecf"}
+  creditNotes.list:
+    args: {"filter": {"ids": ["3453e3c8-7ef6-598e-8f19-28f155e705fd"], "department_id": "080aac72-ff1a-4627-bfe3-146b6eee979c", "updated_since": "2016-02-04T16:44:33+00:00", "invoice_id": "60f03745-4289-4ae7-8c74-d797860bc887", "project_id": "082e6289-30c5-45ad-bcd0-190b02d21e81", "customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "credit_note_date_after": "2022-01-01", "credit_note_date_before": "2023-01-01"}, "page": {"size": 20, "number": 1}}
+  creditNotes.sendViaPeppol:
+    args: {"id": "018d5965-19fb-701a-af11-e80451931551"}
+  currencies.getExchangeRates:
+    args: {"base": "EUR"}
+  customFieldDefinitions.create:
+    args: {"label": "", "type": "single_line", "context": "contact"}
+  customFieldDefinitions.get:
+    args: {"id": "9c64570b-4ec1-4e03-9662-af904f78f7fa"}
+  customFieldDefinitions.list:
+    args: {"filter": {"ids": ["9c64570b-4ec1-4e03-9662-af904f78f7fa", "aa6d2560-63f9-4b2f-bf96-823dc7c34df7"]}, "page": {"size": 20, "number": 1}, "sort": [{"field": "label"}]}
+  dayOffTypes.create:
+    args: {"name": "day off type", "color": "#00B2B2", "date_validity": {"from": "2024-04-04", "until": "2025-05-05"}}
+  dayOffTypes.delete:
+    args: {"id": "1b7cece0-288c-0bbe-b916-5a315fbe9fe2"}
+  dayOffTypes.list:
+    args: {}
+  dayOffTypes.update:
+    args: {"id": "1b7cece0-288c-0bbe-b916-5a315fbe9fe2", "name": "day off type", "color": "#00B2B2", "date_validity": {"from": "2024-04-04", "until": "2025-05-05"}}
+  daysOff.deleteMany:
+    args: {"user_id": "f29abf48-337d-44b4-aad4-585f5277a456", "ids": ["0a481ce9-0d2a-0913-9439-0fd8b469b566", "5050789e-4385-02f6-bd3c-d051cc12f5cf"]}
+  daysOff.import:
+    args: {"user_id": "f29abf48-337d-44b4-aad4-585f5277a456", "leave_type_id": "0f517e20-2e76-4684-8d6c-3334f6d7148c", "days": [{"starts_at": "2024-02-01T08:00:00+00:00", "ends_at": "2024-02-01T18:00:00+00:00"}, {"date": "2024-02-02"}]}
+  dealPhases.create:
+    args: {"name": "Investigation", "deal_pipeline_id": "f350e48a-fbc3-0a79-e62a-53aa1ae86d44", "requires_attention_after": {"amount": 7, "unit": "days"}, "estimated_probability": 0.5, "follow_up_actions": ["create_event"]}
+  dealPhases.delete:
+    args: {"id": "f350e48a-fbc3-0a79-e62a-53aa1ae86d44", "new_phase_id": "29648aea-52f9-09f7-8e1e-cc5c08b4c742"}
+  dealPhases.list:
+    args: {"filter": {"ids": ["53a7e592-a136-4bae-ae15-517befd3d75d", "bb50af79-55cd-4be0-8306-e9626c70a90f"], "deal_pipeline_id": "53a7e592-a136-4bae-ae15-517befd3d75d"}, "page": {"size": 20, "number": 1}}
+  dealPhases.move:
+    args: {"id": "f350e48a-fbc3-0a79-e62a-53aa1ae86d44", "after_phase_id": "22364cbf-971e-022c-811b-a76c28000257"}
+  dealPhases.update:
+    args: {"id": "22364cbf-971e-022c-811b-a76c28000257", "requires_attention_after": {"amount": 7, "unit": "days"}, "name": "Preparation", "estimated_probability": 0.8, "follow_up_actions": ["create_event"]}
+  dealPipelines.create:
+    args: {"name": "Primary Pipeline"}
+  dealPipelines.delete:
+    args: {"id": "f350e48a-fbc3-0a79-e62a-53aa1ae86d44", "migrate_phases": [{"old_phase_id": "57785244-0d45-0f01-9c18-5ce1cb68e4c1", "new_phase_id": "29648aea-52f9-09f7-8e1e-cc5c08b4c742"}]}
+  dealPipelines.duplicate:
+    args: {"id": "f350e48a-fbc3-0a79-e62a-53aa1ae86d44"}
+  dealPipelines.list:
+    args: {"filter": {"ids": ["3453e3c8-7ef6-598e-8f19-28f155e705fd"], "status": ["open"], "term": "Sales"}, "page": {"size": 20, "number": 1}}
+  dealPipelines.markAsDefault:
+    args: {"id": "f350e48a-fbc3-0a79-e62a-53aa1ae86d44"}
+  dealPipelines.update:
+    args: {"id": "254dc5ee-f8de-0791-9e31-a4f7817e64d2", "name": "Main Pipeline"}
+  dealSources.list:
+    args: {"filter": {"ids": ["3453e3c8-7ef6-598e-8f19-28f155e705fd"], "term": "Website"}, "page": {"size": 20, "number": 1}, "sort": [{"field": "name", "order": "asc"}]}
+  deals.create:
+    args: {"lead": {"customer": {"type": "company", "id": "09e5d75f-f817-4872-9723-57fbb8ff710d"}, "contact_person_id": "b38ebb9b-6e46-4bf4-a1e2-af747d6b64ae"}, "title": "Interesting business deal", "summary": "Additional information", "source_id": "b38ebb9b-6e46-4bf4-a1e2-af747d6b64ae", "department_id": "6a6343fc-fdd8-4bc0-aa69-3a004c710e87", "responsible_user_id": "98b2863e-7b01-4232-82f5-ede1f0b9db22", "phase_id": "060687bb-a742-4882-a538-199a5e5feb60", "estimated_value": {"amount": 123.3, "currency": "EUR"}, "estimated_probability": 0.75, "estimated_closing_date": "2017-05-09", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "currency": {"code": "EUR", "exchange_rate": 1.1238}}
+  deals.delete:
+    args: {"id": "4e235f27-0af0-40e5-82f3-d32d0aa9edb3"}
+  deals.get:
+    args: {"id": "f6871b06-6513-4750-b5e6-ff3503b5a029"}
+  deals.list:
+    args: {"filter": {"ids": ["3453e3c8-7ef6-598e-8f19-28f155e705fd"], "term": "Interesting deal", "customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "phase_id": "1758e847-cc1f-04ce-bd17-5a852e8c01b4", "estimated_closing_date": "2018-02-11", "estimated_closing_date_from": "2020-01-01", "estimated_closing_date_until": "2020-01-31", "responsible_user_id": "98b2863e-7b01-4232-82f5-ede1f0b9db22", "updated_since": "2018-02-11T16:45:30+00:00", "created_before": "2018-02-11T16:45:30+00:00", "status": ["won"], "pipeline_ids": ["43094d5b-c1cd-53fe-98d5-848dcb9faafe"]}, "page": {"size": 20, "number": 1}, "sort": [{"field": "created_at", "order": "desc"}], "includes": "custom_fields,second_responsible_user"}
+  deals.lose:
+    args: {"id": "460df7b2-fe82-4c6c-b215-6d0a1bd3c742", "reason_id": "da4c902f-2ae5-4c1f-be6f-b50308aabc5c", "extra_info": "Not ready for a change, decision postponed"}
+  deals.move:
+    args: {"id": "e88131bf-50c4-49d3-8ae3-47e5d9626bf6", "phase_id": "8776abee-d856-43c6-b98d-9ffc912e8b0b"}
+  deals.update:
+    args: {"id": "65a35860-dcca-4850-9fd6-47ff08469e0c", "lead": {"customer": {"type": "contact", "id": "09e5d75f-f817-4872-9723-57fbb8ff710d"}, "contact_person_id": "b38ebb9b-6e46-4bf4-a1e2-af747d6b64ae"}, "title": "Interesting business deal", "summary": "Additional information", "source_id": "b38ebb9b-6e46-4bf4-a1e2-af747d6b64ae", "department_id": "6a6343fc-fdd8-4bc0-aa69-3a004c710e87", "responsible_user_id": "98b2863e-7b01-4232-82f5-ede1f0b9db22", "estimated_value": {"amount": 123.3, "currency": "EUR"}, "estimated_probability": 0.75, "estimated_closing_date": "2017-05-09", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "currency": {"code": "EUR", "exchange_rate": 1.1238}}
+  deals.win:
+    args: {"id": "e88131bf-50c4-49d3-8ae3-47e5d9626bf6"}
+  departments.get:
+    args: {"id": "92296ad0-2d61-4179-b174-9f354ca2157f"}
+  departments.list:
+    args: {"filter": {"ids": ["92296ad0-2d61-4179-b174-9f354ca2157f", "53635682-c382-4fbf-9fd9-9506ca4fbcdd"], "status": ["active"]}, "sort": [{"field": "default_department", "order": "asc"}]}
+  documentTemplates.list:
+    args: {"filter": {"department_id": "a344c251-2494-0013-b433-ccee8e8435e5", "document_type": "invoice", "status": ["active", "archived"]}}
+  emailTracking.create:
+    args: {"subject": {"type": "contact", "id": "36386b05-936e-4cc0-9523-bd20d797ebf5"}, "content": "<p>the contents of the received email</p>", "title": "an email subject", "attachments": ["4f4288b2-c21b-4dac-87f6-a97511309079"]}
+  emailTracking.list:
+    args: {"filter": {"subject": {"type": "contact", "id": "36386b05-936e-4cc0-9523-bd20d797ebf5"}}, "page": {"size": 20, "number": 1}}
+  events.cancel:
+    args: {"id": "b519491e-ca80-4efb-bb7b-3f08544936b0"}
+  events.create:
+    args: {"title": "Meeting with stakeholders", "activity_type_id": "b0a9ace5-fe82-4827-9d90-fc52f2c93050", "starts_at": "2016-02-04T16:00:00+00:00", "ends_at": "2016-02-04T18:00:00+00:00", "work_type_id": "b37e2bc7-dea0-4fda-88e9-c092fb65667d", "attendees": [{"type": "user", "id": "6ddd2666-65a0-497f-9f01-54c4343ec1a6"}], "links": [{"type": "company", "id": "c9258836-f9a5-40cb-aa2a-d55c22991b93"}]}
+  events.get:
+    args: {"id": "9a5a3984-abfc-40cd-a880-f97683c6a99c"}
+  events.list:
+    args: {"filter": {"ids": ["3453e3c8-7ef6-598e-8f19-28f155e705fd"], "user_id": "5309c8c9-e313-47b0-90ba-6850c3dc3e33", "activity_type_id": "edd94120-63e2-4b10-80ed-fdfcfaa0a515", "ends_after": "2017-01-01T00:00:00+00:00", "starts_before": "2018-01-01T00:00:00+00:00", "term": "coffee", "attendee": {"type": "contact", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "link": {"id": "eab232c6-49b2-4b7e-a977-5e1148dad471", "type": "contact"}, "task_id": "5309c8c9-e313-47b0-90ba-6850c3dc3e33", "done": false}, "page": {"size": 20, "number": 1}, "sort": [{"field": "starts_at", "order": "asc"}]}
+  events.update:
+    args: {"id": "f22fc69d-5d07-40cf-af46-015698a74b63", "title": "Meeting with stakeholders", "starts_at": "2016-02-04T16:00:00+00:00", "ends_at": "2016-02-04T18:00:00+00:00", "work_type_id": "b37e2bc7-dea0-4fda-88e9-c092fb65667d", "attendees": [{"type": "user", "id": "6ddd2666-65a0-497f-9f01-54c4343ec1a6"}], "links": [{"type": "company", "id": "c9258836-f9a5-40cb-aa2a-d55c22991b93"}]}
+  expenses.list:
+    args: {"filter": {"term": "Office supplies", "source_types": ["incomingInvoice"], "review_statuses": ["pending"], "bookkeeping_statuses": ["sent"], "payment_statuses": ["unknown"], "department_ids": ["509b56bc-bd58-5637-a16d-bc7f1eb4ebfb"], "supplier": {"type": "company", "id": "e697a1a0-2d61-5d50-a24d-79963cbf05d8"}, "document_date": {"operator": "is_empty", "value": "2026-01-15", "start": "2026-01-01", "end": "2026-01-31"}, "paid_at": {"operator": "is_empty", "value": "2026-01-15", "start": "2026-01-01", "end": "2026-01-31"}}, "page": {"size": 20, "number": 1}, "sort": [{"field": "document_date", "order": "asc"}]}
+  files.delete:
+    args: {"id": "4afb0a9c-91c6-49ed-a2e5-ce7c1e3a87fb"}
+  files.download:
+    args: {"id": "4afb0a9c-91c6-49ed-a2e5-ce7c1e3a87fb"}
+  files.get:
+    args: {"id": "6fac0bf0-e803-424e-af67-76863a3d7d16"}
+  files.list:
+    args: {"filter": {"subject": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}}, "page": {"size": 20, "number": 1}, "sort": [{"field": "updated_at", "order": "desc"}]}
+  files.upload:
+    args: {"name": "Important meeting note from August 2022.docx", "subject": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "folder": "My monthly notes"}
+  incomingCreditNotes.approve:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingCreditNotes.create:
+    args: {"title": "Office supplies", "currency": {"code": "EUR"}, "supplier_id": "cbf970f3-ad56-5d9f-80a3-70de96d8a658", "document_number": "INV-2026-0042", "invoice_date": "2026-01-15", "due_date": "2026-02-14", "total": {"tax_exclusive": {"amount": 0}, "tax_inclusive": {"amount": 0}}, "company_entity_id": "b372c654-d0c5-5783-a4f5-a23a41d48934", "file_id": "952746d8-1ed1-5307-83bb-60b481d4e1ab", "payment_reference": "+++090/9337/55493+++", "iban_number": "BE68539007547034"}
+  incomingCreditNotes.delete:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingCreditNotes.get:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingCreditNotes.listPayments:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingCreditNotes.markAsPendingReview:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingCreditNotes.refuse:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "refusal_reason_code": "INCORRECT_VAT_RATE"}
+  incomingCreditNotes.registerPayment:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "payment": {"amount": 123.3, "currency": "BAM"}, "paid_at": "2024-07-29T15:51:28.071Z", "payment_method_id": "1a9a358c-c171-54e3-a5d4-d06bbf6b9016", "remark": "Paid by bank transfer"}
+  incomingCreditNotes.removePayment:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "payment_id": "c9b08c23-0d24-5606-906c-2d7a727870f2"}
+  incomingCreditNotes.sendToBookkeeping:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingCreditNotes.update:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "title": "Office supplies", "supplier_id": "cbf970f3-ad56-5d9f-80a3-70de96d8a658", "document_number": "INV-2026-0042", "invoice_date": "2026-01-15", "due_date": "2026-02-14", "currency": {"code": "EUR"}, "total": {"tax_exclusive": {"amount": 0}, "tax_inclusive": {"amount": 0}}, "company_entity_id": "b372c654-d0c5-5783-a4f5-a23a41d48934", "file_id": "952746d8-1ed1-5307-83bb-60b481d4e1ab", "payment_reference": "+++090/9337/55493+++", "iban_number": "BE68539007547034"}
+  incomingCreditNotes.updatePayment:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "payment_id": "c9b08c23-0d24-5606-906c-2d7a727870f2", "payment": {"amount": 123.3, "currency": "BAM"}, "paid_at": "2024-07-29T15:51:28.071Z", "payment_method_id": "1a9a358c-c171-54e3-a5d4-d06bbf6b9016", "remark": "Paid by bank transfer"}
+  incomingInvoices.approve:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingInvoices.create:
+    args: {"title": "Office supplies", "currency": {"code": "EUR"}, "supplier_id": "cbf970f3-ad56-5d9f-80a3-70de96d8a658", "document_number": "INV-2026-0042", "invoice_date": "2026-01-15", "due_date": "2026-02-14", "total": {"tax_exclusive": {"amount": 0}, "tax_inclusive": {"amount": 0}}, "company_entity_id": "b372c654-d0c5-5783-a4f5-a23a41d48934", "file_id": "952746d8-1ed1-5307-83bb-60b481d4e1ab", "payment_reference": "+++090/9337/55493+++", "iban_number": "BE68539007547034"}
+  incomingInvoices.delete:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingInvoices.get:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingInvoices.listPayments:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingInvoices.markAsPendingReview:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingInvoices.refuse:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "refusal_reason_code": "INCORRECT_VAT_RATE"}
+  incomingInvoices.registerPayment:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "payment": {"amount": 123.3, "currency": "BAM"}, "paid_at": "2024-07-29T15:51:28.071Z", "payment_method_id": "1a9a358c-c171-54e3-a5d4-d06bbf6b9016", "remark": "Paid by bank transfer"}
+  incomingInvoices.removePayment:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "payment_id": "c9b08c23-0d24-5606-906c-2d7a727870f2"}
+  incomingInvoices.sendToBookkeeping:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  incomingInvoices.update:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "title": "Office supplies", "supplier_id": "cbf970f3-ad56-5d9f-80a3-70de96d8a658", "document_number": "INV-2026-0042", "invoice_date": "2026-01-15", "due_date": "2026-02-14", "currency": {"code": "EUR"}, "total": {"tax_exclusive": {"amount": 0}, "tax_inclusive": {"amount": 0}}, "company_entity_id": "b372c654-d0c5-5783-a4f5-a23a41d48934", "file_id": "952746d8-1ed1-5307-83bb-60b481d4e1ab", "payment_reference": "+++090/9337/55493+++", "iban_number": "BE68539007547034"}
+  incomingInvoices.updatePayment:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "payment_id": "c9b08c23-0d24-5606-906c-2d7a727870f2", "payment": {"amount": 123.3, "currency": "BAM"}, "paid_at": "2024-07-29T15:51:28.071Z", "payment_method_id": "1a9a358c-c171-54e3-a5d4-d06bbf6b9016", "remark": "Paid by bank transfer"}
+  invoices.book:
+    args: {"id": "7abb325c-e063-42a4-8fb4-1b730759645a", "on": "2016-02-04"}
+  invoices.copy:
+    args: {"id": "b7023c11-455e-4fa5-bb96-87f37dbc7d07"}
+  invoices.credit:
+    args: {"id": "d885e5d5-bacb-4607-bde9-abc4a04a901b", "credit_note_date": "2016-02-04"}
+  invoices.creditPartially:
+    args: {"id": "d885e5d5-bacb-4607-bde9-abc4a04a901b", "grouped_lines": [{"section": {"title": ""}, "line_items": [{"quantity": 3, "description": "An awesome product", "extended_description": "Some more information about this awesome product", "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "unit_price": {"amount": 123.3, "tax": "excluding"}, "tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585823", "withholding_tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585824", "discount": {"value": 10, "type": "percentage"}, "product_category_id": "e2314517-3cab-4aa9-8471-450e73449041", "product_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1"}]}], "credit_note_date": "2016-02-04", "discounts": [{"type": "percentage", "value": 15.5, "description": "winter promotion"}]}
+  invoices.delete:
+    args: {"id": "7517d21c-75c1-4b89-8956-0e67f46c8532"}
+  invoices.download:
+    args: {"id": "d885e5d5-bacb-4607-bde9-abc4a04a901b", "format": "pdf"}
+  invoices.draft:
+    args: {"invoicee": {"customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "for_attention_of": {"name": "Finance Dept."}}, "department_id": "cef01135-7e51-4f6f-a6eb-6e5e5a885ac7", "payment_term": {"type": "cash", "days": 0}, "grouped_lines": [{"section": {"title": "Hardware"}, "line_items": [{"quantity": 3, "description": "An awesome product", "extended_description": "Some more information about this awesome product", "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "unit_price": {"amount": 123.3, "tax": "excluding"}, "tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585823", "discount": {"value": 10, "type": "percentage"}, "product_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1", "withholding_tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585824", "product_category_id": "e2314517-3cab-4aa9-8471-450e73449041"}]}], "currency": {"code": "BAM", "exchange_rate": 1.1238}, "project_id": "624ca743-8998-4f8c-add1-c427bb022166", "purchase_order_number": "000023", "quotation_id": "0be7d809-ff5d-4702-9dc1-2afa9de71a43", "invoice_date": "2016-02-04", "discounts": [{"type": "percentage", "value": 15.5, "description": "winter promotion"}], "note": "Invoice comments", "invoice_content": "goods_and_services", "expected_payment_method": {"method": "credit_card", "reference": "AB1234"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "document_template_id": "179e1564-493b-4305-8c54-a34fc80920fc", "delivery_date": "2025-12-08"}
+  invoices.get:
+    args: {"id": "27300f09-6250-4a23-8557-d84c52f99ecf", "includes": "late_fees"}
+  invoices.list:
+    args: {"filter": {"ids": ["cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5", "f8a57a6f-dd1e-41a3-b8d3-428663f1d09e"], "term": "Interesting invoice", "invoice_number": "2017 / 5", "department_id": "af48fe9e-d44c-0eac-8813-8be051b10921", "deal_id": "4a219dae-7b80-4c79-97d2-bdadbab299ba", "project_id": "ba7d9731-c7d0-43d3-af95-fd7b3e818dbc", "subscription_id": "8631bbbf-bead-4f6e-a2ab-58ec9bbd997a", "status": ["draft", "outstanding", "matched"], "updated_since": "2016-02-04T16:44:33+00:00", "purchase_order_number": "000023", "payment_reference": "+++084/2613/66074+++", "invoice_date_after": "2020-01-01", "invoice_date_before": "2022-01-01", "customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}}, "page": {"size": 20, "number": 1}, "sort": [{"field": "invoice_number"}], "includes": "late_fees"}
+  invoices.registerPayment:
+    args: {"id": "7abb325c-e063-42a4-8fb4-1b730759645a", "payment": {"amount": 123.3, "currency": "EUR"}, "paid_at": "2016-03-03T16:44:33+00:00", "payment_method_id": "bb9589ec-6e08-0d5f-9b23-7be9b9c3ea2d"}
+  invoices.removePayments:
+    args: {"id": "d885e5d5-bacb-4607-bde9-abc4a04a901b"}
+  invoices.send:
+    args: {"id": "d885e5d5-bacb-4607-bde9-abc4a04a901b", "content": {"subject": "Invoice", "body": "Please find your invoice attached to this mail", "mail_template_id": "045cd6a9-7527-09c9-aa16-fd5ac7953e71"}, "recipients": {"to": [{"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "email": "info@teamleader.eu"}], "cc": [{"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "email": "info@teamleader.eu"}], "bcc": [{"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "email": "info@teamleader.eu"}]}, "attachments": ["e76d381a-f7ea-04d1-9a32-14aab27bc1e2"]}
+  invoices.sendViaPeppol:
+    args: {"id": "018d5965-19fb-701a-af11-e80451931551"}
+  invoices.update:
+    args: {"id": "b7023c11-455e-4fa5-bb96-87f37dbc7d07", "invoicee": {"customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "for_attention_of": {"name": "Finance Dept."}}, "payment_term": {"type": "cash", "days": 0}, "currency": {"code": "BAM", "exchange_rate": 1.1238}, "project_id": "624ca743-8998-4f8c-add1-c427bb022166", "purchase_order_number": "000023", "grouped_lines": [{"section": {"title": "Hardware"}, "line_items": [{"quantity": 3, "description": "An awesome product", "extended_description": "Some more information about this awesome product", "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "unit_price": {"amount": 123.3, "tax": "excluding"}, "tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585823", "discount": {"value": 10, "type": "percentage"}, "product_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1", "withholding_tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585824", "product_category_id": "e2314517-3cab-4aa9-8471-450e73449041"}]}], "invoice_date": "2016-02-04", "note": "Some comments about the invoice", "invoice_content": "goods_and_services", "discounts": [{"type": "percentage", "value": 15.5, "description": "winter promotion"}], "expected_payment_method": {"method": "credit_card", "reference": "AB1234"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "document_template_id": "179e1564-493b-4305-8c54-a34fc80920fc", "delivery_date": "2025-12-08"}
+  invoices.updateBooked:
+    args: {"id": "b7023c11-455e-4fa5-bb96-87f37dbc7d07", "invoicee": {"customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "for_attention_of": {"name": "Finance Dept."}}, "payment_term": {"type": "cash", "days": 0}, "project_id": "624ca743-8998-4f8c-add1-c427bb022166", "grouped_lines": [{"section": {"title": "Hardware"}, "line_items": [{"quantity": 3, "description": "An awesome product", "extended_description": "Some more information about this awesome product", "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "unit_price": {"amount": 123.3, "tax": "excluding"}, "tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585823", "discount": {"value": 10, "type": "percentage"}, "product_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1", "withholding_tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585824", "product_category_id": "e2314517-3cab-4aa9-8471-450e73449041"}]}], "invoice_date": "2016-02-04", "note": "Some comments about the invoice", "invoice_content": "goods_and_services", "expected_payment_method": {"method": "credit_card", "reference": "AB1234"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  legacyMilestones.close:
+    args: {"id": "67e80ad8-d14f-4510-a2bd-a4c6aa578c37"}
+  legacyMilestones.create:
+    args: {"project_id": "1c159f98-4b07-438a-9f42-fb4206b9530d", "due_on": "2018-01-01", "name": "Initial setup", "responsible_user_id": "e1240972-6cfc-4549-b49c-edda7568cc48", "starts_on": "2017-01-01", "billing_method": "time_and_materials", "budget": {"amount": 123.3, "currency": "EUR"}, "depends_on": "0488d792-ba9b-059f-bd57-bea75d3f4f4e", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  legacyMilestones.delete:
+    args: {"id": "67e80ad8-d14f-4510-a2bd-a4c6aa578c37"}
+  legacyMilestones.get:
+    args: {"id": "64349fa2-6ca2-4b19-82e6-d3258ceab2d8"}
+  legacyMilestones.list:
+    args: {"filter": {"ids": ["bbbfe0da-e692-4ee3-9d3d-0716808d6523", "722e1eb9-53d5-4b8c-9d17-154dcc65c610"], "project_id": "082e6289-30c5-45ad-bcd0-190b02d21e81", "due_before": "2017-01-01", "due_after": "2017-01-01", "term": "coffee"}, "page": {"size": 20, "number": 1}, "sort": [{"field": "starts_on"}]}
+  legacyMilestones.open:
+    args: {"id": "67e80ad8-d14f-4510-a2bd-a4c6aa578c37"}
+  legacyMilestones.update:
+    args: {"id": "67e80ad8-d14f-4510-a2bd-a4c6aa578c37", "starts_on": "2017-01-01", "due_on": "2018-01-01", "name": "Initial setup", "responsible_user_id": "e1240972-6cfc-4549-b49c-edda7568cc48", "depends_on": "0488d792-ba9b-059f-bd57-bea75d3f4f4e", "propagate_date_changes": false, "billing_method": "fixed_price", "price": {"amount": 1500, "currency": "EUR"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  legacyProjects.addParticipant:
+    args: {"id": "8dbfa9db-c53f-410c-97d3-755b19685809", "participant": {"type": "user", "id": "a1388f3d-6116-4792-ac1c-04657697539e"}, "role": "member"}
+  legacyProjects.close:
+    args: {"id": "01548b10-4932-4a18-8a89-005ad09db2c8"}
+  legacyProjects.create:
+    args: {"title": "New company website", "starts_on": "2016-02-04", "milestones": [{"starts_on": "2017-01-01", "due_on": "2018-01-01", "name": "Initial setup", "responsible_user_id": "e1240972-6cfc-4549-b49c-edda7568cc48"}], "participants": [{"participant": {"type": "user", "id": "e1240972-6cfc-4549-b49c-edda7568cc48"}, "role": "member"}], "purchase_order_number": "000023", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "customer": {"type": "contact", "id": "ebafa4c5-fa8a-4409-92e5-1b192243372f"}}
+  legacyProjects.delete:
+    args: {"id": "01548b10-4932-4a18-8a89-005ad09db2c8"}
+  legacyProjects.get:
+    args: {"id": "8a04371b-2ffb-407b-9b24-d5b5452009c7"}
+  legacyProjects.list:
+    args: {"filter": {"customer": {"type": "company", "id": "ebafa4c5-fa8a-4409-92e5-1b192243372f"}, "participant_id": "ed544eac-02e4-037b-8a1a-c8dd662bf621", "term": "coffee", "updated_since": "2020-06-04T16:44:33+00:00"}, "page": {"size": 20, "number": 1}, "sort": [{"field": "due_on"}]}
+  legacyProjects.reopen:
+    args: {"id": "01548b10-4932-4a18-8a89-005ad09db2c8"}
+  legacyProjects.update:
+    args: {"id": "dcc2e8ed-51be-4cb6-9c01-034aedac86fd", "title": "New company website", "description": "", "status": "active", "starts_on": "2016-02-04", "customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "budget": {"amount": 123.3, "currency": "EUR"}, "purchase_order_number": "000023", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  legacyProjects.updateParticipant:
+    args: {"id": "55fbe14f-7399-48e5-b4e0-64b7f5c50451", "role": "decision_maker", "participant": {"type": "user", "id": "5ccbc008-f65e-4192-836c-4d7e21f54052"}}
+  levelTwoAreas.list:
+    args: {"country": "BE", "language": "nl"}
+  lostReasons.list:
+    args: {"filter": {"ids": ["3453e3c8-7ef6-598e-8f19-28f155e705fd"]}, "page": {"size": 20, "number": 1}, "sort": [{"field": "name", "order": "asc"}]}
+  mailTemplates.list:
+    args: {"filter": {"department_id": "a344c251-2494-0013-b433-ccee8e8435e5", "type": "invoice"}}
+  meetings.complete:
+    args: {"id": "46156648-87c6-478d-8aa7-1dc3a00dacab"}
+  meetings.createReport:
+    args: {"id": "46156648-87c6-478d-8aa7-1dc3a00dacab", "attach_to": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "summary": "My meeting summary", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  meetings.delete:
+    args: {"id": "46156648-87c6-478d-8aa7-1dc3a00dacab"}
+  meetings.get:
+    args: {"id": "70af3fdd-b037-0936-ad1a-6d784dd44cf4", "includes": "tracked_time"}
+  meetings.list:
+    args: {"filter": {"ids": ["3453e3c8-7ef6-598e-8f19-28f155e705fd"], "employee_id": "f29abf48-337d-44b4-aad4-585f5277a456", "start_date": "2019-02-04", "end_date": "2019-02-04", "milestone_id": "f29abf48-337d-44b4-aad4-585f5277a456", "group_id": "f29abf48-337d-44b4-aad4-585f5277a456", "term": "funny joke HR meeting", "recurrence_id": "1dfccc8e-68d0-0b83-8d1b-5cf1b0d99ab1"}, "page": {"size": 20, "number": 1}, "sort": [{"field": "scheduled_at", "order": "asc"}], "includes": "tracked_time"}
+  meetings.schedule:
+    args: {"title": "My meeting", "starts_at": "2023-10-01T09:00:00+01:00", "ends_at": "2023-10-01T10:00:00+01:00", "attendees": [{"type": "user", "id": "6ddd2666-65a0-497f-9f01-54c4343ec1a6"}], "description": "My meeting description", "customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "location": {"type": "virtual"}, "project_id": "49b403be-a32e-0901-9b1c-25214f9027c6", "group_id": "0185968b-2c9e-73fd-9ce1-a12c0979783b", "milestone_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "deal_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "work_order_id": "531132ea-7c81-0843-9a11-5f43ff9c5491", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  meetings.update:
+    args: {"id": "00ed6266-a5bd-4aac-a292-2582017b6400", "title": "My meeting", "starts_at": "2023-10-01T09:00:00+01:00", "ends_at": "2023-10-01T10:00:00+01:00", "description": "My meeting description", "attendees": [{"type": "user", "id": "6ddd2666-65a0-497f-9f01-54c4343ec1a6"}], "customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "location": {"type": "virtual"}, "project_id": "49b403be-a32e-0901-9b1c-25214f9027c6", "group_id": "0185968b-2c9e-73fd-9ce1-a12c0979783b", "milestone_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "deal_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  migrate.getActivityTypeId:
+    args: {"type": "meeting"}
+  migrate.getId:
+    args: {"type": "contact", "id": 1}
+  migrate.getTaxRateId:
+    args: {"department_id": "6ad54ec6-ee2d-4500-afe6-0917c1aa7a38", "tax_rate": "21"}
+  notes.create:
+    args: {"subject": {"type": "contact", "id": "36386b05-936e-4cc0-9523-bd20d797ebf5"}, "content": "new note content", "notify": [{"type": "user", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}]}
+  notes.delete:
+    args: {"id": "36386b05-936e-4cc0-9523-bd20d797ebf5"}
+  notes.list:
+    args: {"filter": {"subject": {"type": "contact", "id": "36386b05-936e-4cc0-9523-bd20d797ebf5"}}, "page": {"size": 20, "number": 1}}
+  notes.update:
+    args: {"id": "36386b05-936e-4cc0-9523-bd20d797ebf5", "content": "new note content"}
+  orders.get:
+    args: {"id": "6fac0bf0-e803-424e-af67-76863a3d7d16", "includes": "custom_fields"}
+  orders.list:
+    args: {"filter": {"ids": ["31b9d864-da1d-060e-9811-f683896aeb11", "7c3c4edc-fd8d-0cc3-bd1e-9f3f9d7b7db2"]}, "page": {"size": 20, "number": 1}, "includes": "custom_fields"}
+  paymentMethods.list:
+    args: {"filter": {"ids": ["92296ad0-2d61-4179-b174-9f354ca2157f", "53635682-c382-4fbf-9fd9-9506ca4fbcdd"], "status": ["active"]}, "page": {"size": 20, "number": 1}}
+  paymentTerms.list:
+    args: {}
+  plannableItems.get:
+    args: {"id": "018d79a1-2b99-7fbd-b323-500b01305371"}
+  plannableItems.list:
+    args: {"filter": {"ids": ["018d79a1-2b99-7fbd-b323-500b01305371"]}}
+  priceLists.list:
+    args: {"filter": {"ids": ["5a37d173-78d3-05f3-b018-d51fadc1c5d2", "97233974-7c29-05f5-a51d-fbe3238e6157"]}}
+  productCategories.list:
+    args: {"filter": {"department_id": "080aac72-ff1a-4627-bfe3-146b6eee979c"}}
+  products.create:
+    args: {"name": "cookies", "code": "COOK-DARKCHOC-42", "description": "Monthly office supplies", "purchase_price": {"amount": 123.3, "currency": "BAM"}, "selling_price": {"amount": 123.3, "currency": "BAM"}, "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "price_list_prices": [{"price_list_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1", "price": {"amount": 100, "currency": "EUR"}}], "stock": {"amount": 123}, "configuration": {"stock_threshold": {"minimum": 4, "action": "notify"}}, "department_id": "af48fe9e-d44c-0eac-8813-8be051b10921", "product_category_id": "624ca743-8998-4f8c-add1-c427bb022166", "tax_rate_id": "23097774-e51e-0371-9b42-98ef8ca8bbb6", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  products.delete:
+    args: {"id": "71e91f91-b222-033f-8c7e-59bcc1521e3d"}
+  products.get:
+    args: {"id": "f8ae61ec-62f3-0538-b028-185c4a5f217f", "includes": "suppliers"}
+  products.list:
+    args: {"filter": {"ids": ["bbbfe0da-e692-4ee3-9d3d-0716808d6523", "722e1eb9-53d5-4b8c-9d17-154dcc65c610"], "term": "cookies", "updated_since": "2019-02-05T16:44:33+00:00"}, "page": {"size": 20, "number": 1}}
+  products.update:
+    args: {"id": "71e91f91-b222-033f-8c7e-59bcc1521e3d", "name": "Hosting", "code": "c0d32", "purchase_price": {"amount": 123.3, "currency": "EUR"}, "description": "Product used for hosting web solutions", "selling_price": {"amount": 123.3, "currency": "EUR"}, "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "price_list_prices": [{"price_list_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1", "price": {"amount": 100, "currency": "EUR"}}], "stock": {"amount": 123}, "configuration": {"stock_threshold": {"minimum": 4, "action": "notify"}}, "department_id": "af48fe9e-d44c-0eac-8813-8be051b10921", "product_category_id": "624ca743-8998-4f8c-add1-c427bb022166", "tax_rate_id": "23097774-e51e-0371-9b42-98ef8ca8bbb6", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  projectExternalParties.addToProject:
+    args: {"project_id": "48ef99b9-4a20-4071-888d-0927f45c03d5", "customer": {"type": "contact", "id": "adfec6b9-a8d7-403d-bde3-093ad50d74c2"}, "function": "Sales representative", "sub_function": "Teamleader Focus Sales FR"}
+  projectExternalParties.delete:
+    args: {"id": "48ef99b9-4a20-4071-888d-0927f45c03d5"}
+  projectExternalParties.update:
+    args: {"id": "48ef99b9-4a20-4071-888d-0927f45c03d5", "customer": {"type": "contact", "id": "adfec6b9-a8d7-403d-bde3-093ad50d74c2"}, "function": "Sales representative", "sub_function": null}
+  projectGroups.assign:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}}
+  projectGroups.create:
+    args: {"project_id": "49b403be-a32e-0901-9b1c-25214f9027c6", "title": "My project group", "description": "Some long-winded description", "color": "#00B2B2", "fixed_price": {"amount": 123.3, "currency": "EUR"}, "external_budget": {"amount": 123.3, "currency": "EUR"}, "internal_budget": {"amount": 123.3, "currency": "EUR"}, "start_date": "2023-01-18", "end_date": "2023-03-22", "assignees": [{"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}]}
+  projectGroups.delete:
+    args: {"id": "01866e6f-f264-7fe5-8b7c-a3f739fa292c", "delete_strategy": "ungroup_tasks_and_materials"}
+  projectGroups.duplicate:
+    args: {"origin_id": "0186a6b5-2fdc-749a-983a-c4a1303546d7"}
+  projectGroups.get:
+    args: {"id": "cfe2666c-b0f4-4e85-8d6f-9e1284706d0a"}
+  projectGroups.list:
+    args: {"filter": {"ids": ["0185a0af-97a6-7f44-8aec-254d8daf72f3", "0185a0c3-b791-7629-8361-d60f3c0d7ce2"], "project_id": "01859b27-1525-7372-bd40-26a6363c8bfe"}, "page": {"size": 20, "number": 1}}
+  projectGroups.unassign:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}}
+  projectGroups.update:
+    args: {"id": "e8478f2c-05a1-4e69-b3c4-e08507640f01", "title": "My updated group", "description": "I updated this group because I felt like it", "color": "#00B2B2", "billing_method": {"value": "time_and_materials", "update_strategy": "none"}, "fixed_price": {"amount": 123.3, "currency": "EUR"}, "external_budget": {"amount": 123.3, "currency": "EUR"}, "internal_budget": {"amount": 123.3, "currency": "EUR"}, "start_date": "2023-01-18", "end_date": "2023-03-22"}
+  projectLines.addToGroup:
+    args: {"line_id": "a14a464d-320a-49bb-b6ee-b510c7f4f66c", "group_id": "0daf76e6-5141-4fb0-866f-01916a873a38"}
+  projectLines.list:
+    args: {"project_id": "49b403be-a32e-0901-9b1c-25214f9027c6", "filter": {"types": ["nextgenTask", "nextgenMaterial", "nextgenProjectGroup"], "assignees": [{"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}]}}
+  projectLines.removeFromGroup:
+    args: {"line_id": "a14a464d-320a-49bb-b6ee-b510c7f4f66c"}
+  projectMaterials.assign:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}}
+  projectMaterials.create:
+    args: {"project_id": "49b403be-a32e-0901-9b1c-25214f9027c6", "title": "Some material", "group_id": "0185968b-2c9e-73fd-9ce1-a12c0979783b", "after_id": "8ba797aa-107d-4934-9511-2a043bf3f766", "description": "Protects metal from rust and corrosion, penetrates stuck parts, displaces moisture and lubricates almost anything.", "billing_method": "unit_price", "unit_price": {"amount": 123.3, "currency": "EUR"}, "unit_cost": {"amount": 123.3, "currency": "EUR"}, "unit_id": "69cbfbf2-fefe-4f03-9269-3ddc79117f4d", "fixed_price": {"amount": 123.3, "currency": "EUR"}, "external_budget": {"amount": 123.3, "currency": "EUR"}, "internal_budget": {"amount": 123.3, "currency": "EUR"}, "start_date": "2023-01-18", "end_date": "2023-03-22", "product_id": "1c5cf7a1-7248-469c-9dcd-9f0581321ec2", "assignees": [{"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}]}
+  projectMaterials.delete:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6"}
+  projectMaterials.duplicate:
+    args: {"origin_id": "0186a74b-b640-7458-9717-7c84356b26fd"}
+  projectMaterials.get:
+    args: {"id": "ff19a113-50ba-4afc-9fff-2e5c5c5a5485"}
+  projectMaterials.list:
+    args: {"filter": {"ids": ["46156648-87c6-478d-8aa7-1dc3a00dacab", "46156648-87c6-478d-8aa7-1dc3a00daca4"]}, "page": {"size": 20, "number": 1}}
+  projectMaterials.unassign:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}}
+  projectMaterials.update:
+    args: {"id": "ff19a113-50ba-4afc-9fff-2e5c5c5a5485", "title": "WD-40® Multi-Use Product Industrial Size", "description": "Protects metal from rust and corrosion, penetrates stuck parts, displaces moisture and lubricates almost anything.", "status": "on_hold", "billing_method": "unit_price", "unit_price": {"amount": 123.3, "currency": "EUR"}, "unit_cost": {"amount": 123.3, "currency": "EUR"}, "fixed_price": {"amount": 123.3, "currency": "EUR"}, "external_budget": {"amount": 123.3, "currency": "EUR"}, "internal_budget": {"amount": 123.3, "currency": "EUR"}, "start_date": "2023-01-18", "end_date": "2023-03-22", "product_id": "1c5cf7a1-7248-469c-9dcd-9f0581321ec2"}
+  projectTasks.assign:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}}
+  projectTasks.create:
+    args: {"project_id": "49b403be-a32e-0901-9b1c-25214f9027c6", "title": "My task", "group_id": "0185968b-2c9e-73fd-9ce1-a12c0979783b", "work_type_id": "0f517e20-2e76-4684-8d6c-3334f6d7148c", "task_type_id": "0f517e20-2e76-4684-8d6c-3334f6d7148c", "description": "But nothing is any good without you cause baby you are my centerpiece", "billing_method": "fixed_price", "fixed_price": {"amount": 123.3, "currency": "EUR"}, "external_budget": {"amount": 123.3, "currency": "EUR"}, "internal_budget": {"amount": 123.3, "currency": "EUR"}, "custom_rate": {"amount": 123.3, "currency": "EUR"}, "start_date": "2023-01-18", "end_date": "2023-03-22", "time_estimated": {"value": 480, "unit": "minutes"}, "assignees": [{"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}]}
+  projectTasks.delete:
+    args: {"id": "ff19a113-50ba-4afc-9fff-2e5c5c5a5485", "delete_strategy": "unlink_time_tracking"}
+  projectTasks.duplicate:
+    args: {"origin_id": "0186a6b5-32d9-73d4-a416-d9f86cba567d"}
+  projectTasks.get:
+    args: {"id": "ff19a113-50ba-4afc-9fff-2e5c5c5a5485"}
+  projectTasks.list:
+    args: {"filter": {"ids": ["46156648-87c6-478d-8aa7-1dc3a00dacab", "46156648-87c6-478d-8aa7-1dc3a00daca4"]}, "page": {"size": 20, "number": 1}}
+  projectTasks.unassign:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}}
+  projectTasks.update:
+    args: {"id": "ff19a113-50ba-4afc-9fff-2e5c5c5a5485", "work_type_id": "0f517e20-2e76-4684-8d6c-3334f6d7148c", "task_type_id": "0f517e20-2e76-4684-8d6c-3334f6d7148c", "status": "on_hold", "title": "Write API documentation", "description": "But nothing is any good without you cause baby you are my centerpiece", "billing_method": "fixed_price", "fixed_price": {"amount": 123.3, "currency": "EUR"}, "external_budget": {"amount": 123.3, "currency": "EUR"}, "internal_budget": {"amount": 123.3, "currency": "EUR"}, "custom_rate": {"amount": 123.3, "currency": "EUR"}, "start_date": "2023-01-18", "end_date": "2023-03-22", "time_estimated": {"value": 480, "unit": "minutes"}}
+  projects.addCustomer:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "customer": {"type": "contact", "id": "03148b5d-4cb0-4750-a3f2-8697cf8bce10"}}
+  projects.addDeal:
+    args: {"id": "d27909aa-fc0e-4ed4-acec-fcbffda5111b", "deal_id": "8385b072-587f-4ebf-a32b-5f48baea1b1c"}
+  projects.addOwner:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "user_id": "66abace2-62af-0836-a927-fe3f44b9b47b"}
+  projects.addQuotation:
+    args: {"id": "d27909aa-fc0e-4ed4-acec-fcbffda5111b", "quotation_id": "8385b072-587f-4ebf-a32b-5f48baea1b1c"}
+  projects.assign:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}}
+  projects.close:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "closing_strategy": "mark_tasks_and_materials_as_done"}
+  projects.create:
+    args: {"title": "My cool new project", "description": "My project description", "owner_ids": ["47e7e4a2-607d-465b-a121-7bdc9c64ade7", "d8ebc8a5-800f-4714-97bb-3947a7ec274d"], "time_budget": {"value": 43200, "unit": "minutes"}, "external_budget": {"amount": 123.3, "currency": "EUR"}, "internal_budget": {"amount": 123.3, "currency": "EUR"}, "fixed_price": {"amount": 123.3, "currency": "EUR"}, "start_date": "2022-02-23", "end_date": "2022-02-28", "purchase_order_number": "000023", "company_entity_id": "0d0dec5a-7096-4009-be37-07eab117db07", "color": "#00B2B2", "customers": [{"type": "company", "id": "9cb3e568-3931-4b8f-8db8-5a002e8cf253"}], "assignees": [{"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}], "deal_ids": ["3709b7e9-7722-4d2d-a663-b480789bafe4", "39fb2767-90e0-4fe4-9bac-a244bee6552c"], "quotation_ids": ["e8e8e969-2054-49ee-81d1-47453de2aebb", "fc41c04f-1841-4238-a31b-42c48c57713e"], "initial_time_tracked": {"value": 43200, "unit": "minutes"}, "initial_price": {"amount": 123.3, "currency": "EUR"}, "initial_cost": {"amount": 123.3, "currency": "EUR"}, "initial_amount_billed": {"amount": 123.3, "currency": "EUR"}, "initial_amount_paid": {"amount": 123.3, "currency": "EUR"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  projects.delete:
+    args: {"id": "81df9996-6d2c-4844-86d6-202c08d2837e", "delete_strategy": "unlink_tasks_and_time_trackings"}
+  projects.duplicate:
+    args: {"id": "81df9996-6d2c-4844-86d6-202c08d2837e", "title": "Copy of my project"}
+  projects.get:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "includes": "legacy_project"}
+  projects.list:
+    args: {"filter": {"ids": ["46156648-87c6-478d-8aa7-1dc3a00dacab", "46156648-87c6-478d-8aa7-1dc3a00daca4"], "status": "open", "quotation_ids": ["132c7189-6e49-420c-889c-23267ce70660", "cd740bde-d317-4c97-bec0-76bfad903a1e"], "deal_ids": ["7ea73287-9f87-4b2b-b6f8-866b12b7364a", "68f8bb28-e5d0-4ee2-b269-1dbeeda5bdcc"], "term": "Interesting project", "customers": [{"type": "contact", "id": "1106f231-0464-41b7-8b0b-19451af81afe"}], "created_at": {"operator": "between", "start": "2022-02-01", "end": "2022-02-28"}, "updated_at": {"operator": "after", "value": "2022-03-01"}}, "page": {"size": 20, "number": 1}, "sort": [{"field": "amount_billed"}], "includes": "legacy_project,custom_fields"}
+  projects.removeCustomer:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "customer": {"type": "contact", "id": "03148b5d-4cb0-4750-a3f2-8697cf8bce10"}}
+  projects.removeDeal:
+    args: {"id": "d27909aa-fc0e-4ed4-acec-fcbffda5111b", "deal_id": "8385b072-587f-4ebf-a32b-5f48baea1b1c"}
+  projects.removeOwner:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "user_id": "66abace2-62af-0836-a927-fe3f44b9b47b"}
+  projects.removeQuotation:
+    args: {"id": "d27909aa-fc0e-4ed4-acec-fcbffda5111b", "quotation_id": "8385b072-587f-4ebf-a32b-5f48baea1b1c"}
+  projects.reopen:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6"}
+  projects.unassign:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}}
+  projects.update:
+    args: {"id": "0184f276-811b-716d-8b79-17628c9573c6", "title": "A different project title", "description": "Another description", "time_budget": {"value": 60, "unit": "minutes"}, "billing_method": {"value": "time_and_materials", "update_strategy": "none"}, "external_budget": {"amount": 123.3, "currency": "EUR"}, "internal_budget": {"amount": 123.3, "currency": "EUR"}, "fixed_price": {"amount": 123.3, "currency": "EUR"}, "start_date": "2022-02-23", "end_date": "2022-02-28", "purchase_order_number": "000023", "company_entity_id": "0d0dec5a-7096-4009-be37-07eab117db07", "color": "#00B2B2", "initial_time_tracked": {"value": 43200, "unit": "minutes"}, "initial_price": {"amount": 123.3, "currency": "EUR"}, "initial_cost": {"amount": 123.3, "currency": "EUR"}, "initial_amount_billed": {"amount": 123.3, "currency": "EUR"}, "initial_amount_paid": {"amount": 123.3, "currency": "EUR"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  quotations.accept:
+    args: {"id": "e7a3fe2b-2c75-480f-87b9-121816b5257b"}
+  quotations.create:
+    args: {"deal_id": "cef01135-7e51-4f6f-a6eb-6e5e5a885ac8", "currency": {"code": "EUR", "exchange_rate": 1.1238}, "grouped_lines": [{"section": {"title": ""}, "line_items": [{"quantity": 3, "description": "An awesome product", "extended_description": "Some more information about this awesome product", "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "unit_price": {"amount": 123.3, "tax": "excluding"}, "tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585823", "discount": {"value": 10, "type": "percentage"}, "product_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1", "purchase_price": {"amount": 123.3, "currency": "EUR"}, "periodicity": {"unit": "week", "period": 2}}]}], "discounts": [{"type": "percentage", "value": 15.5, "description": "winter promotion"}], "text": "Quotation text", "document_template_id": "179e1564-493b-4305-8c54-a34fc80920fc", "expiry": {"expires_after": "2023-04-05", "action_after_expiry": "lock"}}
+  quotations.delete:
+    args: {"id": "4e235f27-0af0-40e5-82f3-d32d0aa9edb3"}
+  quotations.download:
+    args: {"id": "d885e5d5-bacb-4607-bde9-abc4a04a901b", "format": "pdf"}
+  quotations.get:
+    args: {"id": "e7a3fe2b-2c75-480f-87b9-121816b5257b"}
+  quotations.list:
+    args: {"filter": {"ids": ["5b16f6ee-e302-0079-901b-50c26c4a55b1", "2700006a-b351-070b-b311-fb45ed99abe2"]}, "page": {"size": 20, "number": 1}}
+  quotations.send:
+    args: {"quotations": ["023a4609-eda4-006c-8d2c-314539ec5d85", "b42635b7-ccd3-0bfc-9628-e90940694845"], "recipients": {"to": [{"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "email_address": "info@teamleader.eu"}], "cc": [{"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "email_address": "info@teamleader.eu"}], "bcc": [{"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "email_address": "info@teamleader.eu"}]}, "subject": "An offer you cannot refuse", "content": "Sign your offer here #LINK", "language": "en", "from": {"sender": {"type": "user", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "email_address": "info@teamleader.eu"}, "attachments": ["e76d381a-f7ea-04d1-9a32-14aab27bc1e2"]}
+  quotations.update:
+    args: {"id": "5b16f6ee-e302-0079-901b-50c26c4a55b1", "currency": {"code": "EUR", "exchange_rate": 1.1238}, "grouped_lines": [{"section": {"title": ""}, "line_items": [{"quantity": 3, "description": "An awesome product", "extended_description": "Some more information about this awesome product", "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "unit_price": {"amount": 123.3, "tax": "excluding"}, "tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585823", "discount": {"value": 10, "type": "percentage"}, "product_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1", "purchase_price": {"amount": 123.3, "currency": "EUR"}, "periodicity": {"unit": "week", "period": 2}}]}], "discounts": [{"type": "percentage", "value": 15.5, "description": "winter promotion"}], "text": "Quotation text", "document_template_id": "179e1564-493b-4305-8c54-a34fc80920fc", "expiry": {"expires_after": "2023-04-05", "action_after_expiry": "lock"}}
+  receipts.approve:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  receipts.create:
+    args: {"title": "Office supplies", "currency": {"code": "EUR"}, "supplier_id": "cbf970f3-ad56-5d9f-80a3-70de96d8a658", "document_number": "INV-2026-0042", "receipt_date": "2026-01-15", "total": {"tax_inclusive": {"amount": 0}}, "company_entity_id": "b372c654-d0c5-5783-a4f5-a23a41d48934", "file_id": "952746d8-1ed1-5307-83bb-60b481d4e1ab"}
+  receipts.delete:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  receipts.get:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  receipts.listPayments:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  receipts.markAsPendingReview:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  receipts.refuse:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  receipts.registerPayment:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "payment": {"amount": 123.3, "currency": "BAM"}, "paid_at": "2024-07-29T15:51:28.071Z", "payment_method_id": "1a9a358c-c171-54e3-a5d4-d06bbf6b9016", "remark": "Paid by bank transfer"}
+  receipts.removePayment:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "payment_id": "c9b08c23-0d24-5606-906c-2d7a727870f2"}
+  receipts.sendToBookkeeping:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9"}
+  receipts.update:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "title": "Office supplies", "supplier_id": "cbf970f3-ad56-5d9f-80a3-70de96d8a658", "document_number": "INV-2026-0042", "receipt_date": "2026-01-15", "currency": {"code": "EUR"}, "total": {"tax_inclusive": {"amount": 0}}, "company_entity_id": "b372c654-d0c5-5783-a4f5-a23a41d48934", "file_id": "952746d8-1ed1-5307-83bb-60b481d4e1ab"}
+  receipts.updatePayment:
+    args: {"id": "c5222f04-fe6f-5dd4-899c-04c36042f5d9", "payment_id": "c9b08c23-0d24-5606-906c-2d7a727870f2", "payment": {"amount": 123.3, "currency": "BAM"}, "paid_at": "2024-07-29T15:51:28.071Z", "payment_method_id": "1a9a358c-c171-54e3-a5d4-d06bbf6b9016", "remark": "Paid by bank transfer"}
+  reservations.create:
+    args: {"plannable_item_id": "46156648-87c6-478d-8aa7-1dc3a00dacab", "date": "2024-01-12", "duration": {"value": 60, "unit": "minutes"}, "assignee": {"type": "user", "id": "b38ebb9b-6e46-4bf4-a1e2-af747d6b64ae"}}
+  reservations.delete:
+    args: {"id": "019a3012-c800-7109-ae63-0ab5bcd3b484"}
+  reservations.list:
+    args: {"filter": {"plannable_item_ids": ["46156648-87c6-478d-8aa7-1dc3a00dacab"]}}
+  reservations.update:
+    args: {"id": "019a3012-c800-7109-ae63-0ab5bcd3b484", "date": "2024-01-01", "duration": {"value": 120, "unit": "minutes"}}
+  subscriptions.create:
+    args: {"invoicee": {"customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "for_attention_of": {"name": "Finance Dept."}}, "department_id": "6a6343fc-fdd8-4bc0-aa69-3a004c710e87", "starts_on": "2022-04-26", "billing_cycle": {"periodicity": {"unit": "week", "period": 2}, "days_in_advance": 7}, "title": "Subscription for cookies", "grouped_lines": [{"section": {"title": "Hardware"}, "line_items": [{"quantity": 3, "description": "An awesome product", "extended_description": "Some more information about this awesome product", "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "unit_price": {"amount": 123.3, "tax": "excluding"}, "tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585823", "discount": {"value": 10, "type": "percentage"}, "product_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1", "withholding_tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585824", "product_category_id": "e2314517-3cab-4aa9-8471-450e73449041"}]}], "payment_term": {"type": "cash", "days": 0}, "invoice_generation": {"action": "draft", "payment_method": "direct_debit"}, "ends_on": "2022-05-26", "deal_id": "cef01135-7e51-4f6f-a6eb-6e5e5a885ac8", "project_id": "ebafa4c5-fa8a-4409-92e5-1b192243372f", "note": "Subscription comments", "invoice_content": "goods_and_services", "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "document_template_id": "179e1564-493b-4305-8c54-a34fc80920fc", "purchase_order_number": "000023", "delivery_information": {"type": "set_days_after_invoice_date", "number_of_days_after_invoice_date": 5}}
+  subscriptions.deactivate:
+    args: {"id": "46156648-87c6-478d-8aa7-1dc3a00dacab"}
+  subscriptions.get:
+    args: {"id": "e2314517-3cab-4aa9-8471-450e73449041"}
+  subscriptions.list:
+    args: {"filter": {"ids": ["46156648-87c6-478d-8aa7-1dc3a00dacab", "46156648-87c6-478d-8aa7-1dc3a00daca4"], "invoice_id": "60f03745-4289-4ae7-8c74-d797860bc887", "deal_id": "fddf42f9-bda1-0c49-a22b-0bf147cd1e3f", "department_id": "af48fe9e-d44c-0eac-8813-8be051b10921", "customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "status": ["active", "deactivated"]}, "page": {"size": 20, "number": 1}, "sort": [{"field": "title"}]}
+  subscriptions.update:
+    args: {"id": "5b16f6ee-e302-0079-901b-50c26c4a55b1", "starts_on": "2022-04-26", "billing_cycle": {"periodicity": {"unit": "week", "period": 2}, "days_in_advance": 7}, "ends_on": "2022-05-26", "title": "Subscription for cookies", "invoicee": {"customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "for_attention_of": {"name": "Finance Dept."}}, "department_id": "6a6343fc-fdd8-4bc0-aa69-3a004c710e87", "payment_term": {"type": "cash", "days": 0}, "project_id": "cef01135-7e51-4f6f-a6eb-6e5e5a885ac8", "deal_id": "f6871b06-6513-4750-b5e6-ff3503b5a029", "note": "Subscription comments", "invoice_content": "goods_and_services", "grouped_lines": [{"section": {"title": "Hardware"}, "line_items": [{"quantity": 3, "description": "An awesome product", "extended_description": "Some more information about this awesome product", "unit_of_measure_id": "f79d3e04-b8dc-0637-8f18-ca7c8fc63b71", "unit_price": {"amount": 123.3, "tax": "excluding"}, "tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585823", "discount": {"value": 10, "type": "percentage"}, "product_id": "d905ff57-e866-0f59-9d1e-1fd4538bfae1", "withholding_tax_rate_id": "c0c03f1e-77e3-402c-a713-30ea1c585824", "product_category_id": "e2314517-3cab-4aa9-8471-450e73449041"}]}], "invoice_generation": {"action": "draft", "payment_method": "direct_debit"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "document_template_id": "179e1564-493b-4305-8c54-a34fc80920fc", "purchase_order_number": "000023", "delivery_information": {"type": "set_days_after_invoice_date", "number_of_days_after_invoice_date": 5}}
+  tags.list:
+    args: {"page": {"size": 20, "number": 1}, "sort": [{"field": "tag", "order": "asc"}]}
+  tasks.complete:
+    args: {"id": "46156648-87c6-478d-8aa7-1dc3a00dacab"}
+  tasks.create:
+    args: {"title": "Office supplies", "due_on": "2016-02-04", "work_type_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "description": "Monthly office supplies", "milestone_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "project_id": "0185aa33-603c-7fd5-bf0d-5bd83d503b96", "deal_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "ticket_id": "8607faa8-3d2e-0a66-a71e-e69f447a2ed1", "estimated_duration": {"unit": "min", "value": 60}, "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}, "customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  tasks.delete:
+    args: {"id": "5f0afd8a-8a40-48a4-bbe6-7d0e9c61bb6d"}
+  tasks.get:
+    args: {"id": "6fac0bf0-e803-424e-af67-76863a3d7d16"}
+  tasks.list:
+    args: {"filter": {"ids": ["6fac0bf0-e803-424e-af67-76863a3d7d16", "0193a1c4-5d2e-7b8f-9a01-3c4d5e6f7a8b"], "user_id": "f29abf48-337d-44b4-aad4-585f5277a456", "milestone_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "completed": true, "scheduled": true, "due_by": "2019-02-04", "due_from": "2019-10-20", "term": "website design", "customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}}, "page": {"size": 20, "number": 1}, "sort": [{"field": "due_on", "order": "asc"}]}
+  tasks.reopen:
+    args: {"id": "46156648-87c6-478d-8aa7-1dc3a00dacab"}
+  tasks.schedule:
+    args: {"id": "7c70c54e-6e50-4e6a-b5fd-80234eb535cf", "starts_at": "2016-02-04T16:00:00+00:00", "ends_at": "2016-02-04T18:00:00+00:00", "assignee_id": "98b2863e-7b01-4232-82f5-ede1f0b9db22"}
+  tasks.update:
+    args: {"id": "00ed6266-a5bd-4aac-a292-2582017b6400", "title": "Office supplies", "description": "Monthly office supplies", "due_on": "2016-02-04", "work_type_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "milestone_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "project_id": "0185aa33-603c-7fd5-bf0d-5bd83d503b96", "deal_id": "32665afd-1818-0ed3-9e18-a603a3a21b95", "ticket_id": "8607faa8-3d2e-0a66-a71e-e69f447a2ed1", "estimated_duration": {"unit": "min", "value": 60}, "assignee": {"type": "user", "id": "66abace2-62af-0836-a927-fe3f44b9b47b"}, "customer": {"type": "contact", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}]}
+  taxRates.list:
+    args: {"filter": {"department_id": "080aac72-ff1a-4627-bfe3-146b6eee979c"}, "page": {"size": 20, "number": 1}, "sort": [{"field": "department_id", "order": "asc"}], "includes": "pagination"}
+  teams.list:
+    args: {"filter": {"ids": ["92296ad0-2d61-4179-b174-9f354ca2157f", "53635682-c382-4fbf-9fd9-9506ca4fbcdd"], "term": "Designers", "team_lead_id": "6a9106c3-ed2a-46a2-a919-eb3d41165dd2"}, "sort": [{"field": "name"}]}
+  ticketStatus.list:
+    args: {"filter": {"ids": ["46156648-87c6-478d-8aa7-1dc3a00dacab", "46156648-87c6-478d-8aa7-1dc3a00daca4"]}}
+  tickets.addInternalMessage:
+    args: {"id": "f29abf48-337d-44b4-aad4-585f5277a456", "body": "<p>Hello world</p>", "ticket_status_id": "46156648-87c6-478d-8aa7-1dc3a00dacab", "attachments": ["4f4288b2-c21b-4dac-87f6-a97511309079"]}
+  tickets.addReply:
+    args: {"id": "f29abf48-337d-44b4-aad4-585f5277a456", "body": "<p>Hello world</p>", "ticket_status_id": "46156648-87c6-478d-8aa7-1dc3a00dacab", "attachments": ["4f4288b2-c21b-4dac-87f6-a97511309079"]}
+  tickets.create:
+    args: {"subject": "My ticket subject", "customer": {"type": "company", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "ticket_status_id": "46156648-87c6-478d-8aa7-1dc3a00dacab", "assignee": {"type": "user", "id": "98b2863e-7b01-4232-82f5-ede1f0b9db22"}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "description": "My ticket details", "participant": {"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}}, "milestone_id": "32665afd-1818-0ed3-9e18-a603a3a21b95"}
+  tickets.get:
+    args: {"id": "f29abf48-337d-44b4-aad4-585f5277a456"}
+  tickets.getMessage:
+    args: {"message_id": "f29abf48-337d-44b4-aad4-585f5277a456"}
+  tickets.importMessage:
+    args: {"id": "f29abf48-337d-44b4-aad4-585f5277a456", "body": "<p>Hello world</p>", "sent_by": {"type": "contact", "id": "4b3b07c6-a4bf-4c1b-9471-283fee71b049"}, "sent_at": "2024-02-29T11:11:11+00:00", "attachments": ["4f4288b2-c21b-4dac-87f6-a97511309079"]}
+  tickets.list:
+    args: {"filter": {"ids": ["8607faa8-3d2e-0a66-a71e-e69f447a2ed1", "21467288-3baa-0027-a910-cd952030dbc2"], "relates_to": {"type": "contact", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}, "project_ids": ["082e6289-30c5-45ad-bcd0-190b02d21e81"], "exclude": {"status_ids": ["a344c251-2494-0013-b433-ccee8e8435e6", "c11dc02c-3556-0daf-8035-c5b0376eb928"]}}, "page": {"size": 20, "number": 1}}
+  tickets.listMessages:
+    args: {"id": "f29abf48-337d-44b4-aad4-585f5277a456", "filter": {"type": "customer", "created_before": "2024-02-01T18:00:00+00:00", "created_after": "2024-01-01T18:00:00+00:00"}, "page": {"size": 20, "number": 1}}
+  tickets.update:
+    args: {"id": "f29abf48-337d-44b4-aad4-585f5277a456", "subject": "My ticket subject", "description": "My ticket details", "ticket_status_id": "46156648-87c6-478d-8aa7-1dc3a00dacab", "customer": {"type": "company", "id": "f29abf48-337d-44b4-aad4-585f5277a456"}, "assignee": {"type": "user", "id": "98b2863e-7b01-4232-82f5-ede1f0b9db22"}, "participant": {"customer": {"type": "company", "id": "2659dc4d-444b-4ced-b51c-b87591f604d7"}}, "custom_fields": [{"id": "bf6765de-56eb-40ec-ad14-9096c5dc5fe1", "value": "092980616"}], "milestone_id": "32665afd-1818-0ed3-9e18-a603a3a21b95"}
+  timeTracking.create:
+    args: {"work_type_id": "2175597d-484e-4a1c-a781-cbc3d9f893ba", "description": "Monthly office supplies", "subject": {"id": "eab232c6-49b2-4b7e-a977-5e1148dad471", "type": "company"}, "invoiceable": true, "user_id": "87982c96-f2fe-4b05-838c-ff42c0525758", "started_at": "2017-04-26T10:01:49+00:00", "duration": 3600}
+  timeTracking.delete:
+    args: {"id": "6caeea11-aa83-4da9-9859-5b62bbf3a476"}
+  timeTracking.get:
+    args: {"id": "6caeea11-aa83-4da9-9859-5b62bbf3a476", "includes": "materials,relates_to"}
+  timeTracking.list:
+    args: {"filter": {"ids": ["3453e3c8-7ef6-598e-8f19-28f155e705fd"], "user_id": "87982c96-f2fe-4b05-838c-ff42c0525758", "started_after": "2017-04-26T10:01:49+00:00", "started_before": "2017-04-26T10:01:49+00:00", "ended_after": "2017-04-26T10:01:49+00:00", "ended_before": "2017-05-26T10:01:49+00:00", "subject": {"id": "eab232c6-49b2-4b7e-a977-5e1148dad471", "type": "company"}, "subject_types": ["company"], "relates_to": {"id": "eab232c6-49b2-4b7e-a977-5e1148dad471", "type": "milestone"}}, "sort": [{"field": "starts_on", "order": "asc"}], "page": {"size": 20, "number": 1}, "includes": "materials,relates_to"}
+  timeTracking.resume:
+    args: {"id": "06dfa08a-b769-4005-a912-45ab885c5737", "started_at": "2017-04-26T10:01:49+00:00"}
+  timeTracking.update:
+    args: {"id": "66621f54-3d0d-420f-8d4b-ddd7fc473bf2", "duration": 3600, "work_type_id": "a12f4289-3580-4780-bb6d-b4e9f84f80ad", "description": "Monthly office supplies", "subject": {"id": "eab232c6-49b2-4b7e-a977-5e1148dad471", "type": "company"}, "invoiceable": true, "started_at": "2017-04-26T10:01:49+00:00"}
+  timers.getCurrent:
+    args: {}
+  timers.start:
+    args: {"work_type_id": "db41328a-7a25-4e85-8fb9-830baacb7f40", "started_at": "2017-04-26T10:01:49+00:00", "subject": {"type": "milestone", "id": "29ff471c-7d8f-40d5-8c95-9a9cab841e65"}, "invoiceable": true}
+  timers.stop:
+    args: {}
+  timers.update:
+    args: {"work_type_id": "db41328a-7a25-4e85-8fb9-830baacb7f40", "started_at": "2017-04-26T10:01:49+00:00", "description": "Timer Description", "subject": {"type": "milestone", "id": "29ff471c-7d8f-40d5-8c95-9a9cab841e65"}, "invoiceable": true}
+  unitsOfMeasure.list:
+    args: {}
+  userAvailability.getDaily:
+    args: {"period": {"start_date": "2024-01-01", "end_date": "2024-01-01"}}
+  userAvailability.getTotal:
+    args: {"period": {"start_date": "2024-01-01", "end_date": "2024-01-07"}}
+  userSchedules.list:
+    args: {"filter": {"user_ids": ["87982c96-f2fe-4b05-838c-ff42c0525758", "b5094b3f-bb7a-0391-b01b-e709773f3509"], "from": "2026-06-01", "until": "2026-06-07"}, "page": {"size": 20, "number": 1}}
+  users.get:
+    args: {"id": "cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5", "includes": "external_rate"}
+  users.getMe:
+    args: {}
+  users.list:
+    args: {"filter": {"ids": ["cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5", "f8a57a6f-dd1e-41a3-b8d3-428663f1d09e"], "term": "John", "status": ["active", "deactivated"]}, "sort": [{"field": "first_name"}], "page": {"size": 20, "number": 1}}
+  users.listDaysOff:
+    args: {"id": "87982c96-f2fe-4b05-838c-ff42c0525758", "filter": {"starts_after": "2023-10-01", "ends_before": "2023-10-30"}, "page": {"size": 20, "number": 1}}
+  webhooks.list:
+    args: {}
+  webhooks.register:
+    args: {"url": "https://example.com", "types": ["account.deactivated"]}
+  webhooks.unregister:
+    args: {"url": "https://example.com", "types": ["account.deactivated"]}
+  withholdingTaxRates.list:
+    args: {"filter": {"department_id": "080aac72-ff1a-4627-bfe3-146b6eee979c"}}
+  workTypes.list:
+    args: {"filter": {"ids": ["3453e3c8-7ef6-598e-8f19-28f155e705fd"], "term": "design"}, "page": {"size": 20, "number": 1}}

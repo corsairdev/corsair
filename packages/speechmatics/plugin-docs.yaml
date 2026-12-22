@@ -1,0 +1,31 @@
+displayName: Speechmatics
+domain: speechmatics.com
+category: ai
+description: "Submit Speechmatics batch transcription jobs, check progress, read timed words and delete jobs."
+recommendedAuth: api_key
+connect:
+  check:
+    op: jobs.list
+overviewNote: |
+  Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. Use the global batch service. Submission spends credits. Supply an HTTPS media URL or up to 15 MiB of base64 audio. Poll jobs.get until done, then use transcripts.get for JSON v2. Stop on rejected, deleted or expired. For older jobs pass the last created_at as created_before. Responses are capped at 25 MiB.
+  Sign up for Speechmatics Batch and issue a portal API key. When submitting through your own trusted server, set [notification_config](https://docs.speechmatics.com/api-ref/batch/create-a-new-job) to a single POST destination on an HTTPS host you control, with `contents: []` and `auth_headers: ["X-Speechmatics-Token: YOUR_TOKEN"]`. Generate a random base64url token without padding and store it as `webhook_secret`. The plugin's `jobs.submit` never accepts callback destinations or forwards this token. For an empty-body [notification](https://beta-docs.speechmatics.com/speech-to-text/batch/notifications), `success` triggers `jobs.done`. The statuses `error`, `fetch_error` and `trim_error` trigger `jobs.rejected`. The after hook receives the query ID and original notification status in `response.data`. The fixed header authenticates the sender without signing the query. Confirm state with `jobs.get` before acting and deduplicate by job ID and status. Hub retries strip the header. Use a distinct secret per account. Bind the receiver to the intended tenant and account server-side. Reject duplicate credential headers before processWebhook normalizes them. Pass the original body string and query to processWebhook and consume only successful after-hook data. Never log the SDK's raw body.
+examples:
+  read:
+    path: jobs.list
+    title: "List batch jobs by creation time."
+    args: {"limit": 5, "include_deleted": false}
+  write:
+    path: jobs.submit
+    title: "Spend credits to transcribe a URL or base64 audio file."
+    args: {"transcription_config": {"language": "en", "diarization": "speaker"}, "url": "https://example.org/audio.wav"}
+apiExamples:
+  jobs.list:
+    args: {"limit": 5, "include_deleted": false}
+  jobs.get:
+    args: {"id": "vm6bm69t4l"}
+  transcripts.get:
+    args: {"id": "vm6bm69t4l"}
+  jobs.delete:
+    args: {"id": "vm6bm69t4l", "force": true}
+  jobs.submit:
+    args: {"transcription_config": {"language": "en", "diarization": "speaker"}, "url": "https://example.org/audio.wav"}

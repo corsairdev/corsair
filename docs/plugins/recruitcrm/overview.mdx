@@ -1,0 +1,123 @@
+---
+title: "Recruit CRM plugin"
+sidebarTitle: "Overview"
+description: "Find open positions, create candidate records and submit job applications through Recruit CRM."
+---
+
+Use **Recruit CRM** through Corsair: one client, typed API calls.
+
+Use a Business plan API token for authorized internal recruiting. Search with job_status 0 for closed jobs or 1 for open jobs. Pass nextPage back as page with the same filters. Supply the candidate slug, job slug and acting user ID to apply. Check the candidate record before retrying an interrupted submission. Store credentials on the account. Factory options apply only to the confirmed default tenant with no selected account.
+
+**What you get:**
+
+- 4 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/recruitcrm better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/recruitcrm better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/recruitcrm better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/recruitcrm better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { recruitcrm } from '@corsair-dev/recruitcrm';
+
+export const corsair = createCorsair({
+	plugins: [
+		recruitcrm(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `recruitcrm({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'recruitcrm',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List jobs including archived and closed positions.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.recruitcrm.api.jobs.list({ page: 1 });
+```
+
+
+**Create a candidate from an authorized submission. Retain the returned slug to apply.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.recruitcrm.api.candidates.create({
+	first_name: 'Alex',
+	last_name: 'Example',
+	email: 'alex@example.com',
+	skill: 'Design',
+	source: 'Careers Page',
+});
+```
+
+
+See the full list on the [API](/plugins/recruitcrm/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/recruitcrm/api">
+    Every `recruitcrm.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

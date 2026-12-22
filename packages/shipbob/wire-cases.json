@@ -1,0 +1,471 @@
+[
+  {
+    "id": "channels.list",
+    "args": {
+      "RecordsPerPage": 10
+    },
+    "method": "GET",
+    "path": "/channel?RecordsPerPage=10",
+    "body": null,
+    "response": {
+      "items": [
+        {
+          "id": 123,
+          "name": "Shop"
+        }
+      ],
+      "next": null
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List sales channels accessible to the merchant."
+  },
+  {
+    "id": "orders.list",
+    "args": {
+      "Page": 1,
+      "Limit": 10,
+      "HasTracking": false
+    },
+    "method": "GET",
+    "path": "/order?Page=1&Limit=10&HasTracking=false",
+    "body": null,
+    "response": [
+      {
+        "id": 123,
+        "status": "Processing",
+        "shipments": [
+          {
+            "id": 234,
+            "order_id": 123,
+            "status": "Processing"
+          }
+        ]
+      }
+    ],
+    "status": 200,
+    "risk": "read",
+    "desc": "Page through orders by creation date, last update or tracking availability."
+  },
+  {
+    "id": "orders.get",
+    "args": {
+      "id": 123
+    },
+    "method": "GET",
+    "path": "/order/123",
+    "body": null,
+    "response": {
+      "id": 123,
+      "status": "Processing",
+      "shipments": [
+        {
+          "id": 234,
+          "order_id": 123,
+          "status": "Processing"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get an order and its fulfillment status."
+  },
+  {
+    "id": "orders.cancelled",
+    "args": {
+      "Page": 1,
+      "Limit": 10
+    },
+    "method": "GET",
+    "path": "/order/cancelled?Page=1&Limit=10",
+    "body": null,
+    "response": [
+      {
+        "id": 123,
+        "shipment_ids": [234]
+      }
+    ],
+    "status": 200,
+    "risk": "read",
+    "desc": "Find cancelled orders for reconciliation."
+  },
+  {
+    "id": "orders.cancel",
+    "args": {
+      "id": 123,
+      "channel": 42
+    },
+    "method": "POST",
+    "path": "/order/123:cancel",
+    "body": null,
+    "response": {
+      "order_id": 123,
+      "status": "Success",
+      "canceled_shipment_results": [
+        {
+          "shipment_id": 234,
+          "is_success": true
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Cancel eligible shipments for the order. Inspect partial success before retrying."
+  },
+  {
+    "id": "shipments.forOrder",
+    "args": {
+      "orderId": 123
+    },
+    "method": "GET",
+    "path": "/order/123/shipment",
+    "body": null,
+    "response": [
+      {
+        "id": 234,
+        "order_id": 123,
+        "status": "Processing"
+      }
+    ],
+    "status": 200,
+    "risk": "read",
+    "desc": "List shipments for an order."
+  },
+  {
+    "id": "shipments.get",
+    "args": {
+      "id": 234
+    },
+    "method": "GET",
+    "path": "/shipment/234",
+    "body": null,
+    "response": {
+      "id": 234,
+      "order_id": 123,
+      "status": "Processing"
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get a shipment and its carrier tracking number."
+  },
+  {
+    "id": "shipments.timeline",
+    "args": {
+      "id": 234
+    },
+    "method": "GET",
+    "path": "/shipment/234/timeline",
+    "body": null,
+    "response": [
+      {
+        "log_type_id": 1,
+        "timestamp": "2026-07-01T00:00:00Z"
+      }
+    ],
+    "status": 200,
+    "risk": "read",
+    "desc": "Get shipment timeline with timestamps and event types."
+  },
+  {
+    "id": "shipments.logs",
+    "args": {
+      "id": 234
+    },
+    "method": "GET",
+    "path": "/shipment/234/logs",
+    "body": null,
+    "response": [
+      {
+        "log_type_id": 1,
+        "timestamp": "2026-07-01T00:00:00Z"
+      }
+    ],
+    "status": 200,
+    "risk": "read",
+    "desc": "Get shipment logs with timestamps and event types."
+  },
+  {
+    "id": "shipments.cancel",
+    "args": {
+      "orderId": 123,
+      "id": 234
+    },
+    "method": "POST",
+    "path": "/order/123/shipment/234:cancel",
+    "body": null,
+    "response": {
+      "id": 234,
+      "order_id": 123,
+      "status": "Cancelled"
+    },
+    "status": 200,
+    "risk": "destructive",
+    "desc": "Cancel a shipment on an order."
+  },
+  {
+    "id": "shipping.methods",
+    "args": {
+      "Page": 1,
+      "Limit": 10
+    },
+    "method": "GET",
+    "path": "/shipping-method?Page=1&Limit=10",
+    "body": null,
+    "response": [
+      {
+        "id": 123,
+        "name": "Standard",
+        "active": true
+      }
+    ],
+    "status": 200,
+    "risk": "read",
+    "desc": "List merchant shipping methods."
+  },
+  {
+    "id": "locations.list",
+    "args": {
+      "AccessGranted": true
+    },
+    "method": "GET",
+    "path": "/location?AccessGranted=true",
+    "body": null,
+    "response": [
+      {
+        "id": 42,
+        "name": "Chicago"
+      }
+    ],
+    "status": 200,
+    "risk": "read",
+    "desc": "List available fulfillment locations."
+  },
+  {
+    "id": "locations.centers",
+    "args": {},
+    "method": "GET",
+    "path": "/fulfillment-center",
+    "body": null,
+    "response": [
+      {
+        "id": 42,
+        "name": "Chicago"
+      }
+    ],
+    "status": 200,
+    "risk": "read",
+    "desc": "Find fulfillment centers and time zones."
+  },
+  {
+    "id": "products.get",
+    "args": {
+      "id": 123
+    },
+    "method": "GET",
+    "path": "/product/123",
+    "body": null,
+    "response": {
+      "id": 123,
+      "name": "Mug"
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get one product record."
+  },
+  {
+    "id": "products.list",
+    "args": {
+      "PageSize": 10,
+      "Search": "MUG"
+    },
+    "method": "GET",
+    "path": "/product?PageSize=10&Search=MUG",
+    "body": null,
+    "response": {
+      "items": [
+        {
+          "id": 123,
+          "name": "Mug"
+        }
+      ],
+      "next": null
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Search products by keyword. Use Cursor from the next page link."
+  },
+  {
+    "id": "inventory.get",
+    "args": {
+      "id": 123
+    },
+    "method": "GET",
+    "path": "/inventory/123",
+    "body": null,
+    "response": {
+      "inventory_id": 123,
+      "sku": "MUG"
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get one inventory record."
+  },
+  {
+    "id": "inventory.list",
+    "args": {
+      "PageSize": 10,
+      "SearchBy": "MUG"
+    },
+    "method": "GET",
+    "path": "/inventory?PageSize=10&SearchBy=MUG",
+    "body": null,
+    "response": {
+      "items": [
+        {
+          "inventory_id": 123,
+          "sku": "MUG"
+        }
+      ],
+      "next": null
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Search inventory by keyword. Use Cursor from the next page link."
+  },
+  {
+    "id": "levels.get",
+    "args": {
+      "id": 123
+    },
+    "method": "GET",
+    "path": "/inventory-level/123",
+    "body": null,
+    "response": {
+      "inventory_id": 123,
+      "sku": "MUG",
+      "total_on_hand_quantity": 12,
+      "total_fulfillable_quantity": 10
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get available and on-hand quantities by inventory ID."
+  },
+  {
+    "id": "levels.list",
+    "args": {
+      "PageSize": 10,
+      "SearchBy": "MUG"
+    },
+    "method": "GET",
+    "path": "/inventory-level?PageSize=10&SearchBy=MUG",
+    "body": null,
+    "response": {
+      "items": [
+        {
+          "inventory_id": 123,
+          "sku": "MUG",
+          "total_on_hand_quantity": 12,
+          "total_fulfillable_quantity": 10
+        }
+      ],
+      "next": null
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Search stock levels by keyword. Use Cursor from the next page link."
+  },
+  {
+    "id": "receiving.list",
+    "args": {
+      "Page": 1,
+      "Limit": 10
+    },
+    "method": "GET",
+    "path": "/receiving?Page=1&Limit=10",
+    "body": null,
+    "response": [
+      {
+        "id": 123,
+        "status": "Awaiting"
+      }
+    ],
+    "status": 200,
+    "risk": "read",
+    "desc": "List warehouse receiving orders."
+  },
+  {
+    "id": "receiving.get",
+    "args": {
+      "id": 123
+    },
+    "method": "GET",
+    "path": "/receiving/123",
+    "body": null,
+    "response": {
+      "id": 123,
+      "status": "Awaiting"
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Get a warehouse receiving order."
+  },
+  {
+    "id": "returns.list",
+    "args": {
+      "Cursor": 1,
+      "Limit": 10
+    },
+    "method": "GET",
+    "path": "/return?Cursor=1&Limit=10",
+    "body": null,
+    "response": {
+      "items": [
+        {
+          "id": 123,
+          "status": "Arrived"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List returns using a numeric page cursor."
+  },
+  {
+    "id": "returns.get",
+    "args": {
+      "id": 123
+    },
+    "method": "GET",
+    "path": "/return/123",
+    "body": null,
+    "response": {
+      "id": 123,
+      "status": "Arrived"
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "Check a return status."
+  },
+  {
+    "id": "billing.invoices",
+    "args": {
+      "PageSize": 10
+    },
+    "method": "GET",
+    "path": "/invoices?PageSize=10",
+    "body": null,
+    "response": {
+      "items": [
+        {
+          "invoice_id": 123,
+          "invoice_date": "2026-07-01T00:00:00Z",
+          "amount": 27,
+          "currency_code": "USD"
+        }
+      ]
+    },
+    "status": 200,
+    "risk": "read",
+    "desc": "List invoice totals and currencies for a date range."
+  }
+]

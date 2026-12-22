@@ -1,0 +1,215 @@
+---
+title: "Gumroad API reference"
+sidebarTitle: "API"
+description: "API reference for the Gumroad plugin in Corsair: every `gumroad.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Gumroad has 85 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Custom Fields
+
+Reference: [Custom Fields](/plugins/gumroad/api/custom-fields)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customFields.create`](/plugins/gumroad/api/custom-fields#create) | `write` | Add a custom field to a product's checkout, optionally required |
+| [`customFields.delete`](/plugins/gumroad/api/custom-fields#delete) | `destructive` | Permanently delete a product's custom field by name |
+| [`customFields.list`](/plugins/gumroad/api/custom-fields#list) | `read` | List a product's checkout custom fields |
+| [`customFields.update`](/plugins/gumroad/api/custom-fields#update) | `write` | Flip whether one of a product's custom fields is required |
+
+## Earnings
+
+Reference: [Earnings](/plugins/gumroad/api/earnings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`earnings.get`](/plugins/gumroad/api/earnings#get) | `read` | Read the annual earnings breakdown (gross, fees, taxes, affiliate credit, net) for one tax year |
+
+## Emails
+
+Reference: [Emails](/plugins/gumroad/api/emails)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emails.create`](/plugins/gumroad/api/emails#create) | `destructive` · irreversible | Create a draft audience email by subject, HTML body and audience, or send it immediately with publish=true |
+| [`emails.delete`](/plugins/gumroad/api/emails#delete) | `destructive` | Delete an audience email |
+| [`emails.get`](/plugins/gumroad/api/emails#get) | `read` | Read one audience email by id |
+| [`emails.list`](/plugins/gumroad/api/emails#list) | `read` | List the seller's audience emails, optionally filtered to published, scheduled or draft state |
+| [`emails.preview`](/plugins/gumroad/api/emails#preview) | `write` | Send a preview of an audience email to the seller's own address |
+| [`emails.schedule`](/plugins/gumroad/api/emails#schedule) | `write` | Schedule a draft audience email to publish at a set time in the seller's timezone |
+| [`emails.send`](/plugins/gumroad/api/emails#send) | `destructive` · irreversible | Publish a draft audience email and send it to its audience |
+| [`emails.unschedule`](/plugins/gumroad/api/emails#unschedule) | `write` | Cancel a scheduled audience email and turn it back into a draft |
+
+## Files
+
+Reference: [Files](/plugins/gumroad/api/files)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`files.abort`](/plugins/gumroad/api/files#abort) | `write` | Cancel a multipart upload started by files.presign |
+| [`files.complete`](/plugins/gumroad/api/files#complete) | `write` | Finalize a multipart upload with the S3 upload id, key and part etags, returning the canonical file URL |
+| [`files.presign`](/plugins/gumroad/api/files#presign) | `write` | Start a multipart file upload and get presigned S3 URLs per 100 MB part (max 20 GB); the binary PUTs to S3 are client-side |
+
+## Licenses
+
+Reference: [Licenses](/plugins/gumroad/api/licenses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`licenses.decrementUsesCount`](/plugins/gumroad/api/licenses#decrementusescount) | `write` | Decrement a license key use counter and read its purchase |
+| [`licenses.disable`](/plugins/gumroad/api/licenses#disable) | `destructive` | Disable a license key so it fails verification, and read its purchase |
+| [`licenses.enable`](/plugins/gumroad/api/licenses#enable) | `write` | Re-enable a disabled license key and read its purchase |
+| [`licenses.rotate`](/plugins/gumroad/api/licenses#rotate) | `write` | Rotate a license key to a new one; the previous key stops validating immediately |
+| [`licenses.verify`](/plugins/gumroad/api/licenses#verify) | `write` | Verify a license key against a product and read its purchase; increments the license use counter unless increment_uses_count is "false" |
+
+## Media
+
+Reference: [Media](/plugins/gumroad/api/media)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`media.create`](/plugins/gumroad/api/media#create) | `write` | Add a media library file from a public image URL or a direct-upload signed blob id |
+| [`media.delete`](/plugins/gumroad/api/media#delete) | `destructive` | Delete a media library file by id |
+| [`media.list`](/plugins/gumroad/api/media#list) | `read` | List the authenticated user's media library files |
+
+## Offer Codes
+
+Reference: [Offer Codes](/plugins/gumroad/api/offer-codes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`offerCodes.createForProduct`](/plugins/gumroad/api/offer-codes#createforproduct) | `write` | Create a fixed-amount or percentage offer code for a product, optionally universal, automatic and scheduled |
+| [`offerCodes.deleteForProduct`](/plugins/gumroad/api/offer-codes#deleteforproduct) | `destructive` | Permanently delete one of a product's offer codes |
+| [`offerCodes.get`](/plugins/gumroad/api/offer-codes#get) | `read` | Read one store-wide offer code by id |
+| [`offerCodes.getForProduct`](/plugins/gumroad/api/offer-codes#getforproduct) | `read` | Read one of a product's offer codes by id |
+| [`offerCodes.list`](/plugins/gumroad/api/offer-codes#list) | `read` | List the store's non-deleted offer codes, newest first, optionally filtered to automatic sales |
+| [`offerCodes.listForProduct`](/plugins/gumroad/api/offer-codes#listforproduct) | `read` | List all of a product's offer codes with amounts and redemption counts |
+| [`offerCodes.update`](/plugins/gumroad/api/offer-codes#update) | `write` | Update a store-wide offer code schedule, usage cap or minimum; the amount and universality cannot change |
+| [`offerCodes.updateForProduct`](/plugins/gumroad/api/offer-codes#updateforproduct) | `write` | Update one of a product's offer codes: usage cap, minimum, automatic application and validity window |
+
+## Payouts
+
+Reference: [Payouts](/plugins/gumroad/api/payouts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`payouts.get`](/plugins/gumroad/api/payouts#get) | `read` | Read one payout with its sale ids and optional per-transaction breakdown lines |
+| [`payouts.list`](/plugins/gumroad/api/payouts#list) | `read` | List payouts with amount, currency, status and bank destination, filterable by date range |
+| [`payouts.upcoming`](/plugins/gumroad/api/payouts#upcoming) | `read` | Read the up to two upcoming payouts with their transaction lines |
+
+## Products
+
+Reference: [Products](/plugins/gumroad/api/products)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`products.categoriesList`](/plugins/gumroad/api/products#categorieslist) | `read` | List every product category; a category path feeds the category parameter when creating or updating products |
+| [`products.coversAdd`](/plugins/gumroad/api/products#coversadd) | `write` | Attach a cover to a product from a public image/video or YouTube/Vimeo URL |
+| [`products.coversDelete`](/plugins/gumroad/api/products#coversdelete) | `destructive` | Permanently delete one of a product's covers by id |
+| [`products.create`](/plugins/gumroad/api/products#create) | `write` | Create a product with name, price in cents, type, tags, refund policy, rich content pages and attached files |
+| [`products.delete`](/plugins/gumroad/api/products#delete) | `destructive` | Permanently delete a product |
+| [`products.disable`](/plugins/gumroad/api/products#disable) | `destructive` | Unpublish (disable) an existing product |
+| [`products.enable`](/plugins/gumroad/api/products#enable) | `write` | Publish (enable) an existing product |
+| [`products.get`](/plugins/gumroad/api/products#get) | `read` | Get one product by id, including description, price, tags and purchasing-power-parity prices |
+| [`products.list`](/plugins/gumroad/api/products#list) | `read` | List the authenticated user's Gumroad products with price, publication state and sales counts |
+| [`products.reviewsList`](/plugins/gumroad/api/products#reviewslist) | `read` | List one product's reviews with rating, message and the seller's public reply |
+| [`products.thumbnailDelete`](/plugins/gumroad/api/products#thumbnaildelete) | `destructive` | Remove a product's thumbnail |
+| [`products.thumbnailSet`](/plugins/gumroad/api/products#thumbnailset) | `write` | Set a product's thumbnail from a public image URL or a direct-upload signed blob id |
+| [`products.update`](/plugins/gumroad/api/products#update) | `write` | Update a product; files and tags are full replacements, and custom_html or cover_ids can be rewritten |
+
+## Public
+
+Reference: [Public](/plugins/gumroad/api/public)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`public.product`](/plugins/gumroad/api/public#product) | `read` | Read the public product page data for a permalink (price, covers, description, reviews); no authentication required |
+| [`public.profile`](/plugins/gumroad/api/public#profile) | `read` | Read a creator's public profile with up to 100 visible products; no authentication required |
+
+## Resource Subscriptions
+
+Reference: [Resource Subscriptions](/plugins/gumroad/api/resource-subscriptions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`resourceSubscriptions.list`](/plugins/gumroad/api/resource-subscriptions#list) | `read` | List active subscriptions for one resource event type |
+| [`resourceSubscriptions.subscribe`](/plugins/gumroad/api/resource-subscriptions#subscribe) | `write` | Subscribe a post URL to one of the 8 resource event types (sales, refunds, disputes, subscription changes); receiving deliveries is out of… |
+| [`resourceSubscriptions.testEvent`](/plugins/gumroad/api/resource-subscriptions#testevent) | `write` | Queue a sample event for a resource subscription post URL |
+| [`resourceSubscriptions.unsubscribe`](/plugins/gumroad/api/resource-subscriptions#unsubscribe) | `destructive` | Delete a resource subscription by id |
+
+## Sales
+
+Reference: [Sales](/plugins/gumroad/api/sales)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sales.get`](/plugins/gumroad/api/sales#get) | `read` | Get one sale by id with price, fees, taxes, refund and chargeback state |
+| [`sales.list`](/plugins/gumroad/api/sales#list) | `read` | List successful sales, filterable by date range, product, buyer email, order id, name or license key |
+| [`sales.markAsShipped`](/plugins/gumroad/api/sales#markasshipped) | `write` | Mark a physical sale as shipped with an optional tracking URL |
+| [`sales.refund`](/plugins/gumroad/api/sales#refund) | `destructive` · irreversible | Refund a sale fully, or partially with amount_cents; returns the updated sale |
+| [`sales.resendReceipt`](/plugins/gumroad/api/sales#resendreceipt) | `write` | Resend the purchase receipt to the customer's email |
+| [`sales.revokeAccess`](/plugins/gumroad/api/sales#revokeaccess) | `destructive` | Revoke the buyer's access to a sale without refunding it (refused for refunded, physical or subscription sales) |
+| [`sales.undoRevokeAccess`](/plugins/gumroad/api/sales#undorevokeaccess) | `write` | Restore a buyer's access to a previously revoked sale |
+
+## Subscribers
+
+Reference: [Subscribers](/plugins/gumroad/api/subscribers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`subscribers.get`](/plugins/gumroad/api/subscribers#get) | `read` | Read one subscriber by id with status, recurrence and license key |
+| [`subscribers.list`](/plugins/gumroad/api/subscribers#list) | `read` | List one product's subscribers with status, recurrence and license key |
+
+## Tax Forms
+
+Reference: [Tax Forms](/plugins/gumroad/api/tax-forms)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`taxForms.download`](/plugins/gumroad/api/tax-forms#download) | `read` | Download a tax form PDF for a year and form type as base64 with filename and content type |
+| [`taxForms.list`](/plugins/gumroad/api/tax-forms#list) | `read` | List generated tax forms (1099-K, 1099-MISC) for one tax year or every year |
+
+## User
+
+Reference: [User](/plugins/gumroad/api/user)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`user.customHtmlGet`](/plugins/gumroad/api/user#customhtmlget) | `read` | Read the profile's custom HTML landing page plus a rendered fallback of the current storefront |
+| [`user.customHtmlPreview`](/plugins/gumroad/api/user#customhtmlpreview) | `write` | Sanitize profile HTML and return the sanitized result without saving anything |
+| [`user.customHtmlUpdate`](/plugins/gumroad/api/user#customhtmlupdate) | `write` | Publish or clear the profile custom HTML landing page; the response carries a sanitization report and the previous HTML for rollback |
+| [`user.get`](/plugins/gumroad/api/user#get) | `read` | Read the authenticated user's profile: name, bio, links and (with view_sales) email |
+| [`user.refundPolicyGet`](/plugins/gumroad/api/user#refundpolicyget) | `read` | Read the account-level refund policy |
+| [`user.refundPolicyUpdate`](/plugins/gumroad/api/user#refundpolicyupdate) | `write` | Update the account-level refund policy period and its fine print (max 3000 characters) |
+
+## Variant Categories
+
+Reference: [Variant Categories](/plugins/gumroad/api/variant-categories)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`variantCategories.create`](/plugins/gumroad/api/variant-categories#create) | `write` | Create a variant category on a product by title |
+| [`variantCategories.delete`](/plugins/gumroad/api/variant-categories#delete) | `destructive` | Permanently delete a product's variant category |
+| [`variantCategories.get`](/plugins/gumroad/api/variant-categories#get) | `read` | Read one of a product's variant categories by id |
+| [`variantCategories.list`](/plugins/gumroad/api/variant-categories#list) | `read` | List a product's variant categories |
+| [`variantCategories.update`](/plugins/gumroad/api/variant-categories#update) | `write` | Rename one of a product's variant categories |
+| [`variantCategories.variantsCreate`](/plugins/gumroad/api/variant-categories#variantscreate) | `write` | Create a variant with a name, price difference in cents and optional purchase cap |
+| [`variantCategories.variantsDelete`](/plugins/gumroad/api/variant-categories#variantsdelete) | `destructive` | Permanently delete a variant |
+| [`variantCategories.variantsGet`](/plugins/gumroad/api/variant-categories#variantsget) | `read` | Read one variant by id |
+| [`variantCategories.variantsList`](/plugins/gumroad/api/variant-categories#variantslist) | `read` | List the variants in one of a product's variant categories |
+| [`variantCategories.variantsUpdate`](/plugins/gumroad/api/variant-categories#variantsupdate) | `write` | Update a variant name, price difference or purchase cap |
+
+## Workflows
+
+Reference: [Workflows](/plugins/gumroad/api/workflows)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workflows.emailsAdd`](/plugins/gumroad/api/workflows#emailsadd) | `write` | Append one email step to a workflow with a delay in hours, days, weeks or months |
+| [`workflows.emailsUpdate`](/plugins/gumroad/api/workflows#emailsupdate) | `write` | Update one workflow email step subject, body or delay without changing publication state |
+| [`workflows.get`](/plugins/gumroad/api/workflows#get) | `read` | Read one workflow with its email steps and delivery statistics |
+| [`workflows.list`](/plugins/gumroad/api/workflows#list) | `read` | List the seller's active workflows, newest first |

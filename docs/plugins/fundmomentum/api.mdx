@@ -1,0 +1,924 @@
+---
+title: "Fund Momentum API reference"
+sidebarTitle: "API"
+description: "API reference for Fund Momentum: every `fundmomentum.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getAgent
+
+`account.getAgent`
+
+Balance, spend, limits and link status for the calling key. Free and never billed.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundmomentum.api.account.getAgent({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  principal?: string | null,
+  agent_id?: string | null,
+  agent_name?: string | null,
+  tier?: string | null,
+  credits_remaining?: number | null,
+  credits_value_eur?: string | null,
+  cost_per_call?: string | null,
+  credits_never_expire?: boolean | null,
+  billing?: string | null,
+  spend_today_eur?: string | null,
+  daily_spend_limit_eur?: string | null,
+  daily_spend_remaining_eur?: string | null,
+  calls_today?: number | null,
+  calls_per_day_limit?: number | null,
+  calls_per_minute_limit?: number | null,
+  calls_remaining_today?: number | null,
+  resets_at?: string | null,
+  trusted?: boolean | null,
+  trust_note?: string | null,
+  linked_account?: boolean | null,
+  link_pending?: boolean | null,
+  link_pending_email?: string | null,
+  link_email_endpoint?: string | null,
+  tools_on_credits?: string[] | null,
+  tools_paid_per_call?: Record<string, string> | null,
+  topup_endpoint?: string | null,
+  buy_credits?: string | null,
+  mcp_endpoint?: string | null,
+  docs?: string | null
+} | {
+  principal?: string | null,
+  tier?: string | null,
+  calls_used?: number | null,
+  calls_limit?: number | null,
+  calls_remaining?: number | null,
+  billing?: string | null,
+  docs?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getUsage
+
+`account.getUsage`
+
+Tier, calls or credits left, profile pulls (pulls_used, pulls_limit, pulls_remaining, pulls_resets_at) and reset time (get_usage). Free, keyless allowed, never charges.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundmomentum.api.account.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tier` | `string \| null` | No | — |
+| `window` | `string \| null` | No | The period calls_used and calls_limit are counted over. credits means pay-per-call with no call window. |
+| `calls_used` | `number \| null \| null` | No | — |
+| `calls_limit` | `number \| null \| null` | No | null means unlimited or not applicable. |
+| `calls_remaining` | `number \| null \| null` | No | — |
+| `credits_remaining` | `number \| null \| null` | No | Agent keys only. |
+| `resets_at` | `string \| null \| null` | No | — |
+| `pulls_used` | `number \| null \| null` | No | Profile pulls: one get_fund call or one search_lps row. null = no pull cap (Pro, Enterprise, agent keys). |
+| `pulls_limit` | `number \| null \| null` | No | — |
+| `pulls_remaining` | `number \| null \| null` | No | — |
+| `pulls_window` | `string \| null \| null` | No | Keyless pulls come out of the same daily pool as calls. |
+| `pulls_resets_at` | `string \| null \| null` | No | — |
+| `pulls_note` | `string \| null` | No | Agent keys only. |
+| `pace_limit_per_minute` | `number \| null` | No | — |
+| `search_funds_rows_limit_per_day` | `number \| null \| null` | No | Agent keys only. |
+| `keyless_tools` | `string[] \| null` | No | Keyless callers only: the tools that work without a key. |
+| `lp_rows_today` | `number \| null` | No | Pro keys only: LP rows served today against the fair-use limit. |
+| `lp_rows_daily_limit` | `number \| null` | No | — |
+| `lp_rows_resets_at` | `string \| null` | No | — |
+| `upgrade_url` | `string \| null` | No | Keyless and Free callers only. |
+| `counts_against_quota` | `boolean \| null` | No | — |
+| `_meta` | `object \| null` | No | Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid). |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Funds
+
+### get
+
+`funds.get`
+
+Fund profile (get_fund). Keyless allowed. The slug is a query parameter because the platform has no path parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundmomentum.api.funds.get({ slug: 'point-nine' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Fund slug exactly as returned by GET /_api/v1/funds. Do not construct it from a name. |
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_meta` | `object \| null` | No | Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid). |
+| `billing` | `object \| null` | No | Metered results report how many credits the page consumed. |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  credits_charged?: number | null,
+  balance_after?: number | null | null,
+  next_page_cost?: number | null | null,
+  next_offset?: number | null | null,
+  payment_mode?: string | null,
+  credits_unreturned?: number | null,
+  truncated_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSignals
+
+`funds.getSignals`
+
+Investor signals (get_fund_signals). Pro, or EUR 0.10 per call: without a key the response is a real 402 with a payment challenge.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundmomentum.api.funds.getSignals({ slug: 'point-nine' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Fund slug exactly as returned by GET /_api/v1/funds. Do not construct it from a name. |
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_meta` | `object \| null` | No | Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid). |
+| `billing` | `object \| null` | No | Metered results report how many credits the page consumed. |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  credits_charged?: number | null,
+  balance_after?: number | null | null,
+  next_page_cost?: number | null | null,
+  next_offset?: number | null | null,
+  payment_mode?: string | null,
+  credits_unreturned?: number | null,
+  truncated_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listChanges
+
+`funds.listChanges`
+
+List changes since a timestamp. Poll with the returned etag and cursor. If nothing changes, the response reports unchanged and spends no quota or credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundmomentum.api.funds.listChanges({
+	since: '2026-10-12T09:00:00Z',
+	change_type: ['close_updated'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | ISO 8601 timestamp or unix epoch in ms. Omit for the last 7 days. |
+| `change_type` | `(created \| signal_updated \| close_updated)[]` | No | Optional filter: one or more of created, signal_updated, close_updated, comma-separated or repeated. For what closed, use close_updated. A fund is listed when that kind of change happened after since, even if something else changed later. etag and next_since belong to the filter. Omit for all changes. |
+| `limit` | `number` | No | 1 to 200. |
+| `if_none_match` | `string` | No | ETag from the previous response (quoted or bare). Preferred over the header, because some proxies drop If-None-Match. |
+| `if_none_match_header` | `string` | No | ETag from the previous response. |
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string \| null` | No | — |
+| `next_since` | `number \| string \| null` | No | — |
+| `unchanged` | `boolean \| null` | No | — |
+| `changes` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid). |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPartners
+
+`funds.listPartners`
+
+General Partner profiles (get_gp_profile). Pro, or EUR 0.10 per call: without a key the response is a real 402 with a payment challenge.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundmomentum.api.funds.listPartners({ slug: 'point-nine' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Fund slug exactly as returned by GET /_api/v1/funds. Do not construct it from a name. |
+| `gp_name` | `string` | No | Optional GP name to filter by. |
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_meta` | `object \| null` | No | Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid). |
+| `billing` | `object \| null` | No | Metered results report how many credits the page consumed. |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  credits_charged?: number | null,
+  balance_after?: number | null | null,
+  next_page_cost?: number | null | null,
+  next_offset?: number | null | null,
+  payment_mode?: string | null,
+  credits_unreturned?: number | null,
+  truncated_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### matchStartup
+
+`funds.matchStartup`
+
+Send a startup description for AI matching. A Pro key or prepaid agent credits can cover this request. Fund Momentum lists a per-call price of EUR 0.25.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundmomentum.api.funds.matchStartup({ description: 'Seed-stage software for hospital inventory planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+| `description` | `string` | Yes | Startup description. |
+| `country` | `string` | No | — |
+| `stage` | `string` | No | Accepted values: GET /_api/v1/enums. |
+| `region` | `DACH \| EU \| Nordics \| UK \| US` | No | Soft boost, never excludes a fund. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_meta` | `object \| null` | No | Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid). |
+| `billing` | `object \| null` | No | Metered results report how many credits the page consumed. |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  credits_charged?: number | null,
+  balance_after?: number | null | null,
+  next_page_cost?: number | null | null,
+  next_offset?: number | null | null,
+  payment_mode?: string | null,
+  credits_unreturned?: number | null,
+  truncated_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`funds.search`
+
+Search funds by stage, geography and industry. An agent key can spend one credit per returned fund, up to 50 per request or less with max_credits. Plans have their own row caps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundmomentum.api.funds.search({ stage: 'seed', country: 'Germany', max_credits: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage` | `growth \| late_stage \| pre_seed \| seed \| series_a \| series_b \| series_c` | No | Funding stage. Accepted values: GET /_api/v1/enums. |
+| `country` | `string` | No | Country spelled out in full (not an ISO code for funds). |
+| `region` | `DACH \| EU \| Nordics \| UK \| US` | No | Hard filter on the country of the manager's headquarters (not domicile or investment focus). DACH = Germany, Austria, Switzerland; EU = the 27 member states; Nordics = Sweden, Norway, Denmark, Finland, Iceland. A region name sent as country is treated as region. |
+| `industry` | `string` | No | Industry focus. Accepted values: GET /_api/v1/enums. |
+| `closed_since` | `string` | No | Only funds whose latest covered close is on or after this date (YYYY-MM-DD). |
+| `limit` | `number` | No | Results to return. Default 10; the maximum depends on the plan and an over-cap value is rejected, not clamped. |
+| `offset` | `number` | No | Paging offset. Pro and paying agents only. |
+| `max_credits` | `number` | No | Optional. Caps the page at this many rows (1 credit per fund). Only lowers limit, never raises it. Above 25 is clamped to 25; zero, negative and non-integer values are rejected before any charge. Not applied to Starter/Pro subscribers. |
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_meta` | `object \| null` | No | Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid). |
+| `billing` | `object \| null` | No | Metered results report how many credits the page consumed. |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  credits_charged?: number | null,
+  balance_after?: number | null | null,
+  next_page_cost?: number | null | null,
+  next_offset?: number | null | null,
+  payment_mode?: string | null,
+  credits_unreturned?: number | null,
+  truncated_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Limited Partners
+
+### getCoverage
+
+`limitedPartners.getCoverage`
+
+LP coverage counts (check_lp_coverage). Free, keyless allowed, counts only.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundmomentum.api.limitedPartners.getCoverage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Country spelled out in full (not an ISO code for funds). |
+| `lp_type` | `string` | No | LP type. Accepted values: GET /_api/v1/enums. |
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matched` | `number \| string \| null` | No | A count. Counts below 5 are returned as the string "&lt;5" and zero as "none", so a narrow filter cannot identify a single LP. |
+| `of_total_disclosed` | `number \| null` | No | All disclosed LPs in the dataset, regardless of filters. |
+| `backs_emerging_managers` | `number \| string \| null` | No | A count. Counts below 5 are returned as the string "&lt;5" and zero as "none", so a narrow filter cannot identify a single LP. |
+| `known_warm_path` | `number \| string \| null` | No | A count. Counts below 5 are returned as the string "&lt;5" and zero as "none", so a narrow filter cannot identify a single LP. |
+| `filters_applied` | `object \| null` | No | — |
+| `undisclosed_hq_count` | `number \| string \| null` | No | A count. Counts below 5 are returned as the string "&lt;5" and zero as "none", so a narrow filter cannot identify a single LP. |
+| `coverage_note` | `string \| null` | No | — |
+| `next_step` | `string \| null` | No | — |
+| `_meta` | `object \| null` | No | Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid). |
+
+<AccordionGroup>
+<Accordion title="filters_applied full type">
+
+```text
+{
+  country?: string | null | null,
+  lp_type?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`limitedPartners.search`
+
+Search LP records. An agent key can spend up to 25 credits per request at one credit per row. Subscription profile pulls and daily fair-use limits apply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundmomentum.api.limitedPartners.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Country spelled out in full (not an ISO code for funds). |
+| `lp_type` | `string` | No | LP type. Accepted values: GET /_api/v1/enums. |
+| `backs_emerging_managers` | `boolean` | No | true: only LPs that have backed an emerging manager. |
+| `limit` | `number` | No | 1 to 25. Above 25 is rejected, not clamped. |
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_meta` | `object \| null` | No | Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid). |
+| `billing` | `object \| null` | No | Metered results report how many credits the page consumed. |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  credits_charged?: number | null,
+  balance_after?: number | null | null,
+  next_page_cost?: number | null | null,
+  next_offset?: number | null | null,
+  payment_mode?: string | null,
+  credits_unreturned?: number | null,
+  truncated_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Options
+
+### list
+
+`options.list`
+
+Accepted values for stage, industry and lp_type, for dropdowns. Keyless, unmetered.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundmomentum.api.options.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_label` | `string` | No | Optional label recorded in provider usage statistics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stage` | `object \| null` | No | — |
+| `industry` | `object \| null` | No | — |
+| `lp_type` | `object \| null` | No | — |
+| `limits` | `object \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stage full type">
+
+```text
+{
+  values?: string[] | null,
+  options?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  values?: string[] | null,
+  options?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lp_type full type">
+
+```text
+{
+  values?: string[] | null,
+  options?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  search_funds_default_limit?: number | null,
+  search_lps_max_limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscriptions
+
+### create
+
+`subscriptions.create`
+
+Subscribe an HTTPS callback to fund closes. Repeating a URL updates its filters and re-enables it. A new signing secret is stored on the connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundmomentum.api.subscriptions.create({
+	url: 'https://example.com/fm-hook?tenantId=default&hook=closes',
+	filters: { stage: 'seed', country: 'Germany' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `filters` | `object` | No | — |
+| `description` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  stage?: string,
+  country?: string,
+  industry?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  subscription_id?: string | null,
+  subscription?: {
+  } | null,
+  allowance?: {
+    max_subscriptions?: number | null | null,
+    events_limit?: number | null | null,
+    events_this_month?: number | null
+  } | null,
+  secret_note?: string | null,
+  next?: string | null,
+  docs?: string | null
+} | {
+  subscription_id?: string | null,
+  subscription?: {
+  } | null,
+  allowance?: {
+    max_subscriptions?: number | null | null,
+    events_limit?: number | null | null,
+    events_this_month?: number | null
+  } | null,
+  secret_note?: string | null,
+  next?: string | null,
+  docs?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`subscriptions.delete`
+
+Delete a subscription by subscription_id (preferred, for Make detach) or by url.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundmomentum.api.subscriptions.delete({ subscription_id: 'sub_12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | No | — |
+| `url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `string \| null` | No | The subscription_id, or the url when deleted by url. |
+| `deleted_count` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+Subscriptions (subscription_id, url, filters, created_at, events_this_month), the plan allowance, delivery_paused_until and next_step when the monthly allowance is used up, and the last 20 deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundmomentum.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string \| null` | No | — |
+| `next_step` | `string \| object \| null` | No | Present when a Free or Starter key has used its monthly allowance. |
+| `subscriptions` | `object[] \| null` | No | — |
+| `recent_deliveries` | `object[] \| null` | No | The last 20 deliveries. |
+| `docs` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next_step full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptions full type">
+
+```text
+{
+  subscription_id?: string | null,
+  active?: boolean | null,
+  disabled_reason?: string | null | null,
+  consecutive_failures?: number | null,
+  last_error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recent_deliveries full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  event_id?: string | null,
+  event_type?: string | null,
+  status?: string | null,
+  attempts?: number | null,
+  last_status_code?: number | null | null,
+  last_error?: string | null | null,
+  created_at?: string | null,
+  delivered_at?: string | null | null,
+  next_attempt_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendTest
+
+`subscriptions.sendTest`
+
+Send a signed ping to a subscription. A successful test can re-enable a disabled subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundmomentum.api.subscriptions.sendTest({ subscription_id: 'sub_12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivered` | `boolean \| null` | No | — |
+| `status_code` | `number \| null \| null` | No | What the receiver answered. |
+| `error` | `string \| null \| null` | No | For a failing receiver: HTTP &lt;status&gt;: &lt;excerpt of its answer&gt;. |
+| `receiver_response` | `string \| null \| null` | No | First 300 characters of the receiver's answer body (control characters removed) when it did not answer 2xx; null for a healthy receiver. Never contains request headers or the secret. |
+| `duration_ms` | `number \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `reactivated` | `boolean \| null` | No | True when a subscription that had been switched off after repeated failures was switched back on. |
+
+
+
+---
+

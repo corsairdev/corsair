@@ -1,0 +1,36 @@
+displayName: Bika.ai
+description: "Browse Bika.ai spaces, teams and roles, filter database records and create records."
+category: databases
+domain: bika.ai
+recommendedAuth: api_key
+connect:
+  check:
+    op: spaces.list
+overviewNote: |
+  The default `cautious` mode allows reads and requires approval for `records.create`. Set `permissions.mode` on the plugin to choose a different policy. Use `open` only for preauthorized operations.
+  Use a personal access token from [Bika.ai](https://bika.ai/help/guide/developer/openapi). Choose a space, then take the database ID from its URL. For large tables, keep the same filter and pass the returned offset while hasMore is true. Creating records can trigger automations. Check the table before retrying a failed write.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: spaces.list
+    title: List accessible spaces
+    args: {}
+  write:
+    path: records.create
+    title: Create a record after approval
+    args: {"spaceId": "spcOperations", "databaseId": "datIntake", "fieldKey": "name", "records": [{"fields": {"Stage": "Review"}}]}
+apiExamples:
+  spaces.list:
+    args: {}
+  spaces.get:
+    args: {"spaceId": "spcOperations"}
+  teams.list:
+    args: {"spaceId": "spcOperations", "pageNo": 1, "pageSize": 10}
+  roles.list:
+    args: {"spaceId": "spcOperations", "pageNo": 1, "pageSize": 10}
+  records.list:
+    args: {"spaceId": "spcOperations", "databaseId": "datIntake", "pageSize": 20, "filter": "Stage==\"Review\"", "offset": "opaque+/="}
+  records.get:
+    args: {"spaceId": "spcOperations", "databaseId": "datIntake", "recordId": "recExample", "fieldKey": "name"}
+  records.create:
+    args: {"spaceId": "spcOperations", "databaseId": "datIntake", "fieldKey": "name", "records": [{"fields": {"Stage": "Review"}}]}

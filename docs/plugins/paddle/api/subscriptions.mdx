@@ -1,0 +1,3505 @@
+---
+title: "Paddle API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Paddle API reference for Subscriptions: 11 `paddle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paddle API reference](/plugins/paddle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`subscriptions.activate`
+
+Activate a trialing subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.subscriptions.activate({ subscription_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel a subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.subscriptions.cancel({
+	subscription_id: 'sample',
+	body: { effective_from: 'next_billing_period' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  effective_from?: next_billing_period | immediately | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubscriptionCharge
+
+`subscriptions.createSubscriptionCharge`
+
+Create a one-time charge for a subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.subscriptions.createSubscriptionCharge({
+	subscription_id: 'sample',
+	body: {
+		effective_from: 'next_billing_period',
+		items: [{ quantity: 1, price_id: 'pri_00000000000000000000000000' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  effective_from: next_billing_period | immediately,
+  items: (
+    {
+      quantity: number,
+      price_id: string
+    } | {
+      quantity: number,
+      price: {
+        product_id: string,
+        description: string,
+        name?: string | null,
+        tax_mode?: account_setting | external | internal | location,
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        },
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[],
+        quantity?: {
+          minimum: number,
+          maximum: number
+        },
+        custom_data?: Record<string, JsonValue> | null
+      }
+    } | {
+      quantity: number,
+      price: {
+        description: string,
+        name?: string | null,
+        tax_mode?: account_setting | external | internal | location,
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        },
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[],
+        quantity?: {
+          minimum: number,
+          maximum: number
+        },
+        custom_data?: Record<string, JsonValue> | null,
+        product: {
+          name: string,
+          description?: string | null,
+          tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+          image_url?: string | string | null,
+          custom_data?: Record<string, JsonValue> | null
+        }
+      }
+    }
+  )[],
+  on_payment_failure?: prevent_change | apply_change
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Get a subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.subscriptions.get({ subscription_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(next_transaction \| recurring_transaction_details)[]` | No | — |
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[],
+  next_transaction?: {
+    billing_period: {
+      starts_at: string,
+      ends_at: string
+    },
+    details: {
+      tax_rates_used: {
+        tax_rate: string,
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string,
+        credit: string,
+        credit_to_balance: string,
+        balance: string,
+        grand_total: string,
+        grand_total_tax: string,
+        fee: string | null,
+        earnings: string | null,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      line_items: {
+        price_id: string | null,
+        quantity: number,
+        tax_rate: string,
+        unit_totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        product: {
+          id: string | null,
+          name: string,
+          description: string | null,
+          type: custom | standard,
+          tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+          image_url: string | null,
+          status: active | archived,
+          import_meta: {
+            external_id?: string | null,
+            imported_from: string
+          } | null,
+          created_at: string,
+          updated_at: string
+        },
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null
+      }[]
+    },
+    adjustments: {
+      transaction_id: string,
+      items: {
+        item_id: string,
+        type: full | partial | tax | proration,
+        amount: string | null,
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null,
+        totals: {
+          subtotal: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        tax: string,
+        total: string,
+        fee: string,
+        retained_fee?: string,
+        earnings: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      }
+    }[]
+  } | null,
+  recurring_transaction_details?: {
+    tax_rates_used: {
+      tax_rate: string,
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      }
+    }[],
+    totals: {
+      subtotal: string,
+      discount: string,
+      tax: string,
+      total: string,
+      credit: string,
+      credit_to_balance: string,
+      balance: string,
+      grand_total: string,
+      grand_total_tax: string,
+      fee: string | null,
+      earnings: string | null,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    line_items: {
+      price_id: string | null,
+      quantity: number,
+      tax_rate: string,
+      unit_totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      },
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      },
+      product: {
+        id: string | null,
+        name: string,
+        description: string | null,
+        type: custom | standard,
+        tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+        image_url: string | null,
+        status: active | archived,
+        import_meta: {
+          external_id?: string | null,
+          imported_from: string
+        } | null,
+        created_at: string,
+        updated_at: string
+      },
+      proration: {
+        rate: string,
+        billing_period: {
+          starts_at: string,
+          ends_at: string
+        }
+      } | null
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscriptionUpdatePaymentMethodTransaction
+
+`subscriptions.getSubscriptionUpdatePaymentMethodTransaction`
+
+Get a transaction to update payment method
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.subscriptions.getSubscriptionUpdatePaymentMethodTransaction({ subscription_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: draft | ready | billed | paid | completed | canceled | past_due,
+  customer_id: string | null,
+  address_id: string | null,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  origin: api | subscription_charge | subscription_import | subscription_payment_method_change | subscription_recurring | subscription_update | web,
+  subscription_id: string | null,
+  invoice_id: string | null,
+  invoice_number: string | null,
+  collection_mode: automatic | manual,
+  discount_id: string | null,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  items: {
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    quantity: number,
+    proration: {
+      rate: string,
+      billing_period: {
+        starts_at: string,
+        ends_at: string
+      }
+    } | null
+  }[],
+  details: {
+    tax_rates_used: {
+      tax_rate: string,
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      }
+    }[],
+    totals: {
+      subtotal: string,
+      discount: string,
+      tax: string,
+      total: string,
+      credit: string,
+      credit_to_balance: string,
+      balance: string,
+      grand_total: string,
+      grand_total_tax: string,
+      fee: string | null,
+      earnings: string | null,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    adjusted_totals: {
+      subtotal: string,
+      tax: string,
+      total: string,
+      grand_total: string,
+      grand_total_tax: string,
+      fee: string | null,
+      retained_fee: string,
+      earnings: string | null,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    payout_totals: {
+      subtotal: string,
+      discount: string,
+      tax: string,
+      total: string,
+      credit: string,
+      credit_to_balance: string,
+      balance: string,
+      grand_total: string,
+      grand_total_tax: string,
+      fee: string,
+      earnings: string,
+      currency_code: AUD | CAD | CHF | CNY | CZK | DKK | EUR | GBP | HUF | PLN | SEK | USD | ZAR,
+      exchange_rate: string,
+      fee_rate: string
+    } | null,
+    adjusted_payout_totals: {
+      subtotal: string,
+      tax: string,
+      total: string,
+      fee: string,
+      retained_fee: string,
+      chargeback_fee: {
+        amount: string,
+        original: {
+          amount: string,
+          currency_code: AUD | CAD | EUR | GBP | USD
+        } | null
+      },
+      earnings: string,
+      currency_code: AUD | CAD | CHF | CNY | CZK | DKK | EUR | GBP | HUF | PLN | SEK | USD | ZAR,
+      exchange_rate: string
+    } | null,
+    line_items: {
+      price_id: string,
+      quantity: number,
+      proration: {
+        rate: string,
+        billing_period: {
+          starts_at: string,
+          ends_at: string
+        }
+      } | null,
+      tax_rate: string,
+      unit_totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      },
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      },
+      product: {
+        id: string,
+        name: string,
+        description: string | null,
+        type: custom | standard,
+        tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+        image_url: string | null,
+        status: active | archived,
+        import_meta: {
+          external_id?: string | null,
+          imported_from: string
+        } | null,
+        created_at: string,
+        updated_at: string
+      },
+      id: string
+    }[]
+  },
+  payments: {
+    payment_attempt_id: string,
+    stored_payment_method_id: string,
+    payment_method_id: string | null,
+    amount: string,
+    status: authorized | authorized_flagged | canceled | captured | error | action_required | pending_no_action_required | created | unknown | dropped,
+    error_code: already_canceled | already_refunded | authentication_failed | blocked_by_policy | blocked_card | canceled | declined | declined_not_retryable | expired_card | fraud | invalid_amount | invalid_payment_details | issuer_unavailable | not_enough_balance | preferred_network_not_supported | prepaid_card_not_supported | psp_error | redacted_payment_method | system_error | transaction_not_permitted | unknown | null,
+    method_details: {
+      type: alipay | apple_pay | bancontact | blik | card | google_pay | ideal | kakao_pay | korea_local | south_korea_local_card | mb_way | naver_pay | offline | payco | paypal | pix | samsung_pay | unknown | upi | wechat_pay | wire_transfer,
+      underlying_details: {
+        korea_local: {
+          type: bc | citi | hana | hyundai | jeju | jeonbuk | kakaobank | kakaopay | kbank | kdbbank | kookmin | kwangju | lotte | mg | naverpaycard | naverpaypoint | nh | payco | post | samsung | samsungpay | savingsbank | shinhan | shinhyup | suhyup | tossbank | unknown | woori
+        } | null
+      } | null,
+      south_korea_local_card: {
+        type?: bc | citi | hana | hyundai | jeju | jeonbuk | kakaobank | kbank | kdbbank | kookmin | kwangju | lotte | mg | nh | post | samsung | savingsbank | shinhan | shinhyup | suhyup | tossbank | unknown | woori
+      } | null,
+      paypal: {
+        reference: string | null
+      } | null
+    },
+    created_at: string,
+    captured_at: string | null
+  }[],
+  checkout: {
+    url: string | null
+  } | null,
+  created_at: string,
+  updated_at: string,
+  billed_at: string | null,
+  revised_at: string | null,
+  customer?: {
+    id: string,
+    name: string | null,
+    marketing_consent: boolean,
+    status: active | archived,
+    locale: string,
+    created_at: string,
+    updated_at: string,
+    import_meta: {
+      external_id?: string | null,
+      imported_from: string
+    } | null
+  },
+  address?: {
+    id: string,
+    customer_id: string,
+    description: string | null,
+    region: string | null,
+    country_code: AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW,
+    status: active | archived,
+    created_at: string,
+    updated_at: string,
+    import_meta: {
+      external_id?: string | null,
+      imported_from: string
+    } | null
+  },
+  business?: {
+    id: string,
+    customer_id: string,
+    name: string,
+    company_number: string | null,
+    status: active | archived,
+    created_at: string,
+    updated_at: string,
+    import_meta: {
+      external_id?: string | null,
+      imported_from: string
+    } | null
+  },
+  discount?: {
+    id: string,
+    status: active | archived,
+    description: string,
+    enabled_for_checkout: boolean,
+    code: string | null,
+    type: flat | flat_per_seat | percentage,
+    mode: standard | custom,
+    amount: string,
+    currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR | null,
+    recur: boolean,
+    maximum_recurring_intervals: number | null,
+    usage_limit: number | null,
+    restrict_to: string[] | null,
+    expires_at: string | null,
+    times_used: number,
+    discount_group_id: string | null,
+    created_at: string,
+    updated_at: string,
+    import_meta: {
+      external_id?: string | null,
+      imported_from: string
+    } | null
+  },
+  adjustments?: {
+    id: string,
+    action: credit | refund | chargeback | chargeback_reverse | chargeback_warning | chargeback_warning_reverse | credit_reverse,
+    type: full | partial,
+    transaction_id: string,
+    subscription_id: string | null,
+    customer_id: string,
+    reason: string,
+    credit_applied_to_balance?: boolean | null,
+    currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+    status: pending_approval | approved | rejected | reversed,
+    items: {
+      id: string,
+      item_id: string,
+      type: full | partial | tax | proration,
+      amount: string | null,
+      proration: {
+        rate: string,
+        billing_period: {
+          starts_at: string,
+          ends_at: string
+        }
+      } | null,
+      totals: {
+        subtotal: string,
+        tax: string,
+        total: string
+      }
+    }[],
+    totals: {
+      subtotal: string,
+      tax: string,
+      total: string,
+      fee: string,
+      retained_fee?: string,
+      earnings: string,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    payout_totals: {
+      subtotal: string,
+      tax: string,
+      total: string,
+      fee: string,
+      retained_fee: string,
+      chargeback_fee?: {
+        amount: string,
+        original: {
+          amount: string,
+          currency_code: AUD | CAD | EUR | GBP | USD
+        } | null
+      },
+      earnings: string,
+      currency_code: AUD | CAD | CHF | CNY | CZK | DKK | EUR | GBP | HUF | PLN | SEK | USD | ZAR
+    } | null,
+    tax_rates_used: {
+      tax_rate: string,
+      totals: {
+        subtotal: string,
+        tax: string,
+        total: string
+      }
+    }[],
+    created_at: string,
+    updated_at: string
+  }[],
+  adjustments_totals?: {
+    subtotal: string,
+    tax: string,
+    total: string,
+    fee: string,
+    retained_fee: string,
+    earnings: string,
+    breakdown: {
+      credit: string,
+      refund: string,
+      chargeback: string
+    },
+    currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+  },
+  available_payment_methods: (alipay | apple_pay | bancontact | blik | card | google_pay | ideal | kakao_pay | korea_local | naver_pay | payco | samsung_pay | south_korea_local_card | mb_way | paypal | pix | upi | wechat_pay)[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.subscriptions.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string[]` | No | — |
+| `after` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `address_id` | `string[]` | No | — |
+| `collection_mode` | `automatic \| manual` | No | — |
+| `customer_id` | `string[]` | No | — |
+| `order_by` | `string` | No | — |
+| `price_id` | `string[]` | No | — |
+| `scheduled_change_action` | `(cancel \| pause \| resume \| none)[]` | No | — |
+| `next_billed_at` | `string[] \| null` | No | — |
+| `status` | `(active \| canceled \| past_due \| paused \| trialing)[]` | No | — |
+| `Skip-Count` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string,
+  pagination: {
+    per_page: number,
+    next: string,
+    has_more: boolean,
+    estimated_total?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`subscriptions.pause`
+
+Pause a subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.subscriptions.pause({
+	subscription_id: 'sample',
+	body: { effective_from: 'next_billing_period' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  effective_from?: next_billing_period | immediately | null,
+  resume_at?: string | null,
+  on_resume?: continue_existing_billing_period | start_new_billing_period
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewSubscriptionCharge
+
+`subscriptions.previewSubscriptionCharge`
+
+Preview a one-time charge for a subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.subscriptions.previewSubscriptionCharge({
+	subscription_id: 'sample',
+	body: {
+		effective_from: 'next_billing_period',
+		items: [{ quantity: 1, price_id: 'pri_00000000000000000000000000' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  effective_from: next_billing_period | immediately,
+  items: (
+    {
+      quantity: number,
+      price_id: string
+    } | {
+      quantity: number,
+      price: {
+        product_id: string,
+        description: string,
+        name?: string | null,
+        tax_mode?: account_setting | external | internal | location,
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        },
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[],
+        quantity?: {
+          minimum: number,
+          maximum: number
+        },
+        custom_data?: Record<string, JsonValue> | null
+      }
+    } | {
+      quantity: number,
+      price: {
+        description: string,
+        name?: string | null,
+        tax_mode?: account_setting | external | internal | location,
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        },
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[],
+        quantity?: {
+          minimum: number,
+          maximum: number
+        },
+        custom_data?: Record<string, JsonValue> | null,
+        product: {
+          name: string,
+          description?: string | null,
+          tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+          image_url?: string | string | null,
+          custom_data?: Record<string, JsonValue> | null
+        }
+      }
+    }
+  )[],
+  on_payment_failure?: prevent_change | apply_change
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  immediate_transaction: {
+    billing_period: {
+      starts_at: string,
+      ends_at: string
+    },
+    details: {
+      tax_rates_used: {
+        tax_rate: string,
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string,
+        credit: string,
+        credit_to_balance: string,
+        balance: string,
+        grand_total: string,
+        grand_total_tax: string,
+        fee: string | null,
+        earnings: string | null,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      line_items: {
+        price_id: string | null,
+        quantity: number,
+        tax_rate: string,
+        unit_totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        product: {
+          id: string | null,
+          name: string,
+          description: string | null,
+          type: custom | standard,
+          tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+          image_url: string | null,
+          status: active | archived,
+          import_meta: {
+            external_id?: string | null,
+            imported_from: string
+          } | null,
+          created_at: string,
+          updated_at: string
+        },
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null
+      }[]
+    },
+    adjustments: {
+      transaction_id: string,
+      items: {
+        item_id: string,
+        type: full | partial | tax | proration,
+        amount: string | null,
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null,
+        totals: {
+          subtotal: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        tax: string,
+        total: string,
+        fee: string,
+        retained_fee?: string,
+        earnings: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      }
+    }[]
+  } | null,
+  next_transaction: {
+    billing_period: {
+      starts_at: string,
+      ends_at: string
+    },
+    details: {
+      tax_rates_used: {
+        tax_rate: string,
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string,
+        credit: string,
+        credit_to_balance: string,
+        balance: string,
+        grand_total: string,
+        grand_total_tax: string,
+        fee: string | null,
+        earnings: string | null,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      line_items: {
+        price_id: string | null,
+        quantity: number,
+        tax_rate: string,
+        unit_totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        product: {
+          id: string | null,
+          name: string,
+          description: string | null,
+          type: custom | standard,
+          tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+          image_url: string | null,
+          status: active | archived,
+          import_meta: {
+            external_id?: string | null,
+            imported_from: string
+          } | null,
+          created_at: string,
+          updated_at: string
+        },
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null
+      }[]
+    },
+    adjustments: {
+      transaction_id: string,
+      items: {
+        item_id: string,
+        type: full | partial | tax | proration,
+        amount: string | null,
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null,
+        totals: {
+          subtotal: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        tax: string,
+        total: string,
+        fee: string,
+        retained_fee?: string,
+        earnings: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      }
+    }[]
+  } | null,
+  recurring_transaction_details: {
+    tax_rates_used: {
+      tax_rate: string,
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      }
+    }[],
+    totals: {
+      subtotal: string,
+      discount: string,
+      tax: string,
+      total: string,
+      credit: string,
+      credit_to_balance: string,
+      balance: string,
+      grand_total: string,
+      grand_total_tax: string,
+      fee: string | null,
+      earnings: string | null,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    line_items: {
+      price_id: string | null,
+      quantity: number,
+      tax_rate: string,
+      unit_totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      },
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      },
+      product: {
+        id: string | null,
+        name: string,
+        description: string | null,
+        type: custom | standard,
+        tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+        image_url: string | null,
+        status: active | archived,
+        import_meta: {
+          external_id?: string | null,
+          imported_from: string
+        } | null,
+        created_at: string,
+        updated_at: string
+      },
+      proration: {
+        rate: string,
+        billing_period: {
+          starts_at: string,
+          ends_at: string
+        }
+      } | null
+    }[]
+  },
+  update_summary: {
+    credit: {
+      amount: string,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    charge: {
+      amount: string,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    result: {
+      action: credit | charge,
+      amount: string,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    }
+  } | null,
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewSubscriptionUpdate
+
+`subscriptions.previewSubscriptionUpdate`
+
+Preview an update to a subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.subscriptions.previewSubscriptionUpdate({
+	subscription_id: 'sample',
+	body: { customer_id: 'ctm_00000000000000000000000000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: string,
+  address_id?: string,
+  business_id?: string | null,
+  currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  next_billed_at?: string,
+  discount?: {
+    id: string,
+    effective_from: next_billing_period | immediately
+  } | null,
+  collection_mode?: automatic | manual,
+  billing_details?: {
+    enable_checkout?: boolean,
+    purchase_order_number?: string,
+    additional_information?: string | null,
+    payment_terms?: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  scheduled_change?: null,
+  items?: (
+    {
+      price_id: string,
+      quantity?: number
+    } | {
+      quantity: number,
+      price: {
+        description: string,
+        name?: string | null,
+        billing_cycle?: {
+          interval: day | week | month | year,
+          frequency: number
+        } | null,
+        trial_period?: {
+          interval: day | week | month | year,
+          frequency: number,
+          requires_payment_method?: boolean,
+          unit_price?: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          } | null,
+          unit_price_overrides?: {
+            country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+            unit_price: {
+              amount: string,
+              currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+            }
+          }[]
+        } | null,
+        tax_mode?: account_setting | external | internal | location,
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        },
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[],
+        quantity?: {
+          minimum: number,
+          maximum: number
+        },
+        custom_data?: Record<string, JsonValue> | null,
+        product_id: string
+      }
+    } | {
+      quantity: number,
+      price: {
+        description: string,
+        name?: string | null,
+        billing_cycle?: {
+          interval: day | week | month | year,
+          frequency: number
+        } | null,
+        trial_period?: {
+          interval: day | week | month | year,
+          frequency: number,
+          requires_payment_method?: boolean,
+          unit_price?: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          } | null,
+          unit_price_overrides?: {
+            country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+            unit_price: {
+              amount: string,
+              currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+            }
+          }[]
+        } | null,
+        tax_mode?: account_setting | external | internal | location,
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        },
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[],
+        quantity?: {
+          minimum: number,
+          maximum: number
+        },
+        custom_data?: Record<string, JsonValue> | null,
+        product: {
+          name: string,
+          description?: string | null,
+          tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+          image_url?: string | string | null,
+          custom_data?: Record<string, JsonValue> | null
+        }
+      }
+    }
+  )[],
+  custom_data?: Record<string, JsonValue> | null,
+  proration_billing_mode?: prorated_immediately | prorated_next_billing_period | full_immediately | full_next_billing_period | do_not_bill,
+  on_payment_failure?: prevent_change | apply_change
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  immediate_transaction: {
+    billing_period: {
+      starts_at: string,
+      ends_at: string
+    },
+    details: {
+      tax_rates_used: {
+        tax_rate: string,
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string,
+        credit: string,
+        credit_to_balance: string,
+        balance: string,
+        grand_total: string,
+        grand_total_tax: string,
+        fee: string | null,
+        earnings: string | null,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      line_items: {
+        price_id: string | null,
+        quantity: number,
+        tax_rate: string,
+        unit_totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        product: {
+          id: string | null,
+          name: string,
+          description: string | null,
+          type: custom | standard,
+          tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+          image_url: string | null,
+          status: active | archived,
+          import_meta: {
+            external_id?: string | null,
+            imported_from: string
+          } | null,
+          created_at: string,
+          updated_at: string
+        },
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null
+      }[]
+    },
+    adjustments: {
+      transaction_id: string,
+      items: {
+        item_id: string,
+        type: full | partial | tax | proration,
+        amount: string | null,
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null,
+        totals: {
+          subtotal: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        tax: string,
+        total: string,
+        fee: string,
+        retained_fee?: string,
+        earnings: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      }
+    }[]
+  } | null,
+  next_transaction: {
+    billing_period: {
+      starts_at: string,
+      ends_at: string
+    },
+    details: {
+      tax_rates_used: {
+        tax_rate: string,
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string,
+        credit: string,
+        credit_to_balance: string,
+        balance: string,
+        grand_total: string,
+        grand_total_tax: string,
+        fee: string | null,
+        earnings: string | null,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      line_items: {
+        price_id: string | null,
+        quantity: number,
+        tax_rate: string,
+        unit_totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        totals: {
+          subtotal: string,
+          discount: string,
+          tax: string,
+          total: string
+        },
+        product: {
+          id: string | null,
+          name: string,
+          description: string | null,
+          type: custom | standard,
+          tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+          image_url: string | null,
+          status: active | archived,
+          import_meta: {
+            external_id?: string | null,
+            imported_from: string
+          } | null,
+          created_at: string,
+          updated_at: string
+        },
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null
+      }[]
+    },
+    adjustments: {
+      transaction_id: string,
+      items: {
+        item_id: string,
+        type: full | partial | tax | proration,
+        amount: string | null,
+        proration: {
+          rate: string,
+          billing_period: {
+            starts_at: string,
+            ends_at: string
+          }
+        } | null,
+        totals: {
+          subtotal: string,
+          tax: string,
+          total: string
+        }
+      }[],
+      totals: {
+        subtotal: string,
+        tax: string,
+        total: string,
+        fee: string,
+        retained_fee?: string,
+        earnings: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      }
+    }[]
+  } | null,
+  recurring_transaction_details: {
+    tax_rates_used: {
+      tax_rate: string,
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      }
+    }[],
+    totals: {
+      subtotal: string,
+      discount: string,
+      tax: string,
+      total: string,
+      credit: string,
+      credit_to_balance: string,
+      balance: string,
+      grand_total: string,
+      grand_total_tax: string,
+      fee: string | null,
+      earnings: string | null,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    line_items: {
+      price_id: string | null,
+      quantity: number,
+      tax_rate: string,
+      unit_totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      },
+      totals: {
+        subtotal: string,
+        discount: string,
+        tax: string,
+        total: string
+      },
+      product: {
+        id: string | null,
+        name: string,
+        description: string | null,
+        type: custom | standard,
+        tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+        image_url: string | null,
+        status: active | archived,
+        import_meta: {
+          external_id?: string | null,
+          imported_from: string
+        } | null,
+        created_at: string,
+        updated_at: string
+      },
+      proration: {
+        rate: string,
+        billing_period: {
+          starts_at: string,
+          ends_at: string
+        }
+      } | null
+    }[]
+  },
+  update_summary: {
+    credit: {
+      amount: string,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    charge: {
+      amount: string,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    },
+    result: {
+      action: credit | charge,
+      amount: string,
+      currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+    }
+  } | null,
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`subscriptions.resume`
+
+Resume a paused subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.subscriptions.resume({
+	subscription_id: 'sample',
+	body: { effective_from: '2026-01-01T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `body` | `object \| Record<string, JsonValue> \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  effective_from: string,
+  on_resume?: continue_existing_billing_period | start_new_billing_period
+} | {
+  effective_from: immediately | null,
+  on_resume?: continue_existing_billing_period | start_new_billing_period
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update a subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.subscriptions.update({
+	subscription_id: 'sample',
+	body: { customer_id: 'ctm_00000000000000000000000000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: string,
+  address_id?: string,
+  business_id?: string | null,
+  currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  next_billed_at?: string,
+  discount?: {
+    id: string,
+    effective_from: next_billing_period | immediately
+  } | null,
+  collection_mode?: automatic | manual,
+  billing_details?: {
+    enable_checkout?: boolean,
+    purchase_order_number?: string,
+    additional_information?: string | null,
+    payment_terms?: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  scheduled_change?: null,
+  items?: (
+    {
+      price_id: string,
+      quantity?: number
+    } | {
+      quantity: number,
+      price: {
+        description: string,
+        name?: string | null,
+        billing_cycle?: {
+          interval: day | week | month | year,
+          frequency: number
+        } | null,
+        trial_period?: {
+          interval: day | week | month | year,
+          frequency: number,
+          requires_payment_method?: boolean,
+          unit_price?: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          } | null,
+          unit_price_overrides?: {
+            country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+            unit_price: {
+              amount: string,
+              currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+            }
+          }[]
+        } | null,
+        tax_mode?: account_setting | external | internal | location,
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        },
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[],
+        quantity?: {
+          minimum: number,
+          maximum: number
+        },
+        custom_data?: Record<string, JsonValue> | null,
+        product_id: string
+      }
+    } | {
+      quantity: number,
+      price: {
+        description: string,
+        name?: string | null,
+        billing_cycle?: {
+          interval: day | week | month | year,
+          frequency: number
+        } | null,
+        trial_period?: {
+          interval: day | week | month | year,
+          frequency: number,
+          requires_payment_method?: boolean,
+          unit_price?: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          } | null,
+          unit_price_overrides?: {
+            country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+            unit_price: {
+              amount: string,
+              currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+            }
+          }[]
+        } | null,
+        tax_mode?: account_setting | external | internal | location,
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        },
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[],
+        quantity?: {
+          minimum: number,
+          maximum: number
+        },
+        custom_data?: Record<string, JsonValue> | null,
+        product: {
+          name: string,
+          description?: string | null,
+          tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+          image_url?: string | string | null,
+          custom_data?: Record<string, JsonValue> | null
+        }
+      }
+    }
+  )[],
+  custom_data?: Record<string, JsonValue> | null,
+  proration_billing_mode?: prorated_immediately | prorated_next_billing_period | full_immediately | full_next_billing_period | do_not_bill,
+  on_payment_failure?: prevent_change | apply_change
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: active | canceled | past_due | paused | trialing,
+  customer_id: string,
+  address_id: string,
+  business_id: string | null,
+  currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR,
+  created_at: string,
+  updated_at: string,
+  started_at: string | null,
+  first_billed_at: string | null,
+  next_billed_at: string | null,
+  paused_at: string | null,
+  canceled_at: string | null,
+  discount: {
+    id: string,
+    starts_at: string | null,
+    ends_at: string | null,
+    type: recurring | one-off
+  } | null,
+  collection_mode: automatic | manual,
+  billing_details: {
+    enable_checkout: boolean,
+    purchase_order_number: string,
+    additional_information: string | null,
+    payment_terms: {
+      interval: day | week | month | year,
+      frequency: number
+    }
+  } | null,
+  current_billing_period: {
+    starts_at: string,
+    ends_at: string
+  } | null,
+  billing_cycle: {
+    interval: day | week | month | year,
+    frequency: number
+  },
+  scheduled_change: {
+    action: cancel | pause | resume,
+    effective_at: string,
+    resume_at: string | null
+  } | null,
+  items: {
+    status: active | inactive | trialing,
+    quantity: number,
+    recurring: boolean,
+    created_at: string,
+    updated_at: string,
+    previously_billed_at: string | null,
+    next_billed_at: string | null,
+    trial_dates: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    price: {
+      id: string,
+      product_id: string,
+      description: string,
+      type: custom | standard,
+      name: string | null,
+      billing_cycle: {
+        interval: day | week | month | year,
+        frequency: number
+      } | null,
+      trial_period: {
+        interval: day | week | month | year,
+        frequency: number,
+        requires_payment_method: boolean,
+        unit_price?: {
+          amount: string,
+          currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        } | null,
+        unit_price_overrides?: {
+          country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+          unit_price: {
+            amount: string,
+            currency_code?: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+          }
+        }[]
+      } | null,
+      tax_mode: account_setting | external | internal | location,
+      unit_price: {
+        amount: string,
+        currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+      },
+      unit_price_overrides: {
+        country_codes: (AD | AE | AG | AI | AL | AM | AO | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BZ | CA | CC | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | MA | MC | MD | ME | MF | MG | MH | MK | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VG | VI | VN | VU | WF | WS | XK | YT | ZA | ZM | AF | AQ | AN | BY | CD | CF | CU | CS | HT | IR | KP | LY | ML | MM | NI | RU | SO | SS | SD | SY | VE | YE | ZW)[],
+        unit_price: {
+          amount: string,
+          currency_code: USD | EUR | GBP | JPY | AUD | CAD | CHF | HKD | SGD | SEK | ARS | BRL | CLP | CNY | COP | CZK | DKK | HUF | ILS | INR | KRW | MXN | NOK | NZD | PEN | PLN | RUB | THB | TRY | TWD | UAH | VND | ZAR
+        }
+      }[],
+      quantity: {
+        minimum: number,
+        maximum: number
+      },
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    },
+    product: {
+      id: string,
+      name: string,
+      description: string | null,
+      type: custom | standard,
+      tax_category: digital-goods | ebooks | implementation-services | professional-services | saas | software-programming-services | standard | training-services | website-hosting,
+      image_url: string | null,
+      status: active | archived,
+      import_meta: {
+        external_id?: string | null,
+        imported_from: string
+      } | null,
+      created_at: string,
+      updated_at: string
+    }
+  }[],
+  import_meta: {
+    external_id?: string | null,
+    imported_from: string
+  } | null,
+  consent_requirements: {
+    id: string,
+    requirement: trial_ending | introductory_discount_ending,
+    status: pending | granted | voided,
+    created_at: string,
+    consent_period: {
+      starts_at: string,
+      ends_at: string
+    } | null,
+    granted_at: string | null,
+    voided_at: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

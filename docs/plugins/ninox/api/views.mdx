@@ -1,0 +1,1259 @@
+---
+title: "Ninox API: Views"
+sidebarTitle: "Views"
+description: "Ninox API reference for Views: 6 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`views.create`
+
+Creates a view in a table. Every view type can be created, with field references by name.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.views.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `tableName` | `string` | Yes | Table name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `annualRecurring` | `boolean` | No | Deprecated: set isAnniversary on the date field instead, so every calendar on it inherits the setting. Still honoured for calendars saved before the move, but the field wins when it sets isAnniversary either way. |
+| `calendarType` | `day \| month \| week` | No | Calendar views only: the view the calendar opens on, month when unset |
+| `chartConfig` | `object` | No | Chart views: chart type, axes and data series |
+| `columns` | `object[]` | Yes | View columns |
+| `conditionalFormatting` | `object[]` | No | Conditional formatting rules |
+| `filter` | `object[]` | No | Stored filter conditions |
+| `ganttConfig` | `object` | No | Gantt views: which fields the bars are read from |
+| `groupBy` | `object[]` | No | Grouping configuration |
+| `icon` | `object` | No | View icon |
+| `labels` | `object` | No | View labels (localized) |
+| `name` | `string` | Yes | View name |
+| `pivot` | `object` | No | Pivot views: row, column and value axes |
+| `search` | `string` | No | Stored search term |
+| `showCalendarType` | `boolean` | No | Calendar views only: show the Month/Week/Day buttons, shown when unset |
+| `showSearchField` | `boolean` | No | Calendar views only: show the search field, shown when unset |
+| `sort` | `object` | No | Sort configuration |
+| `type` | `Calendar \| Chart \| Gallery \| Gantt \| Kanban \| List \| Maps \| Pivot \| Table` | Yes | View type |
+
+<AccordionGroup>
+<Accordion title="chartConfig full type">
+
+```text
+{
+  areaFill?: gradient | solid,
+  chartType?: bar | line | pie | funnel | ranking | board | area | scatter | radar | treemap | gauge | heatmap | calendar | sankey,
+  colorRange?: any[],
+  dataSets?: {
+    aggregation?: average | count | max | median | min | none | sum,
+    color?: string,
+    fieldName?: string,
+    labels?: {
+    }
+  }[],
+  donut?: boolean,
+  gauge?: {
+    max?: number,
+    min?: number,
+    target?: number,
+    unit?: string
+  },
+  gridLines?: boolean,
+  labelPosition?: bottom | center | inside | outside | top,
+  legend?: {
+    show?: boolean
+  },
+  limit?: number,
+  orientation?: horizontal | vertical,
+  radarShape?: circle | polygon,
+  seriesAxis?: {
+    fieldName?: string | null,
+    groupBy?: daily | monthly | none | quarterly | weekly | yearly,
+    show?: boolean
+  },
+  showDataTable?: boolean,
+  showLabels?: boolean,
+  showPoints?: boolean,
+  showTitle?: boolean,
+  smooth?: boolean,
+  stacked?: boolean,
+  style?: default | half_donut | pad_angle | rounded_corner,
+  symbolSize?: number,
+  tooltips?: {
+    show?: boolean
+  },
+  xAxis?: {
+    fieldName?: string | null,
+    groupBy?: daily | monthly | none | quarterly | weekly | yearly,
+    show?: boolean
+  },
+  yAxis?: {
+    show?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  agg?: string,
+  conditionalStyling?: {
+    background?: string,
+    cell?: string,
+    color?: string,
+    icon?: string,
+    operand: string,
+    value: string
+  }[],
+  field: string,
+  hidden?: boolean,
+  id?: string,
+  labels?: {
+  },
+  order: number,
+  pinned?: boolean,
+  role?: string,
+  width?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="conditionalFormatting full type">
+
+```text
+{
+  backgroundColor?: string,
+  bold?: boolean,
+  comparator: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with,
+  expression?: string,
+  fieldName: string,
+  highlightColor?: string,
+  icon?: {
+    color?: string,
+    filling?: 0 | 1,
+    icon: string
+  },
+  id: string,
+  italic?: boolean,
+  order: number,
+  strikethrough?: boolean,
+  target: cell | row,
+  textColor?: string,
+  value?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  id: string,
+  operator?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ganttConfig full type">
+
+```text
+{
+  baselineEndFieldName?: string | null,
+  baselineStartFieldName?: string | null,
+  dependencyDirection?: predecessor | successor,
+  dependencyFieldName?: string | null,
+  disableDragAndDrop?: boolean,
+  endFieldName?: string | null,
+  hideTitleColumn?: boolean,
+  hideWeekends?: boolean,
+  milestoneFieldName?: string | null,
+  progressFieldName?: string | null,
+  showCriticalPath?: boolean,
+  showWeekends?: boolean,
+  startFieldName?: string | null,
+  timeScale?: day | month | quarter | week,
+  titleColumnFieldName?: string | null,
+  titleColumnWidth?: number
+}
+```
+</Accordion>
+
+<Accordion title="groupBy full type">
+
+```text
+{
+  direction?: asc | desc,
+  fieldName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  color?: string,
+  filling?: 0 | 1,
+  icon?: string
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="pivot full type">
+
+```text
+{
+  columns?: {
+    dateGrouping?: day | month | quarter | week | year,
+    fieldName: string,
+    sort?: asc | desc
+  }[],
+  columnWidths?: {
+    rowHeader?: number,
+    values?: {
+    }
+  },
+  rows?: {
+    dateGrouping?: day | month | quarter | week | year,
+    fieldName: string,
+    sort?: asc | desc
+  }[],
+  values?: {
+    agg: avg | count | max | min | sum | unique,
+    fieldName: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  direction?: asc | desc,
+  fieldName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | View details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  annualRecurring?: boolean | null,
+  calendarType?: day | month | week | string | null,
+  chartConfig?: {
+    areaFill?: gradient | solid | string | null,
+    chartType?: bar | line | pie | funnel | ranking | board | area | scatter | radar | treemap | gauge | heatmap | calendar | sankey | string | null,
+    colorRange?: (any | null)[] | null,
+    dataSets?: (
+      {
+        aggregation?: average | count | max | median | min | none | sum | string | null,
+        color?: string | null,
+        fieldName?: string | null,
+        labels?: {
+        } | null
+      } | null
+    )[] | null,
+    donut?: boolean | null,
+    gauge?: {
+      max?: number | null,
+      min?: number | null,
+      target?: number | null,
+      unit?: string | null
+    } | null,
+    gridLines?: boolean | null,
+    labelPosition?: bottom | center | inside | outside | top | string | null,
+    legend?: {
+      show?: boolean | null
+    } | null,
+    limit?: number | null,
+    orientation?: horizontal | vertical | string | null,
+    radarShape?: circle | polygon | string | null,
+    seriesAxis?: {
+      fieldName?: string | null | null,
+      groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+      show?: boolean | null
+    } | null,
+    showDataTable?: boolean | null,
+    showLabels?: boolean | null,
+    showPoints?: boolean | null,
+    showTitle?: boolean | null,
+    smooth?: boolean | null,
+    stacked?: boolean | null,
+    style?: default | half_donut | pad_angle | rounded_corner | string | null,
+    symbolSize?: number | null,
+    tooltips?: {
+      show?: boolean | null
+    } | null,
+    xAxis?: {
+      fieldName?: string | null | null,
+      groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+      show?: boolean | null
+    } | null,
+    yAxis?: {
+      show?: boolean | null
+    } | null
+  } | null,
+  columns?: (
+    {
+      agg?: string | null,
+      conditionalStyling?: (
+        {
+          background?: string | null,
+          cell?: string | null,
+          color?: string | null,
+          icon?: string | null,
+          operand?: string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      field?: string | null,
+      hidden?: boolean | null,
+      id?: string | null,
+      labels?: {
+      } | null,
+      order?: number | null,
+      pinned?: boolean | null,
+      role?: string | null,
+      width?: number | null
+    } | null
+  )[] | null,
+  conditionalFormatting?: (
+    {
+      backgroundColor?: string | null,
+      bold?: boolean | null,
+      comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+      expression?: string | null,
+      fieldName?: string | null,
+      highlightColor?: string | null,
+      icon?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | null,
+      id?: string | null,
+      italic?: boolean | null,
+      order?: number | null,
+      strikethrough?: boolean | null,
+      target?: cell | row | string | null,
+      textColor?: string | null,
+      value?: any | null
+    } | null
+  )[] | null,
+  filter?: (
+    {
+      field?: string | null,
+      id?: string | null,
+      operator?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  ganttConfig?: {
+    baselineEndFieldName?: string | null | null,
+    baselineStartFieldName?: string | null | null,
+    dependencyDirection?: predecessor | successor | string | null,
+    dependencyFieldName?: string | null | null,
+    disableDragAndDrop?: boolean | null,
+    endFieldName?: string | null | null,
+    hideTitleColumn?: boolean | null,
+    hideWeekends?: boolean | null,
+    milestoneFieldName?: string | null | null,
+    progressFieldName?: string | null | null,
+    showCriticalPath?: boolean | null,
+    showWeekends?: boolean | null,
+    startFieldName?: string | null | null,
+    timeScale?: day | month | quarter | week | string | null,
+    titleColumnFieldName?: string | null | null,
+    titleColumnWidth?: number | null
+  } | null,
+  groupBy?: (
+    {
+      direction?: asc | desc | string | null,
+      fieldName?: string | null
+    } | null
+  )[] | null,
+  icon?: {
+    color?: string | null,
+    filling?: 0 | 1 | null,
+    icon?: string | null
+  } | null,
+  id?: string | null,
+  labels?: {
+  } | null,
+  moduleName?: string | null,
+  name?: string | null,
+  order?: number | null,
+  pivot?: {
+    columns?: (
+      {
+        dateGrouping?: day | month | quarter | week | year | string | null,
+        fieldName?: string | null,
+        sort?: asc | desc | string | null
+      } | null
+    )[] | null,
+    columnWidths?: {
+      rowHeader?: number | null,
+      values?: {
+      } | null
+    } | null,
+    rows?: (
+      {
+        dateGrouping?: day | month | quarter | week | year | string | null,
+        fieldName?: string | null,
+        sort?: asc | desc | string | null
+      } | null
+    )[] | null,
+    values?: (
+      {
+        agg?: avg | count | max | min | sum | unique | string | null,
+        fieldName?: string | null
+      } | null
+    )[] | null
+  } | null,
+  search?: string | null,
+  showCalendarType?: boolean | null,
+  showSearchField?: boolean | null,
+  sort?: {
+    direction?: asc | desc | string | null,
+    fieldName?: string | null
+  } | null,
+  tableName?: string | null,
+  type?: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`views.delete`
+
+Deletes a view
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninox.api.views.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | View ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportXlsx
+
+`views.exportXlsx`
+
+Export a view's rows as an XLSX workbook, columns in the view's order.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.views.exportXlsx({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | View ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`views.get`
+
+Retrieves a specific view by id
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.views.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | View ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | View details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  annualRecurring?: boolean | null,
+  calendarType?: day | month | week | string | null,
+  chartConfig?: {
+    areaFill?: gradient | solid | string | null,
+    chartType?: bar | line | pie | funnel | ranking | board | area | scatter | radar | treemap | gauge | heatmap | calendar | sankey | string | null,
+    colorRange?: (any | null)[] | null,
+    dataSets?: (
+      {
+        aggregation?: average | count | max | median | min | none | sum | string | null,
+        color?: string | null,
+        fieldName?: string | null,
+        labels?: {
+        } | null
+      } | null
+    )[] | null,
+    donut?: boolean | null,
+    gauge?: {
+      max?: number | null,
+      min?: number | null,
+      target?: number | null,
+      unit?: string | null
+    } | null,
+    gridLines?: boolean | null,
+    labelPosition?: bottom | center | inside | outside | top | string | null,
+    legend?: {
+      show?: boolean | null
+    } | null,
+    limit?: number | null,
+    orientation?: horizontal | vertical | string | null,
+    radarShape?: circle | polygon | string | null,
+    seriesAxis?: {
+      fieldName?: string | null | null,
+      groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+      show?: boolean | null
+    } | null,
+    showDataTable?: boolean | null,
+    showLabels?: boolean | null,
+    showPoints?: boolean | null,
+    showTitle?: boolean | null,
+    smooth?: boolean | null,
+    stacked?: boolean | null,
+    style?: default | half_donut | pad_angle | rounded_corner | string | null,
+    symbolSize?: number | null,
+    tooltips?: {
+      show?: boolean | null
+    } | null,
+    xAxis?: {
+      fieldName?: string | null | null,
+      groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+      show?: boolean | null
+    } | null,
+    yAxis?: {
+      show?: boolean | null
+    } | null
+  } | null,
+  columns?: (
+    {
+      agg?: string | null,
+      conditionalStyling?: (
+        {
+          background?: string | null,
+          cell?: string | null,
+          color?: string | null,
+          icon?: string | null,
+          operand?: string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      field?: string | null,
+      hidden?: boolean | null,
+      id?: string | null,
+      labels?: {
+      } | null,
+      order?: number | null,
+      pinned?: boolean | null,
+      role?: string | null,
+      width?: number | null
+    } | null
+  )[] | null,
+  conditionalFormatting?: (
+    {
+      backgroundColor?: string | null,
+      bold?: boolean | null,
+      comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+      expression?: string | null,
+      fieldName?: string | null,
+      highlightColor?: string | null,
+      icon?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | null,
+      id?: string | null,
+      italic?: boolean | null,
+      order?: number | null,
+      strikethrough?: boolean | null,
+      target?: cell | row | string | null,
+      textColor?: string | null,
+      value?: any | null
+    } | null
+  )[] | null,
+  filter?: (
+    {
+      field?: string | null,
+      id?: string | null,
+      operator?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  ganttConfig?: {
+    baselineEndFieldName?: string | null | null,
+    baselineStartFieldName?: string | null | null,
+    dependencyDirection?: predecessor | successor | string | null,
+    dependencyFieldName?: string | null | null,
+    disableDragAndDrop?: boolean | null,
+    endFieldName?: string | null | null,
+    hideTitleColumn?: boolean | null,
+    hideWeekends?: boolean | null,
+    milestoneFieldName?: string | null | null,
+    progressFieldName?: string | null | null,
+    showCriticalPath?: boolean | null,
+    showWeekends?: boolean | null,
+    startFieldName?: string | null | null,
+    timeScale?: day | month | quarter | week | string | null,
+    titleColumnFieldName?: string | null | null,
+    titleColumnWidth?: number | null
+  } | null,
+  groupBy?: (
+    {
+      direction?: asc | desc | string | null,
+      fieldName?: string | null
+    } | null
+  )[] | null,
+  icon?: {
+    color?: string | null,
+    filling?: 0 | 1 | null,
+    icon?: string | null
+  } | null,
+  id?: string | null,
+  labels?: {
+  } | null,
+  moduleName?: string | null,
+  name?: string | null,
+  order?: number | null,
+  pivot?: {
+    columns?: (
+      {
+        dateGrouping?: day | month | quarter | week | year | string | null,
+        fieldName?: string | null,
+        sort?: asc | desc | string | null
+      } | null
+    )[] | null,
+    columnWidths?: {
+      rowHeader?: number | null,
+      values?: {
+      } | null
+    } | null,
+    rows?: (
+      {
+        dateGrouping?: day | month | quarter | week | year | string | null,
+        fieldName?: string | null,
+        sort?: asc | desc | string | null
+      } | null
+    )[] | null,
+    values?: (
+      {
+        agg?: avg | count | max | min | sum | unique | string | null,
+        fieldName?: string | null
+      } | null
+    )[] | null
+  } | null,
+  search?: string | null,
+  showCalendarType?: boolean | null,
+  showSearchField?: boolean | null,
+  sort?: {
+    direction?: asc | desc | string | null,
+    fieldName?: string | null
+  } | null,
+  tableName?: string | null,
+  type?: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`views.list`
+
+List a table's saved views
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.views.list({ workspaceId: 'abcdefghijkl', moduleName: 'crm', tableName: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The workspace id, twelve lowercase letters or digits. Leave it out to use the plugin's workspaceId option, or without one the workspace saved with the connection. In the Ninox address bar it is the second id (go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home), not the first. |
+| `moduleName` | `string` | Yes | The module name, as it appears in the workspace. |
+| `tableName` | `string` | Yes | The table name, as it appears in the module. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `views` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`views.update`
+
+Updates a view. Nested configs (chartConfig, ganttConfig, pivot) are merged onto the stored ones, so a PATCH can send just the settings it changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.views.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | View ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `annualRecurring` | `boolean` | No | Deprecated: set isAnniversary on the date field instead, so every calendar on it inherits the setting. Still honoured for calendars saved before the move, but the field wins when it sets isAnniversary either way. |
+| `calendarType` | `day \| month \| week` | No | Calendar views only: the view the calendar opens on, month when unset |
+| `chartConfig` | `object` | No | — |
+| `columns` | `object[]` | No | View columns |
+| `conditionalFormatting` | `object[]` | No | Conditional formatting rules |
+| `filter` | `object[]` | No | Stored filter conditions |
+| `ganttConfig` | `object` | No | Gantt views: which fields the bars are read from |
+| `groupBy` | `object[]` | No | Grouping configuration |
+| `icon` | `object` | No | View icon |
+| `labels` | `object` | No | View labels (localized) |
+| `name` | `string` | No | View name |
+| `pivot` | `object` | No | Pivot views: axes to change, omitted axes are kept |
+| `search` | `string` | No | Stored search term |
+| `showCalendarType` | `boolean` | No | Calendar views only: show the Month/Week/Day buttons, shown when unset |
+| `showSearchField` | `boolean` | No | Calendar views only: show the search field, shown when unset |
+| `sort` | `object \| null` | No | Sort configuration, null removes it |
+| `type` | `Calendar \| Chart \| Gallery \| Gantt \| Kanban \| List \| Maps \| Pivot \| Table` | No | View type |
+
+<AccordionGroup>
+<Accordion title="chartConfig full type">
+
+```text
+{
+  areaFill?: gradient | solid,
+  chartType?: bar | line | pie | funnel | ranking | board | area | scatter | radar | treemap | gauge | heatmap | calendar | sankey,
+  colorRange?: any[],
+  dataSets?: {
+    aggregation?: average | count | max | median | min | none | sum,
+    color?: string,
+    fieldName?: string,
+    labels?: {
+    }
+  }[],
+  donut?: boolean,
+  gauge?: {
+    max?: number,
+    min?: number,
+    target?: number,
+    unit?: string
+  },
+  gridLines?: boolean,
+  labelPosition?: bottom | center | inside | outside | top,
+  legend?: {
+    show?: boolean
+  },
+  limit?: number,
+  orientation?: horizontal | vertical,
+  radarShape?: circle | polygon,
+  seriesAxis?: {
+    fieldName?: string | null,
+    groupBy?: daily | monthly | none | quarterly | weekly | yearly,
+    show?: boolean
+  },
+  showDataTable?: boolean,
+  showLabels?: boolean,
+  showPoints?: boolean,
+  showTitle?: boolean,
+  smooth?: boolean,
+  stacked?: boolean,
+  style?: default | half_donut | pad_angle | rounded_corner,
+  symbolSize?: number,
+  tooltips?: {
+    show?: boolean
+  },
+  xAxis?: {
+    fieldName?: string | null,
+    groupBy?: daily | monthly | none | quarterly | weekly | yearly,
+    show?: boolean
+  },
+  yAxis?: {
+    show?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  agg?: string,
+  conditionalStyling?: {
+    background?: string,
+    cell?: string,
+    color?: string,
+    icon?: string,
+    operand: string,
+    value: string
+  }[],
+  field: string,
+  hidden?: boolean,
+  id?: string,
+  labels?: {
+  },
+  order: number,
+  pinned?: boolean,
+  role?: string,
+  width?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="conditionalFormatting full type">
+
+```text
+{
+  backgroundColor?: string,
+  bold?: boolean,
+  comparator: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with,
+  expression?: string,
+  fieldName: string,
+  highlightColor?: string,
+  icon?: {
+    color?: string,
+    filling?: 0 | 1,
+    icon: string
+  },
+  id: string,
+  italic?: boolean,
+  order: number,
+  strikethrough?: boolean,
+  target: cell | row,
+  textColor?: string,
+  value?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  id: string,
+  operator?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ganttConfig full type">
+
+```text
+{
+  baselineEndFieldName?: string | null,
+  baselineStartFieldName?: string | null,
+  dependencyDirection?: predecessor | successor,
+  dependencyFieldName?: string | null,
+  disableDragAndDrop?: boolean,
+  endFieldName?: string | null,
+  hideTitleColumn?: boolean,
+  hideWeekends?: boolean,
+  milestoneFieldName?: string | null,
+  progressFieldName?: string | null,
+  showCriticalPath?: boolean,
+  showWeekends?: boolean,
+  startFieldName?: string | null,
+  timeScale?: day | month | quarter | week,
+  titleColumnFieldName?: string | null,
+  titleColumnWidth?: number
+}
+```
+</Accordion>
+
+<Accordion title="groupBy full type">
+
+```text
+{
+  direction?: asc | desc,
+  fieldName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  color?: string,
+  filling?: 0 | 1,
+  icon?: string
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="pivot full type">
+
+```text
+{
+  columns?: {
+    dateGrouping?: day | month | quarter | week | year,
+    fieldName: string,
+    sort?: asc | desc
+  }[],
+  columnWidths?: {
+    rowHeader?: number | null,
+    values?: {
+    }
+  },
+  rows?: {
+    dateGrouping?: day | month | quarter | week | year,
+    fieldName: string,
+    sort?: asc | desc
+  }[],
+  values?: {
+    agg: avg | count | max | min | sum | unique,
+    fieldName: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  direction: asc | desc,
+  fieldName: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | View details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  annualRecurring?: boolean | null,
+  calendarType?: day | month | week | string | null,
+  chartConfig?: {
+    areaFill?: gradient | solid | string | null,
+    chartType?: bar | line | pie | funnel | ranking | board | area | scatter | radar | treemap | gauge | heatmap | calendar | sankey | string | null,
+    colorRange?: (any | null)[] | null,
+    dataSets?: (
+      {
+        aggregation?: average | count | max | median | min | none | sum | string | null,
+        color?: string | null,
+        fieldName?: string | null,
+        labels?: {
+        } | null
+      } | null
+    )[] | null,
+    donut?: boolean | null,
+    gauge?: {
+      max?: number | null,
+      min?: number | null,
+      target?: number | null,
+      unit?: string | null
+    } | null,
+    gridLines?: boolean | null,
+    labelPosition?: bottom | center | inside | outside | top | string | null,
+    legend?: {
+      show?: boolean | null
+    } | null,
+    limit?: number | null,
+    orientation?: horizontal | vertical | string | null,
+    radarShape?: circle | polygon | string | null,
+    seriesAxis?: {
+      fieldName?: string | null | null,
+      groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+      show?: boolean | null
+    } | null,
+    showDataTable?: boolean | null,
+    showLabels?: boolean | null,
+    showPoints?: boolean | null,
+    showTitle?: boolean | null,
+    smooth?: boolean | null,
+    stacked?: boolean | null,
+    style?: default | half_donut | pad_angle | rounded_corner | string | null,
+    symbolSize?: number | null,
+    tooltips?: {
+      show?: boolean | null
+    } | null,
+    xAxis?: {
+      fieldName?: string | null | null,
+      groupBy?: daily | monthly | none | quarterly | weekly | yearly | string | null,
+      show?: boolean | null
+    } | null,
+    yAxis?: {
+      show?: boolean | null
+    } | null
+  } | null,
+  columns?: (
+    {
+      agg?: string | null,
+      conditionalStyling?: (
+        {
+          background?: string | null,
+          cell?: string | null,
+          color?: string | null,
+          icon?: string | null,
+          operand?: string | null,
+          value?: string | null
+        } | null
+      )[] | null,
+      field?: string | null,
+      hidden?: boolean | null,
+      id?: string | null,
+      labels?: {
+      } | null,
+      order?: number | null,
+      pinned?: boolean | null,
+      role?: string | null,
+      width?: number | null
+    } | null
+  )[] | null,
+  conditionalFormatting?: (
+    {
+      backgroundColor?: string | null,
+      bold?: boolean | null,
+      comparator?: contains | does_not_contain | ends_with | gt | gte | is | is_empty | is_not | is_not_empty | logic | lt | lte | starts_with | string | null,
+      expression?: string | null,
+      fieldName?: string | null,
+      highlightColor?: string | null,
+      icon?: {
+        color?: string | null,
+        filling?: 0 | 1 | null,
+        icon?: string | null
+      } | null,
+      id?: string | null,
+      italic?: boolean | null,
+      order?: number | null,
+      strikethrough?: boolean | null,
+      target?: cell | row | string | null,
+      textColor?: string | null,
+      value?: any | null
+    } | null
+  )[] | null,
+  filter?: (
+    {
+      field?: string | null,
+      id?: string | null,
+      operator?: string | null,
+      value?: string | null
+    } | null
+  )[] | null,
+  ganttConfig?: {
+    baselineEndFieldName?: string | null | null,
+    baselineStartFieldName?: string | null | null,
+    dependencyDirection?: predecessor | successor | string | null,
+    dependencyFieldName?: string | null | null,
+    disableDragAndDrop?: boolean | null,
+    endFieldName?: string | null | null,
+    hideTitleColumn?: boolean | null,
+    hideWeekends?: boolean | null,
+    milestoneFieldName?: string | null | null,
+    progressFieldName?: string | null | null,
+    showCriticalPath?: boolean | null,
+    showWeekends?: boolean | null,
+    startFieldName?: string | null | null,
+    timeScale?: day | month | quarter | week | string | null,
+    titleColumnFieldName?: string | null | null,
+    titleColumnWidth?: number | null
+  } | null,
+  groupBy?: (
+    {
+      direction?: asc | desc | string | null,
+      fieldName?: string | null
+    } | null
+  )[] | null,
+  icon?: {
+    color?: string | null,
+    filling?: 0 | 1 | null,
+    icon?: string | null
+  } | null,
+  id?: string | null,
+  labels?: {
+  } | null,
+  moduleName?: string | null,
+  name?: string | null,
+  order?: number | null,
+  pivot?: {
+    columns?: (
+      {
+        dateGrouping?: day | month | quarter | week | year | string | null,
+        fieldName?: string | null,
+        sort?: asc | desc | string | null
+      } | null
+    )[] | null,
+    columnWidths?: {
+      rowHeader?: number | null,
+      values?: {
+      } | null
+    } | null,
+    rows?: (
+      {
+        dateGrouping?: day | month | quarter | week | year | string | null,
+        fieldName?: string | null,
+        sort?: asc | desc | string | null
+      } | null
+    )[] | null,
+    values?: (
+      {
+        agg?: avg | count | max | min | sum | unique | string | null,
+        fieldName?: string | null
+      } | null
+    )[] | null
+  } | null,
+  search?: string | null,
+  showCalendarType?: boolean | null,
+  showSearchField?: boolean | null,
+  sort?: {
+    direction?: asc | desc | string | null,
+    fieldName?: string | null
+  } | null,
+  tableName?: string | null,
+  type?: Calendar | Chart | Gallery | Gantt | Kanban | List | Maps | Pivot | Table | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

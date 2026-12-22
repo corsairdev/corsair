@@ -1,9 +1,16 @@
 ---
-title: Overview
+title: "Bright Data plugin"
+sidebarTitle: "Overview"
 description: "Web data platform for proxies, scraping, and collecting public internet datasets."
 ---
 
 Use **Bright Data** through Corsair: one client, typed API calls, local DB sync.
+
+Create an API key in the Bright Data control panel (Account settings, API keys) and pass it as `key`. It is sent as a Bearer token. With your own key, `webUnlocker` and `serpSearch` need `zone`: the name of a Web Unlocker or SERP API zone on your account (`listWebUnlockerZones` lists them).
+
+With `authType: 'managed_pricing'`, `webUnlocker` and `serpSearch` run on Corsair's Bright Data key and are billed in Corsair credits, a flat price per successful request. Do not pass `key` with managed pricing, and leave `zone` out: managed requests always go through Corsair's own Web Unlocker zone (`corsair_unlocker`) or SERP API zone (`corsair_serp`), and a `zone` you pass is ignored. Premium domains are not enabled on those zones, so Bright Data refuses a premium-domain target with a 400 and nothing is charged.
+
+The other operations are not available with managed pricing and nothing is charged: `listWebUnlockerZones` would list Corsair's zones, the proxy location lookups configure proxies on the account, `crawlApi` and `filterDataset` start collections Bright Data bills per record, `getSnapshotStatus` and `getSnapshotResults` read snapshots stored on the account, and `listDatasets` is a free catalog read with nothing to bill. Use your own key for them.
 
 **What you get:**
 
@@ -17,16 +24,20 @@ Use **Bright Data** through Corsair: one client, typed API calls, local DB sync.
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/brightdata
+npm install corsair @corsair-dev/brightdata better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/brightdata
+yarn add corsair @corsair-dev/brightdata better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/brightdata
+pnpm install corsair @corsair-dev/brightdata better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/brightdata
+bun add corsair @corsair-dev/brightdata better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -44,6 +55,7 @@ export const corsair = createCorsair({
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -51,7 +63,7 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
@@ -59,7 +71,7 @@ Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See 
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-No setup required yet. When you make your first request as a tenant, Corsair prompts for the API key.
+Store the Bright Data API key before the first call: `pnpm corsair setup --plugin=brightdata --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
 ```ts
 brightdata()

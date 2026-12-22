@@ -1,0 +1,719 @@
+---
+title: "Vonage API: Voice"
+sidebarTitle: "Voice"
+description: "Vonage API reference for Voice: 15 `vonage.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vonage API reference](/plugins/vonage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCall
+
+`voice.createCall`
+
+Create an outbound call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.createCall({
+	body: {
+		to: [{ type: 'phone', number: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: Record<string, JsonValue>[],
+  from?: Record<string, JsonValue>,
+  random_from_number?: boolean,
+  answer_url?: string[],
+  answer_method?: GET | POST | get | post,
+  ncco?: Record<string, JsonValue>[],
+  event_url?: string[],
+  event_method?: GET | POST,
+  event_type?: synchronous | asynchronous,
+  machine_detection?: continue | hangup,
+  advanced_machine_detection?: {
+    behavior: continue | hangup,
+    mode?: default | detect | detect_beep,
+    beep_timeout: number,
+    call_screener?: boolean
+  },
+  length_timer?: number,
+  ringing_timer?: number,
+  return_cps_on_started?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `conversation_uuid` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `direction` | `string \| null` | No | — |
+
+
+
+---
+
+## createNumberAssociation
+
+`voice.createNumberAssociation`
+
+Link a number to an integration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.createNumberAssociation({
+	body: { lvn: 'sample', credential_name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  lvn: string,
+  credential_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `lvn` | `string \| null` | No | — |
+| `provider_name` | `string \| null` | No | — |
+| `credential_name` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteNumberAssociation
+
+`voice.deleteNumberAssociation`
+
+Remove a number association.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.deleteNumberAssociation({ id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## downloadRecording
+
+`voice.downloadRecording`
+
+Download an audio recording using an application JWT.
+
+**Risk:** `read`
+
+```ts
+await corsair.vonage.api.voice.downloadRecording({ id: 'recording-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getCall
+
+`voice.getCall`
+
+Get a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.vonage.api.voice.getCall({ call_uuid: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `conversation_uuid` | `string \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `from` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `rate` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `network` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  type?: string | null,
+  number?: string | null,
+  name?: string | null,
+  dtmf_answer?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  type?: string | null,
+  number?: string | null,
+  name?: string | null,
+  dtmf_answer?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCalls
+
+`voice.listCalls`
+
+List calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.vonage.api.voice.listCalls({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `answered \| completed \| started \| ringing \| busy \| failed \| cancelled \| timeout` | No | — |
+| `date_start` | `string` | No | — |
+| `date_end` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `record_index` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `conversation_uuid` | `string` | No | — |
+| `call_uuid` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `string \| number \| null` | No | — |
+| `record_index` | `string \| number \| null` | No | — |
+| `count` | `string \| number \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  calls?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+  } | null,
+  first?: {
+  } | null,
+  last?: {
+  } | null,
+  next?: {
+  } | null,
+  prev?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProviders
+
+`voice.listProviders`
+
+List branded calling providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.vonage.api.voice.listProviders({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  title?: string | null,
+  description?: string | null,
+  logo?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendDtmf
+
+`voice.sendDtmf`
+
+Send DTMF tones into a call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.sendDtmf({
+	call_uuid: '123456789',
+	body: { digits: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  digits: string,
+  method?: in | out
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
+
+
+
+---
+
+## startStream
+
+`voice.startStream`
+
+Stream an audio file into a call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.startStream({
+	call_uuid: '123456789',
+	body: {
+		stream_url: ['https://example.org/events'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  stream_url: string[],
+  loop?: number,
+  level?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
+
+
+
+---
+
+## startTalk
+
+`voice.startTalk`
+
+Play text-to-speech into a call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.startTalk({
+	call_uuid: '123456789',
+	body: { text: 'Your order is ready.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  loop?: number,
+  level?: number,
+  voice_name?: Aditi | Agnieszka | Alessio | Amy | Aria | Arlet | Arthur | Astrid | Ayanda | Bianca | Brian | Camila | Carla | Carmen | Celine | Chantal | Chipmunk | Conchita | Cristiano | Daniel | Dora | Emma | Enrique | Eric | Ewa | Filiz | Gabrielle | Geraint | Giorgio | Gwyneth | Hannah | Hans | Hiujin | Ines | Ivy | Jacek | Jan | Jennifer | Jitka | Joanna | Joey | Justin | Kajal | Karl | Kendra | Kevin | Kimberly | Lea | Liam | Liv | Lotte | Lucia | Lupe | Mads | Maja | Marlene | Mathieu | Matthew | Maxim | Mia | Miguel | Mizuki | Naja | Nicole | Olivia | Pedro | Penelope | Raveena | Ricardo | Ruben | Russell | Salli | Seoyeon | Suvi | Takumi | Tatyana | Vicki | Vitoria | Zeina | Zhiyu,
+  language?: af-ZA | ar | bg-BG | bn-IN | ca-ES | cmn-CN | cmn-TW | cs-CZ | cy-GB | da-DK | de-AT | de-DE | el-GR | en-AU | en-GB | en-GB-SCT | en-GB-WLS | en-IE | en-IN | en-NZ | en-US | en-ZA | es-CO | es-ES | es-MX | es-US | eu-ES | fi-FI | fil-PH | fr-CA | fr-FR | gl-ES | gu-IN | he-IL | hi-IN | hu-HU | id-ID | is-IS | it-IT | ja-JP | kn-IN | ko-KR | lt-LT | lv-LV | ml-IN | mr-IN | ms-MY | nb-NO | nl-BE | nl-NL | no-NO | pa-IN | pl-PL | pt-BR | pt-PT | ro-RO | ru-RU | sk-SK | sr-RS | sv-SE | ta-IN | te-IN | th-TH | tr-TR | uk-UA | vi-VN | yue-CN | yue-HK,
+  style?: number,
+  premium?: boolean,
+  provider?: google | amazon | deepgram,
+  providerOptions?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
+
+
+
+---
+
+## stopStream
+
+`voice.stopStream`
+
+Stop streaming audio into a call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.stopStream({ call_uuid: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
+
+
+
+---
+
+## stopTalk
+
+`voice.stopTalk`
+
+Stop text-to-speech in a call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.stopTalk({ call_uuid: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `uuid` | `string` | Yes | — |
+
+
+
+---
+
+## subscribeDtmf
+
+`voice.subscribeDtmf`
+
+Start asynchronous DTMF collection on a call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.subscribeDtmf({
+	call_uuid: '123456789',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_url?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unsubscribeDtmf
+
+`voice.unsubscribeDtmf`
+
+Stop asynchronous DTMF collection on a call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.unsubscribeDtmf({ call_uuid: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCall
+
+`voice.updateCall`
+
+Modify a live call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vonage.api.voice.updateCall({
+	call_uuid: '123456789',
+	body: { action: 'hangup' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: hangup | mute | unmute | earmuff | unearmuff | transfer,
+  destination?: {
+    type: ncco | conversation,
+    ncco?: Record<string, JsonValue>[],
+    url?: string[],
+    url_method?: GET | POST,
+    conversation?: {
+      id?: string | number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+

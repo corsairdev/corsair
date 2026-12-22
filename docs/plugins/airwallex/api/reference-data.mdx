@@ -1,0 +1,282 @@
+---
+title: "Airwallex API: Reference Data"
+sidebarTitle: "Reference Data"
+description: "Airwallex API reference for Reference Data: 6 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listIndustryCategories
+
+`referenceData.listIndustryCategories`
+
+Industry Categories
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.referenceData.listIndustryCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  answer?: Yes | No | null,
+  name?: string | null,
+  question?: string | null,
+  type?: LIST | CODE | QUESTION | null,
+  value?: string | null,
+  values?: {
+    answer?: Yes | No | null,
+    name?: string | null,
+    question?: string | null,
+    type?: string | null,
+    value?: string | null,
+    values?: {
+      answer?: Yes | No | null,
+      name?: string | null,
+      question?: string | null,
+      type?: string | null,
+      value?: string | null,
+      values?: {
+        answer?: Yes | No | null,
+        name?: string | null,
+        question?: string | null,
+        type?: LIST | CODE | QUESTION | null,
+        value?: string | null,
+        values?: {
+          answer?: Yes | No | null,
+          name?: string | null,
+          question?: string | null,
+          type?: LIST | CODE | QUESTION | null,
+          value?: string | null,
+          values?: JsonValue[] | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvalidConversionDates
+
+`referenceData.listInvalidConversionDates`
+
+Invalid Conversion Dates
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.referenceData.listInvalidConversionDates({ currency_pair: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_pair` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_pair` | `string` | Yes | — |
+| `invalid_conversion_dates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invalid_conversion_dates full type">
+
+```text
+{
+  date: string,
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSupportedCurrencies
+
+`referenceData.listSupportedCurrencies`
+
+Supported Currencies
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.referenceData.listSupportedCurrencies({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversion` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conversion full type">
+
+```text
+{
+  buy_currencies: string[],
+  sell_currencies: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveExpiringQuota
+
+`referenceData.retrieveExpiringQuota`
+
+Retrieve the Expiring Transfer or Deposit Limit
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.referenceData.retrieveExpiringQuota({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `CN_INBOUND \| ID_OUTBOUND \| VN_OUTBOUND` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string` | Yes | — |
+| `expire_by` | `string` | Yes | — |
+| `expiring_order_amount` | `number` | Yes | — |
+
+
+
+---
+
+## retrieveQuota
+
+`referenceData.retrieveQuota`
+
+Retrieve the Transfer or Deposit Limit
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.referenceData.retrieveQuota({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `CN_INBOUND \| ID_OUTBOUND \| VN_OUTBOUND` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available_order_amount` | `number` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `history_order_amount` | `number` | Yes | — |
+
+
+
+---
+
+## uploadOrderItems
+
+`referenceData.uploadOrderItems`
+
+Increase Transfer or Deposit Limit
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.referenceData.uploadOrderItems({
+	body: [{
+		category: 'sample',
+		currency: 'sample',
+		item_name: 'sample',
+		item_quantity: 1,
+		item_unit_price: 1,
+		item_url: 'sample',
+		line_total: 1,
+		order_datetime: 'sample',
+		order_id: 'sample',
+		shipment_provider: 'sample',
+		shipment_tracking_number: 'sample',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_partial_success` | `boolean` | No | — |
+| `types` | `CN_INBOUND \| ID_OUTBOUND \| VN_OUTBOUND` | No | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category: string,
+  currency: string,
+  description?: string,
+  item_name: string,
+  item_quantity: number,
+  item_reference?: string,
+  item_unit_price: number,
+  item_url: string,
+  line_total: number,
+  order_datetime: string,
+  order_id: string,
+  shipment_provider: string,
+  shipment_tracking_number: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---

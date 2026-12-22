@@ -1,0 +1,163 @@
+---
+title: "Pinterest plugin"
+sidebarTitle: "Overview"
+description: "Manage Pinterest pins, boards, ad accounts, campaigns, ad groups, ads, audiences, catalogs and analytics through the v5 REST API."
+---
+
+Use **Pinterest** through Corsair: one client, typed API calls.
+
+Use Pinterest API v5 to work with Pins, boards, analytics, ads and catalogs. The operation list covers the whole plugin. Your app's approval, granted scopes and Pinterest account roles determine which calls work.
+
+**Managed OAuth** requires access to Corsair's Pinterest app in Hub. Check that your project offers Pinterest sign-in before choosing this option. The app requests read and write access to public boards, Pins, ads and catalogs, plus account read access. It excludes secret boards and Pins, billing, business administration and account changes. Some searches require secret content scopes. Corsair Cloud applies your usual permission settings. Make sure users choose each Pin and consent to the changes they request.
+
+**Your own app** uses `oauth_2` by default. Set `scopes` to request fewer permissions when building your own authorization URL. For a local token, pass a Pinterest access token as `key`. Follow [Pinterest's developer guidelines](https://policy.pinterest.com/en/developer-guidelines) and keep end users' own API credentials local. The generic hosted credential instructions below only apply where Pinterest permits that setup.
+
+[Trial access](https://developers.pinterest.com/docs/key-concepts/access-tiers/) limits daily requests and makes new Pins and boards visible only to their creator. Standard access requires review. Apps registered since September 14, 2026 may need [separate approval](https://developers.pinterest.com/docs/changelog/changelog/#pinner-data-access-denial-error) to read a non-business user's Pins or boards. Use an app created on or after September 25, 2025 for automatic continuous refresh.
+
+To test in the sandbox, generate a sandbox access token in My Apps and use `pinterest({ key: sandboxToken, baseUrl: 'https://api-sandbox.pinterest.com/v5' })` on the default tenant. Named tenants and managed connections use the production API. The plugin omits partner-only commerce integrations, retail media network contracts, measurement partner events and token endpoints.
+
+**What you get:**
+
+- 304 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/pinterest better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/pinterest better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/pinterest better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/pinterest better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { pinterest } from '@corsair-dev/pinterest';
+
+export const corsair = createCorsair({
+	plugins: [
+		pinterest(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Pinterest OAuth app.
+
+```ts
+pinterest()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Pinterest** — your tenants connect through Hub when they sign in.
+
+```ts
+pinterest({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Store the Pinterest API key before the first call: `pnpm corsair setup --plugin=pinterest --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+pinterest({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'pinterest',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List boards**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pinterest.api.boards.list({ page_size: 25 });
+```
+
+
+**Create a board**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pinterest.api.boards.create({ name: 'Summer Recipes', description: 'My favorite summer recipes', privacy: 'PUBLIC' });
+```
+
+
+See the full list on the [API](/plugins/pinterest/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/pinterest/api">
+    Every `pinterest.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

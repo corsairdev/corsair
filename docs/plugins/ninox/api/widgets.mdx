@@ -1,0 +1,259 @@
+---
+title: "Ninox API: Widgets"
+sidebarTitle: "Widgets"
+description: "Ninox API reference for Widgets: 5 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`widgets.create`
+
+Creates a custom widget folder with its files, which a CustomWidget component can then show by its widgetName. The files must include a widget.json with at least a name, which the builder palette reads. The widget code can change rows as the viewing user, so this needs schema:write plus records:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninox.api.widgets.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `files` | `object` | Yes | Files by path inside the widget folder, usually index.html, script.js, style.css and widget.json. widget.json is required and needs at least a name, the builder palette lists the widget by it |
+| `name` | `string` | Yes | Widget folder name, the widgetName a CustomWidget component points to |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Widget with the content of its files |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files?: {
+  } | null,
+  moduleName?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`widgets.delete`
+
+Deletes a custom widget folder and all its files. CustomWidget components that show it are kept and show that the widget is missing. Needs schema:write plus records:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninox.api.widgets.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `widgetName` | `string` | Yes | Widget folder name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`widgets.get`
+
+Retrieves a custom widget with the text content of each of its files
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.widgets.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `widgetName` | `string` | Yes | Widget folder name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Widget with the content of its files |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files?: {
+  } | null,
+  moduleName?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`widgets.list`
+
+Lists the module's custom widgets in name order, with the paths of their files
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.widgets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Widgets of the module, in name order |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    files?: (string | null)[] | null,
+    name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`widgets.update`
+
+Replaces or adds the given files of a custom widget, a null value removes that file, files left out stay as they are. Pages load the new files on their next load. Needs schema:write plus records:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninox.api.widgets.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleName` | `string` | Yes | Module name |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `widgetName` | `string` | Yes | Widget folder name |
+| `files` | `object` | Yes | Files to replace or add by path inside the widget folder, null removes one. Others stay as they are |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Widget with the content of its files |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files?: {
+  } | null,
+  moduleName?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

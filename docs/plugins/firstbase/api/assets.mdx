@@ -1,0 +1,73 @@
+---
+title: "Firstbase API: Assets"
+sidebarTitle: "Assets"
+description: "Firstbase API reference for Assets: 1 `firstbase.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assets.create`
+
+Creates a new asset (inventory item) in the organization's inventory. Identify the product either by sku_id (for known SKUs) or by category_code + description (for custom products). Assign the asset to a person (person_id) or an office (office_id).
+
+**Risk:** `write`
+
+```ts
+await corsair.firstbase.api.assets.create({ condition: 'NEW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku_id` | `string` | No | SKU ID for known products. Mutually exclusive with category_code+description. |
+| `category_code` | `string` | No | Category code for custom/legacy products. Mutually exclusive with sku_id. |
+| `brand_code` | `string` | No | Brand code. Optional, used with category_code. Accepts legacy vendor_code. |
+| `brand_id` | `string` | No | Brand ID. Optional alternative to brand_code. Accepts legacy vendor_id. |
+| `description` | `string` | No | Product description. Required when category_code is provided. |
+| `serial_number` | `string` | No | Serial number of the asset. |
+| `condition` | `NEW \| USED_LIKE_NEW \| USED_GOOD \| USED_FAIR \| USED \| USED_POOR \| UNUSABLE` | Yes | Condition of the asset. |
+| `renewal_date` | `string` | No | Renewal date for the asset. Defaults to a calculated date based on the organization's refresh policy if not provided. |
+| `person_id` | `string` | No | Person ID to assign the asset to. Mutually exclusive with office_id. |
+| `office_id` | `string` | No | Office ID to assign the asset to. Mutually exclusive with person_slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the created inventory item |
+| `sku_id` | `string \| null` | No | ID of the SKU (product variant) this item is associated with; null for custom/generic assets |
+| `brand_code` | `string \| null` | No | Brand code of the SKU vendor; null when the asset has no associated SKU vendor |
+| `serial_number` | `string \| null` | No | Hardware serial number of the device; null when not provided at creation |
+| `condition` | `string \| null` | No | Physical condition of the item at creation time (NEW or USED) |
+| `deploy_status` | `string \| null` | No | Current lifecycle state of the item after creation (typically DEPLOYED when assigned to a person, AVAILABLE when assigned to an office) |
+| `description` | `string \| null` | No | Free-text product description; populated for custom/generic SKUs when sku_id is null |
+| `renewal_date` | `string \| null` | No | Date when this item is scheduled for renewal or replacement |
+| `person_id` | `string \| null` | No | ID of the person this item is assigned to; null when assigned to an office |
+| `office_id` | `string \| null` | No | ID of the office this item is assigned to; null when assigned to a person |
+| `created_at` | `string \| null` | No | Timestamp (UTC) when this inventory item was created |
+| `apple_business` | `object \| null` | No | Apple Business Manager assignment status |
+
+<AccordionGroup>
+<Accordion title="apple_business full type">
+
+```text
+{
+  assignment_status?: string | null,
+  last_sync_timestamp?: string | null | null,
+  next_sync_timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

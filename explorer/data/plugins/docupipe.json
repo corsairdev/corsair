@@ -1,0 +1,825 @@
+{
+  "id": "docupipe",
+  "displayName": "DocuPipe",
+  "description": "Search DocuPipe documents and schemas, inspect jobs, retrieve extraction results and verify processing events.",
+  "npmPackageName": "@corsair-dev/docupipe",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "docupipe.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read remaining credits and the plan renewal date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "planName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pricingRegime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "upcomingInvoice",
+            "optional": true,
+            "type": "{ currency?: string | null, amountRemaining: string, amountPaid: string, total: string, startDate: string, endDate: string } | null"
+          },
+          {
+            "key": "remainingCredits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "overageCredits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "renewalDate",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docupipe.api.classes.list",
+      "shortPath": "classes.list",
+      "description": "List document classes including optional unknown classes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_unknown",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ classId: string, className: string, description?: string | null, timestamp?: string | null }[]"
+      }
+    },
+    {
+      "path": "docupipe.api.datasets.list",
+      "shortPath": "datasets.list",
+      "description": "List dataset names for document filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasetNames",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docupipe.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Retrieve one document by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numPages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ text?: string | null, language?: string | null, pages?: { pageNum?: number | null, orientation?: string | null, text?: string | null, sections?: { type: string, text: string, bbox: number[], header?: string | null, tableList?: string[][] | null }[] | null }[] | null, numPages?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docupipe.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "Page through documents with an optional compact response.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "exclude_payload",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_timestamp",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to_timestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ documentId: string, filename?: string | null, dataset?: string | null, numPages?: number | null, status?: string | null, timestamp?: string | null, result?: { text?: string | null, language?: string | null, pages?: { pageNum?: number | null, orientation?: string | null, text?: string | null, sections?: { type: string, text: string, bbox: number[], header?: string | null, tableList?: string[][] | null }[] | null }[] | null, numPages?: number | null } | null }[]"
+      }
+    },
+    {
+      "path": "docupipe.api.documents.search",
+      "shortPath": "documents.search",
+      "description": "Search documents by query and offset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ documentId: string, filename?: string | null, dataset?: string | null, numPages?: number | null, status?: string | null, timestamp?: string | null, result?: { text?: string | null, language?: string | null, pages?: { pageNum?: number | null, orientation?: string | null, text?: string | null, sections?: { type: string, text: string, bbox: number[], header?: string | null, tableList?: string[][] | null }[] | null }[] | null, numPages?: number | null } | null }[]"
+      }
+    },
+    {
+      "path": "docupipe.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Inspect the status of a processing job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "jobType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "standardizationId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "schemaId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reviewId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "analysisId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "documentIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "classIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docupipe.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "Filter jobs by date, status, type, schema or document.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "schema_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "document_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "new_document_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ jobId: string, jobType?: string, standardizationId?: string, schemaId?: string, reviewId?: string, analysisId?: string, documentIds?: string[] | null, classIds?: string[] | null, status: string, documentId?: string | null, filename?: string | null, dataset?: string | null, credits?: number | null, timestamp?: string | null, progress?: number | null }[]"
+      }
+    },
+    {
+      "path": "docupipe.api.reviews.get",
+      "shortPath": "reviews.get",
+      "description": "Read review state and data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "standardizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schemaId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "schemaName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "reviewId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reviewState",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docupipe.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "Page through reviews and optionally include data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_data",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ standardizationId: string, documentId: string, schemaId?: string | null, schemaName?: string | null, dataset?: string | null, filename?: string | null, timestamp?: string | null, data?: Record<string, any> | null, reviewId?: string | null, reviewState?: string | null }[]"
+      }
+    },
+    {
+      "path": "docupipe.api.schemas.get",
+      "shortPath": "schemas.get",
+      "description": "Retrieve one schema by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schema_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schemaId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schemaName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jsonSchema",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "guidelines",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docupipe.api.schemas.list",
+      "shortPath": "schemas.list",
+      "description": "Page through schemas with an optional compact response.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "exclude_payload",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ schemaId: string, schemaName?: string | null, jsonSchema?: Record<string, any> | null, guidelines?: string | null, timestamp?: string | null }[]"
+      }
+    },
+    {
+      "path": "docupipe.api.schemas.search",
+      "shortPath": "schemas.search",
+      "description": "Search schemas by query and offset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ schemaId: string, schemaName?: string | null, jsonSchema?: Record<string, any> | null, guidelines?: string | null, timestamp?: string | null }[]"
+      }
+    },
+    {
+      "path": "docupipe.api.standardizations.get",
+      "shortPath": "standardizations.get",
+      "description": "Retrieve one standardization by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "standardization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "standardizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schemaId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "schemaName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "docupipe.api.standardizations.list",
+      "shortPath": "standardizations.list",
+      "description": "Page through standardizations with an optional compact response.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "exclude_payload",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "schema_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "document_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "standardization_ids",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ standardizationId: string, documentId: string, schemaId?: string | null, schemaName?: string | null, dataset?: string | null, filename?: string | null, timestamp?: string | null, data?: Record<string, any> | null }[]"
+      }
+    },
+    {
+      "path": "docupipe.api.standardizations.search",
+      "shortPath": "standardizations.search",
+      "description": "Search standardizations by query and offset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schema_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ standardizationId: string, documentId: string, schemaId?: string | null, schemaName?: string | null, dataset?: string | null, filename?: string | null, timestamp?: string | null, data?: Record<string, any> | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "docupipe.webhooks.documents.failed",
+      "shortPath": "documents.failed",
+      "description": "Document processing failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "document.processed.error"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ jobId: string, documentId: string, eventType: document.processed.error, errorMessage?: string | null }",
+      "usageExample": "docupipe({\n    webhookHooks: {\n        documents: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "docupipe.webhooks.documents.processed",
+      "shortPath": "documents.processed",
+      "description": "Document processing succeeded.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "document.processed.success"
+          }
+        ]
+      },
+      "responseType": "{ jobId: string, documentId: string, eventType: document.processed.success }",
+      "usageExample": "docupipe({\n    webhookHooks: {\n        documents: {\n            processed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

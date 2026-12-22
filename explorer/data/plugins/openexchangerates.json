@@ -1,0 +1,355 @@
+{
+  "id": "openexchangerates",
+  "displayName": "Open Exchange Rates",
+  "description": "Read exchange rates, currency names and plan usage or convert an amount with Open Exchange Rates.",
+  "npmPackageName": "@corsair-dev/openexchangerates",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.getUsage"
+    }
+  },
+  "api": [
+    {
+      "path": "openexchangerates.api.account.getUsage",
+      "shortPath": "account.getUsage",
+      "description": "Check plan features and remaining quota without returning the App ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prettyprint",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status: string, plan: { name: string, quota?: string, update_frequency?: string, features?: Record<string, boolean> }, usage: { requests: number, requests_quota: number | null, requests_remaining: number | null, days_elapsed?: number, days_remaining?: number, daily_average?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openexchangerates.api.currencies.list",
+      "shortPath": "currencies.list",
+      "description": "List currency codes and names, optionally including inactive currencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "show_alternative",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "show_inactive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "prettyprint",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, string>"
+      }
+    },
+    {
+      "path": "openexchangerates.api.rates.convert",
+      "shortPath": "rates.convert",
+      "description": "Calculate the converted amount and return the rate used.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "prettyprint",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disclaimer",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "request",
+            "optional": false,
+            "type": "{ amount: number, from: string, to: string }"
+          },
+          {
+            "key": "meta",
+            "optional": false,
+            "type": "{ timestamp: number, rate: number }"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openexchangerates.api.rates.getHistorical",
+      "shortPath": "rates.getHistorical",
+      "description": "Get rates for a single UTC date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "symbols",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "show_alternative",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "prettyprint",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disclaimer",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "base",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rates",
+            "optional": false,
+            "type": "Record<string, number>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openexchangerates.api.rates.getLatest",
+      "shortPath": "rates.getLatest",
+      "description": "Read current rates relative to the base currency.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "symbols",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "show_alternative",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "prettyprint",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disclaimer",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "base",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rates",
+            "optional": false,
+            "type": "Record<string, number>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openexchangerates.api.rates.getSeries",
+      "shortPath": "rates.getSeries",
+      "description": "Read one inclusive date range. Each requested day consumes one API request, up to 31 per call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "symbols",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "show_alternative",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "prettyprint",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disclaimer",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "base",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rates",
+            "optional": false,
+            "type": "Record<string, Record<string, number>>"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

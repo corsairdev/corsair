@@ -1,9 +1,16 @@
 ---
-title: Overview
+title: "Tavily plugin"
+sidebarTitle: "Overview"
 description: "Search API optimized for AI agents needing fast, relevant web research results."
 ---
 
 Use **Tavily** through Corsair: one client, typed API calls, local DB sync.
+
+Create a key at https://app.tavily.com and pass it as `key`. It is sent as a Bearer token.
+
+With `authType: 'managed_pricing'`, calls run on Corsair's Tavily key and are billed in Corsair credits for the Tavily credits each call used. Do not pass `key` with managed pricing. On managed pricing every call asks Tavily for `include_usage`, so the result carries `usage.credits`: a basic search costs 1 Tavily credit and an advanced one 2; extract costs 1 credit per 5 URLs (2 with `extract_depth: 'advanced'`); map costs 1 credit per 10 pages (2 with `instructions`); a crawl costs its map plus its extraction. Extract and map can report 0 until a whole credit is used.
+
+With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments can include search queries and URLs. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
 
 **What you get:**
 
@@ -17,16 +24,20 @@ Use **Tavily** through Corsair: one client, typed API calls, local DB sync.
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/tavily
+npm install corsair @corsair-dev/tavily better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/tavily
+yarn add corsair @corsair-dev/tavily better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/tavily
+pnpm install corsair @corsair-dev/tavily better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/tavily
+bun add corsair @corsair-dev/tavily better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -44,6 +55,7 @@ export const corsair = createCorsair({
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -51,7 +63,7 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
@@ -59,7 +71,7 @@ Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See 
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-No setup required yet. When you make your first request as a tenant, Corsair prompts for the API key.
+Store the Tavily API key before the first call: `pnpm corsair setup --plugin=tavily --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
 
 Provider walkthrough: [Get Credentials](/plugins/tavily/get-credentials).
 

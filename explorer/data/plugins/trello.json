@@ -3,20 +3,53 @@
   "displayName": "Trello",
   "description": "Kanban board tool for organizing tasks, cards, lists, and lightweight project management.",
   "npmPackageName": "@corsair-dev/trello",
-  "authTypes": ["api_key"],
+  "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "api_key",
+  "recommendedAuth": "managed",
   "counts": {
-    "api": 25,
+    "api": 27,
     "webhooks": 6,
     "db": 5
   },
+  "docsUrl": "https://developer.atlassian.com/cloud/trello",
+  "category": "projects",
   "auth": [
     {
       "authType": "api_key",
       "integrationFields": [],
-      "accountFields": ["api_key", "webhook_signature", "idModel"]
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "trello_token",
+        "idModel"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "idModel"
+      ]
     }
   ],
+  "connect": {
+    "fields": {
+      "trello_token": {
+        "required": true
+      },
+      "idModel": {
+        "optional": true
+      }
+    },
+    "check": {
+      "op": "boards.list"
+    }
+  },
   "api": [
     {
       "path": "trello.api.boards.create",
@@ -129,7 +162,7 @@
           {
             "key": "descData",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           },
           {
             "key": "closed",
@@ -139,12 +172,12 @@
           {
             "key": "idOrganization",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idEnterprise",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "pinned",
@@ -169,7 +202,7 @@
           {
             "key": "labelNames",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "starred",
@@ -205,7 +238,7 @@
           {
             "key": "_value",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -251,7 +284,7 @@
           {
             "key": "descData",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           },
           {
             "key": "closed",
@@ -261,12 +294,12 @@
           {
             "key": "idOrganization",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idEnterprise",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "pinned",
@@ -291,7 +324,7 @@
           {
             "key": "labelNames",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "starred",
@@ -333,7 +366,7 @@
       },
       "output": {
         "kind": "inline",
-        "type": "{ id: string, name?: string, desc?: string, descData?: any | null, closed?: boolean, idOrganization?: string | null, idEnterprise?: string | null, pinned?: boolean, url?: string, shortUrl?: string, prefs?: { permissionLevel?: string, hideVotes?: boolean, voting?: string, comments?: string, invitations?: string, selfJoin?: boolean, cardCovers?: boolean, isTemplate?: boolean, cardAging?: string, calendarFeedEnabled?: boolean, background?: string | null, backgroundImage?: string | null, backgroundTile?: boolean, backgroundBrightness?: string, canBePublic?: boolean, canBeOrg?: boolean, canBePrivate?: boolean, canInvite?: string | boolean }, labelNames?: {}, starred?: boolean, memberships?: any[] }[]"
+        "type": "{ id: string, name?: string, desc?: string, descData?: any | null, closed?: boolean, idOrganization?: string | null, idEnterprise?: string | null, pinned?: boolean, url?: string, shortUrl?: string, prefs?: { permissionLevel?: string, hideVotes?: boolean, voting?: string, comments?: string, invitations?: string, selfJoin?: boolean, cardCovers?: boolean, isTemplate?: boolean, cardAging?: string, calendarFeedEnabled?: boolean, background?: string | null, backgroundImage?: string | null, backgroundTile?: boolean, backgroundBrightness?: string, canBePublic?: boolean, canBeOrg?: boolean, canBePrivate?: boolean, canInvite?: string | boolean }, labelNames?: Record<string, string>, starred?: boolean, memberships?: any[] }[]"
       }
     },
     {
@@ -417,7 +450,7 @@
           {
             "key": "descData",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           },
           {
             "key": "closed",
@@ -427,12 +460,12 @@
           {
             "key": "idOrganization",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idEnterprise",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "pinned",
@@ -457,7 +490,7 @@
           {
             "key": "labelNames",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "starred",
@@ -503,12 +536,12 @@
           {
             "key": "due",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "start",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "dueComplete",
@@ -553,7 +586,7 @@
           {
             "key": "checkItemStates",
             "optional": true,
-            "type": "any[]"
+            "type": "any[] | null"
           },
           {
             "key": "closed",
@@ -573,12 +606,12 @@
           {
             "key": "descData",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           },
           {
             "key": "due",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "dueComplete",
@@ -588,12 +621,12 @@
           {
             "key": "dueReminder",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "email",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idBoard",
@@ -633,7 +666,7 @@
           {
             "key": "idAttachmentCover",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "labels",
@@ -668,7 +701,7 @@
           {
             "key": "start",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "subscribed",
@@ -683,7 +716,7 @@
           {
             "key": "cover",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           }
         ]
       }
@@ -709,7 +742,7 @@
           {
             "key": "_value",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -750,7 +783,7 @@
           {
             "key": "checkItemStates",
             "optional": true,
-            "type": "any[]"
+            "type": "any[] | null"
           },
           {
             "key": "closed",
@@ -770,12 +803,12 @@
           {
             "key": "descData",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           },
           {
             "key": "due",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "dueComplete",
@@ -785,12 +818,12 @@
           {
             "key": "dueReminder",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "email",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idBoard",
@@ -830,7 +863,7 @@
           {
             "key": "idAttachmentCover",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "labels",
@@ -865,7 +898,7 @@
           {
             "key": "start",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "subscribed",
@@ -880,7 +913,7 @@
           {
             "key": "cover",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           }
         ]
       }
@@ -888,13 +921,58 @@
     {
       "path": "trello.api.cards.list",
       "shortPath": "cards.list",
-      "description": "List cards in a list",
+      "description": "List the cards in one list by list id. For every card on a board, use cards.listOnBoard.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
             "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "all | closed | none | open | visible"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, badges?: { votes?: number, viewingMemberVoted?: boolean, subscribed?: boolean, fogbugz?: string, checkItems?: number, checkItemsChecked?: number, comments?: number, attachments?: number, description?: boolean, due?: string | null, dueComplete?: boolean }, checkItemStates?: any[] | null, closed?: boolean, dateLastActivity?: string, desc?: string, descData?: any | null, due?: string | null, dueComplete?: boolean, dueReminder?: number | null, email?: string | null, idBoard?: string, idChecklists?: string[], idLabels?: string[], idList?: string, idMembers?: string[], idMembersVoted?: string[], idShort?: number, idAttachmentCover?: string | null, labels?: { id: string, idBoard?: string, name?: string, color?: string | null }[], manualCoverAttachment?: boolean, name?: string, pos?: number, shortLink?: string, shortUrl?: string, start?: string | null, subscribed?: boolean, url?: string, cover?: any | null }[]"
+      }
+    },
+    {
+      "path": "trello.api.cards.listOnBoard",
+      "shortPath": "cards.listOnBoard",
+      "description": "List the cards on a whole board by board id, across all its lists (each card's idList says which list). Defaults to visible cards; up to 1000 per call, page with before/since.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "boardId",
             "optional": false,
             "type": "string"
           },
@@ -976,7 +1054,7 @@
           {
             "key": "checkItemStates",
             "optional": true,
-            "type": "any[]"
+            "type": "any[] | null"
           },
           {
             "key": "closed",
@@ -996,12 +1074,12 @@
           {
             "key": "descData",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           },
           {
             "key": "due",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "dueComplete",
@@ -1011,12 +1089,12 @@
           {
             "key": "dueReminder",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "email",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idBoard",
@@ -1056,7 +1134,7 @@
           {
             "key": "idAttachmentCover",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "labels",
@@ -1091,7 +1169,7 @@
           {
             "key": "start",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "subscribed",
@@ -1106,7 +1184,7 @@
           {
             "key": "cover",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           }
         ]
       }
@@ -1147,7 +1225,7 @@
           {
             "key": "idAttachmentCover",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idList",
@@ -1172,12 +1250,12 @@
           {
             "key": "due",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "start",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "dueComplete",
@@ -1207,7 +1285,7 @@
           {
             "key": "checkItemStates",
             "optional": true,
-            "type": "any[]"
+            "type": "any[] | null"
           },
           {
             "key": "closed",
@@ -1227,12 +1305,12 @@
           {
             "key": "descData",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           },
           {
             "key": "due",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "dueComplete",
@@ -1242,12 +1320,12 @@
           {
             "key": "dueReminder",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "email",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idBoard",
@@ -1287,7 +1365,7 @@
           {
             "key": "idAttachmentCover",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "labels",
@@ -1322,7 +1400,7 @@
           {
             "key": "start",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "subscribed",
@@ -1337,7 +1415,7 @@
           {
             "key": "cover",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           }
         ]
       }
@@ -1429,7 +1507,7 @@
           {
             "key": "_value",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -1515,8 +1593,8 @@
           },
           {
             "key": "color",
-            "optional": true,
-            "type": "string"
+            "optional": false,
+            "type": "string | null"
           },
           {
             "key": "idBoard",
@@ -1546,7 +1624,7 @@
           {
             "key": "color",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -1572,7 +1650,7 @@
           {
             "key": "_value",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -1628,7 +1706,7 @@
           {
             "key": "color",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       },
@@ -1653,7 +1731,7 @@
           {
             "key": "color",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -1709,7 +1787,7 @@
           {
             "key": "softLimit",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           }
         ]
       }
@@ -1780,7 +1858,7 @@
           {
             "key": "softLimit",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           }
         ]
       }
@@ -1841,7 +1919,7 @@
           {
             "key": "softLimit",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           }
         ]
       }
@@ -1849,7 +1927,7 @@
     {
       "path": "trello.api.lists.list",
       "shortPath": "lists.list",
-      "description": "List all lists on a board",
+      "description": "List a board's lists (its columns) by board id. Use it to find a list id before creating or moving a card. For the cards themselves, use cards.listOnBoard or cards.list.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1863,12 +1941,17 @@
             "key": "filter",
             "optional": true,
             "type": "all | closed | none | open"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
           }
         ]
       },
       "output": {
         "kind": "inline",
-        "type": "{ id: string, name?: string, closed?: boolean, idBoard?: string, pos?: number, subscribed?: boolean, softLimit?: any | null }[]"
+        "type": "{ id: string, name?: string, closed?: boolean, idBoard?: string, pos?: number, subscribed?: boolean, softLimit?: any | null, cards?: { id: string, badges?: { votes?: number, viewingMemberVoted?: boolean, subscribed?: boolean, fogbugz?: string, checkItems?: number, checkItemsChecked?: number, comments?: number, attachments?: number, description?: boolean, due?: string | null, dueComplete?: boolean }, checkItemStates?: any[] | null, closed?: boolean, dateLastActivity?: string, desc?: string, descData?: any | null, due?: string | null, dueComplete?: boolean, dueReminder?: number | null, email?: string | null, idBoard?: string, idChecklists?: string[], idLabels?: string[], idList?: string, idMembers?: string[], idMembersVoted?: string[], idShort?: number, idAttachmentCover?: string | null, labels?: { id: string, idBoard?: string, name?: string, color?: string | null }[], manualCoverAttachment?: boolean, name?: string, pos?: number, shortLink?: string, shortUrl?: string, start?: string | null, subscribed?: boolean, url?: string, cover?: any | null }[] }[]"
       }
     },
     {
@@ -1947,7 +2030,7 @@
           {
             "key": "softLimit",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           }
         ]
       }
@@ -1988,12 +2071,12 @@
           {
             "key": "avatarHash",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "avatarUrl",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "bio",
@@ -2008,7 +2091,7 @@
           {
             "key": "email",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "fullName",
@@ -2018,12 +2101,12 @@
           {
             "key": "idEnterprise",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idMemberReferrer",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "idOrganizations",
@@ -2092,6 +2175,72 @@
         "kind": "inline",
         "type": "{ id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, bio?: string, confirmed?: boolean, email?: string | null, fullName?: string, idEnterprise?: string | null, idMemberReferrer?: string | null, idOrganizations?: string[], initials?: string, memberType?: string, nonPublic?: any, nonPublicAvailable?: boolean, products?: number[], url?: string, username?: string }[]"
       }
+    },
+    {
+      "path": "trello.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send future Trello events for a model to a callback URL",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idModel",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callbackURL",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idModel",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callbackURL",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "consecutiveFailures",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "firstConsecutiveFailDate",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
     }
   ],
   "webhooks": [
@@ -2110,11 +2259,11 @@
           {
             "key": "model",
             "optional": false,
-            "type": "{}"
+            "type": "Record<string, any>"
           }
         ]
       },
-      "responseType": "{ action: { id: string, idMemberCreator: string, type: createCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number } } }, model: {} }",
+      "responseType": "{ action: { id: string, idMemberCreator: string, type: createCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number } } }, model: Record<string, any> }",
       "usageExample": "trello({\n    webhookHooks: {\n        cards: {\n            cardCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     },
     {
@@ -2127,16 +2276,16 @@
           {
             "key": "action",
             "optional": false,
-            "type": "{ id: string, idMemberCreator: string, type: updateCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number }, listBefore?: { id: string, name?: string }, listAfter?: { id: string, name?: string }, old?: {} } }"
+            "type": "{ id: string, idMemberCreator: string, type: updateCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number }, listBefore?: { id: string, name?: string }, listAfter?: { id: string, name?: string }, old?: Record<string, any> } }"
           },
           {
             "key": "model",
             "optional": false,
-            "type": "{}"
+            "type": "Record<string, any>"
           }
         ]
       },
-      "responseType": "{ action: { id: string, idMemberCreator: string, type: updateCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number }, listBefore?: { id: string, name?: string }, listAfter?: { id: string, name?: string }, old?: {} } }, model: {} }",
+      "responseType": "{ action: { id: string, idMemberCreator: string, type: updateCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number }, listBefore?: { id: string, name?: string }, listAfter?: { id: string, name?: string }, old?: Record<string, any> } }, model: Record<string, any> }",
       "usageExample": "trello({\n    webhookHooks: {\n        cards: {\n            cardUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     },
     {
@@ -2154,11 +2303,11 @@
           {
             "key": "model",
             "optional": false,
-            "type": "{}"
+            "type": "Record<string, any>"
           }
         ]
       },
-      "responseType": "{ action: { id: string, idMemberCreator: string, type: commentCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number }, list?: { id: string, name?: string }, text?: string, textData?: any | null } }, model: {} }",
+      "responseType": "{ action: { id: string, idMemberCreator: string, type: commentCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number }, list?: { id: string, name?: string }, text?: string, textData?: any | null } }, model: Record<string, any> }",
       "usageExample": "trello({\n    webhookHooks: {\n        comments: {\n            commentCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     },
     {
@@ -2176,11 +2325,11 @@
           {
             "key": "model",
             "optional": false,
-            "type": "{}"
+            "type": "Record<string, any>"
           }
         ]
       },
-      "responseType": "{ action: { id: string, idMemberCreator: string, type: createList, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string } } }, model: {} }",
+      "responseType": "{ action: { id: string, idMemberCreator: string, type: createList, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string } } }, model: Record<string, any> }",
       "usageExample": "trello({\n    webhookHooks: {\n        lists: {\n            listCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     },
     {
@@ -2193,16 +2342,16 @@
           {
             "key": "action",
             "optional": false,
-            "type": "{ id: string, idMemberCreator: string, type: updateList, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, old?: {} } }"
+            "type": "{ id: string, idMemberCreator: string, type: updateList, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, old?: Record<string, any> } }"
           },
           {
             "key": "model",
             "optional": false,
-            "type": "{}"
+            "type": "Record<string, any>"
           }
         ]
       },
-      "responseType": "{ action: { id: string, idMemberCreator: string, type: updateList, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, old?: {} } }, model: {} }",
+      "responseType": "{ action: { id: string, idMemberCreator: string, type: updateList, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, list?: { id: string, name?: string }, old?: Record<string, any> } }, model: Record<string, any> }",
       "usageExample": "trello({\n    webhookHooks: {\n        lists: {\n            listUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     },
     {
@@ -2220,11 +2369,11 @@
           {
             "key": "model",
             "optional": false,
-            "type": "{}"
+            "type": "Record<string, any>"
           }
         ]
       },
-      "responseType": "{ action: { id: string, idMemberCreator: string, type: addMemberToCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number }, idMember?: string, member?: { id: string, username?: string, fullName?: string, avatarUrl?: string | null, initials?: string } } }, model: {} }",
+      "responseType": "{ action: { id: string, idMemberCreator: string, type: addMemberToCard, date: string, memberCreator?: { id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, fullName?: string, idMemberReferrer?: string | null, initials?: string, nonPublicAvailable?: boolean, username?: string }, data: { board?: { id: string, name?: string, shortLink?: string }, card?: { id: string, name?: string, idList?: string, idBoard?: string, idShort?: number, shortLink?: string, desc?: string, due?: string | null, dueComplete?: boolean, closed?: boolean, pos?: number }, idMember?: string, member?: { id: string, username?: string, fullName?: string, avatarUrl?: string | null, initials?: string } } }, model: Record<string, any> }",
       "usageExample": "trello({\n    webhookHooks: {\n        members: {\n            memberAddedToCard: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
     }
   ],

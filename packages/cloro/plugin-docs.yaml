@@ -1,0 +1,27 @@
+displayName: cloro
+description: Search monitoring API. Run prompts on ChatGPT, Gemini, Copilot, Perplexity, and Google Search, AI Mode, and News, and check credits.
+domain: cloro.dev
+recommendedAuth: api_key
+connect:
+  check:
+    op: utility.credits
+overviewNote: |
+  Create a key in the cloro dashboard and pass it as `key`. It is sent as a Bearer token.
+
+  With `authType: 'managed_pricing'`, monitor calls run on Corsair's cloro key and are billed in Corsair credits by what cloro charged. Do not pass `key` with managed pricing. `utility.credits` reads the balance of the account behind the key, so it is refused with managed pricing.
+
+  Every monitor result has `creditsCharged`, the credits cloro charged for the call (its `X-Credits-Charged` header). A sync ChatGPT call costs 7, Gemini and AI Mode 6, Google Search and News 5 for the first page; state targeting, extra pages and other add-ons cost more (https://cloro.dev/docs/guides/providers). Answers cloro refuses or fails are not charged.
+examples:
+  read:
+    path: utility.credits
+    title: Check your credits
+  write:
+    path: monitor.chatgpt
+    title: Monitor a ChatGPT answer
+    args:
+      prompt: What are the best project management tools?
+      country: US
+dbExample:
+  entity: snapshots
+  note: Search synced snapshots without hitting Cloro.
+  limit: 50

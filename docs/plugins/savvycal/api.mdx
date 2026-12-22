@@ -1,0 +1,1910 @@
+---
+title: "SavvyCal API reference"
+sidebarTitle: "API"
+description: "API reference for the SavvyCal plugin in Corsair: every `savvycal.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Events
+
+### cancel
+
+`events.cancel`
+
+Returns `404` when the event is already canceled or can't be canceled. This cancels the meeting and may notify its participants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.savvycal.api.events.cancel({ event_id: 'event_01KKGY70MFPCECSQ6KM6FMDPC3', cancel_reason: 'Schedule conflict' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Event ID or UUID |
+| `cancel_reason` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  canceled_at?: string | null | null,
+  rescheduled_at?: string | null | null,
+  location_settings?: {
+    type?: string | null
+  }[] | null,
+  description_settings?: {
+    include_attendees?: boolean | null,
+    include_fields?: boolean | null,
+    include_link_name?: boolean | null
+  } | null,
+  location?: string | null | null,
+  buffer_before?: number | null,
+  additional_info?: string | null | null,
+  duration?: number | null,
+  uuid?: string | null,
+  reschedule_reason?: string | null | null,
+  conferencing?: {
+    instructions?: string | null | null,
+    join_url?: string | null | null,
+    meeting_id?: string | null | null,
+    type?: string | null
+  } | null,
+  link?: {
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    private_name?: string | null | null,
+    slug?: string | null
+  } | null | null,
+  poll?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  summary?: string | null,
+  original_end_at?: string | null | null,
+  description?: string | null,
+  id?: string | null,
+  cancel_reason?: string | null | null,
+  organizer?: {
+    display_name?: string | null,
+    email?: string | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null,
+    first_name?: string | null,
+    id?: string | null,
+    is_organizer?: boolean | null,
+    last_name?: string | null,
+    marketing_opt_in?: boolean | null,
+    phone_number?: string | null | null,
+    response_status?: string | null,
+    time_zone?: string | null
+  } | null,
+  is_group_session?: boolean | null | null,
+  original_start_at?: string | null | null,
+  start_at?: string | null,
+  url?: string | null,
+  payment?: {
+    amount_total?: number | null | null,
+    state?: string | null,
+    url?: string | null | null
+  } | null | null,
+  maximum_group_size?: number | null | null,
+  end_at?: string | null,
+  state?: string | null,
+  attendees?: {
+    display_name?: string | null,
+    email?: string | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null,
+    first_name?: string | null,
+    id?: string | null,
+    is_organizer?: boolean | null,
+    last_name?: string | null,
+    marketing_opt_in?: boolean | null,
+    phone_number?: string | null | null,
+    response_status?: string | null,
+    time_zone?: string | null
+  }[] | null,
+  scheduler?: {
+    display_name?: string | null,
+    email?: string | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null,
+    first_name?: string | null,
+    id?: string | null,
+    is_organizer?: boolean | null,
+    last_name?: string | null,
+    marketing_opt_in?: boolean | null,
+    phone_number?: string | null | null,
+    response_status?: string | null,
+    time_zone?: string | null
+  } | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  buffer_after?: number | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`events.create`
+
+Note about time slots: You'll only be able to create events that match an available time slot for the underlying scheduling link. You can use the Get available time slots endpoint to query for time slots. Note about conferencing: For some conferencing providers (like Zoom), the meeting information is not guaranteed to appear in the response body. If our initial attempt to create the meeting room fails, we will retry and attach the information to event later. This books the slot on the scheduling link and can notify the invitees.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.savvycal.api.events.create({
+	link_id: 'link_01J5KC2G3MHPCECSQ6KM6FMDPC',
+	display_name: 'Jane Smith',
+	email: 'jane@example.com',
+	end_at: '2024-01-20T14:30:00Z',
+	fields: [{
+		id: 'field_123',
+		label: 'Company',
+		type: 'short_text',
+		value: 'Example Corp',
+	}, {
+		id: 'field_456',
+		label: 'Company size',
+		options: [{ id: 'opt_abc', value: '1-10' }],
+		type: 'select',
+	}],
+	metadata: { project_type: 'Web Application', source: 'website' },
+	phone_number: '+15555555555',
+	start_at: '2024-01-20T14:00:00Z',
+	time_zone: 'America/New_York',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | — |
+| `display_name` | `string` | No | The scheduler's full name. Required unless the scheduling link asks for first and last name separately. |
+| `email` | `string` | Yes | The scheduler's email address. |
+| `end_at` | `string` | Yes | — |
+| `fields` | `object[]` | No | The scheduler's answers to the scheduling link's custom fields. Get the fields from the [Get a scheduling link](/developers/v1/api/get-scheduling-link) endpoint. Answer `short_text`, `long_text`, `url`, and `hidden` fields with `value`. Answer `checkboxes`, `radios`, and `select` fields with `options`, picked from the field's `options`. To select one option, you can instead put that option's exact text in `value`. |
+| `first_name` | `string` | No | The scheduler's first name. Required when the scheduling link asks for first and last name separately. Ignored on other links. |
+| `last_name` | `string` | No | The scheduler's last name. Required when the scheduling link asks for first and last name separately. Ignored on other links. |
+| `metadata` | `object` | No | — |
+| `phone_number` | `string \| null` | No | The scheduler's phone number, formatted like `+15555555555` (optional unless "Always gather phone number" is enabled in the scheduling link settings). |
+| `start_at` | `string` | Yes | — |
+| `time_zone` | `string` | Yes | The scheduler's local Olson time zone. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string,
+  label: string,
+  options?: {
+    id: string,
+    value: string
+  }[],
+  type: short_text | long_text | checkboxes | radios | select | url | hidden,
+  value?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  canceled_at?: string | null | null,
+  rescheduled_at?: string | null | null,
+  location_settings?: {
+    type?: string | null
+  }[] | null,
+  description_settings?: {
+    include_attendees?: boolean | null,
+    include_fields?: boolean | null,
+    include_link_name?: boolean | null
+  } | null,
+  location?: string | null | null,
+  buffer_before?: number | null,
+  additional_info?: string | null | null,
+  duration?: number | null,
+  uuid?: string | null,
+  reschedule_reason?: string | null | null,
+  conferencing?: {
+    instructions?: string | null | null,
+    join_url?: string | null | null,
+    meeting_id?: string | null | null,
+    type?: string | null
+  } | null,
+  link?: {
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    private_name?: string | null | null,
+    slug?: string | null
+  } | null | null,
+  poll?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  summary?: string | null,
+  original_end_at?: string | null | null,
+  description?: string | null,
+  id?: string | null,
+  cancel_reason?: string | null | null,
+  organizer?: {
+    display_name?: string | null,
+    email?: string | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null,
+    first_name?: string | null,
+    id?: string | null,
+    is_organizer?: boolean | null,
+    last_name?: string | null,
+    marketing_opt_in?: boolean | null,
+    phone_number?: string | null | null,
+    response_status?: string | null,
+    time_zone?: string | null
+  } | null,
+  is_group_session?: boolean | null | null,
+  original_start_at?: string | null | null,
+  start_at?: string | null,
+  url?: string | null,
+  payment?: {
+    amount_total?: number | null | null,
+    state?: string | null,
+    url?: string | null | null
+  } | null | null,
+  maximum_group_size?: number | null | null,
+  end_at?: string | null,
+  state?: string | null,
+  attendees?: {
+    display_name?: string | null,
+    email?: string | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null,
+    first_name?: string | null,
+    id?: string | null,
+    is_organizer?: boolean | null,
+    last_name?: string | null,
+    marketing_opt_in?: boolean | null,
+    phone_number?: string | null | null,
+    response_status?: string | null,
+    time_zone?: string | null
+  }[] | null,
+  scheduler?: {
+    display_name?: string | null,
+    email?: string | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null,
+    first_name?: string | null,
+    id?: string | null,
+    is_organizer?: boolean | null,
+    last_name?: string | null,
+    marketing_opt_in?: boolean | null,
+    phone_number?: string | null | null,
+    response_status?: string | null,
+    time_zone?: string | null
+  } | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  buffer_after?: number | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`events.get`
+
+Get event in SavvyCal Meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.events.get({ event_id: 'event_01KKGY70MFPCECSQ6KM6FMDPC3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | Event ID or UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_at` | `string \| null \| null` | No | — |
+| `rescheduled_at` | `string \| null \| null` | No | — |
+| `location_settings` | `object[] \| null` | No | Each entry has a `type` and that type's settings. |
+| `description_settings` | `object \| null` | No | Which details the calendar event description includes |
+| `location` | `string \| null \| null` | No | The location on the calendar event: the event's location, or else the conferencing join URL or instructions. |
+| `buffer_before` | `number \| null` | No | Buffer before the event, in minutes |
+| `additional_info` | `string \| null \| null` | No | — |
+| `duration` | `number \| null` | No | Duration in minutes |
+| `uuid` | `string \| null` | No | — |
+| `reschedule_reason` | `string \| null \| null` | No | — |
+| `conferencing` | `object \| null` | No | — |
+| `link` | `object \| null` | No | — |
+| `poll` | `object \| null` | No | — |
+| `summary` | `string \| null` | No | Event title |
+| `original_end_at` | `string \| null \| null` | No | Original end time (if rescheduled) |
+| `description` | `string \| null` | No | The scheduling link's description at the time of booking, as HTML. Empty when there is no description. |
+| `id` | `string \| null` | No | — |
+| `cancel_reason` | `string \| null \| null` | No | — |
+| `organizer` | `object \| null` | No | — |
+| `is_group_session` | `boolean \| null \| null` | No | Whether this is a group session. `null` on some older events. |
+| `original_start_at` | `string \| null \| null` | No | Original start time (if rescheduled) |
+| `start_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Public URL for the event |
+| `payment` | `object \| null` | No | — |
+| `maximum_group_size` | `number \| null \| null` | No | Maximum number of attendees for group session. `null` for events booked from a poll. |
+| `end_at` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `attendees` | `object[] \| null` | No | — |
+| `scheduler` | `object \| null` | No | The person who booked the event. `null` for group sessions and events booked from a poll. |
+| `scope` | `object \| null` | No | — |
+| `buffer_after` | `number \| null` | No | Buffer after the event, in minutes |
+| `metadata` | `object \| null` | No | The custom `metadata` sent when the event was created. |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location_settings full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="description_settings full type">
+
+```text
+{
+  include_attendees?: boolean | null,
+  include_fields?: boolean | null,
+  include_link_name?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conferencing full type">
+
+```text
+{
+  instructions?: string | null | null,
+  join_url?: string | null | null,
+  meeting_id?: string | null | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  name?: string | null,
+  private_name?: string | null | null,
+  slug?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="poll full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="organizer full type">
+
+```text
+{
+  display_name?: string | null,
+  email?: string | null,
+  fields?: {
+    id?: string | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null,
+    value?: string | null | null
+  }[] | null,
+  first_name?: string | null,
+  id?: string | null,
+  is_organizer?: boolean | null,
+  last_name?: string | null,
+  marketing_opt_in?: boolean | null,
+  phone_number?: string | null | null,
+  response_status?: string | null,
+  time_zone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  amount_total?: number | null | null,
+  state?: string | null,
+  url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attendees full type">
+
+```text
+{
+  display_name?: string | null,
+  email?: string | null,
+  fields?: {
+    id?: string | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null,
+    value?: string | null | null
+  }[] | null,
+  first_name?: string | null,
+  id?: string | null,
+  is_organizer?: boolean | null,
+  last_name?: string | null,
+  marketing_opt_in?: boolean | null,
+  phone_number?: string | null | null,
+  response_status?: string | null,
+  time_zone?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scheduler full type">
+
+```text
+{
+  display_name?: string | null,
+  email?: string | null,
+  fields?: {
+    id?: string | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null,
+    value?: string | null | null
+  }[] | null,
+  first_name?: string | null,
+  id?: string | null,
+  is_organizer?: boolean | null,
+  last_name?: string | null,
+  marketing_opt_in?: boolean | null,
+  phone_number?: string | null | null,
+  response_status?: string | null,
+  time_zone?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`events.list`
+
+When any filter value is invalid, such as an unparseable date, every filter uses its default.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | Returns the entries after this cursor, from `metadata.after` in a previous response. |
+| `before` | `string` | No | Returns the entries before this cursor, from `metadata.before` in a previous response. |
+| `state` | `all \| any \| confirmed \| canceled \| awaiting_reschedule \| awaiting_checkout \| checkout_expired \| awaiting_approval \| declined \| tentative` | No | `tentative` matches `awaiting_checkout`, `awaiting_approval`, and `awaiting_reschedule` events. `canceled` matches `canceled` and `declined` events. `all` and `any` match every state. Defaults to `awaiting_approval` when the current user has events awaiting their approval, and `confirmed` otherwise. |
+| `period` | `past \| upcoming \| fixed \| all` | No | `fixed` matches events that overlap the dates from `from` through `until`, and applies no time filter unless both are given. |
+| `from` | `string` | No | The first date of the range, from the start of the day in `time_zone` (when `period` is `fixed`). |
+| `until` | `string` | No | The last date of the range, through the end of the day in `time_zone` (when `period` is `fixed`). |
+| `time_zone` | `string` | No | The IANA time zone ID for the `from` and `until` dates. Defaults to the current user's time zone, which also applies when the ID is unknown. |
+| `q` | `string` | No | Search text. Matches the event summary, description, link name and description, and attendee names and emails. |
+| `direction` | `asc \| desc` | No | Sort direction by start time. |
+| `attendance` | `attending \| any` | No | `attending` matches events the current user attends. `any` matches every event the user can access. |
+| `link` | `string` | No | A link ID, or `any` for every link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  canceled_at?: string | null | null,
+  rescheduled_at?: string | null | null,
+  location_settings?: {
+    type?: string | null
+  }[] | null,
+  description_settings?: {
+    include_attendees?: boolean | null,
+    include_fields?: boolean | null,
+    include_link_name?: boolean | null
+  } | null,
+  location?: string | null | null,
+  buffer_before?: number | null,
+  additional_info?: string | null | null,
+  duration?: number | null,
+  uuid?: string | null,
+  reschedule_reason?: string | null | null,
+  conferencing?: {
+    instructions?: string | null | null,
+    join_url?: string | null | null,
+    meeting_id?: string | null | null,
+    type?: string | null
+  } | null,
+  link?: {
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    private_name?: string | null | null,
+    slug?: string | null
+  } | null | null,
+  poll?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  summary?: string | null,
+  original_end_at?: string | null | null,
+  description?: string | null,
+  id?: string | null,
+  cancel_reason?: string | null | null,
+  organizer?: {
+    display_name?: string | null,
+    email?: string | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      options?: any[] | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null,
+    first_name?: string | null,
+    id?: string | null,
+    is_organizer?: boolean | null,
+    last_name?: string | null,
+    marketing_opt_in?: boolean | null,
+    phone_number?: string | null | null,
+    response_status?: string | null,
+    time_zone?: string | null
+  } | null,
+  is_group_session?: boolean | null | null,
+  original_start_at?: string | null | null,
+  start_at?: string | null,
+  url?: string | null,
+  payment?: {
+    amount_total?: number | null | null,
+    state?: string | null,
+    url?: string | null | null
+  } | null | null,
+  maximum_group_size?: number | null | null,
+  end_at?: string | null,
+  state?: string | null,
+  attendees?: {
+    display_name?: string | null,
+    email?: string | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      options?: any[] | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null,
+    first_name?: string | null,
+    id?: string | null,
+    is_organizer?: boolean | null,
+    last_name?: string | null,
+    marketing_opt_in?: boolean | null,
+    phone_number?: string | null | null,
+    response_status?: string | null,
+    time_zone?: string | null
+  }[] | null,
+  scheduler?: {
+    display_name?: string | null,
+    email?: string | null,
+    fields?: {
+      id?: string | null,
+      label?: string | null,
+      options?: any[] | null,
+      type?: string | null,
+      value?: string | null | null
+    }[] | null,
+    first_name?: string | null,
+    id?: string | null,
+    is_organizer?: boolean | null,
+    last_name?: string | null,
+    marketing_opt_in?: boolean | null,
+    phone_number?: string | null | null,
+    response_status?: string | null,
+    time_zone?: string | null
+  } | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null | null,
+  buffer_after?: number | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  after?: string | null | null,
+  before?: string | null | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Links
+
+### create
+
+`links.create`
+
+Creates the link in the current user's personal scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.savvycal.api.links.create({
+	description: 'A brief meeting to discuss your needs',
+	name: 'My New Link',
+	private_name: 'Internal meeting name',
+	type: 'recurring',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | The short description visible on the scheduling link. |
+| `name` | `string` | Yes | — |
+| `private_name` | `string \| null` | No | The private name of the link (not visible to schedulers). |
+| `slug` | `string` | No | The URL slug for the link. Letters, numbers, and dashes only, and unique within the scope. A random slug is generated when omitted. |
+| `type` | `recurring \| single` | No | Either `recurring` for Multi-Use links, or `single` for Single-Use links. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default_duration?: number | null,
+  description?: string | null,
+  durations?: number[] | null,
+  fields?: {
+    id?: string | null,
+    is_required?: boolean | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  increment?: number | null,
+  name?: string | null,
+  private_name?: string | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  slug?: string | null,
+  state?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createInScope
+
+`links.createInScope`
+
+Create a scheduling link in SavvyCal Meetings.
+
+**Risk:** `write`
+
+```ts
+await corsair.savvycal.api.links.createInScope({
+	scope_slug: 'acme-inc',
+	description: 'A brief meeting to discuss your needs',
+	name: 'My New Link',
+	private_name: 'Internal meeting name',
+	type: 'recurring',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_slug` | `string` | Yes | A scope slug, such as `acme-inc`, or `personal` for the current user's personal scope |
+| `description` | `string \| null` | No | The short description visible on the scheduling link. |
+| `name` | `string` | Yes | — |
+| `private_name` | `string \| null` | No | The private name of the link (not visible to schedulers). |
+| `slug` | `string` | No | The URL slug for the link. Letters, numbers, and dashes only, and unique within the scope. A random slug is generated when omitted. |
+| `type` | `recurring \| single` | No | Either `recurring` for Multi-Use links, or `single` for Single-Use links. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default_duration?: number | null,
+  description?: string | null,
+  durations?: number[] | null,
+  fields?: {
+    id?: string | null,
+    is_required?: boolean | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  increment?: number | null,
+  name?: string | null,
+  private_name?: string | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  slug?: string | null,
+  state?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`links.delete`
+
+Returns the link with state `deleted`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.savvycal.api.links.delete({ link_id: 'link_01J5KC2G3MHPCECSQ6KM6FMDPC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default_duration?: number | null,
+  description?: string | null,
+  durations?: number[] | null,
+  fields?: {
+    id?: string | null,
+    is_required?: boolean | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  increment?: number | null,
+  name?: string | null,
+  private_name?: string | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  slug?: string | null,
+  state?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### duplicate
+
+`links.duplicate`
+
+Duplicate a scheduling link in SavvyCal Meetings.
+
+**Risk:** `write`
+
+```ts
+await corsair.savvycal.api.links.duplicate({ link_id: 'link_01J5KC2G3MHPCECSQ6KM6FMDPC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default_duration?: number | null,
+  description?: string | null,
+  durations?: number[] | null,
+  fields?: {
+    id?: string | null,
+    is_required?: boolean | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  increment?: number | null,
+  name?: string | null,
+  private_name?: string | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  slug?: string | null,
+  state?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`links.get`
+
+Get a scheduling link in SavvyCal Meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.links.get({ link_id: 'link_01J5KC2G3MHPCECSQ6KM6FMDPC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_duration` | `number \| null` | No | Default duration in minutes |
+| `description` | `string \| null` | No | Link description, as HTML. Empty when the link has no description. |
+| `durations` | `number[] \| null` | No | Durations in minutes |
+| `fields` | `object[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `increment` | `number \| null` | No | Minutes between slot start times |
+| `name` | `string \| null` | No | Public link name |
+| `private_name` | `string \| null \| null` | No | Private link name. `null` when the current user can't edit the link or the link has no private name. |
+| `scope` | `object \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | null,
+  is_required?: boolean | null,
+  label?: string | null,
+  options?: {
+    id?: string | null,
+    value?: string | null
+  }[] | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`links.list`
+
+List scheduling links in SavvyCal Meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.links.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | Returns the entries after this cursor, from `metadata.after` in a previous response. |
+| `before` | `string` | No | Returns the entries before this cursor, from `metadata.before` in a previous response. |
+| `state` | `active \| pending \| disabled \| archived` | No | Without a state, returns `active`, `pending`, and `disabled` links. |
+| `scope` | `string` | No | A scope ID, or `any` for every scope. A value that isn't the ID of an active scope returns a `400`. |
+| `q` | `string` | No | Search text. Each word must match the link's name, private name, description, slug, or scope slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  default_duration?: number | null,
+  description?: string | null,
+  durations?: number[] | null,
+  fields?: {
+    id?: string | null,
+    is_required?: boolean | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  increment?: number | null,
+  name?: string | null,
+  private_name?: string | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  slug?: string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  after?: string | null | null,
+  before?: string | null | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### toggle
+
+`links.toggle`
+
+Disable an active or pending link, or enable a disabled or archived link. An enabled link that can't take bookings yet becomes `pending`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.savvycal.api.links.toggle({ link_id: 'link_01J5KC2G3MHPCECSQ6KM6FMDPC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default_duration?: number | null,
+  description?: string | null,
+  durations?: number[] | null,
+  fields?: {
+    id?: string | null,
+    is_required?: boolean | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  increment?: number | null,
+  name?: string | null,
+  private_name?: string | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  slug?: string | null,
+  state?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`links.update`
+
+Update a scheduling link in SavvyCal Meetings.
+
+**Risk:** `write`
+
+```ts
+await corsair.savvycal.api.links.update({
+	link_id: 'link_01J5KC2G3MHPCECSQ6KM6FMDPC',
+	description: 'Updated meeting description',
+	name: 'Updated Meeting Name',
+	private_name: 'Internal updated name',
+	type: 'single',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | — |
+| `description` | `string \| null` | No | The short description visible on the scheduling link. |
+| `name` | `string` | No | — |
+| `private_name` | `string \| null` | No | The private name of the link (not visible to schedulers). |
+| `slug` | `string` | No | The URL slug for the link. Letters, numbers, and dashes only, and unique within the scope. |
+| `type` | `recurring \| single` | No | Either `recurring` for Multi-Use links, or `single` for Single-Use links. Group links can't be `single`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  default_duration?: number | null,
+  description?: string | null,
+  durations?: number[] | null,
+  fields?: {
+    id?: string | null,
+    is_required?: boolean | null,
+    label?: string | null,
+    options?: {
+      id?: string | null,
+      value?: string | null
+    }[] | null,
+    type?: string | null
+  }[] | null,
+  id?: string | null,
+  increment?: number | null,
+  name?: string | null,
+  private_name?: string | null | null,
+  scope?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  slug?: string | null,
+  state?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Slots
+
+### list
+
+`slots.list`
+
+If the link organizer has configured multiple durations, we'll return all possible time slots for each duration. For example, if the organizer allows schedulers to book either 30 or 60 minutes, then you may see slots that start at the same time (or overlap) with different durations: ```javascript [ { start_at: "2021-06-01T00:00:00Z", end_at: "2021-06-01T00:30:00Z", duration: 30, rank: 1 }, { start_at: "2021-06-01T00:00:00Z", end_at: "2021-06-01T01:00:00Z", duration: 60, rank: 1 } ] ``` If the organizer is using ranked availability, then the response may include slots with different `rank` values: ```javascript [ // A slot with "first" preference { start_at: "2021-06-01T00:00:00Z", end_at: "2021-06-01T00:30:00Z", duration: 30, rank: 1 }, // A slot with "second" preference { start_at: "2021-06-01T03:00:00Z", end_at: "2021-06-01T03:30:00Z", duration: 60, rank: 2 } ] ``` Slots with rank `1` are those the organizer prefers the most. Slots with rank `2` (and higher) will include all the slot times from lower ranks, plus additional times available in that rank. This means if you want to get the "expanded" availability (e.g. up to rank 2), you simply need to filter the list for slots where `rank === 2` (not where `rank === 1 || rank === 2`). Here's some JavaScript pseudo-code to demonstrate: ```javascript const slots = await fetchSlots(); // Includes just the rank 1 times const preferredAvailability = slots.filter(({ rank }) => rank === 1); // Includes all rank 1 AND rank 2 times const expandedAvailability = slots.filter(({ rank }) => rank === 2); // Includes all rank 1, rank 2 and rank 3 times const moreExpandedAvailability = slots.filter(({ rank }) => rank === 3); ``` On a round robin link that rotates hosts evenly, the slots are the open times of the next host in the rotation.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.slots.list({ link_id: 'link_01J5KC2G3MHPCECSQ6KM6FMDPC', from: '2024-01-20T00:00:00Z', until: '2024-01-27T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_id` | `string` | Yes | — |
+| `from` | `string` | No | Defaults to the current time. |
+| `until` | `string` | No | At most 31 days after `from`. Defaults to 7 days after `from`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  duration?: number | null,
+  end_at?: string | null,
+  rank?: number | null,
+  start_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Time Zones
+
+### get
+
+`timeZones.get`
+
+Get time zone in SavvyCal Meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.timeZones.get({ time_zone: 'America/Chicago' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_zone` | `string` | Yes | The IANA time zone ID, such as `America/Chicago`. Send the slashes as-is, not URL-encoded as `%2F`. |
+| `instant` | `string` | No | The moment to describe the time zone at. Defaults to the current time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abbreviation` | `string \| null` | No | Time zone abbreviation (e.g., 'CST', 'CDT'). |
+| `aliases` | `string[] \| null` | No | Other IDs for the zone, such as `US/Central`. |
+| `canonical` | `boolean \| null` | No | Whether this is the canonical time zone identifier in the IANA database. |
+| `dst` | `boolean \| null` | No | Whether daylight saving time is in effect at `instant`. |
+| `formatted_offset` | `string \| null` | No | Human-readable offset (e.g., '-06:00'). |
+| `generic_long_name` | `string \| null` | No | The generic name of the time zone's metazone (absent of any daylight saving time modifiers). For example, the generic name for US Central Time is Central Time, whereas the non-generic is either Central Daylight Time or Central Standard Time, depending on the time of year. |
+| `golden` | `boolean \| null` | No | Whether the time zone is considered a [golden zone](https://unicode.org/reports/tr35/tr35-dates.html#Using_Time_Zone_Names) in the CLDR database. |
+| `id` | `string \| null` | No | The IANA (Olson) time zone ID, such as `America/Chicago`. |
+| `legacy` | `boolean \| null` | No | Whether the time zone is a "legacy" zone that does not conform to the standard Olson identifier format. |
+| `long_name` | `string \| null` | No | The most specific name for the time zone's metazone, which may include daylight saving time modifiers at the specified instant. For example, the long name for US Central Time is either "Central Daylight Time" or "Central Standard Time", depending on the time of year. |
+| `metazone` | `object \| null` | No | A metazone is a collection of time zones that share the same behavior and same name during some period. Each metazone represents a geographic region and is useful for determining commonly-used names for time zones. For example, the metazone for U.S. Central Time is `America_Central` and has the following long and short identifiers defined in the Unicode CLDR repository: ```javascript { "name": "America_Central", "long": { "current": "Central Standard Time", "daylight": "Central Daylight Time", "generic": "Central Time", "standard": "Central Standard Time" }, "short": { "current": "CST", "daylight": "CDT", "generic": "CT", "standard": "CST" }, "territories": ["001"] } ``` Some facts to note about metazones: - There are 126 metazones. - There are 93 metazones that map to a single time zone. - There are 34 metazones that map to multiple time zones. For example, the `America_Central` metazone includes 24 distinct time zones. - Every metazone has one [golden zone](https://unicode.org/reports/tr35/tr35-dates.html#Using_Time_Zone_Names), which "exemplifies" the metazone (and is tagged with territory `"001"`). - There are 64 canonical time zones not associated with a metazone. |
+| `offset` | `number \| null` | No | Seconds offset from UTC at `instant`, including any daylight saving time shift. |
+| `offset_std` | `number \| null` | No | Seconds of daylight saving time shift at `instant`. Zero in standard time. |
+| `offset_utc` | `number \| null` | No | Seconds offset from UTC in standard time. |
+| `period` | `object \| null` | No | The boundaries of the current zone period (e.g. either standard time or daylight saving time). |
+| `windows_zone` | `object \| null` | No | Windows zones are names derived from the Microsoft Windows time zone mapping file (see [windowsZones.xml](https://github.com/unicode-org/cldr/blob/4667907abd60081c29f0b110623efc4ec545d844/common/supplemental/windowsZones.xml) in the CLDR repository). We use the zone names from this file as a fallback for `long_name` and `generic_long_name` fields when there does not exist a metazone name. |
+
+<AccordionGroup>
+<Accordion title="metazone full type">
+
+```text
+{
+  exemplar_city?: string | null | null,
+  long?: {
+    current?: string | null | null,
+    daylight?: string | null | null,
+    generic?: string | null | null,
+    standard?: string | null | null
+  } | null | null,
+  name?: string | null,
+  short?: {
+    current?: string | null | null,
+    daylight?: string | null | null,
+    generic?: string | null | null,
+    standard?: string | null | null
+  } | null | null,
+  territories?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null | null,
+  until?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="windows_zone full type">
+
+```text
+{
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`timeZones.list`
+
+List time zones in SavvyCal Meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.timeZones.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instant` | `string` | No | The moment to describe the time zones at. Defaults to the current time. |
+| `include_legacy` | `boolean` | No | Include legacy time zones, such as `EST`. Only `true` includes them. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  abbreviation?: string | null,
+  aliases?: string[] | null,
+  canonical?: boolean | null,
+  dst?: boolean | null,
+  formatted_offset?: string | null,
+  generic_long_name?: string | null,
+  golden?: boolean | null,
+  id?: string | null,
+  legacy?: boolean | null,
+  long_name?: string | null,
+  metazone?: {
+    exemplar_city?: string | null | null,
+    long?: {
+      current?: string | null | null,
+      daylight?: string | null | null,
+      generic?: string | null | null,
+      standard?: string | null | null
+    } | null | null,
+    name?: string | null,
+    short?: {
+      current?: string | null | null,
+      daylight?: string | null | null,
+      generic?: string | null | null,
+      standard?: string | null | null
+    } | null | null,
+    territories?: string[] | null
+  } | null | null,
+  offset?: number | null,
+  offset_std?: number | null,
+  offset_utc?: number | null,
+  period?: {
+    from?: string | null | null,
+    until?: string | null | null
+  } | null,
+  windows_zone?: {
+    name?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### me
+
+`users.me`
+
+Get current user in SavvyCal Meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar_url` | `string \| null \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_day_of_week` | `number \| null` | No | `0` is Sunday and `1` is Monday. |
+| `first_name` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `time_format` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+
+
+
+---
+
+## Webhook Subscriptions
+
+### create
+
+`webhookSubscriptions.create`
+
+Create webhook in SavvyCal Meetings. Deliveries go to the supplied URL. Copy the signing secret from SavvyCal after creating the subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.savvycal.api.webhookSubscriptions.create({ url: 'https://example.com/webhooks/savvycal' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  state?: string | null,
+  url?: string | null,
+  version?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`webhookSubscriptions.delete`
+
+Delete webhook in SavvyCal Meetings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.savvycal.api.webhookSubscriptions.delete({ webhook_id: 'wh_01J5KC8V1MKRFGT8V2WD9Y8H6X' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  state?: string | null,
+  url?: string | null,
+  version?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`webhookSubscriptions.get`
+
+Get webhook in SavvyCal Meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.webhookSubscriptions.get({ webhook_id: 'wh_01J5KC8V1MKRFGT8V2WD9Y8H6X' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`webhookSubscriptions.list`
+
+List webhooks in SavvyCal Meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.webhookSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | Returns the entries after this cursor, from `metadata.after` in a previous response. |
+| `before` | `string` | No | Returns the entries before this cursor, from `metadata.before` in a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  state?: string | null,
+  url?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  after?: string | null | null,
+  before?: string | null | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workflow Rules
+
+### list
+
+`workflowRules.list`
+
+List workflow rules in SavvyCal Meetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.workflowRules.list({ workflow_id: 'wkflw_01J5KCGG7RKRFGT8V2WD9Y8H6X' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  actions?: {
+    created_at?: string | null,
+    id?: string | null,
+    properties?: {
+    } | null,
+    type?: string | null
+  }[] | null,
+  created_at?: string | null,
+  id?: string | null,
+  trigger_offset_amount?: number | null,
+  trigger_offset_direction?: string | null,
+  trigger_offset_unit?: string | null,
+  trigger_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Workflows
+
+### list
+
+`workflows.list`
+
+Returns the workflows in scopes the current user manages.
+
+**Risk:** `read`
+
+```ts
+await corsair.savvycal.api.workflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | Returns the entries after this cursor, from `metadata.after` in a previous response. |
+| `before` | `string` | No | Returns the entries before this cursor, from `metadata.before` in a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  name?: string | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  after?: string | null | null,
+  before?: string | null | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

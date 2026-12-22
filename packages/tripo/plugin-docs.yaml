@@ -1,0 +1,78 @@
+displayName: Tripo
+domain: tripo3d.ai
+category: ai
+description: "Generate, process and animate Tripo 3D models, take in files, and read asynchronous task status."
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.listUsage
+overviewNote: |
+  Store a separate key for each connected account. The key option applies only to the default tenant when the SDK confirms that no account was selected. Older SDKs require stored credentials. The same rule applies to webhook options. Store the endpoint ID and signing secret together.
+
+  Use a key from the international Tripo console. Tripo returns a task_id when it accepts generation or processing. Poll tasks.get until the task finishes and download the result while its assets are available. A successful HTTP response without a task ID is an acceptance receipt. Check the task list in the provider console before attempting another submission. The API retains generated assets for seven days or longer depending on the creation timestamp. Read files_expire_at and files_expired on the task.
+
+  Generation, processing and animation submissions can spend credits and are marked destructive for clients that enforce permissions. Uploads return a file_token for later operations. Remote generation and model inputs may also use a public URL or a prior task id when documented by the endpoint.
+
+  For self-hosted callbacks, set webhook_endpoint_id and webhook_signature on the tenant connection and link the Tripo endpoint id using webhook_endpoint_id. Verify Tripo delivery headers on the exact body. Hub delivery needs a Tripo verifier.
+examples:
+  read:
+    path: tasks.get
+    title: Poll a generation task
+    args: {"task_id": "123e4567-e89b-42d3-a456-426614174000"}
+  write:
+    path: generation.textToModel
+    title: Generate a 3D model from text
+    args: {"prompt": "A stylized low-poly lighthouse", "model": "v3.1-20260211"}
+apiExamples:
+  account.getBalance:
+    args: {}
+  account.listUsage:
+    args: {}
+  account.listUsageHistory:
+    args: {"start_time": "2026-12-01T00:00:00Z", "end_time": "2026-12-02T00:00:00Z"}
+  animations.checkRig:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000"}
+  animations.retarget:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000", "animation": "preset:walk", "out_format": "glb"}
+  animations.rig:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000", "model": "v3.0-20260909", "rig_type": "biped", "spec": "mixamo", "out_format": "glb"}
+  files.upload:
+    args: {"file": {"base64": "bW9jayBpbWFnZQ==", "filename": "sample.png", "contentType": "image/png"}}
+  generation.editMultiview:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000", "prompts": [{"prompt": "change the shirt color to red", "view": "front"}, {"prompt": "add a logo on the back", "view": "back"}]}
+  generation.imageToImage:
+    args: {"input": "https://example.com/reference.png", "prompt": "Change the silver outfit into transparent glass.", "model": "seedream_v5", "size": "2K"}
+  generation.imageToModel:
+    args: {"input": "https://example.com/lighthouse.png", "model": "v3.1-20260211"}
+  generation.imageToMultiview:
+    args: {"input": "https://example.com/character.png"}
+  generation.imageToSplat:
+    args: {"input": "https://example.com/photo.png"}
+  generation.multiviewToModel:
+    args: {"inputs": [{"front": "https://example.com/front.png"}, {"back": "https://example.com/back.png"}], "model": "v3.1-20260211"}
+  generation.textToImage:
+    args: {"prompt": "A high-fashion editorial portrait, dramatic studio lighting.", "model": "seedream_v5", "size": "2K", "output_format": "png", "watermark": false}
+  generation.textToModel:
+    args: {"prompt": "A stylized low-poly lighthouse", "model": "v3.1-20260211"}
+  mesh.complete:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000", "part_names": ["tripo_part_0", "tripo_part_1"]}
+  mesh.decimate:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000", "model": "v3.0", "smart_uv": true, "face_limit": 5000}
+  mesh.fixForPrint:
+    args: {"input": "00000000-0000-0000-0000-000000000001", "max_size_3d_printer": 100, "model": "default", "autofix_3d_printer": false}
+  mesh.segment:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000"}
+  mesh.smartSegment:
+    args: {"seg_type": "image", "input": "file_a1b2c3d4-e5f6-7890-abcd-ef1234567890", "granularity": "medium", "hint": "game character with sword and armor"}
+  mesh.unwrapUv:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000"}
+  models.convert:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000", "format": "FBX", "texture_size": 2048, "texture_format": "PNG", "pivot_to_center_bottom": true, "fbx_preset": "blender"}
+  models.import:
+    args: {"input": "file_abc123"}
+  models.texture:
+    args: {"input": "550e8400-e29b-41d4-a716-446655440000", "texture_quality": "detailed", "pbr": true}
+  tasks.get:
+    args: {"task_id": "123e4567-e89b-42d3-a456-426614174000"}
+  tasks.getMany:
+    args: {"task_ids": ["123e4567-e89b-42d3-a456-426614174000"]}

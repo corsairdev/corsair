@@ -1,0 +1,72 @@
+displayName: HackMD
+description: Organize HackMD folders, create and revise notes, name versions and restore trashed notes.
+category: docs
+domain: hackmd.io
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.me
+overviewNote: "Create a bearer token in Settings \u2192 API. Use only authorized workspaces and follow the HackMD API policy on access and retention. Choose read and write permissions explicitly. Guest access can expose a note publicly. A 202 means accepted. A partial creation returns the note and a warning flag. Store the API key on the account. The key option only applies when the SDK confirms the default tenant with no account selected.\n\nSign up at [HackMD](https://hackmd.io/). In personal or team Settings, open Webhooks and create a workspace or folder subscription pointing to your HTTPS endpoint. On the same Corsair account, use `set_webhook_id` for the public hook ID and `set_webhook_secret` for the one-time signing secret. Use a distinct subscription per account. Preserve the raw JSON and HackMD headers. Reject repeated headers before SDK normalization.\n\n`events.received` accepts `ping`, `note.created`, `note.updated`, `note.moved`, `note.deleted`, `note.published`, `note.unpublished`, `folder.created`, `folder.updated`, `folder.moved` and `folder.deleted`. The result includes only event metadata and the resource ID. Deduplicate by eventId. Direct requests require a raw-body HMAC-SHA256 and a matching hook ID and event header. Corsair applies a five-minute window to the delivery timestamp and signed creation time. Trusted Hub retries still require the hook ID. See the [setup guide](https://hackmd.io/@docs/webhooks-guide) and [event catalog](https://hackmd.io/@docs/webhooks-events)."
+examples:
+  read:
+    path: account.me
+    title: Read account status
+    args: {}
+  write:
+    path: folders.create
+    title: Create a personal folder
+    args:
+      name: Notes
+apiExamples:
+  account.me:
+    args: {}
+  teams.list:
+    args: {}
+  folders.list:
+    args: {}
+  folders.get:
+    args:
+      folderId: f1
+  folders.create:
+    args:
+      name: Notes
+  notes.list:
+    args: {}
+  notes.create:
+    args:
+      title: Plan
+      content: '# Plan'
+      writePermission: owner
+      readPermission: owner
+  teamNotes.list:
+    args:
+      teampath: docs
+  teamNotes.create:
+    args:
+      teampath: docs
+      title: Plan
+      content: '# Plan'
+      writePermission: owner
+      readPermission: owner
+  notes.get:
+    args:
+      noteId: n1
+      includeRevision: true
+  versions.create:
+    args:
+      noteId: n1
+      name: Draft
+  notes.update:
+    args:
+      noteId: n1
+      content: '# Revised'
+  folders.rename:
+    args:
+      folderId: f1
+      name: Drafts
+  notes.delete:
+    args:
+      noteId: n1
+  notes.restore:
+    args:
+      noteId: n1

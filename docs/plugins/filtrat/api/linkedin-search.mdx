@@ -1,0 +1,664 @@
+---
+title: "Filtrat API: Linkedin Search"
+sidebarTitle: "Linkedin Search"
+description: "Filtrat API reference for Linkedin Search: 7 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## companies
+
+`linkedinSearch.companies`
+
+Company search from a Sales Navigator URL or filters. Free. Rate limit: 10 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.linkedinSearch.companies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account to use (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left (your default account on a tie). |
+| `url` | `string \| null` | No | A Sales Navigator or LinkedIn company search URL. When set, the filters below are ignored. |
+| `keywords` | `string \| null` | No | Free text matched against companies. |
+| `headcount` | `object[] \| null` | No | Company size ranges, e.g. `[{"min": 11, "max": 50}]`. Filters other than `keywords` need an account with Sales Navigator. |
+| `industry` | `object \| null` | No | Industry: ids (from `GET /linkedin/search/parameters`, `type` `SALES_INDUSTRY`) to include or exclude. |
+| `location` | `object \| null` | No | Headquarters location: ids (from `GET /linkedin/search/parameters`, `type` `REGION`) to include or exclude. |
+| `has_job_offers` | `boolean \| null` | No | Only companies with open jobs on LinkedIn. `false` or null: no filter. |
+| `headcount_growth` | `string \| null` | No | Headcount growth: `negative`, `0-3`, `3-10`, `10-20` or `20+` (percent). |
+| `annual_revenue` | `string[] \| null` | No | Annual revenue in USD: `0-1M`, `1M-10M`, `10M-50M`, `50M-100M`, `100M-500M`, `500M-1B`, `1B-10B` or `10B+`. Only the first value is used. |
+| `fortune` | `string \| null` | No | Fortune ranking: `Fortune50`, `Fortune51-100`, `Fortune101-250` or `Fortune251-500`. |
+| `technologies` | `object \| null` | No | Technologies the company uses, to include or exclude. |
+| `followers_count` | `string \| null` | No | LinkedIn followers, one of `1-50`, `51-100`, `101-500`, `501-1000`, `1001-5000`, `5001-10000`, `10001+`. LinkedIn filters by coarser bands, so `101-500` and `501-1000` both match 101–1,000 followers, and `5001-10000` and `10001+` both match over 5,000. |
+| `department_headcount` | `object \| null` | No | Headcount of a department: an object from a department (e.g. `engineering`, `sales`) to a list of `{min, max}` ranges. Only the first department and range are used. |
+| `recent_activities` | `boolean \| null` | No | Only companies with recent senior leadership changes or funding events. `false` or null: no filter. |
+| `pages` | `number` | No | How many result pages (25 companies each) to read in one call, 1 to 25. Default 1. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous response, to get the next page. Omit for the first page. |
+| `resolve_domains` | `boolean` | No | Find each company's website domain and fill `domain` and `website` (default `true`). Set `false` for faster results. |
+
+<AccordionGroup>
+<Accordion title="headcount full type">
+
+```text
+{
+  min: number,
+  max: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="technologies full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="department_headcount full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The companies found. |
+| `total_count` | `number \| null` | No | Total results LinkedIn reports for the search. |
+| `pages_fetched` | `number \| null` | No | Result pages (25 companies each) read in this call. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to get the next page; null when there are no more results. |
+| `api` | `string \| null` | No | Which search ran: `sales_navigator`, or `classic` for an account without Sales Navigator (keywords only). |
+| `linkedin_account_id` | `string \| null \| null` | No | The connected account the search ran on. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  company_id?: string | null,
+  name?: string | null,
+  profile_url?: string | null | null,
+  summary?: string | null | null,
+  industry?: string | null | null,
+  location?: string | null | null,
+  headcount?: string | null | null,
+  logo_url?: string | null | null,
+  domain?: string | null | null,
+  followers_count?: number | null | null,
+  website?: string | null | null,
+  founded?: string | null | null,
+  specialties?: string | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events
+
+`linkedinSearch.events`
+
+Events matching keywords. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.linkedinSearch.events({
+	keywords: ['CRM evaluation'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account to use (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left (your default account on a tie). |
+| `keywords` | `string[]` | Yes | Keywords to search; each is searched on its own and the results are merged without duplicates. |
+| `pages` | `number` | No | How many result pages (up to about 50 events each) to read per keyword, 1 to 10. Default 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The events found. |
+| `total_count` | `number \| null` | No | Events returned in this response. |
+| `keywords_searched` | `number \| null` | No | How many keywords were searched. |
+| `pages_fetched` | `number \| null` | No | Result pages read, across all keywords. |
+| `has_more` | `boolean \| null` | No | True when at least one keyword has more events than were read. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event_id?: string | null,
+  title?: string | null,
+  date?: string | null,
+  venue?: string | null,
+  description?: string | null,
+  url?: string | null,
+  attendee_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups
+
+`linkedinSearch.groups`
+
+Groups matching keywords. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.linkedinSearch.groups({
+	keywords: ['CRM evaluation'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account to use (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left (your default account on a tie). |
+| `keywords` | `string[]` | Yes | Keywords to search; each is searched on its own and the results are merged without duplicates. |
+| `pages` | `number` | No | How many result pages (about 10 groups each) to read per keyword, 1 to 5. Default 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The groups found. |
+| `total_count` | `number \| null` | No | Groups returned in this response. |
+| `keywords_searched` | `number \| null` | No | How many keywords were searched. |
+| `pages_fetched` | `number \| null` | No | Result pages read, across all keywords. |
+| `has_more` | `boolean \| null` | No | True when at least one keyword has more groups than were read. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  group_id?: string | null,
+  name?: string | null,
+  group_type?: string | null,
+  member_count?: number | null,
+  description?: string | null,
+  url?: string | null,
+  membership_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jobs
+
+`linkedinSearch.jobs`
+
+Job posts matching keywords and filters. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.linkedinSearch.jobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account to use (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left (your default account on a tie). |
+| `keywords` | `string \| null` | No | Free text matched against job posts. Give `keywords`, `company` or `region`. |
+| `region` | `string \| null` | No | Job location: one location id (from `GET /linkedin/search/parameters`, `type` `LOCATION`). |
+| `company` | `string[] \| null` | No | Hiring companies: LinkedIn company ids (from `GET /linkedin/search/parameters`, `type` `COMPANY`). |
+| `date_posted` | `number \| null` | No | Only jobs posted in the last this many days, e.g. `1`, `7` or `30`. Null: any time. |
+| `sort_by` | `string \| null` | No | `date` (newest first) or `relevance`. |
+| `presence` | `string[] \| null` | No | Workplace: `on_site`, `remote`, `hybrid`. |
+| `job_type` | `string[] \| null` | No | Job types: `full_time`, `part_time`, `contract`, `temporary`, `internship`. |
+| `seniority` | `string[] \| null` | No | Experience levels: `intern`, `entry`, `associate`, `mid_senior`, `director`, `executive`. |
+| `industry` | `string[] \| null` | No | Industries: ids (from `GET /linkedin/search/parameters`, `type` `INDUSTRY`). |
+| `easy_apply` | `boolean \| null` | No | Only jobs with LinkedIn Easy Apply. Null: no filter. |
+| `pages` | `number` | No | How many result pages (10 jobs each) to read, 1 to 10. Default 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The job posts found. |
+| `total_count` | `number \| null` | No | Job posts returned in this response. |
+| `pages_fetched` | `number \| null` | No | Result pages read. |
+| `has_more` | `boolean \| null` | No | True when there are more job posts than were read. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  job_id?: string | null,
+  title?: string | null,
+  company?: {
+    id?: string | null,
+    name?: string | null,
+    logo_url?: string | null | null,
+    url?: string | null
+  } | null,
+  location?: string | null,
+  posted_at?: string | null | null,
+  url?: string | null,
+  easy_apply?: boolean | null,
+  promoted?: boolean | null,
+  reposted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterValues
+
+`linkedinSearch.listFilterValues`
+
+Finds the ids LinkedIn uses for filter values (locations, industries, companies, titles), for structured searches. Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.linkedinSearch.listFilterValues({ type: 'REGION', query: 'Germany' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | What to look up: `REGION` or `LOCATION` (places), `SALES_INDUSTRY` or `INDUSTRY`, `DEPARTMENT` (job functions), `SCHOOL`, `COMPANY`, `JOB_TITLE` or `JOB_FUNCTION`. |
+| `query` | `string` | Yes | Text to match, e.g. `Germany` or `Software`. Returns up to 10 matches, each with `id` and `name`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## people
+
+`linkedinSearch.people`
+
+People search from a Sales Navigator or LinkedIn search URL, or from structured filters. Free, except LinkedIn company page URLs in the `company` filter: each is looked up to its LinkedIn id (20 credits per company found, free again for 30 days; numeric ids are free); the response's `company_lookups` says what was charged. To save the results, start a capture (`POST /capture-jobs`). Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.linkedinSearch.people({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account to use (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left (your default account on a tie); filters and Sales Navigator URLs need an account with Sales Navigator. |
+| `url` | `string \| null` | No | A Sales Navigator or LinkedIn people search URL. When set, the filters below are ignored. |
+| `keywords` | `string \| null` | No | Free text matched across profiles. |
+| `company` | `object \| null` | No | Current company: LinkedIn company ids (from `GET /linkedin/search/parameters`, `type` `COMPANY`), company page URLs or names to include or exclude. A page URL without the numeric id is looked up (20 credits per company found, free again for 30 days; see `company_lookups`). |
+| `company_headcount` | `string[] \| null` | No | Company size ranges: `Self-employed`, `1-10`, `11-50`, `51-200`, `201-500`, `501-1000`, `1001-5000`, `5001-10000`, `10001+`. Other ranges are widened to these. |
+| `past_company` | `string \| null` | No | Past company names, comma-separated; prefix a name with `-` to exclude it. |
+| `company_type` | `string[] \| null` | No | Company types: `public`, `private`, `non_profit`, `educational`, `government`, `partnership`, `self_employed`, `self_owned`. Unknown values are ignored. |
+| `company_headquarters` | `object \| null` | No | Location of the current company's headquarters: location ids (from `GET /linkedin/search/parameters`, `type` `REGION`) to include or exclude. |
+| `function` | `object \| null` | No | Job function: ids (from `GET /linkedin/search/parameters`, `type` `DEPARTMENT`) to include or exclude. |
+| `title` | `string \| null` | No | Current job titles, comma-separated, e.g. `CTO, VP Engineering`; prefix a title with `-` to exclude it. |
+| `seniority` | `object \| null` | No | Seniority levels to include or exclude: `owner`, `cxo`, `vp`, `director`, `manager`, `entry_level_manager`, `strategic`, `senior`, `entry`, `training`. Unknown values are ignored. |
+| `past_title` | `string \| null` | No | Past job titles, comma-separated; prefix a title with `-` to exclude it. |
+| `years_in_current_company` | `string \| null` | No | Years at the current company, as ranges like `1-2`, `3-5`, `6-10`, `10+` (comma-separated for several). |
+| `years_in_current_position` | `string \| null` | No | Years in the current role, as ranges like `1-2`, `3-5`, `6-10`, `10+` (comma-separated for several). |
+| `location` | `object \| null` | No | Where the person is based: location ids (from `GET /linkedin/search/parameters`, `type` `REGION`) to include or exclude. |
+| `industry` | `object \| null` | No | Industry: ids (from `GET /linkedin/search/parameters`, `type` `SALES_INDUSTRY`) to include or exclude. |
+| `first_name` | `string \| null` | No | First name. |
+| `last_name` | `string \| null` | No | Last name. |
+| `profile_language` | `string[] \| null` | No | Profile languages, by name or two-letter code, e.g. `english`, `de`. |
+| `years_of_experience` | `string \| null` | No | Total years of experience, as ranges like `1-2`, `3-5`, `6-10`, `10+` (comma-separated for several). |
+| `school` | `object \| null` | No | Schools attended: ids (from `GET /linkedin/search/parameters`, `type` `SCHOOL`) to include or exclude. |
+| `changed_jobs` | `boolean \| null` | No | Only people who changed jobs recently. `false` or null: no filter. |
+| `posted_on_linkedin` | `boolean \| null` | No | Only people who posted on LinkedIn recently. `false` or null: no filter. |
+| `following_your_company` | `boolean \| null` | No | Only people who follow your company on LinkedIn. `false` or null: no filter. |
+| `viewed_your_profile` | `boolean \| null` | No | Only people who viewed your profile recently. `false` or null: no filter. |
+| `past_colleague` | `boolean \| null` | No | Only your past colleagues. `false` or null: no filter. |
+| `shared_experiences` | `boolean \| null` | No | Only people you share experiences with (groups, schools, companies). `false` or null: no filter. |
+| `network_distance` | `string[] \| null` | No | Connection degree from the searching account: `1st`, `2nd` and/or `3rd+` (e.g. `["1st", "2nd"]`). With `keywords` alone it works without Sales Navigator; with other filters it needs a Sales Navigator account. |
+| `pages` | `number` | No | How many result pages (25 people each) to read in one call, 1 to 25. Default 1. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous response, to get the next page. Omit for the first page. |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="company_headquarters full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="function full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="seniority full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="school full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The people found. |
+| `total_count` | `number \| null` | No | Total results LinkedIn reports for the search. |
+| `pages_fetched` | `number \| null` | No | Result pages (25 people each) read in this call. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to get the next page; null when there are no more results. |
+| `api` | `string \| null` | No | Which search ran: `sales_navigator`, or `classic` for an account without Sales Navigator. |
+| `linkedin_account_id` | `string \| null \| null` | No | The connected account the search ran on. |
+| `company_lookups` | `object \| null` | No | Company page URLs in the `company` filter looked up to their LinkedIn id, and what that cost (null when there were none). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  name?: string | null | null,
+  headline?: string | null | null,
+  company_name?: string | null | null,
+  title?: string | null | null,
+  location?: string | null | null,
+  linkedin_url?: string | null | null,
+  sales_nav_url?: string | null | null,
+  provider_id?: string | null | null,
+  avatar_url?: string | null | null,
+  company_url?: string | null | null,
+  company_industry?: string | null | null,
+  company_location?: string | null | null,
+  recently_hired?: boolean | null,
+  shared_connections_count?: number | null,
+  network_distance?: string | null | null,
+  premium?: boolean | null,
+  tenure_at_company?: string | null | null,
+  tenure_at_role?: string | null | null,
+  start_date?: string | null | null,
+  summary?: string | null | null,
+  is_open_profile?: boolean | null | null,
+  is_creator?: boolean | null | null,
+  follower_count?: number | null | null,
+  connections_count?: number | null | null,
+  websites?: string[] | null | null,
+  work_experience?: {
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="company_lookups full type">
+
+```text
+{
+  charged?: number | null,
+  credits?: number | null,
+  companies?: {
+    value?: string | null,
+    id?: string | null,
+    name?: string | null,
+    charged?: boolean | null
+  }[] | null,
+  not_found?: string[] | null,
+  not_looked_up_no_credits?: string[] | null,
+  note?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## posts
+
+`linkedinSearch.posts`
+
+Posts matching keywords, each with its full text, author, the post it reshares (for a repost), what is attached to it, mentions and hashtags. Ask for up to 200 posts with `limit`; continue with `next_cursor`. Narrow it with `exclude_words` (searched as NOT terms) and author titles (`author_titles`, `exclude_author_titles`, matched on the author's headline). Dates: `date_posted` `past-24h`, `past-week`, `past-month` (the default) or `any` (no date filter: older posts too), or a period with `date_from` / `date_to` (YYYY-MM-DD; only posts in it are returned). A search reaches about 250 posts per keyword (`start` up to 200, 50 at a time), whatever the dates and sort: for history over months, use `sort_by` `relevance` and several specific phrases, each with its own 250. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.linkedinSearch.posts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `account_id` | `string \| null` | No | Connected LinkedIn account to use (`GET /linkedin/accounts`). Default: the connected account with the most of today's allowance left (your default account on a tie). |
+| `keywords` | `string[]` | No | Keywords to search; each is searched on its own and the results are merged without duplicates. With `cursor`, the same keywords as the search that returned it (or none). |
+| `limit` | `number \| null` | No | How many posts to return, 1 to 200. Default 50. With several keywords they share it. A call takes up to about 45 seconds; when it runs out of time it returns what it found, with `next_cursor`. |
+| `date_posted` | `string \| null` | No | Only posts from the last `past-24h`, `past-week` or `past-month` (the default), or `any`: no date filter, older posts too. Leave it out (or `any`) when giving a period. |
+| `date_from` | `string \| null` | No | Start of a period, `YYYY-MM-DD`: only posts published on or after it are returned (with `date_to`, or alone). LinkedIn's own date filter goes only to a month, so a period is kept on our side; posts outside it count in `filtered_out`. |
+| `date_to` | `string \| null` | No | End of a period, `YYYY-MM-DD`: only posts published on or before it are returned. |
+| `sort_by` | `string \| null` | No | `date_posted` (newest first, the default) or `relevance`. |
+| `start` | `number \| null` | No | Skip this many results of each keyword first, e.g. 100 to start at the third block of 50. |
+| `cursor` | `string \| null` | No | `next_cursor` from a previous response, for the posts after those. Works on any of your connected accounts. Keeps the filters below: pass the same ones or none. |
+| `exclude_words` | `string[] \| null` | No | Posts with these words aren't searched for: each keyword is searched as `keyword NOT word NOT "two words"`. Up to 20. Free: it narrows the search itself. |
+| `author_titles` | `string[] \| null` | No | Keep only posts whose author's headline names one of these titles (whole words, any case; CEO also matches Chief Executive Officer, Founder matches Co-founder, VP matches Vice President). Company pages are left out. Posts read but left out count in `filtered_out`; `limit` counts the posts kept. |
+| `exclude_author_titles` | `string[] \| null` | No | Leave out posts whose author's headline names one of these titles. |
+| `exclude_companies` | `boolean \| null` | No | Leave out posts by company pages (only people's posts). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The posts found. |
+| `total_count` | `number \| null` | No | Posts returned in this response. |
+| `keywords_searched` | `number \| null` | No | How many keywords were searched. |
+| `pages_fetched` | `number \| null` | No | Requests made to LinkedIn (up to 50 posts each), across all keywords. |
+| `has_more` | `boolean \| null` | No | True when at least one keyword has more posts than were read. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` (with the same keywords) for the next posts; null when there are no more. |
+| `filtered_out` | `number \| null` | No | Posts read but left out by `author_titles` / `exclude_author_titles`. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  mentions?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  hashtags?: string[] | null,
+  article?: {
+    title?: string | null,
+    url?: string | null,
+    excerpt?: string | null,
+    author?: string | null
+  } | null | null,
+  attachments?: {
+    type?: string | null,
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  poll?: {
+    question?: string | null,
+    options?: {
+      text?: string | null,
+      votes?: number | null | null
+    }[] | null
+  } | null | null,
+  job_posting?: {
+    title?: string | null,
+    location?: string | null,
+    company?: string | null
+  } | null | null,
+  group?: {
+    name?: string | null,
+    id?: string | null
+  } | null | null,
+  created_at?: string | null | null,
+  post_urn?: string | null,
+  post_url?: string | null,
+  text?: string | null,
+  author_name?: string | null,
+  author_headline?: string | null,
+  author_url?: string | null,
+  author_avatar?: string | null | null,
+  author_id?: string | null,
+  author_public_id?: string | null,
+  author_is_company?: boolean | null,
+  reaction_count?: number | null,
+  comment_count?: number | null,
+  repost_count?: number | null,
+  posted_at?: string | null | null,
+  posted_at_raw?: string | null,
+  is_repost?: boolean | null,
+  original?: {
+    post_urn?: string | null,
+    post_url?: string | null,
+    text?: string | null,
+    author_name?: string | null,
+    author_url?: string | null,
+    author_is_company?: boolean | null,
+    posted_at?: string | null | null
+  } | null | null,
+  links?: {
+    type?: string | null,
+    url?: string | null,
+    title?: string | null,
+    company?: string | null,
+    location?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

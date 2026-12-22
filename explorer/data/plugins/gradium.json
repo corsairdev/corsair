@@ -1,0 +1,380 @@
+{
+  "id": "gradium",
+  "displayName": "Gradium",
+  "description": "Browse Gradium voices, pronunciation dictionaries, voice candidates, accents and usage credits.",
+  "npmPackageName": "@corsair-dev/gradium",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "usage.credits"
+    }
+  },
+  "api": [
+    {
+      "path": "gradium.api.dictionaries.get",
+      "shortPath": "dictionaries.get",
+      "description": "Read pronunciation rules for one dictionary.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "org_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ original: string, rewrite: string, case_sensitive?: boolean | null, id: number }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gradium.api.dictionaries.list",
+      "shortPath": "dictionaries.list",
+      "description": "List dictionaries by language and offset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dictionaries",
+            "optional": false,
+            "type": "{ name: string, description?: string | null | null, language: string, uid: string, org_uid: string, created_at: string, rules?: { original: string, rewrite: string, case_sensitive?: boolean | null, id: number }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gradium.api.usage.credits",
+      "shortPath": "usage.credits",
+      "description": "Check the current billing period and available credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "remaining_credits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "allocated_credits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "billing_period",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "next_rollover_date",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "plan_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gradium.api.voices.accents",
+      "shortPath": "voices.accents",
+      "description": "List supported accents by language.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "languages",
+            "optional": false,
+            "type": "Record<string, string[]>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gradium.api.voices.candidates",
+      "shortPath": "voices.candidates",
+      "description": "Check previously generated candidate status with optional ID filtering.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "embedding_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "embeddings",
+            "optional": false,
+            "type": "{ embedding_id: string, ready: boolean, prompt?: string | null | null, language?: string | null | null, created_at?: string | null, expires_at?: string | null, kind?: string | null, generate_config?: { prompt: string, language: string } | null | null, edit_language_config?: { src_voice: string, src_language: string, target_language: string, accent: string } | null | null, enhance_config?: { src_voice: string, src_language: string } | null | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gradium.api.voices.get",
+      "shortPath": "voices.get",
+      "description": "Read voice metadata and tags by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voice_uid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "start_s",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "is_catalog",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "is_pro_clone",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "rank",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ category?: string | null | null, value: string }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gradium.api.voices.list",
+      "shortPath": "voices.list",
+      "description": "Filter and page through saved or catalog voices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_catalog",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "use_case",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uid: string, name: string, description?: string | null | null, start_s?: number | null | null, is_catalog: boolean, is_pro_clone: boolean, language?: string | null | null, rank?: number | null | null, tags?: { category?: string | null | null, value: string }[] | null }[]"
+      }
+    },
+    {
+      "path": "gradium.api.voices.similar",
+      "shortPath": "voices.similar",
+      "description": "Find similar voices in the requested language.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voice_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "en | fr | de | es | pt | ar | hi | ko | ja | pl | sv | fi | no | it | nl"
+          },
+          {
+            "key": "top_k",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "matches",
+            "optional": false,
+            "type": "{ voice: { uid: string, name: string, description?: string | null | null, start_s?: number | null | null, is_catalog: boolean, is_pro_clone: boolean, language?: string | null | null, rank?: number | null | null, tags?: { category?: string | null | null, value: string }[] | null }, similarity: number }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

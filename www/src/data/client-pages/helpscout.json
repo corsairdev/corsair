@@ -1,0 +1,376 @@
+{
+  "id": "helpscout",
+  "name": "Help Scout",
+  "signin": {
+    "label": "Help Scout sign-in",
+    "text": "Sign in with Help Scout when Corsair asks. If your workspace has no managed sign-in for it, connect with your own Help Scout app or an API key. Your AI client never sees the token.",
+    "warn": "Replies you send go to your real customers, from your real mailbox."
+  },
+  "compare": {
+    "h2": "Help Scout's own MCP server or Corsair",
+    "cols": ["Help Scout's MCP"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add https://mcp.helpscout.net/mcp as a custom connector and sign in with your own Help Scout login.",
+          "Add Corsair once, then sign in with Help Scout inside Corsair."
+        ]
+      },
+      {
+        "k": "Reads",
+        "cells": [
+          "Conversations, customer details, mailbox data and Docs content. Report tools need a Plus or Pro plan.",
+          "Conversations, threads, customers, mailboxes, tags, saved replies and reports."
+        ]
+      },
+      {
+        "k": "Writes",
+        "cells": [
+          "Read-only for new connections. It cannot create, send, edit or delete.",
+          "Notes, replies, tags and customer edits. Your link's mode decides which run, ask or are refused."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Help Scout only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Help Scout's MCP guide",
+        "url": "https://docs.helpscout.com/article/1779-connect-your-ai-agent-with-help-scout-to-search-conversations-and-pull-reports"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "threads.createNote",
+      "label": "Add an internal note"
+    },
+    "destructive": {
+      "op": "threads.createReply",
+      "label": "Send a reply to the customer"
+    }
+  },
+  "stats": {
+    "total": 55,
+    "read": 19,
+    "write": 22,
+    "destructive": 14
+  },
+  "tools": {
+    "conversations.list": {
+      "label": "List conversations",
+      "desc": "Filter conversations by mailbox, status, tag or date.",
+      "risk": "read"
+    },
+    "threads.list": {
+      "label": "Read the threads",
+      "desc": "Every message and note in a conversation, in order.",
+      "risk": "read"
+    },
+    "conversations.get": {
+      "label": "Get a conversation",
+      "desc": "One conversation with its details.",
+      "risk": "read"
+    },
+    "savedReplies.list": {
+      "label": "List saved replies",
+      "desc": "The saved replies in a mailbox.",
+      "risk": "read"
+    },
+    "threads.createNote": {
+      "label": "Add an internal note",
+      "desc": "A note only your team sees.",
+      "risk": "write"
+    },
+    "tags.list": {
+      "label": "List tags",
+      "desc": "Every tag used across mailboxes.",
+      "risk": "read"
+    },
+    "reports.getConversations": {
+      "label": "Get the conversations report",
+      "desc": "Aggregate conversation numbers for a period.",
+      "risk": "read"
+    },
+    "threads.createReply": {
+      "label": "Send a reply to the customer",
+      "desc": "Goes to the customer. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "customers.list": {
+      "label": "Search customers",
+      "desc": "Find customers by name or email.",
+      "risk": "read"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Help Scout MCP in Claude: summarise tickets, draft replies",
+      "desc": "Use Help Scout in Claude through Corsair: summarise conversations, draft replies and add notes. Replies to customers wait for your approval.",
+      "hero": "Add Corsair to Claude, sign in to Help Scout once, and Claude can read your support conversations, add internal notes and draft replies that wait for you.",
+      "approvalNote": "An internal note is only a write, so Cautious mode runs it at once. A reply to the customer is destructive, so Cautious mode asks first.",
+      "prompts": [
+        {
+          "q": "Summarise this week's conversations that mention refunds. Group them by cause and show counts.",
+          "p": "Claude calls List conversations and Read the threads for the matches, then writes the grouped summary.",
+          "uses": ["conversations.list", "threads.list"]
+        },
+        {
+          "q": "Draft a reply to the open conversation from Priya Natarajan about the late parcel. Use our saved replies for tone. Do not send it yet.",
+          "p": "Claude calls Get a conversation and List saved replies, then writes the draft in the chat. The customer gets nothing.",
+          "uses": ["conversations.get", "savedReplies.list"]
+        },
+        {
+          "q": "Add an internal note to that conversation that says the parcel was re-sent on Monday.",
+          "p": "Claude calls Add an internal note. Your team sees it. The customer does not.",
+          "uses": ["threads.createNote"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes in Claude's custom connectors. Its guide covers Team and Enterprise setup.",
+          "Yes. Corsair is a custom connector in Claude too."
+        ],
+        "picks": [
+          {
+            "t": "<b>You only read and summarise Help Scout in Claude?</b> Use Help Scout's own server. It is official and read-only by design."
+          },
+          {
+            "t": "<b>You want Claude to add notes or send replies after your approval, or Help Scout next to your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude reply to my customers?",
+          "a": "Yes, through Corsair, but a reply is destructive. Cautious mode asks you first, Strict refuses it and Read refuses it."
+        },
+        {
+          "q": "Will Claude see conversations I cannot see?",
+          "a": "No. It uses your own Help Scout sign-in, so it sees what you may see."
+        },
+        {
+          "q": "Can Claude draft in my team's voice?",
+          "a": "Yes. Ask it to read the saved replies first, then draft."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Help Scout MCP in Claude Code: support tickets next to your code",
+      "desc": "Add Help Scout to Claude Code with two commands. Match support conversations with the code that causes them and leave notes for your team.",
+      "hero": "Run two commands and sign in to Help Scout once. Claude Code can then read support conversations while it fixes the bugs behind them in your repo.",
+      "approvalNote": "Internal notes are writes and run at once in Cautious mode. Replies to customers and tag changes are destructive and ask first.",
+      "prompts": [
+        {
+          "q": "Read the three newest conversations tagged <code>checkout</code> and find the code in this repo that explains them.",
+          "p": "Claude Code calls List conversations and Read the threads, then searches your repo for the failing path.",
+          "uses": ["conversations.list", "threads.list"]
+        },
+        {
+          "q": "Leave an internal note on conversation 4821 with the commit hash that fixed the export bug.",
+          "p": "Claude Code checks <code>git log</code> in your terminal, then calls Add an internal note. Customers do not see it.",
+          "uses": ["threads.createNote"]
+        },
+        {
+          "q": "List the tags in use and check that the labels in <code>support/triage.yml</code> match them.",
+          "p": "Claude Code calls List tags and edits the file. Skim the diff before you commit.",
+          "uses": ["tags.list"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "The part of its guide we read names Claude, ChatGPT and Cursor. We have not tried it in Claude Code.",
+          "Claude Code takes the same two commands as every other app."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only reading tickets to debug?</b> Help Scout's own server reads tickets and is official. For many fixes that is enough."
+          },
+          {
+            "t": "<b>Notes or replies from the terminal, with approval, plus GitHub and Linear on one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code close a conversation?",
+          "a": "Changing conversation fields goes through update calls. Tag changes are destructive and ask first in Cautious mode."
+        },
+        {
+          "q": "Can it pull a customer's history into a bug report?",
+          "a": "Yes. It can search customers and read their conversations, then write the report in your repo."
+        },
+        {
+          "q": "Is customer data stored in my repo?",
+          "a": "Only if you ask Claude Code to write it to a file. Keep real customer text out of commits."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Help Scout MCP in ChatGPT: support analysis and reply drafts",
+      "desc": "Use Help Scout in ChatGPT through Corsair: analyse conversations, chart report numbers and draft replies. Sending a reply waits for approval.",
+      "hero": "Add Corsair to ChatGPT, sign in to Help Scout once, and ChatGPT can analyse your support inbox, chart report numbers and draft replies for you.",
+      "approvalNote": "Notes run at once in Cautious mode because they are writes. Replies to customers wait for you because they are destructive.",
+      "prompts": [
+        {
+          "q": "Get the conversations report for November and chart volume per week.",
+          "p": "ChatGPT calls Get the conversations report and draws a line chart of the weekly counts.",
+          "uses": ["reports.getConversations"]
+        },
+        {
+          "q": "Find conversations from the last 14 days that mention a delayed refund and give me the top three themes.",
+          "p": "ChatGPT calls List conversations and Read the threads for the best matches, then lists the themes with example quotes.",
+          "uses": ["conversations.list", "threads.list"]
+        },
+        {
+          "q": "Reply to Marguerite Oyelaran that her refund went out today, and send it from the support mailbox.",
+          "p": "ChatGPT calls Send a reply to the customer. In Cautious mode you get an approval link with the exact text first.",
+          "uses": ["threads.createReply"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Its guide covers adding it in ChatGPT; on Business, Enterprise and Education a workspace admin approves developer mode first.",
+          "In ChatGPT, Corsair comes from the plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Reading and summarising only, in ChatGPT?</b> Pick Help Scout's official read-only server."
+          },
+          {
+            "t": "<b>ChatGPT sending replies after your approval, or Help Scout beside your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will ChatGPT send a reply by itself?",
+          "a": "Not in Cautious mode: you get an approval link, and the text shows exactly as it will go out. Strict refuses a reply."
+        },
+        {
+          "q": "Which plan do I need?",
+          "a": "Help Scout's own server needs a plan with API access, which is Standard, Plus or Pro. Corsair uses the same API access."
+        },
+        {
+          "q": "Can ChatGPT see other people's conversations?",
+          "a": "Only what your Help Scout user may see."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Help Scout MCP in Cursor / Grok Build: tickets inside your editor",
+      "desc": "Add Help Scout to Cursor / Grok Build with one hosted MCP URL. Read support conversations and tie them to the code that needs fixing.",
+      "hero": "Add Corsair to Cursor / Grok Build, sign in to Help Scout once, and the agent can read support conversations while you fix the bugs behind them.",
+      "approvalNote": "Internal notes run at once in Cautious mode. Replies to customers and tag changes ask first.",
+      "prompts": [
+        {
+          "q": "Read the newest conversations tagged <code>export</code> and add a failing test to <code>export.test.ts</code> for the case they describe.",
+          "p": "Cursor calls List conversations and Read the threads, then writes the test in your project and runs it.",
+          "uses": ["conversations.list", "threads.list"]
+        },
+        {
+          "q": "Look up customer Dmitri Halvorsen and put his plan and last issue in the comment at the top of <code>fix-1912.md</code>.",
+          "p": "Cursor calls Search customers and Get a conversation, then edits the file.",
+          "uses": ["customers.list", "conversations.get"]
+        },
+        {
+          "q": "Add an internal note on conversation 5103 that links the pull request we just opened.",
+          "p": "Cursor calls Add an internal note. Only your team sees it.",
+          "uses": ["threads.createNote"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Its guide names Cursor as a client.",
+          "Yes. Corsair adds as a remote server in Cursor / Grok Build."
+        ],
+        "picks": [
+          {
+            "t": "<b>Reading tickets while you code?</b> The read-only server from Help Scout fits that job."
+          },
+          {
+            "t": "<b>Notes back into Help Scout, plus GitHub and your tracker on one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent draft from our saved replies?",
+          "a": "Yes. It can list the saved replies in a mailbox and use one as the base for a draft."
+        },
+        {
+          "q": "Can the agent reply to a customer from my editor?",
+          "a": "Yes, but a reply is destructive, so Cautious mode asks you first."
+        },
+        {
+          "q": "Does Help Scout's own server ask for an API key?",
+          "a": "Its guide says each team member connects with their own Help Scout credentials."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Help Scout MCP in Codex: tickets and notes from the terminal",
+      "desc": "Add Help Scout to Codex with one command. Read conversations, summarise them in your repo and leave internal notes.",
+      "hero": "Run one command, sign in to Corsair and connect Help Scout. Codex can then read support conversations and write summaries into your repo.",
+      "approvalNote": "A note is a write, so Cautious mode lets Codex add one without asking. Customer replies and tag changes are destructive and ask first.",
+      "prompts": [
+        {
+          "q": "List open conversations tagged <code>billing</code> and write a table of them to <code>triage/billing.md</code> in this repo.",
+          "p": "Codex calls List conversations and writes the file. Help Scout is left untouched.",
+          "uses": ["conversations.list"]
+        },
+        {
+          "q": "Read conversation 4907 and write a bug report for it under <code>issues/</code>, with steps to reproduce.",
+          "p": "Codex calls Get a conversation and Read the threads, then writes the report file.",
+          "uses": ["conversations.get", "threads.list"]
+        },
+        {
+          "q": "Add an internal note to conversation 4907 saying the issue file is filed.",
+          "p": "Codex calls Add an internal note. The customer does not see it.",
+          "uses": ["threads.createNote"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "The part of its guide we read names Claude, ChatGPT and Cursor, not Codex. We have not tried it in Codex.",
+          "Yes. Codex adds Corsair with one command."
+        ],
+        "picks": [
+          {
+            "t": "<b>Reading tickets from the terminal?</b> Help Scout's own server is read-only and official, though the part of its guide we read does not list Codex."
+          },
+          {
+            "t": "<b>Notes and replies from the terminal, plus your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex send a customer reply?",
+          "a": "Only through an approval link in Cautious mode. In Strict mode, a reply is refused."
+        },
+        {
+          "q": "Does Codex keep customer text in my repo?",
+          "a": "Only if you ask for files. Do not commit real customer text."
+        },
+        {
+          "q": "What does Corsair need from Help Scout?",
+          "a": "A sign-in to your Help Scout account, through Corsair's Help Scout app or your own."
+        }
+      ]
+    }
+  }
+}

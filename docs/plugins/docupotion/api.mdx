@@ -1,0 +1,151 @@
+---
+title: "DocuPotion API reference"
+sidebarTitle: "API"
+description: "API reference for the DocuPotion plugin in Corsair: every `docupotion.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Check document usage and the current plan limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupotion.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `documents_used` | `number` | Yes | — |
+| `documents_limit` | `number` | Yes | — |
+
+
+
+---
+
+## Documents
+
+### create
+
+`documents.create`
+
+Render a PDF or PNG. Use base64 or an expiring URL, optionally backed by connected S3 storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupotion.api.documents.create({
+	templateId: 'h2h5rsap2rb3opc',
+	data: { number: 'INV-001' },
+	format: 'pdf',
+	output: 'url',
+	expiration: 60,
+	s3_bucket: true,
+	s3_key: 'invoices/INV-001',
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  templateId: string,
+  format?: pdf | png,
+  data?: Record<string, JsonValue>,
+  output?: base64
+} | {
+  templateId: string,
+  format?: pdf | png,
+  data?: Record<string, JsonValue>,
+  output: url,
+  expiration?: number,
+  s3_bucket?: false
+} | {
+  templateId: string,
+  format?: pdf | png,
+  data?: Record<string, JsonValue>,
+  output: url,
+  expiration?: number,
+  s3_bucket: true,
+  s3_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  url: string
+} | {
+  success: true,
+  base64: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Templates
+
+### list
+
+`templates.list`
+
+List all template IDs and display names.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupotion.api.templates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  templateId: string,
+  templateName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

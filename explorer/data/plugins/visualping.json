@@ -1,0 +1,748 @@
+{
+  "id": "visualping",
+  "displayName": "Visualping",
+  "description": "Manage Visualping monitors, change history, notifications, labels and saved settings.",
+  "npmPackageName": "@corsair-dev/visualping",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 20,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "visualping.api.account.get",
+      "shortPath": "account.get",
+      "description": "Find the current account, organization and available workspaces.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organisation",
+            "optional": true,
+            "type": "{ id: number, name: string, timeZone?: string | null, role?: string | null, status?: string | null } | null"
+          },
+          {
+            "key": "workspaces",
+            "optional": true,
+            "type": "{ id: number, name: string, timeZone?: string | null, role?: string | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.jobs.bulkCreate",
+      "shortPath": "jobs.bulkCreate",
+      "description": "Create multiple monitors with shared settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ workspaceId?: number, initToBlank?: boolean, settings: { description?: string, mode?: VISUAL | TEXT | WEB | ALL, active?: boolean, interval?: string, trigger?: string, crop?: { x: number, y: number, width: number, height: number }, proxy_id?: number, xpath?: string, keyword_action?: string, keywords?: string, disable_js?: boolean, enable_cookies_and_ad_blocker?: boolean, preactions?: { active: boolean, actions: { action: string, selector: string, value?: string }[] }, advanced_schedule?: { start_time: number, stop_time: number, active_days: number[] }, notification?: { enableSmsAlert?: boolean, enableEmailAlert?: boolean, onlyImportantAlerts?: boolean, config?: { webhook?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack?: { url: string, active: boolean, notificationType: string, channels?: string[] }, teams?: { url: string, active: boolean, notificationType: string, channels?: string[] }, discord?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack_app?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_chat?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_sheets?: { url: string, active: boolean, notificationType: string, channels?: string[] } } }, retention_policy?: string, alert_on_error?: { threshold: number } | { never: true } | { change_baseline: true } | null, labelIds?: number[], summalyzer?: { importantDefinitionType: custom, importantDefinition: string } | { importantDefinitionType: default | none } }, jobs: { description?: string, mode?: VISUAL | TEXT | WEB | ALL, active?: boolean, interval?: string, trigger?: string, crop?: { x: number, y: number, width: number, height: number }, proxy_id?: number, xpath?: string, keyword_action?: string, keywords?: string, disable_js?: boolean, enable_cookies_and_ad_blocker?: boolean, preactions?: { active: boolean, actions: { action: string, selector: string, value?: string }[] }, advanced_schedule?: { start_time: number, stop_time: number, active_days: number[] }, notification?: { enableSmsAlert?: boolean, enableEmailAlert?: boolean, onlyImportantAlerts?: boolean, config?: { webhook?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack?: { url: string, active: boolean, notificationType: string, channels?: string[] }, teams?: { url: string, active: boolean, notificationType: string, channels?: string[] }, discord?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack_app?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_chat?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_sheets?: { url: string, active: boolean, notificationType: string, channels?: string[] } } }, retention_policy?: string, alert_on_error?: { threshold: number } | { never: true } | { change_baseline: true } | null, labelIds?: number[], summalyzer?: { importantDefinitionType: custom, importantDefinition: string } | { importantDefinitionType: default | none }, url: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 201 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.jobs.bulkCreateFromPreset",
+      "shortPath": "jobs.bulkCreateFromPreset",
+      "description": "Create up to 1,000 monitors from a business preset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ workspaceId: number, savedJobSettingsId?: number, jobs: { url: string, description?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobIds",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.jobs.create",
+      "shortPath": "jobs.create",
+      "description": "Schedule a monitor with optional webhook notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string, mode?: VISUAL | TEXT | WEB | ALL, active?: boolean, interval?: string, trigger?: string, crop?: { x: number, y: number, width: number, height: number }, proxy_id?: number, xpath?: string, keyword_action?: string, keywords?: string, disable_js?: boolean, enable_cookies_and_ad_blocker?: boolean, preactions?: { active: boolean, actions: { action: string, selector: string, value?: string }[] }, advanced_schedule?: { start_time: number, stop_time: number, active_days: number[] }, notification?: { enableSmsAlert?: boolean, enableEmailAlert?: boolean, onlyImportantAlerts?: boolean, config?: { webhook?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack?: { url: string, active: boolean, notificationType: string, channels?: string[] }, teams?: { url: string, active: boolean, notificationType: string, channels?: string[] }, discord?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack_app?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_chat?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_sheets?: { url: string, active: boolean, notificationType: string, channels?: string[] } } }, retention_policy?: string, alert_on_error?: { threshold: number } | { never: true } | { change_baseline: true } | null, labelIds?: number[], summalyzer?: { importantDefinitionType: custom, importantDefinition: string } | { importantDefinitionType: default | none }, url: string, workspaceId?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobid",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.jobs.createFromPreset",
+      "shortPath": "jobs.createFromPreset",
+      "description": "Create a business monitor from a preset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ url: string, description?: string, workspaceId: number, savedJobSettingsId?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobid",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.jobs.delete",
+      "shortPath": "jobs.delete",
+      "description": "Remove a monitor and stop future checks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 201 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Read one monitor with its check history and change summaries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "runs",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "in_progress",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "scheduled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_run",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next_run",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "{ created: string, mode?: string | null, PercentDifference?: number | null, notification_send?: boolean | null, initial?: boolean | null, englishSummary?: string | null, analyzerAlertTriggered?: boolean | null, diff?: { nodePercentDiff?: number | null, areaPercentDiff?: number | null, wordPercentDiff?: number | null, pixelPercentDiff?: number | null } | null }[] | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "{ created: string, mode?: string | null, PercentDifference?: number | null, notification_send?: boolean | null, initial?: boolean | null, englishSummary?: string | null, analyzerAlertTriggered?: boolean | null, diff?: { nodePercentDiff?: number | null, areaPercentDiff?: number | null, wordPercentDiff?: number | null, pixelPercentDiff?: number | null } | null }[] | null"
+          },
+          {
+            "key": "labelIds",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "alert_on_error",
+            "optional": true,
+            "type": "{ threshold: number } | { never: true } | { change_baseline: true } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.jobs.launch",
+      "shortPath": "jobs.launch",
+      "description": "Estimate credits or launch immediate checks with dryRun set to false.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ workspaceId?: number, restartSchedule?: boolean, dryRun: boolean, jobId: number } | { workspaceId?: number, restartSchedule?: boolean, dryRun: boolean, jobIds: number[] } | { workspaceId: number, restartSchedule?: boolean, dryRun: boolean, allJobs: true }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "neededCredits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "userCredits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "enoughCredits",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List monitors by workspace, status, keyword or label.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "activeFilter",
+            "optional": true,
+            "type": "(0 | 1)[]"
+          },
+          {
+            "key": "modeFilter",
+            "optional": true,
+            "type": "(VISUAL | TEXT | WEB | ALL)[]"
+          },
+          {
+            "key": "frequencyFilter",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "hasAdvancedScheduleFilter",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "eventFilter",
+            "optional": true,
+            "type": "changed | changedImportant | errored | checked"
+          },
+          {
+            "key": "dateFilter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dateFilterStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fullTextSearchFilter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelsFilter",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "(id_asc | id_desc | created_asc | created_desc | lastrun_asc | lastrun_desc | active_first | inactive_first | frequency_asc | frequency_desc | alphabetical_asc | alphabetical_desc | last_diff_detected_asc | last_diff_detected_desc)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: number | string, description?: string | null, mode?: string | null, active?: boolean | null, interval?: number | string | null, runs?: number | null, error_count?: number | null, in_progress?: boolean | null, scheduled_at?: string | null, last_run?: string | null, next_run?: string | null, history?: { created: string, mode?: string | null, PercentDifference?: number | null, notification_send?: boolean | null, initial?: boolean | null, englishSummary?: string | null, analyzerAlertTriggered?: boolean | null, diff?: { nodePercentDiff?: number | null, areaPercentDiff?: number | null, wordPercentDiff?: number | null, pixelPercentDiff?: number | null } | null }[] | null, changes?: { created: string, mode?: string | null, PercentDifference?: number | null, notification_send?: boolean | null, initial?: boolean | null, englishSummary?: string | null, analyzerAlertTriggered?: boolean | null, diff?: { nodePercentDiff?: number | null, areaPercentDiff?: number | null, wordPercentDiff?: number | null, pixelPercentDiff?: number | null } | null }[] | null, labelIds?: number[] | null, alert_on_error?: { threshold: number } | { never: true } | { change_baseline: true } | null }[]"
+          },
+          {
+            "key": "totalPages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "totalJobs",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.jobs.update",
+      "shortPath": "jobs.update",
+      "description": "Edit monitoring rules, pause a monitor or update notification delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string, mode?: VISUAL | TEXT | WEB | ALL, active?: boolean, interval?: string, trigger?: string, crop?: { x: number, y: number, width: number, height: number }, proxy_id?: number, xpath?: string, keyword_action?: string, keywords?: string, disable_js?: boolean, enable_cookies_and_ad_blocker?: boolean, preactions?: { active: boolean, actions: { action: string, selector: string, value?: string }[] }, advanced_schedule?: { start_time: number, stop_time: number, active_days: number[] }, notification?: { enableSmsAlert?: boolean, enableEmailAlert?: boolean, onlyImportantAlerts?: boolean, config?: { webhook?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack?: { url: string, active: boolean, notificationType: string, channels?: string[] }, teams?: { url: string, active: boolean, notificationType: string, channels?: string[] }, discord?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack_app?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_chat?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_sheets?: { url: string, active: boolean, notificationType: string, channels?: string[] } } }, retention_policy?: string, alert_on_error?: { threshold: number } | { never: true } | { change_baseline: true } | null, labelIds?: number[], summalyzer?: { importantDefinitionType: custom, importantDefinition: string } | { importantDefinitionType: default | none }, url?: string, workspaceId?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 201 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.labels.assign",
+      "shortPath": "labels.assign",
+      "description": "Add or remove labels on multiple monitors.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organisationId: number, jobIds: number[], addLabelIds?: number[], removeLabelIds?: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 201 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.labels.create",
+      "shortPath": "labels.create",
+      "description": "Create organization labels using temporary negative IDs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organisationId: number, labels: { name: string, color: string, emoji?: string, id: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 201 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.labels.delete",
+      "shortPath": "labels.delete",
+      "description": "Delete one organization label.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organisationId: number, id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 201 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.labels.list",
+      "shortPath": "labels.list",
+      "description": "Find labels and optional job counts for the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organisationId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "alphabetical_asc | alphabetical_desc"
+          },
+          {
+            "key": "computeUsage",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name: string, color?: string | null, emoji?: string | null, numOfJobsLabeled?: number | null }[] | { labels: { id: number, name: string, color?: string | null, emoji?: string | null, numOfJobsLabeled?: number | null }[] } | { items: { id: number, name: string, color?: string | null, emoji?: string | null, numOfJobsLabeled?: number | null }[] }"
+      }
+    },
+    {
+      "path": "visualping.api.labels.update",
+      "shortPath": "labels.update",
+      "description": "Rename or recolor existing organization labels.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organisationId: number, labels: { name: string, color: string, emoji?: string, id: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 201 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.presets.create",
+      "shortPath": "presets.create",
+      "description": "Save reusable monitor settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organisationId: number, settings: { name: string, settings: { description?: string, mode?: VISUAL | TEXT | WEB | ALL, active?: boolean, interval?: string, trigger?: string, crop?: { x: number, y: number, width: number, height: number }, proxy_id?: number, xpath?: string, keyword_action?: string, keywords?: string, disable_js?: boolean, enable_cookies_and_ad_blocker?: boolean, preactions?: { active: boolean, actions: { action: string, selector: string, value?: string }[] }, advanced_schedule?: { start_time: number, stop_time: number, active_days: number[] }, notification?: { enableSmsAlert?: boolean, enableEmailAlert?: boolean, onlyImportantAlerts?: boolean, config?: { webhook?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack?: { url: string, active: boolean, notificationType: string, channels?: string[] }, teams?: { url: string, active: boolean, notificationType: string, channels?: string[] }, discord?: { url: string, active: boolean, notificationType: string, channels?: string[] }, slack_app?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_chat?: { url: string, active: boolean, notificationType: string, channels?: string[] }, google_sheets?: { url: string, active: boolean, notificationType: string, channels?: string[] } } }, retention_policy?: string, alert_on_error?: { threshold: number } | { never: true } | { change_baseline: true } | null, labelIds?: number[], summalyzer?: { importantDefinitionType: custom, importantDefinition: string } | { importantDefinitionType: default | none } }, defaultForWorkspaces?: number[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "savedJobSettingsId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.presets.delete",
+      "shortPath": "presets.delete",
+      "description": "Delete a saved preset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "savedJobSettingsId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organisationId: number, savedJobSettingsId: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 201 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.presets.list",
+      "shortPath": "presets.list",
+      "description": "List saved monitor settings for an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organisationId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: number, name: string, created?: string | null, defaultForWorkspaces?: number[] | null, settings?: { interval?: string | null, mode?: string | null, trigger?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.presets.toggleDefault",
+      "shortPath": "presets.toggleDefault",
+      "description": "Toggle the default preset for a workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "savedJobSettingsId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ organisationId: number, savedJobSettingsId: number, workspaceId: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200 | 201 | 204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "visualping.api.reports.activity",
+      "shortPath": "reports.activity",
+      "description": "Read recent checks with comboId set to the negative workspace ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ workspaceId: number, scope: { comboId: number }, includeErrors?: boolean, level?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ jobId: number, description?: string | null, screenshotLogCreated?: string | null, changeDetectionLevel?: string | null, notificationSent?: boolean | null, aiOutput?: { changeSummary?: string | null, changeIsImportant?: boolean | null, changeIsImportantReason?: string | null } | null, matchedKeywords?: string[] | null, errorLabel?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

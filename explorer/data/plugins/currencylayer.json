@@ -1,0 +1,400 @@
+{
+  "id": "currencylayer",
+  "displayName": "Currencylayer",
+  "description": "Read current and historical currency quotes, compare rates and convert amounts with Currencylayer.",
+  "npmPackageName": "@corsair-dev/currencylayer",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "rates.live"
+    }
+  },
+  "api": [
+    {
+      "path": "currencylayer.api.rates.change",
+      "shortPath": "rates.change",
+      "description": "Compare rates across two dates or compare yesterday with the latest quotes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "change",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quotes",
+            "optional": false,
+            "type": "Record<string, { start_rate: number, end_rate: number, change: number, change_pct: number }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "currencylayer.api.rates.convert",
+      "shortPath": "rates.convert",
+      "description": "Convert an amount at the current rate or on a historical date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ from: string, to: string, amount: number }"
+          },
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ timestamp: number, quote: number }"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "historical",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "currencylayer.api.rates.historical",
+      "shortPath": "rates.historical",
+      "description": "Read end-of-day quotes for a past date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "spread",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quotes",
+            "optional": false,
+            "type": "Record<string, number | { rate: number, bid?: number, ask?: number, spread?: number }>"
+          },
+          {
+            "key": "historical",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "currencylayer.api.rates.live",
+      "shortPath": "rates.live",
+      "description": "Get the latest quotes for a comma-separated list of currencies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "spread",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quotes",
+            "optional": false,
+            "type": "Record<string, number | { rate: number, bid?: number, ask?: number, spread?: number }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "currencylayer.api.rates.timeframe",
+      "shortPath": "rates.timeframe",
+      "description": "Read daily quotes for up to 365 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "currencies",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "spread",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timeframe",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quotes",
+            "optional": false,
+            "type": "Record<string, Record<string, number | { rate: number, bid?: number, ask?: number, spread?: number }>>"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

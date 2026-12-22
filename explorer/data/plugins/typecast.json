@@ -1,0 +1,261 @@
+{
+  "id": "typecast",
+  "displayName": "Typecast",
+  "description": "Find Typecast voices by style, inspect custom voice status and check subscription credits.",
+  "npmPackageName": "@corsair-dev/typecast",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 6,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.subscription"
+    }
+  },
+  "api": [
+    {
+      "path": "typecast.api.account.subscription",
+      "shortPath": "account.subscription",
+      "description": "Read plan credits, concurrency limits and generation usage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "plan",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limits",
+            "optional": false,
+            "type": "{ concurrency_limit: number, custom_voice_slot?: number | null }"
+          },
+          {
+            "key": "credits",
+            "optional": false,
+            "type": "{ plan_credits: number, used_credits: number }"
+          },
+          {
+            "key": "professional_clone_generations",
+            "optional": false,
+            "type": "{ plan_generations?: number | null, used_generations?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typecast.api.customVoices.get",
+      "shortPath": "customVoices.get",
+      "description": "Check one custom voice by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voice_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "voice_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typecast.api.customVoices.list",
+      "shortPath": "customVoices.list",
+      "description": "List existing custom voices and their status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, error?: string | null | null, model: string, source: string, status: string, voice_id: string, created_at: string }[]"
+      }
+    },
+    {
+      "path": "typecast.api.voices.get",
+      "shortPath": "voices.get",
+      "description": "Inspect localized names and model capabilities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voice_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "age",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ version: string, emotions: string[] }[]"
+          },
+          {
+            "key": "voice_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "use_cases",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "voice_name",
+            "optional": false,
+            "type": "{ eng: string, kor: string }"
+          },
+          {
+            "key": "voice_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "typecast.api.voices.list",
+      "shortPath": "voices.list",
+      "description": "Filter the voice catalog by model, use case, age, gender or type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "ssfm-v31 | ssfm-v30 | ssfm-v21"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "male | female"
+          },
+          {
+            "key": "age",
+            "optional": true,
+            "type": "child | teenager | young_adult | middle_age | elder"
+          },
+          {
+            "key": "use_cases",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "voice_type",
+            "optional": true,
+            "type": "original | custom"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ age?: string | null | null, gender?: string | null | null, models: { version: string, emotions: string[] }[], voice_id: string, use_cases?: string[] | null, voice_name: { eng: string, kor: string }, voice_type: string, preview_url?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "typecast.api.voices.recommend",
+      "shortPath": "voices.recommend",
+      "description": "Rank voices for a short style description.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ score: number, voice_id: string, voice_name: string }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

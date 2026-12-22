@@ -15,7 +15,7 @@ export const list: MondayEndpoints['boardsList'] = async (ctx, input) => {
 				workspace_id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			limit: input.limit,
 			page: input.page,
@@ -61,7 +61,7 @@ export const get: MondayEndpoints['boardsGet'] = async (ctx, input) => {
 				}
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ boardId: input.board_id },
 	);
 
@@ -82,7 +82,7 @@ export const create: MondayEndpoints['boardsCreate'] = async (ctx, input) => {
 				name
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			name: input.board_name,
 			boardKind: input.board_kind ?? 'public',
@@ -107,7 +107,7 @@ export const update: MondayEndpoints['boardsUpdate'] = async (ctx, input) => {
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			boardAttribute: input.board_attribute,
@@ -133,7 +133,7 @@ export const archive: MondayEndpoints['boardsArchive'] = async (ctx, input) => {
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ boardId: input.board_id },
 	);
 
@@ -156,7 +156,7 @@ export const deleteboard: MondayEndpoints['boardsDelete'] = async (
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ boardId: input.board_id },
 	);
 
@@ -183,7 +183,7 @@ export const duplicate: MondayEndpoints['boardsDuplicate'] = async (
 				}
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			duplicateType: input.duplicate_type,

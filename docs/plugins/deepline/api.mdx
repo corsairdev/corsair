@@ -1,0 +1,231 @@
+---
+title: "Deepline API reference"
+sidebarTitle: "API"
+description: "API reference for the Deepline plugin in Corsair: every `deepline.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Deepline has 115 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Auth
+
+Reference: [Auth](/plugins/deepline/api/auth)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`auth.status`](/plugins/deepline/api/auth#status) | `read` | Show the API key, user, workspace and rate-limit tier this plugin is using |
+
+## Billing
+
+Reference: [Billing](/plugins/deepline/api/billing)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`billing.autoRecharge.get`](/plugins/deepline/api/billing#autorecharge-get) | `read` | Read the automatic credit recharge settings |
+| [`billing.autoRecharge.update`](/plugins/deepline/api/billing#autorecharge-update) | `destructive` | Turn automatic recharge on or off or change its limits (lets Deepline charge the saved card automatically) |
+| [`billing.balance`](/plugins/deepline/api/billing#balance) | `read` | Get workspace credit balance |
+| [`billing.catalog`](/plugins/deepline/api/billing#catalog) | `read` | Read the published plan catalog, meters and the plan the workspace is on |
+| [`billing.creditPurchases.create`](/plugins/deepline/api/billing#creditpurchases-create) | `destructive` | Buy credits through a payment-gated purchase (spends money) |
+| [`billing.creditPurchases.recover`](/plugins/deepline/api/billing#creditpurchases-recover) | `write` | Check or retire an uncertain credit purchase by its original key (never charges) |
+| [`billing.entitlements`](/plugins/deepline/api/billing#entitlements) | `read` | Read current workspace provider benefits |
+| [`billing.includedCompute`](/plugins/deepline/api/billing#includedcompute) | `read` | Read Play compute pricing, included minutes and minutes used this period |
+| [`billing.invoices`](/plugins/deepline/api/billing#invoices) | `read` | List subscription invoices and credit purchase receipts, newest first |
+| [`billing.ledger`](/plugins/deepline/api/billing#ledger) | `read` | List or export the credit ledger |
+| [`billing.plans`](/plugins/deepline/api/billing#plans) | `read` | List plans that can be started or changed to, and check a promo code without redeeming it |
+| [`billing.planTransitions.create`](/plugins/deepline/api/billing#plantransitions-create) | `destructive` | Start, change, cancel or restore the billing plan (changes what the workspace pays) |
+| [`billing.portalSessions.create`](/plugins/deepline/api/billing#portalsessions-create) | `write` | Create a Stripe billing portal link for payment details and invoices (the link grants billing access) |
+| [`billing.quote`](/plugins/deepline/api/billing#quote) | `read` | Estimate the maximum credits for Play sandbox sessions (quote only, spends nothing) |
+| [`billing.status`](/plugins/deepline/api/billing#status) | `read` | Read plan, payment, recharge and invoice state |
+| [`billing.subscription.cancel`](/plugins/deepline/api/billing#subscription-cancel) | `destructive` | Cancel the subscription at period end, or undo a pending cancellation (changes the subscription) |
+| [`billing.subscription.status`](/plugins/deepline/api/billing#subscription-status) | `read` | Read subscription state, renewal and cancellation facts, and remaining credit pools |
+| [`billing.topUp`](/plugins/deepline/api/billing#topup) | `destructive` | Charge the saved payment method and add credits (spends money) |
+| [`billing.usage`](/plugins/deepline/api/billing#usage) | `read` | Get usage and recent charges |
+| [`billing.usageEvents`](/plugins/deepline/api/billing#usageevents) | `read` | Page raw per-request usage events, or look up one by request_id (not a final charge) |
+
+## Datasets
+
+Reference: [Datasets](/plugins/deepline/api/datasets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`datasets.history`](/plugins/deepline/api/datasets#history) | `read` | Read immutable run row history with coverage and continuation cursor |
+| [`datasets.rows`](/plugins/deepline/api/datasets#rows) | `read` | Read a page of saved dataset rows, optionally scoped to a run |
+
+## Db
+
+Reference: [Db](/plugins/deepline/api/db)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`db.query`](/plugins/deepline/api/db#query) | `destructive` | Run SQL on the workspace customer database; writes can change storage tables |
+
+## Executions
+
+Reference: [Executions](/plugins/deepline/api/executions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`executions.getByKey`](/plugins/deepline/api/executions#getbykey) | `read` | Recover a tool execution by its idempotency key |
+
+## Health
+
+Reference: [Health](/plugins/deepline/api/health)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`health.get`](/plugins/deepline/api/health#get) | `read` | Check Runtime API availability |
+
+## Integrations
+
+Reference: [Integrations](/plugins/deepline/api/integrations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`integrations.balance`](/plugins/deepline/api/integrations#balance) | `read` | Read the live balance of the workspace's own provider credential (LeadMagic) |
+| [`integrations.connectLink`](/plugins/deepline/api/integrations#connectlink) | `read` | Get the dashboard link where a workspace admin connects a provider |
+| [`integrations.setCredentials`](/plugins/deepline/api/integrations#setcredentials) | `destructive` | Save provider credential fields for the workspace (replaces the stored credential; values never returned) |
+| [`integrations.startOAuth`](/plugins/deepline/api/integrations#startoauth) | `write` | Start provider OAuth and return the URL a person opens to grant access |
+
+## Monitors
+
+Reference: [Monitors](/plugins/deepline/api/monitors)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`monitors.access`](/plugins/deepline/api/monitors#access) | `read` | Check whether the workspace can use Deepline Monitors |
+| [`monitors.available`](/plugins/deepline/api/monitors#available) | `read` | List deployable monitor tools, or describe the payload, outputs and pricing of one tool |
+| [`monitors.batch.get`](/plugins/deepline/api/monitors#batch-get) | `read` | Read a monitor batch operation, such as the plan from a dry-run start or stop |
+| [`monitors.check`](/plugins/deepline/api/monitors#check) | `read` | Validate a monitor definition and show its plan and pricing without deploying or spending credits |
+| [`monitors.delete`](/plugins/deepline/api/monitors#delete) | `destructive` | Delete a deployed monitor and deprovision its upstream resource; dryRun shows the plan |
+| [`monitors.dependents`](/plugins/deepline/api/monitors#dependents) | `read` | List the published Plays that react to one monitor |
+| [`monitors.deploy`](/plugins/deepline/api/monitors#deploy) | `destructive` | Deploy a monitor from a definition; creates an upstream provider resource and may spend credits |
+| [`monitors.fleets.list`](/plugins/deepline/api/monitors#fleets-list) | `read` | List Monitor Fleets, or their overview with status counts |
+| [`monitors.get`](/plugins/deepline/api/monitors#get) | `read` | Get one deployed monitor by its public key |
+| [`monitors.health`](/plugins/deepline/api/monitors#health) | `read` | Read monitor delivery and convergence health |
+| [`monitors.jobs.cancel`](/plugins/deepline/api/monitors#jobs-cancel) | `destructive` | Cancel a running Monitor Job |
+| [`monitors.jobs.get`](/plugins/deepline/api/monitors#jobs-get) | `read` | Get the state, phase and counts of a Monitor Job |
+| [`monitors.jobs.logs`](/plugins/deepline/api/monitors#jobs-logs) | `read` | Read the logs of a Monitor Job |
+| [`monitors.ledger.findings`](/plugins/deepline/api/monitors#ledger-findings) | `read` | List the recent findings of one monitor |
+| [`monitors.ledger.get`](/plugins/deepline/api/monitors#ledger-get) | `read` | Get the ledger entry of one monitor |
+| [`monitors.ledger.list`](/plugins/deepline/api/monitors#ledger-list) | `read` | List monitors with status, findings counts, signals and the Plays each one triggers |
+| [`monitors.list`](/plugins/deepline/api/monitors#list) | `read` | List deployed monitors by lifecycle state, with cursor paging |
+| [`monitors.preview`](/plugins/deepline/api/monitors#preview) | `destructive` | Sample recent matches for a monitor definition before deploying; each returned match costs credits |
+| [`monitors.reactivate`](/plugins/deepline/api/monitors#reactivate) | `destructive` | Reactivate a disabled monitor, creating a replacement upstream resource; dryRun shows the cost |
+| [`monitors.start`](/plugins/deepline/api/monitors#start) | `destructive` | Apply the retained definition of a stopped monitor upstream; may spend credits |
+| [`monitors.stop`](/plugins/deepline/api/monitors#stop) | `destructive` | Stop a monitor upstream while keeping its definition for monitors.start |
+| [`monitors.test`](/plugins/deepline/api/monitors#test) | `read` | Validate an explicit event payload against the webhook contract of a deployed monitor; writes, charges and dispatches nothing |
+| [`monitors.update`](/plugins/deepline/api/monitors#update) | `destructive` | Update the name or payload of a deployed monitor; payload changes can replace the upstream resource and spend credits |
+
+## Notifications
+
+Reference: [Notifications](/plugins/deepline/api/notifications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notifications.channels`](/plugins/deepline/api/notifications#channels) | `read` | List Slack channels visible to the connected Deepline Slack app |
+| [`notifications.configuration.change`](/plugins/deepline/api/notifications#configuration-change) | `write` | Save or delete one notification group atomically against the expected workspace version |
+| [`notifications.configuration.get`](/plugins/deepline/api/notifications#configuration-get) | `read` | Read notification groups, destinations, rules and the workspace version |
+| [`notifications.create`](/plugins/deepline/api/notifications#create) | `write` | Create a named Slack notification for chosen Play events |
+| [`notifications.delete`](/plugins/deepline/api/notifications#delete) | `destructive` | Archive a named notification without touching its Slack integration |
+| [`notifications.dlq.get`](/plugins/deepline/api/notifications#dlq-get) | `read` | Get one dead-lettered notification delivery |
+| [`notifications.dlq.list`](/plugins/deepline/api/notifications#dlq-list) | `read` | List notification deliveries that exhausted their retries |
+| [`notifications.dlq.update`](/plugins/deepline/api/notifications#dlq-update) | `destructive` | Retry (send again) or archive one dead-lettered notification delivery |
+| [`notifications.list`](/plugins/deepline/api/notifications#list) | `read` | List named notifications, the event catalog, destinations and dead-letter count |
+| [`notifications.test`](/plugins/deepline/api/notifications#test) | `destructive` | Send a test message to the Slack target of a notification |
+| [`notifications.update`](/plugins/deepline/api/notifications#update) | `write` | Pause or resume a notification, or change its name, events and Slack target |
+
+## Plays
+
+Reference: [Plays](/plugins/deepline/api/plays)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`plays.activity`](/plugins/deepline/api/plays#activity) | `read` | Count Play runs and delivered Monitor findings by day |
+| [`plays.clearHistory`](/plugins/deepline/api/plays#clearhistory) | `destructive` | Permanently delete a Play's run history and saved sheet data, keeping its code and versions |
+| [`plays.cost`](/plugins/deepline/api/plays#cost) | `read` | Estimate credits per row or run for one saved or prebuilt Play (does not start a run) |
+| [`plays.delete`](/plugins/deepline/api/plays#delete) | `destructive` | Move a workspace Play to Trash and disable its cron and webhook triggers (restorable) |
+| [`plays.get`](/plugins/deepline/api/plays#get) | `read` | Describe one callable Play |
+| [`plays.list`](/plugins/deepline/api/plays#list) | `read` | List and search callable Plays |
+| [`plays.paths`](/plugins/deepline/api/plays#paths) | `read` | List the folder locations of workspace Plays, one page |
+| [`plays.pin`](/plugins/deepline/api/plays#pin) | `write` | Pin or unpin a workspace Play so it sorts first |
+| [`plays.restore`](/plugins/deepline/api/plays#restore) | `write` | Restore a workspace Play from Trash |
+| [`plays.run`](/plugins/deepline/api/plays#run) | `destructive` | Start a saved or prebuilt Play run (may spend credits or perform external actions) |
+| [`plays.settings.get`](/plugins/deepline/api/plays#settings-get) | `read` | Read a workspace Play's location and display name |
+| [`plays.settings.update`](/plugins/deepline/api/plays#settings-update) | `write` | Change a workspace Play's location or display name; omitted fields stay as they are |
+| [`plays.share.get`](/plugins/deepline/api/plays#share-get) | `read` | Read a Play's public share page status and revision picker |
+| [`plays.share.publish`](/plugins/deepline/api/plays#share-publish) | `destructive` | Publish or repoint a Play's public share page to a revision (publicly viewable) |
+| [`plays.share.regenerate`](/plugins/deepline/api/plays#share-regenerate) | `destructive` | Regenerate a Play's public share page copy with an LLM (rewrites the public page) |
+| [`plays.share.unpublish`](/plugins/deepline/api/plays#share-unpublish) | `destructive` | Delete a Play's public share page and its cards |
+| [`plays.share.update`](/plugins/deepline/api/plays#share-update) | `write` | Change share page settings: search indexing, cost and latency display |
+| [`plays.triggers.get`](/plugins/deepline/api/plays#triggers-get) | `read` | Read a workspace Play's cron schedule and inbound webhook trigger, with the webhook URL |
+| [`plays.triggers.history`](/plugins/deepline/api/plays#triggers-history) | `read` | List one trigger's recent runs |
+| [`plays.triggers.inventory`](/plugins/deepline/api/plays#triggers-inventory) | `read` | List cron and webhook triggers across the workspace, one page |
+| [`plays.triggers.update`](/plugins/deepline/api/plays#triggers-update) | `destructive` | Set or remove a Play cron schedule or inbound webhook (optional HMAC or Standard Webhooks signing) and publish it live (scheduled runs may… |
+| [`plays.versions.list`](/plugins/deepline/api/plays#versions-list) | `read` | List a Play's saved versions, newest first |
+| [`plays.versions.publish`](/plugins/deepline/api/plays#versions-publish) | `destructive` | Make a Play version live; its cron and webhook triggers then run that version (may spend credits) |
+
+## Runs
+
+Reference: [Runs](/plugins/deepline/api/runs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`runs.billing`](/plugins/deepline/api/runs#billing) | `read` | Read credits billed to up to 100 runs and whether they are settling |
+| [`runs.children`](/plugins/deepline/api/runs#children) | `read` | List one page of async child Runs |
+| [`runs.events`](/plugins/deepline/api/runs#events) | `read` | Search structured run events across the workspace or one run |
+| [`runs.get`](/plugins/deepline/api/runs#get) | `read` | Get one Play run status |
+| [`runs.history`](/plugins/deepline/api/runs#history) | `read` | Search and page workspace run history |
+| [`runs.input`](/plugins/deepline/api/runs#input) | `read` | Read the exact original input retained for a run |
+| [`runs.list`](/plugins/deepline/api/runs#list) | `read` | List Play runs filtered by Play, status or run id |
+| [`runs.logs`](/plugins/deepline/api/runs#logs) | `read` | Read retained run logs; continue with lastSeq as afterSeq |
+| [`runs.receipts`](/plugins/deepline/api/runs#receipts) | `read` | Read retained tool results for a run by receipt key, without executing tools |
+| [`runs.rerun`](/plugins/deepline/api/runs#rerun) | `destructive` | Start a new run from a past run's input and revision (may spend credits) |
+| [`runs.resume`](/plugins/deepline/api/runs#resume) | `destructive` | Continue a failed or cancelled run in place (may spend credits) |
+| [`runs.status`](/plugins/deepline/api/runs#status) | `read` | Read the lifecycle status and progress counters of one run |
+| [`runs.stop`](/plugins/deepline/api/runs#stop) | `destructive` | Stop one running Play run |
+| [`runs.stopAll`](/plugins/deepline/api/runs#stopall) | `destructive` | Stop every active run in the workspace; dryRun only lists them |
+
+## Search
+
+Reference: [Search](/plugins/deepline/api/search)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`search.query`](/plugins/deepline/api/search#query) | `read` | Search tools, monitor types, plays, and docs |
+
+## Secrets
+
+Reference: [Secrets](/plugins/deepline/api/secrets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`secrets.inspect`](/plugins/deepline/api/secrets#inspect) | `read` | Check whether a secret is active for the org or a Play, without its value |
+| [`secrets.list`](/plugins/deepline/api/secrets#list) | `read` | List Play secret metadata (never values) |
+| [`secrets.set`](/plugins/deepline/api/secrets#set) | `destructive` | Create or rotate a Play or org secret (replaces the stored value; value never returned) |
+| [`secrets.updateNote`](/plugins/deepline/api/secrets#updatenote) | `write` | Add, replace or clear the non-sensitive note on one secret |
+
+## Tools
+
+Reference: [Tools](/plugins/deepline/api/tools)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tools.describeModel`](/plugins/deepline/api/tools#describemodel) | `read` | Describe an AI Gateway model: metadata, provider options and an example input |
+| [`tools.execute`](/plugins/deepline/api/tools#execute) | `destructive` | Execute one provider-backed tool (may spend credits or perform external actions) |
+| [`tools.get`](/plugins/deepline/api/tools#get) | `read` | Describe one provider-backed tool |
+| [`tools.list`](/plugins/deepline/api/tools#list) | `read` | List callable provider tools |
+| [`tools.providers`](/plugins/deepline/api/tools#providers) | `read` | List discoverable providers with tool counts and categories, or only recent additions |
+| [`tools.quote`](/plugins/deepline/api/tools#quote) | `read` | Price an ai_inference, deeplineagent or ai_evaluate payload without running it |
+| [`tools.search`](/plugins/deepline/api/tools#search) | `read` | Search callable provider tools |
+
+## Workspace
+
+Reference: [Workspace](/plugins/deepline/api/workspace)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`workspace.members.list`](/plugins/deepline/api/workspace#members-list) | `read` | List one page of workspace members and their grants |
+| [`workspace.serviceAccounts.list`](/plugins/deepline/api/workspace#serviceaccounts-list) | `read` | List workspace service accounts and key metadata (prefix and last 4 only) |

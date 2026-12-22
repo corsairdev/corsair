@@ -11,9 +11,13 @@ import type {
 } from './endpoints/types';
 import { DiscordEndpointOutputSchemas } from './endpoints/types';
 
-const TEST_TOKEN = process.env.DISCORD_BOT_TOKEN!;
+const TEST_TOKEN = process.env.DISCORD_BOT_TOKEN ?? '';
+if (!TEST_TOKEN) {
+	console.warn('[discord] skipping live API tests: set DISCORD_BOT_TOKEN');
+}
+const describeLive = TEST_TOKEN ? describe : describe.skip;
 
-describe('Discord API Type Tests', () => {
+describeLive('Discord API Type Tests', () => {
 	let testGuildId: string;
 	let testChannelId: string;
 

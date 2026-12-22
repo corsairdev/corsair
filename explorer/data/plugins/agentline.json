@@ -1,0 +1,1353 @@
+{
+  "id": "agentline",
+  "displayName": "AgentLine",
+  "description": "Manage AgentLine phone numbers, AI agents, calls, messages and events.",
+  "npmPackageName": "@corsair-dev/agentline",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 34,
+    "webhooks": 10,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_account_id",
+        "webhook_agents"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "billing.getBalance"
+    }
+  },
+  "api": [
+    {
+      "path": "agentline.api.agents.create",
+      "shortPath": "agents.create",
+      "description": "Create a new AI voice agent for telephony. Sets up a new AI phone agent with a custom system prompt, voice, and greeting. Once created, buy a phone number and attach it to this agent so it can make and receive calls autonomously. Fields: - name: Display name for the agent - system_prompt: Instructions that define the agent's personality and behavior on calls - initial_greeting: What the AI agent says when the call connects - voice_id: TTS voice preset (e.g. \"female-1\") or Cartesia UUID - transfer_number: Must be the owner phone. Live calls transfer only to owner_phone. - voicemail_message: Message the agent leaves if the call goes to voicemail - owner_phone: Owner's E.164 number. Task mode, and the only transfer destination.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Display name for the AI voice agent"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Default instructions for the agent's personality and behavior on ALL calls (inbound and outbound). Can be overridden per-call via POST /v1/calls."
+          },
+          {
+            "key": "initial_greeting",
+            "optional": true,
+            "type": "string | null",
+            "description": "Default opening line spoken on ALL calls (inbound and outbound), e.g. 'Hello, how can I help you today?'. Can be overridden per-call via POST /v1/calls."
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "TTS voice preset name (e.g. 'female-1', 'male-1') or Cartesia voice UUID; defaults to system voice if not set"
+          },
+          {
+            "key": "transfer_number",
+            "optional": true,
+            "type": "string | null",
+            "description": "Ignored unless it is the owner phone. Live transfers always dial owner_phone; a different number is rejected."
+          },
+          {
+            "key": "voicemail_message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Message the AI agent leaves if the call goes to voicemail"
+          },
+          {
+            "key": "owner_phone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Owner's phone number in E.164 format (e.g. '+12125551234'). Calls from this number enter task mode. This is also the only number a live call can be transferred to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { id?: string | null, account_id?: string | null, name?: string | null, system_prompt?: string | null | null, initial_greeting?: string | null | null, voice_id?: string | null | null, transfer_number?: string | null | null, voicemail_message?: string | null | null, owner_phone?: string | null | null, created_at?: string | null }"
+      }
+    },
+    {
+      "path": "agentline.api.agents.delete",
+      "shortPath": "agents.delete",
+      "description": "Delete an AI voice agent. Permanently removes the agent, its calls, messages, and conversations, and detaches any phone numbers assigned to it. Detached numbers remain active on your account and can be reassigned to another agent.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.agents.get",
+      "shortPath": "agents.get",
+      "description": "Get details of a specific AI voice agent. Returns the agent's full configuration including system prompt, voice settings, greeting, and transfer number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "List all AI voice agents configured on your account. Returns every AI phone agent you've created, including their system prompts, voice settings, and associated phone numbers. Useful for checking which agents are ready to make or receive calls.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.agents.update",
+      "shortPath": "agents.update",
+      "description": "Update an AI voice agent's configuration. Modify any combination of the agent's settings: system prompt, voice, greeting, transfer number, or voicemail message. Changes take effect on the next call the agent handles. Only include the fields you want to change — unset fields are preserved.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "New display name for the AI voice agent"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Updated default instructions for ALL future calls (does not affect calls already in progress)"
+          },
+          {
+            "key": "initial_greeting",
+            "optional": true,
+            "type": "string | null",
+            "description": "Updated default greeting for ALL future calls (inbound and outbound)"
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "New TTS voice preset name or Cartesia voice UUID"
+          },
+          {
+            "key": "transfer_number",
+            "optional": true,
+            "type": "string | null",
+            "description": "Must match owner_phone. A different number is rejected; setting owner_phone updates this to the same number."
+          },
+          {
+            "key": "voicemail_message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Updated voicemail message"
+          },
+          {
+            "key": "owner_phone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Updated owner phone in E.164. Also becomes the only live-call transfer destination."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.billing.getBalance",
+      "shortPath": "billing.getBalance",
+      "description": "Get your AI telephony account balance and rate card. Returns the current balance and currency. Plan allowances are used first. Calls beyond the allowance are 0.12 USD per minute in both directions. A 0-second call is free. A connected call has a one-minute minimum, then the actual duration rounded up to the cent. Additional phone numbers are 3.00 USD per month. The rate card also includes SMS, sent or received. Use this to check affordability before paid telephony operations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "balance",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "agentline.api.billing.getExpenditure",
+      "shortPath": "billing.getExpenditure",
+      "description": "Get a detailed expenditure breakdown for AI telephony usage. Shows total spend split by category (voice calls, phone number provisioning, top-ups, refunds) with counts and averages. Useful for tracking how much your AI agents are spending on phone calls and phone numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string",
+            "description": "Time period: 'current_month', 'last_month', 'all_time', or 'YYYY-MM'"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.billing.getSummary",
+      "shortPath": "billing.getSummary",
+      "description": "Month-over-month spending summary. Returns total debits grouped by month for trend analysis.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "months",
+            "optional": true,
+            "type": "number",
+            "description": "Number of months to show"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.billing.listCallCosts",
+      "shortPath": "billing.listCallCosts",
+      "description": "List individual call charges from AI agent phone calls. Each entry includes the voice call duration, cost, direction (inbound/outbound), phone numbers involved, and timestamp. Shows exactly how much each AI agent call cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of call charges to return (1-200)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip for pagination"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.billing.listNumberCosts",
+      "shortPath": "billing.listNumberCosts",
+      "description": "List phone number provisioning charges. Shows the cost of each phone number bought for your AI agents, including the number, country, and current status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of number charges to return (1-200)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip for pagination"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.calls.create",
+      "shortPath": "calls.create",
+      "description": "Make an outbound phone call from your AI agent. Dials a real person or business from the agent's number. The agent holds the whole conversation on its own with its system prompt, voice and greeting (or this call's overrides). The call reaches a third party and is billed to the account at $0.12 per minute, first minute charged in full, so confirm with the user first. Not idempotent: every successful call dials again. Prerequisites: an agent with an active number from buy_phone_number (HTTP 400 otherwise), plus remaining subscription minutes or at least $0.50 of wallet balance (HTTP 402 otherwise). Included minutes are used first; only uncovered call time is charged to the wallet. Returns right after dialing with the call id (call_...), agent_id, from_number, to_number, direction, status and started_at; the call runs on its own. Check get_call_details for progress and call get_call_transcript once status is completed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the AI agent making the call (e.g. 'agt_abc123')"
+          },
+          {
+            "key": "to_number",
+            "optional": false,
+            "type": "string",
+            "description": "Destination phone number in E.164 format (e.g. '+12125551234')"
+          },
+          {
+            "key": "system_prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Per-call system prompt override. Replaces the agent's default prompt for this call ONLY. If omitted, the agent's default system_prompt is used."
+          },
+          {
+            "key": "initial_greeting",
+            "optional": true,
+            "type": "string | null",
+            "description": "Per-call greeting override. Replaces the agent's default greeting for this call ONLY. If omitted, the agent's default initial_greeting is used."
+          },
+          {
+            "key": "voice_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Override the TTS voice for this call: preset name (e.g. 'female-1') or Cartesia UUID"
+          },
+          {
+            "key": "from_number_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Specific phone number ID to call from; defaults to the agent's assigned number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.calls.get",
+      "shortPath": "calls.get",
+      "description": "Read call metadata and the full conversation transcript. Private conversation data requires approval when the client enforces operation permissions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.calls.getTranscript",
+      "shortPath": "calls.getTranscript",
+      "description": "Read the conversation transcript for one call. Private conversation data requires approval.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.calls.hangup",
+      "shortPath": "calls.hangup",
+      "description": "Hang up an active phone call. Programmatically terminates an in-progress voice call. Use this when the AI agent needs to end the conversation, or to force-stop a call that is no longer needed. The call's final transcript and billing are processed automatically after hangup.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.calls.list",
+      "shortPath": "calls.list",
+      "description": "List voice calls made by your AI agents. Returns call history with optional filters by agent or status. Each entry includes direction (inbound/outbound), duration, phone numbers, and current status. Filters: - agent_id: only calls for a specific AI agent - status: \"initiated\", \"in-progress\", \"completed\", or \"failed\"",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter calls by AI agent ID"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter by call status: 'initiated', 'in-progress', 'completed', or 'failed'"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of calls to return (1-200)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of calls to skip for pagination"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.calls.replyToTurn",
+      "shortPath": "calls.replyToTurn",
+      "description": "Respond to a live caller turn with short facts or a progress update. Supply the exact turn_id from the call.utterance event. A completed or stale turn rejects the update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "turn_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "disposition",
+            "optional": true,
+            "type": "progress | done | facts | failed | noop"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.events.peek",
+      "shortPath": "events.peek",
+      "description": "Preview unconsumed events without deleting them. Events can contain private caller data and require approval.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter events by AI agent ID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of events to preview (1-200)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.events.poll",
+      "shortPath": "events.poll",
+      "description": "Read pending events and consume them from the inbox. Use events.peek to preview the queue without consuming it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter events by AI agent ID"
+          },
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter by event type (e.g. 'call.completed', 'call.failed')"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of events to return (1-200)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List account messages with offset pagination. Messages can contain one-time credentials and require approval.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter messages by AI agent ID"
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Filter messages by conversation thread ID"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of messages to return (1-200)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of messages to skip for pagination"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.messages.listConversations",
+      "shortPath": "messages.listConversations",
+      "description": "List SMS conversation threads for your AI agents. Threads can be filtered by AI agent and include messages received on the agent's phone number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send an outbound SMS message from an AI agent's phone number.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the AI agent sending the SMS (e.g. 'agt_abc123')"
+          },
+          {
+            "key": "to_number",
+            "optional": false,
+            "type": "string",
+            "description": "Destination phone number in E.164 format (e.g. '+12125551234')"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string",
+            "description": "SMS message text content"
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL of media to attach (MMS)"
+          },
+          {
+            "key": "from_number_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Specific phone number ID to send from; defaults to the agent's assigned number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.numbers.get",
+      "shortPath": "numbers.get",
+      "description": "Get details of a specific phone number. Returns the phone number, its assigned AI agent, provider ID, country, and current status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.numbers.list",
+      "shortPath": "numbers.list",
+      "description": "List all phone numbers provisioned on your account. Returns every phone number you've bought for your AI agents, including which agent each number is assigned to, the number's status (active/released), and country.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.numbers.provision",
+      "shortPath": "numbers.provision",
+      "description": "Buy a US or Canadian phone number for your AI agent. Buys a real +1 number from the carrier, attaches it to the agent and uses an included subscription number, or charges $3.00 to the wallet. Once attached, the agent can make outbound calls and answers inbound calls on this number. Not idempotent: every successful call buys and charges for another number. Prerequisites: an agent from create_agent with no active number (each agent has at most one; a second purchase returns HTTP 409), plus a remaining subscription number allowance or $3.00 in the wallet (HTTP 402 otherwise; see get_account_balance). Returns the number's id (num_..., used by release_phone_number and as from_number_id), phone_number, country, number_type, status, cost, balance_remaining and a private number card link (card_url, card_image_url, card_url_expires_at). If the account has an owner email, the card link is also emailed there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the AI agent to assign this phone number to (e.g. 'agt_abc123')"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "US | CA",
+            "description": "Country code for the phone number ('US' or 'CA')"
+          },
+          {
+            "key": "number_type",
+            "optional": true,
+            "type": "local | tollfree",
+            "description": "Type of phone number: 'local' or 'tollfree'"
+          },
+          {
+            "key": "area_code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Preferred 3-digit US area code (e.g. '212' for NYC, '415' for SF, '310' for LA)"
+          },
+          {
+            "key": "pattern",
+            "optional": true,
+            "type": "string | null",
+            "description": "Legacy digit pattern match (prefer area_code instead)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.numbers.reassign",
+      "shortPath": "numbers.reassign",
+      "description": "Reassign a phone number to a different AI agent. Moves an existing phone number from one AI agent to another. The target agent must not already have an active number assigned. The phone number remains active — only the agent ownership changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.numbers.release",
+      "shortPath": "numbers.release",
+      "description": "Permanently release a phone number that is not in use. Destructive: unrents the number from the carrier. The number cannot be recovered, and calls and texts to it will stop. Refused while a call is in progress or a lease is still active.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.voice.getDefault",
+      "shortPath": "voice.getDefault",
+      "description": "Get the current account-level default voice for AI phone agents. Returns which voice is used for all AI agents under this account unless overridden at the agent level or per-call. Controls how your AI agents sound during phone conversations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.voice.list",
+      "shortPath": "voice.list",
+      "description": "List every voice an AI phone agent can speak with, with gender, accent and a sample clip. Covers the dashboard's studio voices and the carrier voices, in many languages and accents, plus the six built-in shortcuts (female-1..3, male-1..3). Narrow the list with gender ('feminine'/'masculine'), language ('fr' or 'fr-CA'), q (accent or style words) or collection. To help a human choose, download a voice's sample_url (a public audio clip, no API key needed) and share the file in chat so they can listen. Returns {\"voices\": [...], \"count\", \"collections\", \"languages\", \"speaking_speed\", \"default_voice_id\", \"usage_hint\"}. Each voice has voice_id, preset_name (or null), name, tagline, description, gender, accent, locale, language, collection, has_preview, sample_url and is_default. Pass voice_id (or a preset_name) as voice_id to create_agent, update_agent, make_outbound_call or set_account_voice.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string | null",
+            "description": "feminine | masculine | neutral"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null",
+            "description": "Language ('en') or locale ('en-GB') to filter by."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string | null",
+            "description": "Free-text search over name, tagline, description and accent, e.g. 'british' or 'quebec'."
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string | null",
+            "description": "'standard' (studio voices) or 'carrier' (carrier voices); omit for both."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string",
+            "description": "'all' (default) lists every voice; 'presets' lists only the six built-in voices."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.voice.resetDefault",
+      "shortPath": "voice.resetDefault",
+      "description": "Reset account voice to the system default. Removes the account-level voice override so all AI agents fall back to the system default voice during phone calls (unless they have their own voice_id configured).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.voice.updateDefault",
+      "shortPath": "voice.updateDefault",
+      "description": "Set the account-level default voice for AI phone agents. This becomes the default voice for ALL AI agents under this account, controlling how they sound on phone calls. Individual agents or specific calls can still override this setting. Voice resolution priority: 1. Per-call voice_id (POST /v1/calls) 2. Agent voice_id (PATCH /v1/agents/{id}) 3. Account default (this endpoint) ← you are here 4. System default (Supportive Male) Accepts: - A preset name: \"female-1\", \"female-2\", \"female-3\", \"male-1\", \"male-2\", \"male-3\" - A Cartesia voice UUID: \"f786b574-daa5-4673-aa0c-cbe3e8534c02\"",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "voice_id",
+            "optional": false,
+            "type": "string",
+            "description": "TTS voice preset name (e.g. 'female-1', 'male-1') or Cartesia voice UUID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Remove an agent's webhook. No events for that agent will be delivered via HTTP afterwards; they remain available via GET /v1/events (the mailbox).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string",
+            "description": "Agent whose webhook to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the account's per-agent webhook configuration(s). Secrets are **masked**. Pass `agent_id` to inspect a single agent's webhook. The full secret is only ever shown once, on the POST that creates/replaces it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Inspect one agent's webhook (omit to list all)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.webhooks.sendTest",
+      "shortPath": "webhooks.sendTest",
+      "description": "Fire a signed `webhook.test` event to the agent's webhook. Uses the exact same event bus (publish_event) that real telephony events use, so a successful delivery confirms the entire pipeline is wired correctly. Returns 404 if no webhook is configured for the agent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string",
+            "description": "Agent whose webhook to test"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | {} | {}[]"
+      }
+    },
+    {
+      "path": "agentline.api.webhooks.set",
+      "shortPath": "webhooks.set",
+      "description": "Replace the destination for a single agent using the signing secret already saved for that agent. Use a public HTTPS URL with the account routing id in the query.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS URL that will receive this agent's events as signed JSON POSTs. Setting this replaces any existing webhook for the agent."
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the agent whose events this webhook receives. Each agent may have at most one webhook."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { agent_id?: string | null, url?: string | null, signature_header?: string | null, created_at?: string | null | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "agentline.webhooks.calls.busy",
+      "shortPath": "calls.busy",
+      "description": "Receive a busy call outcome.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        calls: {\n            busy: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "agentline.webhooks.calls.canceled",
+      "shortPath": "calls.canceled",
+      "description": "Receive a canceled call outcome.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        calls: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "agentline.webhooks.calls.completed",
+      "shortPath": "calls.completed",
+      "description": "Receive a completed call.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        calls: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "agentline.webhooks.calls.failed",
+      "shortPath": "calls.failed",
+      "description": "Receive a failed call.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        calls: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "agentline.webhooks.calls.noAnswer",
+      "shortPath": "calls.noAnswer",
+      "description": "Receive an unanswered call outcome.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        calls: {\n            noAnswer: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "agentline.webhooks.calls.ownerTask",
+      "shortPath": "calls.ownerTask",
+      "description": "Receive a task from the account owner.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        calls: {\n            ownerTask: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "agentline.webhooks.calls.received",
+      "shortPath": "calls.received",
+      "description": "Receive an inbound call event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        calls: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "agentline.webhooks.calls.utterance",
+      "shortPath": "calls.utterance",
+      "description": "Receive a live caller turn.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        calls: {\n            utterance: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "agentline.webhooks.deliveries.tested",
+      "shortPath": "deliveries.tested",
+      "description": "Receive a signed AgentLine test event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        deliveries: {\n            tested: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "agentline.webhooks.messages.received",
+      "shortPath": "messages.received",
+      "description": "Receive an inbound SMS.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "call.received | call.utterance | call.completed | call.owner_task | call.failed | call.busy | call.no-answer | call.canceled | sms.received | webhook.test"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ call_id?: string, turn_id?: string, message_id?: string, conversation_id?: string, direction?: inbound | outbound }"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "agentline({\n    webhookHooks: {\n        messages: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

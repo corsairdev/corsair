@@ -1,0 +1,611 @@
+{
+  "id": "hackmd",
+  "displayName": "HackMD",
+  "description": "Organize HackMD folders, create and revise notes, name versions and restore trashed notes.",
+  "npmPackageName": "@corsair-dev/hackmd",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_id",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.me"
+    }
+  },
+  "api": [
+    {
+      "path": "hackmd.api.account.me",
+      "shortPath": "account.me",
+      "description": "Read account status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "upgraded",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackmd.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a personal folder",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentFolderId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parentFolderId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "isPinned",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackmd.api.folders.get",
+      "shortPath": "folders.get",
+      "description": "Get a folder",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parentFolderId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "isPinned",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackmd.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List personal folders",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, parentFolderId?: string | null, description?: string | null, createdAt?: number, updatedAt?: number, isPinned?: boolean }[]"
+      }
+    },
+    {
+      "path": "hackmd.api.folders.rename",
+      "shortPath": "folders.rename",
+      "description": "Rename a folder",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "202"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackmd.api.notes.create",
+      "shortPath": "notes.create",
+      "description": "Create a personal note",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "readPermission",
+            "optional": false,
+            "type": "owner | signed_in | guest"
+          },
+          {
+            "key": "writePermission",
+            "optional": false,
+            "type": "owner | signed_in | guest"
+          },
+          {
+            "key": "parentFolderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, title: string, tags?: string[], lastChangedAt?: number, publishedAt?: number | null, readPermission: owner | signed_in | guest, writePermission: owner | signed_in | guest, revision?: number | null } | { note: { id: string, title: string, tags?: string[], lastChangedAt?: number, publishedAt?: number | null, readPermission: owner | signed_in | guest, writePermission: owner | signed_in | guest, revision?: number | null }, error: string }"
+      }
+    },
+    {
+      "path": "hackmd.api.notes.delete",
+      "shortPath": "notes.delete",
+      "description": "Trash a note",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackmd.api.notes.get",
+      "shortPath": "notes.get",
+      "description": "Read note metadata and optional revision",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeRevision",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "lastChangedAt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "publishedAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "readPermission",
+            "optional": false,
+            "type": "owner | signed_in | guest"
+          },
+          {
+            "key": "writePermission",
+            "optional": false,
+            "type": "owner | signed_in | guest"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackmd.api.notes.list",
+      "shortPath": "notes.list",
+      "description": "List personal note metadata",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, title: string, tags?: string[], lastChangedAt?: number, publishedAt?: number | null, readPermission: owner | signed_in | guest, writePermission: owner | signed_in | guest, revision?: number | null }[]"
+      }
+    },
+    {
+      "path": "hackmd.api.notes.restore",
+      "shortPath": "notes.restore",
+      "description": "Restore a trashed note",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackmd.api.notes.update",
+      "shortPath": "notes.update",
+      "description": "Replace note content",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "202"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackmd.api.teamNotes.create",
+      "shortPath": "teamNotes.create",
+      "description": "Create a team note",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teampath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "readPermission",
+            "optional": false,
+            "type": "owner | signed_in | guest"
+          },
+          {
+            "key": "writePermission",
+            "optional": false,
+            "type": "owner | signed_in | guest"
+          },
+          {
+            "key": "parentFolderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, title: string, tags?: string[], lastChangedAt?: number, publishedAt?: number | null, readPermission: owner | signed_in | guest, writePermission: owner | signed_in | guest, revision?: number | null } | { note: { id: string, title: string, tags?: string[], lastChangedAt?: number, publishedAt?: number | null, readPermission: owner | signed_in | guest, writePermission: owner | signed_in | guest, revision?: number | null }, error: string }"
+      }
+    },
+    {
+      "path": "hackmd.api.teamNotes.list",
+      "shortPath": "teamNotes.list",
+      "description": "List team note metadata",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teampath",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, title: string, tags?: string[], lastChangedAt?: number, publishedAt?: number | null, readPermission: owner | signed_in | guest, writePermission: owner | signed_in | guest, revision?: number | null }[]"
+      }
+    },
+    {
+      "path": "hackmd.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List teams",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, path: string }[]"
+      }
+    },
+    {
+      "path": "hackmd.api.versions.create",
+      "shortPath": "versions.create",
+      "description": "Name a saved revision",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "hackmd.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "Receive HackMD note, folder and ping events.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ eventId: string, createdAt: string, apiVersion: 1.0.0, eventType: note.created | note.updated | note.moved | note.deleted | note.published | note.unpublished, data: { noteId: string } } | { eventId: string, createdAt: string, apiVersion: 1.0.0, eventType: folder.created | folder.updated | folder.moved | folder.deleted, data: { folderId: string } } | { eventId: string, createdAt: string, apiVersion: 1.0.0, eventType: ping, data: { hookId: string } }"
+      },
+      "usageExample": "hackmd({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,168 @@
+---
+title: "Mimecast API: Security"
+sidebarTitle: "Security"
+description: "Mimecast API reference for Security: 4 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkRemediation
+
+`security.bulkRemediation`
+
+Is to perform bulk remediation action on security threat events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.security.bulkRemediation({
+	body: {
+		reason: 'example',
+		actionType: 'MANUAL_DELETE',
+		processingIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string,
+  actionType: MANUAL_DELETE | RELEASE,
+  processingIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string \| null` | No | — |
+
+
+
+---
+
+## getBulkRemediationStatusByBatchId
+
+`security.getBulkRemediationStatusByBatchId`
+
+Get the bulk remediation status based on the security events by batch ID For additional information, see the Threat Remediation - Cloud Integrated Tutorial.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.security.getBulkRemediationStatusByBatchId({ batchId: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inProgress` | `number \| string \| null` | No | — |
+| `completed` | `number \| string \| null` | No | — |
+| `failed` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getRemediationStatus
+
+`security.getRemediationStatus`
+
+Get remediation status based on the security event ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.security.getRemediationStatus({ eventId: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processingId` | `string \| null` | No | — |
+| `messageId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `threatState` | `string \| null` | No | — |
+| `threatType` | `string \| null` | No | — |
+
+
+
+---
+
+## remediateEvent
+
+`security.remediateEvent`
+
+Is to perform a remediate/release action on a security event based on event processing id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.security.remediateEvent({
+	eventId: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5',
+	body: { reason: 'example', actionType: 'MANUAL_DELETE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string,
+  actionType: MANUAL_DELETE | RELEASE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

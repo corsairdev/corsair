@@ -1,0 +1,193 @@
+---
+title: "Lark API: Admin Stats"
+sidebarTitle: "Admin Stats"
+description: "Lark API reference for Admin Stats: 2 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listDepartments
+
+`adminStats.listDepartments`
+
+Obtain active users and function usage data in the department dimension. The API is used to obtain active users and function usage data in the department dimension, including the usage data about IM (Instant Messaging), Calendar, Docs, and Audio/Video Conferencing. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:admin_dept_stat:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.adminStats.listDepartments({
+	department_id_type: 'open_department_id',
+	start_date: '2020-02-15',
+	end_date: '2020-02-15',
+	department_id: 'od-382e2793cfc9471f892e8a672987654c',
+	contains_child_dept: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id_type` | `department_id \| open_department_id` | Yes | Department ID type Values: `department_id`: Department ID; `open_department_id`: Department Open ID |
+| `start_date` | `string` | Yes | Start date (inclusive) in the format of YYYY-mm-dd |
+| `end_date` | `string` | Yes | End date (inclusive) in YYYY-mm-dd. The difference between start_date and end_date shall not exceed 91 days (inclusive) |
+| `department_id` | `string` | Yes | Department ID, depending on department_id_type and supporting only the root department and its top four sub-departments (please gain the id at the manage web site in departments details) |
+| `contains_child_dept` | `boolean` | Yes | Whether sub-departments are included. If the value is false, only the active users and function usage data directly under the department are searched. If the value is true, the active users and function usage data of the department and its sub-departments (the level of sub-department does not exceed the top four levels under the root department) are searched |
+| `page_size` | `number` | No | default value is 10, which is the num of datas return |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `target_geo` | `string` | No | Geo data that needs to be accessed across domains. Each Geo only contains this Geo data. Local data will be checked by default if not passed. You need to activate MG (cn, us, sg, jp) before calling. Only one Geo data can be checked at a time. |
+| `with_product_version` | `boolean` | No | Whether to return sub product version data, default is false |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | Reports |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  date?: string | null,
+  department_id?: string | null,
+  department_name?: string | null,
+  department_path?: string | null,
+  total_user_num?: number | null,
+  active_user_num?: number | null,
+  active_user_rate?: string | null,
+  suite_dau?: number | null,
+  suite_active_rate?: string | null,
+  new_user_num?: number | null,
+  new_active_num?: number | null,
+  resign_user_num?: number | null,
+  im_dau?: number | null,
+  send_messenger_user_num?: number | null,
+  send_messenger_num?: number | null,
+  avg_send_messenger_num?: string | null,
+  docs_dau?: number | null,
+  create_docs_user_num?: number | null,
+  create_docs_num?: number | null,
+  avg_create_docs_num?: string | null,
+  cal_dau?: number | null,
+  create_cal_user_num?: number | null,
+  create_cal_num?: number | null,
+  avg_create_cal_num?: string | null,
+  vc_dau?: number | null,
+  vc_duration?: number | null,
+  avg_vc_duration?: string | null,
+  avg_duration?: string | null,
+  task_dau?: number | null,
+  create_task_user_num?: number | null,
+  create_task_num?: number | null,
+  avg_create_task_num?: string | null,
+  email_send_count?: string | null,
+  email_receive_count?: string | null,
+  email_send_ext_count?: string | null,
+  email_receive_ext_count?: string | null,
+  email_send_in_count?: string | null,
+  email_receive_in_count?: string | null,
+  search_active_dau?: string | null,
+  total_search_count?: string | null,
+  quick_search_count?: string | null,
+  tab_search_count?: string | null,
+  product_version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`adminStats.listUsers`
+
+Obtain active users and function usage data in the user dimension. This API is used to obtain active users and function usage data in the user dimension. That is, the usage data of IM (Instant messaging), Calendar, Docs, and audio/video conferencing functions. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `admin:admin_user_stat:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.adminStats.listUsers({ start_date: '2020-02-15', end_date: '2020-02-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Department ID type Values: `department_id`: Department ID; `open_department_id`: Department Open ID |
+| `start_date` | `string` | Yes | Start date (inclusive) in the format of YYYY-mm-dd |
+| `end_date` | `string` | Yes | End date (inclusive) in YYYY-mm-dd. The difference between start date and end date shall not exceed 31 days (inclusive) |
+| `department_id` | `string` | No | Department ID, depending on department_id_type |
+| `user_id` | `string` | No | User's open_id, user_id, or union_id, depending on user_id_type |
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `target_geo` | `string` | No | Geo data that needs to be accessed across domains. Each Geo only contains this Geo data. Local data will be checked by default if not passed. You need to activate MG (cn, us, sg, jp) before calling. Only one Geo data can be checked at a time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | Report |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  date?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  department_name?: string | null,
+  department_path?: string | null,
+  create_time?: string | null,
+  user_active_flag?: number | null,
+  register_time?: string | null,
+  suite_active_flag?: number | null,
+  last_active_time?: string | null,
+  im_active_flag?: number | null,
+  send_messenger_num?: number | null,
+  docs_active_flag?: number | null,
+  create_docs_num?: number | null,
+  cal_active_flag?: number | null,
+  create_cal_num?: number | null,
+  vc_active_flag?: number | null,
+  vc_duration?: number | null,
+  active_os?: string | null,
+  create_task_num?: number | null,
+  vc_num?: number | null,
+  app_package_type?: string | null,
+  os_name?: string | null,
+  email_send_count?: string | null,
+  email_receive_count?: string | null,
+  email_send_ext_count?: string | null,
+  email_receive_ext_count?: string | null,
+  email_send_in_count?: string | null,
+  email_receive_in_count?: string | null,
+  search_active_flag?: number | null,
+  total_search_count?: string | null,
+  quick_search_count?: string | null,
+  tab_search_count?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

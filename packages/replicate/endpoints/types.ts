@@ -24,12 +24,15 @@ const PredictionSchema = z
 			'aborted',
 		]),
 		model: z.string().optional(),
-		version: z.string().optional(),
+		// Null in the answer to starting an official model (flux-schnell), and
+		// "hidden" when it is read back.
+		version: z.string().nullable().optional(),
 		deployment: z.string().optional(),
 		input: JsonObjectSchema.optional(),
 		output: z.unknown().optional(),
 		error: z.string().nullable().optional(),
-		logs: z.string().optional(),
+		// Null in the answer to a cancel.
+		logs: z.string().nullable().optional(),
 		source: z.enum(['api', 'web']).optional(),
 		data_removed: z.boolean().optional(),
 		created_at: DateTimeSchema.optional(),
@@ -364,10 +367,11 @@ export const ReplicateEndpointOutputSchemas = {
 	accountGet: z
 		.object({
 			username: z.string(),
-			name: z.string().optional(),
+			// Replicate sends null for each of these an account hasn't set.
+			name: z.string().nullish(),
 			type: z.enum(['user', 'organization']),
-			avatar_url: z.string().optional(),
-			github_url: z.string().optional(),
+			avatar_url: z.string().nullish(),
+			github_url: z.string().nullish(),
 		})
 		.loose(),
 	collectionsList: PaginatedCollectionsSchema,

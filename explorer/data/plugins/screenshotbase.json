@@ -1,0 +1,377 @@
+{
+  "id": "screenshotbase",
+  "displayName": "Screenshotbase",
+  "description": "Check Screenshotbase quota, queue website captures and retrieve hosted results.",
+  "npmPackageName": "@corsair-dev/screenshotbase",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 6,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "design",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_secret"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.quota"
+    }
+  },
+  "api": [
+    {
+      "path": "screenshotbase.api.account.quota",
+      "shortPath": "account.quota",
+      "description": "Check monthly usage and remaining quota.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quotas",
+            "optional": false,
+            "type": "{ month: { total: number, used: number, remaining: number }, grace?: { total: number, used: number, remaining: number } }"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "{ name?: string | null, status?: string | null, free?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "screenshotbase.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "Find supported device IDs and viewport sizes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, viewport_width: number, viewport_height: number, device_scale_factor: number, mobile: boolean, has_touch: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "screenshotbase.api.jobs.createHosted",
+      "shortPath": "jobs.createHosted",
+      "description": "Spend quota to capture a public URL asynchronously and host the result publicly.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "png | jpg | webp | avif | pdf"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "viewport_device",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "full_page",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "queued | processing | completed | failed"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sandbox",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "quota",
+            "optional": false,
+            "type": "{ charged?: number, refunded?: number }"
+          },
+          {
+            "key": "links",
+            "optional": false,
+            "type": "{ self?: string, result?: string | null }"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ url?: string, content_type?: string, pdf_truncated?: pages | height, bytes?: number } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ status?: number, code?: string } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "screenshotbase.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Check job status, quota and result availability.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "queued | processing | completed | failed"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sandbox",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "quota",
+            "optional": false,
+            "type": "{ charged?: number, refunded?: number }"
+          },
+          {
+            "key": "links",
+            "optional": false,
+            "type": "{ self?: string, result?: string | null }"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ url?: string, content_type?: string, pdf_truncated?: pages | height, bytes?: number } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ status?: number, code?: string } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "screenshotbase.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List jobs newest first. Use the last job ID as the next before cursor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | processing | completed | failed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ job_id: string, status: queued | processing | completed | failed, format: string, sandbox: boolean, quota: { charged?: number, refunded?: number }, links: { self?: string, result?: string | null }, result?: { url?: string, content_type?: string, pdf_truncated?: pages | height, bytes?: number } | null, error?: { status?: number, code?: string } | null, created_at?: string, expires_at?: string | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "screenshotbase.api.jobs.result",
+      "shortPath": "jobs.result",
+      "description": "Retrieve public file metadata for a completed hosted JSON capture.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "height",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "bytes",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "png | jpg | webp | avif | pdf"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "screenshotbase.webhooks.screenshot.completed",
+      "shortPath": "screenshot.completed",
+      "description": "A screenshot finished rendering.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "screenshot.completed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ job_id: string, status: completed, sandbox?: boolean }"
+          }
+        ]
+      },
+      "usageExample": "screenshotbase({\n    webhookHooks: {\n        screenshot: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "screenshotbase.webhooks.screenshot.failed",
+      "shortPath": "screenshot.failed",
+      "description": "A screenshot failed to render.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "screenshot.failed"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ job_id: string, status: failed, sandbox?: boolean }"
+          }
+        ]
+      },
+      "usageExample": "screenshotbase({\n    webhookHooks: {\n        screenshot: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

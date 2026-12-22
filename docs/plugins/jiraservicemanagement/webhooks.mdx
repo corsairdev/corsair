@@ -1,0 +1,264 @@
+---
+title: "Jira Service Management webhooks"
+sidebarTitle: "Webhooks"
+description: "Jira Service Management incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Jira Service Management plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/jiraservicemanagement/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `issues`
+  - `created` (`issues.created`)
+  - `deleted` (`issues.deleted`)
+  - `updated` (`issues.updated`)
+
+## HTTP handler setup
+
+Use a dedicated endpoint for Jira Service Management. Set its subscription URL to `/api/webhook/jiraservicemanagement` on your server. Jira and Jira Service Management can send the same issue events, so give each its own URL and select the plugin from the route.
+
+Keep an existing shared endpoint on `processWebhook(corsair, headers, body, query)` so Corsair can dispatch deliveries to all configured plugins.
+
+```ts app/api/webhook/jiraservicemanagement/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook/jiraservicemanagement?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query, { plugin: 'jiraservicemanagement' });
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+### Multiple service desk accounts
+
+The tenant-only handler above assumes one account per tenant. With multiple accounts, configure a separate route and unique signing secret for each subscription. Enable `multiTenancy` and `multiAccount`. Replace the block from `const query` through `const result` in the handler above. Give each route its own pair of server environment variables by changing the `JSM_` prefix for each subscription. Set `JSM_ACCOUNT_ID` to the Corsair account row ID. Never accept an account or tenant override from the request.
+
+```ts
+const tenantId = process.env.JSM_TENANT_ID?.trim();
+const accountId = process.env.JSM_ACCOUNT_ID?.trim();
+if (!tenantId || !accountId) {
+    return Response.json({ success: false }, { status: 503 });
+}
+const body = await request.text();
+const result = await processWebhook(corsair, headers, body, { tenantId }, {
+    plugin: 'jiraservicemanagement', accountId, accountRequired: true,
+});
+```
+
+Keep the response handling above. If the account is disconnected, the handler refuses delivery instead of choosing another account.
+
+## Events
+
+## Issues
+
+### Created
+
+`issues.created`
+
+Receive a signed jira:issue_created event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookEvent` | `string` | Yes | — |
+| `timestamp` | `number` | No | — |
+| `issue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  id: string,
+  key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhookEvent: string,
+  timestamp?: number,
+  issue: {
+    id: string,
+    key: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jiraservicemanagement({
+    webhookHooks: {
+        issues: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`issues.deleted`
+
+Receive a signed jira:issue_deleted event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookEvent` | `string` | Yes | — |
+| `timestamp` | `number` | No | — |
+| `issue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  id: string,
+  key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhookEvent: string,
+  timestamp?: number,
+  issue: {
+    id: string,
+    key: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jiraservicemanagement({
+    webhookHooks: {
+        issues: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`issues.updated`
+
+Receive a signed jira:issue_updated event with resource identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookEvent` | `string` | Yes | — |
+| `timestamp` | `number` | No | — |
+| `issue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issue full type">
+
+```text
+{
+  id: string,
+  key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  webhookEvent: string,
+  timestamp?: number,
+  issue: {
+    id: string,
+    key: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+jiraservicemanagement({
+    webhookHooks: {
+        issues: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

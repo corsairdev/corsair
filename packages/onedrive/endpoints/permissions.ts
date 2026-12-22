@@ -36,11 +36,15 @@ export const getForItem: OnedriveEndpoints['permissionsGetForItem'] = async (
 	const url = buildItemUrl(item_id, drive_id, site_id, user_id, group_id);
 	const query: Record<string, string | undefined> = {};
 	if (select) query['$select'] = select;
-	if (if_none_match) query['if-none-match'] = if_none_match;
 
 	const result = await makeOnedriveRequest<
 		OnedriveEndpointOutputs['permissionsGetForItem']
-	>(`${url}/permissions`, ctx.key, { method: 'GET', query });
+	>(`${url}/permissions`, ctx.key, {
+		method: 'GET',
+		query,
+		// If-None-Match as a header, where Graph reads it.
+		...(if_none_match ? { headers: { 'If-None-Match': if_none_match } } : {}),
+	});
 
 	await logEventFromContext(
 		ctx,

@@ -1,0 +1,1717 @@
+{
+  "id": "tripo",
+  "displayName": "Tripo",
+  "description": "Generate, process and animate Tripo 3D models, take in files, and read asynchronous task status.",
+  "npmPackageName": "@corsair-dev/tripo",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 26,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_endpoint_id"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.listUsage"
+    }
+  },
+  "api": [
+    {
+      "path": "tripo.api.account.getBalance",
+      "shortPath": "account.getBalance",
+      "description": "Read available and frozen credits and the USD equivalents.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { balance?: number | null, frozen?: number | null, currency?: string | null, balance_amount?: string | null, frozen_amount?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.account.listUsage",
+      "shortPath": "account.listUsage",
+      "description": "Read recent task credit usage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null, type?: string | null, credits_consumed?: number | null, cost_amount?: string | null, currency?: string | null, created_at?: string | null, completed_at?: string | null, external_task_id?: string | null, metadata?: Record<string, string> | null, status?: string | null, model_version?: string | null | null }[] | null }"
+      }
+    },
+    {
+      "path": "tripo.api.account.listUsageHistory",
+      "shortPath": "account.listUsageHistory",
+      "description": "List successful billed tasks within a time window, with cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Window start, inclusive. RFC 3339 with a time zone offset, e.g. `2026-10-01T00:00:00Z` or `2026-10-01T08:00:00+08:00`."
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Window end, exclusive. Same format as start_time; must be later than start_time and at most 31 days after it."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor from the previous page. Keep start_time and end_time unchanged while paging; omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { items?: { task_id?: string | null, type?: string | null, credits_consumed?: number | null, cost_amount?: string | null, currency?: string | null, created_at?: string | null, completed_at?: string | null, external_task_id?: string | null, metadata?: Record<string, string> | null, status?: string | null, model_version?: string | null | null }[] | null, has_more?: boolean | null, next_cursor?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.animations.checkRig",
+      "shortPath": "animations.checkRig",
+      "description": "Check whether a model can be rigged and return the recommended rig type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.animations.retarget",
+      "shortPath": "animations.retarget",
+      "description": "Apply a preset animation to a rigged 3D model.The retargeting algorithm has been replaced in place with a faster, higher-quality version — there is no new version number and no request change is required. `bake_animation` has been removed upstream and never had any effect; it is still accepted but ignored.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "The task_id of a rigged model: the rigging task itself, or a later task run on the rigged model (for example texture, smart UV or segmentation). Whether the model still carries a usable skeleton is checked when the task runs; if it does not, the task fails."
+          },
+          {
+            "key": "animation",
+            "optional": true,
+            "type": "string",
+            "description": "Single preset animation identifier.**Mutually exclusive with `animations` — provide only one.**"
+          },
+          {
+            "key": "animations",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of multiple preset animation identifiers, up to 5. Sending more than 5 returns an error.**Mutually exclusive with `animation` — provide only one.**"
+          },
+          {
+            "key": "out_format",
+            "optional": true,
+            "type": "string",
+            "description": "Output format."
+          },
+          {
+            "key": "bake_animation",
+            "optional": true,
+            "type": "boolean",
+            "description": "**Deprecated and ignored.** Accepted for backwards compatibility only; new integrations should not send it."
+          },
+          {
+            "key": "export_with_geometry",
+            "optional": true,
+            "type": "boolean",
+            "description": "Export with geometry included."
+          },
+          {
+            "key": "animate_in_place",
+            "optional": true,
+            "type": "boolean",
+            "description": "Play animation in place without displacement."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.animations.rig",
+      "shortPath": "animations.rig",
+      "description": "Automatically add a skeleton rig to a 3D model. Run rig-check first to verify compatibility.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Rigging model version."
+          },
+          {
+            "key": "rig_type",
+            "optional": true,
+            "type": "string",
+            "description": "Rig type. Recommend calling `rig-check` first."
+          },
+          {
+            "key": "spec",
+            "optional": true,
+            "type": "string",
+            "description": "Rigging specification. Only takes effect when `rig_type` is `biped`."
+          },
+          {
+            "key": "out_format",
+            "optional": true,
+            "type": "string",
+            "description": "Output format."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload an image or model and return its reusable file token.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { file_token?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.generation.editMultiview",
+      "shortPath": "generation.editMultiview",
+      "description": "Edit existing multiview images. Apply consistent changes across all views.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "The task ID returned by a successful Image to Multiview task under the same authenticated client. Pass it verbatim and replace the example value below with a real returned `task_id`."
+          },
+          {
+            "key": "prompts",
+            "optional": false,
+            "type": "{ view: front | left | back | right, prompt: string }[]"
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.generation.imageToImage",
+      "shortPath": "generation.imageToImage",
+      "description": "Generate or edit an image from reference images. Supports editing, style transfer, and multi-image fusion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Image editing model."
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "string",
+            "description": "Primary reference image. Accepts a public URL, `file_token`, or `task_id`. When passing a `task_id`, the source task must be within the 7-day asset retention period (expired tasks return `400 / 2006`).**Choose exactly one** — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "inputs",
+            "optional": true,
+            "type": "string[]",
+            "description": "Multiple reference images. Each item accepts a public URL or `file_token` (`task_id` is supported only in single-image `input`, not in `inputs`)."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string",
+            "description": "Editing instruction. **Required when no template is specified.**"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "Output image size. Accepts semantic keywords (e.g. 2K / 4K) or explicit WxH pixels (e.g. 2048x2048). Supported values vary by model — see tabs below."
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "string",
+            "description": "Rendering quality tier. Only `chat_image_2`, `chat_image_2.5_flare` and `chat_image_2.5_sunburst` accept this parameter; passing it with any other model returns an error."
+          },
+          {
+            "key": "background",
+            "optional": true,
+            "type": "string",
+            "description": "Background handling. Only `chat_image_2.5_flare` and `chat_image_2.5_sunburst` support it — one of `auto`, `opaque` or `transparent`."
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "string",
+            "description": "Output aspect ratio. Default `1:1` when omitted (banana series only; filled by the gateway when both `size` and `aspect_ratio` are absent)."
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string",
+            "description": "Editing template. When set, `prompt` becomes optional."
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "string",
+            "description": "Output image format."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.generation.imageToModel",
+      "shortPath": "generation.imageToModel",
+      "description": "Generate a 3D model from an image. The system infers geometry and texture from the input. See also P Series.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Image source. The subject should be clearly visible with minimal occlusion. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "AI model version."
+          },
+          {
+            "key": "enable_image_autofix",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to automatically optimize the input image before generation. Used for AI completion and 3D quality enhancement. When enabled, the system will enhance low-resolution or low-quality images to improve 3D generation results. Default is false."
+          },
+          {
+            "key": "texture_alignment",
+            "optional": true,
+            "type": "string",
+            "description": "Texture alignment priority."
+          },
+          {
+            "key": "orientation",
+            "optional": true,
+            "type": "string",
+            "description": "Model orientation."
+          },
+          {
+            "key": "face_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum polycount for the output mesh."
+          },
+          {
+            "key": "texture",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to generate texture maps for the model. Set to false to get a bare geometry without any textures. Default is true."
+          },
+          {
+            "key": "pbr",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable PBR material maps (`base_color`, `metallic`, `roughness`, `normal`).When `pbr` is set to `true`, `texture` will be automatically forced to `true`."
+          },
+          {
+            "key": "texture_seed",
+            "optional": true,
+            "type": "number",
+            "description": "Random seed for texture generation. Using the same seed will produce identical textures. If not set, a random seed will be used each time. To get a model with different textures but the same geometry, keep model_seed unchanged and vary texture_seed."
+          },
+          {
+            "key": "texture_quality",
+            "optional": true,
+            "type": "string",
+            "description": "Texture quality level."
+          },
+          {
+            "key": "texture_version",
+            "optional": true,
+            "type": "string",
+            "description": "Pins the texture model independently of the geometry `model`."
+          },
+          {
+            "key": "delight",
+            "optional": true,
+            "type": "boolean",
+            "description": "Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins."
+          },
+          {
+            "key": "geometry_quality",
+            "optional": true,
+            "type": "string",
+            "description": "Geometry quality level."
+          },
+          {
+            "key": "auto_size",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to automatically scale the generated model to real-world dimensions. When enabled, the model size will be in meters, suitable for AR/VR or game engine scenes. Default is false."
+          },
+          {
+            "key": "quad",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to output a quad mesh (four-sided polygons) instead of triangles. If `face_limit` is not set, the default face count will be 10,000.Enabling `quad` will force the output format to `FBX`."
+          },
+          {
+            "key": "smart_low_poly",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to generate a low-poly model with hand-crafted, clean topology style. Best suited for simple, non-complex inputs. Complex models may occasionally fail. Default is false."
+          },
+          {
+            "key": "generate_parts",
+            "optional": true,
+            "type": "boolean",
+            "description": "Generate editable segmented parts.Not compatible with `texture`, `pbr`, `quad`, or `smart_low_poly`:"
+          },
+          {
+            "key": "compress",
+            "optional": true,
+            "type": "string",
+            "description": "Compression type."
+          },
+          {
+            "key": "export_orientation",
+            "optional": true,
+            "type": "string",
+            "description": "Export orientation (forward axis)."
+          },
+          {
+            "key": "model_seed",
+            "optional": true,
+            "type": "number",
+            "description": "Random seed for geometry generation. Using the same seed with the same input will produce an identical 3D mesh. If not set, a random seed is used each time."
+          },
+          {
+            "key": "export_uv",
+            "optional": true,
+            "type": "boolean",
+            "description": "Controls UV unwrapping during generation. Set `false` for faster generation and smaller file size. UV unwrapping will be handled during texturing."
+          },
+          {
+            "key": "upscale",
+            "optional": true,
+            "type": "boolean",
+            "description": "Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.generation.imageToMultiview",
+      "shortPath": "generation.imageToMultiview",
+      "description": "Generate multiview images from a single image. Useful as preprocessing for multiview-to-model, or for turntable previews.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Source image for multiview generation. Accepts `task_id`, `file_token`, or URL:**Choose exactly one** — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.generation.imageToSplat",
+      "shortPath": "generation.imageToSplat",
+      "description": "Generate a 3D Gaussian Splat (.splat) from a single image. Gaussian Splatting is a modern 3D representation well-suited for high-quality real-time rendering and photorealistic scene reconstruction. The output .splat file can be loaded by mainstream Gaussian Splat viewers and renderers. Choose this endpoint for real-time rendering or photorealistic capture; use Image to 3D Model when you need a mesh, textures, or an editable asset. Fixed cost: 30 credits per generation. Typical generation time is around 4 minutes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Source image for Gaussian Splat generation. Accepts `task_id`, `file_token`, or URL:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "model_seed",
+            "optional": true,
+            "type": "number",
+            "description": "Random seed for Gaussian Splat generation. Using the same seed with the same input produces an identical .splat result. If not set, a random seed is used each time."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.generation.multiviewToModel",
+      "shortPath": "generation.multiviewToModel",
+      "description": "Generate a 3D model from multiview images. Multiple angles improve geometry accuracy and texture coverage. See also P Series.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputs",
+            "optional": false,
+            "type": "{}[] | string[]",
+            "description": "**Three formats — use exactly one, do not mix.**"
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "AI model version."
+          },
+          {
+            "key": "texture_alignment",
+            "optional": true,
+            "type": "string",
+            "description": "Texture alignment priority."
+          },
+          {
+            "key": "orientation",
+            "optional": true,
+            "type": "string",
+            "description": "Model orientation."
+          },
+          {
+            "key": "face_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum polycount for the output mesh."
+          },
+          {
+            "key": "texture",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to generate texture maps for the model. Set to false to get a bare geometry without any textures. Default is true."
+          },
+          {
+            "key": "pbr",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable PBR material maps (`base_color`, `metallic`, `roughness`, `normal`).When `pbr` is set to `true`, `texture` will be automatically forced to `true`."
+          },
+          {
+            "key": "texture_seed",
+            "optional": true,
+            "type": "number",
+            "description": "Random seed for texture generation. Using the same seed will produce identical textures. If not set, a random seed will be used each time. To get a model with different textures but the same geometry, keep model_seed unchanged and vary texture_seed."
+          },
+          {
+            "key": "texture_quality",
+            "optional": true,
+            "type": "string",
+            "description": "Texture quality level."
+          },
+          {
+            "key": "texture_version",
+            "optional": true,
+            "type": "string",
+            "description": "Pins the texture model independently of the geometry `model`."
+          },
+          {
+            "key": "delight",
+            "optional": true,
+            "type": "boolean",
+            "description": "Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins."
+          },
+          {
+            "key": "geometry_quality",
+            "optional": true,
+            "type": "string",
+            "description": "Geometry quality level."
+          },
+          {
+            "key": "auto_size",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to automatically scale the generated model to real-world dimensions. When enabled, the model size will be in meters, suitable for AR/VR or game engine scenes. Default is false."
+          },
+          {
+            "key": "quad",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to output a quad mesh (four-sided polygons) instead of triangles. If `face_limit` is not set, the default face count will be 10,000.Enabling `quad` will force the output format to `FBX`."
+          },
+          {
+            "key": "smart_low_poly",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to generate a low-poly model with hand-crafted, clean topology style. Best suited for simple, non-complex inputs. Complex models may occasionally fail. Default is false."
+          },
+          {
+            "key": "generate_parts",
+            "optional": true,
+            "type": "boolean",
+            "description": "Generate editable segmented parts.Not compatible with `texture`, `pbr`, `quad`, or `smart_low_poly`:"
+          },
+          {
+            "key": "compress",
+            "optional": true,
+            "type": "string",
+            "description": "Compression type."
+          },
+          {
+            "key": "export_orientation",
+            "optional": true,
+            "type": "string",
+            "description": "Export orientation (forward axis)."
+          },
+          {
+            "key": "model_seed",
+            "optional": true,
+            "type": "number",
+            "description": "Random seed for geometry generation. Using the same seed with the same input will produce an identical 3D mesh. If not set, a random seed is used each time."
+          },
+          {
+            "key": "export_uv",
+            "optional": true,
+            "type": "boolean",
+            "description": "Controls UV unwrapping during generation. Set `false` for faster generation and smaller file size. UV unwrapping will be handled during texturing."
+          },
+          {
+            "key": "upscale",
+            "optional": true,
+            "type": "boolean",
+            "description": "Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.generation.textToImage",
+      "shortPath": "generation.textToImage",
+      "description": "Generate an image from a text prompt. Does not accept reference images — use image-to-image for that.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Image generation model. Available models:"
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "Text prompt for image generation. Supports Chinese and English."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "Output image size. Accepts semantic keywords (e.g. 2K / 4K) or explicit WxH pixels (e.g. 2048x2048). Supported values vary by model — see tabs below."
+          },
+          {
+            "key": "quality",
+            "optional": true,
+            "type": "string",
+            "description": "Rendering quality tier. Only `chat_image_2`, `chat_image_2.5_flare` and `chat_image_2.5_sunburst` accept this parameter; passing it with any other model returns an error."
+          },
+          {
+            "key": "background",
+            "optional": true,
+            "type": "string",
+            "description": "Background handling. Only `chat_image_2.5_flare` and `chat_image_2.5_sunburst` support it — one of `auto`, `opaque` or `transparent`."
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "string",
+            "description": "Output aspect ratio. Default `1:1` when omitted (banana series only; filled by the gateway when both `size` and `aspect_ratio` are absent)."
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "string",
+            "description": "Output image format."
+          },
+          {
+            "key": "watermark",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add an AI-generated content watermark. Only effective for the seedream series; the banana series always embeds a non-removable invisible watermark, and the chat_image series has no watermark control."
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string",
+            "description": "Generation template."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.generation.textToModel",
+      "shortPath": "generation.textToModel",
+      "description": "Generate a 3D model from a text prompt. Produces geometry, optional textures, and optional PBR material maps. See also P Series.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "Text prompt, up to 1024 characters. Describe shape, material, style, and scale."
+          },
+          {
+            "key": "model",
+            "optional": false,
+            "type": "string",
+            "description": "AI model version."
+          },
+          {
+            "key": "negative_prompt",
+            "optional": true,
+            "type": "string",
+            "description": "Negative prompt, up to 255 characters. Describe what you do NOT want in the generated model. For example: \"blurry, low quality, broken mesh\"."
+          },
+          {
+            "key": "model_seed",
+            "optional": true,
+            "type": "number",
+            "description": "Random seed for geometry generation. Using the same seed with the same input will produce an identical 3D mesh. If not set, a random seed is used each time."
+          },
+          {
+            "key": "image_seed",
+            "optional": true,
+            "type": "number",
+            "description": "Random seed for the internal text-to-image stage. Controls the reference image generated from your text prompt before 3D conversion. If not set, a random seed is used each time."
+          },
+          {
+            "key": "face_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum polycount for the output mesh."
+          },
+          {
+            "key": "texture",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to generate texture maps for the model. Set to false to get a bare geometry without any textures. Default is true."
+          },
+          {
+            "key": "pbr",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable PBR material maps (`base_color`, `metallic`, `roughness`, `normal`).When `pbr` is set to `true`, `texture` will be automatically forced to `true`."
+          },
+          {
+            "key": "texture_seed",
+            "optional": true,
+            "type": "number",
+            "description": "Random seed for texture generation. Using the same seed will produce identical textures. If not set, a random seed will be used each time. To get a model with different textures but the same geometry, keep model_seed unchanged and vary texture_seed."
+          },
+          {
+            "key": "texture_quality",
+            "optional": true,
+            "type": "string",
+            "description": "Texture quality level."
+          },
+          {
+            "key": "texture_version",
+            "optional": true,
+            "type": "string",
+            "description": "Pins the texture model independently of the geometry `model`."
+          },
+          {
+            "key": "delight",
+            "optional": true,
+            "type": "boolean",
+            "description": "Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins."
+          },
+          {
+            "key": "geometry_quality",
+            "optional": true,
+            "type": "string",
+            "description": "Geometry quality level."
+          },
+          {
+            "key": "auto_size",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to automatically scale the generated model to real-world dimensions. When enabled, the model size will be in meters, suitable for AR/VR or game engine scenes. Default is false."
+          },
+          {
+            "key": "quad",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to output a quad mesh (four-sided polygons) instead of triangles. If `face_limit` is not set, the default face count will be 10,000.Enabling `quad` will force the output format to `FBX`."
+          },
+          {
+            "key": "smart_low_poly",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to generate a low-poly model with hand-crafted, clean topology style. Best suited for simple, non-complex inputs. Complex models may occasionally fail. Default is false."
+          },
+          {
+            "key": "generate_parts",
+            "optional": true,
+            "type": "boolean",
+            "description": "Generate editable segmented parts.Not compatible with `texture`, `pbr`, `quad`, or `smart_low_poly`:"
+          },
+          {
+            "key": "compress",
+            "optional": true,
+            "type": "string",
+            "description": "Compression type."
+          },
+          {
+            "key": "export_orientation",
+            "optional": true,
+            "type": "string",
+            "description": "Export orientation (forward axis)."
+          },
+          {
+            "key": "export_uv",
+            "optional": true,
+            "type": "boolean",
+            "description": "Controls UV unwrapping during generation. Set `false` for faster generation and smaller file size. UV unwrapping will be handled during texturing."
+          },
+          {
+            "key": "upscale",
+            "optional": true,
+            "type": "boolean",
+            "description": "Upscales a low-resolution input before generation. Only `model=v3.5-20261108` accepts `true`; any other model returns `400 / 1004`."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.mesh.complete",
+      "shortPath": "mesh.complete",
+      "description": "Complete segmented mesh parts and repair missing regions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "The task_id returned by a `mesh/segment` task."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Completion model version."
+          },
+          {
+            "key": "part_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of part names to complete, taken from the node names in the mesh/segment output (e.g. tripo_part_0). If omitted, all parts are completed."
+          },
+          {
+            "key": "completion_mode",
+            "optional": true,
+            "type": "string",
+            "description": "Completion mode."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.mesh.decimate",
+      "shortPath": "mesh.decimate",
+      "description": "Reduce model polycount with three algorithm tiers. Use model=v3.0 for the newest retopology, which can also unwrap UVs in the same task (smart_uv); model=v2.0 (default) for smart highpoly-to-lowpoly retopology with clean topology preservation; or model=v1.0 for basic decimation.`smart_uv` does **not** produce a UV atlas preview. If you need that image, use Smart UV instead — it is a separate task type.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Retopology algorithm version."
+          },
+          {
+            "key": "face_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Target polycount."
+          },
+          {
+            "key": "quad",
+            "optional": true,
+            "type": "boolean",
+            "description": "Output a quad mesh. Supported by v3.0, v2.0 and v1.0. On v3.0 a quad mesh is billed at 40 credits instead of 35."
+          },
+          {
+            "key": "smart_uv",
+            "optional": true,
+            "type": "boolean",
+            "description": "Unwrap UVs as part of retopology. **Only valid with `model=v3.0`** — passing it on v1.0 or v2.0 returns `400` with error code `1004` rather than being silently ignored. Does not change the price."
+          },
+          {
+            "key": "bake",
+            "optional": true,
+            "type": "boolean",
+            "description": "- **Note:** v1.0 does not support this parameter."
+          },
+          {
+            "key": "part_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "- **Note:** v1.0 does not support this parameter."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.mesh.fixForPrint",
+      "shortPath": "mesh.fixForPrint",
+      "description": "Check whether a 3D model is printable (watertightness, non-manifold geometry, and ratio of walls thinner than 1 mm), and optionally repair the mesh geometry automatically (type: autofix_3d_printer).Pricing- **Check only (autofix_3d_printer omitted or false):** **Free** (no precharge, no billing transaction).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Model source, accepting one of three formats:**Choose one** of the following formats. When a `file_token` or `URL` is provided, the server synchronously imports the model before running print check/repair (no extra credit cost, though request latency increases)."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Processing model version; only `default` is supported. Any other value returns `400 / 1004`."
+          },
+          {
+            "key": "autofix_3d_printer",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to run automatic geometry repair. `false` runs printability check only (free). `true` runs geometry repair (precharges 10 credits, confirmed only if a repaired model file is produced; refunded in full otherwise)."
+          },
+          {
+            "key": "max_size_3d_printer",
+            "optional": false,
+            "type": "number",
+            "description": "Target longest edge of the model in millimeters (mm). Used only to evaluate walls thinner than `1 mm` at scale; does **not** rescale the returned mesh."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.mesh.segment",
+      "shortPath": "mesh.segment",
+      "description": "Perform semantic segmentation on a 3D model and automatically split it into semantic parts using `v2.0-20260430` (default). Legacy `v1.0-20250506` was retired on December 1, 2026 and returns HTTP 400 (`code=2015`).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Segmentation model version."
+          },
+          {
+            "key": "segmentation_granularity",
+            "optional": true,
+            "type": "string",
+            "description": "Segmentation granularity."
+          },
+          {
+            "key": "split_by_connectivity",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to split by connected components."
+          },
+          {
+            "key": "ref_image",
+            "optional": true,
+            "type": "string",
+            "description": "Optional reference image for semantic analysis. Accepts `file_token` (from file upload), a public URL, or the `session_id` of a Conversational Segmentation Mask session that ended with `success` (the kept mask version is used; a session that did not end with `success` returns `400 / 2007`).When `ref_image` is provided, `segmentation_granularity` and `split_by_connectivity` are **ignored**."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.mesh.smartSegment",
+      "shortPath": "mesh.smartSegment",
+      "description": "End-to-end smart segmentation pipeline. Submit via `task_id`, `file_token`, or URL. Supports `seg_type=image` and `seg_type=model` (GLB only). Differs from Mesh Segmentation: SmartSegment includes auto modeling; `/v3/mesh/segment` only segments an existing model.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seg_type",
+            "optional": false,
+            "type": "image | model",
+            "description": "Segmentation pipeline type."
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Input source. Accepts the `task_id` of a successful task created with the same API key, a `file_token` (from File Upload or Presign Upload), or a public URL. When passing a `task_id`, the source task must be within the 7-day asset retention period.For `seg_type=model`, the file **must be GLB**."
+          },
+          {
+            "key": "granularity",
+            "optional": true,
+            "type": "string",
+            "description": "Segmentation granularity."
+          },
+          {
+            "key": "hint",
+            "optional": true,
+            "type": "string",
+            "description": "Optional hint text to help identify parts that should be segmented."
+          },
+          {
+            "key": "transform",
+            "optional": true,
+            "type": "number[]",
+            "description": "**Required when **`seg_type=model`. Column-major 4×4 transform matrix (16 floats). Identity example: `[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]`"
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.mesh.unwrapUv",
+      "shortPath": "mesh.unwrapUv",
+      "description": "Re-unwrap a 3D model's UVs and remap the existing textures, rigging and animation onto the new layout. Besides the model, the result also carries a UV atlas preview image.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Smart UV model version. Only `default` is supported."
+          },
+          {
+            "key": "bake",
+            "optional": true,
+            "type": "boolean",
+            "description": "Bake the existing textures onto the new UV layout. Set to false to skip texture baking and return geometry with UVs only."
+          },
+          {
+            "key": "export_orientation",
+            "optional": true,
+            "type": "string",
+            "description": "Exported model facing. One of `+x`, `-x`, `+y`, `-y`."
+          },
+          {
+            "key": "compress",
+            "optional": true,
+            "type": "string",
+            "description": "Compression type."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.models.convert",
+      "shortPath": "models.convert",
+      "description": "Convert a 3D model to another format with optional mesh processing, texture baking, and export settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "string",
+            "description": "Target export format."
+          },
+          {
+            "key": "quad",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to output a quad mesh (four-sided polygons) instead of triangles. If `face_limit` is not set, the default face count will be 10,000.Enabling `quad` will force the output format to `FBX`."
+          },
+          {
+            "key": "force_symmetry",
+            "optional": true,
+            "type": "boolean",
+            "description": "Force symmetry. Only valid when quad is true."
+          },
+          {
+            "key": "face_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum polycount for the output mesh. If omitted, the original face count is preserved."
+          },
+          {
+            "key": "flatten_bottom",
+            "optional": true,
+            "type": "boolean",
+            "description": "Flatten the bottom of the model."
+          },
+          {
+            "key": "flatten_bottom_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "Flattening depth threshold."
+          },
+          {
+            "key": "texture_size",
+            "optional": true,
+            "type": "number",
+            "description": "Diffuse texture size in pixels."
+          },
+          {
+            "key": "texture_format",
+            "optional": true,
+            "type": "string",
+            "description": "Texture image format."
+          },
+          {
+            "key": "bake",
+            "optional": true,
+            "type": "boolean",
+            "description": "Bake advanced materials into base textures."
+          },
+          {
+            "key": "pack_uv",
+            "optional": true,
+            "type": "boolean",
+            "description": "Pack all UVs into a unified layout."
+          },
+          {
+            "key": "export_vertex_colors",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include vertex colors. **Only valid for `OBJ` and `GLTF`.**"
+          },
+          {
+            "key": "pivot_to_center_bottom",
+            "optional": true,
+            "type": "boolean",
+            "description": "Move the pivot to the bottom center."
+          },
+          {
+            "key": "scale_mode",
+            "optional": true,
+            "type": "string",
+            "description": "How to scale the exported model. Must be sent together with `scale_value`, and cannot be combined with `scale_factor`."
+          },
+          {
+            "key": "scale_value",
+            "optional": true,
+            "type": "number",
+            "description": "Value for `scale_mode`. With `factor` it is a multiplier; with `height` or `longest_side` it is the target size **in meters** (for 100 mm, send `0.1`). Must be a JSON number greater than 0; a numeric string such as `\"0.2\"` is rejected."
+          },
+          {
+            "key": "scale_factor",
+            "optional": true,
+            "type": "number",
+            "description": "Legacy scale factor for the exported model, equivalent to `scale_mode` = `factor`. Cannot be combined with `scale_mode` / `scale_value`. Prefer `scale_mode` + `scale_value`, which also support a target height or longest side in meters. A value other than 1 is billed as Advanced Convert."
+          },
+          {
+            "key": "with_animation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include skeleton and animation data."
+          },
+          {
+            "key": "animate_in_place",
+            "optional": true,
+            "type": "boolean",
+            "description": "In-place animation (no root displacement)."
+          },
+          {
+            "key": "part_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of parts to export, from mesh/segment data."
+          },
+          {
+            "key": "export_orientation",
+            "optional": true,
+            "type": "string",
+            "description": "Export orientation (forward axis)."
+          },
+          {
+            "key": "fbx_preset",
+            "optional": true,
+            "type": "string",
+            "description": "FBX compatibility preset."
+          },
+          {
+            "key": "texture_packaging",
+            "optional": true,
+            "type": "string",
+            "description": "How FBX textures are delivered. Only for `format=FBX`; other formats return `400`."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.models.import",
+      "shortPath": "models.import",
+      "description": "Import an external 3D model file into the Tripo platform for downstream processing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Model file source. Accepts `file_token` (prefix `file_`, not subject to the 7-day asset retention period for generated task outputs) or a public URL. Passing a `task_id` is not supported and returns `400` (`code=1004`) — pass `task_id` directly to the target post-processing endpoint instead."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.models.texture",
+      "shortPath": "models.texture",
+      "description": "Regenerate texture maps for an existing model.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string",
+            "description": "Model source. Accepts task_id, file_token, or URL. Accepts the following input types:**Choose exactly one** of the following — do not pass multiple types simultaneously."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Texture model version."
+          },
+          {
+            "key": "texture_prompt",
+            "optional": true,
+            "type": "{ text: string, style_image?: { url: string } | { file_token: string } } | { image: string | { url: string } | { file_token: string } } | { images: ({ front: string | { url: string } | { file_token: string } | { object: { bucket: string, key: string } } } | { left: string | { url: string } | { file_token: string } | { object: { bucket: string, key: string } } } | { back: string | { url: string } | { file_token: string } | { object: { bucket: string, key: string } } } | { right: string | { url: string } | { file_token: string } | { object: { bucket: string, key: string } } })[] | (string | null)[] }",
+            "description": "Texture guidance. Required for an uploaded file token or public model URL. Supply exactly one of text, image, or images. Text can include a style image. Multi-angle references require the front view and at least one other view."
+          },
+          {
+            "key": "pbr",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable PBR material generation."
+          },
+          {
+            "key": "texture_seed",
+            "optional": true,
+            "type": "number",
+            "description": "Random seed for texture generation. Using the same seed will produce identical textures. If not set, a random seed will be used each time. To get a model with different textures but the same geometry, keep model_seed unchanged and vary texture_seed."
+          },
+          {
+            "key": "texture_alignment",
+            "optional": true,
+            "type": "string",
+            "description": "Texture alignment priority."
+          },
+          {
+            "key": "texture_quality",
+            "optional": true,
+            "type": "string",
+            "description": "Texture quality level."
+          },
+          {
+            "key": "part_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of part names from a previous mesh segmentation task. If omitted, all parts are textured."
+          },
+          {
+            "key": "compress",
+            "optional": true,
+            "type": "string",
+            "description": "Compression type."
+          },
+          {
+            "key": "bake",
+            "optional": true,
+            "type": "boolean",
+            "description": "Bake advanced material effects into base textures for broader compatibility."
+          },
+          {
+            "key": "delight",
+            "optional": true,
+            "type": "boolean",
+            "description": "Removes baked-in lighting from the reference image before texturing. Set `false` to keep the original shading. Only the `v3.5-20260815` texture model reads this; older texture versions ignore it. When the texture version is omitted or is `v3.0-20250812` (both run as v3.5), the default is `false`. When you explicitly set `v3.5-20260815` and omit `delight`, the texture model defaults to `true`. An explicit value always wins."
+          },
+          {
+            "key": "external_task_id",
+            "optional": true,
+            "type": "string",
+            "description": "A caller-defined task reference."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Up to 16 tag values. Keys use lowercase letters, digits, and underscores. Keep personal information out of tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Read one asynchronous task’s status, billing and any available assets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { task_id?: string | null, type?: string | null, status?: string | null, progress?: number | null, error_code?: number | null, error_message?: string | null, output?: { model_url?: string | null, rendered_image_url?: string | null, image_url?: string | null, splat_url?: string | null, mask_url?: string | null, riggable?: boolean | null, rig_type?: string | null, normalize_scale?: number | null, normalize_translation?: number[] | null } | null, credits_consumed?: number | null, cost_amount?: string | null, currency?: string | null, files_expired?: boolean | null, files_expire_at?: string | null, created_at?: string | null, completed_at?: string | null, external_task_id?: string | null, metadata?: Record<string, string> | null } | null }"
+      }
+    },
+    {
+      "path": "tripo.api.tasks.getMany",
+      "shortPath": "tasks.getMany",
+      "description": "Read up to 100 asynchronous tasks and see any missing IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, body?: any } | { code?: number | null, data?: { tasks?: Record<string, { task_id?: string | null, type?: string | null, status?: string | null, progress?: number | null, error_code?: number | null, error_message?: string | null, output?: { model_url?: string | null, rendered_image_url?: string | null, image_url?: string | null, splat_url?: string | null, mask_url?: string | null, riggable?: boolean | null, rig_type?: string | null, normalize_scale?: number | null, normalize_translation?: number[] | null } | null, credits_consumed?: number | null, cost_amount?: string | null, currency?: string | null, files_expired?: boolean | null, files_expire_at?: string | null, created_at?: string | null, completed_at?: string | null, external_task_id?: string | null, metadata?: Record<string, string> | null }> | null, missed?: string[] | null | null } | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "tripo.webhooks.balance.low",
+      "shortPath": "balance.low",
+      "description": "Receive a signed low-credit alert.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ id: string, created_at: string, type: task.completed, data: { task_id: string, type: string, status: string, external_task_id?: string, metadata?: Record<string, string>, credits_consumed?: number, cost_amount?: string, currency?: string } } | { id: string, created_at: string, type: task.failed, data: { task_id: string, type: string, status: string, external_task_id?: string, metadata?: Record<string, string>, credits_consumed?: number, cost_amount?: string, currency?: string } } | { id: string, created_at: string, type: balance.low, data: { balance: number, threshold: number } }"
+      },
+      "usageExample": "tripo({\n    webhookHooks: {\n        balance: {\n            low: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tripo.webhooks.tasks.completed",
+      "shortPath": "tasks.completed",
+      "description": "Receive a signed task completion.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ id: string, created_at: string, type: task.completed, data: { task_id: string, type: string, status: string, external_task_id?: string, metadata?: Record<string, string>, credits_consumed?: number, cost_amount?: string, currency?: string } } | { id: string, created_at: string, type: task.failed, data: { task_id: string, type: string, status: string, external_task_id?: string, metadata?: Record<string, string>, credits_consumed?: number, cost_amount?: string, currency?: string } } | { id: string, created_at: string, type: balance.low, data: { balance: number, threshold: number } }"
+      },
+      "usageExample": "tripo({\n    webhookHooks: {\n        tasks: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "tripo.webhooks.tasks.failed",
+      "shortPath": "tasks.failed",
+      "description": "Receive a signed task failure or cancellation.",
+      "payload": {
+        "kind": "inline",
+        "type": "{ id: string, created_at: string, type: task.completed, data: { task_id: string, type: string, status: string, external_task_id?: string, metadata?: Record<string, string>, credits_consumed?: number, cost_amount?: string, currency?: string } } | { id: string, created_at: string, type: task.failed, data: { task_id: string, type: string, status: string, external_task_id?: string, metadata?: Record<string, string>, credits_consumed?: number, cost_amount?: string, currency?: string } } | { id: string, created_at: string, type: balance.low, data: { balance: number, threshold: number } }"
+      },
+      "usageExample": "tripo({\n    webhookHooks: {\n        tasks: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

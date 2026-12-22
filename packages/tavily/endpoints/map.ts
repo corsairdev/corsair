@@ -1,12 +1,12 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeTavilyRequest } from '../client';
+import { makeTavilyRequest, withUsage } from '../client';
 import type { TavilyEndpoints } from '../index';
 import type { TavilyMapResponse } from './types';
 
 export const map: TavilyEndpoints['map'] = async (ctx, input) => {
 	const response = await makeTavilyRequest<TavilyMapResponse>('map', ctx.key, {
 		method: 'POST',
-		body: input,
+		body: withUsage(ctx.options.authType, input),
 	});
 
 	for (const url of response.results) {

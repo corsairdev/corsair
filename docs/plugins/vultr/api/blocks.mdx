@@ -1,0 +1,654 @@
+---
+title: "Vultr API: Blocks"
+sidebarTitle: "Blocks"
+description: "Vultr API reference for Blocks: 13 `vultr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vultr API reference](/plugins/vultr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attach
+
+`blocks.attach`
+
+Attach Block Storage to Instance `instance_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.blocks.attach({
+	'block-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { instance_id: '01234567-89ab-4cde-8123-456789abcdef' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  instance_id: string | number,
+  live?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`blocks.create`
+
+Create billable block storage. HTTP 202 means accepted, not finished. Check blocks.get for the resulting state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.blocks.create({
+	body: { region: 'fr-par-1', size_gb: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  region: string,
+  size_gb: number,
+  label?: string,
+  block_type?: string,
+  snapshot_id?: string | number,
+  bootable?: boolean,
+  boot_plan?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="block full type">
+
+```text
+{
+  id?: string | number | null,
+  date_created?: string | null,
+  cost?: number | string | null,
+  pending_charges?: number | string | null,
+  status?: string | null,
+  size_gb?: number | string | null,
+  region?: string | null,
+  attached_to_instance?: string | null,
+  attached_to_instance_ip?: string | null,
+  attached_to_instance_label?: string | null,
+  attached_to_instance_as_bd?: boolean | null,
+  label?: string | null,
+  mount_id?: string | number | null,
+  block_type?: string | null,
+  os_id?: string | number | null,
+  snapshot_id?: string | number | null,
+  bootable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSnapshot
+
+`blocks.createSnapshot`
+
+Create a billable copy of the block storage volume.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.blocks.createSnapshot({
+	body: { block_id: '01234567-89ab-4cde-8123-456789abcdef', description: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block_id: string | number,
+  description: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  block: {
+    id?: string | number | null,
+    block_id?: string | number | null,
+    description?: string | null,
+    state?: string | null,
+    added_at?: string | null,
+    updated_at?: string | null,
+    size?: number | string | null,
+    next_invoice_date?: string | null,
+    next_invoice_price?: string | null,
+    region?: string | null,
+    block_type?: string | null
+  }
+} | {
+  id: string | number,
+  block_id?: string | number | null,
+  description?: string | null,
+  state?: string | null,
+  added_at?: string | null,
+  updated_at?: string | null,
+  size?: number | string | null,
+  next_invoice_date?: string | null,
+  next_invoice_price?: string | null,
+  region?: string | null,
+  block_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`blocks.delete`
+
+Delete the block storage volume and all data permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.blocks.delete({ 'block-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteSnapshot
+
+`blocks.deleteSnapshot`
+
+Delete Block Storage Snapshot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.blocks.deleteSnapshot({ 'snapshot-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## detach
+
+`blocks.detach`
+
+Detach Block Storage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.blocks.detach({
+	'block-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block-id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  live?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`blocks.get`
+
+Get information for Block Storage.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.blocks.get({ 'block-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="block full type">
+
+```text
+{
+  id?: string | number | null,
+  date_created?: string | null,
+  cost?: number | string | null,
+  pending_charges?: number | string | null,
+  status?: string | null,
+  size_gb?: number | string | null,
+  region?: string | null,
+  attached_to_instance?: string | null,
+  attached_to_instance_ip?: string | null,
+  attached_to_instance_label?: string | null,
+  attached_to_instance_as_bd?: boolean | null,
+  label?: string | null,
+  mount_id?: string | number | null,
+  block_type?: string | null,
+  os_id?: string | number | null,
+  snapshot_id?: string | number | null,
+  bootable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCloneStatus
+
+`blocks.getCloneStatus`
+
+Get the state of a block storage clone job, including the volumes it created.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.blocks.getCloneStatus({ 'clone-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clone-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `state` | `string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `size_gb` | `number \| string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `keep_snapshot` | `boolean \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_updated` | `string \| null` | No | — |
+| `blocks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  region?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSnapshot
+
+`blocks.getSnapshot`
+
+Get information about a Block Storage Snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.blocks.getSnapshot({ 'snapshot-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  snapshot: {
+    id?: string | number | null,
+    block_id?: string | number | null,
+    description?: string | null,
+    state?: string | null,
+    added_at?: string | null,
+    updated_at?: string | null,
+    size?: number | string | null,
+    next_invoice_date?: string | null,
+    next_invoice_price?: string | null,
+    region?: string | null,
+    block_type?: string | null
+  }
+} | {
+  id: string | number,
+  block_id?: string | number | null,
+  description?: string | null,
+  state?: string | null,
+  added_at?: string | null,
+  updated_at?: string | null,
+  size?: number | string | null,
+  next_invoice_date?: string | null,
+  next_invoice_price?: string | null,
+  region?: string | null,
+  block_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`blocks.list`
+
+List all Block Storage in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.blocks.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `instance-id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocks` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  region?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSnapshots
+
+`blocks.listSnapshots`
+
+List all Block Storage Snapshots in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.blocks.listSnapshots({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | null,
+  region?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`blocks.update`
+
+Edit block storage. Increasing size raises charges and cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.blocks.update({
+	'block-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block-id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label?: string,
+  size_gb?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateSnapshot
+
+`blocks.updateSnapshot`
+
+Update information for Block Storage Snapshot.
+
+**Risk:** `write`
+
+```ts
+await corsair.vultr.api.blocks.updateSnapshot({
+	'snapshot-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot-id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

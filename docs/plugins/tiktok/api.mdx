@@ -1,0 +1,670 @@
+---
+title: "TikTok API reference"
+sidebarTitle: "API"
+description: "API reference for the TikTok plugin in Corsair: every `tiktok.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Creator Info
+
+### get
+
+`creatorInfo.get`
+
+Reads what the connected creator can post right now: nickname, username and avatar, the privacy levels they may choose (a post's `privacy_level` must be one of them), whether comments, Duets and Stitches are off, and the longest video they can post. Apps must read it to show these options before a post. 20 calls a minute per user. Needs video.publish.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktok.api.creatorInfo.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Every response carries this; any code other than `ok` means the request did not succeed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  creator_avatar_url?: string | null,
+  creator_username?: string | null,
+  creator_nickname?: string | null,
+  privacy_level_options?: string[] | null,
+  comment_disabled?: boolean | null,
+  duet_disabled?: boolean | null,
+  stitch_disabled?: boolean | null,
+  max_video_post_duration_sec?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  log_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Photos
+
+### post
+
+`photos.post`
+
+Posts up to 35 photos (`photo_images`, public URLs on a verified prefix) as one photo post: `post_mode` DIRECT_POST publishes it with a title, description and privacy level (video.publish), MEDIA_UPLOAD sends it to the user's inbox to finish in TikTok (video.upload). 6 calls a minute per user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktok.api.photos.post({
+	media_type: 'PHOTO',
+	post_mode: 'DIRECT_POST',
+	post_info: {
+		title: 'Ridge loop',
+		description: 'The ridge loop is open again #trailrunning',
+		privacy_level: 'SELF_ONLY',
+		auto_add_music: true,
+	},
+	source_info: {
+		source: 'PULL_FROM_URL',
+		photo_images: ['https://media.northwind-outfitters.com/photos/ridge-1.webp', 'https://media.northwind-outfitters.com/photos/ridge-2.webp'],
+		photo_cover_index: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_type` | `PHOTO` | Yes | Only PHOTO. |
+| `post_mode` | `DIRECT_POST \| MEDIA_UPLOAD` | Yes | DIRECT_POST publishes; MEDIA_UPLOAD sends a draft to the user's inbox. |
+| `post_info` | `object` | Yes | — |
+| `source_info` | `object` | Yes | — |
+| `is_aigc` | `boolean` | No | Label the photos as AI-generated. |
+
+<AccordionGroup>
+<Accordion title="post_info full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  privacy_level?: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY,
+  disable_comment?: boolean,
+  auto_add_music?: boolean,
+  brand_content_toggle?: boolean,
+  brand_organic_toggle?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="source_info full type">
+
+```text
+{
+  source: PULL_FROM_URL,
+  photo_images: string[],
+  photo_cover_index: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Every response carries this; any code other than `ok` means the request did not succeed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  publish_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  log_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Publishes
+
+### cancel
+
+`publishes.cancel`
+
+Cancels a post that TikTok is still downloading from a URL (`publish_id`), best effort: a download near completion or already processing can't be cancelled (publish_not_cancellable).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktok.api.publishes.cancel({ publish_id: 'v_pub_url~v2-1.7716956562681546773' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publish_id` | `string` | Yes | The post to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `object \| null` | No | Every response carries this; any code other than `ok` means the request did not succeed. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  log_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStatus
+
+`publishes.getStatus`
+
+Reads the state of a post started with videos.post, videos.upload or photos.post (`publish_id`): uploading, downloading, sent to the inbox, posted or failed, with the failure reason, bytes transferred and, once public and moderated, the post ids. 30 calls a minute per user.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktok.api.publishes.getStatus({ publish_id: 'v_pub_url~v2-1.7716956562681546773' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publish_id` | `string` | Yes | From videos.post, videos.upload or photos.post. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Every response carries this; any code other than `ok` means the request did not succeed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  fail_reason?: string | null,
+  publicaly_available_post_id?: string[] | null,
+  uploaded_bytes?: number | null,
+  downloaded_bytes?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  log_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Reads the connected TikTok user's profile: the fields named in `fields` from open_id, union_id, avatar URLs and display_name (user.info.basic), bio, profile link, verified badge and username (user.info.profile), and follower, following, like and video counts (user.info.stats).
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktok.api.users.get({ fields: 'open_id,union_id,avatar_url,display_name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | Yes | Comma-separated user fields: open_id, union_id, avatar_url, avatar_url_100, avatar_large_url, display_name (user.info.basic); bio_description, profile_deep_link, is_verified, username (user.info.profile); follower_count, following_count, likes_count, video_count (user.info.stats). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Every response carries this; any code other than `ok` means the request did not succeed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+    open_id?: string | null,
+    union_id?: string | null,
+    avatar_url?: string | null,
+    avatar_url_100?: string | null,
+    avatar_large_url?: string | null,
+    display_name?: string | null,
+    bio_description?: string | null,
+    profile_deep_link?: string | null,
+    is_verified?: boolean | null,
+    username?: string | null,
+    follower_count?: number | null,
+    following_count?: number | null,
+    likes_count?: number | null,
+    video_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  log_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Videos
+
+### list
+
+`videos.list`
+
+Lists the connected user's public videos, newest first, with the fields named in `fields`: up to 20 per page (`max_count`, default 10). Pass the returned `cursor` (Unix milliseconds) while `has_more` is true, or any timestamp to list videos posted before it. Needs video.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktok.api.videos.list({ fields: 'id,title,cover_image_url,share_url', max_count: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | Yes | Comma-separated video fields: id, create_time, cover_image_url, share_url, video_description, duration, height, width, title, embed_html, embed_link, like_count, comment_count, share_count, view_count, is_aigc. |
+| `cursor` | `number` | No | From the previous page's `cursor` (Unix milliseconds), or a timestamp to list videos posted before it. |
+| `max_count` | `number` | No | Videos per page, up to 20 (default 10). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Every response carries this; any code other than `ok` means the request did not succeed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  videos?: {
+    id?: string | null,
+    create_time?: number | null,
+    cover_image_url?: string | null,
+    share_url?: string | null,
+    video_description?: string | null,
+    duration?: number | null,
+    height?: number | null,
+    width?: number | null,
+    title?: string | null,
+    embed_html?: string | null,
+    embed_link?: string | null,
+    like_count?: number | null,
+    comment_count?: number | null,
+    share_count?: number | null,
+    view_count?: number | null,
+    is_aigc?: boolean | null
+  }[] | null,
+  cursor?: number | null,
+  has_more?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  log_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### post
+
+`videos.post`
+
+Starts a direct video post to the connected user's profile with a caption, privacy level, interaction settings and disclosure flags. TikTok pulls the video from `video_url` (on a URL prefix verified for the app) or returns an `upload_url` for FILE_UPLOAD. Posts from unaudited apps are private (SELF_ONLY). 6 calls a minute per user. Needs video.publish.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktok.api.videos.post({
+	post_info: {
+		title: 'Trail report: the ridge loop is open again #trailrunning',
+		privacy_level: 'SELF_ONLY',
+		disable_comment: false,
+		disable_duet: false,
+		disable_stitch: false,
+	},
+	source_info: { source: 'PULL_FROM_URL', video_url: 'https://media.northwind-outfitters.com/videos/ridge-loop.mp4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_info` | `object` | Yes | — |
+| `source_info` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="post_info full type">
+
+```text
+{
+  privacy_level: PUBLIC_TO_EVERYONE | MUTUAL_FOLLOW_FRIENDS | FOLLOWER_OF_CREATOR | SELF_ONLY,
+  title?: string,
+  disable_duet?: boolean,
+  disable_stitch?: boolean,
+  disable_comment?: boolean,
+  video_cover_timestamp_ms?: number,
+  brand_content_toggle?: boolean,
+  brand_organic_toggle?: boolean,
+  is_aigc?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="source_info full type">
+
+```text
+{
+  source: PULL_FROM_URL | FILE_UPLOAD,
+  video_url?: string,
+  video_size?: number,
+  chunk_size?: number,
+  total_chunk_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Every response carries this; any code other than `ok` means the request did not succeed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  publish_id?: string | null,
+  upload_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  log_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`videos.query`
+
+Reads up to 20 of the connected user's videos by id (`filters.video_ids`) with the fields named in `fields`, after checking they belong to the user; it also renews their cover image URLs, which expire after 6 hours. Needs video.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktok.api.videos.query({
+	fields: 'id,title,like_count,view_count',
+	filters: {
+		video_ids: ['7077642457847991554', '7080217258529737986'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | Yes | Comma-separated video fields: id, create_time, cover_image_url, share_url, video_description, duration, height, width, title, embed_html, embed_link, like_count, comment_count, share_count, view_count, is_aigc. |
+| `filters` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  video_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Every response carries this; any code other than `ok` means the request did not succeed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  videos?: {
+    id?: string | null,
+    create_time?: number | null,
+    cover_image_url?: string | null,
+    share_url?: string | null,
+    video_description?: string | null,
+    duration?: number | null,
+    height?: number | null,
+    width?: number | null,
+    title?: string | null,
+    embed_html?: string | null,
+    embed_link?: string | null,
+    like_count?: number | null,
+    comment_count?: number | null,
+    share_count?: number | null,
+    view_count?: number | null,
+    is_aigc?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  log_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`videos.upload`
+
+Sends a video to the connected user's TikTok inbox as a draft: they get a notification and finish the post in TikTok's editor. Pulled from `video_url` (verified URL prefix) or uploaded to the returned `upload_url`. At most 5 pending drafts in 24 hours; 6 calls a minute per user. Needs video.upload.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktok.api.videos.upload({
+	source_info: { source: 'PULL_FROM_URL', video_url: 'https://media.northwind-outfitters.com/videos/ridge-loop.mp4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_info` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source_info full type">
+
+```text
+{
+  source: PULL_FROM_URL | FILE_UPLOAD,
+  video_url?: string,
+  video_size?: number,
+  chunk_size?: number,
+  total_chunk_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | Every response carries this; any code other than `ok` means the request did not succeed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  publish_id?: string | null,
+  upload_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  log_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

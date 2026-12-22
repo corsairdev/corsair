@@ -1,0 +1,693 @@
+---
+title: "Gem API: Candidates"
+sidebarTitle: "Candidates"
+description: "Gem API reference for Candidates: 5 `gem.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`candidates.create`
+
+Returns the newly created candidate object.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.candidates.create({ created_by: 'Engineering', first_name: 'Ada', last_name: 'Lovelace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_by` | `string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `emails` | `object[]` | No | — |
+| `linked_in_handle` | `string \| null` | No | If `linked_in_handle` is provided, candidate creation will be de-duplicated. If a candidate with the provided `linked_in_handle` already exists, a 400 error will be returned with `errors` containing information on the existing candidate in this shape: `{"errors": { "duplicate_candidate": { "id": "string", "linked_in_handle": "string" }}}`. |
+| `title` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `school` | `string \| null` | No | — |
+| `education_info` | `object[] \| null` | No | — |
+| `work_info` | `object[] \| null` | No | — |
+| `profile_urls` | `string[] \| null` | No | If `profile_urls` is provided with an array of urls, social `profiles` will be generated based on the provided urls and attached to the candidate. |
+| `phone_number` | `string \| null` | No | — |
+| `project_ids` | `string[] \| null` | No | If `project_ids` is provided with an array of project ids, the candidate will be added into the projects once they are created. |
+| `custom_fields` | `object[]` | No | Array of objects containing new custom field values. Only custom fields specified in the array are updated. Click the arrow on the left to find more info about the object. |
+| `sourced_from` | `SeekOut \| hireEZ \| Starcircle \| Censia \| Consider \| Cedar \| null` | No | — |
+| `autofill` | `boolean` | No | Requires `linked_in_handle` to be non-null. Attempts to fill in any missing fields. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email_address?: string,
+  is_primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="education_info full type">
+
+```text
+{
+  school?: string | null,
+  parsed_university?: string | null,
+  parsed_school?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  field_of_study?: string | null,
+  parsed_major_1?: string | null,
+  parsed_major_2?: string | null,
+  degree?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="work_info full type">
+
+```text
+{
+  company?: string | null,
+  title?: string | null,
+  work_start_date?: string | null,
+  work_end_date?: string | null,
+  is_current?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id: string,
+  value: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `last_updated_at` | `number \| null \| null` | No | — |
+| `candidate_greenhouse_id` | `string \| null \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `nickname` | `string \| null \| null` | No | — |
+| `weblink` | `any \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phone_number` | `string \| null \| null` | No | — |
+| `location` | `string \| null \| null` | No | — |
+| `linked_in_handle` | `string \| null \| null` | No | — |
+| `profiles` | `object[] \| null` | No | — |
+| `company` | `string \| null \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `school` | `string \| null \| null` | No | — |
+| `education_info` | `object[] \| null` | No | — |
+| `work_info` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | Custom fields containing the associated values for the candidate. |
+| `due_date` | `object \| null` | No | — |
+| `project_ids` | `string[] \| null \| null` | No | Containing the ids of the projects the candidate is in. |
+| `sourced_from` | `string \| null \| null` | No | — |
+| `gem_source` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email_address?: string | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="profiles full type">
+
+```text
+{
+  network?: string | null,
+  url?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="education_info full type">
+
+```text
+{
+  school?: string | null | null,
+  parsed_university?: string | null | null,
+  parsed_school?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  field_of_study?: string | null | null,
+  parsed_major_1?: string | null | null,
+  parsed_major_2?: string | null | null,
+  degree?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="work_info full type">
+
+```text
+{
+  company?: string | null | null,
+  title?: string | null | null,
+  work_start_date?: string | null | null,
+  work_end_date?: string | null | null,
+  is_current?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  project_id?: string | null,
+  value?: any | null,
+  value_type?: string | null,
+  value_option_ids?: string[] | null,
+  custom_field_category?: string | null,
+  custom_field_value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="due_date full type">
+
+```text
+{
+} | null | {
+  date?: string | null,
+  user_id?: string | null,
+  note?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`candidates.delete`
+
+Deletes a candidate based on ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.candidates.delete({ candidate_id: '5f43a1f4b0b1853d687d15c2', on_behalf_of_user_id: '5f43a1f4b0b1853d687d15c4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `permanently_remove_contact_info` | `boolean` | No | Prevent the deleted candidate's contact info from being added back to Gem |
+| `on_behalf_of_user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gem accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`candidates.get`
+
+Returns the candidate object with the corresponding ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.candidates.get({ candidate_id: '5f43a1f4b0b1853d687d15c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `last_updated_at` | `number \| null \| null` | No | — |
+| `candidate_greenhouse_id` | `string \| null \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `nickname` | `string \| null \| null` | No | — |
+| `weblink` | `any \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phone_number` | `string \| null \| null` | No | — |
+| `location` | `string \| null \| null` | No | — |
+| `linked_in_handle` | `string \| null \| null` | No | — |
+| `profiles` | `object[] \| null` | No | — |
+| `company` | `string \| null \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `school` | `string \| null \| null` | No | — |
+| `education_info` | `object[] \| null` | No | — |
+| `work_info` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | Custom fields containing the associated values for the candidate. |
+| `due_date` | `object \| null` | No | — |
+| `project_ids` | `string[] \| null \| null` | No | Containing the ids of the projects the candidate is in. |
+| `sourced_from` | `string \| null \| null` | No | — |
+| `gem_source` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email_address?: string | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="profiles full type">
+
+```text
+{
+  network?: string | null,
+  url?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="education_info full type">
+
+```text
+{
+  school?: string | null | null,
+  parsed_university?: string | null | null,
+  parsed_school?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  field_of_study?: string | null | null,
+  parsed_major_1?: string | null | null,
+  parsed_major_2?: string | null | null,
+  degree?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="work_info full type">
+
+```text
+{
+  company?: string | null | null,
+  title?: string | null | null,
+  work_start_date?: string | null | null,
+  work_end_date?: string | null | null,
+  is_current?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  project_id?: string | null,
+  value?: any | null,
+  value_type?: string | null,
+  value_option_ids?: string[] | null,
+  custom_field_category?: string | null,
+  custom_field_value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="due_date full type">
+
+```text
+{
+} | null | {
+  date?: string | null,
+  user_id?: string | null,
+  note?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`candidates.list`
+
+Returns a list of all candidates on the team and supports pagination and search parameters `created_after`, `created_before`.
+
+**Risk:** `read`
+
+```ts
+await corsair.gem.api.candidates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_after` | `number` | No | — |
+| `created_before` | `number` | No | — |
+| `sort` | `asc \| desc` | No | — |
+| `created_by` | `string` | No | the id of the user who adds the candidate into Gem |
+| `email` | `string` | No | If `email` is provided, the candidates whose email addresses contain `email` will be returned. |
+| `linked_in_handle` | `string` | No | — |
+| `updated_after` | `number` | No | If `updated_after` is provided, only the candidates updated after the provided timestamp will be returned. Please provide a Unix timestamp in seconds. |
+| `updated_before` | `number` | No | If `updated_before` is provided, only the candidates updated before the provided timestamp will be returned. Please provide a Unix timestamp in seconds. |
+| `candidate_ids` | `string[]` | No | If `candidate_ids` is provided, only the candidates with a provided ID will be returned. Please provide a comma-separated string. e.g.: `candidate_ids=123,456,789`. A maximum of 20 candidate_ids can be provided. |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  last_updated_at?: number | null | null,
+  candidate_greenhouse_id?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  nickname?: string | null | null,
+  weblink?: any | null,
+  emails?: {
+    email_address?: string | null,
+    is_primary?: boolean | null
+  }[] | null,
+  phone_number?: string | null | null,
+  location?: string | null | null,
+  linked_in_handle?: string | null | null,
+  profiles?: {
+    network?: string | null,
+    url?: string | null,
+    username?: string | null
+  }[] | null,
+  company?: string | null | null,
+  title?: string | null | null,
+  school?: string | null | null,
+  education_info?: {
+    school?: string | null | null,
+    parsed_university?: string | null | null,
+    parsed_school?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    field_of_study?: string | null | null,
+    parsed_major_1?: string | null | null,
+    parsed_major_2?: string | null | null,
+    degree?: string | null | null
+  }[] | null,
+  work_info?: {
+    company?: string | null | null,
+    title?: string | null | null,
+    work_start_date?: string | null | null,
+    work_end_date?: string | null | null,
+    is_current?: boolean | null | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | null,
+    name?: string | null,
+    scope?: string | null,
+    project_id?: string | null,
+    value?: any | null,
+    value_type?: string | null,
+    value_option_ids?: string[] | null,
+    custom_field_category?: string | null,
+    custom_field_value?: any | null
+  }[] | null,
+  due_date?: {
+  } | null | {
+    date?: string | null,
+    user_id?: string | null,
+    note?: string | null | null
+  } | null,
+  project_ids?: string[] | null | null,
+  sourced_from?: string | null | null,
+  gem_source?: string | null | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total?: number | null | null,
+  total_pages?: number | null | null,
+  first_page?: number | null | null,
+  last_page?: number | null | null,
+  page?: number | null | null,
+  previous_page?: number | null | null,
+  next_page?: number | null | null,
+  per_page_served?: number | null | null,
+  max_per_page?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`candidates.update`
+
+Modifies a candidate based on ID. Only the fields included in the request argument will be modified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.candidates.update({ candidate_id: '5f43a1f4b0b1853d687d15c2', first_name: 'Ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `emails` | `object[]` | No | — |
+| `title` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `school` | `string \| null` | No | — |
+| `profile_urls` | `string[]` | No | If `profile_urls` is provided with an array of urls, social `profiles` will be replaced with new profiles based on the provided urls. |
+| `phone_number` | `string \| null` | No | — |
+| `due_date` | `object \| null` | No | — |
+| `custom_fields` | `object[]` | No | Array of objects containing custom field values to be updated for the candidate. Only custom fields specified in the array are updated. Click the arrow on the left to find more info about the object. |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email_address?: string,
+  is_primary?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="due_date full type">
+
+```text
+{
+} | null | {
+  date?: string,
+  user_id?: string,
+  note?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_id: string,
+  value: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `last_updated_at` | `number \| null \| null` | No | — |
+| `candidate_greenhouse_id` | `string \| null \| null` | No | — |
+| `first_name` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null \| null` | No | — |
+| `nickname` | `string \| null \| null` | No | — |
+| `weblink` | `any \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `phone_number` | `string \| null \| null` | No | — |
+| `location` | `string \| null \| null` | No | — |
+| `linked_in_handle` | `string \| null \| null` | No | — |
+| `profiles` | `object[] \| null` | No | — |
+| `company` | `string \| null \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `school` | `string \| null \| null` | No | — |
+| `education_info` | `object[] \| null` | No | — |
+| `work_info` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | Custom fields containing the associated values for the candidate. |
+| `due_date` | `object \| null` | No | — |
+| `project_ids` | `string[] \| null \| null` | No | Containing the ids of the projects the candidate is in. |
+| `sourced_from` | `string \| null \| null` | No | — |
+| `gem_source` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email_address?: string | null,
+  is_primary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="profiles full type">
+
+```text
+{
+  network?: string | null,
+  url?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="education_info full type">
+
+```text
+{
+  school?: string | null | null,
+  parsed_university?: string | null | null,
+  parsed_school?: string | null | null,
+  start_date?: string | null | null,
+  end_date?: string | null | null,
+  field_of_study?: string | null | null,
+  parsed_major_1?: string | null | null,
+  parsed_major_2?: string | null | null,
+  degree?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="work_info full type">
+
+```text
+{
+  company?: string | null | null,
+  title?: string | null | null,
+  work_start_date?: string | null | null,
+  work_end_date?: string | null | null,
+  is_current?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  project_id?: string | null,
+  value?: any | null,
+  value_type?: string | null,
+  value_option_ids?: string[] | null,
+  custom_field_category?: string | null,
+  custom_field_value?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="due_date full type">
+
+```text
+{
+} | null | {
+  date?: string | null,
+  user_id?: string | null,
+  note?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

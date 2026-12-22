@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Google Analytics plugin"
+sidebarTitle: "Overview"
 description: "Google Analytics 4 plugin for Corsair"
 ---
 
@@ -20,16 +21,20 @@ protocol secrets returns stream api_secret values and counts as a write.
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/googleanalytics
+npm install corsair @corsair-dev/googleanalytics better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/googleanalytics
+yarn add corsair @corsair-dev/googleanalytics better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/googleanalytics
+pnpm install corsair @corsair-dev/googleanalytics better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/googleanalytics
+bun add corsair @corsair-dev/googleanalytics better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -43,10 +48,13 @@ import { googleanalytics } from '@corsair-dev/googleanalytics';
 
 export const corsair = createCorsair({
 	plugins: [
-		googleanalytics(),
+		googleanalytics({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -54,13 +62,26 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+No setup required. Corsair hosts the OAuth app for **Google Analytics** — your tenants connect through Hub when they sign in.
+
+```ts
+googleanalytics({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
 
 Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Google Analytics OAuth app.
 

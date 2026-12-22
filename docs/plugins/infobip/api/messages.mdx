@@ -1,0 +1,314 @@
+---
+title: "Infobip API: Messages"
+sidebarTitle: "Messages"
+description: "Infobip API reference for Messages: 5 `infobip.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Infobip API reference](/plugins/infobip/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDeliveryReports
+
+`messages.getDeliveryReports`
+
+Get delivery reports.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.messages.getDeliveryReports({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `APPLE_MB \| INSTAGRAM_DM \| LINE_ON \| MESSENGER \| MMS \| RCS \| SMS \| VIBER_BM \| VIBER_BOT \| WHATSAPP \| KAKAO_ALIM` | No | — |
+| `bulkId` | `string \| number` | No | — |
+| `messageId` | `string \| number` | No | — |
+| `limit` | `number` | No | — |
+| `entityId` | `string \| number` | No | — |
+| `applicationId` | `string \| number` | No | — |
+| `campaignReferenceId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  channel?: string | null,
+  status?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundMessages
+
+`messages.getInboundMessages`
+
+Get inbound messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.messages.getInboundMessages({ channel: 'APPLE_MB', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `APPLE_MB \| MESSENGER \| MMS \| SMS \| VIBER_BM \| WHATSAPP` | Yes | — |
+| `limit` | `number` | No | — |
+| `applicationId` | `string \| number` | No | — |
+| `entityId` | `string \| number` | No | — |
+| `campaignReferenceId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `messageCount` | `string \| number \| null` | No | — |
+| `pendingMessageCount` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEvents
+
+`messages.sendEvents`
+
+Send a Messages API event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.messages.sendEvents({
+	body: {
+		events: [{ event: 'TYPING_STARTED' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  events: {
+    event: TYPING_STARTED | TYPING_STOPPED | SEEN
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulkId` | `string \| number \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  status?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`messages.sendMessage`
+
+Send a Messages API message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.messages.sendMessage({
+	body: {
+		messages: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: Record<string, JsonValue>[],
+  options?: {
+    schedule?: {
+      bulkId?: string | number,
+      sendAt?: string,
+      sendingSpeedLimit?: Record<string, JsonValue>
+    },
+    tracking?: {
+      shortenUrl?: boolean,
+      trackClicks?: boolean,
+      trackingUrl?: string,
+      removeProtocol?: boolean,
+      customDomain?: string
+    },
+    messageOrdering?: {
+      respectOrder?: boolean,
+      stopOnFailure?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulkId` | `string \| number \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  status?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateMessage
+
+`messages.validateMessage`
+
+Validate a Messages API message.
+
+**Risk:** `read`
+
+```ts
+await corsair.infobip.api.messages.validateMessage({
+	body: {
+		messages: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: Record<string, JsonValue>[],
+  options?: {
+    schedule?: {
+      bulkId?: string | number,
+      sendAt?: string,
+      sendingSpeedLimit?: Record<string, JsonValue>
+    },
+    tracking?: {
+      shortenUrl?: boolean,
+      trackClicks?: boolean,
+      trackingUrl?: string,
+      removeProtocol?: boolean,
+      customDomain?: string
+    },
+    messageOrdering?: {
+      respectOrder?: boolean,
+      stopOnFailure?: boolean
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `skippableViolations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skippableViolations full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

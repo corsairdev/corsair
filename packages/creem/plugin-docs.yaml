@@ -1,0 +1,204 @@
+displayName: Creem
+description: "Manage Creem products, checkouts, subscriptions, refunds, usage and credits."
+category: commerce
+domain: creem.io
+recommendedAuth: api_key
+readmeAuthLine: "Store a Creem API key on each account before calling the API. The key option applies only to the default tenant without an explicit account."
+connect:
+  check:
+    op: usage.list
+overviewNote: |
+  Store a scoped [Creem API key](https://docs.creem.io/api-reference/introduction). Test keys with the creem_test_ prefix use the sandbox. All other keys use production. Pass page_number and page_size to page through search results. Put request fields inside body. Use a stable external_id for product upserts. Creating a product requires destructive permission because an upsert can remove existing features. Review changes to subscriptions, credits and refunds before you run them.
+  Configure [Creem webhooks](https://docs.creem.io/code/webhooks) for your HTTPS route. Store the signing secret from the dashboard with set_webhook_signature and preserve the raw request and creem-signature. Deduplicate by event ID. Delivery summaries omit payment details, license keys and customer contact information.
+  When calling webhooks.create, set replaceSigningSecret to true to save the one-time secret on this account. This replaces the previous signing key. Otherwise provision signing separately. The result never exposes the secret.
+  Use stored credentials for each account. The key option is limited to the default tenant without an explicit account. If a call throws PermissionRequiredError, send its message to the approver and wait for a decision before continuing.
+examples:
+  read:
+    path: products.search
+    args: {"page_number": 1, "page_size": 10}
+  write:
+    path: products.create
+    args: {"Idempotency-Key": "example-request-42", "body": {"name": "Guide", "description": "Field guide", "price": 1200, "currency": "USD", "billing_type": "onetime", "tax_category": "digital-goods-service"}}
+apiExamples:
+  affiliates.createInvite:
+    args: {"body": {"email": "member@example.com", "name": "Example"}}
+  affiliates.get:
+    args: {"id": "example_1"}
+  affiliates.list:
+    args: {"page_number": 1, "page_size": 10}
+  affiliates.listCommissions:
+    args: {"id": "example_1", "page_number": 1, "page_size": 10}
+  affiliates.listInvites:
+    args: {"page_number": 1, "page_size": 10}
+  catalog.getCatalogRevision:
+    args: {}
+  catalog.promote:
+    args: {"body": {"select": {"meters": "all"}}}
+  catalog.validate:
+    args: {"body": {"items": [{"kind": "meter", "body": {"id": "item_1"}}]}}
+  checkouts.create:
+    args: {"body": {"product_id": "product_1"}}
+  checkouts.get:
+    args: {"checkout_id": "checkout_1"}
+  credits.closeAccount:
+    args: {"id": "example_1"}
+  credits.createAccount:
+    args: {"body": {"customer_id": "customer_1"}}
+  credits.creditAccount:
+    args: {"id": "example_1", "body": {"amount": "100", "reference": "reference_1", "idempotency_key": "idempotency_key_1"}}
+  credits.debitAccount:
+    args: {"id": "example_1", "body": {"amount": "100", "reference": "reference_1", "idempotency_key": "idempotency_key_1"}}
+  credits.freezeAccount:
+    args: {"id": "example_1"}
+  credits.getAccount:
+    args: {"id": "example_1"}
+  credits.getAccountBalance:
+    args: {"id": "example_1"}
+  credits.getTransaction:
+    args: {"id": "example_1"}
+  credits.listAccountEntries:
+    args: {"id": "example_1", "limit": 10}
+  credits.listAccounts:
+    args: {"limit": 10}
+  credits.listTransactionsByReference:
+    args: {"reference": "reference_1"}
+  credits.postTransaction:
+    args: {"body": {"reference": "reference_1", "idempotency_key": "idempotency_key_1", "entries": [{"account_id": "account_1", "side": "debit", "amount": "100"}, {"account_id": "account_2", "side": "credit", "amount": "100"}]}}
+  credits.reverseAccountTransaction:
+    args: {"id": "example_1", "body": {"transaction_id": "transaction_1"}}
+  credits.reverseTransaction:
+    args: {"id": "example_1"}
+  credits.unfreezeAccount:
+    args: {"id": "example_1"}
+  customers.create:
+    args: {"body": {"email": "member@example.com"}}
+  customers.createBillingLink:
+    args: {"body": {"customer_id": "customer_1"}}
+  customers.get:
+    args: {"customer_id": "customer_1"}
+  customers.list:
+    args: {"page_number": 1, "page_size": 10}
+  customers.listLicenses:
+    args: {"id": "example_1", "page_number": 1, "page_size": 10}
+  customers.listOrders:
+    args: {"id": "example_1", "page_number": 1, "page_size": 10}
+  customers.listSubscriptions:
+    args: {"id": "example_1", "page_number": 1, "page_size": 10}
+  customers.update:
+    args: {"body": {"customer_id": "cust_1", "name": "Robin"}}
+  discounts.create:
+    args: {"Idempotency-Key": "example-request-42", "body": {"name": "Launch", "code": "LAUNCH", "type": "percentage", "percentage": 10, "duration": "once"}}
+  discounts.delete:
+    args: {"id": "example_1"}
+  discounts.get:
+    args: {"discount_code": "discount_code_1"}
+  discounts.search:
+    args: {"page_number": 1, "page_size": 10}
+  discounts.update:
+    args: {"id": "example_1", "body": {"name": "Example"}}
+  licenses.activate:
+    args: {"body": {"key": "key_1", "instance_name": "instance_name_1"}}
+  licenses.deactivate:
+    args: {"body": {"key": "key_1", "instance_id": "instance_1"}}
+  licenses.listInstances:
+    args: {"id": "example_1", "page_number": 1, "page_size": 10}
+  licenses.validate:
+    args: {"body": {"key": "key_1", "instance_id": "instance_1"}}
+  meters.archive:
+    args: {"id": "example_1"}
+  meters.create:
+    args: {"Idempotency-Key": "example-request-42", "body": {"name": "Imports", "event_name": "import.created", "aggregation": "count"}}
+  meters.get:
+    args: {"id": "example_1"}
+  meters.getMeterConsumedUnits:
+    args: {"id": "example_1", "customer_id": "customer_1"}
+  meters.list:
+    args: {"limit": 10}
+  meters.preview:
+    args: {"body": {"event_name": "event_name_1", "aggregation": "count"}}
+  meters.previewExisting:
+    args: {"id": "example_1"}
+  meters.unarchive:
+    args: {"id": "example_1"}
+  meters.update:
+    args: {"id": "example_1", "body": {"name": "Example"}}
+  moderation.screenPrompt:
+    args: {"body": {"prompt": "prompt_1"}}
+  productGroups.addProduct:
+    args: {"id": "example_1", "body": {"id": "example_1"}}
+  productGroups.create:
+    args: {"body": {"name": "Plans"}}
+  productGroups.delete:
+    args: {"id": "example_1"}
+  productGroups.get:
+    args: {"id": "example_1"}
+  productGroups.list:
+    args: {"limit": 10}
+  productGroups.removeProduct:
+    args: {"id": "example_1", "product_id": "product_1"}
+  productGroups.update:
+    args: {"id": "example_1", "body": {"name": "Example"}}
+  products.archive:
+    args: {"id": "example_1"}
+  products.create:
+    args: {"Idempotency-Key": "example-request-42", "body": {"name": "Guide", "description": "Field guide", "price": 1200, "currency": "USD", "billing_type": "onetime", "tax_category": "digital-goods-service"}}
+  products.get:
+    args: {"id": "example_1"}
+  products.listPrices:
+    args: {"id": "example_1"}
+  products.search:
+    args: {"page_number": 1, "page_size": 10}
+  products.update:
+    args: {"id": "example_1", "body": {"name": "Example"}}
+  refunds.create:
+    args: {"body": {"transaction_id": "transaction_1"}}
+  splits.create:
+    args: {"body": {"type": "product", "type_reference": "prod_example", "recipients": [{"recipient_type": "email", "recipient_reference": "partner@example.com", "amount": 10}]}}
+  splits.delete:
+    args: {"id": "example_1"}
+  splits.get:
+    args: {"id": "example_1"}
+  splits.list:
+    args: {"page_number": 1, "page_size": 10}
+  stats.getMetricsSummary:
+    args: {}
+  subscriptions.cancel:
+    args: {"id": "example_1", "body": {"mode": "immediate"}}
+  subscriptions.endTrial:
+    args: {"id": "example_1", "body": {"charge_behavior": "charge_immediately"}}
+  subscriptions.get:
+    args: {"subscription_id": "subscription_1"}
+  subscriptions.pause:
+    args: {"id": "example_1"}
+  subscriptions.resume:
+    args: {"id": "example_1"}
+  subscriptions.search:
+    args: {"page_number": 1, "page_size": 10, "status": ["active", "past_due"]}
+  subscriptions.update:
+    args: {"id": "example_1", "body": {"items": [{"id": "sitem_1", "units": 2}]}}
+  subscriptions.upgrade:
+    args: {"id": "example_1", "body": {"product_id": "product_1"}}
+  transactions.get:
+    args: {"transaction_id": "transaction_1"}
+  transactions.search:
+    args: {"page_number": 1, "page_size": 10}
+  usage.ingest:
+    args: {"body": {"events": [{"name": "Example"}]}}
+  usage.list:
+    args: {"limit": 10}
+  usage.preview:
+    args: {"body": {"events": [{"name": "Example"}]}}
+  webhooks.acknowledge:
+    args: {"id": "example_1", "event_id": "event_1", "body": {"status_code": 200}}
+  webhooks.create:
+    args: {"body": {"url": "https://example.com/hooks/creem", "events": ["checkout.completed"], "name": "Checkouts"}}
+  webhooks.delete:
+    args: {"id": "example_1"}
+  webhooks.get:
+    args: {"id": "example_1"}
+  webhooks.list:
+    args: {"page_number": 1, "page_size": 10}
+  webhooks.listPendingEvents:
+    args: {"id": "example_1", "limit": 10}
+  webhooks.update:
+    args: {"id": "example_1", "body": {"url": "https://example.com/hooks/creem"}}

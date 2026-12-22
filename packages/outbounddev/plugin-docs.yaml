@@ -1,0 +1,264 @@
+displayName: "outbound.dev"
+description: "Search and enrich business contacts, manage lists and campaigns, and read outreach conversations."
+category: crm
+docsUrl: https://docs.outbound.dev
+recommendedAuth: api_key
+domain: outbound.dev
+connect:
+  check:
+    op: me.get
+factory:
+  note: |
+    **For outbound.dev, use the `key` option only with a standalone client without a database.** For the database-backed client shown above, store the key for each account with `pnpm corsair setup` or through Hub. An explicitly selected account without a saved key fails authentication before any request is sent. SDKs that lack the account selection flag require stored credentials even for standalone calls.
+overviewNote: |
+  Connect an outbound.dev API key. The plugin supports search, enrichment, lists, sending accounts, campaigns, conversations, jobs and usage. Create API keys, connect LinkedIn seats, and add funds in the vendor console. Search, batch enrichment, campaign activation, sending, and billable account connections are destructive operations. Use cautious mode to require approval for them. Vendor quotas are shared by organization. For writes that expose an idempotency key, reuse the same value when retrying the same request.
+examples:
+  read:
+    path: me.get
+    title: Check your API key
+    args: {}
+  write:
+    path: people.enrich
+    title: Enrich a business contact
+    args: {"idempotencyKey": "example", "body": {"linkedinUrl": "https://www.linkedin.com/in/example-person"}}
+apiExamples:
+  people.search:
+    args: {"body": {"query": "Engineering teams at software companies"}}
+  people.count:
+    args: {"body": {"query": "Engineering teams at software companies"}}
+  people.getFilters:
+    args: {"field": "example"}
+  people.getAutocomplete:
+    args: {"field": "title", "q": "example"}
+  companies.search:
+    args: {"body": {"query": "Engineering teams at software companies"}}
+  companies.saveSearchToList:
+    args: {"idempotencyKey": "example", "body": {"limit": 1, "listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "query": "Engineering teams at software companies"}}
+  companies.count:
+    args: {"body": {"query": "Engineering teams at software companies"}}
+  companies.getFilters:
+    args: {"field": "example", "q": "example"}
+  companies.getAutocomplete:
+    args: {"field": "company", "q": "example", "orgType": "investor", "countries": "US", "excludedCountries": "US"}
+  companies.resolve:
+    args: {"body": {"domain": "example.com"}}
+  companies.listPeople:
+    args: {"body": {"company": {}}}
+  savedSearches.create:
+    args: {"body": {"title": "example", "filters": {}}}
+  savedSearches.list:
+    args: {"type": "people"}
+  savedSearches.get:
+    args: {"savedSearchId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  savedSearches.update:
+    args: {"savedSearchId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {}}
+  savedSearches.delete:
+    args: {"savedSearchId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  savedSearches.run:
+    args: {"savedSearchId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {}}
+  lists.create:
+    args: {"body": {"name": "example"}}
+  lists.list:
+    args: {"type": "people", "folderId": "aaaaaaaaaaaaaaaaaaaaaaaa", "search": "example", "pageSize": 1, "cursor": "example"}
+  lists.get:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  lists.update:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {}}
+  lists.delete:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  lists.listRows:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "pageSize": 1, "cursor": "example", "sortBy": "example", "sortOrder": "asc", "filters": "example"}
+  lists.addRows:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"rows": [{"email": "person@example.com"}]}}
+  lists.addPeople:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"personIds": ["aaaaaaaaaaaaaaaaaaaaaaaa"]}}
+  lists.removePeople:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"personIds": ["aaaaaaaaaaaaaaaaaaaaaaaa"]}}
+  lists.addCompanies:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"companies": [{}]}}
+  lists.createCompanyList:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"name": "example"}}
+  folders.list:
+    args: {"type": "people"}
+  folders.create:
+    args: {"body": {"name": "example"}}
+  folders.update:
+    args: {"folderId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"name": "example"}}
+  folders.delete:
+    args: {"folderId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  people.enrich:
+    args: {"idempotencyKey": "example", "body": {"linkedinUrl": "https://www.linkedin.com/in/example-person"}}
+  people.enrichBatch:
+    args: {"idempotencyKey": "example", "body": {"people": [{}]}}
+  lists.enrich:
+    args: {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa", "idempotencyKey": "example", "body": {}}
+  emails.verify:
+    args: {"idempotencyKey": "example", "body": {"email": "person@example.com"}}
+  jobs.get:
+    args: {"jobId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  jobs.cancel:
+    args: {"jobId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  accounts.list:
+    args: {"channel": "email"}
+  accounts.connectEmail:
+    args: {"idempotencyKey": "example", "body": {"emailAddress": "person@example.com", "smtpHost": "example", "imapHost": "example", "password": "example"}}
+  accounts.connectEmailBulk:
+    args: {"idempotencyKey": "example", "body": {"mailboxes": [{"emailAddress": "person@example.com", "smtpHost": "example", "imapHost": "example", "password": "example"}]}}
+  accounts.getEmailBulkStatus:
+    args: {}
+  accounts.pauseEmail:
+    args: {"accountId": "example"}
+  accounts.resumeEmail:
+    args: {"accountId": "example"}
+  accounts.startEmailWarmup:
+    args: {"accountId": "example", "body": {}}
+  accounts.pauseEmailWarmup:
+    args: {"accountId": "example"}
+  accounts.get:
+    args: {"channel": "email", "accountId": "example"}
+  accounts.update:
+    args: {"channel": "email", "accountId": "example", "body": {}}
+  accounts.delete:
+    args: {"channel": "email", "accountId": "example"}
+  campaigns.create:
+    args: {"body": {"name": "example", "listIds": ["aaaaaaaaaaaaaaaaaaaaaaaa"]}}
+  campaigns.list:
+    args: {"pageSize": 1, "cursor": "example", "search": "example", "type": "manual", "status": "initializing"}
+  campaigns.get:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.update:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"name": "December outreach"}}
+  campaigns.delete:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.duplicate:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.launch:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "idempotencyKey": "example"}
+  campaigns.pause:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.getReadiness:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.getStats:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "since": "example"}
+  campaigns.getAbResults:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "since": "2026-12-01T12:00:00Z", "to": "2026-12-01T12:00:00Z", "timezone": "example"}
+  campaigns.getVariables:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.addLists:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa"}}
+  campaigns.addPeople:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"personIds": ["aaaaaaaaaaaaaaaaaaaaaaaa"]}}
+  campaigns.listLeads:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "pageSize": 1, "cursor": "example", "search": "example"}
+  campaigns.addLeadsStop:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "leadId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.addLeadsResume:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "leadId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  people.stopCampaigns:
+    args: {"personId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"campaignIds": ["aaaaaaaaaaaaaaaaaaaaaaaa"]}}
+  campaigns.listSteps:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.addSteps:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"channel": "email", "sequenceNumber": 0, "daysBetween": 0}}
+  campaigns.addStepsRegenerate:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.updateSteps:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "stepId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {}}
+  campaigns.removeSteps:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "stepId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.addStepsPreview:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "stepId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaigns.addStepsCopyVariant:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "stepId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"fromBranchKey": "a", "toBranchKey": "a"}}
+  campaigns.addStepsTestEmail:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "stepId": "aaaaaaaaaaaaaaaaaaaaaaaa", "idempotencyKey": "example", "body": {"toEmail": "example"}}
+  campaigns.getQueue:
+    args: {"campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "status": "approval_required", "channel": "email", "pageSize": 1, "cursor": "example"}
+  sends.approve:
+    args: {"body": {"sendIds": ["aaaaaaaaaaaaaaaaaaaaaaaa"]}}
+  sends.decline:
+    args: {"body": {"sendIds": ["aaaaaaaaaaaaaaaaaaaaaaaa"]}}
+  sends.update:
+    args: {"sendId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {}}
+  sends.skip:
+    args: {"sendId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  campaignTemplates.list:
+    args: {}
+  campaignTemplates.create:
+    args: {"body": {"name": "example", "campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa"}}
+  campaignTemplates.delete:
+    args: {"templateId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  knowledgeHubs.list:
+    args: {}
+  knowledgeHubs.create:
+    args: {"body": {"websites": [{"url": "https://example.com"}]}}
+  knowledgeHubs.default:
+    args: {"body": {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa"}}
+  knowledgeHubs.get:
+    args: {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  knowledgeHubs.update:
+    args: {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {}}
+  knowledgeHubs.delete:
+    args: {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  knowledgeHubs.refresh:
+    args: {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"url": "https://example.com"}}
+  knowledgeHubs.listPages:
+    args: {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  knowledgeHubs.addPages:
+    args: {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {"title": "example", "content": "example"}}
+  knowledgeHubs.updatePages:
+    args: {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa", "pageId": "aaaaaaaaaaaaaaaaaaaaaaaa", "body": {}}
+  knowledgeHubs.removePages:
+    args: {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa", "pageId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  knowledgeHubs.addPagesRegenerate:
+    args: {"hubId": "aaaaaaaaaaaaaaaaaaaaaaaa", "pageId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  writingStyles.list:
+    args: {}
+  trackingDomains.list:
+    args: {"activeOnly": false}
+  trackingDomains.create:
+    args: {"body": {"hostname": "example"}}
+  trackingDomains.delete:
+    args: {"trackingDomainId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  trackingDomains.verify:
+    args: {"trackingDomainId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  exclusions.list:
+    args: {}
+  exclusions.create:
+    args: {"body": {"listId": "aaaaaaaaaaaaaaaaaaaaaaaa"}}
+  exclusions.delete:
+    args: {"exclusionId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  conversations.list:
+    args: {"channel": "email", "pageSize": 1, "cursor": "example", "folder": "inbox", "campaignId": "aaaaaaaaaaaaaaaaaaaaaaaa", "since": "2026-12-01T12:00:00Z", "to": "2026-12-01T12:00:00Z", "search": "example", "mailbox": "example", "repliesOnly": false, "accountId": "example"}
+  conversations.updateMany:
+    args: {"body": {"conversationIds": ["example"]}}
+  conversations.getCounts:
+    args: {"folders": "example", "mailbox": "example"}
+  conversations.get:
+    args: {"conversationId": "example", "channel": "email"}
+  conversations.update:
+    args: {"conversationId": "example", "body": {"channel": "email"}}
+  conversations.reply:
+    args: {"conversationId": "example", "idempotencyKey": "example", "body": {"channel": "email", "content": "example"}}
+  messages.send:
+    args: {"idempotencyKey": "example", "body": {"channel": "email", "from": "sender@example.com", "to": ["person@example.com"], "subject": "Scheduling a meeting", "content": "What time works for your team?"}}
+  linkedin.sendInvitation:
+    args: {"idempotencyKey": "example", "body": {"accountId": "example", "linkedinUrl": "https://www.linkedin.com/in/example-person"}}
+  me.get:
+    args: {}
+  me.revoke:
+    args: {}
+  limits.list:
+    args: {}
+  wallet.list:
+    args: {}
+  wallet.getTransactions:
+    args: {"type": "top_up", "cursor": 1, "pageSize": 1}
+  prices.list:
+    args: {}
+  usage.list:
+    args: {"from": "2026-12-01", "to": "2026-12-01", "apiKeyId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  requests.list:
+    args: {"statusClass": "2xx", "endpoint": "example", "apiKeyId": "aaaaaaaaaaaaaaaaaaaaaaaa", "from": "2026-12-01T12:00:00Z", "to": "2026-12-01T12:00:00Z", "q": "example", "cursor": "example", "pageSize": 1}
+  requests.get:
+    args: {"requestId": "example"}

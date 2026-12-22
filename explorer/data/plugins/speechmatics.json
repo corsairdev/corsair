@@ -1,0 +1,207 @@
+{
+  "id": "speechmatics",
+  "displayName": "Speechmatics",
+  "description": "Submit Speechmatics batch transcription jobs, check progress, read timed words and delete jobs.",
+  "npmPackageName": "@corsair-dev/speechmatics",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 5,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_secret"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "jobs.list"
+    }
+  },
+  "api": [
+    {
+      "path": "speechmatics.api.jobs.delete",
+      "shortPath": "jobs.delete",
+      "description": "Permanently delete a job. Force also cancels running work.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "force",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id: string, created_at: string, duration?: number | null, status: running | done | rejected | deleted | expired, lang?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "speechmatics.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Poll the current batch status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id: string, created_at: string, duration?: number | null, status: running | done | rejected | deleted | expired, lang?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "speechmatics.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List batch jobs by creation time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": false,
+            "type": "{ id: string, created_at: string, duration?: number | null, status: running | done | rejected | deleted | expired, lang?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "speechmatics.api.jobs.submit",
+      "shortPath": "jobs.submit",
+      "description": "Spend credits to transcribe a URL or base64 audio file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ url: string, transcription_config: { language: string, model?: string, domain?: string, output_locale?: string, diarization?: none | speaker | channel, enable_entities?: boolean, additional_vocab?: { content: string, sounds_like?: string[] }[] } } | { audioBase64: string, filename: string, transcription_config: { language: string, model?: string, domain?: string, output_locale?: string, diarization?: none | speaker | channel, enable_entities?: boolean, additional_vocab?: { content: string, sounds_like?: string[] }[] } }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "created | done | rejected | deleted"
+          }
+        ]
+      }
+    },
+    {
+      "path": "speechmatics.api.transcripts.get",
+      "shortPath": "transcripts.get",
+      "description": "Read timed JSON v2 results for a completed job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "format",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "job",
+            "optional": false,
+            "type": "{ id: string, duration: number, created_at: string }"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ type: string, start_time: number, end_time: number, channel?: string, is_eos?: boolean, alternatives?: { content: string, confidence: number, language: string, speaker?: string, display?: { direction: ltr | rtl }, tags?: string[] }[], entity_class?: string, spoken_form?: { type: word | punctuation, start_time: number, end_time: number, alternatives: { content: string, confidence: number, language: string, speaker?: string, display?: { direction: ltr | rtl }, tags?: string[] }[] }[], written_form?: { type: word, start_time: number, end_time: number, alternatives: { content: string, confidence: number, language: string, speaker?: string, display?: { direction: ltr | rtl }, tags?: string[] }[] }[] }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "speechmatics.webhooks.jobs.done",
+      "shortPath": "jobs.done",
+      "description": "Successful batch notification (success). ID and status come from the query. The POST body is empty.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ id: string, status: success }",
+      "usageExample": "speechmatics({\n    webhookHooks: {\n        jobs: {\n            done: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "speechmatics.webhooks.jobs.rejected",
+      "shortPath": "jobs.rejected",
+      "description": "Failed batch notification (error, fetch_error or trim_error). ID and status come from the query. The POST body is empty.",
+      "payload": {
+        "kind": "object",
+        "fields": []
+      },
+      "responseType": "{ id: string, status: error | fetch_error | trim_error }",
+      "usageExample": "speechmatics({\n    webhookHooks: {\n        jobs: {\n            rejected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

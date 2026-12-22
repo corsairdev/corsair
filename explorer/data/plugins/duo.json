@@ -1,0 +1,5824 @@
+{
+  "id": "duo",
+  "displayName": "Cisco Duo",
+  "description": "Manage Duo users, phones, tokens, groups, administrators, policies and integrations. Review authentication logs and Trust Monitor events.",
+  "npmPackageName": "@corsair-dev/duo",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 142,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "integration_key",
+        "api_host"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Secret key from the Duo Admin API application"
+      },
+      "integration_key": {
+        "required": true,
+        "label": "Integration key from the same application",
+        "example": "test-identifier"
+      },
+      "api_host": {
+        "required": true,
+        "label": "API hostname shown in the Duo Admin Panel",
+        "example": "api-12345678.duosecurity.com"
+      }
+    },
+    "check": {
+      "op": "info.getSummary",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "duo.api.administrativeUnits.create",
+      "shortPath": "administrativeUnits.create",
+      "description": "Create administrative unit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description: string, restrict_by_groups: string, restrict_by_integrations?: string, admins?: string, groups?: string, integrations?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.get",
+      "shortPath": "administrativeUnits.get",
+      "description": "Get administrative unit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_unit_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, admin_unit_id: string }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.list",
+      "shortPath": "administrativeUnits.list",
+      "description": "List administrative units.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "admin_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "integration_key",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, admin_unit_id: string }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.remove",
+      "shortPath": "administrativeUnits.remove",
+      "description": "Remove administrative unit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_unit_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.removeAdmin",
+      "shortPath": "administrativeUnits.removeAdmin",
+      "description": "Remove admin for administrative units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_unit_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.removeGroup",
+      "shortPath": "administrativeUnits.removeGroup",
+      "description": "Remove group for administrative units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_unit_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.removeIntegration",
+      "shortPath": "administrativeUnits.removeIntegration",
+      "description": "Remove integration for administrative units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_unit_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "integration_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.update",
+      "shortPath": "administrativeUnits.update",
+      "description": "Update administrative unit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_unit_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, restrict_by_groups?: string, restrict_by_integrations?: string, admins?: string, groups?: string, integrations?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.updateAdmin",
+      "shortPath": "administrativeUnits.updateAdmin",
+      "description": "Update admin for administrative units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_unit_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.updateGroup",
+      "shortPath": "administrativeUnits.updateGroup",
+      "description": "Update group for administrative units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_unit_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.administrativeUnits.updateIntegration",
+      "shortPath": "administrativeUnits.updateIntegration",
+      "description": "Update integration for administrative units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_unit_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "integration_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.adminRoles.get",
+      "shortPath": "adminRoles.get",
+      "description": "Get admin role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.adminRoles.list",
+      "shortPath": "adminRoles.list",
+      "description": "List admin roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.clearInactivity",
+      "shortPath": "admins.clearInactivity",
+      "description": "Clear inactivity for admins.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.create",
+      "shortPath": "admins.create",
+      "description": "Create admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, name: string, phone?: string, role?: string, role_id?: string, restricted_by_admin_units?: boolean | 0 | 1, send_email?: boolean | 0 | 1, subaccount_role?: string, subaccount_role_id?: string, token_id?: string, valid_days?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.get",
+      "shortPath": "admins.get",
+      "description": "Get admin.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id: string, name?: string | null, username?: string | null, status?: string | null }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.getAllowedAuthMethods",
+      "shortPath": "admins.getAllowedAuthMethods",
+      "description": "Get allowed auth methods for admins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, push_enabled: boolean }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.getExternalPasswordStatus",
+      "shortPath": "admins.getExternalPasswordStatus",
+      "description": "Check whether an administrator’s password is managed externally.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.invite",
+      "shortPath": "admins.invite",
+      "description": "Email an administrator invitation. Specify a role to avoid the default Owner access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, admin_name?: string, admin_role?: string, admin_role_id?: string, valid_days?: number, send_email: 1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.list",
+      "shortPath": "admins.list",
+      "description": "List admins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id: string, name?: string | null, username?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.listActivations",
+      "shortPath": "admins.listActivations",
+      "description": "List activations for admins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.listExternalPasswordStatus",
+      "shortPath": "admins.listExternalPasswordStatus",
+      "description": "List the external password management status of administrators.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.remove",
+      "shortPath": "admins.remove",
+      "description": "Remove admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.reset",
+      "shortPath": "admins.reset",
+      "description": "Reset the administrator’s account and require reactivation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.revokeInvitation",
+      "shortPath": "admins.revokeInvitation",
+      "description": "Revoke invitation for admins.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_activation_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.sendActivationEmail",
+      "shortPath": "admins.sendActivationEmail",
+      "description": "Email a new activation link to the administrator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.setAllowedAuthMethods",
+      "shortPath": "admins.setAllowedAuthMethods",
+      "description": "Set allowed auth methods for admins.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ hardware_token_enabled?: boolean | 0 | 1, mobile_otp_enabled?: boolean | 0 | 1, push_enabled?: boolean | 0 | 1, sms_enabled?: boolean | 0 | 1, verified_push_enabled?: boolean | 0 | 1, verified_push_length?: string, voice_enabled?: boolean | 0 | 1, webauthn_enabled?: boolean | 0 | 1, yubikey_enabled?: boolean | 0 | 1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.setExternalPassword",
+      "shortPath": "admins.setExternalPassword",
+      "description": "Set an externally managed administrator password or change how the password is managed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ password?: string, has_external_password_mgmt?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.syncAdmin",
+      "shortPath": "admins.syncAdmin",
+      "description": "Sync admin for admins.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "directory_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.admins.update",
+      "shortPath": "admins.update",
+      "description": "Update admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, phone?: string, role?: string, role_id?: string, restricted_by_admin_units?: boolean | 0 | 1, status?: string, subaccount_role?: string, subaccount_role_id?: string, token_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.agentClasses.get",
+      "shortPath": "agentClasses.get",
+      "description": "Get an agent class by key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_class_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.agentClasses.list",
+      "shortPath": "agentClasses.list",
+      "description": "List agent classes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "registration_state",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.agentClasses.listAgentClientInstances",
+      "shortPath": "agentClasses.listAgentClientInstances",
+      "description": "List agent client instances for agent classes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_class_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "agent_instance_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "registration_state",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.agentClasses.listAgentInstances",
+      "shortPath": "agentClasses.listAgentInstances",
+      "description": "List agent instances for agent classes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_class_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "registration_state",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.agentClientInstances.get",
+      "shortPath": "agentClientInstances.get",
+      "description": "Get agent client instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_client_instance_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.agentClientInstances.list",
+      "shortPath": "agentClientInstances.list",
+      "description": "List agent client instances.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "registration_state",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.agentInstances.list",
+      "shortPath": "agentInstances.list",
+      "description": "List agent instances.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "registration_state",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.branding.get",
+      "shortPath": "branding.get",
+      "description": "Get branding.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.branding.getCustomMessaging",
+      "shortPath": "branding.getCustomMessaging",
+      "description": "Get custom messaging for branding.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.branding.getDraft",
+      "shortPath": "branding.getDraft",
+      "description": "Get draft for branding.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.branding.publish",
+      "shortPath": "branding.publish",
+      "description": "Publish for branding.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.branding.removeUsers",
+      "shortPath": "branding.removeUsers",
+      "description": "Remove a tester from the branding draft.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.branding.saveDraft",
+      "shortPath": "branding.saveDraft",
+      "description": "Save draft for branding.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ background_img?: string, card_accent_color?: string, logo?: string, page_background_color?: string, powered_by_duo?: string, sso_custom_username_label?: string, user_ids?: string | string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.branding.setCustomMessaging",
+      "shortPath": "branding.setCustomMessaging",
+      "description": "Publish help text and links on the live Universal Prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ help_links?: string, help_text?: string, locale?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.branding.update",
+      "shortPath": "branding.update",
+      "description": "Update branding.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ background_img?: string, card_accent_color?: string, logo?: string, page_background_color?: string, powered_by_duo?: string, sso_custom_username_label?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.branding.updateUsers",
+      "shortPath": "branding.updateUsers",
+      "description": "Update users for branding.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.desktopAuthenticators.createSharedDeviceAuth",
+      "shortPath": "desktopAuthenticators.createSharedDeviceAuth",
+      "description": "Create shared device auth for desktop authenticators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ group_id_list: string[], trusted_endpoint_integration_id_list: string[], active?: string, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.desktopAuthenticators.get",
+      "shortPath": "desktopAuthenticators.get",
+      "description": "Get desktop authenticator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dakey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.desktopAuthenticators.getSharedDeviceAuth",
+      "shortPath": "desktopAuthenticators.getSharedDeviceAuth",
+      "description": "Get shared device auth for desktop authenticators.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shared_device_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.desktopAuthenticators.list",
+      "shortPath": "desktopAuthenticators.list",
+      "description": "List desktop authenticators.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.desktopAuthenticators.listSharedDeviceAuth",
+      "shortPath": "desktopAuthenticators.listSharedDeviceAuth",
+      "description": "List shared device auth for desktop authenticators.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.desktopAuthenticators.remove",
+      "shortPath": "desktopAuthenticators.remove",
+      "description": "Remove desktop authenticator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dakey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.desktopAuthenticators.removeSharedDeviceAuth",
+      "shortPath": "desktopAuthenticators.removeSharedDeviceAuth",
+      "description": "Remove shared device auth for desktop authenticators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shared_device_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.desktopAuthenticators.updateSharedDeviceAuth",
+      "shortPath": "desktopAuthenticators.updateSharedDeviceAuth",
+      "description": "Update shared device auth for desktop authenticators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shared_device_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ active?: string, group_id_list?: string[], name?: string, trusted_endpoint_integration_id_list?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.endpoints.get",
+      "shortPath": "endpoints.get",
+      "description": "Get endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "epkey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, epkey: string }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.endpoints.list",
+      "shortPath": "endpoints.list",
+      "description": "List endpoints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, epkey: string }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create group.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, desc?: string, push_enabled?: boolean | 0 | 1, sms_enabled?: boolean | 0 | 1, voice_enabled?: boolean | 0 | 1, mobile_otp_enabled?: boolean | 0 | 1, status?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id: string, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "group_id_list",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id: string, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.groups.listUsers",
+      "shortPath": "groups.listUsers",
+      "description": "List users for groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id: string, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.groups.remove",
+      "shortPath": "groups.remove",
+      "description": "Remove group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Update group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, desc?: string, push_enabled?: boolean | 0 | 1, sms_enabled?: boolean | 0 | 1, voice_enabled?: boolean | 0 | 1, mobile_otp_enabled?: boolean | 0 | 1, status?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.identityVerification.cancel",
+      "shortPath": "identityVerification.cancel",
+      "description": "Cancel for identity verification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ inquiry_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.identityVerification.getStatus",
+      "shortPath": "identityVerification.getStatus",
+      "description": "Get status for identity verification.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.info.getAuthenticationAttempts",
+      "shortPath": "info.getAuthenticationAttempts",
+      "description": "Get authentication attempts for info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxtime",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mintime",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.info.getDashboardSummary",
+      "shortPath": "info.getDashboardSummary",
+      "description": "Get dashboard summary for info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxtime",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mintime",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, account_id: string }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.info.getSummary",
+      "shortPath": "info.getSummary",
+      "description": "Get summary for info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ admin_count: number | string, edition?: string | null, user_count?: number | string | null }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.info.getTelephonyCreditsUsed",
+      "shortPath": "info.getTelephonyCreditsUsed",
+      "description": "Get telephony credits used for info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxtime",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mintime",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, telephony_credits_used: number | string }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.info.getUserAuthenticationAttempts",
+      "shortPath": "info.getUserAuthenticationAttempts",
+      "description": "Get user authentication attempts for info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "maxtime",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mintime",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.integrations.create",
+      "shortPath": "integrations.create",
+      "description": "Create an integration. Store its secret key now because later reads omit it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type: string, adminapi_admins?: boolean | 0 | 1, adminapi_admins_read?: boolean | 0 | 1, adminapi_allow_to_set_permissions?: boolean | 0 | 1, adminapi_identity_verification_read?: boolean | 0 | 1, adminapi_identity_verification_write?: boolean | 0 | 1, adminapi_info?: boolean | 0 | 1, adminapi_integrations?: boolean | 0 | 1, adminapi_read_log?: boolean | 0 | 1, adminapi_read_resource?: boolean | 0 | 1, adminapi_settings?: boolean | 0 | 1, adminapi_write_resource?: boolean | 0 | 1, enroll_policy?: string, greeting?: string, groups_allowed?: string | string[], ip_whitelist?: string, ip_whitelist_enroll_policy?: string, networks_for_api_access?: string, notes?: string, self_service_allowed?: string, sso?: { saml_config?: { acs_urls?: { url: string, binding?: string, index?: number, isDefault?: boolean }[], entity_id?: string, nameid_attribute?: string, nameid_format?: string, sign_assertion?: boolean, sign_response?: boolean }, oidc_config?: { grant_types?: { authorization_code?: { access_token_lifespan?: number, allow_pkce_only?: boolean }, refresh_token?: Record<string, any> }, redirect_uris?: string[] }, oauth_config?: { clients?: Record<string, any>[] } }, trusted_device_days?: string, user_access?: string, username_normalization_policy?: string, adminapi_subaccount_accounts?: boolean | 0 | 1, adminapi_subaccount_accounts_read?: boolean | 0 | 1, adminapi_subaccount_admins?: boolean | 0 | 1, adminapi_subaccount_admins_read?: boolean | 0 | 1, adminapi_subaccount_allow_to_set_permissions?: boolean | 0 | 1, adminapi_subaccount_identity_verification_read?: boolean | 0 | 1, adminapi_subaccount_identity_verification_write?: boolean | 0 | 1, adminapi_subaccount_info?: boolean | 0 | 1, adminapi_subaccount_integrations?: boolean | 0 | 1, adminapi_subaccount_read_log?: boolean | 0 | 1, adminapi_subaccount_read_resource?: boolean | 0 | 1, adminapi_subaccount_settings?: boolean | 0 | 1, adminapi_subaccount_settings_read?: boolean | 0 | 1, adminapi_subaccount_user_limits?: boolean | 0 | 1, adminapi_subaccount_user_limits_read?: boolean | 0 | 1, adminapi_subaccount_write_resource?: boolean | 0 | 1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.integrations.get",
+      "shortPath": "integrations.get",
+      "description": "Get integration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integration_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.integrations.list",
+      "shortPath": "integrations.list",
+      "description": "List integrations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "NO_USERS",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.integrations.remove",
+      "shortPath": "integrations.remove",
+      "description": "Remove integration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integration_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.integrations.update",
+      "shortPath": "integrations.update",
+      "description": "Update integration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "integration_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ reset_secret_key?: never, adminapi_admins?: boolean | 0 | 1, adminapi_admins_read?: boolean | 0 | 1, adminapi_allow_to_set_permissions?: boolean | 0 | 1, adminapi_identity_verification_read?: boolean | 0 | 1, adminapi_identity_verification_write?: boolean | 0 | 1, adminapi_info?: boolean | 0 | 1, adminapi_integrations?: boolean | 0 | 1, adminapi_read_log?: boolean | 0 | 1, adminapi_read_resource?: boolean | 0 | 1, adminapi_settings?: boolean | 0 | 1, adminapi_write_resource?: boolean | 0 | 1, trusted_device_days?: string, enroll_policy?: string, greeting?: string, groups_allowed?: string | string[], ip_whitelist?: string, ip_whitelist_enroll_policy?: string, name?: string, networks_for_api_access?: string, notes?: string, policy_key?: string, prompt_v4_enabled?: boolean | 0 | 1, self_service_allowed?: string, sso?: { saml_config?: { acs_urls?: { url: string, binding?: string, index?: number, isDefault?: boolean }[], entity_id?: string, nameid_attribute?: string, nameid_format?: string, sign_assertion?: boolean, sign_response?: boolean }, oidc_config?: { grant_types?: { authorization_code?: { access_token_lifespan?: number, allow_pkce_only?: boolean }, refresh_token?: Record<string, any> }, redirect_uris?: string[] }, oauth_config?: { clients?: Record<string, any>[] } }, user_access?: string, adminapi_subaccount_identity_verification_read?: boolean | 0 | 1, adminapi_subaccount_identity_verification_write?: boolean | 0 | 1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.logs.getActivity",
+      "shortPath": "logs.getActivity",
+      "description": "Get activity for logs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mintime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "maxtime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next_offset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.logs.getAdministrator",
+      "shortPath": "logs.getAdministrator",
+      "description": "Get administrator for logs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mintime",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.logs.getAuthentication",
+      "shortPath": "logs.getAuthentication",
+      "description": "Get authentication for logs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next_offset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mintime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "maxtime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "applications",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assessment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "detections",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "factors",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "formatter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone_numbers",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reasons",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tokens",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.logs.getAuthorization",
+      "shortPath": "logs.getAuthorization",
+      "description": "Get authorization for logs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mintime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "maxtime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next_offset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.logs.getOfflineEnrollment",
+      "shortPath": "logs.getOfflineEnrollment",
+      "description": "Get offline enrollment for logs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mintime",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.logs.getTelephony",
+      "shortPath": "logs.getTelephony",
+      "description": "Get telephony for logs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mintime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "maxtime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next_offset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.nonHumanIdentities.get",
+      "shortPath": "nonHumanIdentities.get",
+      "description": "Get a non-human identity by key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nhi_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.nonHumanIdentities.list",
+      "shortPath": "nonHumanIdentities.list",
+      "description": "List non human identities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "client_ids",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "client_names",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_by_aakeys",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_by_ukeys",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ikeys",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "nhi_keys",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.passport.getConfig",
+      "shortPath": "passport.getConfig",
+      "description": "Get config for passport.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.passport.updateConfig",
+      "shortPath": "passport.updateConfig",
+      "description": "Update config for passport.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ enabled_status: disabled | enabled | enabled-for-groups, enabled_groups: { group_id: string, group_name: string }[], custom_supported_browsers: { macos: { team_id: string }[], windows: { common_name: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.phones.create",
+      "shortPath": "phones.create",
+      "description": "Create phone.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ number?: string, name?: string, extension?: string, type?: string, platform?: string, predelay?: string, postdelay?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.phones.get",
+      "shortPath": "phones.get",
+      "description": "Get phone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id: string, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.phones.list",
+      "shortPath": "phones.list",
+      "description": "List phones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "extension",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id: string, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.phones.remove",
+      "shortPath": "phones.remove",
+      "description": "Remove phone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.phones.sendSmsActivation",
+      "shortPath": "phones.sendSmsActivation",
+      "description": "Send a Duo Mobile activation text to this phone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ valid_secs?: number, install?: boolean | 0 | 1, installation_msg?: string, activation_msg?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.phones.sendSmsInstallation",
+      "shortPath": "phones.sendSmsInstallation",
+      "description": "Send sms installation for phones.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ installation_msg?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.phones.setQuarantineStatus",
+      "shortPath": "phones.setQuarantineStatus",
+      "description": "Set quarantine status for phones.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ quarantine_status: true | false, quarantine_status_reason?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.phones.update",
+      "shortPath": "phones.update",
+      "description": "Update phone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ number?: string, name?: string, extension?: string, type?: string, platform?: string, predelay?: string, postdelay?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.calculate",
+      "shortPath": "policies.calculate",
+      "description": "Calculate the effective policy for a user and integration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "integration_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.copy",
+      "shortPath": "policies.copy",
+      "description": "Copy for policies.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ policy_key: string, new_policy_names_list?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.create",
+      "shortPath": "policies.create",
+      "description": "Create a policy. App assignments can replace the current policy across all applications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ policy_name: string, apply_to_apps?: { affect_all_apps?: inactive | replace-policy | apply-policy | unassign-policy, apply_list?: (string | { app_integration_key: string } | { integration_key: string })[], replace_list?: (string | { app_integration_key: string } | { integration_key: string })[], unassign_list?: (string | { app_integration_key: string } | { integration_key: string })[] }, apply_to_groups_in_apps?: { apply_group_policies_list?: { app_integration_key: string, group_id_list: string[] }[], replace_group_policies_list?: { app_integration_key: string, group_id_list: string[] }[], unassign_group_policies_list?: { app_integration_key: string, group_id_list: string[] }[], group_policy_apply_order?: top | bottom | existing }, apply_to_user_groups?: { apply_user_group_list?: string[], replace_user_group_list?: string[], unassign_user_group_list?: string[], user_group_apply_order?: top | bottom | existing }, sections?: Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.get",
+      "shortPath": "policies.get",
+      "description": "Get an authentication policy by its key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policy_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.getGlobal",
+      "shortPath": "policies.getGlobal",
+      "description": "Retrieve the global authentication policy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.getSummary",
+      "shortPath": "policies.getSummary",
+      "description": "Get summary for policies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.list",
+      "shortPath": "policies.list",
+      "description": "List policies.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.remove",
+      "shortPath": "policies.remove",
+      "description": "Delete an authentication policy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policy_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.update",
+      "shortPath": "policies.update",
+      "description": "Change a live policy, remove policy sections or replace application and group assignments.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policy_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ apply_to_apps?: { affect_all_apps?: inactive | replace-policy | apply-policy | unassign-policy, apply_list?: (string | { app_integration_key: string } | { integration_key: string })[], replace_list?: (string | { app_integration_key: string } | { integration_key: string })[], unassign_list?: (string | { app_integration_key: string } | { integration_key: string })[] }, apply_to_groups_in_apps?: { apply_group_policies_list?: { app_integration_key: string, group_id_list: string[] }[], replace_group_policies_list?: { app_integration_key: string, group_id_list: string[] }[], unassign_group_policies_list?: { app_integration_key: string, group_id_list: string[] }[], group_policy_apply_order?: top | bottom | existing }, apply_to_user_groups?: { apply_user_group_list?: string[], replace_user_group_list?: string[], unassign_user_group_list?: string[], user_group_apply_order?: top | bottom | existing }, policy_name?: string, sections?: Record<string, any>, sections_to_delete?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.policies.updateMany",
+      "shortPath": "policies.updateMany",
+      "description": "Apply the selected changes to every listed policy or to all policies.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ policies_to_update: { edit_all_policies?: boolean, edit_list?: string[] }, policy_changes: { sections?: Record<string, any>, sections_to_delete?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.registeredDevices.block",
+      "shortPath": "registeredDevices.block",
+      "description": "Block for registered devices.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ registered_device_key_list: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.registeredDevices.blockOne",
+      "shortPath": "registeredDevices.blockOne",
+      "description": "Block one registered device.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "compkey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.registeredDevices.get",
+      "shortPath": "registeredDevices.get",
+      "description": "Get registered device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "compkey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.registeredDevices.getBlocked",
+      "shortPath": "registeredDevices.getBlocked",
+      "description": "Get blocked for registered devices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "compkey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, compkey: string }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.registeredDevices.list",
+      "shortPath": "registeredDevices.list",
+      "description": "List registered devices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, compkey: string }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.registeredDevices.listBlocked",
+      "shortPath": "registeredDevices.listBlocked",
+      "description": "List blocked for registered devices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null, compkey: string }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.registeredDevices.remove",
+      "shortPath": "registeredDevices.remove",
+      "description": "Remove registered device.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "compkey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.registeredDevices.unblock",
+      "shortPath": "registeredDevices.unblock",
+      "description": "Unblock for registered devices.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "compkey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.registeredDevices.unblockMany",
+      "shortPath": "registeredDevices.unblockMany",
+      "description": "Unblock many for registered devices.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "registered_device_key_list",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.settings.get",
+      "shortPath": "settings.get",
+      "description": "Get setting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "helpdesk_bypass",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "helpdesk_bypass_expiration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "helpdesk_can_send_enroll_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "helpdesk_clear_step_up",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user_managers_can_put_users_in_bypass",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.settings.update",
+      "shortPath": "settings.update",
+      "description": "Update setting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ caller_id?: string, duo_mobile_otp_type?: string, email_activity_notification_enabled?: boolean | 0 | 1, enrollment_universal_prompt_enabled?: boolean | 0 | 1, fraud_email?: string, fraud_email_enabled?: boolean | 0 | 1, global_ssp_policy_enforced?: string, helpdesk_message?: string, inactive_user_expiration?: string, instant_restore_enabled?: boolean | 0 | 1, keypress_confirm?: string, keypress_fraud?: string, language?: string, lockout_expire_duration?: string, lockout_threshold?: string, log_retention_days?: string, mobile_otp_enabled?: boolean | 0 | 1, muted_push_enabled?: boolean | 0 | 1, name?: string, pending_deletion_days?: string, push_activity_notification_enabled?: boolean | 0 | 1, push_enabled?: boolean | 0 | 1, security_checkup_enabled?: boolean | 0 | 1, sms_batch?: string, sms_enabled?: boolean | 0 | 1, sms_expiration?: string, sms_message?: string, sms_refresh?: string, telephony_warning_min?: string, timezone?: string, u2f_enabled?: boolean | 0 | 1, unenrolled_user_lockout_threshold?: string, user_telephony_cost_max?: string, voice_enabled?: boolean | 0 | 1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.tokens.create",
+      "shortPath": "tokens.create",
+      "description": "Create token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: string, serial: string, counter?: number, secret?: string, aes_key?: string, private_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.tokens.get",
+      "shortPath": "tokens.get",
+      "description": "Get token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.tokens.list",
+      "shortPath": "tokens.list",
+      "description": "List tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "serial",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.tokens.remove",
+      "shortPath": "tokens.remove",
+      "description": "Remove token.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.trustMonitor.listEvents",
+      "shortPath": "trustMonitor.listEvents",
+      "description": "List events for trust monitor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "mintime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "maxtime",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "formatter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.assignPhone",
+      "shortPath": "users.assignPhone",
+      "description": "Assign phone for users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ phone_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.assignToken",
+      "shortPath": "users.assignToken",
+      "description": "Assign token for users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ token_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.create",
+      "shortPath": "users.create",
+      "description": "Create user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ username: string, aliases?: Record<string, any>, date_of_birth?: string, email?: string, enable_auto_prompt?: boolean | 0 | 1, firstname?: string, lastname?: string, notes?: string, realname?: string, status?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.enroll",
+      "shortPath": "users.enroll",
+      "description": "Enroll a user in Duo and send the enrollment notification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ username: string, email: string, valid_secs?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id: string, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null }"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.joinGroup",
+      "shortPath": "users.joinGroup",
+      "description": "Join group for users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ group_id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id_list",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "username_list",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id: string, group_id?: string | null, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.listDesktopAuthenticators",
+      "shortPath": "users.listDesktopAuthenticators",
+      "description": "List desktop authenticators for users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.listDirectorySyncs",
+      "shortPath": "users.listDirectorySyncs",
+      "description": "List directory syncs for users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.listGroups",
+      "shortPath": "users.listGroups",
+      "description": "List groups for users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id: string, phone_id?: string | null, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.listPhones",
+      "shortPath": "users.listPhones",
+      "description": "List phones for users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ user_id?: string | null, group_id?: string | null, phone_id: string, admin_id?: string | null, name?: string | null, username?: string | null, status?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ next_offset?: number | string | null, total_objects?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.listTokens",
+      "shortPath": "users.listTokens",
+      "description": "List tokens for users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.listWebAuthnCredentials",
+      "shortPath": "users.listWebAuthnCredentials",
+      "description": "List web authn credentials for users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.remove",
+      "shortPath": "users.remove",
+      "description": "Remove user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.removeGroups",
+      "shortPath": "users.removeGroups",
+      "description": "Remove groups for users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.removePhones",
+      "shortPath": "users.removePhones",
+      "description": "Remove phones for users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "phone_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.removeTokens",
+      "shortPath": "users.removeTokens",
+      "description": "Remove tokens for users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "token_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.restoreMany",
+      "shortPath": "users.restoreMany",
+      "description": "Restore the selected users from the trash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_id_list: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.syncUser",
+      "shortPath": "users.syncUser",
+      "description": "Sync user for users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "directory_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ username: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.trashMany",
+      "shortPath": "users.trashMany",
+      "description": "Move the listed users to the trash and prevent them from signing in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_id_list: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.users.update",
+      "shortPath": "users.update",
+      "description": "Update user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ aliases?: Record<string, any>, date_of_birth?: string, email?: string, enable_auto_prompt?: boolean | 0 | 1, firstname?: string, lastname?: string, notes?: string, realname?: string, status?: string, username?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.webauthnCredentials.get",
+      "shortPath": "webauthnCredentials.get",
+      "description": "Get webauthncredential.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webauthnkey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.webauthnCredentials.list",
+      "shortPath": "webauthnCredentials.list",
+      "description": "List webauthncredentials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "duo.api.webauthnCredentials.remove",
+      "shortPath": "webauthnCredentials.remove",
+      "description": "Remove webauthncredential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webauthnkey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stat",
+            "optional": false,
+            "type": "OK"
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "string | Record<string, any> | Record<string, any>[]"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,4320 @@
+{
+  "source": "https://github.com/agilecrm/rest-api (README at 8748e70b91e13afecff881d0b58546c3677e1794)",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "campaigns.addContact",
+      "method": "POST",
+      "path": "/api/campaigns/enroll/email",
+      "tag": "Campaigns",
+      "summary": "Add a contact to a campaign",
+      "request": "form",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the contact."
+          },
+          "workflow_id": {
+            "type": "string",
+            "description": "Campaign id (campaigns.list).",
+            "x-corsair-name": "workflow-id"
+          }
+        },
+        "required": ["email", "workflow_id"]
+      }
+    },
+    {
+      "id": "campaigns.list",
+      "method": "GET",
+      "path": "/api/workflows",
+      "tag": "Campaigns",
+      "summary": "List campaigns",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Items per page.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor from the last item of the previous page.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Campaign"
+        }
+      }
+    },
+    {
+      "id": "campaigns.removeContact",
+      "method": "DELETE",
+      "path": "/api/workflows/remove-active-subscriber/{workflow-id}/{contact_id}",
+      "tag": "Campaigns",
+      "summary": "Remove a contact from a campaign",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflow_id": {
+            "type": "string",
+            "description": "Campaign id.",
+            "x-corsair-in": "path",
+            "x-corsair-name": "workflow-id"
+          },
+          "contact_id": {
+            "type": "string",
+            "description": "Contact id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["workflow_id", "contact_id"]
+      }
+    },
+    {
+      "id": "companies.list",
+      "method": "POST",
+      "path": "/api/contacts/companies/list",
+      "tag": "Companies",
+      "summary": "List companies",
+      "request": "form",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page."
+          },
+          "global_sort_key": {
+            "type": "string",
+            "description": "Sort field; a leading minus sorts descending, such as -created_time."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor from the last company of the previous page."
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Contact"
+        }
+      }
+    },
+    {
+      "id": "contacts.addScoreByEmail",
+      "method": "POST",
+      "path": "/api/contacts/add-score",
+      "tag": "Contacts",
+      "summary": "Change score by email",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the contact."
+          },
+          "score": {
+            "type": "integer",
+            "description": "Points to add; negative to subtract."
+          }
+        },
+        "required": ["email", "score"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "contacts.addTags",
+      "method": "PUT",
+      "path": "/api/contacts/edit/tags",
+      "tag": "Contacts",
+      "summary": "Add tags to a contact",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["id", "tags"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "contacts.addTagsByEmail",
+      "method": "POST",
+      "path": "/api/contacts/email/tags/add",
+      "tag": "Contacts",
+      "summary": "Add tags by email",
+      "request": "form",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the contact."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["email", "tags"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Tag"
+        }
+      }
+    },
+    {
+      "id": "contacts.changeOwner",
+      "method": "POST",
+      "path": "/api/contacts/change-owner",
+      "tag": "Contacts",
+      "summary": "Change contact owner",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "owner_email": {
+            "type": "string",
+            "description": "Email address of the new owner (an Agile CRM user)."
+          },
+          "contact_id": {
+            "type": "string",
+            "description": "Contact id."
+          }
+        },
+        "required": ["owner_email", "contact_id"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "$ref": "Contact"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "id": "contacts.create",
+      "method": "POST",
+      "path": "/api/contacts",
+      "tag": "Contacts",
+      "summary": "Create a contact or company",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["PERSON", "COMPANY"],
+            "description": "PERSON (default) or COMPANY."
+          },
+          "star_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Rating from 0 to 5 (contacts only)."
+          },
+          "lead_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Lead score (contacts only)."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags; each starts with a letter and holds only letters, digits, spaces and underscores."
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "$ref": "Property"
+            },
+            "description": "Fields; first_name (contacts) or name (companies) is required."
+          },
+          "contact_company_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Id of the company the contact works for (contacts only)."
+          }
+        },
+        "required": ["properties"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "contacts.delete",
+      "method": "DELETE",
+      "path": "/api/contacts/{id}",
+      "tag": "Contacts",
+      "summary": "Delete a contact or company",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Contact or company id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "contacts.findByEmails",
+      "method": "POST",
+      "path": "/api/contacts/search/email",
+      "tag": "Contacts",
+      "summary": "Find contacts by emails",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Email addresses to look up."
+          }
+        },
+        "required": ["email_ids"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "Contact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "contacts.get",
+      "method": "GET",
+      "path": "/api/contacts/{id}",
+      "tag": "Contacts",
+      "summary": "Get a contact or company",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Contact or company id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "contacts.getByEmail",
+      "method": "GET",
+      "path": "/api/contacts/search/email/{email}",
+      "tag": "Contacts",
+      "summary": "Get a contact by email",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address (case sensitive).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "contacts.getByPhone",
+      "method": "GET",
+      "path": "/api/contacts/search/phonenumber/{phone-number}",
+      "tag": "Contacts",
+      "summary": "Get a contact by phone",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "phone_number": {
+            "type": "string",
+            "description": "Phone number as stored on the contact.",
+            "x-corsair-in": "path",
+            "x-corsair-name": "phone-number"
+          }
+        },
+        "required": ["phone_number"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "contacts.list",
+      "method": "GET",
+      "path": "/api/contacts",
+      "tag": "Contacts",
+      "summary": "List contacts",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Items per page.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor from the last item of the previous page.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Contact"
+        }
+      }
+    },
+    {
+      "id": "contacts.listDeals",
+      "method": "GET",
+      "path": "/api/contacts/{id}/deals",
+      "tag": "Deals",
+      "summary": "List a contact's deals",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Contact id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Deal"
+        }
+      }
+    },
+    {
+      "id": "contacts.listDocuments",
+      "method": "GET",
+      "path": "/api/documents/contact/{contact_id}/docs",
+      "tag": "Documents",
+      "summary": "List a contact's documents",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "description": "Contact id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["contact_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Document"
+        }
+      }
+    },
+    {
+      "id": "contacts.listEvents",
+      "method": "GET",
+      "path": "/api/contacts/{contact_id}/events/sort",
+      "tag": "Events",
+      "summary": "List a contact's events",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "description": "Contact id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["contact_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Event"
+        }
+      }
+    },
+    {
+      "id": "contacts.listTasks",
+      "method": "GET",
+      "path": "/api/contacts/{contact_id}/tasks/sort",
+      "tag": "Contacts",
+      "summary": "List a contact's tasks",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "description": "Contact id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["contact_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "contacts.removeTags",
+      "method": "PUT",
+      "path": "/api/contacts/delete/tags",
+      "tag": "Contacts",
+      "summary": "Remove tags from a contact",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["id", "tags"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Tag"
+        }
+      }
+    },
+    {
+      "id": "contacts.removeTagsByEmail",
+      "method": "POST",
+      "path": "/api/contacts/email/tags/delete",
+      "tag": "Contacts",
+      "summary": "Remove tags by email",
+      "request": "form",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the contact."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["email", "tags"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Tag"
+        }
+      }
+    },
+    {
+      "id": "contacts.search",
+      "method": "GET",
+      "path": "/api/search",
+      "tag": "Contacts",
+      "summary": "Search contacts or companies",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Search keyword.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of results.",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["PERSON", "COMPANY"],
+            "description": "PERSON for contacts, COMPANY for companies.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["q", "type"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Contact"
+        }
+      }
+    },
+    {
+      "id": "contacts.setLeadScore",
+      "method": "PUT",
+      "path": "/api/contacts/edit/lead-score",
+      "tag": "Contacts",
+      "summary": "Set lead score",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "lead_score": {
+            "type": "integer"
+          }
+        },
+        "required": ["id", "lead_score"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "contacts.setPropertyByEmail",
+      "method": "POST",
+      "path": "/api/contacts/add/property",
+      "tag": "Contacts",
+      "summary": "Set a property by email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the contact.",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "description": "Field name: first_name, last_name, email, company, title, phone, address, website, image, or a custom field name."
+          },
+          "type": {
+            "type": "string",
+            "description": "SYSTEM for built-in fields, CUSTOM for custom fields."
+          },
+          "subtype": {
+            "type": "string",
+            "description": "Kind of value for multi-value fields, such as work, home, URL, LINKEDIN or TWITTER."
+          },
+          "value": {
+            "description": "The value. Agile CRM stores values as text; address is a JSON string."
+          }
+        },
+        "required": ["email"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "contacts.setStarValue",
+      "method": "PUT",
+      "path": "/api/contacts/edit/add-star",
+      "tag": "Contacts",
+      "summary": "Set star value",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "star_value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          }
+        },
+        "required": ["id", "star_value"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "contacts.updateProperties",
+      "method": "PUT",
+      "path": "/api/contacts/edit-properties",
+      "tag": "Contacts",
+      "summary": "Update contact properties",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Contact or company id."
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "$ref": "Property"
+            }
+          }
+        },
+        "required": ["id", "properties"]
+      },
+      "output": {
+        "$ref": "Contact"
+      }
+    },
+    {
+      "id": "deals.create",
+      "method": "POST",
+      "path": "/api/opportunity",
+      "tag": "Deals",
+      "summary": "Create a deal",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Deal name."
+          },
+          "description": {
+            "type": "string"
+          },
+          "expected_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Estimated value, up to 1000000000000."
+          },
+          "pipeline_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Track id; the default track when left out."
+          },
+          "milestone": {
+            "type": "string",
+            "description": "A milestone of the deal's track (case sensitive)."
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Win probability, 0 to 100."
+          },
+          "close_date": {
+            "type": "integer",
+            "description": "Close date, epoch seconds."
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Id of the user who owns the deal."
+          },
+          "contact_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the contacts related to the deal."
+          },
+          "custom_data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "deal_source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "lost_reason_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": ["name", "expected_value", "milestone"]
+      },
+      "output": {
+        "$ref": "Deal"
+      }
+    },
+    {
+      "id": "deals.createForEmail",
+      "method": "POST",
+      "path": "/api/opportunity/email/{email}",
+      "tag": "Deals",
+      "summary": "Create a deal for an email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the contact.",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "Deal name."
+          },
+          "description": {
+            "type": "string"
+          },
+          "expected_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Estimated value, up to 1000000000000."
+          },
+          "pipeline_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Track id; the default track when left out."
+          },
+          "milestone": {
+            "type": "string",
+            "description": "A milestone of the deal's track (case sensitive)."
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Win probability, 0 to 100."
+          },
+          "close_date": {
+            "type": "integer",
+            "description": "Close date, epoch seconds."
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Id of the user who owns the deal."
+          },
+          "contact_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the contacts related to the deal."
+          },
+          "custom_data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "deal_source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "lost_reason_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": ["email", "name", "expected_value", "milestone"]
+      },
+      "output": {
+        "$ref": "Deal"
+      }
+    },
+    {
+      "id": "deals.delete",
+      "method": "DELETE",
+      "path": "/api/opportunity/{id}",
+      "tag": "Deals",
+      "summary": "Delete a deal",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Deal id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "deals.get",
+      "method": "GET",
+      "path": "/api/opportunity/{id}",
+      "tag": "Deals",
+      "summary": "Get a deal",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Deal id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Deal"
+      }
+    },
+    {
+      "id": "deals.list",
+      "method": "GET",
+      "path": "/api/opportunity",
+      "tag": "Deals",
+      "summary": "List deals",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Items per page.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor from the last item of the previous page.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Deal"
+        }
+      }
+    },
+    {
+      "id": "deals.listByMilestone",
+      "method": "GET",
+      "path": "/api/opportunity/byMilestone",
+      "tag": "Deals",
+      "summary": "List deals by milestone",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "$ref": "Deal"
+          }
+        },
+        "description": "Deals keyed by milestone name."
+      }
+    },
+    {
+      "id": "deals.listByTrack",
+      "method": "GET",
+      "path": "/api/opportunity/based",
+      "tag": "Deals",
+      "summary": "List a track's deals",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "pipeline_id": {
+            "type": "string",
+            "description": "Track id; 0 for the default track, 1 for every track.",
+            "x-corsair-in": "query"
+          },
+          "milestone": {
+            "type": "string",
+            "description": "Only deals at this milestone.",
+            "x-corsair-in": "query"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "Sort field, such as close_date; a leading minus sorts descending.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Items per page.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor from the last item of the previous page.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["pipeline_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Deal"
+        }
+      }
+    },
+    {
+      "id": "deals.listMine",
+      "method": "GET",
+      "path": "/api/opportunity/my/deals",
+      "tag": "Deals",
+      "summary": "List my deals",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Deal"
+        }
+      }
+    },
+    {
+      "id": "deals.listTrackByMilestone",
+      "method": "GET",
+      "path": "/api/opportunity/byPipeline/based",
+      "tag": "Deals",
+      "summary": "List a track's deals by milestone",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "pipeline_id": {
+            "type": "string",
+            "description": "Track id; 0 for the default track.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["pipeline_id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "$ref": "Deal"
+          }
+        },
+        "description": "Deals keyed by milestone name."
+      }
+    },
+    {
+      "id": "deals.removeContacts",
+      "method": "PUT",
+      "path": "/api/opportunity/partial-update/delete-contact",
+      "tag": "Deals",
+      "summary": "Remove contacts from a deal",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "contact_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            }
+          }
+        },
+        "required": ["id", "contact_ids"]
+      },
+      "output": {
+        "$ref": "Deal"
+      }
+    },
+    {
+      "id": "deals.update",
+      "method": "PUT",
+      "path": "/api/opportunity/partial-update",
+      "tag": "Deals",
+      "summary": "Update a deal",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Id of the deal to update."
+          },
+          "name": {
+            "type": "string",
+            "description": "Deal name."
+          },
+          "description": {
+            "type": "string"
+          },
+          "expected_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Estimated value, up to 1000000000000."
+          },
+          "pipeline_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Track id; the default track when left out."
+          },
+          "milestone": {
+            "type": "string",
+            "description": "A milestone of the deal's track (case sensitive)."
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Win probability, 0 to 100."
+          },
+          "close_date": {
+            "type": "integer",
+            "description": "Close date, epoch seconds."
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Id of the user who owns the deal."
+          },
+          "contact_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the contacts related to the deal."
+          },
+          "custom_data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "deal_source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "lost_reason_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Deal"
+      }
+    },
+    {
+      "id": "documents.create",
+      "method": "POST",
+      "path": "/api/documents",
+      "tag": "Documents",
+      "summary": "Create a document",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Link to the file."
+          },
+          "extension": {
+            "type": "string",
+            "description": "File name with extension, such as proposal.pdf."
+          },
+          "doc_type": {
+            "type": "string",
+            "description": "Document kind; ATTACHMENT for a linked file."
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Size in bytes."
+          },
+          "network_type": {
+            "type": "string",
+            "description": "Where the file is stored, such as S3."
+          },
+          "contact_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the related contacts."
+          },
+          "deal_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the related deals."
+          }
+        },
+        "required": ["name", "url"]
+      },
+      "output": {
+        "$ref": "Document"
+      }
+    },
+    {
+      "id": "documents.update",
+      "method": "PUT",
+      "path": "/api/documents",
+      "tag": "Documents",
+      "summary": "Update a document",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Link to the file."
+          },
+          "extension": {
+            "type": "string",
+            "description": "File name with extension, such as proposal.pdf."
+          },
+          "doc_type": {
+            "type": "string",
+            "description": "Document kind; ATTACHMENT for a linked file."
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Size in bytes."
+          },
+          "network_type": {
+            "type": "string",
+            "description": "Where the file is stored, such as S3."
+          },
+          "contact_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the related contacts."
+          },
+          "deal_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the related deals."
+          }
+        },
+        "required": ["id", "name", "url"]
+      },
+      "output": {
+        "$ref": "Document"
+      }
+    },
+    {
+      "id": "events.create",
+      "method": "POST",
+      "path": "/api/events",
+      "tag": "Events",
+      "summary": "Create an event",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "start": {
+            "type": "integer",
+            "description": "Start, epoch seconds."
+          },
+          "end": {
+            "type": "integer",
+            "description": "End, epoch seconds."
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string",
+            "description": "Priority colour: red (high), #36C (normal) or green (low)."
+          },
+          "is_event_starred": {
+            "type": "boolean"
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the contacts related to the event."
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": ["title", "start", "end"]
+      },
+      "output": {
+        "$ref": "Event"
+      }
+    },
+    {
+      "id": "events.delete",
+      "method": "DELETE",
+      "path": "/api/events/{id}",
+      "tag": "Events",
+      "summary": "Delete an event",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Event id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "events.list",
+      "method": "GET",
+      "path": "/api/events",
+      "tag": "Events",
+      "summary": "List events",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "description": "Window start, epoch seconds.",
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "integer",
+            "description": "Window end, epoch seconds.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["start", "end"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Event"
+        }
+      }
+    },
+    {
+      "id": "events.update",
+      "method": "PUT",
+      "path": "/api/events",
+      "tag": "Events",
+      "summary": "Update an event",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "title": {
+            "type": "string"
+          },
+          "start": {
+            "type": "integer",
+            "description": "Start, epoch seconds."
+          },
+          "end": {
+            "type": "integer",
+            "description": "End, epoch seconds."
+          },
+          "allDay": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string",
+            "description": "Priority colour: red (high), #36C (normal) or green (low)."
+          },
+          "is_event_starred": {
+            "type": "boolean"
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the contacts related to the event."
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "title", "start", "end"]
+      },
+      "output": {
+        "$ref": "Event"
+      }
+    },
+    {
+      "id": "filters.run",
+      "method": "POST",
+      "path": "/api/filters/filter/dynamic-filter",
+      "tag": "Filters",
+      "summary": "Filter contacts, companies or deals",
+      "request": "form",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page."
+          },
+          "global_sort_key": {
+            "type": "string",
+            "description": "Sort field; a leading minus sorts descending, such as -created_time."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor from the last item of the previous page."
+          },
+          "filterJson": {
+            "type": "object",
+            "properties": {
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "LHS": {
+                      "type": "string"
+                    },
+                    "CONDITION": {
+                      "type": "string"
+                    },
+                    "RHS": {},
+                    "RHS_NEW": {
+                      "description": "The upper bound of a BETWEEN rule (RHS is the lower one), such as 1574312399999."
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "or_rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "LHS": {
+                      "type": "string"
+                    },
+                    "CONDITION": {
+                      "type": "string"
+                    },
+                    "RHS": {},
+                    "RHS_NEW": {
+                      "description": "The upper bound of a BETWEEN rule (RHS is the lower one), such as 1574312399999."
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "contact_type": {
+                "type": "string",
+                "description": "PERSON, COMPANY or OPPORTUNITY."
+              }
+            },
+            "description": "Filter rules. LHS is a field (tags, created_time, updated_time or a custom field), CONDITION an operator such as EQUALS, ON, AFTER, LAST or BETWEEN, RHS the value (RHS and RHS_NEW the two bounds of BETWEEN); contact_type picks contacts, companies or deals.",
+            "additionalProperties": true
+          }
+        },
+        "required": ["filterJson"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "Contact"
+            },
+            {
+              "$ref": "Deal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notes.create",
+      "method": "POST",
+      "path": "/api/notes",
+      "tag": "Notes",
+      "summary": "Create a note",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "contact_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            }
+          }
+        },
+        "required": ["subject", "contact_ids"]
+      },
+      "output": {
+        "$ref": "Note"
+      }
+    },
+    {
+      "id": "notes.createByEmail",
+      "method": "POST",
+      "path": "/api/contacts/email/note/add",
+      "tag": "Notes",
+      "summary": "Add a note by email",
+      "request": "form",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the contact."
+          },
+          "note": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": ["subject"]
+          }
+        },
+        "required": ["email", "note"]
+      },
+      "output": {
+        "$ref": "Note"
+      }
+    },
+    {
+      "id": "notes.createForDeal",
+      "method": "POST",
+      "path": "/api/opportunity/deals/notes",
+      "tag": "Notes",
+      "summary": "Create a deal note",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "deal_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            }
+          }
+        },
+        "required": ["subject", "deal_ids"]
+      },
+      "output": {
+        "$ref": "Deal"
+      }
+    },
+    {
+      "id": "notes.deleteForContact",
+      "method": "DELETE",
+      "path": "/api/contacts/{contact_id}/notes/{note_id}",
+      "tag": "Notes",
+      "summary": "Remove a note from a contact",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "description": "Contact id.",
+            "x-corsair-in": "path"
+          },
+          "note_id": {
+            "type": "string",
+            "description": "Note id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["contact_id", "note_id"]
+      }
+    },
+    {
+      "id": "notes.deleteMany",
+      "method": "POST",
+      "path": "/api/contacts/notes/bulk",
+      "tag": "Notes",
+      "summary": "Delete several notes",
+      "request": "form",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the notes to delete."
+          }
+        },
+        "required": ["ids"]
+      }
+    },
+    {
+      "id": "notes.listForContact",
+      "method": "GET",
+      "path": "/api/contacts/{contact_id}/notes",
+      "tag": "Notes",
+      "summary": "List a contact's notes",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "description": "Contact id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["contact_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Note"
+        }
+      }
+    },
+    {
+      "id": "notes.listForDeal",
+      "method": "GET",
+      "path": "/api/opportunity/{deal-id}/notes",
+      "tag": "Notes",
+      "summary": "List a deal's notes",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "deal_id": {
+            "type": "string",
+            "description": "Deal id.",
+            "x-corsair-in": "path",
+            "x-corsair-name": "deal-id"
+          }
+        },
+        "required": ["deal_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Note"
+        }
+      }
+    },
+    {
+      "id": "notes.updateForDeal",
+      "method": "PUT",
+      "path": "/api/opportunity/deals/notes",
+      "tag": "Notes",
+      "summary": "Update a deal note",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "subject": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "deal_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            }
+          }
+        },
+        "required": ["id", "subject", "deal_ids"]
+      },
+      "output": {
+        "$ref": "Deal"
+      }
+    },
+    {
+      "id": "tasks.create",
+      "method": "POST",
+      "path": "/api/tasks",
+      "tag": "Tasks",
+      "summary": "Create a task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "Task subject."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CALL",
+              "EMAIL",
+              "FOLLOW_UP",
+              "MEETING",
+              "MILESTONE",
+              "SEND",
+              "TWEET",
+              "OTHER"
+            ]
+          },
+          "priority_type": {
+            "type": "string",
+            "enum": ["HIGH", "NORMAL", "LOW"]
+          },
+          "due": {
+            "type": "integer",
+            "description": "Due date, epoch seconds."
+          },
+          "task_ending_time": {
+            "type": "string",
+            "description": "Time of day the task ends, such as 12:00."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["YET_TO_START", "IN_PROGRESS", "COMPLETED"]
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Progress, 0 to 100."
+          },
+          "is_complete": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "taskDescription": {
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Id of the user who owns the task."
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the contacts related to the task."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the notes related to the task."
+          },
+          "deal_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the deals related to the task."
+          }
+        },
+        "required": ["subject", "type", "priority_type", "due"]
+      },
+      "output": {
+        "$ref": "Task"
+      }
+    },
+    {
+      "id": "tasks.createForEmail",
+      "method": "POST",
+      "path": "/api/tasks/email/{email}",
+      "tag": "Tasks",
+      "summary": "Create a task for an email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the contact.",
+            "x-corsair-in": "path"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Task subject."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CALL",
+              "EMAIL",
+              "FOLLOW_UP",
+              "MEETING",
+              "MILESTONE",
+              "SEND",
+              "TWEET",
+              "OTHER"
+            ]
+          },
+          "priority_type": {
+            "type": "string",
+            "enum": ["HIGH", "NORMAL", "LOW"]
+          },
+          "due": {
+            "type": "integer",
+            "description": "Due date, epoch seconds."
+          },
+          "task_ending_time": {
+            "type": "string",
+            "description": "Time of day the task ends, such as 12:00."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["YET_TO_START", "IN_PROGRESS", "COMPLETED"]
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Progress, 0 to 100."
+          },
+          "is_complete": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "taskDescription": {
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Id of the user who owns the task."
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the contacts related to the task."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the notes related to the task."
+          },
+          "deal_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the deals related to the task."
+          }
+        },
+        "required": ["email", "subject", "type", "priority_type", "due"]
+      },
+      "output": {
+        "$ref": "Task"
+      }
+    },
+    {
+      "id": "tasks.delete",
+      "method": "DELETE",
+      "path": "/api/tasks/{id}",
+      "tag": "Tasks",
+      "summary": "Delete a task",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Task id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "tasks.filter",
+      "method": "GET",
+      "path": "/api/tasks/based",
+      "tag": "Tasks",
+      "summary": "Filter tasks",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "criteria": {
+            "type": "string",
+            "enum": ["CATEGORY", "STATUS", "PRIORITY"],
+            "description": "What type filters on.",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "description": "The category, status or priority to match.",
+            "x-corsair-in": "query"
+          },
+          "owner": {
+            "type": "string",
+            "description": "Id of the owning user.",
+            "x-corsair-in": "query"
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "Only pending (true) tasks.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Items per page.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor from the last item of the previous page.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "tasks.get",
+      "method": "GET",
+      "path": "/api/tasks/{id}",
+      "tag": "Tasks",
+      "summary": "Get a task",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Task id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Task"
+      }
+    },
+    {
+      "id": "tasks.list",
+      "method": "GET",
+      "path": "/api/tasks",
+      "tag": "Tasks",
+      "summary": "List tasks",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "tasks.listPending",
+      "method": "GET",
+      "path": "/api/tasks/pending/{num-days}",
+      "tag": "Tasks",
+      "summary": "List pending tasks",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of days ahead.",
+            "x-corsair-in": "path",
+            "x-corsair-name": "num-days"
+          }
+        },
+        "required": ["days"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Task"
+        }
+      }
+    },
+    {
+      "id": "tasks.update",
+      "method": "PUT",
+      "path": "/api/tasks/partial-update",
+      "tag": "Tasks",
+      "summary": "Update a task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Id of the task to update."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Task subject."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "CALL",
+              "EMAIL",
+              "FOLLOW_UP",
+              "MEETING",
+              "MILESTONE",
+              "SEND",
+              "TWEET",
+              "OTHER"
+            ]
+          },
+          "priority_type": {
+            "type": "string",
+            "enum": ["HIGH", "NORMAL", "LOW"]
+          },
+          "due": {
+            "type": "integer",
+            "description": "Due date, epoch seconds."
+          },
+          "task_ending_time": {
+            "type": "string",
+            "description": "Time of day the task ends, such as 12:00."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["YET_TO_START", "IN_PROGRESS", "COMPLETED"]
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Progress, 0 to 100."
+          },
+          "is_complete": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "taskDescription": {
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Id of the user who owns the task."
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the contacts related to the task."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the notes related to the task."
+          },
+          "deal_ids": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "description": "Ids of the deals related to the task."
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Task"
+      }
+    },
+    {
+      "id": "tickets.addMessage",
+      "method": "POST",
+      "path": "/api/notes/{ticket-id}",
+      "tag": "Tickets",
+      "summary": "Add a ticket message",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "Ticket id.",
+            "x-corsair-in": "path",
+            "x-corsair-name": "ticket-id"
+          },
+          "html_text": {
+            "type": "string",
+            "description": "The message."
+          },
+          "note_type": {
+            "type": "string",
+            "enum": ["PUBLIC", "PRIVATE"]
+          }
+        },
+        "required": ["ticket_id", "html_text", "note_type"]
+      },
+      "output": {
+        "$ref": "Ticket"
+      }
+    },
+    {
+      "id": "tickets.create",
+      "method": "POST",
+      "path": "/api/tickets/new-ticket",
+      "tag": "Tickets",
+      "summary": "Create a ticket",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "requester_name": {
+            "type": "string"
+          },
+          "requester_email": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["LOW", "MEDIUM", "HIGH"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["NEW", "OPEN", "PENDING", "CLOSED"]
+          },
+          "groupID": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Help desk group id."
+          },
+          "html_text": {
+            "type": "string",
+            "description": "The message."
+          },
+          "cc_emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "description": "Ticket labels; the README sends null for none."
+          }
+        },
+        "required": [
+          "requester_name",
+          "requester_email",
+          "subject",
+          "priority",
+          "status",
+          "groupID",
+          "html_text"
+        ]
+      },
+      "output": {
+        "$ref": "Ticket"
+      }
+    },
+    {
+      "id": "tickets.delete",
+      "method": "DELETE",
+      "path": "/api/tickets/{id}",
+      "tag": "Tickets",
+      "summary": "Delete a ticket",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Ticket id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "success once the ticket is deleted."
+          }
+        },
+        "required": ["status"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "tickets.list",
+      "method": "GET",
+      "path": "/api/tickets/filter",
+      "tag": "Tickets",
+      "summary": "List tickets",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter_id": {
+            "type": "string",
+            "description": "Ticket view id.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Items per page.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Cursor from the last item of the previous page.",
+            "x-corsair-in": "query"
+          },
+          "global_sort_key": {
+            "type": "string",
+            "description": "Sort field; a leading minus sorts descending, such as -last_updated_time.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["filter_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Ticket"
+        }
+      }
+    },
+    {
+      "id": "tickets.listMessages",
+      "method": "GET",
+      "path": "/api/tickets/notes/{ticket-id}",
+      "tag": "Tickets",
+      "summary": "List a ticket's messages",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "Ticket id.",
+            "x-corsair-in": "path",
+            "x-corsair-name": "ticket-id"
+          }
+        },
+        "required": ["ticket_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "TicketNote"
+        }
+      }
+    },
+    {
+      "id": "tickets.listViews",
+      "method": "GET",
+      "path": "/api/tickets/filters",
+      "tag": "Tickets",
+      "summary": "List ticket views",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "TicketFilter"
+        }
+      }
+    },
+    {
+      "id": "tracks.create",
+      "method": "POST",
+      "path": "/api/milestone/pipelines",
+      "tag": "Tracks",
+      "summary": "Create a track",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Track name; not \"Default\"."
+          },
+          "milestones": {
+            "type": "string",
+            "description": "Comma-separated milestones, each starting with a capital letter."
+          }
+        },
+        "required": ["name", "milestones"]
+      },
+      "output": {
+        "$ref": "Track"
+      }
+    },
+    {
+      "id": "tracks.delete",
+      "method": "DELETE",
+      "path": "/api/milestone/pipelines/{id}",
+      "tag": "Tracks",
+      "summary": "Delete a track",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Track id.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["id"]
+      }
+    },
+    {
+      "id": "tracks.list",
+      "method": "GET",
+      "path": "/api/milestone/pipelines",
+      "tag": "Tracks",
+      "summary": "List tracks",
+      "request": "none",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Track"
+        }
+      }
+    },
+    {
+      "id": "tracks.update",
+      "method": "PUT",
+      "path": "/api/milestone/pipelines",
+      "tag": "Tracks",
+      "summary": "Update a track",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          },
+          "name": {
+            "type": "string",
+            "description": "Track name; not \"Default\"."
+          },
+          "milestones": {
+            "type": "string",
+            "description": "Comma-separated milestones, each starting with a capital letter."
+          }
+        },
+        "required": ["id", "name", "milestones"]
+      },
+      "output": {
+        "$ref": "Track"
+      }
+    }
+  ],
+  "definitions": {
+    "Campaign": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "name": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "string",
+          "description": "The campaign flow as a JSON string."
+        },
+        "creator_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "created_time": {
+          "type": "integer"
+        },
+        "updated_time": {
+          "type": "integer"
+        },
+        "is_disabled": {
+          "type": "boolean"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Next-page cursor: the `cursor` field of the last item of the previous page."
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Total number of matches; set on the first item of a page (a string on some routes)."
+        }
+      },
+      "description": "An email campaign (Agile CRM calls it a workflow).",
+      "additionalProperties": true
+    },
+    "Contact": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["PERSON", "COMPANY"],
+          "description": "PERSON for a contact, COMPANY for a company."
+        },
+        "created_time": {
+          "type": "integer",
+          "description": "Epoch time in seconds."
+        },
+        "updated_time": {
+          "type": "integer",
+          "description": "Epoch time in seconds."
+        },
+        "last_contacted": {
+          "type": "integer"
+        },
+        "last_emailed": {
+          "type": "integer"
+        },
+        "last_campaign_emaild": {
+          "type": "integer"
+        },
+        "last_called": {
+          "type": "integer"
+        },
+        "viewed_time": {
+          "type": "integer"
+        },
+        "viewed": {
+          "type": "object",
+          "properties": {
+            "viewed_time": {
+              "type": "integer"
+            },
+            "viewer_id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            }
+          },
+          "additionalProperties": true
+        },
+        "star_value": {
+          "type": "integer",
+          "description": "Rating from 0 to 5 (contacts only)."
+        },
+        "lead_score": {
+          "type": "integer",
+          "description": "Lead score (contacts only)."
+        },
+        "klout_score": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tagsWithTime": {
+          "type": "array",
+          "items": {
+            "$ref": "Tag"
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "Property"
+          }
+        },
+        "campaignStatus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true
+          }
+        },
+        "unsubscribeStatus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true
+          }
+        },
+        "emailBounceStatus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true
+          }
+        },
+        "entity_type": {
+          "type": "string",
+          "description": "contact_entity for contacts and companies."
+        },
+        "contact_company_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "formId": {
+          "type": "integer"
+        },
+        "owner": {
+          "$ref": "DomainUser"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Next-page cursor: the `cursor` field of the last item of the previous page."
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Total number of matches; set on the first item of a page (a string on some routes)."
+        }
+      },
+      "description": "A contact (type PERSON) or company (type COMPANY).",
+      "additionalProperties": true
+    },
+    "Deal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "expected_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "pipeline_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "milestone": {
+          "type": "string"
+        },
+        "probability": {
+          "type": "integer"
+        },
+        "close_date": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Close date, epoch seconds; an empty string on the grouped-by-milestone routes when unset."
+        },
+        "won_date": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "created_time": {
+          "type": "integer",
+          "description": "Epoch time in seconds."
+        },
+        "updated_time": {
+          "type": "integer"
+        },
+        "owner_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "owner": {
+          "$ref": "DomainUser"
+        },
+        "total_deal_value": {
+          "type": "number"
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true
+          }
+        },
+        "note_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          }
+        },
+        "contact_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          }
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "Contact"
+          }
+        },
+        "custom_data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {}
+            },
+            "additionalProperties": true
+          }
+        },
+        "entity_type": {
+          "type": "string"
+        },
+        "track": {
+          "type": "string"
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "lost_reason_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "deal_source_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "colorName": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tagsWithTime": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tag": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "Note"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "An Agile CRM id (a long; some routes send it as a string)."
+              }
+            ]
+          },
+          "description": "The deal's notes (note objects once a note exists)."
+        },
+        "note_description": {
+          "type": "string"
+        },
+        "pic": {
+          "type": "string"
+        },
+        "prefs": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": true
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Next-page cursor: the `cursor` field of the last item of the previous page."
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Total number of matches; set on the first item of a page (a string on some routes)."
+        }
+      },
+      "description": "A deal (Agile CRM calls it an opportunity).",
+      "additionalProperties": true
+    },
+    "Document": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "extension": {
+          "type": "string"
+        },
+        "doc_type": {
+          "type": "string"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "network_type": {
+          "type": "string"
+        },
+        "uploaded_time": {
+          "type": "integer"
+        },
+        "contact_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          }
+        },
+        "deal_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          }
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "Contact"
+          }
+        },
+        "deals": {
+          "type": "array",
+          "items": {
+            "$ref": "Deal"
+          }
+        },
+        "ownerPic": {
+          "type": "string"
+        },
+        "owner": {
+          "$ref": "DomainUser"
+        }
+      },
+      "description": "A document linked to contacts or deals.",
+      "additionalProperties": true
+    },
+    "DomainUser": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "domain": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "pic": {
+          "type": "string"
+        },
+        "is_admin": {
+          "type": "boolean"
+        },
+        "is_account_owner": {
+          "type": "boolean"
+        },
+        "is_disabled": {
+          "type": "boolean"
+        },
+        "schedule_id": {
+          "type": "string"
+        },
+        "calendar_url": {
+          "type": "string"
+        }
+      },
+      "description": "An Agile CRM user of the account.",
+      "additionalProperties": true
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "title": {
+          "type": "string"
+        },
+        "allDay": {
+          "type": "boolean"
+        },
+        "color": {
+          "type": "string"
+        },
+        "start": {
+          "type": "integer"
+        },
+        "end": {
+          "type": "integer"
+        },
+        "created_time": {
+          "type": "integer"
+        },
+        "is_event_starred": {
+          "type": "boolean"
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "Contact"
+          }
+        },
+        "owner": {
+          "$ref": "DomainUser"
+        },
+        "type": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "description": "A calendar event.",
+      "additionalProperties": true
+    },
+    "Note": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "created_time": {
+          "type": "integer",
+          "description": "Epoch time in seconds."
+        },
+        "subject": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "entity_type": {
+          "type": "string"
+        },
+        "contact_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          }
+        },
+        "deal_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          }
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "Contact"
+          }
+        },
+        "domainOwner": {
+          "$ref": "DomainUser"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Next-page cursor: the `cursor` field of the last item of the previous page."
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Total number of matches; set on the first item of a page (a string on some routes)."
+        }
+      },
+      "description": "A note on contacts or deals.",
+      "additionalProperties": true
+    },
+    "Property": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Field name: first_name, last_name, email, company, title, phone, address, website, image, or a custom field name."
+        },
+        "type": {
+          "type": "string",
+          "description": "SYSTEM for built-in fields, CUSTOM for custom fields."
+        },
+        "subtype": {
+          "type": "string",
+          "description": "Kind of value for multi-value fields, such as work, home, URL, LINKEDIN or TWITTER."
+        },
+        "value": {
+          "description": "The value. Agile CRM stores values as text; address is a JSON string."
+        }
+      },
+      "description": "One contact or company field.",
+      "additionalProperties": true
+    },
+    "Tag": {
+      "type": "object",
+      "properties": {
+        "tag": {
+          "type": "string"
+        },
+        "createdTime": {
+          "type": "integer",
+          "description": "When the tag was added, epoch milliseconds."
+        },
+        "availableCount": {
+          "type": "integer"
+        },
+        "entity_type": {
+          "type": "string"
+        }
+      },
+      "description": "A tag on a contact.",
+      "additionalProperties": true
+    },
+    "Task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "type": {
+          "type": "string",
+          "description": "CALL, EMAIL, FOLLOW_UP, MEETING, MILESTONE, SEND, TWEET or OTHER."
+        },
+        "priority_type": {
+          "type": "string",
+          "description": "HIGH, NORMAL or LOW."
+        },
+        "due": {
+          "type": "integer",
+          "description": "Due date, epoch seconds."
+        },
+        "task_ending_time": {
+          "type": "string"
+        },
+        "created_time": {
+          "type": "integer",
+          "description": "Epoch time in seconds."
+        },
+        "is_complete": {
+          "type": "boolean"
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "Contact"
+          }
+        },
+        "subject": {
+          "type": "string"
+        },
+        "entity_type": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "array",
+          "items": {}
+        },
+        "progress": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "description": "YET_TO_START, IN_PROGRESS or COMPLETED."
+        },
+        "taskDescription": {
+          "type": "string"
+        },
+        "taskOwner": {
+          "$ref": "DomainUser"
+        },
+        "owner_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "ownerPic": {
+          "type": "string"
+        },
+        "deal_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          }
+        },
+        "deals": {
+          "type": "array",
+          "items": {
+            "$ref": "Deal"
+          }
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Next-page cursor: the `cursor` field of the last item of the previous page."
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Total number of matches; set on the first item of a page (a string on some routes)."
+        }
+      },
+      "description": "A task.",
+      "additionalProperties": true
+    },
+    "Ticket": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "groupID": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "group": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "An Agile CRM id (a long; some routes send it as a string)."
+            },
+            "group_name": {
+              "type": "string"
+            },
+            "group_email": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "assigned_to_group": {
+          "type": "boolean"
+        },
+        "assigneeID": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "assigned_time": {
+          "type": "integer"
+        },
+        "assignee": {
+          "$ref": "DomainUser"
+        },
+        "requester_name": {
+          "type": "string"
+        },
+        "requester_email": {
+          "type": "string"
+        },
+        "contactID": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "subject": {
+          "type": "string"
+        },
+        "cc_emails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "created_time": {
+          "type": "integer"
+        },
+        "last_updated_time": {
+          "type": "integer"
+        },
+        "last_updated_by": {
+          "type": "string"
+        },
+        "last_customer_replied_time": {
+          "type": "integer"
+        },
+        "first_notes_text": {
+          "type": "string"
+        },
+        "last_reply_text": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "description": "NEW, OPEN, PENDING or CLOSED."
+        },
+        "type": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string",
+          "description": "LOW, MEDIUM or HIGH."
+        },
+        "source": {
+          "type": "string"
+        },
+        "created_by": {
+          "type": "string"
+        },
+        "user_replies_count": {
+          "type": "integer"
+        },
+        "no_of_reopens": {
+          "type": "integer"
+        },
+        "attachments_exists": {
+          "type": "boolean"
+        },
+        "is_favorite": {
+          "type": "boolean"
+        },
+        "is_spam": {
+          "type": "boolean"
+        },
+        "html_text": {
+          "type": "string"
+        },
+        "entity_type": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "array",
+          "items": {}
+        },
+        "contact_ids": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "An Agile CRM id (a long; some routes send it as a string)."
+          }
+        },
+        "contact": {
+          "$ref": "Contact"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Next-page cursor: the `cursor` field of the last item of the previous page."
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "Total number of matches; set on the first item of a page (a string on some routes)."
+        }
+      },
+      "description": "A help desk ticket.",
+      "additionalProperties": true
+    },
+    "TicketFilter": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "name": {
+          "type": "string"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true
+          }
+        },
+        "owner_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "updated_time": {
+          "type": "integer"
+        },
+        "is_default_filter": {
+          "type": "boolean"
+        }
+      },
+      "description": "A saved ticket view.",
+      "additionalProperties": true
+    },
+    "TicketNote": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "ticket_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "group_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "assignee_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "created_by": {
+          "type": "string"
+        },
+        "requester_name": {
+          "type": "string"
+        },
+        "requester_email": {
+          "type": "string"
+        },
+        "created_time": {
+          "type": "integer"
+        },
+        "plain_text": {
+          "type": "string"
+        },
+        "html_text": {
+          "type": "string"
+        },
+        "note_type": {
+          "type": "string"
+        },
+        "domain_user": {
+          "$ref": "DomainUser"
+        },
+        "cc_emails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "close_ticket": {
+          "type": "boolean"
+        }
+      },
+      "description": "A message on a ticket: a reply or an internal note.",
+      "additionalProperties": true
+    },
+    "Track": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "An Agile CRM id (a long; some routes send it as a string)."
+        },
+        "name": {
+          "type": "string"
+        },
+        "milestones": {
+          "type": "string",
+          "description": "Milestones as one comma-separated string."
+        },
+        "won_milestone": {
+          "type": "string"
+        },
+        "lost_milestone": {
+          "type": "string"
+        }
+      },
+      "description": "A deal track (pipeline) and its milestones.",
+      "additionalProperties": true
+    }
+  }
+}

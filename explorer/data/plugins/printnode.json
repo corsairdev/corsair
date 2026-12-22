@@ -1,0 +1,676 @@
+{
+  "id": "printnode",
+  "displayName": "PrintNode",
+  "description": "Inspect connected computers and printers, submit and cancel print jobs and read scale measurements.",
+  "npmPackageName": "@corsair-dev/printnode",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 22,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "PrintNode API key"
+      }
+    },
+    "check": {
+      "op": "account.me"
+    }
+  },
+  "api": [
+    {
+      "path": "printnode.api.account.me",
+      "shortPath": "account.me",
+      "description": "Read the authenticated account and printing limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "canCreateSubAccounts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numComputers",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalPrints",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printnode.api.computers.delete",
+      "shortPath": "computers.delete",
+      "description": "Remove one registered computer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "computerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "printnode.api.computers.get",
+      "shortPath": "computers.get",
+      "description": "Retrieve one computer as a collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "computerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.computers.list",
+      "shortPath": "computers.list",
+      "description": "List computers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dir",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.jobs.cancel",
+      "shortPath": "jobs.cancel",
+      "description": "Cancel a queued print job.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "printnode.api.jobs.cancelForPrinter",
+      "shortPath": "jobs.cancelForPrinter",
+      "description": "Cancel a queued print job for a printer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "printerId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "printnode.api.jobs.create",
+      "shortPath": "jobs.create",
+      "description": "Send a print job to a printer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ printerId: number, title: string, contentType: pdf_uri | raw_uri | pdf_base64 | raw_base64, content: string, source: string, qty?: number, expireAfter?: number, options?: { copies?: number, paper?: string, bin?: string, duplex?: string, dpi?: string, fit_to_page?: boolean, rotate?: number, color?: boolean, collate?: boolean, pages?: string, media?: string } }"
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "printnode.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Retrieve one job as a collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, printer?: { id: number, name?: string, description?: string | null, computer?: { id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }, default?: boolean | null, capabilities?: Record<string, JsonValue> | null, state?: string, createTimestamp?: string }, title?: string, contentType?: string, source?: string, expireAt?: string | null, createTimestamp?: string, state?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.jobs.getForPrinter",
+      "shortPath": "jobs.getForPrinter",
+      "description": "Retrieve one job for a printer as a collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "printerId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, printer?: { id: number, name?: string, description?: string | null, computer?: { id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }, default?: boolean | null, capabilities?: Record<string, JsonValue> | null, state?: string, createTimestamp?: string }, title?: string, contentType?: string, source?: string, expireAt?: string | null, createTimestamp?: string, state?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.jobs.getStates",
+      "shortPath": "jobs.getStates",
+      "description": "Read the state history of a print job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ printJobId: number, state: string, message?: string | null, clientVersion?: string | null, createTimestamp?: string, age?: number }[][]"
+      }
+    },
+    {
+      "path": "printnode.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List jobs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dir",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, printer?: { id: number, name?: string, description?: string | null, computer?: { id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }, default?: boolean | null, capabilities?: Record<string, JsonValue> | null, state?: string, createTimestamp?: string }, title?: string, contentType?: string, source?: string, expireAt?: string | null, createTimestamp?: string, state?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.jobs.listForPrinter",
+      "shortPath": "jobs.listForPrinter",
+      "description": "List jobs for a printer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "printerId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dir",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, printer?: { id: number, name?: string, description?: string | null, computer?: { id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }, default?: boolean | null, capabilities?: Record<string, JsonValue> | null, state?: string, createTimestamp?: string }, title?: string, contentType?: string, source?: string, expireAt?: string | null, createTimestamp?: string, state?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.jobs.states",
+      "shortPath": "jobs.states",
+      "description": "Read state histories grouped by print job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dir",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ printJobId: number, state: string, message?: string | null, clientVersion?: string | null, createTimestamp?: string, age?: number }[][]"
+      }
+    },
+    {
+      "path": "printnode.api.printers.get",
+      "shortPath": "printers.get",
+      "description": "Retrieve one printer as a collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "printerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string, description?: string | null, computer?: { id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }, default?: boolean | null, capabilities?: Record<string, JsonValue> | null, state?: string, createTimestamp?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.printers.getForComputer",
+      "shortPath": "printers.getForComputer",
+      "description": "Retrieve one printer for a computer as a collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "computerId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "printerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string, description?: string | null, computer?: { id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }, default?: boolean | null, capabilities?: Record<string, JsonValue> | null, state?: string, createTimestamp?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.printers.list",
+      "shortPath": "printers.list",
+      "description": "List printers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dir",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string, description?: string | null, computer?: { id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }, default?: boolean | null, capabilities?: Record<string, JsonValue> | null, state?: string, createTimestamp?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.printers.listForComputer",
+      "shortPath": "printers.listForComputer",
+      "description": "List printers for a computer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "computerId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "dir",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, name?: string, description?: string | null, computer?: { id: number, name?: string, hostname?: string | null, version?: string | null, state?: string, createTimestamp?: string }, default?: boolean | null, capabilities?: Record<string, JsonValue> | null, state?: string, createTimestamp?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.scales.byName",
+      "shortPath": "scales.byName",
+      "description": "Read measurements by device name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "computerId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "deviceName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ deviceName: string, deviceNum: number, computerId?: number, measurement?: Record<string, number> | null, mass?: (number | null)[], port?: string | null, count?: number | null, vendor?: string | null, product?: string | null, ageOfData?: number, clientReportedCreateTimestamp?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.scales.get",
+      "shortPath": "scales.get",
+      "description": "Read one numbered device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "computerId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "deviceName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deviceNum",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deviceNum",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "computerId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "measurement",
+            "optional": true,
+            "type": "Record<string, number> | null"
+          },
+          {
+            "key": "mass",
+            "optional": true,
+            "type": "(number | null)[]"
+          },
+          {
+            "key": "port",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "vendor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ageOfData",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "clientReportedCreateTimestamp",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printnode.api.scales.list",
+      "shortPath": "scales.list",
+      "description": "Read all scale measurements for a computer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "computerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ deviceName: string, deviceNum: number, computerId?: number, measurement?: Record<string, number> | null, mass?: (number | null)[], port?: string | null, count?: number | null, vendor?: string | null, product?: string | null, ageOfData?: number, clientReportedCreateTimestamp?: string }[]"
+      }
+    },
+    {
+      "path": "printnode.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Remove a webhook subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ webhookId: number, messages?: string[], counts?: { receivedEvents?: number, droppedEvents?: number, failedRequests?: number, successfulRequests?: number } }[]"
+      }
+    },
+    {
+      "path": "printnode.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhook subscriptions and delivery counters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ webhookId: number, messages?: string[], counts?: { receivedEvents?: number, droppedEvents?: number, failedRequests?: number, successfulRequests?: number } }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

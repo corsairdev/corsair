@@ -197,6 +197,23 @@ describe('Resend endpoints routing & event logging', () => {
 		);
 	});
 
+	it('domains.verify sends a Forge-only scope when asked, and no body otherwise', async () => {
+		mockMakeResendRequest.mockResolvedValueOnce({ id: 'dom_1' } as any);
+		await Domains.verify(ctx, { id: 'dom_1', scope: ['forge'] });
+		expect(mockMakeResendRequest).toHaveBeenLastCalledWith(
+			'domains/dom_1/verify',
+			're_test_key',
+			{ method: 'POST', body: { scope: ['forge'] } },
+		);
+		mockMakeResendRequest.mockResolvedValueOnce({ id: 'dom_1' } as any);
+		await Domains.verify(ctx, { id: 'dom_1' });
+		expect(mockMakeResendRequest).toHaveBeenLastCalledWith(
+			'domains/dom_1/verify',
+			're_test_key',
+			{ method: 'POST' },
+		);
+	});
+
 	it('domains.delete issues DELETE /domains/:id', async () => {
 		mockMakeResendRequest.mockResolvedValueOnce({
 			id: 'dom_1',

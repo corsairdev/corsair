@@ -14,6 +14,8 @@ import type {
 	RequiredPluginEndpointSchemas,
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	Clients,
 	Company,
@@ -38,7 +40,7 @@ import { errorHandlers } from './error-handlers';
 import { HarvestSchema } from './schema';
 
 export type HarvestPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
 	/**
 	 * The Harvest account the token should act against.
@@ -58,6 +60,9 @@ export type HarvestPluginOptions = {
 
 export const harvestAuthConfig = {
 	oauth_2: {
+		account: ['account_id'] as const,
+	},
+	managed: {
 		account: ['account_id'] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -737,6 +742,13 @@ export function harvest<const T extends HarvestPluginOptions>(
 		authConfig: harvestAuthConfig,
 		schema: HarvestSchema,
 		options: options,
+		oauthConfig: {
+			providerName: 'Harvest',
+			authUrl: 'https://id.getharvest.com/oauth2/authorize',
+			tokenUrl: 'https://id.getharvest.com/api/v2/oauth2/token',
+			scopes: ['harvest:all'],
+			tokenAuthMethod: 'body',
+		},
 		hooks: options.hooks,
 		webhookHooks: options.webhookHooks,
 		endpoints: harvestEndpointsNested,
@@ -749,6 +761,11 @@ export function harvest<const T extends HarvestPluginOptions>(
 			...errorHandlers,
 			...options.errorHandlers,
 		},
+		/**
+		 * Resolves the Harvest bearer token. Throws AuthMissingError when the
+		 * stored OAuth access token is missing, so the request is not sent
+		 * with an empty Authorization header.
+		 */
 		keyBuilder: async (ctx: HarvestKeyBuilderContext, source) => {
 			if (source === 'endpoint' && options.key) {
 				return options.key;
@@ -756,10 +773,17 @@ export function harvest<const T extends HarvestPluginOptions>(
 
 			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
 				const res = await ctx.keys.get_access_token();
-				return res ?? '';
+				if (!res) {
+					throw new AuthMissingError('harvest', 'oauth_2');
+				}
+				return res;
 			}
 
-			return '';
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'harvest');
+			}
+
+			throw new AuthMissingError('harvest', 'oauth_2');
 		},
 	} satisfies InternalHarvestPlugin;
 }

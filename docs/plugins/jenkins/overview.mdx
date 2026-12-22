@@ -1,0 +1,133 @@
+---
+title: "Jenkins plugin"
+sidebarTitle: "Overview"
+description: "Manage Jenkins jobs, folders, views, agents and build queues. Download artifacts, inspect console output and control scheduling."
+---
+
+Use **Jenkins** through Corsair: one client, typed API calls.
+
+Use Jenkins 2.479.3 LTS or later. Open your profile, select Security and create an API token. Set the user ID, token and server URL on the same account. Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS unless testing on loopback. Pass a nested job as `folder/job-name`. Build lists return the recent builds exposed by Jenkins. Poll `queue.get` with the returned queue ID to find the build number. Check the queue and recent builds before retrying an interrupted launch. Only pass non-sensitive build parameters. Use the FromXml variants for full XML definitions. jobs.get lists available build parameters. Rebuild queues the current job configuration using default parameters. Only download trusted artifacts. Redirect receipts indicate that Jenkins handled the request, not that a running build stopped. Recheck job or queue state after each action.  The response limit is 256 MiB. Inline files have a maximum size of 680,000 bytes. The host can set a lower limit. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. A queue receipt without a location returns status accepted. Check queue.list and builds.list before retrying. An accepted build may already have left the queue. See the [Jenkins API reference](https://www.jenkins.io/doc/book/using/remote-access-api/).
+
+**What you get:**
+
+- 59 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/jenkins better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/jenkins better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/jenkins better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/jenkins better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { jenkins } from '@corsair-dev/jenkins';
+
+export const corsair = createCorsair({
+	plugins: [
+		jenkins({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Jenkins credentials for the selected tenant and account. Supply `api_key`, `username`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+jenkins({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'jenkins',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Verify the authenticated Jenkins user.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jenkins.api.account.current({});
+```
+
+
+**`agents.configure`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jenkins.api.agents.configure({ name: 'linux', body: '<slave><name>linux</name></slave>' });
+```
+
+
+See the full list on the [API](/plugins/jenkins/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/jenkins/api">
+    Every `jenkins.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

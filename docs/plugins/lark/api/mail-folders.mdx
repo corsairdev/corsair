@@ -1,0 +1,163 @@
+---
+title: "Lark API: Mail Folders"
+sidebarTitle: "Mail Folders"
+description: "Lark API reference for Mail Folders: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`mailFolders.create`
+
+Create Email Folder. Scopes (any one): `mail:user_mailbox.folder:write`. Rate limit: 1 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailFolders.create({ user_mailbox_id: 'sam@acme.com', name: 'newsletter', parent_folder_id: '725627422334644' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+| `name` | `string` | Yes | Name |
+| `parent_folder_id` | `string` | Yes | Parent folder ID, where a value of 0 indicates the root folder. The method for obtaining ID is shown in List Email Folders |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object \| null` | No | Folder entity |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parent_folder_id?: string | null,
+  folder_type?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`mailFolders.delete`
+
+Delete Email Folder. Scopes (any one): `mail:user_mailbox.folder:write`. Rate limit: 1 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.mailFolders.delete({ user_mailbox_id: 'sam@acme.com', folder_id: '111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+| `folder_id` | `string` | Yes | Folder ID. The method for obtaining ID is shown in List Email Folders |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`mailFolders.list`
+
+List Email Folders. Scopes (any one): `mail:user_mailbox.folder:read`, `mail:user_mailbox.folder:write`. Rate limit: 5 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.mailFolders.list({ user_mailbox_id: 'sam@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_type` | `1 \| 2` | No | Folder type Values: `1`: System Folder; `2`: User folder |
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Folder list |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  parent_folder_id?: string | null,
+  folder_type?: number | null,
+  unread_message_count?: number | null,
+  unread_thread_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`mailFolders.update`
+
+Update Email Folder. Scopes (any one): `mail:user_mailbox.folder:write`. Rate limit: 1 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.mailFolders.update({
+	user_mailbox_id: 'sam@acme.com',
+	folder_id: '111111',
+	name: 'newsletter',
+	parent_folder_id: '725627422334644',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_mailbox_id` | `string` | Yes | User email address, or enter me to represent the current calling interface user |
+| `folder_id` | `string` | Yes | Folder ID. The method for obtaining ID is shown in List Email Folders |
+| `name` | `string` | No | Name |
+| `parent_folder_id` | `string` | No | Parent folder ID, where a value of 0 indicates the root folder. The method for obtaining ID is shown in List Email Folders |
+
+
+
+**Output:** _empty object_
+
+
+---
+

@@ -1,0 +1,3388 @@
+{
+  "id": "ideogram",
+  "displayName": "Ideogram",
+  "description": "Generate and edit images, video, SVG and 3D assets, manage Ideogram datasets, and poll asynchronous jobs.",
+  "npmPackageName": "@corsair-dev/ideogram",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 118,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.invoices"
+    }
+  },
+  "api": [
+    {
+      "path": "ideogram.api.account.invoices",
+      "shortPath": "account.invoices",
+      "description": "List invoices",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoices",
+            "optional": false,
+            "type": "{ start_time: string, end_time: string, issued_time?: string | null | null, paid_time?: string | null | null, status: draft | pending_payment | paid | voided, total: string, currency_code: string, line_items: { description: string, quantity: string, unit_price: string, cost_total: string, currency_code: string, api_key?: { id: string, redacted_key?: string | null | null, label?: string | null | null } | null }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.account.usage",
+      "shortPath": "account.usage",
+      "description": "Get usage and spend",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bucket_width",
+            "optional": true,
+            "type": "1d | 1h"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "(api | app)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": false,
+            "type": "{ start_time: string, end_time: string, line_items: { product: string, endpoint: string, description: string, dimensions?: Record<string, string> | null, cost_total: string, currency_code: string, source: api | app, api_key?: { id: string, redacted_key?: string | null | null, label?: string | null | null } | null, user_email?: string | null | null, billed_units?: { unit: string, quantity: string, unit_price: string } | null }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.design.layerizeIdeogram3",
+      "shortPath": "design.layerizeIdeogram3",
+      "description": "Layerize text with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, prompt?: string | null, seed?: number, font_candidate_files?: { filename: string, mediaType: string, base64: string }[], async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, base_image_url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number, text_blocks: { x: number, y: number, width: number, height: number, text: string, alignment: left | center | right, angle?: string | null, font_name?: string | null | null, font_alternatives?: string[] | null | null, font_size?: number | null | null, line_height?: string | null | null, color?: string | null | null, formatting: (bold | italic | underline | strikethrough | all_caps | small_caps | superscript | subscript)[], role?: heading | subheading | body | caption | null | null }[] }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.generations.get",
+      "shortPath": "generations.get",
+      "description": "Poll a generation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generation_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | completed | failed"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "response_type",
+            "optional": true,
+            "type": "url | text | null"
+          },
+          {
+            "key": "usage_cost_usd_micros",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "failure_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "({ object_type: image.without-prompt-or-seed, url?: string | null | null, resolution: string, is_image_safe: boolean } | { object_type: svg.generation, asset_id: string, url: string, mime_type: image/svg+xml, width: number, height: number } | { object_type: image.generation, url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number } | { object_type: video.generation, asset_id?: string | null, url?: string | null | null, prompt: string, resolution: string, aspect_ratio: string, duration: number } | { object_type: layerized_image, url?: string | null | null, base_image_url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number, text_blocks: { x: number, y: number, width: number, height: number, text: string, alignment: left | center | right, angle?: string | null, font_name?: string | null | null, font_alternatives?: string[] | null | null, font_size?: number | null | null, line_height?: string | null | null, color?: string | null | null, formatting: (bold | italic | underline | strikethrough | all_caps | small_caps | superscript | subscript)[], role?: heading | subheading | body | caption | null | null }[] } | { object_type: layerized_design.generation, is_image_safe: boolean, seed: number, url?: string | null | null, base_image_url?: string | null | null, resolution?: string | null, text_blocks?: { x: number, y: number, width: number, height: number, text: string, alignment: left | center | right, angle?: string | null, font_name?: string | null | null, font_alternatives?: JsonValue[] | null | null, font_size?: number | null | null, line_height?: string | null | null, color?: string | null | null, formatting: JsonValue[], role?: JsonValue | null, layer_id: string, spans?: JsonValue[] | null | null }[] | null, image_layers?: { url: string, x: number, y: number, width: number, height: number }[] | null, layered_asset_id?: string | null, layerize_id?: string | null, svg_url?: string | null, document?: { schema_version: 1, canvas: { width: number, height: number }, layers: JsonValue[] } | null, asset_identifier?: { asset_type: RESPONSE | UPLOAD, asset_id: string } | null } | { object_type: image_judgment.result, issues: { category: bodies_hands | product_built | product_look | logo_text | scene_geometry | lighting_realism | image_quality | edit_leftovers | other, severity: obvious | subtle | acceptable, reason: string, confidence: number, box?: { x0: JsonValue, y0: JsonValue, x1: JsonValue, y1: JsonValue } | null }[], judge_version: number, note?: string | null } | { object_type: 3d.generation, asset_id: string, url: string, format: glb, prompt?: string | null | null } | { object_type: text.generation, asset_id: string, text: string, prompt: string })[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.image.describeIdeogram3",
+      "shortPath": "image.describeIdeogram3",
+      "description": "Describe with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "descriptions",
+            "optional": false,
+            "type": "{ text: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.image.describeIdeogram4",
+      "shortPath": "image.describeIdeogram4",
+      "description": "Describe with Ideogram 4.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, include_bbox?: boolean, include_style_descriptions?: boolean, include_tags?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "json_prompt",
+            "optional": false,
+            "type": "{ high_level_description: string, style_description?: { aesthetics?: string | null, art_style?: string | null, lighting?: string | null, medium?: string | null, photo?: string | null, color_palette?: string[] | null } | null, compositional_deconstruction: { background: string, elements: ({ type: obj, bbox?: JsonValue[] | null, desc: string, color_palette?: JsonValue[] | null } | { type: text, bbox?: JsonValue[] | null, text: string, desc: string, color_palette?: JsonValue[] | null })[] } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateAuto",
+      "shortPath": "image.generateAuto",
+      "description": "Generate with automatic model selection",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], negative_prompt?: string, style_type?: auto | general | realistic | design | custom | fiction | stylized, color_palette?: { name: ember | fresh | jungle | magic | melon | mosaic | pastel | ultramarine } | { members: { color_hex: string, color_weight?: number }[] }, aspect_ratio?: string, resolution?: string, resolution_tier?: 1k | 2k | 4k, magic_prompt?: auto | on | off, num_images?: number, seed?: number, async?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateGptImage2",
+      "shortPath": "image.generateGptImage2",
+      "description": "Generate with GPT Image 2",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, num_images?: number, aspect_ratio?: string, resolution?: string, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateGptImage25Flare",
+      "shortPath": "image.generateGptImage25Flare",
+      "description": "Generate with GPT Image 2.5 Flare",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, background?: auto | transparent | opaque, quality?: auto | low | medium | high, num_images?: number, aspect_ratio?: string, resolution?: string, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateGptImage25Sunburst",
+      "shortPath": "image.generateGptImage25Sunburst",
+      "description": "Generate with GPT Image 2.5 Sunburst",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, background?: auto | transparent | opaque, quality?: auto | low | medium | high, num_images?: number, aspect_ratio?: string, resolution?: string, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateGptImage26Flare",
+      "shortPath": "image.generateGptImage26Flare",
+      "description": "Generate with GPT Image 2.6 Flare",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, background?: auto | transparent | opaque, quality?: auto | low | medium | high | xhigh | max, thinking_level?: low | medium | high, num_images?: number, aspect_ratio?: string, resolution?: string, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateGptImage26Sunburst",
+      "shortPath": "image.generateGptImage26Sunburst",
+      "description": "Generate with GPT Image 2.6 Sunburst",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, background?: auto | transparent | opaque, quality?: auto | low | medium | high | xhigh | max, thinking_level?: low | medium | high, num_images?: number, aspect_ratio?: string, resolution?: string, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram2",
+      "shortPath": "image.generateIdeogram2",
+      "description": "Generate with Ideogram 2.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, negative_prompt?: string, seed?: number, aspect_ratio?: auto | 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, style_type?: auto | general | realistic | design | render_3d | anime, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram2a",
+      "shortPath": "image.generateIdeogram2a",
+      "description": "Generate with Ideogram 2a",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, seed?: number, aspect_ratio?: auto | 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, style_type?: auto | general | realistic | design | render_3d | anime, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram3",
+      "shortPath": "image.generateIdeogram3",
+      "description": "Generate with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, negative_prompt?: string, seed?: number, resolution?: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, aspect_ratio?: auto | 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, color_palette?: { name: ember | fresh | jungle | magic | melon | mosaic | pastel | ultramarine } | { members: { color_hex: string, color_weight?: number }[] }, style_codes?: string[], style_type?: auto | general | realistic | design | custom | fiction | stylized, style_preset?: 80s_illustration | 90s_nostalgia | abstract_organic | analog_nostalgia | art_brut | art_deco | art_poster | aura | avant_garde | bauhaus | blueprint | blurry_motion | bright_art | c4d_cartoon | childrens_book | collage | coloring_book_i | coloring_book_ii | cubism | dark_aura | doodle | double_exposure | dramatic_cinema | editorial | emotional_minimal | ethereal_party | expired_film | flat_art | flat_vector | forest_reverie | geo_minimalist | glass_prism | golden_hour | graffiti_i | graffiti_ii | halftone_print | high_contrast | hippie_era | iconic | japandi_fusion | jazzy | long_exposure | magazine_editorial | minimal_illustration | mixed_media | monochrome | nightlife | oil_painting | old_cartoons | paint_gesture | pop_art | retro_etching | riviera_pop | spotlight_80s | stylized_red | surreal_collage | travel_poster | vintage_geo | vintage_poster | watercolor | weird | woodblock_print, style_reference_images?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram3Character",
+      "shortPath": "image.generateIdeogram3Character",
+      "description": "Generate a consistent character with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, negative_prompt?: string, character_reference_images: { filename: string, mediaType: string, base64: string }[], character_reference_mask?: { filename: string, mediaType: string, base64: string }, seed?: number, resolution?: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, aspect_ratio?: auto | 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, style_type?: auto | realistic | fiction, style_reference_images?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram3CustomModel",
+      "shortPath": "image.generateIdeogram3CustomModel",
+      "description": "Generate with a custom Ideogram 3.0 model",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, custom_model_uri: string, transparent_background?: boolean, negative_prompt?: string, seed?: number, resolution?: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, aspect_ratio?: auto | 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, color_palette?: { name: ember | fresh | jungle | magic | melon | mosaic | pastel | ultramarine } | { members: { color_hex: string, color_weight?: number }[] }, style_codes?: string[], style_preset?: 80s_illustration | 90s_nostalgia | abstract_organic | analog_nostalgia | art_brut | art_deco | art_poster | aura | avant_garde | bauhaus | blueprint | blurry_motion | bright_art | c4d_cartoon | childrens_book | collage | coloring_book_i | coloring_book_ii | cubism | dark_aura | doodle | double_exposure | dramatic_cinema | editorial | emotional_minimal | ethereal_party | expired_film | flat_art | flat_vector | forest_reverie | geo_minimalist | glass_prism | golden_hour | graffiti_i | graffiti_ii | halftone_print | high_contrast | hippie_era | iconic | japandi_fusion | jazzy | long_exposure | magazine_editorial | minimal_illustration | mixed_media | monochrome | nightlife | oil_painting | old_cartoons | paint_gesture | pop_art | retro_etching | riviera_pop | spotlight_80s | stylized_red | surreal_collage | travel_poster | vintage_geo | vintage_poster | watercolor | weird | woodblock_print, style_reference_images?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram3Transparent",
+      "shortPath": "image.generateIdeogram3Transparent",
+      "description": "Generate transparent images with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, negative_prompt?: string, seed?: number, upscale_factor?: x1 | x2 | x4, aspect_ratio?: auto | 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram4",
+      "shortPath": "image.generateIdeogram4",
+      "description": "Generate with Ideogram 4.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, magic_prompt?: auto | on | off, seed?: number, num_images?: number, resolution?: 2048x2048 | 1440x2880 | 2880x1440 | 1664x2496 | 2496x1664 | 1792x2240 | 2240x1792 | 1440x2560 | 2560x1440 | 1600x2560 | 2560x1600 | 1728x2304 | 2304x1728 | 1296x3168 | 3168x1296 | 1152x2944 | 2944x1152 | 1248x3328 | 3328x1248 | 1280x3072 | 3072x1280 | 1024x3072 | 3072x1024 | 1024x1024 | 896x1120 | 1120x896 | 864x1152 | 1152x864 | 832x1248 | 1248x832 | 800x1280 | 1280x800 | 720x1280 | 1280x720 | 720x1440 | 1440x720 | 512x1536 | 1536x512, rendering_speed?: turbo | default | quality, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram45",
+      "shortPath": "image.generateIdeogram45",
+      "description": "Generate with Ideogram 4.5",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, magic_prompt?: auto | on | off, images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, size?: string | null, background?: auto | transparent | opaque, quality?: very_low | low | medium | high, seed?: number, num_images?: number, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_kind?: sampling | workflow | null, generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed?: number | null } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram46",
+      "shortPath": "image.generateIdeogram46",
+      "description": "Generate with Ideogram 4.6",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, magic_prompt?: auto | on | off, images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, size?: string | null, background?: auto | transparent | opaque, quality?: very_low | low | medium | high, seed?: number, num_images?: number, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_kind: sampling | workflow, generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram4CustomModel",
+      "shortPath": "image.generateIdeogram4CustomModel",
+      "description": "Generate with a custom Ideogram 4.0 model",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, custom_model_uri: string, transparent_background?: boolean, magic_prompt?: auto | on | off, seed?: number, num_images?: number, resolution?: 2048x2048 | 1440x2880 | 2880x1440 | 1664x2496 | 2496x1664 | 1792x2240 | 2240x1792 | 1440x2560 | 2560x1440 | 1600x2560 | 2560x1600 | 1728x2304 | 2304x1728 | 1296x3168 | 3168x1296 | 1152x2944 | 2944x1152 | 1248x3328 | 3328x1248 | 1280x3072 | 3072x1280 | 1024x3072 | 3072x1024 | 1024x1024 | 896x1120 | 1120x896 | 864x1152 | 1152x864 | 832x1248 | 1248x832 | 800x1280 | 1280x800 | 720x1280 | 1280x720 | 720x1440 | 1440x720 | 512x1536 | 1536x512, rendering_speed?: turbo | default | quality, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateIdeogram4Transparent",
+      "shortPath": "image.generateIdeogram4Transparent",
+      "description": "Generate transparent images with Ideogram 4.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, magic_prompt?: auto | on | off, seed?: number, num_images?: number, aspect_ratio?: auto | 1x4 | 1x3 | 1x2 | 9x16 | 10x16 | 2x3 | 3x4 | 4x5 | 1x1 | 5x4 | 4x3 | 3x2 | 16x10 | 16x9 | 2x1 | 3x1 | 4x1, output_resolution?: 1k | 2k | 4k | 8k, rendering_speed?: turbo | default | quality, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateNanoBanana2",
+      "shortPath": "image.generateNanoBanana2",
+      "description": "Generate with Nano Banana 2",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: auto | 1:1 | 3:2 | 2:3 | 4:3 | 3:4 | 5:4 | 4:5 | 16:9 | 9:16 | 21:9 | 4:1 | 1:4 | 8:1 | 1:8, resolution_tier?: 1K | 2K | 4K, num_images?: number, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateNanoBanana21",
+      "shortPath": "image.generateNanoBanana21",
+      "description": "Generate with Nano Banana 2.1",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: auto | 1:1 | 3:2 | 2:3 | 4:3 | 3:4 | 5:4 | 4:5 | 16:9 | 9:16 | 21:9 | 4:1 | 1:4 | 8:1 | 1:8, resolution_tier?: 1K | 2K | 4K, num_images?: number, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateNanoBananaPro",
+      "shortPath": "image.generateNanoBananaPro",
+      "description": "Generate with Nano Banana Pro",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: auto | 1:1 | 3:2 | 2:3 | 4:3 | 3:4 | 5:4 | 4:5 | 16:9 | 9:16 | 21:9, resolution_tier?: 1K | 2K | 4K, num_images?: number, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generatePImageIdeogram",
+      "shortPath": "image.generatePImageIdeogram",
+      "description": "Generate with P-Image Ideogram",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, magic_prompt?: auto | on | off, seed?: number, num_images?: number, quality?: very_low | low | medium | high | very_high, resolution?: 1k | 2k | null, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, custom_width?: number | null, custom_height?: number | null, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.generateZImage",
+      "shortPath": "image.generateZImage",
+      "description": "Generate with Z-Image",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, resolution?: string | null, num_inference_steps?: number | null, seed?: number, num_images?: number, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.inpaintIdeogram3",
+      "shortPath": "image.inpaintIdeogram3",
+      "description": "Inpaint with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, mask: { filename: string, mediaType: string, base64: string }, magic_prompt?: auto | on | off, num_images?: number, seed?: number, rendering_speed?: turbo | default | quality, style_type?: auto | general | realistic | design | custom | fiction | stylized, style_preset?: 80s_illustration | 90s_nostalgia | abstract_organic | analog_nostalgia | art_brut | art_deco | art_poster | aura | avant_garde | bauhaus | blueprint | blurry_motion | bright_art | c4d_cartoon | childrens_book | collage | coloring_book_i | coloring_book_ii | cubism | dark_aura | doodle | double_exposure | dramatic_cinema | editorial | emotional_minimal | ethereal_party | expired_film | flat_art | flat_vector | forest_reverie | geo_minimalist | glass_prism | golden_hour | graffiti_i | graffiti_ii | halftone_print | high_contrast | hippie_era | iconic | japandi_fusion | jazzy | long_exposure | magazine_editorial | minimal_illustration | mixed_media | monochrome | nightlife | oil_painting | old_cartoons | paint_gesture | pop_art | retro_etching | riviera_pop | spotlight_80s | stylized_red | surreal_collage | travel_poster | vintage_geo | vintage_poster | watercolor | weird | woodblock_print, style_codes?: string[], style_reference_images?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.inpaintIdeogram3Character",
+      "shortPath": "image.inpaintIdeogram3Character",
+      "description": "Inpaint a consistent character with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, mask: { filename: string, mediaType: string, base64: string }, character_reference_images: { filename: string, mediaType: string, base64: string }[], character_reference_mask?: { filename: string, mediaType: string, base64: string }, magic_prompt?: auto | on | off, num_images?: number, seed?: number, rendering_speed?: turbo | default | quality, style_type?: auto | realistic | fiction, style_codes?: string[], style_reference_images?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.inpaintIdeogram3CustomModel",
+      "shortPath": "image.inpaintIdeogram3CustomModel",
+      "description": "Inpaint with a custom Ideogram 3.0 model",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, custom_model_uri: string, image: { filename: string, mediaType: string, base64: string }, mask: { filename: string, mediaType: string, base64: string }, magic_prompt?: auto | on | off, num_images?: number, seed?: number, rendering_speed?: turbo | default | quality, style_preset?: 80s_illustration | 90s_nostalgia | abstract_organic | analog_nostalgia | art_brut | art_deco | art_poster | aura | avant_garde | bauhaus | blueprint | blurry_motion | bright_art | c4d_cartoon | childrens_book | collage | coloring_book_i | coloring_book_ii | cubism | dark_aura | doodle | double_exposure | dramatic_cinema | editorial | emotional_minimal | ethereal_party | expired_film | flat_art | flat_vector | forest_reverie | geo_minimalist | glass_prism | golden_hour | graffiti_i | graffiti_ii | halftone_print | high_contrast | hippie_era | iconic | japandi_fusion | jazzy | long_exposure | magazine_editorial | minimal_illustration | mixed_media | monochrome | nightlife | oil_painting | old_cartoons | paint_gesture | pop_art | retro_etching | riviera_pop | spotlight_80s | stylized_red | surreal_collage | travel_poster | vintage_geo | vintage_poster | watercolor | weird | woodblock_print, style_codes?: string[], style_reference_images?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null, async?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.preciseEditAuto",
+      "shortPath": "image.preciseEditAuto",
+      "description": "Precise edit, letting Ideogram pick the model",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, reference_images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, context_window?: string, quality?: very_low | low | medium | high, seed?: number, num_images?: number, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_kind: sampling | workflow, generation_id?: string | null, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed?: number | null } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.preciseEditIdeogram45",
+      "shortPath": "image.preciseEditIdeogram45",
+      "description": "Precise edit with Ideogram 4.5",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, reference_images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, context_window?: string, quality?: very_low | low | medium | high, seed?: number, num_images?: number, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_kind: sampling | workflow, generation_id?: string | null, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed?: number | null } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.preciseEditIdeogram46",
+      "shortPath": "image.preciseEditIdeogram46",
+      "description": "Precise edit with Ideogram 4.6",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, reference_images?: { filename: string, mediaType: string, base64: string }[], mask?: { filename: string, mediaType: string, base64: string }, context_window?: string, quality?: very_low | low | medium | high, seed?: number, num_images?: number, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_kind: sampling | workflow, generation_id?: string | null, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed?: number | null } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.reframeIdeogram3",
+      "shortPath": "image.reframeIdeogram3",
+      "description": "Reframe with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, resolution: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, num_images?: number, seed?: number, rendering_speed?: turbo | default | quality, style_preset?: 80s_illustration | 90s_nostalgia | abstract_organic | analog_nostalgia | art_brut | art_deco | art_poster | aura | avant_garde | bauhaus | blueprint | blurry_motion | bright_art | c4d_cartoon | childrens_book | collage | coloring_book_i | coloring_book_ii | cubism | dark_aura | doodle | double_exposure | dramatic_cinema | editorial | emotional_minimal | ethereal_party | expired_film | flat_art | flat_vector | forest_reverie | geo_minimalist | glass_prism | golden_hour | graffiti_i | graffiti_ii | halftone_print | high_contrast | hippie_era | iconic | japandi_fusion | jazzy | long_exposure | magazine_editorial | minimal_illustration | mixed_media | monochrome | nightlife | oil_painting | old_cartoons | paint_gesture | pop_art | retro_etching | riviera_pop | spotlight_80s | stylized_red | surreal_collage | travel_poster | vintage_geo | vintage_poster | watercolor | weird | woodblock_print, color_palette?: { name: ember | fresh | jungle | magic | melon | mosaic | pastel | ultramarine } | { members: { color_hex: string, color_weight?: number }[] }, style_codes?: string[], style_reference_images?: { filename: string, mediaType: string, base64: string }[], async?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.reframeNanoBanana2",
+      "shortPath": "image.reframeNanoBanana2",
+      "description": "Reframe with Nano Banana 2",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, aspect_ratio: 1:1 | 3:2 | 2:3 | 4:3 | 3:4 | 5:4 | 4:5 | 16:9 | 9:16 | 21:9 | 4:1 | 1:4 | 8:1 | 1:8, num_images?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.remixAuto",
+      "shortPath": "image.remixAuto",
+      "description": "Remix with automatic model selection",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, image_weight?: number, negative_prompt?: string, resolution?: string, aspect_ratio?: auto | 1x4 | 1x3 | 1x2 | 9x16 | 10x16 | 2x3 | 3x4 | 4x5 | 1x1 | 5x4 | 4x3 | 3x2 | 16x10 | 16x9 | 2x1 | 3x1 | 4x1, resolution_tier?: 1k | 2k, magic_prompt?: auto | on | off, seed?: number, style_preset?: 80s_illustration | 90s_nostalgia | abstract_organic | analog_nostalgia | art_brut | art_deco | art_poster | aura | avant_garde | bauhaus | blueprint | blurry_motion | bright_art | c4d_cartoon | childrens_book | collage | coloring_book_i | coloring_book_ii | cubism | dark_aura | doodle | double_exposure | dramatic_cinema | editorial | emotional_minimal | ethereal_party | expired_film | flat_art | flat_vector | forest_reverie | geo_minimalist | glass_prism | golden_hour | graffiti_i | graffiti_ii | halftone_print | high_contrast | hippie_era | iconic | japandi_fusion | jazzy | long_exposure | magazine_editorial | minimal_illustration | mixed_media | monochrome | nightlife | oil_painting | old_cartoons | paint_gesture | pop_art | retro_etching | riviera_pop | spotlight_80s | stylized_red | surreal_collage | travel_poster | vintage_geo | vintage_poster | watercolor | weird | woodblock_print, color_palette?: { name: ember | fresh | jungle | magic | melon | mosaic | pastel | ultramarine } | { members: { color_hex: string, color_weight?: number }[] }, style_codes?: string[], style_type?: auto | general | realistic | design | custom | fiction | stylized, num_images?: number, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.remixIdeogram2",
+      "shortPath": "image.remixIdeogram2",
+      "description": "Remix with Ideogram 2.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, image_weight?: number, negative_prompt?: string, seed?: number, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, style_type?: auto | general | realistic | design | render_3d | anime, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.remixIdeogram2a",
+      "shortPath": "image.remixIdeogram2a",
+      "description": "Remix with Ideogram 2a",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, image_weight?: number, seed?: number, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, style_type?: auto | general | realistic | design | render_3d | anime, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.remixIdeogram3",
+      "shortPath": "image.remixIdeogram3",
+      "description": "Remix with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, image_weight?: number, negative_prompt?: string, seed?: number, resolution?: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, color_palette?: { name: ember | fresh | jungle | magic | melon | mosaic | pastel | ultramarine } | { members: { color_hex: string, color_weight?: number }[] }, style_codes?: string[], style_type?: auto | general | realistic | design | custom | fiction | stylized, style_preset?: 80s_illustration | 90s_nostalgia | abstract_organic | analog_nostalgia | art_brut | art_deco | art_poster | aura | avant_garde | bauhaus | blueprint | blurry_motion | bright_art | c4d_cartoon | childrens_book | collage | coloring_book_i | coloring_book_ii | cubism | dark_aura | doodle | double_exposure | dramatic_cinema | editorial | emotional_minimal | ethereal_party | expired_film | flat_art | flat_vector | forest_reverie | geo_minimalist | glass_prism | golden_hour | graffiti_i | graffiti_ii | halftone_print | high_contrast | hippie_era | iconic | japandi_fusion | jazzy | long_exposure | magazine_editorial | minimal_illustration | mixed_media | monochrome | nightlife | oil_painting | old_cartoons | paint_gesture | pop_art | retro_etching | riviera_pop | spotlight_80s | stylized_red | surreal_collage | travel_poster | vintage_geo | vintage_poster | watercolor | weird | woodblock_print, style_reference_images?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.remixIdeogram3Character",
+      "shortPath": "image.remixIdeogram3Character",
+      "description": "Remix a consistent character with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, image_weight?: number, negative_prompt?: string, character_reference_images: { filename: string, mediaType: string, base64: string }[], character_reference_mask?: { filename: string, mediaType: string, base64: string }, seed?: number, resolution?: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, style_type?: auto | realistic | fiction, style_reference_images?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.remixIdeogram3CustomModel",
+      "shortPath": "image.remixIdeogram3CustomModel",
+      "description": "Remix with a custom Ideogram 3.0 model",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, custom_model_uri: string, image: { filename: string, mediaType: string, base64: string }, image_weight?: number, negative_prompt?: string, seed?: number, resolution?: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: turbo | default | quality, magic_prompt?: auto | on | off, num_images?: number, color_palette?: { name: ember | fresh | jungle | magic | melon | mosaic | pastel | ultramarine } | { members: { color_hex: string, color_weight?: number }[] }, style_codes?: string[], style_preset?: 80s_illustration | 90s_nostalgia | abstract_organic | analog_nostalgia | art_brut | art_deco | art_poster | aura | avant_garde | bauhaus | blueprint | blurry_motion | bright_art | c4d_cartoon | childrens_book | collage | coloring_book_i | coloring_book_ii | cubism | dark_aura | doodle | double_exposure | dramatic_cinema | editorial | emotional_minimal | ethereal_party | expired_film | flat_art | flat_vector | forest_reverie | geo_minimalist | glass_prism | golden_hour | graffiti_i | graffiti_ii | halftone_print | high_contrast | hippie_era | iconic | japandi_fusion | jazzy | long_exposure | magazine_editorial | minimal_illustration | mixed_media | monochrome | nightlife | oil_painting | old_cartoons | paint_gesture | pop_art | retro_etching | riviera_pop | spotlight_80s | stylized_red | surreal_collage | travel_poster | vintage_geo | vintage_poster | watercolor | weird | woodblock_print, style_reference_images?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.remixIdeogram4",
+      "shortPath": "image.remixIdeogram4",
+      "description": "Remix with Ideogram 4.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image: { filename: string, mediaType: string, base64: string }, image_weight?: number, num_images?: number, resolution?: 2048x2048 | 1440x2880 | 2880x1440 | 1664x2496 | 2496x1664 | 1792x2240 | 2240x1792 | 1440x2560 | 2560x1440 | 1600x2560 | 2560x1600 | 1728x2304 | 2304x1728 | 1296x3168 | 3168x1296 | 1152x2944 | 2944x1152 | 1248x3328 | 3328x1248 | 1280x3072 | 3072x1280 | 1024x3072 | 3072x1024 | 1024x1024 | 896x1120 | 1120x896 | 864x1152 | 1152x864 | 832x1248 | 1248x832 | 800x1280 | 1280x800 | 720x1280 | 1280x720 | 720x1440 | 1440x720 | 512x1536 | 1536x512, rendering_speed?: turbo | default | quality, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.remixIdeogram45",
+      "shortPath": "image.remixIdeogram45",
+      "description": "Remix with Ideogram 4.5",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, image?: { filename: string, mediaType: string, base64: string }, reference_image_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], image_weight?: number, num_images?: number, size?: string | null, quality?: low | medium | high, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.remixIdeogram46",
+      "shortPath": "image.remixIdeogram46",
+      "description": "Remix with Ideogram 4.6",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, image?: { filename: string, mediaType: string, base64: string }, reference_image_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], image_weight?: number, num_images?: number, size?: string | null, quality?: low | medium | high, enable_copyright_detection?: boolean | null, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.removeBackgroundIdeogram1",
+      "shortPath": "image.removeBackgroundIdeogram1",
+      "description": "Remove background",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, private?: boolean, async?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id?: string | null, data?: { url?: string | null | null, is_image_safe: boolean }[] | null, status_code?: number | null } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.removeObjectIdeogram1",
+      "shortPath": "image.removeObjectIdeogram1",
+      "description": "Remove an object",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, mask: { filename: string, mediaType: string, base64: string }, seed?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.replaceBackgroundGptImage2",
+      "shortPath": "image.replaceBackgroundGptImage2",
+      "description": "Replace background with GPT Image 2",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, prompt: string, quality?: low | medium | high, num_images?: number, private?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.replaceBackgroundIdeogram3",
+      "shortPath": "image.replaceBackgroundIdeogram3",
+      "description": "Replace background with Ideogram 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, prompt: string, rendering_speed?: turbo | default | quality, num_images?: number, private?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.replaceBackgroundIdeogram45",
+      "shortPath": "image.replaceBackgroundIdeogram45",
+      "description": "Replace background with Ideogram 4.5",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, background_reference: { filename: string, mediaType: string, base64: string }, num_images?: number, private?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.upscaleAuto",
+      "shortPath": "image.upscaleAuto",
+      "description": "Upscale with automatic model selection",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, upscale_factor?: x2 | x4 | x8, seed?: number, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.upscaleNanoBananaPro",
+      "shortPath": "image.upscaleNanoBananaPro",
+      "description": "Upscale with Nano Banana Pro",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, prompt?: string, resolution_tier?: 1K | 2K | 4K, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.upscaleTopazBloom2",
+      "shortPath": "image.upscaleTopazBloom2",
+      "description": "Upscale with Topaz Bloom 2",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, upscale_factor?: x2 | x4 | x8, prompt?: string, creativity?: number, color_preservation?: boolean, seed?: number, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.upscaleTopazRedefine",
+      "shortPath": "image.upscaleTopazRedefine",
+      "description": "Upscale with Topaz Redefine",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, upscale_factor?: x2 | x4 | x8, prompt?: string, creativity?: number, autoprompt?: boolean, texture?: number, detail?: boolean, detail_strength?: string, sharpen?: string, denoise?: string, face_enhancement?: boolean, face_enhancement_strength?: string, face_enhancement_creativity?: string, subject_detection?: all | foreground | background, seed?: number, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.upscaleTopazStandard2",
+      "shortPath": "image.upscaleTopazStandard2",
+      "description": "Upscale with Topaz Standard V2",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, upscale_factor?: x2 | x4 | x8, strength?: string, sharpen?: string, denoise?: string, fix_compression?: string, face_enhancement?: boolean, face_enhancement_strength?: string, face_enhancement_creativity?: string, subject_detection?: all | foreground | background, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.upscaleTopazTextRefine",
+      "shortPath": "image.upscaleTopazTextRefine",
+      "description": "Upscale with Topaz Text Refine",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, upscale_factor?: x2 | x4 | x8, strength?: string, sharpen?: string, denoise?: string, fix_compression?: string, face_enhancement?: boolean, face_enhancement_strength?: string, face_enhancement_creativity?: string, subject_detection?: all | foreground | background, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.upscaleTopazWonder35",
+      "shortPath": "image.upscaleTopazWonder35",
+      "description": "Upscale with Topaz Wonder 3.5",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, upscale_factor?: x2 | x4 | x8, enhancement_strength?: low | medium | high, seed?: number, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.image.upscaleTopazWonder4",
+      "shortPath": "image.upscaleTopazWonder4",
+      "description": "Upscale with Topaz Wonder 4",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, upscale_factor?: x2 | x4, async?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, data?: { url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number }[] | null, seed: number, width: number, height: number } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.asyncAdResizer",
+      "shortPath": "legacy.asyncAdResizer",
+      "description": "Advertisement Resizer (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image?: { filename: string, mediaType: string, base64: string }, resolution: 300x250 | 336x280 | 300x600 | 1080x1080 | 1080x1350 | 1080x1920 | 1920x1080 | 728x90 | 160x600 | 970x250 | 320x50 | 300x50 | 320x100 | 1800x900 | 2400x2400 | 1200x3500 | 2880x2880 | 2560x3200 | 3200x2560 | 2448x3264 | 3264x2448 | 2336x3504 | 3504x2336 | 2240x3584 | 3584x2240 | 2160x3840 | 3840x2160 | 1920x3840 | 3840x1920 | 1280x3840 | 3840x1280, prompt?: string, quality?: LOW | MEDIUM | HIGH, num_images?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.asyncTextToImagePImageIdeogram",
+      "shortPath": "legacy.asyncTextToImagePImageIdeogram",
+      "description": "Generate with P-Image Ideogram asynchronously (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, prompt_upsampling?: AUTO | ON | OFF, seed?: number | null, quality?: VERY_LOW | LOW | MEDIUM | HIGH | VERY_HIGH, resolution?: 1K | 2K, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, custom_width?: number | null, custom_height?: number | null, enable_copyright_detection?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.edit",
+      "shortPath": "legacy.edit",
+      "description": "Edit images with a prompt (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, images?: { filename: string, mediaType: string, base64: string }[], image_urls?: string[], num_images?: number, magic_prompt?: AUTO | ON | OFF, resolution?: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, transparent_background?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.generationsGenerationId",
+      "shortPath": "legacy.generationsGenerationId",
+      "description": "Poll a generation",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generation_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "pending | completed | failed"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "response_type",
+            "optional": true,
+            "type": "url | text | null"
+          },
+          {
+            "key": "usage_cost_usd_micros",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "failure_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "({ object_type: image.without-prompt-or-seed, url?: string | null | null, resolution: string, is_image_safe: boolean } | { object_type: svg.generation, asset_id: string, url: string, mime_type: image/svg+xml, width: number, height: number } | { object_type: image.generation, url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number } | { object_type: video.generation, asset_id?: string | null, url?: string | null | null, prompt: string, resolution: string, aspect_ratio: string, duration: number } | { object_type: layerized_image, url?: string | null | null, base_image_url?: string | null | null, resolution: string, is_image_safe: boolean, seed: number, text_blocks: { x: number, y: number, width: number, height: number, text: string, alignment: left | center | right, angle?: string | null, font_name?: string | null | null, font_alternatives?: JsonValue[] | null | null, font_size?: number | null | null, line_height?: string | null | null, color?: string | null | null, formatting: JsonValue[], role?: JsonValue | null }[] } | { object_type: layerized_design.generation, is_image_safe: boolean, seed: number, url?: string | null | null, base_image_url?: string | null | null, resolution?: string | null, text_blocks?: { x: number, y: number, width: number, height: number, text: string, alignment: left | center | right, angle?: string | null, font_name?: string | null | null, font_alternatives?: JsonValue[] | null | null, font_size?: number | null | null, line_height?: string | null | null, color?: string | null | null, formatting: JsonValue[], role?: JsonValue | null, layer_id: string, spans?: JsonValue[] | null | null }[] | null, image_layers?: { url: string, x: number, y: number, width: number, height: number }[] | null, layered_asset_id?: string | null, layerize_id?: string | null, svg_url?: string | null, document?: { schema_version: 1, canvas: { width: number, height: number }, layers: JsonValue[] } | null, asset_identifier?: { asset_type: RESPONSE | UPLOAD, asset_id: string } | null } | { object_type: image_judgment.result, issues: { category: bodies_hands | product_built | product_look | logo_text | scene_geometry | lighting_realism | image_quality | edit_leftovers | other, severity: obvious | subtle | acceptable, reason: string, confidence: number, box?: { x0: JsonValue, y0: JsonValue, x1: JsonValue, y1: JsonValue } | null }[], judge_version: number, note?: string | null } | { object_type: 3d.generation, asset_id: string, url: string, format: glb, prompt?: string | null | null } | { object_type: text.generation, asset_id: string, text: string, prompt: string })[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.getDatasets",
+      "shortPath": "legacy.getDatasets",
+      "description": "List datasets",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasets",
+            "optional": false,
+            "type": "{ dataset_id: string, name: string, user_id: string, creation_time: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.getDatasetsDatasetId",
+      "shortPath": "legacy.getDatasetsDatasetId",
+      "description": "Get a dataset",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "{ dataset_id: string, name: string, user_id: string, creation_time: string }"
+          },
+          {
+            "key": "file_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ file_name: string | null, file_size_bytes?: number | null | null, caption?: string | null | null }[]"
+          },
+          {
+            "key": "custom_model_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.getModelsModelId",
+      "shortPath": "legacy.getModelsModelId",
+      "description": "Get model details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model",
+            "optional": false,
+            "type": "{ model_id: string, custom_model_uri?: string | null | null, name: string, status: CREATING | DRAFT | TRAINING | COMPLETED | ERRORED | ARCHIVED, dataset_id?: string | null | null, creation_time: string, last_update_time?: string | null | null, is_available_for_generation: boolean, is_owned: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV3Edit",
+      "shortPath": "legacy.ideogramV3Edit",
+      "description": "Edit with Ideogram 3.0 (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, mask: { filename: string, mediaType: string, base64: string }, prompt: string, magic_prompt?: AUTO | ON | OFF, num_images?: number, seed?: number, rendering_speed?: FLASH | TURBO | DEFAULT | QUALITY, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION, style_preset?: 80S_ILLUSTRATION | 90S_NOSTALGIA | ABSTRACT_ORGANIC | ANALOG_NOSTALGIA | ART_BRUT | ART_DECO | ART_POSTER | AURA | AVANT_GARDE | BAUHAUS | BLUEPRINT | BLURRY_MOTION | BRIGHT_ART | C4D_CARTOON | CHILDRENS_BOOK | COLLAGE | COLORING_BOOK_I | COLORING_BOOK_II | CUBISM | DARK_AURA | DOODLE | DOUBLE_EXPOSURE | DRAMATIC_CINEMA | EDITORIAL | EMOTIONAL_MINIMAL | ETHEREAL_PARTY | EXPIRED_FILM | FLAT_ART | FLAT_VECTOR | FOREST_REVERIE | GEO_MINIMALIST | GLASS_PRISM | GOLDEN_HOUR | GRAFFITI_I | GRAFFITI_II | HALFTONE_PRINT | HIGH_CONTRAST | HIPPIE_ERA | ICONIC | JAPANDI_FUSION | JAZZY | LONG_EXPOSURE | MAGAZINE_EDITORIAL | MINIMAL_ILLUSTRATION | MIXED_MEDIA | MONOCHROME | NIGHTLIFE | OIL_PAINTING | OLD_CARTOONS | PAINT_GESTURE | POP_ART | RETRO_ETCHING | RIVIERA_POP | SPOTLIGHT_80S | STYLIZED_RED | SURREAL_COLLAGE | TRAVEL_POSTER | VINTAGE_GEO | VINTAGE_POSTER | WATERCOLOR | WEIRD | WOODBLOCK_PRINT, style_codes?: string[], style_reference_images?: { filename: string, mediaType: string, base64: string }[], character_reference_images?: { filename: string, mediaType: string, base64: string }[], character_reference_images_mask?: { filename: string, mediaType: string, base64: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV3Generate",
+      "shortPath": "legacy.ideogramV3Generate",
+      "description": "Generate with Ideogram 3.0 (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, seed?: number, resolution?: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: FLASH | TURBO | DEFAULT | QUALITY, magic_prompt?: AUTO | ON | OFF, negative_prompt?: string, num_images?: number, color_palette?: { name: EMBER | FRESH | JUNGLE | MAGIC | MELON | MOSAIC | PASTEL | ULTRAMARINE } | { members: { color_hex: string, color_weight?: number }[] }, style_codes?: string[], style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION, style_preset?: 80S_ILLUSTRATION | 90S_NOSTALGIA | ABSTRACT_ORGANIC | ANALOG_NOSTALGIA | ART_BRUT | ART_DECO | ART_POSTER | AURA | AVANT_GARDE | BAUHAUS | BLUEPRINT | BLURRY_MOTION | BRIGHT_ART | C4D_CARTOON | CHILDRENS_BOOK | COLLAGE | COLORING_BOOK_I | COLORING_BOOK_II | CUBISM | DARK_AURA | DOODLE | DOUBLE_EXPOSURE | DRAMATIC_CINEMA | EDITORIAL | EMOTIONAL_MINIMAL | ETHEREAL_PARTY | EXPIRED_FILM | FLAT_ART | FLAT_VECTOR | FOREST_REVERIE | GEO_MINIMALIST | GLASS_PRISM | GOLDEN_HOUR | GRAFFITI_I | GRAFFITI_II | HALFTONE_PRINT | HIGH_CONTRAST | HIPPIE_ERA | ICONIC | JAPANDI_FUSION | JAZZY | LONG_EXPOSURE | MAGAZINE_EDITORIAL | MINIMAL_ILLUSTRATION | MIXED_MEDIA | MONOCHROME | NIGHTLIFE | OIL_PAINTING | OLD_CARTOONS | PAINT_GESTURE | POP_ART | RETRO_ETCHING | RIVIERA_POP | SPOTLIGHT_80S | STYLIZED_RED | SURREAL_COLLAGE | TRAVEL_POSTER | VINTAGE_GEO | VINTAGE_POSTER | WATERCOLOR | WEIRD | WOODBLOCK_PRINT, custom_model_uri?: string, style_reference_images?: { filename: string, mediaType: string, base64: string }[], character_reference_images?: { filename: string, mediaType: string, base64: string }[], character_reference_images_mask?: { filename: string, mediaType: string, base64: string }[], enable_copyright_detection?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV3GenerateTransparent",
+      "shortPath": "legacy.ideogramV3GenerateTransparent",
+      "description": "Generate with Ideogram 3.0 (Transparent Background) (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, seed?: number, upscale_factor?: X1 | X2 | X4, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: TURBO | DEFAULT | QUALITY, magic_prompt?: AUTO | ON | OFF, negative_prompt?: string, num_images?: number, enable_copyright_detection?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV3Inpaint",
+      "shortPath": "legacy.ideogramV3Inpaint",
+      "description": "Inpaint with Ideogram 3.0 (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, mask: { filename: string, mediaType: string, base64: string }, prompt: string, magic_prompt?: AUTO | ON | OFF, num_images?: number, seed?: number, rendering_speed?: FLASH | TURBO | DEFAULT | QUALITY, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION, style_preset?: 80S_ILLUSTRATION | 90S_NOSTALGIA | ABSTRACT_ORGANIC | ANALOG_NOSTALGIA | ART_BRUT | ART_DECO | ART_POSTER | AURA | AVANT_GARDE | BAUHAUS | BLUEPRINT | BLURRY_MOTION | BRIGHT_ART | C4D_CARTOON | CHILDRENS_BOOK | COLLAGE | COLORING_BOOK_I | COLORING_BOOK_II | CUBISM | DARK_AURA | DOODLE | DOUBLE_EXPOSURE | DRAMATIC_CINEMA | EDITORIAL | EMOTIONAL_MINIMAL | ETHEREAL_PARTY | EXPIRED_FILM | FLAT_ART | FLAT_VECTOR | FOREST_REVERIE | GEO_MINIMALIST | GLASS_PRISM | GOLDEN_HOUR | GRAFFITI_I | GRAFFITI_II | HALFTONE_PRINT | HIGH_CONTRAST | HIPPIE_ERA | ICONIC | JAPANDI_FUSION | JAZZY | LONG_EXPOSURE | MAGAZINE_EDITORIAL | MINIMAL_ILLUSTRATION | MIXED_MEDIA | MONOCHROME | NIGHTLIFE | OIL_PAINTING | OLD_CARTOONS | PAINT_GESTURE | POP_ART | RETRO_ETCHING | RIVIERA_POP | SPOTLIGHT_80S | STYLIZED_RED | SURREAL_COLLAGE | TRAVEL_POSTER | VINTAGE_GEO | VINTAGE_POSTER | WATERCOLOR | WEIRD | WOODBLOCK_PRINT, style_codes?: string[], style_reference_images?: { filename: string, mediaType: string, base64: string }[], character_reference_images?: { filename: string, mediaType: string, base64: string }[], character_reference_images_mask?: { filename: string, mediaType: string, base64: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV3LayerizeText",
+      "shortPath": "legacy.ideogramV3LayerizeText",
+      "description": "Layerize Text (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, prompt?: string, seed?: number, font_candidate_files?: { filename: string, mediaType: string, base64: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base_image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "original_image_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "seed",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV3Reframe",
+      "shortPath": "legacy.ideogramV3Reframe",
+      "description": "Reframe with Ideogram 3.0 (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, resolution: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, num_images?: number, seed?: number, rendering_speed?: FLASH | TURBO | DEFAULT | QUALITY, style_preset?: 80S_ILLUSTRATION | 90S_NOSTALGIA | ABSTRACT_ORGANIC | ANALOG_NOSTALGIA | ART_BRUT | ART_DECO | ART_POSTER | AURA | AVANT_GARDE | BAUHAUS | BLUEPRINT | BLURRY_MOTION | BRIGHT_ART | C4D_CARTOON | CHILDRENS_BOOK | COLLAGE | COLORING_BOOK_I | COLORING_BOOK_II | CUBISM | DARK_AURA | DOODLE | DOUBLE_EXPOSURE | DRAMATIC_CINEMA | EDITORIAL | EMOTIONAL_MINIMAL | ETHEREAL_PARTY | EXPIRED_FILM | FLAT_ART | FLAT_VECTOR | FOREST_REVERIE | GEO_MINIMALIST | GLASS_PRISM | GOLDEN_HOUR | GRAFFITI_I | GRAFFITI_II | HALFTONE_PRINT | HIGH_CONTRAST | HIPPIE_ERA | ICONIC | JAPANDI_FUSION | JAZZY | LONG_EXPOSURE | MAGAZINE_EDITORIAL | MINIMAL_ILLUSTRATION | MIXED_MEDIA | MONOCHROME | NIGHTLIFE | OIL_PAINTING | OLD_CARTOONS | PAINT_GESTURE | POP_ART | RETRO_ETCHING | RIVIERA_POP | SPOTLIGHT_80S | STYLIZED_RED | SURREAL_COLLAGE | TRAVEL_POSTER | VINTAGE_GEO | VINTAGE_POSTER | WATERCOLOR | WEIRD | WOODBLOCK_PRINT, style_codes?: string[], style_reference_images?: { filename: string, mediaType: string, base64: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV3Remix",
+      "shortPath": "legacy.ideogramV3Remix",
+      "description": "Remix with Ideogram 3.0 (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, prompt: string, image_weight?: number, seed?: number, resolution?: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, rendering_speed?: FLASH | TURBO | DEFAULT | QUALITY, magic_prompt?: AUTO | ON | OFF, negative_prompt?: string, num_images?: number, color_palette?: { name: EMBER | FRESH | JUNGLE | MAGIC | MELON | MOSAIC | PASTEL | ULTRAMARINE } | { members: { color_hex: string, color_weight?: number }[] }, style_codes?: string[], style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION, style_preset?: 80S_ILLUSTRATION | 90S_NOSTALGIA | ABSTRACT_ORGANIC | ANALOG_NOSTALGIA | ART_BRUT | ART_DECO | ART_POSTER | AURA | AVANT_GARDE | BAUHAUS | BLUEPRINT | BLURRY_MOTION | BRIGHT_ART | C4D_CARTOON | CHILDRENS_BOOK | COLLAGE | COLORING_BOOK_I | COLORING_BOOK_II | CUBISM | DARK_AURA | DOODLE | DOUBLE_EXPOSURE | DRAMATIC_CINEMA | EDITORIAL | EMOTIONAL_MINIMAL | ETHEREAL_PARTY | EXPIRED_FILM | FLAT_ART | FLAT_VECTOR | FOREST_REVERIE | GEO_MINIMALIST | GLASS_PRISM | GOLDEN_HOUR | GRAFFITI_I | GRAFFITI_II | HALFTONE_PRINT | HIGH_CONTRAST | HIPPIE_ERA | ICONIC | JAPANDI_FUSION | JAZZY | LONG_EXPOSURE | MAGAZINE_EDITORIAL | MINIMAL_ILLUSTRATION | MIXED_MEDIA | MONOCHROME | NIGHTLIFE | OIL_PAINTING | OLD_CARTOONS | PAINT_GESTURE | POP_ART | RETRO_ETCHING | RIVIERA_POP | SPOTLIGHT_80S | STYLIZED_RED | SURREAL_COLLAGE | TRAVEL_POSTER | VINTAGE_GEO | VINTAGE_POSTER | WATERCOLOR | WEIRD | WOODBLOCK_PRINT, style_reference_images?: { filename: string, mediaType: string, base64: string }[], character_reference_images?: { filename: string, mediaType: string, base64: string }[], character_reference_images_mask?: { filename: string, mediaType: string, base64: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV3ReplaceBackground",
+      "shortPath": "legacy.ideogramV3ReplaceBackground",
+      "description": "Replace Background with Ideogram 3.0 (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, prompt: string, magic_prompt?: AUTO | ON | OFF, num_images?: number, seed?: number, rendering_speed?: FLASH | TURBO | DEFAULT | QUALITY, style_preset?: 80S_ILLUSTRATION | 90S_NOSTALGIA | ABSTRACT_ORGANIC | ANALOG_NOSTALGIA | ART_BRUT | ART_DECO | ART_POSTER | AURA | AVANT_GARDE | BAUHAUS | BLUEPRINT | BLURRY_MOTION | BRIGHT_ART | C4D_CARTOON | CHILDRENS_BOOK | COLLAGE | COLORING_BOOK_I | COLORING_BOOK_II | CUBISM | DARK_AURA | DOODLE | DOUBLE_EXPOSURE | DRAMATIC_CINEMA | EDITORIAL | EMOTIONAL_MINIMAL | ETHEREAL_PARTY | EXPIRED_FILM | FLAT_ART | FLAT_VECTOR | FOREST_REVERIE | GEO_MINIMALIST | GLASS_PRISM | GOLDEN_HOUR | GRAFFITI_I | GRAFFITI_II | HALFTONE_PRINT | HIGH_CONTRAST | HIPPIE_ERA | ICONIC | JAPANDI_FUSION | JAZZY | LONG_EXPOSURE | MAGAZINE_EDITORIAL | MINIMAL_ILLUSTRATION | MIXED_MEDIA | MONOCHROME | NIGHTLIFE | OIL_PAINTING | OLD_CARTOONS | PAINT_GESTURE | POP_ART | RETRO_ETCHING | RIVIERA_POP | SPOTLIGHT_80S | STYLIZED_RED | SURREAL_COLLAGE | TRAVEL_POSTER | VINTAGE_GEO | VINTAGE_POSTER | WATERCOLOR | WEIRD | WOODBLOCK_PRINT, style_codes?: string[], style_reference_images?: { filename: string, mediaType: string, base64: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: 512x1536 | 576x1408 | 576x1472 | 576x1536 | 640x1344 | 640x1408 | 640x1472 | 640x1536 | 704x1152 | 704x1216 | 704x1280 | 704x1344 | 704x1408 | 704x1472 | 736x1312 | 768x1088 | 768x1216 | 768x1280 | 768x1344 | 800x1280 | 832x960 | 832x1024 | 832x1088 | 832x1152 | 832x1216 | 832x1248 | 864x1152 | 896x960 | 896x1024 | 896x1088 | 896x1120 | 896x1152 | 960x832 | 960x896 | 960x1024 | 960x1088 | 1024x832 | 1024x896 | 1024x960 | 1024x1024 | 1088x768 | 1088x832 | 1088x896 | 1088x960 | 1120x896 | 1152x704 | 1152x832 | 1152x864 | 1152x896 | 1216x704 | 1216x768 | 1216x832 | 1248x832 | 1280x704 | 1280x768 | 1280x800 | 1312x736 | 1344x640 | 1344x704 | 1344x768 | 1408x576 | 1408x640 | 1408x704 | 1472x576 | 1472x640 | 1472x704 | 1536x512 | 1536x576 | 1536x640, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | REALISTIC | DESIGN | FICTION | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV3TrainModel",
+      "shortPath": "legacy.ideogramV3TrainModel",
+      "description": "Train a custom Ideogram v3 model",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dataset_id: string, model_name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "training_status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV4AsyncGenerate",
+      "shortPath": "legacy.ideogramV4AsyncGenerate",
+      "description": "Generate with Ideogram 4.0 asynchronously (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text_prompt?: string, json_prompt?: { high_level_description: string, style_description?: { aesthetics?: string, art_style?: string, lighting?: string, medium?: string, photo?: string, color_palette?: string[] }, compositional_deconstruction: { background: string, elements: ({ type: obj, bbox?: number[], desc: string, color_palette?: string[] } | { type: text, bbox?: number[], text: string, desc: string, color_palette?: string[] })[] } }, resolution?: 2048x2048 | 1440x2880 | 2880x1440 | 1664x2496 | 2496x1664 | 1792x2240 | 2240x1792 | 1440x2560 | 2560x1440 | 1600x2560 | 2560x1600 | 1728x2304 | 2304x1728 | 1296x3168 | 3168x1296 | 1152x2944 | 2944x1152 | 1248x3328 | 3328x1248 | 1280x3072 | 3072x1280 | 1024x3072 | 3072x1024 | 1024x1024 | 896x1120 | 1120x896 | 864x1152 | 1152x864 | 832x1248 | 1248x832 | 800x1280 | 1280x800 | 720x1280 | 1280x720 | 720x1440 | 1440x720 | 512x1536 | 1536x512, rendering_speed?: FLASH | TURBO | DEFAULT | QUALITY, enable_copyright_detection?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV4AsyncGenerateTransparent",
+      "shortPath": "legacy.ideogramV4AsyncGenerateTransparent",
+      "description": "Generate with Ideogram 4.0 (Transparent Background) asynchronously (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text_prompt?: string, json_prompt?: { high_level_description: string, style_description?: { aesthetics?: string, art_style?: string, lighting?: string, medium?: string, photo?: string, color_palette?: string[] }, compositional_deconstruction: { background: string, elements: ({ type: obj, bbox?: number[], desc: string, color_palette?: string[] } | { type: text, bbox?: number[], text: string, desc: string, color_palette?: string[] })[] } }, aspect_ratio?: AUTO | 1x4 | 1x3 | 1x2 | 9x16 | 10x16 | 2x3 | 3x4 | 4x5 | 1x1 | 5x4 | 4x3 | 3x2 | 16x10 | 16x9 | 2x1 | 3x1 | 4x1, output_resolution?: 1K | 2K | 4K | 8K, rendering_speed?: TURBO | DEFAULT | QUALITY, enable_copyright_detection?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV4Describe",
+      "shortPath": "legacy.ideogramV4Describe",
+      "description": "Describe with Ideogram 4.0 (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image_file: { filename: string, mediaType: string, base64: string }, include_bbox?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "json_prompt",
+            "optional": false,
+            "type": "{ high_level_description: string, style_description?: { aesthetics?: string | null, art_style?: string | null, lighting?: string | null, medium?: string | null, photo?: string | null, color_palette?: string[] | null } | null, compositional_deconstruction: { background: string, elements: ({ type: obj, bbox?: JsonValue[] | null, desc: string, color_palette?: JsonValue[] | null } | { type: text, bbox?: JsonValue[] | null, text: string, desc: string, color_palette?: JsonValue[] | null })[] } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV4Generate",
+      "shortPath": "legacy.ideogramV4Generate",
+      "description": "Generate with Ideogram 4.0 (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text_prompt?: string, json_prompt?: { high_level_description: string, style_description?: { aesthetics?: string, art_style?: string, lighting?: string, medium?: string, photo?: string, color_palette?: string[] }, compositional_deconstruction: { background: string, elements: ({ type: obj, bbox?: number[], desc: string, color_palette?: string[] } | { type: text, bbox?: number[], text: string, desc: string, color_palette?: string[] })[] } }, resolution?: 2048x2048 | 1440x2880 | 2880x1440 | 1664x2496 | 2496x1664 | 1792x2240 | 2240x1792 | 1440x2560 | 2560x1440 | 1600x2560 | 2560x1600 | 1728x2304 | 2304x1728 | 1296x3168 | 3168x1296 | 1152x2944 | 2944x1152 | 1248x3328 | 3328x1248 | 1280x3072 | 3072x1280 | 1024x3072 | 3072x1024 | 1024x1024 | 896x1120 | 1120x896 | 864x1152 | 1152x864 | 832x1248 | 1248x832 | 800x1280 | 1280x800 | 720x1280 | 1280x720 | 720x1440 | 1440x720 | 512x1536 | 1536x512, rendering_speed?: FLASH | TURBO | DEFAULT | QUALITY, enable_copyright_detection?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_type",
+            "optional": true,
+            "type": "url | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV4GenerateTransparent",
+      "shortPath": "legacy.ideogramV4GenerateTransparent",
+      "description": "Generate with Ideogram 4.0 (Transparent Background) (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text_prompt?: string, json_prompt?: { high_level_description: string, style_description?: { aesthetics?: string, art_style?: string, lighting?: string, medium?: string, photo?: string, color_palette?: string[] }, compositional_deconstruction: { background: string, elements: ({ type: obj, bbox?: number[], desc: string, color_palette?: string[] } | { type: text, bbox?: number[], text: string, desc: string, color_palette?: string[] })[] } }, aspect_ratio?: AUTO | 1x4 | 1x3 | 1x2 | 9x16 | 10x16 | 2x3 | 3x4 | 4x5 | 1x1 | 5x4 | 4x3 | 3x2 | 16x10 | 16x9 | 2x1 | 3x1 | 4x1, output_resolution?: 1K | 2K | 4K | 8K, rendering_speed?: TURBO | DEFAULT | QUALITY, enable_copyright_detection?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_type",
+            "optional": true,
+            "type": "url | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV4MagicPrompt",
+      "shortPath": "legacy.ideogramV4MagicPrompt",
+      "description": "Generate a Magic Prompt with Ideogram 4.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text_prompt: string, aspect_ratio?: AUTO | 1x4 | 1x3 | 1x2 | 9x16 | 10x16 | 2x3 | 3x4 | 4x5 | 1x1 | 5x4 | 4x3 | 3x2 | 16x10 | 16x9 | 2x1 | 3x1 | 4x1 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "json_prompt",
+            "optional": false,
+            "type": "{ high_level_description: string, style_description?: { aesthetics?: string | null, art_style?: string | null, lighting?: string | null, medium?: string | null, photo?: string | null, color_palette?: string[] | null } | null, compositional_deconstruction: { background: string, elements: ({ type: obj, bbox?: JsonValue[] | null, desc: string, color_palette?: JsonValue[] | null } | { type: text, bbox?: JsonValue[] | null, text: string, desc: string, color_palette?: JsonValue[] | null })[] } }"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": false,
+            "type": "AUTO | 1x4 | 1x3 | 1x2 | 9x16 | 10x16 | 2x3 | 3x4 | 4x5 | 1x1 | 5x4 | 4x3 | 3x2 | 16x10 | 16x9 | 2x1 | 3x1 | 4x1"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.ideogramV4Remix",
+      "shortPath": "legacy.ideogramV4Remix",
+      "description": "Remix with Ideogram 4.0 (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, text_prompt: string, image_weight?: number, resolution?: 2048x2048 | 1440x2880 | 2880x1440 | 1664x2496 | 2496x1664 | 1792x2240 | 2240x1792 | 1440x2560 | 2560x1440 | 1600x2560 | 2560x1600 | 1728x2304 | 2304x1728 | 1296x3168 | 3168x1296 | 1152x2944 | 2944x1152 | 1248x3328 | 3328x1248 | 1280x3072 | 3072x1280 | 1024x3072 | 3072x1024 | 1024x1024 | 896x1120 | 1120x896 | 864x1152 | 1152x864 | 832x1248 | 1248x832 | 800x1280 | 1280x800 | 720x1280 | 1280x720 | 720x1440 | 1440x720 | 512x1536 | 1536x512, rendering_speed?: FLASH | TURBO | DEFAULT | QUALITY, enable_copyright_detection?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_type",
+            "optional": true,
+            "type": "url | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.layerizeLogos",
+      "shortPath": "legacy.layerizeLogos",
+      "description": "Detect and remove reference logos from an image",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ design_image: { filename: string, mediaType: string, base64: string }, reference_images: { filename: string, mediaType: string, base64: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base_image_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "layers",
+            "optional": false,
+            "type": "{ x: number, y: number, width: number, height: number, ref_id?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.postDatasets",
+      "shortPath": "legacy.postDatasets",
+      "description": "Create a new dataset",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "creation_time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.postDatasetsDatasetIdUploadAssets",
+      "shortPath": "legacy.postDatasetsDatasetIdUploadAssets",
+      "description": "Upload assets to a dataset",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ files: { filename: string, mediaType: string, base64: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "success_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "failure_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "successful_assets",
+            "optional": true,
+            "type": "{ file_name?: string | null | null }[] | null"
+          },
+          {
+            "key": "failed_assets",
+            "optional": true,
+            "type": "{ file_name?: string | null | null, failure_reason: FAILED_SAFETY_CHECK | FILE_TOO_LARGE | INTERNAL_ERROR | INVALID_CAPTION | INVALID_CAPTION_JSON | INVALID_IMAGE | INVALID_ZIP | TOO_MANY_IMAGES }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.postDescribe",
+      "shortPath": "legacy.postDescribe",
+      "description": "Describe (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image_file: { filename: string, mediaType: string, base64: string }, describe_model_version?: V_2 | V_3 | V_4 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "descriptions",
+            "optional": true,
+            "type": "{ text?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.postEdit",
+      "shortPath": "legacy.postEdit",
+      "description": "Edit (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image_file: { filename: string, mediaType: string, base64: string }, mask: { filename: string, mediaType: string, base64: string }, prompt: string, model: V_1 | V_1_TURBO | V_2 | V_2_TURBO | V_2A | V_2A_TURBO | AUTO, magic_prompt_option?: AUTO | ON | OFF, num_images?: number, seed?: number, style_type?: AUTO | GENERAL | FICTION | REALISTIC | DESIGN | RENDER_3D | ANIME }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | FICTION | REALISTIC | DESIGN | RENDER_3D | ANIME | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.postGenerate",
+      "shortPath": "legacy.postGenerate",
+      "description": "Generate (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image_request: { prompt: string, aspect_ratio?: ASPECT_10_16 | ASPECT_16_10 | ASPECT_9_16 | ASPECT_16_9 | ASPECT_3_2 | ASPECT_2_3 | ASPECT_4_3 | ASPECT_3_4 | ASPECT_1_1 | ASPECT_1_3 | ASPECT_3_1, model?: V_1 | V_1_TURBO | V_2 | V_2_TURBO | V_2A | V_2A_TURBO | AUTO, magic_prompt_option?: AUTO | ON | OFF, seed?: number, style_type?: AUTO | GENERAL | FICTION | REALISTIC | DESIGN | RENDER_3D | ANIME, negative_prompt?: string, num_images?: number, resolution?: RESOLUTION_512_1536 | RESOLUTION_576_1408 | RESOLUTION_576_1472 | RESOLUTION_576_1536 | RESOLUTION_640_1024 | RESOLUTION_640_1344 | RESOLUTION_640_1408 | RESOLUTION_640_1472 | RESOLUTION_640_1536 | RESOLUTION_704_1152 | RESOLUTION_704_1216 | RESOLUTION_704_1280 | RESOLUTION_704_1344 | RESOLUTION_704_1408 | RESOLUTION_704_1472 | RESOLUTION_720_1280 | RESOLUTION_736_1312 | RESOLUTION_768_1024 | RESOLUTION_768_1088 | RESOLUTION_768_1152 | RESOLUTION_768_1216 | RESOLUTION_768_1232 | RESOLUTION_768_1280 | RESOLUTION_768_1344 | RESOLUTION_832_960 | RESOLUTION_832_1024 | RESOLUTION_832_1088 | RESOLUTION_832_1152 | RESOLUTION_832_1216 | RESOLUTION_832_1248 | RESOLUTION_864_1152 | RESOLUTION_896_960 | RESOLUTION_896_1024 | RESOLUTION_896_1088 | RESOLUTION_896_1120 | RESOLUTION_896_1152 | RESOLUTION_960_832 | RESOLUTION_960_896 | RESOLUTION_960_1024 | RESOLUTION_960_1088 | RESOLUTION_1024_640 | RESOLUTION_1024_768 | RESOLUTION_1024_832 | RESOLUTION_1024_896 | RESOLUTION_1024_960 | RESOLUTION_1024_1024 | RESOLUTION_1088_768 | RESOLUTION_1088_832 | RESOLUTION_1088_896 | RESOLUTION_1088_960 | RESOLUTION_1120_896 | RESOLUTION_1152_704 | RESOLUTION_1152_768 | RESOLUTION_1152_832 | RESOLUTION_1152_864 | RESOLUTION_1152_896 | RESOLUTION_1216_704 | RESOLUTION_1216_768 | RESOLUTION_1216_832 | RESOLUTION_1232_768 | RESOLUTION_1248_832 | RESOLUTION_1280_704 | RESOLUTION_1280_720 | RESOLUTION_1280_768 | RESOLUTION_1280_800 | RESOLUTION_1312_736 | RESOLUTION_1344_640 | RESOLUTION_1344_704 | RESOLUTION_1344_768 | RESOLUTION_1408_576 | RESOLUTION_1408_640 | RESOLUTION_1408_704 | RESOLUTION_1472_576 | RESOLUTION_1472_640 | RESOLUTION_1472_704 | RESOLUTION_1536_512 | RESOLUTION_1536_576 | RESOLUTION_1536_640, color_palette?: { name: EMBER | FRESH | JUNGLE | MAGIC | MELON | MOSAIC | PASTEL | ULTRAMARINE } | { members: { color_hex: string, color_weight?: number }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | FICTION | REALISTIC | DESIGN | RENDER_3D | ANIME | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.postReframe",
+      "shortPath": "legacy.postReframe",
+      "description": "Reframe (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image_file: { filename: string, mediaType: string, base64: string }, resolution: RESOLUTION_512_1536 | RESOLUTION_576_1408 | RESOLUTION_576_1472 | RESOLUTION_576_1536 | RESOLUTION_640_1024 | RESOLUTION_640_1344 | RESOLUTION_640_1408 | RESOLUTION_640_1472 | RESOLUTION_640_1536 | RESOLUTION_704_1152 | RESOLUTION_704_1216 | RESOLUTION_704_1280 | RESOLUTION_704_1344 | RESOLUTION_704_1408 | RESOLUTION_704_1472 | RESOLUTION_720_1280 | RESOLUTION_736_1312 | RESOLUTION_768_1024 | RESOLUTION_768_1088 | RESOLUTION_768_1152 | RESOLUTION_768_1216 | RESOLUTION_768_1232 | RESOLUTION_768_1280 | RESOLUTION_768_1344 | RESOLUTION_832_960 | RESOLUTION_832_1024 | RESOLUTION_832_1088 | RESOLUTION_832_1152 | RESOLUTION_832_1216 | RESOLUTION_832_1248 | RESOLUTION_864_1152 | RESOLUTION_896_960 | RESOLUTION_896_1024 | RESOLUTION_896_1088 | RESOLUTION_896_1120 | RESOLUTION_896_1152 | RESOLUTION_960_832 | RESOLUTION_960_896 | RESOLUTION_960_1024 | RESOLUTION_960_1088 | RESOLUTION_1024_640 | RESOLUTION_1024_768 | RESOLUTION_1024_832 | RESOLUTION_1024_896 | RESOLUTION_1024_960 | RESOLUTION_1024_1024 | RESOLUTION_1088_768 | RESOLUTION_1088_832 | RESOLUTION_1088_896 | RESOLUTION_1088_960 | RESOLUTION_1120_896 | RESOLUTION_1152_704 | RESOLUTION_1152_768 | RESOLUTION_1152_832 | RESOLUTION_1152_864 | RESOLUTION_1152_896 | RESOLUTION_1216_704 | RESOLUTION_1216_768 | RESOLUTION_1216_832 | RESOLUTION_1232_768 | RESOLUTION_1248_832 | RESOLUTION_1280_704 | RESOLUTION_1280_720 | RESOLUTION_1280_768 | RESOLUTION_1280_800 | RESOLUTION_1312_736 | RESOLUTION_1344_640 | RESOLUTION_1344_704 | RESOLUTION_1344_768 | RESOLUTION_1408_576 | RESOLUTION_1408_640 | RESOLUTION_1408_704 | RESOLUTION_1472_576 | RESOLUTION_1472_640 | RESOLUTION_1472_704 | RESOLUTION_1536_512 | RESOLUTION_1536_576 | RESOLUTION_1536_640, model: V_1 | V_1_TURBO | V_2 | V_2_TURBO | V_2A | V_2A_TURBO | AUTO, num_images?: number, seed?: number, style_type?: AUTO | GENERAL | FICTION | REALISTIC | DESIGN | RENDER_3D | ANIME }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | FICTION | REALISTIC | DESIGN | RENDER_3D | ANIME | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.postRemix",
+      "shortPath": "legacy.postRemix",
+      "description": "Remix (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image_request: { prompt: string, aspect_ratio?: ASPECT_10_16 | ASPECT_16_10 | ASPECT_9_16 | ASPECT_16_9 | ASPECT_3_2 | ASPECT_2_3 | ASPECT_4_3 | ASPECT_3_4 | ASPECT_1_1 | ASPECT_1_3 | ASPECT_3_1, model?: V_1 | V_1_TURBO | V_2 | V_2_TURBO | V_2A | V_2A_TURBO | AUTO, magic_prompt_option?: AUTO | ON | OFF, seed?: number, style_type?: AUTO | GENERAL | FICTION | REALISTIC | DESIGN | RENDER_3D | ANIME, negative_prompt?: string, num_images?: number, resolution?: RESOLUTION_512_1536 | RESOLUTION_576_1408 | RESOLUTION_576_1472 | RESOLUTION_576_1536 | RESOLUTION_640_1024 | RESOLUTION_640_1344 | RESOLUTION_640_1408 | RESOLUTION_640_1472 | RESOLUTION_640_1536 | RESOLUTION_704_1152 | RESOLUTION_704_1216 | RESOLUTION_704_1280 | RESOLUTION_704_1344 | RESOLUTION_704_1408 | RESOLUTION_704_1472 | RESOLUTION_720_1280 | RESOLUTION_736_1312 | RESOLUTION_768_1024 | RESOLUTION_768_1088 | RESOLUTION_768_1152 | RESOLUTION_768_1216 | RESOLUTION_768_1232 | RESOLUTION_768_1280 | RESOLUTION_768_1344 | RESOLUTION_832_960 | RESOLUTION_832_1024 | RESOLUTION_832_1088 | RESOLUTION_832_1152 | RESOLUTION_832_1216 | RESOLUTION_832_1248 | RESOLUTION_864_1152 | RESOLUTION_896_960 | RESOLUTION_896_1024 | RESOLUTION_896_1088 | RESOLUTION_896_1120 | RESOLUTION_896_1152 | RESOLUTION_960_832 | RESOLUTION_960_896 | RESOLUTION_960_1024 | RESOLUTION_960_1088 | RESOLUTION_1024_640 | RESOLUTION_1024_768 | RESOLUTION_1024_832 | RESOLUTION_1024_896 | RESOLUTION_1024_960 | RESOLUTION_1024_1024 | RESOLUTION_1088_768 | RESOLUTION_1088_832 | RESOLUTION_1088_896 | RESOLUTION_1088_960 | RESOLUTION_1120_896 | RESOLUTION_1152_704 | RESOLUTION_1152_768 | RESOLUTION_1152_832 | RESOLUTION_1152_864 | RESOLUTION_1152_896 | RESOLUTION_1216_704 | RESOLUTION_1216_768 | RESOLUTION_1216_832 | RESOLUTION_1232_768 | RESOLUTION_1248_832 | RESOLUTION_1280_704 | RESOLUTION_1280_720 | RESOLUTION_1280_768 | RESOLUTION_1280_800 | RESOLUTION_1312_736 | RESOLUTION_1344_640 | RESOLUTION_1344_704 | RESOLUTION_1344_768 | RESOLUTION_1408_576 | RESOLUTION_1408_640 | RESOLUTION_1408_704 | RESOLUTION_1472_576 | RESOLUTION_1472_640 | RESOLUTION_1472_704 | RESOLUTION_1536_512 | RESOLUTION_1536_576 | RESOLUTION_1536_640, color_palette?: { name: EMBER | FRESH | JUNGLE | MAGIC | MELON | MOSAIC | PASTEL | ULTRAMARINE } | { members: { color_hex: string, color_weight?: number }[] }, image_weight?: number }, image_file: { filename: string, mediaType: string, base64: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | FICTION | REALISTIC | DESIGN | RENDER_3D | ANIME | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.postUpscale",
+      "shortPath": "legacy.postUpscale",
+      "description": "Upscale (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image_request: { prompt?: string, resemblance?: number, detail?: number, magic_prompt_option?: AUTO | ON | OFF, num_images?: number, seed?: number }, image_file: { filename: string, mediaType: string, base64: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, upscaled_resolution?: string | null, is_image_safe: boolean, seed: number, style_type?: AUTO | GENERAL | FICTION | REALISTIC | DESIGN | RENDER_3D | ANIME | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.removeBackground",
+      "shortPath": "legacy.removeBackground",
+      "description": "Remove Background (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, is_image_safe: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.removeObject",
+      "shortPath": "legacy.removeObject",
+      "description": "Remove Object (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, mask: { filename: string, mediaType: string, base64: string }, seed?: number | null, num_inference_steps?: number | null, guidance_scale?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, is_image_safe: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.legacy.textToImagePImageIdeogram",
+      "shortPath": "legacy.textToImagePImageIdeogram",
+      "description": "Generate with P-Image Ideogram (legacy)",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, prompt_upsampling?: AUTO | ON | OFF, seed?: number | null, quality?: VERY_LOW | LOW | MEDIUM | HIGH | VERY_HIGH, resolution?: 1K | 2K, aspect_ratio?: 1x3 | 3x1 | 1x2 | 2x1 | 9x16 | 16x9 | 10x16 | 16x10 | 2x3 | 3x2 | 3x4 | 4x3 | 4x5 | 5x4 | 1x1, custom_width?: number | null, custom_height?: number | null, enable_copyright_detection?: boolean | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_type",
+            "optional": true,
+            "type": "url | null"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ url?: string | null | null, prompt: string, resolution: string, is_image_safe: boolean, seed: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.models.list",
+      "shortPath": "models.list",
+      "description": "List models",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "owned | shared"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(CREATING | DRAFT | TRAINING | COMPLETED | ERRORED | ARCHIVED)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "models",
+            "optional": false,
+            "type": "{ model_id: string, custom_model_uri?: string | null | null, name: string, status: CREATING | DRAFT | TRAINING | COMPLETED | ERRORED | ARCHIVED, dataset_id?: string | null | null, creation_time: string, last_update_time?: string | null | null, is_available_for_generation: boolean, is_owned: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ideogram.api.svg.generateGptImage26Flare",
+      "shortPath": "svg.generateGptImage26Flare",
+      "description": "Generate SVG with GPT Image 2.6 Flare",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, aspect_ratio?: string, quality?: auto | low | medium | high | xhigh | max, thinking_level?: low | medium | high, num_images?: number, seed?: number, private?: boolean, target_collection_id?: string, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_kind: sampling | workflow, generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.svg.generateGptImage26Sunburst",
+      "shortPath": "svg.generateGptImage26Sunburst",
+      "description": "Generate SVG with GPT Image 2.6 Sunburst",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, aspect_ratio?: string, quality?: auto | low | medium | high | xhigh | max, thinking_level?: low | medium | high, num_images?: number, seed?: number, private?: boolean, target_collection_id?: string, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_kind: sampling | workflow, generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.svg.generateIdeogramVector1",
+      "shortPath": "svg.generateIdeogramVector1",
+      "description": "Generate SVG",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], images?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: auto | 1x4 | 1x3 | 1x2 | 9x16 | 10x16 | 2x3 | 3x4 | 4x5 | 1x1 | 5x4 | 4x3 | 3x2 | 16x10 | 16x9 | 2x1 | 3x1 | 4x1, quality?: low | medium | high, num_images?: number, seed?: number, use_gradient?: boolean, private?: boolean, target_collection_id?: string, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_kind: sampling | workflow, generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.svg.vectorizeIdeogramVector1",
+      "shortPath": "svg.vectorizeIdeogramVector1",
+      "description": "Vectorizer",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image?: { filename: string, mediaType: string, base64: string }, image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, mode?: simple | detailed | auto, shape_density?: string, color_variety?: string, use_gradient?: boolean, private?: boolean, target_collection_id?: string, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.threeD.generateAuto",
+      "shortPath": "threeD.generateAuto",
+      "description": "Generate a 3D model",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt?: string, image?: { filename: string, mediaType: string, base64: string }, texture?: boolean, pbr?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.threeD.generateHunyuan3d31Pro",
+      "shortPath": "threeD.generateHunyuan3d31Pro",
+      "description": "Generate a 3D model with Hunyuan 3D 3.1 Pro",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt?: string, front_image?: { filename: string, mediaType: string, base64: string }, left_image?: { filename: string, mediaType: string, base64: string }, right_image?: { filename: string, mediaType: string, base64: string }, back_image?: { filename: string, mediaType: string, base64: string }, top_image?: { filename: string, mediaType: string, base64: string }, bottom_image?: { filename: string, mediaType: string, base64: string }, left_front_image?: { filename: string, mediaType: string, base64: string }, right_front_image?: { filename: string, mediaType: string, base64: string }, generate_type?: Normal | Geometry, enable_pbr?: boolean, face_count?: number, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.threeD.generateHunyuan3d31Rapid",
+      "shortPath": "threeD.generateHunyuan3d31Rapid",
+      "description": "Generate a 3D model with Hunyuan 3D 3.1 Rapid",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt?: string, image?: { filename: string, mediaType: string, base64: string }, enable_geometry?: boolean, enable_pbr?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.threeD.generateMeshy75",
+      "shortPath": "threeD.generateMeshy75",
+      "description": "Generate a 3D model with Meshy 7.5",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt?: string, image?: { filename: string, mediaType: string, base64: string }, additional_views?: { filename: string, mediaType: string, base64: string }[], texture_image?: { filename: string, mediaType: string, base64: string }, should_texture?: boolean, enable_pbr?: boolean, texture_model?: meshy-7 | meshy-n1, texture_resolution?: 2k | 4k | 8k, texture_prompt?: string, should_remesh?: boolean, target_polycount?: number, decimation_mode?: number, geometry_resolution?: standard | 2k | 4k, image_enhancement?: boolean, pose_mode?: a-pose | t-pose, auto_size?: boolean, origin_at?: bottom | center, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.threeD.generateSeed3d3",
+      "shortPath": "threeD.generateSeed3d3",
+      "description": "Generate a 3D model with Seed3D 3.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ front_image: { filename: string, mediaType: string, base64: string }, back_image?: { filename: string, mediaType: string, base64: string }, left_image?: { filename: string, mediaType: string, base64: string }, right_image?: { filename: string, mediaType: string, base64: string }, top_image?: { filename: string, mediaType: string, base64: string }, bottom_image?: { filename: string, mediaType: string, base64: string }, geometry_quality?: low | medium | high | xhigh | ultra, geometry_detail?: smooth | micro, face_count?: number, texture?: boolean, texture_size?: 4096 | 8192, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.threeD.generateTripo31",
+      "shortPath": "threeD.generateTripo31",
+      "description": "Generate a 3D model with Tripo 3.1",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt?: string, front_image?: { filename: string, mediaType: string, base64: string }, left_image?: { filename: string, mediaType: string, base64: string }, back_image?: { filename: string, mediaType: string, base64: string }, right_image?: { filename: string, mediaType: string, base64: string }, texture?: boolean, pbr?: boolean, texture_quality?: standard | detailed, geometry_quality?: standard | detailed, face_limit?: number, model_seed?: number, texture_seed?: number, negative_prompt?: string, auto_size?: boolean, texture_alignment?: original_image | geometry, orientation?: default | align_image, enable_image_autofix?: boolean, smart_low_poly?: boolean, generate_parts?: boolean, export_uv?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.tool.adResizer",
+      "shortPath": "tool.adResizer",
+      "description": "Ad Resizer",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, resolution: 300x250 | 336x280 | 300x600 | 1080x1080 | 1080x1350 | 1080x1920 | 1920x1080 | 728x90 | 160x600 | 970x250 | 320x50 | 300x50 | 320x100 | 1800x900 | 2400x2400 | 1200x3500 | 2880x2880 | 2560x3200 | 3200x2560 | 2448x3264 | 3264x2448 | 2336x3504 | 3504x2336 | 2240x3584 | 3584x2240 | 2160x3840 | 3840x2160 | 1920x3840 | 3840x1920 | 1280x3840 | 3840x1280, platform?: google | meta | meta_reels | meta_stories | snapchat | tiktok, prompt?: string, quality?: low | medium | high, num_images?: number, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.tool.colorways",
+      "shortPath": "tool.colorways",
+      "description": "Colorways",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, masks?: { filename: string, mediaType: string, base64: string }[], colors: string[], aspect_ratio?: string, quality?: low | medium | high, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.tool.ghostMannequin",
+      "shortPath": "tool.ghostMannequin",
+      "description": "Ghost Mannequin",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ garment_images?: { filename: string, mediaType: string, base64: string }[], front_image?: { filename: string, mediaType: string, base64: string }, back_image?: { filename: string, mediaType: string, base64: string }, left_image?: { filename: string, mediaType: string, base64: string }, right_image?: { filename: string, mediaType: string, base64: string }, top_image?: { filename: string, mediaType: string, base64: string }, bottom_image?: { filename: string, mediaType: string, base64: string }, output_reference_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, output_reference_image?: { filename: string, mediaType: string, base64: string }, view: front | three_quarter | back, instruction?: string, metadata?: string, aspect_ratio?: string, quality?: low | medium | high, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.tool.materialSwap",
+      "shortPath": "tool.materialSwap",
+      "description": "Material Swap",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: { filename: string, mediaType: string, base64: string }, masks?: { filename: string, mediaType: string, base64: string }[], materials?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: string, quality?: low | medium | high, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generateAuto",
+      "shortPath": "video.generateAuto",
+      "description": "Generate a video with automatic model selection",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, image?: { filename: string, mediaType: string, base64: string }, end_image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, end_image?: { filename: string, mediaType: string, base64: string }, reference_image_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], reference_video_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_audios?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: auto | 21x9 | 16x9 | 4x3 | 1x1 | 3x4 | 9x16, resolution?: 480p | 720p | 1080p | 4k, duration?: number, generate_audio?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generateGeminiOmniFlash12",
+      "shortPath": "video.generateGeminiOmniFlash12",
+      "description": "Generate, edit, or extend a video with Gemini Omni Flash 1.2",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, video_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, frames?: { filename: string, mediaType: string, base64: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: 16x9 | 9x16, resolution?: 360p | 720p | 1080p | 4k, duration?: number, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generateHappyWan",
+      "shortPath": "video.generateHappyWan",
+      "description": "Generate a video with Happy Wan",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, image?: { filename: string, mediaType: string, base64: string }, end_image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, end_image?: { filename: string, mediaType: string, base64: string }, reference_image_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], reference_video_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_audios?: { filename: string, mediaType: string, base64: string }[], video_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, aspect_ratio?: adaptive | 21x9 | 16x9 | 4x3 | 1x1 | 3x4 | 9x16, resolution?: 480p | 720p | 1080p, duration?: number, generate_audio?: boolean, mode?: standard | prime, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generateKling3Standard",
+      "shortPath": "video.generateKling3Standard",
+      "description": "Generate a video with Kling v3 Standard",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, image?: { filename: string, mediaType: string, base64: string }, end_image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, end_image?: { filename: string, mediaType: string, base64: string }, negative_prompt?: string, aspect_ratio?: 16x9 | 9x16 | 1x1, duration?: number, generate_audio?: boolean, shot_type?: customize | intelligent, cfg_scale?: string, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generateKling4",
+      "shortPath": "video.generateKling4",
+      "description": "Generate a video with Kling 4.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, frame_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], frames?: { filename: string, mediaType: string, base64: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: 16x9 | 9x16 | 1x1 | 21x9, resolution?: 720p | 1080p, duration?: number, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generateMinimaxH3",
+      "shortPath": "video.generateMinimaxH3",
+      "description": "Generate a video with MiniMax H3",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, image?: { filename: string, mediaType: string, base64: string }, end_image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, end_image?: { filename: string, mediaType: string, base64: string }, reference_image_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], reference_video_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_audios?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: 21x9 | 16x9 | 4x3 | 1x1 | 3x4 | 9x16, resolution?: 480P | 768P | 2K | 4K, duration?: number, prompt_expansion_mode?: disabled | fast | balanced | quality, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generatePVideo2Pro",
+      "shortPath": "video.generatePVideo2Pro",
+      "description": "Generate a video with P-Video 2 Pro",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, frames?: { filename: string, mediaType: string, base64: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], reference_audios?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: 16x9 | 9x16 | 4x3 | 3x4 | 3x2 | 2x3 | 1x1, resolution?: 480p | 768p | 1080p | 2k | 4k, duration?: number, mode?: cost | speed | quality, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generateSeedance2",
+      "shortPath": "video.generateSeedance2",
+      "description": "Generate a video with Seedance 2.0",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, image?: { filename: string, mediaType: string, base64: string }, end_image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, end_image?: { filename: string, mediaType: string, base64: string }, reference_image_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], reference_video_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_audios?: { filename: string, mediaType: string, base64: string }[], video_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, start_frame_time?: string, end_frame_time?: string, is_end_frame_included?: boolean, aspect_ratio?: auto | 21x9 | 16x9 | 4x3 | 1x1 | 3x4 | 9x16, resolution?: 480p | 720p, duration?: number, generate_audio?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generateSeedance25",
+      "shortPath": "video.generateSeedance25",
+      "description": "Generate a video with Seedance 2.5",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, image?: { filename: string, mediaType: string, base64: string }, end_image_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, end_image?: { filename: string, mediaType: string, base64: string }, reference_image_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], reference_video_asset_identifiers?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }[], reference_audios?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: auto | 21x9 | 16x9 | 4x3 | 1x1 | 3x4 | 9x16, resolution?: 480p | 720p | 1080p | 4k, duration?: number, generate_audio?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    },
+    {
+      "path": "ideogram.api.video.generateSeedance25Flash",
+      "shortPath": "video.generateSeedance25Flash",
+      "description": "Generate, edit, or extend a video with Seedance 2.5 Flash",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ prompt: string, video_asset_identifier?: { asset_type: ASSET | CANVAS_ASSET | LAYERED_ASSET | RESPONSE | UPLOAD, asset_id: string, collection_id?: string }, frames?: { filename: string, mediaType: string, base64: string }[], reference_images?: { filename: string, mediaType: string, base64: string }[], reference_audios?: { filename: string, mediaType: string, base64: string }[], aspect_ratio?: auto | 21x9 | 16x9 | 4x3 | 1x1 | 3x4 | 9x16, resolution?: 480p | 720p, duration?: number, generate_audio?: boolean, webhook_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ generation_id: string, created: string } | { object: price_quote, billing_identifier: string, quantity: number, usd_micros: number, credit_millis: number, qualifier: exact | estimate, upper_bound_usd_micros?: number }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "ideogram.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "description": "A signed generation completed. Only the generation ID and creation time are returned.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "generation_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ generation_id: string, created: string }",
+      "usageExample": "ideogram({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,471 @@
+---
+title: "HarvestAPI API: Posts"
+sidebarTitle: "Posts"
+description: "HarvestAPI API reference for Posts: 4 `harvestapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HarvestAPI API reference](/plugins/harvestapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`posts.get`
+
+Get LinkedIn post details by post URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.harvestapi.api.posts.get({ url: 'https://www.linkedin.com/posts/microsoft-events_microsoft-build-has-arrived-in-seattle-and-ugcPost-7329991434395160578-GnK7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL of the LinkedIn post (required) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `element` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  linkedinUrl?: string | null,
+  author?: {
+    id?: string | null,
+    urn?: string | null,
+    publicIdentifier?: string | null,
+    universalName?: string | null,
+    name?: string | null,
+    linkedinUrl?: string | null,
+    type?: boolean | null,
+    info?: boolean | null,
+    website?: boolean | null,
+    websiteLabel?: boolean | null,
+    avatar?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      expiresAt?: number | null
+    } | null
+  } | null,
+  postedAt?: {
+    timestamp?: number | null,
+    date?: string | null,
+    postedAgoShort?: string | null,
+    postedAgoText?: string | null
+  } | null,
+  postImages?: {
+    url?: string | null,
+    width?: number | null,
+    height?: number | null,
+    expiresAt?: number | null
+  }[] | null,
+  postVideo?: {
+    thumbnailUrl?: string & string | null,
+    videoUrl?: string & string | null,
+    hlsUrl?: string | null | null
+  } | null,
+  article?: {
+    title?: string | null,
+    subtitle?: string | null,
+    link?: string | null,
+    linkLabel?: string | null,
+    description?: string | null,
+    image?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      expiresAt?: number | null
+    } | null
+  } | null,
+  repostId?: string | null,
+  repost?: {
+  } | null,
+  repostedBy?: {
+    publicIdentifier?: string | null,
+    name?: string | null,
+    linkedinUrl?: string | null
+  } | null,
+  newsletterUrl?: string | null,
+  newsletterTitle?: string | null,
+  socialContent?: {
+    hideCommentsCount?: boolean | null,
+    hideReactionsCount?: boolean | null,
+    hideSocialActivityCounts?: boolean | null,
+    hideShareAction?: boolean | null,
+    hideSendAction?: boolean | null,
+    hideRepostsCount?: boolean | null,
+    hideViewsCount?: boolean | null,
+    hideReactAction?: boolean | null,
+    hideCommentAction?: boolean | null,
+    shareUrl?: string | null,
+    showContributionExperience?: boolean | null,
+    showSocialDetail?: boolean | null
+  } | null,
+  engagement?: {
+    likes?: number | null,
+    comments?: number | null,
+    shares?: number | null,
+    reactions?: {
+      type?: string | null,
+      count?: number | null
+    }[] | null
+  } | null,
+  isCollaborative?: boolean | null | null,
+  collaborators?: {
+    id?: string | null,
+    urn?: string | null,
+    type?: string | null,
+    name?: string | null,
+    publicIdentifier?: string | null | null,
+    universalName?: string | null | null,
+    linkedinUrl?: string | null,
+    info?: string | null | null,
+    avatar?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null
+    } | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`posts.listComments`
+
+Get comments of LinkedIn post by post URL. Marked destructive for approval in clients that enforce operation permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harvestapi.api.posts.listComments({ post: 'https://www.linkedin.com/posts/microsoft-events_microsoft-build-has-arrived-in-seattle-and-ugcPost-7329991434395160578-GnK7?utm_source=share' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post` | `string` | Yes | URL of the LinkedIn post (required) |
+| `sortBy` | `relevance \| date` | No | Sort comments by field. Supported values: 'relevance', 'date' |
+| `page` | `number` | No | Page number for pagination. Default is 1 |
+| `paginationToken` | `string` | No | Required only if sortBy is 'relevance' and page &gt; 1. Use this token from the previous page response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | null,
+  linkedinUrl?: string | null,
+  commentary?: string | null,
+  createdAt?: string | null,
+  numComments?: number | null,
+  numShares?: number | null | null,
+  numImpressions?: number | null | null,
+  reactionTypeCounts?: {
+    type?: string | null,
+    count?: number | null
+  }[] | null,
+  postId?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    linkedinUrl?: string | null,
+    position?: string | null,
+    pictureUrl?: string | null,
+    picture?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      expiresAt?: number | null
+    } | null,
+    author?: boolean | null
+  } | null,
+  createdAtTimestamp?: number | null,
+  pinned?: boolean | null,
+  contributed?: boolean | null,
+  edited?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalPages?: number | null,
+  totalElements?: number | null,
+  pageNumber?: number | null,
+  previousElements?: number | null,
+  pageSize?: number | null,
+  paginationToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReactions
+
+`posts.listReactions`
+
+Get reactions of LinkedIn post by post URL. Marked destructive for approval in clients that enforce operation permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harvestapi.api.posts.listReactions({ post: 'https://www.linkedin.com/posts/microsoft-events_microsoft-build-has-arrived-in-seattle-and-ugcPost-7329991434395160578-GnK7?utm_source=share' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post` | `string` | Yes | URL of the LinkedIn post (required) |
+| `sortBy` | `relevance \| date` | No | Sort comments by field. Supported values: 'relevance', 'date' |
+| `page` | `number` | No | Page number for pagination. Default is 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | null,
+  reactionType?: string | null,
+  postId?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    linkedinUrl?: string | null,
+    position?: string | null,
+    pictureUrl?: string | null,
+    picture?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      expiresAt?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalPages?: number | null,
+  totalElements?: number | null,
+  pageNumber?: number | null,
+  previousElements?: number | null,
+  pageSize?: number | null,
+  paginationToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`posts.search`
+
+Search LinkedIn posts by keywords, author, date range, and more. Marked destructive for approval in clients that enforce operation permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harvestapi.api.posts.search({ postedLimit: 'month', sortBy: 'date', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Keywords to search for in posts |
+| `profile` | `string` | No | Filter posts by author's profile URL(s) or public identifier(s) or profile ID(s) (comma-separated). Note: LinkedIn returns fewer results per profile when using post search. To extract all posts by a profile, use the /linkedin/profile-posts endpoint |
+| `company` | `string` | No | Filter posts by this company URL(s) or company ID(s) (comma-separated). Note: LinkedIn returns fewer results per company when using post search. To extract all posts by a company, use the /linkedin/company-posts endpoint |
+| `authorsCompany` | `string` | No | List of LinkedIn companies where authors of posts work (comma-separated). It supports company URLs and IDs. |
+| `authorsIndustryId` | `string` | No | List of LinkedIn industry IDs of authors' companies (comma-separated). It supports industry IDs. Full list of industry IDs: https://github.com/HarvestAPI/linkedin-industry-codes-v2/blob/main/linkedin_industry_code_v2_all_eng.csv |
+| `mentioningMember` | `string` | No | Filter posts mentioning this LinkedIn profile URL or ID (comma-separated). It supports profile URLs and IDs. |
+| `mentioningCompany` | `string` | No | Filter posts mentioning this LinkedIn company URL or ID (comma-separated). It supports company URLs and IDs. |
+| `contentType` | `videos \| images \| live_videos \| documents \| collaborative_articles \| jobs` | No | Filter by content type. Supported values: 'videos', 'images', 'live_videos', 'documents', 'collaborative_articles', 'jobs' |
+| `authorKeywords` | `string` | No | Filter by keywords in authors' profiles |
+| `group` | `string` | No | Group LinkedIn URL or Group ID |
+| `postedLimit` | `24h \| week \| month` | No | Filter posts by maximum posted date. Supported values: '24h', 'week', 'month'. This parameter will be sent to LinkedIn, the filtering will be done on their side |
+| `scrapePostedLimit` | `1h \| 24h \| week \| month \| 3months \| 6months \| year` | No | Post-Filter posts by maximum posted date. Supported values: '1h', '24h', 'week','month', '3months', '6months', 'year'. This parameter will be applied after receiving results from LinkedIn, the filtering will be done on our side |
+| `sortBy` | `relevance \| date` | No | Sort by field. Supported values: 'relevance', 'date' |
+| `page` | `number` | No | Page number for pagination |
+| `paginationToken` | `string` | No | Required if it was returned by the previous page. Otherwise the page will always be 1 (on LinkedIn side). Doesn't apply for all queries, usually profile posts return this token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  linkedinUrl?: string | null,
+  author?: {
+    id?: string | null,
+    urn?: string | null,
+    publicIdentifier?: string | null,
+    universalName?: string | null,
+    name?: string | null,
+    linkedinUrl?: string | null,
+    type?: boolean | null,
+    info?: boolean | null,
+    website?: boolean | null,
+    websiteLabel?: boolean | null,
+    avatar?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      expiresAt?: number | null
+    } | null
+  } | null,
+  postedAt?: {
+    timestamp?: number | null,
+    date?: string | null,
+    postedAgoShort?: string | null,
+    postedAgoText?: string | null
+  } | null,
+  postImages?: {
+    url?: string | null,
+    width?: number | null,
+    height?: number | null,
+    expiresAt?: number | null
+  }[] | null,
+  postVideo?: {
+    thumbnailUrl?: string | null,
+    videoUrl?: string | null
+  } | null,
+  article?: {
+    title?: string | null,
+    subtitle?: string | null,
+    link?: string | null,
+    linkLabel?: string | null,
+    description?: string | null,
+    image?: {
+      url?: string | null,
+      width?: number | null,
+      height?: number | null,
+      expiresAt?: number | null
+    } | null
+  } | null,
+  repostId?: string | null,
+  repost?: {
+  } | null,
+  repostedBy?: {
+    publicIdentifier?: string | null,
+    name?: string | null,
+    linkedinUrl?: string | null
+  } | null,
+  newsletterUrl?: string | null,
+  newsletterTitle?: string | null,
+  socialContent?: {
+    hideCommentsCount?: boolean | null,
+    hideReactionsCount?: boolean | null,
+    hideSocialActivityCounts?: boolean | null,
+    hideShareAction?: boolean | null,
+    hideSendAction?: boolean | null,
+    hideRepostsCount?: boolean | null,
+    hideViewsCount?: boolean | null,
+    hideReactAction?: boolean | null,
+    hideCommentAction?: boolean | null,
+    shareUrl?: string | null,
+    showContributionExperience?: boolean | null,
+    showSocialDetail?: boolean | null
+  } | null,
+  engagement?: {
+    likes?: number | null,
+    comments?: number | null,
+    shares?: number | null,
+    reactions?: {
+      type?: string | null,
+      count?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalPages?: number | null,
+  totalElements?: number | null,
+  pageNumber?: number | null,
+  previousElements?: number | null,
+  pageSize?: number | null,
+  paginationToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

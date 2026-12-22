@@ -1,0 +1,244 @@
+---
+title: "Zuora API: Billing Documents"
+sidebarTitle: "Billing Documents"
+description: "Zuora API reference for Billing Documents: 4 `zuora.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zuora API reference](/plugins/zuora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBillingDocumentFilesDeletionJob
+
+`billingDocuments.getBillingDocumentFilesDeletionJob`
+
+Retrieve a job of hard deleting billing document files
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.billingDocuments.getBillingDocumentFilesDeletionJob({ jobId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `jobId` | `string` | Yes | — |
+| `Zuora-Version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `Pending \| Processing \| Completed \| Error \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getBillingDocuments
+
+`billingDocuments.getBillingDocuments`
+
+List billing documents for an account
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.billingDocuments.getBillingDocuments({ page: 1, pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `accountId` | `string` | No | — |
+| `accountNumber` | `string` | No | — |
+| `documentDate` | `string` | No | — |
+| `status` | `Draft \| Posted \| Canceled \| Error` | No | — |
+| `sort` | `string` | No | — |
+| `Zuora-Version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | — |
+| `nextPage` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  accountId?: string | null,
+  accountNumber?: string | null,
+  amount?: number | null,
+  balance?: number | null,
+  documentDate?: string | null,
+  documentNumber?: string | null,
+  documentType?: Invoice | CreditMemo | DebitMemo | null,
+  id: string,
+  status?: Draft | Posted | Canceled | Error | null,
+  currency?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postBillingDocumentFilesDeletionJob
+
+`billingDocuments.postBillingDocumentFilesDeletionJob`
+
+Create a job to hard delete billing document files
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.billingDocuments.postBillingDocumentFilesDeletionJob({
+	'Idempotency-Key': 'sample',
+	body: {
+		accountIds: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Version` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accountIds?: string[],
+  accountKeys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `Pending \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## postGenerateBillingDocuments
+
+`billingDocuments.postGenerateBillingDocuments`
+
+Generate billing documents by account ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.billingDocuments.postGenerateBillingDocuments({
+	'Idempotency-Key': 'sample',
+	key: 'sample',
+	body: { effectiveDate: '2026-01-01', targetDate: '2026-01-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `key` | `string` | Yes | — |
+| `Zuora-Version` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  autoPost?: true | false,
+  autoRenew?: true | false,
+  chargeTypeToExclude?: string[],
+  commitmentKeys?: string[],
+  creditMemoReasonCode?: string,
+  effectiveDate: string,
+  includeSubscriptions?: boolean,
+  includeOrderLineItems?: boolean,
+  subscriptionIds?: string[],
+  targetDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemos` | `object[] \| null` | No | — |
+| `invoices` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="creditMemos full type">
+
+```text
+{
+  id: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invoices full type">
+
+```text
+{
+  id: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

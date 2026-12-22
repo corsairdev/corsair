@@ -6,10 +6,12 @@
   "authTypes": ["oauth_2"],
   "defaultAuthType": "oauth_2",
   "counts": {
-    "api": 12,
+    "api": 18,
     "webhooks": 1,
     "db": 3
   },
+  "docsUrl": "https://developers.google.com/workspace/sheets",
+  "category": "docs",
   "auth": [
     {
       "authType": "oauth_2",
@@ -102,7 +104,7 @@
           {
             "key": "responses",
             "optional": true,
-            "type": "{ range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] }[]"
+            "type": "{ spreadsheetId?: string, updatedRange?: string, updatedRows?: number, updatedColumns?: number, updatedCells?: number, updatedData?: { range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] } }[]"
           }
         ]
       }
@@ -156,29 +158,14 @@
             "type": "string"
           },
           {
-            "key": "totalUpdatedRows",
+            "key": "tableRange",
             "optional": true,
-            "type": "number"
+            "type": "string"
           },
           {
-            "key": "totalUpdatedColumns",
+            "key": "updates",
             "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "totalUpdatedCells",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "totalUpdatedSheets",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "key": "responses",
-            "optional": true,
-            "type": "{ range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] }[]"
+            "type": "{ spreadsheetId?: string, updatedRange?: string, updatedRows?: number, updatedColumns?: number, updatedCells?: number, updatedData?: { range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] } }"
           }
         ]
       }
@@ -415,6 +402,11 @@
             "key": "values",
             "optional": true,
             "type": "(string | number | boolean | null)[][]"
+          },
+          {
+            "key": "sheetNames",
+            "optional": true,
+            "type": "string[]"
           }
         ]
       }
@@ -521,7 +513,7 @@
           {
             "key": "responses",
             "optional": true,
-            "type": "{ range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] }[]"
+            "type": "{ spreadsheetId?: string, updatedRange?: string, updatedRows?: number, updatedColumns?: number, updatedCells?: number, updatedData?: { range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] } }[]"
           }
         ]
       }
@@ -620,6 +612,372 @@
             "key": "nextPageToken",
             "optional": true,
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlesheets.api.values.append",
+      "shortPath": "values.append",
+      "description": "Add rows of cells after the last row of a table (Sheet1 or Sheet1!A:C) in one call.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": false,
+            "type": "string",
+            "description": "The table to add to, in A1 notation (Sheet1 or Sheet1!A:C). The rows go after its last row."
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "(string | number | boolean | null)[][]",
+            "description": "Rows of cells, e.g. [[\"name\",\"score\"],[\"Ada\",3]]. null leaves a cell as it is; \"\" empties it."
+          },
+          {
+            "key": "majorDimension",
+            "optional": true,
+            "type": "ROWS | COLUMNS",
+            "description": "Whether each inner list is a row (ROWS, the default) or a column."
+          },
+          {
+            "key": "valueInputOption",
+            "optional": true,
+            "type": "RAW | USER_ENTERED",
+            "description": "USER_ENTERED (default) reads values as typed into the UI: =SUM(A1:A3) is a formula, 3/4 a date. RAW stores them as given."
+          },
+          {
+            "key": "insertDataOption",
+            "optional": true,
+            "type": "OVERWRITE | INSERT_ROWS",
+            "description": "INSERT_ROWS (default) inserts new rows; OVERWRITE writes over whatever is below the table."
+          },
+          {
+            "key": "includeValuesInResponse",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tableRange",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updates",
+            "optional": true,
+            "type": "{ spreadsheetId?: string, updatedRange?: string, updatedRows?: number, updatedColumns?: number, updatedCells?: number, updatedData?: { range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlesheets.api.values.batchGet",
+      "shortPath": "values.batchGet",
+      "description": "Read several ranges in one call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ranges",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "majorDimension",
+            "optional": true,
+            "type": "ROWS | COLUMNS",
+            "description": "Whether each inner list is a row (ROWS, the default) or a column."
+          },
+          {
+            "key": "valueRenderOption",
+            "optional": true,
+            "type": "FORMATTED_VALUE | UNFORMATTED_VALUE | FORMULA"
+          },
+          {
+            "key": "dateTimeRenderOption",
+            "optional": true,
+            "type": "SERIAL_NUMBER | FORMATTED_STRING"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "valueRanges",
+            "optional": true,
+            "type": "{ range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlesheets.api.values.batchUpdate",
+      "shortPath": "values.batchUpdate",
+      "description": "Write rows to several ranges, or several tabs, in one request.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ range: string, values: (string | number | boolean | null)[][], majorDimension?: ROWS | COLUMNS }[]",
+            "description": "Each range and the rows written there, all in one request."
+          },
+          {
+            "key": "valueInputOption",
+            "optional": true,
+            "type": "RAW | USER_ENTERED",
+            "description": "USER_ENTERED (default) reads values as typed into the UI: =SUM(A1:A3) is a formula, 3/4 a date. RAW stores them as given."
+          },
+          {
+            "key": "includeValuesInResponse",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "totalUpdatedRows",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalUpdatedColumns",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalUpdatedCells",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalUpdatedSheets",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "responses",
+            "optional": true,
+            "type": "{ spreadsheetId?: string, updatedRange?: string, updatedRows?: number, updatedColumns?: number, updatedCells?: number, updatedData?: { range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlesheets.api.values.clear",
+      "shortPath": "values.clear",
+      "description": "Empty a range's values; formatting stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": false,
+            "type": "string",
+            "description": "A1 notation: Sheet1!A1:C10, Sheet1!A:C, or Sheet1 for the whole tab. Quote a tab name with spaces: 'Q3 Plan'!A1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "clearedRange",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlesheets.api.values.get",
+      "shortPath": "values.get",
+      "description": "Read a range in A1 notation (Sheet1!A1:D50, or Sheet1 for the whole tab) as rows of cells.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": false,
+            "type": "string",
+            "description": "A1 notation: Sheet1!A1:C10, Sheet1!A:C, or Sheet1 for the whole tab. Quote a tab name with spaces: 'Q3 Plan'!A1."
+          },
+          {
+            "key": "majorDimension",
+            "optional": true,
+            "type": "ROWS | COLUMNS",
+            "description": "Whether each inner list is a row (ROWS, the default) or a column."
+          },
+          {
+            "key": "valueRenderOption",
+            "optional": true,
+            "type": "FORMATTED_VALUE | UNFORMATTED_VALUE | FORMULA"
+          },
+          {
+            "key": "dateTimeRenderOption",
+            "optional": true,
+            "type": "SERIAL_NUMBER | FORMATTED_STRING"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "majorDimension",
+            "optional": true,
+            "type": "ROWS | COLUMNS | DIMENSION_UNSPECIFIED"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "(string | number | boolean | null)[][]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "googlesheets.api.values.update",
+      "shortPath": "values.update",
+      "description": "Write rows of cells to a range in one call: values is a list of rows, so 100 rows are one write, not 100. Formulas work with USER_ENTERED (the default).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": false,
+            "type": "string",
+            "description": "Where the rows go, in A1 notation: Sheet1!A1 starts there and fills as far as the rows reach."
+          },
+          {
+            "key": "values",
+            "optional": false,
+            "type": "(string | number | boolean | null)[][]",
+            "description": "Rows of cells, e.g. [[\"name\",\"score\"],[\"Ada\",3]]. null leaves a cell as it is; \"\" empties it."
+          },
+          {
+            "key": "majorDimension",
+            "optional": true,
+            "type": "ROWS | COLUMNS",
+            "description": "Whether each inner list is a row (ROWS, the default) or a column."
+          },
+          {
+            "key": "valueInputOption",
+            "optional": true,
+            "type": "RAW | USER_ENTERED",
+            "description": "USER_ENTERED (default) reads values as typed into the UI: =SUM(A1:A3) is a formula, 3/4 a date. RAW stores them as given."
+          },
+          {
+            "key": "includeValuesInResponse",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spreadsheetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedRange",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updatedRows",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "updatedColumns",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "updatedCells",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "updatedData",
+            "optional": true,
+            "type": "{ range?: string, majorDimension?: ROWS | COLUMNS | DIMENSION_UNSPECIFIED, values?: (string | number | boolean | null)[][] }"
           }
         ]
       }

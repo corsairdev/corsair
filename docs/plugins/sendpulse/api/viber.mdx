@@ -1,0 +1,380 @@
+---
+title: "SendPulse API: Viber"
+sidebarTitle: "Viber"
+description: "SendPulse API reference for Viber: 9 `sendpulse.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SendPulse API reference](/plugins/sendpulse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addViberBlacklist
+
+`viber.addViberBlacklist`
+
+Add phone number to the blacklist
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.viber.addViberBlacklist({
+	body: {
+		phones: ['phones_1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phones: string[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## createViberCampaign
+
+`viber.createViberCampaign`
+
+Create a Viber campaign
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.viber.createViberCampaign({
+	body: {
+		message_type: 2,
+		sender_id: 1,
+		message_live_time: 600,
+		send_date: 'now',
+		recipients: [12025550123],
+		message: 'Hello',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  task_name?: string,
+  message_type: 2 | 3,
+  sender_id: number,
+  message_live_time: number,
+  send_date: string,
+  address_book?: number | null,
+  recipients?: number[],
+  message?: string,
+  stretch_time?: number,
+  additional?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | No | — |
+| `data` | `Record<string, JsonValue>` | No | — |
+
+
+
+---
+
+## getViberBlacklist
+
+`viber.getViberBlacklist`
+
+Get a list of contacts in the blacklist
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.viber.getViberBlacklist({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>` | No | — |
+
+
+
+---
+
+## getViberCampaigns
+
+`viber.getViberCampaigns`
+
+Get a list of campaigns
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.viber.getViberCampaigns({ limit: 1, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number,
+  name?: string,
+  message?: string,
+  sender_name?: string,
+  send_date?: string,
+  status?: string,
+  created?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getViberCampaignStats
+
+`viber.getViberCampaignStats`
+
+Get statistics on a campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.viber.getViberCampaignStats({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `statistic` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="statistic full type">
+
+```text
+{
+  sent?: number,
+  delivered?: number,
+  read?: number,
+  redirected?: number,
+  undelivered?: number,
+  errors?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getViberRecipients
+
+`viber.getViberRecipients`
+
+Get a list of Viber campaign recipients
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.viber.getViberRecipients({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number` | No | — |
+| `recipients` | `Record<string, JsonValue>[]` | No | — |
+
+
+
+---
+
+## getViberSenderProfile
+
+`viber.getViberSenderProfile`
+
+Get a sender name profile
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.viber.getViberSenderProfile({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `status` | `string` | No | — |
+| `name` | `string` | No | — |
+| `service_type` | `string` | No | — |
+| `web_site` | `string` | No | — |
+| `description` | `string` | No | — |
+| `country` | `string` | No | — |
+| `traffic_type` | `string` | No | — |
+| `admin_comment` | `string \| null` | No | — |
+
+
+
+---
+
+## getViberSenders
+
+`viber.getViberSenders`
+
+Get a list of sender names
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.viber.getViberSenders({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number,
+  status?: string,
+  name?: string,
+  service_type?: string,
+  web_site?: string,
+  description?: string,
+  country?: string,
+  traffic_type?: string,
+  admin_comment?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeViberBlacklist
+
+`viber.removeViberBlacklist`
+
+Remove a phone number from the blacklist
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.viber.removeViberBlacklist({
+	body: {
+		phones: ['phones_1'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phones: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
