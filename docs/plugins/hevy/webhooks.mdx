@@ -33,8 +33,7 @@ export async function POST(request: Request) {
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
-    // A refusal (bad signature) carries no status and answers 400; a handler
-    // that threw comes back with 500, so the sender retries it.
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
     const status =
         result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
     return Response.json(result.response ?? { success: true }, {
@@ -52,13 +51,15 @@ export async function POST(request: Request) {
 
 `workouts.created`
 
-A personal Hevy workout was saved.
+A Hevy workout was saved.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `workoutId` | `string` | Yes | — |
+| `workoutId` | `string` | Yes | The saved workout; read it with workouts.get. |
+| `type` | `workout.created` | No | Sent by an OAuth app webhook. |
+| `userId` | `string` | No | The Hevy user who saved it, sent by an OAuth app webhook. |
 
 
 

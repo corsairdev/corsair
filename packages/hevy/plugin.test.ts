@@ -40,6 +40,8 @@ describe('hevy plugin', () => {
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: ['api_origin', 'webhook_secret'] },
+			oauth_2: { account: ['hevy_user_id'] },
+			managed: { account: ['hevy_user_id'] },
 		});
 	});
 

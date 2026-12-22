@@ -10,7 +10,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	hevyEndpointMeta as generatedEndpointMeta,
@@ -23,12 +24,25 @@ import type {
 } from './endpoints/types';
 import { errorHandlers } from './error-handlers';
 import { HevySchema } from './schema';
-import { hevyWebhookSchemas, hevyWebhooks, matchHevyWebhook } from './webhooks';
+import { resolveHevyTenantLink } from './tenant-link';
+import {
+	hevyWebhookSchemas,
+	hevyWebhooks,
+	matchHevyTenantWebhook,
+	matchHevyWebhook,
+} from './webhooks';
+
+export const HEVY_AUTH_URL = 'https://hevy.com/oauth/authorize';
+export const HEVY_TOKEN_URL = 'https://hevy.com/api/token';
 
 export type HevyPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** Generate a personal key on the Hevy Developers API key page with Hevy Pro. */
 	key?: string;
+	/**
+	 * The Authorization value set on the default tenant's personal webhook
+	 * (`api_key` only: app webhooks are signed with the OAuth client secret).
+	 */
 	webhookSecret?: string;
 	webhookHooks?: InternalHevyPlugin['webhookHooks'];
 	/**
@@ -40,9 +54,16 @@ export type HevyPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof hevyEndpointsNested>;
 };
 
-/** One API key per connected account, sent in the `api-key` header. */
+/**
+ * A personal key (`api_key`, needs Hevy Pro), your own Hevy OAuth app
+ * (`oauth_2`), or Corsair's (`managed`), where Hub holds the app, refreshes the
+ * tokens and checks each webhook. OAuth accounts store their Hevy user id
+ * (`hevy_user_id`) at sign-in: app webhooks route by it.
+ */
 export const hevyAuthConfig = {
 	api_key: { account: ['api_origin', 'webhook_secret'] as const },
+	oauth_2: { account: ['hevy_user_id'] as const },
+	managed: { account: ['hevy_user_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type HevyContext = CorsairPluginContext<
@@ -109,9 +130,21 @@ export function hevy<const T extends HevyPluginOptions>(
 		webhookHooks: options.webhookHooks,
 		webhookSchemas: hevyWebhookSchemas,
 		authConfig: hevyAuthConfig,
+		oauthConfig: {
+			providerName: 'Hevy',
+			authUrl: HEVY_AUTH_URL,
+			tokenUrl: HEVY_TOKEN_URL,
+			// Hevy fixes an app's scopes when the app is created, and its
+			// authorize URL takes no scope parameter.
+			scopes: [],
+			tokenAuthMethod: 'body',
+			requiresRegisteredRedirect: true,
+		},
 		endpointMeta: hevyEndpointMeta,
 		endpointSchemas: hevyEndpointSchemas,
 		pluginWebhookMatcher: matchHevyWebhook,
+		pluginTenantWebhookMatcher: matchHevyTenantWebhook,
+		oauthWebhookTenantLinkResolver: resolveHevyTenantLink,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -130,16 +163,48 @@ export function hevy<const T extends HevyPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: HevyKeyBuilderContext, source) => {
+			// Core leaves ctx.authType unset without a database, so the option
+			// decides: an OAuth setup never falls back to a personal key.
+			if (options.authType === 'managed') {
+				// Only Hub holds the app's secret, so nothing here can check a
+				// managed event Hub didn't.
+				if (source === 'webhook') return '';
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('hevy', 'managed');
+				return resolveManagedAccessToken(ctx, 'hevy');
+			}
+			if (options.authType === 'oauth_2') {
+				if (ctx.authType !== 'oauth_2' || !ctx.keys)
+					throw new AuthMissingError('hevy', 'oauth_2');
+				const { keys } = ctx;
+				if (source === 'webhook') {
+					// Hevy signs app webhooks with the client secret.
+					const secret = await tryGetStoredKey(
+						async () =>
+							(await keys.get_integration_credentials()).client_secret,
+					);
+					return secret ?? '';
+				}
+				return getOAuthAccessToken(ctx, {
+					plugin: 'hevy',
+					tokenUrl: HEVY_TOKEN_URL,
+					tokenAuthMethod: 'body',
+				});
+			}
 			const defaultScope = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
-				const stored = await tryGetStoredKey(() =>
-					ctx.keys?.get_webhook_secret?.(),
-				);
+				const stored =
+					ctx.authType === 'oauth_2' || ctx.authType === 'managed'
+						? undefined
+						: await tryGetStoredKey(() => ctx.keys?.get_webhook_secret?.());
 				return (
 					stored || (defaultScope ? options.webhookSecret : undefined) || ''
 				);
 			}
-			const stored = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
+			const stored =
+				ctx.authType === 'oauth_2' || ctx.authType === 'managed'
+					? undefined
+					: await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
 			const key =
 				stored?.trim() || (defaultScope ? options.key?.trim() : undefined);
 			if (!key) throw new AuthMissingError('hevy', 'api_key');

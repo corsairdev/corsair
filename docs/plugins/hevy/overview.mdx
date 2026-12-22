@@ -6,7 +6,21 @@ description: "Read and update your Hevy workouts, routines, exercise notes and b
 
 Use **Hevy** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Use a personal Hevy Pro API key to access your own account. List workouts or use the workout events list to bring a workout history up to date. For the self-hosted workout webhook, add a tenantId query parameter to the callback URL and configure its Authorization header. Save that value as webhook_secret on the matching connection. The handler returns HTTP 200 for a saved workout.
+Three ways to connect:
+
+- **`api_key`** (the default): a personal key from the [API key page](https://developers.hevy.com/api-key), for your own account. Hevy gives keys to Hevy Pro subscribers only.
+- **`managed`**: people sign in with their Hevy account through Corsair Hub, which holds the Hevy app and renews the tokens. They don't need Hevy Pro. It needs a Hub project with Hevy enabled.
+- **`oauth_2`**: the same sign-in with your own [Hevy OAuth app](https://developers.hevy.com/apps). You need Hevy Pro to create one. You choose its scopes when you create it, so the sign-in link names none. Include `read-profile`, which `user.get` needs. A new app takes 10 accounts until Hevy approves it.
+
+An access token lasts one hour. Each refresh token works once, and the SDK stores the new one.
+
+Hevy allows 1,000 requests per 5 minutes from one IP address, across all accounts. Writes also have limits per account, such as 40 new routines per 5 minutes. A 429 names no wait time, so it is not retried. List workouts, or use `workouts.listEvents` to bring a workout history up to date.
+
+Webhooks: `workouts.created` fires when a workout is saved.
+
+- With `managed`, Hub checks Hevy's signature and delivers the event to the account that saved the workout. There is nothing to set up.
+- With `oauth_2`, set the webhook URL on your Hevy app. The plugin checks `Hevy-Signature` with the stored client secret and finds the account by the Hevy user id stored at sign-in.
+- With `api_key`, add a `tenantId` query parameter to the callback URL and set its Authorization header in Hevy. Save that value as `webhook_secret` on the matching connection.
 
 **What you get:**
 
@@ -67,13 +81,26 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Hevy API key before the first call: `pnpm corsair setup --plugin=hevy --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Hevy credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 hevy()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Hevy OAuth app.
+
+```ts
+hevy({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>

@@ -1,11 +1,13 @@
+import type { AuthTypes } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { hevyDefinitions, hevyOperations } from './endpoints/manifest';
 
 /**
- * Hevy's HTTP API (https://developers.hevy.com/docs). Every route takes the account's API key in
- * the `api-key` header.
+ * Hevy's HTTP API (https://developers.hevy.com/docs). Every route takes a
+ * personal API key in the `api-key` header, or an OAuth access token as a
+ * bearer token.
  */
 export const HEVY_API_BASE = 'https://api.hevyapp.com';
 
@@ -40,7 +42,7 @@ export async function tryGetStoredKey(
 export type HevyCallContext = {
 	key: string;
 	tenantId?: string;
-	options: { baseUrl?: string };
+	options: { authType?: AuthTypes; baseUrl?: string };
 	keys?: { get_api_origin?: () => Promise<string | null> };
 };
 
@@ -110,7 +112,13 @@ export function baseUrlOf(ctx: HevyCallContext, stored?: string): string {
 	return configured.replace(/\/+$/, '');
 }
 
-function configFor(base: string, key: string, timeoutMs?: number) {
+/** `key` is an access token under OAuth, and a personal API key otherwise. */
+function configFor(
+	base: string,
+	key: string,
+	authType: AuthTypes,
+	timeoutMs?: number,
+) {
 	return {
 		BASE: base,
 		VERSION: '1',
@@ -120,7 +128,9 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 		TIMEOUT: Math.ceil(timeoutMs ?? HEVY_DEFAULT_TIMEOUT_MS),
 		HEADERS: {
 			Accept: 'application/json',
-			'api-key': `${key}`,
+			...(authType === 'api_key'
+				? { 'api-key': key }
+				: { Authorization: `Bearer ${key}` }),
 		},
 	} satisfies OpenAPIConfig;
 }
@@ -138,19 +148,20 @@ export async function makeHevyRequest(
 	options: HevyRequest,
 ): Promise<unknown> {
 	const key = ctx.key.trim();
+	const authType = ctx.options.authType ?? 'api_key';
 	if (!key) {
-		throw new AuthMissingError('hevy', 'api_key');
+		throw new AuthMissingError('hevy', authType);
 	}
 	if (!/^[!-~]+$/.test(key)) {
 		throw new Error(
-			'Hevy API key contains characters invalid in an HTTP header',
+			'Hevy credential contains characters invalid in an HTTP header',
 		);
 	}
 	const base = baseUrlOf(
 		ctx,
 		await tryGetStoredKey(() => ctx.keys?.get_api_origin?.()),
 	);
-	const config = configFor(base, key, options.timeoutMs);
+	const config = configFor(base, key, authType, options.timeoutMs);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
