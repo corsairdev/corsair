@@ -50,10 +50,10 @@ pnpm add @corsair-dev/vonage
 | `insight.getBasic` | `vonage.api.insight.getBasic` | `read` | Basic Number Insight. |
 | `insight.getStandard` | `vonage.api.insight.getStandard` | `read` | Standard Number Insight. |
 | `media.delete` | `vonage.api.media.delete` | `destructive` | Delete a media item. |
-| `media.download` | `vonage.api.media.download` | `read` | Download a media resource up to 25 MiB as base64. |
+| `media.download` | `vonage.api.media.download` | `read` | Download a media resource up to 128 MiB as a file. |
 | `media.listAndSearchMediaItems` | `vonage.api.media.listAndSearchMediaItems` | `read` | List media items. |
 | `media.retrieve` | `vonage.api.media.retrieve` | `read` | Retrieve a media item's metadata. |
-| `media.update` | `vonage.api.media.update` | `write` | Update a media item's metadata. |
+| `media.update` | `vonage.api.media.update` | `destructive` | Update a media item's metadata. |
 | `messages.send` | `vonage.api.messages.send` | `destructive` | Send a message to the given channel. |
 | `messages.update` | `vonage.api.messages.update` | `destructive` | Update a message for the given channel. |
 | `numbers.buy` | `vonage.api.numbers.buy` | `destructive` | Rent a number. Recurring charges apply. |
@@ -120,9 +120,9 @@ pnpm add @corsair-dev/vonage
 | `video.stopArchive` | `vonage.api.video.stopArchive` | `destructive` | Stop an archive. |
 | `video.stopBroadcast` | `vonage.api.video.stopBroadcast` | `destructive` | Stop Broadcast. |
 | `video.stopCaptions` | `vonage.api.video.stopCaptions` | `destructive` | Stop live captions for a session. |
-| `video.updateArchiveLayout` | `vonage.api.video.updateArchiveLayout` | `write` | Change the layout of an archive. |
+| `video.updateArchiveLayout` | `vonage.api.video.updateArchiveLayout` | `destructive` | Change the layout of an archive. |
 | `video.updateArchiveStreams` | `vonage.api.video.updateArchiveStreams` | `destructive` | Add or remove a stream from an archive. |
-| `video.updateBroadcastLayout` | `vonage.api.video.updateBroadcastLayout` | `write` | Dynamically change layout of a broadcast. |
+| `video.updateBroadcastLayout` | `vonage.api.video.updateBroadcastLayout` | `destructive` | Dynamically change layout of a broadcast. |
 | `video.updateBroadcastStreams` | `vonage.api.video.updateBroadcastStreams` | `destructive` | Selecting streams to be included in a live streaming broadcast. |
 | `video.updateStreams` | `vonage.api.video.updateStreams` | `destructive` | Change the layout of a stream. |
 | `voice.createCall` | `vonage.api.voice.createCall` | `destructive` | Create an outbound call. |
@@ -134,6 +134,7 @@ pnpm add @corsair-dev/vonage
 | `voice.deleteDomainForSip` | `vonage.api.voice.deleteDomainForSip` | `destructive` | Delete a domain. |
 | `voice.deleteDomainUserForSip` | `vonage.api.voice.deleteDomainUserForSip` | `destructive` | Delete a domain user. |
 | `voice.deleteNumberAssociation` | `vonage.api.voice.deleteNumberAssociation` | `destructive` | Remove a number association. |
+| `voice.downloadRecording` | `vonage.api.voice.downloadRecording` | `read` | Download an audio recording using an application JWT. |
 | `voice.getCall` | `vonage.api.voice.getCall` | `read` | Get a call. |
 | `voice.getDomainEndpointForSip` | `vonage.api.voice.getDomainEndpointForSip` | `read` | Get a domain endpoint. |
 | `voice.getDomainForSip` | `vonage.api.voice.getDomainForSip` | `read` | Get a domain. |

@@ -25,7 +25,7 @@ await corsair.vonage.api.reports.abortJob({ reportId: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reportId` | `string` | Yes | — |
+| `reportId` | `string \| number` | Yes | — |
 
 
 
@@ -78,12 +78,12 @@ await corsair.vonage.api.reports.createSyncReport({ product: 'SMS', account_id: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `product` | `SMS \| SMS-TRAFFIC-CONTROL \| VOICE-CALL \| VOICE-FAILED \| VOICE-TTS \| IN-APP-VOICE \| WEBSOCKET-CALL \| ASR \| AMD \| VERIFY-API \| VERIFY-V2 \| NUMBER-INSIGHT \| CONVERSATION-EVENT \| CONVERSATION-MESSAGE \| MESSAGES \| VIDEO-API \| NETWORK-API-EVENT \| IDENTITY-INSIGHTS \| REPORTS-USAGE` | Yes | — |
-| `account_id` | `string` | Yes | — |
+| `account_id` | `string \| number` | Yes | — |
 | `date_start` | `string` | No | — |
 | `date_end` | `string` | No | — |
 | `cursor` | `string` | No | — |
 | `iv` | `string` | No | — |
-| `id` | `string` | No | — |
+| `id` | `string \| number` | No | — |
 | `direction` | `inbound \| outbound` | No | — |
 | `status` | `string` | No | — |
 | `from` | `string` | No | — |
@@ -95,23 +95,23 @@ await corsair.vonage.api.reports.createSyncReport({ product: 'SMS', account_id: 
 | `include_message` | `boolean` | No | — |
 | `show_concatenated` | `boolean` | No | — |
 | `account_ref` | `string` | No | — |
-| `call_id` | `string` | No | — |
-| `leg_id` | `string` | No | — |
+| `call_id` | `string \| number` | No | — |
+| `leg_id` | `string \| number` | No | — |
 | `provider` | `whatsapp \| sms \| mms \| messenger \| viber_service_msg \| instagram \| rcs \| email` | No | — |
 | `number_type` | `string` | No | — |
 | `channel` | `v2 \| email \| silent_auth` | No | — |
-| `parent_request_id` | `string` | No | — |
+| `parent_request_id` | `string \| number` | No | — |
 | `request_type` | `string` | No | — |
 | `risk` | `string` | No | — |
 | `swapped` | `boolean` | No | — |
-| `conversation_id` | `string` | No | — |
-| `session_id` | `string` | No | — |
-| `meeting_id` | `string` | No | — |
+| `conversation_id` | `string \| number` | No | — |
+| `session_id` | `string \| number` | No | — |
+| `meeting_id` | `string \| number` | No | — |
 | `product_name` | `string` | No | — |
-| `request_session_id` | `string` | No | — |
+| `request_session_id` | `string \| number` | No | — |
 | `product_path` | `string` | No | — |
-| `correlation_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
+| `correlation_id` | `string \| number` | No | — |
+| `request_id` | `string \| number` | No | — |
 | `insight_name` | `string` | No | — |
 | `status_code` | `string` | No | — |
 
@@ -138,7 +138,7 @@ await corsair.vonage.api.reports.downloadReport({ file_id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `file_id` | `string` | Yes | — |
+| `file_id` | `string \| number` | Yes | — |
 
 
 
@@ -146,8 +146,15 @@ await corsair.vonage.api.reports.downloadReport({ file_id: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `base64` | `string` | Yes | — |
-| `contentType` | `string` | Yes | — |
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -169,7 +176,7 @@ await corsair.vonage.api.reports.getJob({ reportId: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `reportId` | `string` | Yes | — |
+| `reportId` | `string \| number` | Yes | — |
 
 
 
