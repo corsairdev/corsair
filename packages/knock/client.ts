@@ -183,7 +183,9 @@ export async function send(
 			const failed = new Set(failures.map((x) => x.id));
 			const successful = Array.isArray(rows)
 				? rows.filter(
-						(item) => typeof item?.id === 'string' && !failed.has(item.id),
+						(item) =>
+							(typeof item?.id === 'string' || typeof item?.id === 'number') &&
+							!failed.has(String(item.id)),
 					)
 				: [];
 			if (!successful.length)

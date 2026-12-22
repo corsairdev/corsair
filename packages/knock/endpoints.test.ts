@@ -203,6 +203,18 @@ it('accepts nullable identify and schedule fields', () => {
 	).toBe(true);
 	expect(endpointMeta['audiences.listMembers'].riskLevel).toBe('read');
 });
+it('compares numeric batch IDs to header IDs as strings', async () => {
+	const c = cases.find((c) => c.id === 'messages.markReadBatch')!;
+	mock.mockResolvedValueOnce(
+		new Response(JSON.stringify([{ id: 1 }, { id: 2 }]), {
+			headers: { 'x-ratelimited-message_ids': '2' },
+		}),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		successful: [{ id: 1 }],
+		failures: [{ id: '2', code: 'rate_limited' }],
+	});
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'users.list')!;
 	const content = {
