@@ -11,6 +11,7 @@ const planId = process.env.SINCH_PLAN_ID?.trim();
 const smsToken = process.env.SINCH_SMS_TOKEN?.trim();
 const applicationId = process.env.SINCH_APPLICATION_ID?.trim();
 const applicationSecret = process.env.SINCH_APPLICATION_SECRET?.trim();
+const smsRegion = process.env.SINCH_SMS_REGION?.trim();
 const enabled = key && clientId && projectId && region;
 if (!enabled)
 	process.stderr.write(

@@ -1,3 +1,4 @@
+// The provider leaves plugin-specific properties and customer-defined data open. Keep their values intact.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type {
 	CorsairWebhook,
@@ -43,6 +44,7 @@ const eventSchema = z.object({
 	nonce: ref,
 	appId: ref,
 	messageId: ref,
+	message: z.record(z.string(), z.unknown()).optional(),
 	conversationId: ref,
 	contactId: ref,
 });
@@ -58,6 +60,7 @@ function parse(body: unknown, nonce?: string) {
 		return eventSchema.safeParse({
 			event_type: k,
 			nonce,
+			message: k === 'message' ? (data.message ?? data) : undefined,
 			appId: x.app_id,
 			messageId:
 				data.message_id ??
@@ -182,10 +185,12 @@ export const webhookSchemas = Object.fromEntries(
 	Object.entries(events).map(([event, path]) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: z.looseObject({
+				app_id: z.string().optional(),
+				[event]: z.looseObject({}),
+			}),
 			response: eventSchema,
-			description:
-				'Sinch ' + event + ' notification with sensitive fields omitted.',
+			description: 'Sinch ' + event + ' notification.',
 		},
 	]),
 );

@@ -29,6 +29,7 @@ const cases: Case[] = JSON.parse(
 const key = randomBytes(24).toString('hex');
 
 const expectedOrigins = {
+	configuration: 'https://callingapi.sinch.com',
 	sms: 'https://us.sms.api.sinch.com',
 	numbers: 'https://numbers.api.sinch.com',
 	fax: 'https://fax.api.sinch.com',
@@ -43,7 +44,9 @@ const planId = 'plan-1';
 const smsToken = randomBytes(12).toString('hex');
 const applicationId = 'app-1';
 const applicationSecret = randomBytes(12).toString('hex');
+const smsRegion = 'us';
 const plugin = sinch({
+	projectAuth: 'basic',
 	key,
 	clientId,
 	projectId,
@@ -52,6 +55,7 @@ const plugin = sinch({
 	smsToken,
 	applicationId,
 	applicationSecret,
+	smsRegion,
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).sinch.api;
@@ -170,8 +174,10 @@ it('limits each credential fallback to an implicit default account', async () =>
 		get_sms_token: async () => null,
 		get_application_id: async () => null,
 		get_application_secret: async () => null,
+		get_sms_region: async () => null,
 	});
 	expect(JSON.parse(stored)).toEqual({
+		projectAuth: 'basic',
 		key: saved,
 		clientId,
 		projectId,
@@ -180,6 +186,7 @@ it('limits each credential fallback to an implicit default account', async () =>
 		smsToken,
 		applicationId,
 		applicationSecret,
+		smsRegion,
 	});
 	for (const s of [
 		{},
@@ -266,6 +273,22 @@ it('reports an oversized response explicitly', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'apps.list')!;
 	const content = {
@@ -305,7 +328,7 @@ it('runs the Connect read with a temporary stored account', async () => {
 	try {
 		await createIntegrationAndAccount(db, 'sinch');
 		const account = createCorsair({
-			plugins: [sinch()],
+			plugins: [sinch({ projectAuth: 'basic' })],
 			database: db,
 			kek: randomBytes(32).toString('base64'),
 		}).sinch;
@@ -318,6 +341,7 @@ it('runs the Connect read with a temporary stored account', async () => {
 		await account.keys.set_sms_token(smsToken);
 		await account.keys.set_application_id(applicationId);
 		await account.keys.set_application_secret(applicationSecret);
+		await account.keys.set_sms_region(smsRegion);
 		mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
 		expect(await account.api.apps.list({})).toBeDefined();
 	} finally {
@@ -337,6 +361,7 @@ it('rejects a malformed credential without echoing it', async () => {
 				smsToken,
 				applicationId,
 				applicationSecret,
+				smsRegion,
 			}),
 		],
 	}).sinch;
@@ -351,7 +376,6 @@ it.each([200, 401])(
 		const account = createCorsair({
 			plugins: [
 				sinch({
-					projectAuth: 'oauth',
 					key: randomBytes(20).toString('hex'),
 					clientId,
 					projectId,
@@ -380,7 +404,6 @@ it('shares concurrent cold grants', async () => {
 	const account = createCorsair({
 		plugins: [
 			sinch({
-				projectAuth: 'oauth',
 				key: randomBytes(20).toString('hex'),
 				clientId,
 				projectId,
@@ -400,7 +423,6 @@ it('shares concurrent cold grants', async () => {
 		),
 	).toHaveLength(1);
 });
-
 it('omits callback HMAC secrets and keeps public fields', async () => {
 	const c = cases.find((x) => x.id === 'numbers.getCallbackConfiguration')!;
 	mock.mockResolvedValueOnce(reply({ projectId, hmacSecret: key }, 200));
@@ -416,7 +438,15 @@ it('returns a PDF above the default inline threshold when there is no host sink'
 	expect(file.byteLength).toBe(bytes.length);
 	expect(file.contentBase64).toBe(Buffer.from(bytes).toString('base64'));
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'apps.list')!;
 	const text =
@@ -425,4 +455,85 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+it('uses the SMS plan region independently', async () => {
+	const c = cases.find((x) => x.id === 'sms.getBatchMessage')!;
+	const app = createCorsair({
+		plugins: [
+			sinch({
+				key,
+				clientId,
+				projectId,
+				region,
+				planId,
+				smsToken,
+				smsRegion: 'au',
+			}),
+		],
+	}).sinch;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await app.api.sms.getBatchMessage(
+		c.args as Parameters<typeof app.api.sms.getBatchMessage>[0],
+	);
+	expect(String(mock.mock.calls[0]![0])).toMatch(
+		/^https:\/\/au\.sms\.api\.sinch\.com\//,
+	);
+});
+it.each([
+	'getNumbers',
+	'updateNumbers',
+	'unassignNumber',
+	'getCallbackUrls',
+	'updateCallbackUrls',
+])('R8 uses the Voice configuration server for %s', async (action) => {
+	const c = cases.find((c) => c.id === 'voice.' + action)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, c.args);
+	expect(new URL(String(mock.mock.calls[0]![0])).origin).toBe(
+		'https://callingapi.sinch.com',
+	);
+});
+it('R8 masks only the password in a fax callback address', async () => {
+	const c = cases.find((c) => c.id === 'fax.getService')!;
+	const url = 'https://user:pw@example.org/hook?token=123';
+	mock.mockResolvedValueOnce(
+		reply(
+			{ ...(c.response as object), incomingWebhookUrl: url, note: url },
+			200,
+		),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		incomingWebhookUrl: 'https://user:***@example.org/hook?token=123',
+		note: url,
+	});
+});
+it('R8 refuses a masked password before submitting callback settings', async () => {
+	await expect(
+		call('fax.updateService', {
+			id: 'fax',
+			body: { incomingWebhookUrl: 'https://user:***@example.org/hook' },
+		}),
+	).rejects.toThrow('real password');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });

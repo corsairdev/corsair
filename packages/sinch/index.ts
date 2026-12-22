@@ -32,6 +32,7 @@ export const sinchAuthConfig = {
 			'sms_token',
 			'application_id',
 			'application_secret',
+			'sms_region',
 		],
 	},
 } as const satisfies PluginAuthConfig;
@@ -47,6 +48,7 @@ export type SinchPluginOptions = {
 	smsToken?: string;
 	applicationId?: string;
 	applicationSecret?: string;
+	smsRegion?: string;
 	webhookSecret?: string;
 	hooks?: SinchPlugin<SinchPluginOptions>['hooks'];
 	webhookHooks?: SinchPlugin<SinchPluginOptions>['webhookHooks'];
@@ -162,6 +164,9 @@ export function sinch<const T extends SinchPluginOptions>(
 			const applicationSecret =
 				(await storedValue(() => ctx.keys?.get_application_secret?.())) ??
 				(fallback ? options.applicationSecret?.trim() : undefined);
+			const smsRegion =
+				(await storedValue(() => ctx.keys?.get_sms_region?.())) ??
+				(fallback ? options.smsRegion?.trim() : undefined);
 			return JSON.stringify({
 				projectAuth: options.projectAuth,
 				key,
@@ -172,6 +177,7 @@ export function sinch<const T extends SinchPluginOptions>(
 				smsToken,
 				applicationId,
 				applicationSecret,
+				smsRegion,
 			});
 		},
 	};

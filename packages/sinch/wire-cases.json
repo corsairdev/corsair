@@ -1264,7 +1264,10 @@
   {
     "id": "sms.send",
     "args": {
-      "body": {}
+      "body": {
+        "to": ["12025550100"],
+        "body": "Your order is ready."
+      }
     },
     "response": {
       "id": "01FC66621XXXXX119Z8PMV1QPQ",
@@ -1317,7 +1320,7 @@
     "scheme": "sms"
   },
   {
-    "id": "sms.preview",
+    "id": "sms.previewBatch",
     "args": {
       "body": {
         "to": ["sample"],
@@ -2170,7 +2173,7 @@
     "scheme": "basic"
   },
   {
-    "id": "fax.getInfoPerId",
+    "id": "fax.get",
     "args": {
       "id": "123456789"
     },
@@ -2904,7 +2907,7 @@
     "scheme": "basic"
   },
   {
-    "id": "fax.patchUpdateFaxBlockRule",
+    "id": "fax.patchBlockRule",
     "args": {
       "id": "123456789",
       "body": {}
@@ -2946,7 +2949,16 @@
   {
     "id": "voice.callouts",
     "args": {
-      "body": {}
+      "body": {
+        "method": "ttsCallout",
+        "ttsCallout": {
+          "destination": {
+            "type": "number",
+            "endpoint": "+12025550100"
+          },
+          "text": "Your order is ready."
+        }
+      }
     },
     "response": {
       "callId": "adf92089-df2a-4f14-a377-1e975f588fe4"
@@ -3130,7 +3142,7 @@
     "method": "GET",
     "status": 200,
     "risk": "read",
-    "service": "voice",
+    "service": "configuration",
     "scheme": "application"
   },
   {
@@ -3143,7 +3155,7 @@
     "method": "POST",
     "status": 204,
     "risk": "destructive",
-    "service": "voice",
+    "service": "configuration",
     "scheme": "application"
   },
   {
@@ -3156,7 +3168,7 @@
     "method": "DELETE",
     "status": 204,
     "risk": "destructive",
-    "service": "voice",
+    "service": "configuration",
     "scheme": "application"
   },
   {
@@ -3174,7 +3186,7 @@
     "method": "GET",
     "status": 200,
     "risk": "read",
-    "service": "voice",
+    "service": "configuration",
     "scheme": "application"
   },
   {
@@ -3188,15 +3200,27 @@
     "method": "POST",
     "status": 204,
     "risk": "destructive",
-    "service": "voice",
+    "service": "configuration",
     "scheme": "application"
   },
   {
     "id": "verification.startVerification",
     "args": {
-      "body": {}
+      "body": {
+        "identity": {
+          "type": "number",
+          "endpoint": "+12025550100"
+        },
+        "method": "sms"
+      }
     },
-    "response": {},
+    "response": {
+      "id": "123456789",
+      "method": "sms",
+      "sms": {
+        "template": "Use the verification message"
+      }
+    },
     "path": "/verification/v1/verifications",
     "method": "POST",
     "status": 200,
@@ -3272,5 +3296,27 @@
     "risk": "read",
     "service": "fax",
     "scheme": "basic"
+  },
+  {
+    "id": "verification.check",
+    "args": {
+      "id": "v1",
+      "body": {
+        "method": "sms",
+        "sms": {
+          "code": "123456"
+        }
+      }
+    },
+    "response": {
+      "id": "v1",
+      "status": "SUCCESSFUL"
+    },
+    "path": "/verification/v1/verifications/id/v1",
+    "method": "PUT",
+    "status": 200,
+    "risk": "destructive",
+    "service": "verification",
+    "scheme": "application"
   }
 ]

@@ -18,7 +18,16 @@ function operation<K extends Id>(
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid Sinch ' + id + ' input');
+		if (!input.success) {
+			const issue = input.error.issues[0];
+			const path =
+				issue?.path.map(String).join('.') ||
+				(issue?.code === 'invalid_union'
+					? issue.errors[0]?.[0]?.path.map(String).join('.')
+					: undefined) ||
+				'request';
+			throw new Error('Invalid Sinch ' + id + ' input at ' + path);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
@@ -117,7 +126,6 @@ export const endpoints = {
 		listBatches: operation('sms.listBatches'),
 		send: operation('sms.send'),
 		deliveryFeedback: operation('sms.deliveryFeedback'),
-		preview: operation('sms.preview'),
 		listInboundMessages: operation('sms.listInboundMessages'),
 		retrieveInboundMessage: operation('sms.retrieveInboundMessage'),
 		getMembers: operation('sms.getMembers'),
@@ -126,6 +134,7 @@ export const endpoints = {
 		getDeliveryReportByPhoneNumber: operation(
 			'sms.getDeliveryReportByPhoneNumber',
 		),
+		previewBatch: operation('sms.previewBatch'),
 	},
 	numbers: {
 		listActiveNumbers: operation('numbers.listActiveNumbers'),
@@ -157,7 +166,6 @@ export const endpoints = {
 	fax: {
 		send: operation('fax.send'),
 		list: operation('fax.list'),
-		getInfoPerId: operation('fax.getInfoPerId'),
 		deleteContentById: operation('fax.deleteContentById'),
 		createService: operation('fax.createService'),
 		listServices: operation('fax.listServices'),
@@ -188,9 +196,10 @@ export const endpoints = {
 		createBlockRule: operation('fax.createBlockRule'),
 		getBlockRule: operation('fax.getBlockRule'),
 		updateBlockRule: operation('fax.updateBlockRule'),
-		patchUpdateFaxBlockRule: operation('fax.patchUpdateFaxBlockRule'),
 		deleteBlockRule: operation('fax.deleteBlockRule'),
 		download: operation('fax.download'),
+		get: operation('fax.get'),
+		patchBlockRule: operation('fax.patchBlockRule'),
 	},
 	voice: {
 		callouts: operation('voice.callouts'),
@@ -212,5 +221,6 @@ export const endpoints = {
 		getStatusById: operation('verification.getStatusById'),
 		getStatusByIdentity: operation('verification.getStatusByIdentity'),
 		getStatusByReference: operation('verification.getStatusByReference'),
+		check: operation('verification.check'),
 	},
 };

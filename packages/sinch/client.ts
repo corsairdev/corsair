@@ -79,6 +79,7 @@ async function authorized(url: string, init: RequestInit, basic?: string) {
 }
 
 const serviceOrigins = {
+	configuration: 'https://callingapi.sinch.com',
 	sms: 'https://us.sms.api.sinch.com',
 	numbers: 'https://numbers.api.sinch.com',
 	fax: 'https://fax.api.sinch.com',
@@ -135,7 +136,7 @@ async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
 }
 const privateField =
-	/^(?:hmacSecret|hmac_secret|client_credentials|secret_for_overridden_callback_urls|channel_credentials|secret|access_token|authorization|credentials|password|pin|code_value|api_key|__proto__|constructor|prototype)$/i;
+	/^(?:cliFilter|cliPrefix|cliRange|flashCall|hmacSecret|hmac_secret|client_credentials|secret_for_overridden_callback_urls|channel_credentials|secret|access_token|authorization|credentials|password|pin|code_value|api_key|__proto__|constructor|prototype)$/i;
 const userMap =
 	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
@@ -149,7 +150,14 @@ function scrub(value: unknown): unknown {
 					v === null ||
 					(typeof v !== 'object' && typeof v !== 'string'),
 			)
-			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
+			.map(([k, v]) => [
+				k,
+				userMap.test(k)
+					? v
+					: callbackField.test(k) && typeof v === 'string'
+						? callback(v, false)
+						: scrub(v),
+			]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -161,6 +169,7 @@ export async function send(
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
+	checkCallbacks(args);
 	const fields = { ...args };
 	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
@@ -183,6 +192,7 @@ export async function send(
 		smsToken,
 		applicationId,
 		applicationSecret,
+		smsRegion,
 	} = JSON.parse(resolved) as {
 		projectAuth?: string;
 		key: string;
@@ -193,6 +203,7 @@ export async function send(
 		smsToken: string;
 		applicationId: string;
 		applicationSecret: string;
+		smsRegion: string;
 	};
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new Error('Invalid credential characters');
@@ -224,9 +235,15 @@ export async function send(
 			!/^[-A-Za-z0-9_]+$/.test(planId))
 	)
 		throw new Error('Set the SMS service plan and bearer token');
+	const smsZone = (smsRegion || regionName).toLowerCase();
+	if (
+		route.service === 'sms' &&
+		!['us', 'eu', 'au', 'br', 'ca'].includes(smsZone)
+	)
+		throw new Error('Invalid Sinch SMS region');
 	const url = new URL(
 		(route.service === 'sms'
-			? 'https://' + regionName + '.sms.api.sinch.com'
+			? 'https://' + smsZone + '.sms.api.sinch.com'
 			: route.service === 'primary'
 				? 'https://' +
 					regionName +
@@ -284,7 +301,7 @@ export async function send(
 				credentials: 'omit',
 				signal: AbortSignal.timeout(60000),
 			},
-			projectAuth === 'oauth' && route.scheme === 'basic'
+			projectAuth !== 'basic' && route.scheme === 'basic'
 				? (headers.get('Authorization') ?? undefined)
 				: undefined,
 		);
@@ -298,7 +315,7 @@ export async function send(
 		);
 	}
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
+		const code = await errorCode(response);
 		throw new ApiError(
 			{ method, url: id },
 			{
@@ -313,9 +330,10 @@ export async function send(
 				' failed (' +
 				response.status +
 				')' +
-				(route.riskLevel === 'read'
-					? ''
-					: '. Check the outcome before retrying.'),
+				(code ? ' ' + code : '') +
+				(route.riskLevel !== 'read' && response.status >= 500
+					? '. Check the outcome before retrying.'
+					: ''),
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -324,6 +342,7 @@ export async function send(
 			const bytes = await readBytes(response);
 			if (!bytes.length) return undefined;
 			return toFileOutput(bytes, response.headers.get('content-type'), {
+				filename: downloadName(id, args),
 				text: false,
 				maxBytes: 128 * 1024 * 1024,
 			});
@@ -335,6 +354,15 @@ export async function send(
 			return scrub(JSON.parse(data));
 		}
 		const text = await read(response);
+		if (
+			[
+				'voice.manageCallWithCallLeg',
+				'voice.manageConferenceParticipant',
+				'voice.kickConferenceParticipant',
+			].includes(id) &&
+			text === 'Successful response'
+		)
+			return text;
 		const mime = response.headers.get('content-type');
 		if (
 			id === 'fax.list' &&
@@ -349,5 +377,81 @@ export async function send(
 	} catch (error) {
 		if (error instanceof ResponseTooLarge) throw error;
 		return undefined;
+	}
+}
+function fixedCode(value: unknown): string | undefined {
+	return (typeof value === 'string' || typeof value === 'number') &&
+		/^[a-zA-Z0-9_.:-]{1,96}$/.test(String(value))
+		? String(value)
+		: undefined;
+}
+function details(payload: unknown) {
+	const obj =
+		payload && typeof payload === 'object'
+			? (payload as Record<string, unknown>)
+			: {};
+	const item = Array.isArray(obj.errors) ? obj.errors[0] : undefined;
+	const error =
+		obj.error && typeof obj.error === 'object'
+			? (obj.error as Record<string, unknown>)
+			: undefined;
+	const code = fixedCode(
+		obj.errorcode ??
+			obj.code ??
+			obj.errorCode ??
+			obj['error-code'] ??
+			item?.code ??
+			error?.code ??
+			obj.type,
+	);
+	const type = fixedCode(item?.type);
+	return [...new Set([code, type].filter(Boolean))].join(' ');
+}
+async function errorCode(response: Response) {
+	try {
+		return details(JSON.parse(await read(response)));
+	} catch {
+		return '';
+	}
+}
+
+const callbackField =
+	/^(?:incomingWebhookUrl|outgoingWebhookUrl|callbackUrl|callback_url|webhookUrl|statusCallback|deliveryReportUrl|target)$/i;
+function callback(value: unknown, writing: boolean) {
+	if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return value;
+	let u: URL;
+	try {
+		u = new URL(value);
+	} catch {
+		return value;
+	}
+	if (!u.password) return value;
+	if (writing) {
+		if (/^(?:\*|%2a){3}$/i.test(u.password))
+			throw new Error('Enter the real password for the callback URL.');
+		return value;
+	}
+	return value.replace(/^(https?:\/\/[^\/@]*?:)[^\/@]*@/i, '$1***@');
+}
+function checkCallbacks(value: unknown): void {
+	if (!value || typeof value !== 'object') return;
+	for (const [field, entry] of Object.entries(value)) {
+		if (userMap.test(field)) continue;
+		if (callbackField.test(field)) callback(entry, true);
+		else checkCallbacks(entry);
+	}
+}
+function downloadName(id: string, args: Record<string, unknown>) {
+	switch (id) {
+		case 'reports.downloadReport':
+			return 'report.zip';
+		case 'voice.downloadRecording':
+			return 'recording.mp3';
+		case 'recordings.download':
+			return 'recording.' + String(args.format);
+		case 'fax.download':
+			return 'fax.pdf';
+		default:
+			return 'download';
 	}
 }
