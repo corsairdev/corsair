@@ -2193,10 +2193,12 @@ export const coolifyEndpointOutputSchemas = {
 		project_uuid: z.union([z.string(), z.number()]).nullish(),
 		environment_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'applications.listStorage': z.looseObject({
-		persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
-		file_storages: z.array(z.record(z.string(), z.json())).nullish(),
-	}),
+	'applications.listStorage': z
+		.looseObject({
+			persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
+			file_storages: z.array(z.record(z.string(), z.json())).nullish(),
+		})
+		.partial(),
 	'applications.createStorage': z.record(z.string(), z.json()),
 	'applications.updateStorage': z.record(z.string(), z.json()),
 	'applications.deleteStorage': z.looseObject({
@@ -2222,12 +2224,14 @@ export const coolifyEndpointOutputSchemas = {
 		uuid: z.union([z.string(), z.number()]),
 		message: z.string().nullish(),
 	}),
-	'applications.listRollbackImages': z.looseObject({
-		current: z.string().nullish(),
-		images: z
-			.array(z.looseObject({ created_at: z.string().nullish() }))
-			.nullish(),
-	}),
+	'applications.listRollbackImages': z
+		.looseObject({
+			current: z.string().nullish(),
+			images: z
+				.array(z.looseObject({ created_at: z.string().nullish() }))
+				.nullish(),
+		})
+		.partial(),
 	'applications.rollBack': z.looseObject({
 		message: z.string().nullish(),
 		deployment_uuid: z.union([z.string(), z.number()]).nullish(),
@@ -2427,17 +2431,19 @@ export const coolifyEndpointOutputSchemas = {
 	'databases.deleteBackupExecution': z.looseObject({
 		message: z.string().nullish(),
 	}),
-	'databases.listBackupExecutions': z.looseObject({
-		executions: z
-			.array(
-				z.looseObject({
-					uuid: z.union([z.string(), z.number()]).nullish(),
-					created_at: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
+	'databases.listBackupExecutions': z
+		.looseObject({
+			executions: z
+				.array(
+					z.looseObject({
+						uuid: z.union([z.string(), z.number()]).nullish(),
+						created_at: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.partial(),
 	'databases.move': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.union([z.string(), z.number()]),
@@ -2447,10 +2453,12 @@ export const coolifyEndpointOutputSchemas = {
 	'databases.start': z.looseObject({ message: z.string().nullish() }),
 	'databases.stop': z.looseObject({ message: z.string().nullish() }),
 	'databases.restart': z.looseObject({ message: z.string().nullish() }),
-	'databases.listStorage': z.looseObject({
-		persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
-		file_storages: z.array(z.record(z.string(), z.json())).nullish(),
-	}),
+	'databases.listStorage': z
+		.looseObject({
+			persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
+			file_storages: z.array(z.record(z.string(), z.json())).nullish(),
+		})
+		.partial(),
 	'databases.createStorage': z.record(z.string(), z.json()),
 	'databases.updateStorage': z.record(z.string(), z.json()),
 	'databases.deleteStorage': z.looseObject({
@@ -2544,18 +2552,20 @@ export const coolifyEndpointOutputSchemas = {
 	'deployments.trigger': z.looseObject({
 		deployments: z.array(z.looseObject({})).nullish(),
 	}),
-	'deployments.listByApp': z.looseObject({
-		count: numeric.nullish(),
-		deployments: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					status: z.string().nullish(),
-					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
+	'deployments.listByApp': z
+		.looseObject({
+			count: numeric.nullish(),
+			deployments: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						status: z.string().nullish(),
+						created_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.partial(),
 	'destinations.list': z.array(
 		z.looseObject({
 			uuid: z.union([z.string(), z.number()]).nullish(),
@@ -2937,9 +2947,11 @@ export const coolifyEndpointOutputSchemas = {
 		provider: z.string().nullish(),
 		settings: z.record(z.string(), z.json()).nullish(),
 	}),
-	'resources.listSecretKeys': z.looseObject({
-		keys: z.array(z.string()).nullish(),
-	}),
+	'resources.listSecretKeys': z
+		.looseObject({
+			keys: z.array(z.string()).nullish(),
+		})
+		.partial(),
 	'servers.getDockerCleanup': z.looseObject({
 		docker_cleanup_frequency: z.string().nullish(),
 		docker_cleanup_threshold: numeric.nullish(),
@@ -3294,10 +3306,12 @@ export const coolifyEndpointOutputSchemas = {
 	'services.start': z.looseObject({ message: z.string().nullish() }),
 	'services.stop': z.looseObject({ message: z.string().nullish() }),
 	'services.restart': z.looseObject({ message: z.string().nullish() }),
-	'services.listStorage': z.looseObject({
-		persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
-		file_storages: z.array(z.record(z.string(), z.json())).nullish(),
-	}),
+	'services.listStorage': z
+		.looseObject({
+			persistent_storages: z.array(z.record(z.string(), z.json())).nullish(),
+			file_storages: z.array(z.record(z.string(), z.json())).nullish(),
+		})
+		.partial(),
 	'services.createStorage': z.record(z.string(), z.json()),
 	'services.updateStorage': z.record(z.string(), z.json()),
 	'services.deleteStorage': z.looseObject({ message: z.string().nullish() }),
@@ -3503,57 +3517,63 @@ export const coolifyEndpointOutputSchemas = {
 		timeout: numeric.nullish(),
 		missing_backup_notification_days: numeric.nullish(),
 	}),
-	'applications.listStorageBackups': z.looseObject({
-		uuid: z.union([z.string(), z.number()]),
-		storage_uuid: z.union([z.string(), z.number()]).nullish(),
-		message_included: z.boolean().nullish(),
-		executions: z
-			.array(
-				z.looseObject({
-					uuid: z.union([z.string(), z.number()]).nullish(),
-					status: z.string().nullish(),
-					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		page: numeric.nullish(),
-		per_page: numeric.nullish(),
-		total: numeric.nullish(),
-	}),
-	'databases.listStorageBackups': z.looseObject({
-		uuid: z.union([z.string(), z.number()]),
-		storage_uuid: z.union([z.string(), z.number()]).nullish(),
-		message_included: z.boolean().nullish(),
-		executions: z
-			.array(
-				z.looseObject({
-					uuid: z.union([z.string(), z.number()]).nullish(),
-					status: z.string().nullish(),
-					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		page: numeric.nullish(),
-		per_page: numeric.nullish(),
-		total: numeric.nullish(),
-	}),
-	'services.listStorageBackups': z.looseObject({
-		uuid: z.union([z.string(), z.number()]),
-		storage_uuid: z.union([z.string(), z.number()]).nullish(),
-		message_included: z.boolean().nullish(),
-		executions: z
-			.array(
-				z.looseObject({
-					uuid: z.union([z.string(), z.number()]).nullish(),
-					status: z.string().nullish(),
-					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		page: numeric.nullish(),
-		per_page: numeric.nullish(),
-		total: numeric.nullish(),
-	}),
+	'applications.listStorageBackups': z
+		.looseObject({
+			uuid: z.union([z.string(), z.number()]),
+			storage_uuid: z.union([z.string(), z.number()]).nullish(),
+			message_included: z.boolean().nullish(),
+			executions: z
+				.array(
+					z.looseObject({
+						uuid: z.union([z.string(), z.number()]).nullish(),
+						status: z.string().nullish(),
+						created_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			page: numeric.nullish(),
+			per_page: numeric.nullish(),
+			total: numeric.nullish(),
+		})
+		.partial(),
+	'databases.listStorageBackups': z
+		.looseObject({
+			uuid: z.union([z.string(), z.number()]),
+			storage_uuid: z.union([z.string(), z.number()]).nullish(),
+			message_included: z.boolean().nullish(),
+			executions: z
+				.array(
+					z.looseObject({
+						uuid: z.union([z.string(), z.number()]).nullish(),
+						status: z.string().nullish(),
+						created_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			page: numeric.nullish(),
+			per_page: numeric.nullish(),
+			total: numeric.nullish(),
+		})
+		.partial(),
+	'services.listStorageBackups': z
+		.looseObject({
+			uuid: z.union([z.string(), z.number()]),
+			storage_uuid: z.union([z.string(), z.number()]).nullish(),
+			message_included: z.boolean().nullish(),
+			executions: z
+				.array(
+					z.looseObject({
+						uuid: z.union([z.string(), z.number()]).nullish(),
+						status: z.string().nullish(),
+						created_at: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			page: numeric.nullish(),
+			per_page: numeric.nullish(),
+			total: numeric.nullish(),
+		})
+		.partial(),
 	'applications.runStorageBackup': z.looseObject({
 		message: z.string().nullish(),
 		uuid: z.union([z.string(), z.number()]),
@@ -3569,87 +3589,95 @@ export const coolifyEndpointOutputSchemas = {
 		uuid: z.union([z.string(), z.number()]),
 		execution_uuid: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'vulnerabilities.list': z.looseObject({
-		resources: z
-			.array(
-				z.looseObject({
-					uuid: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'applications.listVulnerabilities': z.looseObject({
-		uuid: z.union([z.string(), z.number()]),
-		type: z.string().nullish(),
-		off_reason: z.string().nullish(),
-		security: z
-			.union([z.looseObject({ status: z.string().nullish() }), z.json()])
-			.nullish(),
-		images: z.array(z.looseObject({})).nullish(),
-		findings: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					state: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		pagination: z
-			.looseObject({
-				page: numeric.nullish(),
-				per_page: numeric.nullish(),
-				total: numeric.nullish(),
-			})
-			.nullish(),
-	}),
-	'services.listVulnerabilities': z.looseObject({
-		uuid: z.union([z.string(), z.number()]),
-		type: z.string().nullish(),
-		off_reason: z.string().nullish(),
-		security: z
-			.union([z.looseObject({ status: z.string().nullish() }), z.json()])
-			.nullish(),
-		images: z.array(z.looseObject({})).nullish(),
-		findings: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					state: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		pagination: z
-			.looseObject({
-				page: numeric.nullish(),
-				per_page: numeric.nullish(),
-				total: numeric.nullish(),
-			})
-			.nullish(),
-	}),
-	'databases.listVulnerabilities': z.looseObject({
-		uuid: z.union([z.string(), z.number()]),
-		type: z.string().nullish(),
-		off_reason: z.string().nullish(),
-		security: z
-			.union([z.looseObject({ status: z.string().nullish() }), z.json()])
-			.nullish(),
-		images: z.array(z.looseObject({})).nullish(),
-		findings: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					state: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		pagination: z
-			.looseObject({
-				page: numeric.nullish(),
-				per_page: numeric.nullish(),
-				total: numeric.nullish(),
-			})
-			.nullish(),
-	}),
+	'vulnerabilities.list': z
+		.looseObject({
+			resources: z
+				.array(
+					z.looseObject({
+						uuid: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		})
+		.partial(),
+	'applications.listVulnerabilities': z
+		.looseObject({
+			uuid: z.union([z.string(), z.number()]),
+			type: z.string().nullish(),
+			off_reason: z.string().nullish(),
+			security: z
+				.union([z.looseObject({ status: z.string().nullish() }), z.json()])
+				.nullish(),
+			images: z.array(z.looseObject({})).nullish(),
+			findings: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						state: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			pagination: z
+				.looseObject({
+					page: numeric.nullish(),
+					per_page: numeric.nullish(),
+					total: numeric.nullish(),
+				})
+				.nullish(),
+		})
+		.partial(),
+	'services.listVulnerabilities': z
+		.looseObject({
+			uuid: z.union([z.string(), z.number()]),
+			type: z.string().nullish(),
+			off_reason: z.string().nullish(),
+			security: z
+				.union([z.looseObject({ status: z.string().nullish() }), z.json()])
+				.nullish(),
+			images: z.array(z.looseObject({})).nullish(),
+			findings: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						state: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			pagination: z
+				.looseObject({
+					page: numeric.nullish(),
+					per_page: numeric.nullish(),
+					total: numeric.nullish(),
+				})
+				.nullish(),
+		})
+		.partial(),
+	'databases.listVulnerabilities': z
+		.looseObject({
+			uuid: z.union([z.string(), z.number()]),
+			type: z.string().nullish(),
+			off_reason: z.string().nullish(),
+			security: z
+				.union([z.looseObject({ status: z.string().nullish() }), z.json()])
+				.nullish(),
+			images: z.array(z.looseObject({})).nullish(),
+			findings: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						state: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			pagination: z
+				.looseObject({
+					page: numeric.nullish(),
+					per_page: numeric.nullish(),
+					total: numeric.nullish(),
+				})
+				.nullish(),
+		})
+		.partial(),
 };

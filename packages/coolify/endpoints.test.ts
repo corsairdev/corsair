@@ -261,30 +261,6 @@ it('accepts encoded punctuation in identifiers and rejects traversal', async () 
 	throw new Error('Expected an operation with a string identifier');
 });
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
-		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
-	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		guide: 'See https://example.org/docs/auth/guide',
-		repeated: 'https://'.repeat(12000),
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).toContain('/docs/auth/guide');
-	expect(result).toContain('https://'.repeat(12000));
-	expect(result).not.toContain(key);
-});
-
 const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
 );
@@ -322,4 +298,82 @@ it('removes the observability key and trims dashboard settings paths', async () 
 	);
 	expect(JSON.stringify(item)).not.toContain(key);
 	expect(item).toMatchObject({ settings: { region: 'eu' } });
+});
+
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it.each([
+	'applications.listStorage',
+	'applications.listRollbackImages',
+	'databases.listBackupExecutions',
+	'databases.listStorage',
+	'deployments.listByApp',
+	'resources.listSecretKeys',
+	'services.listStorage',
+	'applications.listStorageBackups',
+	'databases.listStorageBackups',
+	'services.listStorageBackups',
+	'vulnerabilities.list',
+	'applications.listVulnerabilities',
+	'services.listVulnerabilities',
+	'databases.listVulnerabilities',
+] as const)('accepts an empty account envelope for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(id, c.args)).resolves.toEqual({});
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'projects.get')!;
+	const save = cases.find((x) => x.id === 'projects.update')!;
+	mock
+		.mockResolvedValueOnce(
+			reply(
+				{ ...(source.response as object), description: content },
+				source.status,
+			),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as {
+		description: string;
+	};
+	const value = result.description!;
+	expect(value).toBe(content);
+	await call(save.id, { ...save.args, body: { description: value } });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).description).toBe(
+		content,
+	);
+});
+
+it('accepts the signed-in dashboard and keeps a deployment base path', async () => {
+	const instance = createCorsair({
+		plugins: [
+			coolify({
+				key,
+				baseUrl: 'https://example.org/cloud/dashboard?project=1#recent',
+			}),
+		],
+	});
+	mock.mockResolvedValueOnce(Response.json([]));
+	await instance.coolify.api.projects.list({});
+	expect(String(mock.mock.calls[0]![0])).toBe(
+		'https://example.org/cloud/api/v1/projects',
+	);
 });
