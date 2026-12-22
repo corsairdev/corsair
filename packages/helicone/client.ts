@@ -52,6 +52,7 @@ const ownedMaps = new Set([
 	'preferences',
 	'custom_fields',
 	'custom_attributes',
+	'answerPartsValues',
 	'customFields',
 	'attributes',
 ]);

@@ -289,6 +289,40 @@ it('parses the dashboard query example', () => {
 		}).success,
 	).toBe(true);
 });
+it('accepts empty listing filters and recursive JSON dataset values', () => {
+	expect(
+		endpointSchemas['promptVersions.list'].input.safeParse({
+			body: { pageSize: 10, page: 1, tagsFilter: [], search: '' },
+		}).success,
+	).toBe(true);
+	expect(
+		endpointSchemas['datasets.updateRequest'].input.safeParse({
+			datasetId: 'd',
+			requestId: 'r',
+			body: {
+				requestBody: null,
+				responseBody: ['', null, { value: ['', null] }],
+			},
+		}).success,
+	).toBe(true);
+});
+it('accepts only a null success error and returns sanitized webhooks', async () => {
+	expect(
+		endpointSchemas['webhooks.create'].output.safeParse({ data: {}, error: 1 })
+			.success,
+	).toBe(false);
+	const entry = {
+		id: '1',
+		config: '{}',
+		version: 'v1',
+		destination: 'https://example.org',
+		created_at: '2026-12-12',
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({ data: [{ ...entry, hmac_key: key }], error: null }),
+	);
+	expect(await api.webhooks.list({})).toEqual({ data: [entry], error: null });
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'evaluator.get')!;
 	const wire = {

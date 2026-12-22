@@ -14,6 +14,7 @@ const numeric = z.union([
 	z.string().regex(/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i),
 ]);
 const filter = z.union([z.literal('all'), z.record(z.string(), z.unknown())]);
+const jsonValue = z.json();
 
 export const heliconeEndpointInputSchemas = {
 	'requests.count': z.strictObject({
@@ -402,8 +403,8 @@ export const heliconeEndpointInputSchemas = {
 					autoInputs: z.record(z.string(), z.unknown()).optional(),
 					inputs: z.record(z.string(), z.unknown()),
 				}),
-				outputBody: z.string().min(1),
-				inputBody: z.string().min(1),
+				outputBody: z.string(),
+				inputBody: z.string(),
 			}),
 			evaluatorConfig: z.strictObject({
 				evaluator_code_template: z.string().min(1).optional(),
@@ -420,8 +421,8 @@ export const heliconeEndpointInputSchemas = {
 					autoInputs: z.record(z.string(), z.unknown()).optional(),
 					inputs: z.record(z.string(), z.unknown()),
 				}),
-				outputBody: z.string().min(1),
-				inputBody: z.string().min(1),
+				outputBody: z.string(),
+				inputBody: z.string(),
 			}),
 			config: z
 				.looseObject({
@@ -736,7 +737,7 @@ export const heliconeEndpointInputSchemas = {
 	'sessions.getTag': z.strictObject({ sessionId: pathId }),
 	'sessions.setTag': z.strictObject({
 		sessionId: pathId,
-		body: z.strictObject({ tag: z.string().min(1) }),
+		body: z.strictObject({ tag: z.string() }),
 	}),
 	'property.getHistory': z.strictObject({
 		body: z
@@ -761,7 +762,7 @@ export const heliconeEndpointInputSchemas = {
 	}),
 	'property.searchProperties': z.strictObject({
 		propertyKey: pathId,
-		body: z.strictObject({ searchTerm: z.string().min(1) }),
+		body: z.strictObject({ searchTerm: z.string() }),
 	}),
 	'property.getTopCosts': z.strictObject({
 		propertyKey: pathId,
@@ -853,7 +854,7 @@ export const heliconeEndpointInputSchemas = {
 							function: z.strictObject({
 								strict: z.boolean().optional(),
 								parameters: z.record(z.string(), z.unknown()).optional(),
-								description: z.string().min(1).optional(),
+								description: z.string().optional(),
 								name: z.string().min(1),
 							}),
 							type: z.enum(['function']),
@@ -963,7 +964,7 @@ export const heliconeEndpointInputSchemas = {
 							function: z.strictObject({
 								strict: z.boolean().optional(),
 								parameters: z.record(z.string(), z.unknown()).optional(),
-								description: z.string().min(1).optional(),
+								description: z.string().optional(),
 								name: z.string().min(1),
 							}),
 							type: z.enum(['function']),
@@ -1045,7 +1046,7 @@ export const heliconeEndpointInputSchemas = {
 			pageSize: z.number(),
 			page: z.number(),
 			tagsFilter: z.array(z.string().min(1)),
-			search: z.string().min(1),
+			search: z.string(),
 		}),
 	}),
 	'promptVersions.getVersions': z.strictObject({
@@ -1179,54 +1180,7 @@ export const heliconeEndpointInputSchemas = {
 	'datasets.updateRequest': z.strictObject({
 		datasetId: pathId,
 		requestId: pathId,
-		body: z.strictObject({
-			responseBody: z.union([
-				z.string().min(1),
-				z.number(),
-				z.boolean(),
-				z.record(z.string(), z.unknown()),
-				z.array(
-					z.union([
-						z.string().min(1),
-						z.number(),
-						z.boolean(),
-						z.record(z.string(), z.unknown()),
-						z.array(
-							z.union([
-								z.string().min(1),
-								z.number(),
-								z.boolean(),
-								z.record(z.string(), z.unknown()),
-								z.array(z.unknown()),
-							]),
-						),
-					]),
-				),
-			]),
-			requestBody: z.union([
-				z.string().min(1),
-				z.number(),
-				z.boolean(),
-				z.record(z.string(), z.unknown()),
-				z.array(
-					z.union([
-						z.string().min(1),
-						z.number(),
-						z.boolean(),
-						z.record(z.string(), z.unknown()),
-						z.array(
-							z.union([
-								z.string().min(1),
-								z.number(),
-								z.boolean(),
-								z.record(z.string(), z.unknown()),
-								z.array(z.unknown()),
-							]),
-						),
-					]),
-				),
-			]),
-		}),
+		body: z.strictObject({ requestBody: jsonValue, responseBody: jsonValue }),
 	}),
 	'datasets.delete': z.strictObject({ datasetId: pathId }),
 	'evals.query': z.strictObject({
@@ -1781,14 +1735,10 @@ export const heliconeEndpointOutputSchemas = {
 		),
 		error: z.null(),
 	}),
-	'webhooks.create': z.union([
-		z.looseObject({ data: z.unknown(), error: numeric.nullable() }),
-		z.looseObject({ data: numeric.nullable(), error: z.unknown() }),
-	]),
+	'webhooks.create': z.looseObject({ data: z.unknown(), error: z.null() }),
 	'webhooks.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
-				hmac_key: z.string(),
 				config: z.string(),
 				version: z.string(),
 				destination: z.string(),
@@ -2356,8 +2306,8 @@ export const heliconeEndpointOutputSchemas = {
 				dataset_id: z.string(),
 				created_at: z.string(),
 				signed_url: z.union([
-					z.looseObject({ data: z.string(), error: numeric.nullable() }),
-					z.looseObject({ data: numeric.nullable(), error: z.string() }),
+					z.looseObject({ data: z.string(), error: z.null() }),
+					z.looseObject({ data: z.null(), error: z.string() }),
 				]),
 			}),
 		),
