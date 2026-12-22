@@ -352,6 +352,7 @@ export const BaseProviders = [
 	'coros',
 	'cosmic',
 	'countdownapi',
+	'courier',
 	'craftmypdf',
 	'cratesio',
 	'crawl4ai',
@@ -2056,6 +2057,7 @@ export const ProviderDisplayNames = {
 	coros: 'COROS',
 	cosmic: 'Cosmic',
 	countdownapi: 'Countdown API',
+	courier: 'Courier',
 	craftmypdf: 'CraftMyPDF',
 	cratesio: 'crates.io',
 	crawl4ai: 'Crawl4AI',
@@ -3767,6 +3769,7 @@ export type AllProviders =
 	| 'coros'
 	| 'cosmic'
 	| 'countdownapi'
+	| 'courier'
 	| 'craftmypdf'
 	| 'cratesio'
 	| 'crawl4ai'
