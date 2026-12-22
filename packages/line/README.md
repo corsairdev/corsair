@@ -12,8 +12,20 @@ pnpm add @corsair-dev/line
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
+| `audiences.addByFile` | `line.api.audiences.addByFile` | `destructive` | Upload one user ID per line to a LINE audience. |
+| `audiences.addUsers` | `line.api.audiences.addUsers` | `write` | Add user IDs or Identifiers for Advertisers (IFAs) to an audience for uploading user IDs (by JSON). |
+| `audiences.create` | `line.api.audiences.create` | `write` | Create audience for uploading user IDs (by JSON). |
+| `audiences.createByFile` | `line.api.audiences.createByFile` | `destructive` | Upload one user ID per line to a LINE audience. |
+| `audiences.createFromClicks` | `line.api.audiences.createFromClicks` | `destructive` | Create audience for click-based retargeting. |
+| `audiences.createFromImpressions` | `line.api.audiences.createFromImpressions` | `destructive` | Create audience for impression-based retargeting. |
+| `audiences.delete` | `line.api.audiences.delete` | `destructive` | Delete audience. |
+| `audiences.get` | `line.api.audiences.get` | `read` | Gets audience data. |
+| `audiences.getShared` | `line.api.audiences.getShared` | `read` | Gets audience data. |
+| `audiences.list` | `line.api.audiences.list` | `read` | Gets data for more than one audience. |
+| `audiences.listShared` | `line.api.audiences.listShared` | `read` | Gets data for more than one audience, including those shared by the Business Manager. |
+| `audiences.updateDescription` | `line.api.audiences.updateDescription` | `write` | Renames an existing audience. |
 | `bot.closeCoupon` | `line.api.bot.closeCoupon` | `destructive` | Close coupon. |
-| `bot.createCoupon` | `line.api.bot.createCoupon` | `write` | Create a new coupon. Define coupon details such as type, title, and validity period. |
+| `bot.createCoupon` | `line.api.bot.createCoupon` | `destructive` | Create a new coupon. Define coupon details such as type, title, and validity period. |
 | `bot.getCouponDetail` | `line.api.bot.getCouponDetail` | `read` | Get coupon detail. |
 | `bot.getFollowers` | `line.api.bot.getFollowers` | `read` | Get a list of users who added your LINE Official Account as a friend. |
 | `bot.getGroupMemberCount` | `line.api.bot.getGroupMemberCount` | `read` | Get number of users in a group chat. |
@@ -41,6 +53,13 @@ pnpm add @corsair-dev/line
 | `files.richMenuImage` | `line.api.files.richMenuImage` | `read` | Download rich menu image as a file and return the media type. |
 | `files.transcoding` | `line.api.files.transcoding` | `read` | Check media preparation status. |
 | `files.uploadRichMenu` | `line.api.files.uploadRichMenu` | `write` | Upload PNG or JPEG artwork for a rich menu. |
+| `insights.getFriendsDemographics` | `line.api.insights.getFriendsDemographics` | `read` | Retrieves the demographic attributes for a LINE Official Account's. |
+| `insights.getMessageEvent` | `line.api.insights.getMessageEvent` | `read` | Get user interaction statistics. |
+| `insights.getNumberOfFollowers` | `line.api.insights.getNumberOfFollowers` | `read` | Get number of followers. |
+| `insights.getNumberOfMessageDeliveries` | `line.api.insights.getNumberOfMessageDeliveries` | `read` | Get number of message deliveries. |
+| `insights.getRichMenuInsightDaily` | `line.api.insights.getRichMenuInsightDaily` | `read` | Get rich menu insight daily. |
+| `insights.getRichMenuInsightSummary` | `line.api.insights.getRichMenuInsightSummary` | `read` | Get rich menu insight summary. |
+| `insights.getStatisticsPerUnit` | `line.api.insights.getStatisticsPerUnit` | `read` | You can check the per-unit statistics of how users interact with. |
 | `menus.applyBatch` | `line.api.menus.applyBatch` | `destructive` | You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user. |
 | `menus.cancelDefaultRichMenu` | `line.api.menus.cancelDefaultRichMenu` | `destructive` | Cancel default rich menu. |
 | `menus.createRichMenu` | `line.api.menus.createRichMenu` | `write` | Create rich menu. |
@@ -59,10 +78,10 @@ pnpm add @corsair-dev/line
 | `menus.setDefaultRichMenu` | `line.api.menus.setDefaultRichMenu` | `destructive` | Set default rich menu. |
 | `menus.unlinkRichMenuIdFromUser` | `line.api.menus.unlinkRichMenuIdFromUser` | `destructive` | Unlink rich menu from user. |
 | `menus.unlinkRichMenuIdFromUsers` | `line.api.menus.unlinkRichMenuIdFromUsers` | `destructive` | Unlink rich menus from multiple users. |
-| `menus.updateRichMenuAlias` | `line.api.menus.updateRichMenuAlias` | `write` | Update rich menu alias. |
+| `menus.updateRichMenuAlias` | `line.api.menus.updateRichMenuAlias` | `destructive` | Update rich menu alias. |
 | `menus.validateRichMenuBatchRequest` | `line.api.menus.validateRichMenuBatchRequest` | `read` | Validate a request body of the Replace or unlink the linked rich menus in batches endpoint. |
 | `menus.validateRichMenuObject` | `line.api.menus.validateRichMenuObject` | `read` | Validate rich menu object. |
-| `messages.broadcast` | `line.api.messages.broadcast` | `destructive` | Sends a message to multiple users at any time. |
+| `messages.broadcast` | `line.api.messages.broadcast` | `destructive` | Sends a message to multiple users at any time. Reuse retryKey after a timeout to avoid duplicate delivery. |
 | `messages.getAggregationUnitNameList` | `line.api.messages.getAggregationUnitNameList` | `read` | Get name list of units used this month. |
 | `messages.getAggregationUnitUsage` | `line.api.messages.getAggregationUnitUsage` | `read` | Get number of units used this month. |
 | `messages.getMessageQuota` | `line.api.messages.getMessageQuota` | `read` | Gets the target limit for sending messages in the current month. The total number of the free messages and the additional messages is returned. |
@@ -72,10 +91,9 @@ pnpm add @corsair-dev/line
 | `messages.getNumberOfSentMulticastMessages` | `line.api.messages.getNumberOfSentMulticastMessages` | `read` | Get number of sent multicast messages. |
 | `messages.getNumberOfSentPushMessages` | `line.api.messages.getNumberOfSentPushMessages` | `read` | Get number of sent push messages. |
 | `messages.getNumberOfSentReplyMessages` | `line.api.messages.getNumberOfSentReplyMessages` | `read` | Get number of sent reply messages. |
-| `messages.markMessagesAsRead` | `line.api.messages.markMessagesAsRead` | `write` | Mark messages from users as read. |
-| `messages.multicast` | `line.api.messages.multicast` | `destructive` | An API that efficiently sends the same message to multiple user IDs. You can't send messages to group chats or multi-person chats. |
-| `messages.narrowcast` | `line.api.messages.narrowcast` | `destructive` | Send narrowcast message. |
-| `messages.push` | `line.api.messages.push` | `destructive` | Sends a message to a user, group chat, or multi-person chat at any time. |
+| `messages.multicast` | `line.api.messages.multicast` | `destructive` | An API that efficiently sends the same message to multiple user IDs. You can't send messages to group chats or multi-person chats. Reuse retryKey after a timeout to avoid duplicate delivery. |
+| `messages.narrowcast` | `line.api.messages.narrowcast` | `destructive` | Send narrowcast message. Reuse retryKey after a timeout to avoid duplicate delivery. |
+| `messages.push` | `line.api.messages.push` | `destructive` | Sends a message to a user, group chat, or multi-person chat at any time. Reuse retryKey after a timeout to avoid duplicate delivery. |
 | `messages.reply` | `line.api.messages.reply` | `destructive` | Send reply message. |
 | `messages.validateBroadcast` | `line.api.messages.validateBroadcast` | `read` | Validate message objects of a broadcast message. |
 | `messages.validateMulticast` | `line.api.messages.validateMulticast` | `read` | Validate message objects of a multicast message. |

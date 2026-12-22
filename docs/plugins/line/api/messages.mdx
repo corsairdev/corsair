@@ -1,0 +1,818 @@
+---
+title: "LINE API: Messages"
+sidebarTitle: "Messages"
+description: "LINE API reference for Messages: 19 `line.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LINE API reference](/plugins/line/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## broadcast
+
+`messages.broadcast`
+
+Sends a message to multiple users at any time. Reuse retryKey after a timeout to avoid duplicate delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.broadcast({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retryKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  notificationDisabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getAggregationUnitNameList
+
+`messages.getAggregationUnitNameList`
+
+Get name list of units used this month.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getAggregationUnitNameList({ limit: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | — |
+| `start` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `customAggregationUnits` | `string[] \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+## getAggregationUnitUsage
+
+`messages.getAggregationUnitUsage`
+
+Get number of units used this month.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getAggregationUnitUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `numOfCustomAggregationUnits` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getMessageQuota
+
+`messages.getMessageQuota`
+
+Gets the target limit for sending messages in the current month. The total number of the free messages and the additional messages is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getMessageQuota({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getMessageQuotaConsumption
+
+`messages.getMessageQuotaConsumption`
+
+Gets the number of messages sent in the current month.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getMessageQuotaConsumption({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `totalUsage` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getNarrowcastProgress
+
+`messages.getNarrowcastProgress`
+
+Gets the status of a narrowcast message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNarrowcastProgress({ requestId: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `phase` | `string \| null` | No | — |
+| `successCount` | `string \| number \| null` | No | — |
+| `failureCount` | `string \| number \| null` | No | — |
+| `targetCount` | `string \| number \| null` | No | — |
+| `failedDescription` | `string \| null` | No | — |
+| `errorCode` | `string \| number \| null` | No | — |
+| `acceptedTime` | `string \| null` | No | — |
+| `completedTime` | `string \| null` | No | — |
+
+
+
+---
+
+## getNumberOfSentBroadcastMessages
+
+`messages.getNumberOfSentBroadcastMessages`
+
+Get number of sent broadcast messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNumberOfSentBroadcastMessages({ date: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `status` | `string` | Yes | — |
+| `success` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getNumberOfSentMulticastMessages
+
+`messages.getNumberOfSentMulticastMessages`
+
+Get number of sent multicast messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNumberOfSentMulticastMessages({ date: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `status` | `string` | Yes | — |
+| `success` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getNumberOfSentPushMessages
+
+`messages.getNumberOfSentPushMessages`
+
+Get number of sent push messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNumberOfSentPushMessages({ date: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `status` | `string` | Yes | — |
+| `success` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getNumberOfSentReplyMessages
+
+`messages.getNumberOfSentReplyMessages`
+
+Get number of sent reply messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.getNumberOfSentReplyMessages({ date: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `status` | `string` | Yes | — |
+| `success` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## multicast
+
+`messages.multicast`
+
+An API that efficiently sends the same message to multiple user IDs. You can't send messages to group chats or multi-person chats. Reuse retryKey after a timeout to avoid duplicate delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.multicast({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+		to: ['U0123456789abcdef0123456789abcdef'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retryKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  to: string[],
+  notificationDisabled?: boolean,
+  customAggregationUnits?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## narrowcast
+
+`messages.narrowcast`
+
+Send narrowcast message. Reuse retryKey after a timeout to avoid duplicate delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.narrowcast({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retryKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  recipient?: {
+    type?: string
+  },
+  filter?: {
+    demographic?: {
+      type?: string
+    }
+  },
+  limit?: {
+    max?: number,
+    upToRemainingQuota?: boolean,
+    forbidPartialDelivery?: boolean
+  },
+  notificationDisabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## push
+
+`messages.push`
+
+Sends a message to a user, group chat, or multi-person chat at any time. Reuse retryKey after a timeout to avoid duplicate delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.push({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+		to: 'U0123456789abcdef0123456789abcdef',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retryKey` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  notificationDisabled?: boolean,
+  customAggregationUnits?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `sentMessages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sentMessages full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`messages.reply`
+
+Send reply message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.line.api.messages.reply({
+	body: {
+		replyToken: 'sample',
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  replyToken: string,
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[],
+  notificationDisabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+| `sentMessages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sentMessages full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateBroadcast
+
+`messages.validateBroadcast`
+
+Validate message objects of a broadcast message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validateBroadcast({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## validateMulticast
+
+`messages.validateMulticast`
+
+Validate message objects of a multicast message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validateMulticast({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## validateNarrowcast
+
+`messages.validateNarrowcast`
+
+Validate message objects of a narrowcast message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validateNarrowcast({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## validatePush
+
+`messages.validatePush`
+
+Validate message objects of a push message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validatePush({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
+## validateReply
+
+`messages.validateReply`
+
+Validate message objects of a reply message.
+
+**Risk:** `read`
+
+```ts
+await corsair.line.api.messages.validateReply({
+	body: {
+		messages: [{ type: 'text', text: 'Your order is ready.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  messages: {
+    type: string,
+    quickReply?: Record<string, JsonValue>,
+    sender?: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | — |
+
+
+
+---
+
