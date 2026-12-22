@@ -24,6 +24,7 @@ function hasCollection(value: unknown, key: string) {
 			Array.isArray(Reflect.get(value, key)),
 	);
 }
+// A successful response may have different fields depending on the operation.
 function hasResult(value: unknown) {
 	return (
 		value === null ||
@@ -1723,7 +1724,6 @@ export const porkbunEndpointInputSchemas = {
 			policy: z.record(z.string(), z.json()).optional(),
 			endpoints: z.array(z.record(z.string(), z.json())).optional(),
 			notes: z.string().optional(),
-			markArtifacts: z.boolean().optional(),
 		}),
 	}),
 	'hosting.publishManifest': z.strictObject({
@@ -1814,12 +1814,13 @@ const paymentRequired = z.object({
 	status: z.literal('PAYMENT_REQUIRED'),
 	charged: z.literal(false),
 	method: z.enum(['card', 'usdc']),
-	payUrl: z.string().optional(),
-	x402Url: z.string().optional(),
+	payUrl: z.string().nullish(),
+	x402Url: z.string().nullish(),
 	cardPaymentId: z.union([z.string(), z.number()]).optional(),
 	usdcCheckoutId: z.union([z.string(), z.number()]).optional(),
+	checkoutId: z.union([z.string(), z.number()]).optional(),
 	paymentRequired: z.string().optional(),
-	expiresAt: z.string().optional(),
+	expiresAt: z.string().nullish(),
 });
 export const porkbunEndpointOutputSchemas = {
 	'account.ping': z.looseObject({
@@ -2067,6 +2068,16 @@ export const porkbunEndpointOutputSchemas = {
 				.array(
 					z.looseObject({
 						status: z.string().nullish(),
+						domain: z.string().nullish(),
+						tld: z.string().nullish(),
+						createDate: z.string().nullish(),
+						addedDate: z.string().nullish(),
+						expireDate: z.string().nullish(),
+						autoRenew: numeric.nullish(),
+						securityLock: numeric.nullish(),
+						whoisPrivacy: numeric.nullish(),
+						apiAccess: numeric.nullish(),
+						notLocal: numeric.nullish(),
 						labels: z.json().nullish(),
 					}),
 				)
@@ -2179,6 +2190,10 @@ export const porkbunEndpointOutputSchemas = {
 						id: z.union([z.string(), z.number()]).nullish(),
 						name: z.string().nullish(),
 						type: z.string().nullish(),
+						content: z.string().nullish(),
+						ttl: numeric.nullish(),
+						prio: numeric.nullish(),
+						notes: z.string().nullish(),
 					}),
 				)
 				.nullish(),

@@ -13,7 +13,9 @@ import { porkbun } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>;
+	// Fixtures span multiple response shapes and are validated by operation ID.
 	response: unknown;
 	path: string;
 	method: string;
@@ -36,6 +38,7 @@ function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
+	// The fixture chooses the group at runtime, so check it before looking up a method.
 	const resource: unknown = Reflect.get(api, group);
 	if (
 		!resource ||
@@ -43,6 +46,7 @@ function call(id: Id, args: object): Promise<unknown> {
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
+	// The method name comes from a fixture and must resolve to a callable.
 	const method: unknown = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
@@ -52,6 +56,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
+// Fixtures include JSON, empty responses and provider error bodies.
 function reply(data: unknown, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
@@ -146,6 +151,7 @@ it.each([301, 401, 403, 429, 500])(
 		mock.mockResolvedValueOnce(
 			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
+		// A promise can reject with a non-Error value.
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status, retryAfter: 120000 });
@@ -153,6 +159,7 @@ it.each([301, 401, 403, 429, 500])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
+// Fixtures span multiple response shapes and are validated by operation ID.
 const examples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
@@ -208,6 +215,7 @@ it('rejects a malformed token without exposing its contents', async () => {
 			} as never,
 			'endpoint',
 		),
+		// A promise can reject with a non-Error value.
 	).catch((error: unknown) => error);
 	expect(e).toBeInstanceOf(Error);
 	expect(String(e)).not.toContain(key);
@@ -348,6 +356,7 @@ it('encodes static file input and keeps partial deployment results', async () =>
 	});
 });
 
+// Fixtures span multiple response shapes and are validated by operation ID.
 const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
 );
@@ -375,6 +384,7 @@ it('passes through the machine code without echoing the error message', async ()
 		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
 	);
 	const failure = await call(change.id, change.args).catch(
+		// A promise can reject with a non-Error value.
 		(error: unknown) => error,
 	);
 	expect(failure).toBeInstanceOf(ApiError);
@@ -459,6 +469,7 @@ it('recognizes provider failures even on a 200 reply', async () => {
 		Response.json({ status: 'ERROR', code: 'INVALID_API_KEY', message: key }),
 	);
 	const failure = await call('account.ping', {}).catch(
+		// A promise can reject with a non-Error value.
 		(error: unknown) => error,
 	);
 	expect(failure).toMatchObject({ status: 401 });
@@ -588,6 +599,7 @@ it.each([
 			authorization: 'three',
 			webhook_url: 'four',
 		};
+		// Each fixture supplies the response shape for a different payment method.
 		const payload: unknown =
 			String(field) === 'tags'
 				? Object.keys(customer)
@@ -596,6 +608,7 @@ it.each([
 					: customer;
 		const data = structuredClone(load.response) as Record<
 			string,
+			// The test inspects only selected fields across different operation shapes.
 			Record<string, unknown>
 		>;
 		const target = resource ? data[resource]! : data;
@@ -605,6 +618,7 @@ it.each([
 			.mockResolvedValueOnce(reply(save.response, save.status));
 		const result = (await call(read, load.args)) as Record<
 			string,
+			// The test inspects only selected fields across different operation shapes.
 			Record<string, unknown>
 		>;
 		const value = (resource ? result[resource]! : result)[field];
@@ -638,8 +652,16 @@ it.each(['card', 'usdc'])(
 		const request = cases.find((x) => x.id === 'domain.register')!;
 		const checkout =
 			payWith === 'card'
-				? { payUrl: 'https://example.org/checkout', cardPaymentId: 'c1' }
-				: { x402Url: 'https://example.org/x402', usdcCheckoutId: 'u1' };
+				? {
+						payUrl: 'https://example.org/checkout',
+						cardPaymentId: 'c1',
+						expiresAt: null,
+					}
+				: {
+						x402Url: 'https://example.org/x402',
+						checkoutId: 'u1',
+						expiresAt: null,
+					};
 		mock.mockResolvedValueOnce(
 			Response.json(
 				{ status: 'ERROR', code: 'PAYMENT_REQUIRED', ...checkout },
@@ -705,3 +727,17 @@ it('normalizes numeric record fields and refuses an empty nameserver set', async
 		}),
 	).rejects.toThrow();
 });
+
+it.each([true, false])(
+	'refuses markArtifacts=%s before reading a manifest',
+	async (markArtifacts) => {
+		const item = cases.find((x) => x.id === 'hosting.buildManifest')!;
+		await expect(
+			call(item.id, {
+				...item.args,
+				body: { ...(item.args.body as object), markArtifacts },
+			}),
+		).rejects.toThrow('Invalid Porkbun');
+		expect(mock).not.toHaveBeenCalled();
+	},
+);

@@ -13,7 +13,7 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `hosting.buildManifest`
 
-Prepare the Agent Presence Manifest without publishing it.
+Build the Agent Presence Manifest without changing or publishing site files. This read operation does not accept markArtifacts.
 
 **Risk:** `read`
 
@@ -54,8 +54,7 @@ await corsair.porkbun.api.hosting.buildManifest({
   entity?: Record<string, JsonValue>,
   policy?: Record<string, JsonValue>,
   endpoints?: Record<string, JsonValue>[],
-  notes?: string,
-  markArtifacts?: boolean
+  notes?: string
 }
 ```
 </Accordion>
@@ -110,7 +109,7 @@ await corsair.porkbun.api.hosting.buildManifest({
 
 `hosting.create`
 
-Order hosting. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
+Order hosting. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
 
 **Risk:** `destructive`
 
@@ -160,12 +159,13 @@ await corsair.porkbun.api.hosting.create({
   status: PAYMENT_REQUIRED,
   charged: false,
   method: card | usdc,
-  payUrl?: string,
-  x402Url?: string,
+  payUrl?: string | null,
+  x402Url?: string | null,
   cardPaymentId?: string | number,
   usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
   paymentRequired?: string,
-  expiresAt?: string
+  expiresAt?: string | null
 } | {
   status: SUCCESS,
   orderId?: string | number | null,

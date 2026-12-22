@@ -1,6 +1,7 @@
 import { FileInputSchema, resolveFileInput, toFileOutput } from 'corsair/http';
 import { z } from 'zod';
 
+// Check the file representation before converting the payload.
 async function upload(value: unknown, maxBytes: number) {
 	const data = await resolveFileInput(FileInputSchema.parse(value), {
 		maxBytes,
@@ -16,6 +17,7 @@ const siteFile = z.object({
 	text: z.string().optional(),
 	error: z.string().optional(),
 });
+// The response is unvalidated until the download fields are checked.
 function downloads(raw: unknown) {
 	const payload = z
 		.object({ status: z.literal('SUCCESS'), files: z.array(siteFile) })
@@ -54,12 +56,8 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
+			// The error code comes from unvalidated JSON and must be checked before display.
 			code?: unknown;
-			id?: unknown;
-			status?: unknown;
-			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
 		} = JSON.parse(text);
 		const code = data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -125,8 +123,10 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		],
 		'webhook.update': ['endpoint.secret', 'endpoint.signingSecret'],
 	};
+// Remove credentials before parsing the different response shapes with the selected schema.
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
+		// A response path can traverse an array, an object or a scalar.
 		node: unknown,
 		parts: string[],
 		index: number,
@@ -156,6 +156,7 @@ export async function send(
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
+	// The caller selects the response schema using the operation ID.
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
@@ -282,11 +283,12 @@ export async function send(
 			const terms = response.headers.get('PAYMENT-REQUIRED');
 			const payload = z
 				.object({
-					payUrl: z.string().url().optional(),
-					x402Url: z.string().url().optional(),
+					payUrl: z.string().url().nullish(),
+					x402Url: z.string().url().nullish(),
 					cardPaymentId: z.union([z.string(), z.number()]).optional(),
 					usdcCheckoutId: z.union([z.string(), z.number()]).optional(),
-					expiresAt: z.string().optional(),
+					checkoutId: z.union([z.string(), z.number()]).optional(),
+					expiresAt: z.string().nullish(),
 				})
 				.safeParse(parsePayment(text));
 			if (
@@ -327,6 +329,7 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
+		// The provider JSON has not been checked against its schema yet.
 		const decoded: unknown = JSON.parse(text);
 
 		if (
@@ -398,6 +401,7 @@ export async function send(
 function invalidKey(code: string) {
 	return ['INVALID_API_KEYS_001', 'API_KEY_REQUIRED'].includes(code.trim());
 }
+// Payment errors vary by payment method and need runtime validation.
 function parsePayment(text: string): unknown {
 	try {
 		return JSON.parse(text);

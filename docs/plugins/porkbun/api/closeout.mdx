@@ -13,7 +13,7 @@ Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every ope
 
 `closeout.buy`
 
-Buy the expired domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
+Buy the expired domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
 
 **Risk:** `destructive`
 
@@ -59,12 +59,13 @@ await corsair.porkbun.api.closeout.buy({
   status: PAYMENT_REQUIRED,
   charged: false,
   method: card | usdc,
-  payUrl?: string,
-  x402Url?: string,
+  payUrl?: string | null,
+  x402Url?: string | null,
   cardPaymentId?: string | number,
   usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
   paymentRequired?: string,
-  expiresAt?: string
+  expiresAt?: string | null
 } | {
   status: SUCCESS,
   domain?: string | null,

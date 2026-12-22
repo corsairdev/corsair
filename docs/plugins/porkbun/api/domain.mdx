@@ -748,6 +748,16 @@ await corsair.porkbun.api.domain.list({});
 ```text
 {
   status?: string | null,
+  domain?: string | null,
+  tld?: string | null,
+  createDate?: string | null,
+  addedDate?: string | null,
+  expireDate?: string | null,
+  autoRenew?: number | string | null,
+  securityLock?: number | string | null,
+  whoisPrivacy?: number | string | null,
+  apiAccess?: number | string | null,
+  notLocal?: number | string | null,
   labels?: JsonValue | null
 }[] | null
 ```
@@ -835,7 +845,7 @@ await corsair.porkbun.api.domain.prepareTransfer({ domain: 'example.com' });
 
 `domain.register`
 
-Register a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
+Register a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
 
 **Risk:** `destructive`
 
@@ -884,12 +894,13 @@ await corsair.porkbun.api.domain.register({
   status: PAYMENT_REQUIRED,
   charged: false,
   method: card | usdc,
-  payUrl?: string,
-  x402Url?: string,
+  payUrl?: string | null,
+  x402Url?: string | null,
   cardPaymentId?: string | number,
   usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
   paymentRequired?: string,
-  expiresAt?: string
+  expiresAt?: string | null
 } | {
   status?: string | null,
   domain?: string | null,
@@ -931,7 +942,7 @@ await corsair.porkbun.api.domain.register({
 
 `domain.renew`
 
-Renew a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
+Renew a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
 
 **Risk:** `destructive`
 
@@ -977,12 +988,13 @@ await corsair.porkbun.api.domain.renew({
   status: PAYMENT_REQUIRED,
   charged: false,
   method: card | usdc,
-  payUrl?: string,
-  x402Url?: string,
+  payUrl?: string | null,
+  x402Url?: string | null,
   cardPaymentId?: string | number,
   usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
   paymentRequired?: string,
-  expiresAt?: string
+  expiresAt?: string | null
 } | {
   status?: string | null,
   domain?: string | null,
@@ -1073,7 +1085,7 @@ await corsair.porkbun.api.domain.startTransfer({
 
 `domain.transfer`
 
-Start an inbound domain transfer. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
+Start an inbound domain transfer. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
 
 **Risk:** `destructive`
 
@@ -1121,12 +1133,13 @@ await corsair.porkbun.api.domain.transfer({
   status: PAYMENT_REQUIRED,
   charged: false,
   method: card | usdc,
-  payUrl?: string,
-  x402Url?: string,
+  payUrl?: string | null,
+  x402Url?: string | null,
   cardPaymentId?: string | number,
   usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
   paymentRequired?: string,
-  expiresAt?: string
+  expiresAt?: string | null
 } | {
   status?: string | null,
   domain?: string | null,

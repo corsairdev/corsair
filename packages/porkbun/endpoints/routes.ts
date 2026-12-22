@@ -42,7 +42,7 @@ export const routes = {
 		method: 'POST',
 		path: '/domain/create/{domain}',
 		description:
-			'Register a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
+			'Register a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -50,7 +50,7 @@ export const routes = {
 		method: 'POST',
 		path: '/domain/renew/{domain}',
 		description:
-			'Renew a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
+			'Renew a domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -58,7 +58,7 @@ export const routes = {
 		method: 'POST',
 		path: '/domain/transfer/{domain}',
 		description:
-			'Start an inbound domain transfer. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
+			'Start an inbound domain transfer. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -299,7 +299,7 @@ export const routes = {
 		method: 'POST',
 		path: '/closeout/buy/{domain}',
 		description:
-			'Buy the expired domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
+			'Buy the expired domain. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -381,7 +381,7 @@ export const routes = {
 		method: 'POST',
 		path: '/hosting/create/{domain}',
 		description:
-			'Order hosting. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
+			'Order hosting. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -472,7 +472,7 @@ export const routes = {
 		method: 'POST',
 		path: '/email/createMailbox/{domain}',
 		description:
-			'Create a mailbox. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
+			'Create a mailbox for $36 a year with automatic renewal. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -480,7 +480,7 @@ export const routes = {
 		method: 'POST',
 		path: '/email/renewMailbox/{domain}',
 		description:
-			'Renew a mailbox. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.',
+			'Add a year to a mailbox for $36 or its legacy renewal price. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1114,7 +1114,8 @@ export const routes = {
 	'hosting.buildManifest': {
 		method: 'POST',
 		path: '/hosting/manifest/{domain}',
-		description: 'Prepare the Agent Presence Manifest without publishing it.',
+		description:
+			'Build the Agent Presence Manifest without changing or publishing site files. This read operation does not accept markArtifacts.',
 		riskLevel: 'read',
 		empty: false,
 	},

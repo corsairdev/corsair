@@ -91,7 +91,7 @@ await corsair.porkbun.api.email.addForward({
 
 `email.createMailbox`
 
-Create a mailbox. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
+Create a mailbox for $36 a year with automatic renewal. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
 
 **Risk:** `destructive`
 
@@ -141,12 +141,13 @@ await corsair.porkbun.api.email.createMailbox({
   status: PAYMENT_REQUIRED,
   charged: false,
   method: card | usdc,
-  payUrl?: string,
-  x402Url?: string,
+  payUrl?: string | null,
+  x402Url?: string | null,
   cardPaymentId?: string | number,
   usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
   paymentRequired?: string,
-  expiresAt?: string
+  expiresAt?: string | null
 } | {
   status: SUCCESS,
   domain?: string | null,
@@ -340,7 +341,7 @@ await corsair.porkbun.api.email.listMailboxes({ domain: 'example.com' });
 
 `email.renewMailbox`
 
-Renew a mailbox. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. The caller must authorize payment separately.
+Add a year to a mailbox for $36 or its legacy renewal price. Paid orders use account credit by default. A card or USDC payment-required response means nothing was charged. Pay the returned link, then repeat the same order with cardPaymentId for a card or usdcCheckoutId for USDC. After one hour without confirmation, Porkbun releases the card hold or adds paid USDC to account credit.
 
 **Risk:** `destructive`
 
@@ -389,12 +390,13 @@ await corsair.porkbun.api.email.renewMailbox({
   status: PAYMENT_REQUIRED,
   charged: false,
   method: card | usdc,
-  payUrl?: string,
-  x402Url?: string,
+  payUrl?: string | null,
+  x402Url?: string | null,
   cardPaymentId?: string | number,
   usdcCheckoutId?: string | number,
+  checkoutId?: string | number,
   paymentRequired?: string,
-  expiresAt?: string
+  expiresAt?: string | null
 } | {
   status: SUCCESS,
   mailbox?: Record<string, JsonValue> | null,

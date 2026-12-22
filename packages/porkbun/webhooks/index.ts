@@ -99,6 +99,7 @@ export const webhookContract: PluginWebhookContract = {
 };
 function receive(
 	event: Event,
+	// The webhook receives an untrusted body and returns a validated event.
 ): CorsairWebhook<PorkbunContext, unknown, z.output<typeof eventSchema>> {
 	return {
 		match: (request) => parse(request.body)?.event === event,
