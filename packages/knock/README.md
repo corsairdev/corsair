@@ -13,7 +13,7 @@ pnpm add @corsair-dev/knock
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `audiences.addMembers` | `knock.api.audiences.addMembers` | `write` | Add members. |
-| `audiences.listMembers` | `knock.api.audiences.listMembers` | `write` | List members. |
+| `audiences.listMembers` | `knock.api.audiences.listMembers` | `read` | List members. |
 | `audiences.removeMembers` | `knock.api.audiences.removeMembers` | `destructive` | Remove members. |
 | `bulkOperations.getBulkOperation` | `knock.api.bulkOperations.getBulkOperation` | `read` | Get bulk operation. |
 | `channels.bulkUpdateMessagesForChannel` | `knock.api.channels.bulkUpdateMessagesForChannel` | `destructive` | Bulk update message statuses for channel. |
