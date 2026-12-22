@@ -164,13 +164,37 @@ it('validates SMS destinations and nonempty arrays', () => {
 	for (const id of ['sms.send', 'sms.sendText', 'sms.sendBinary'] as const) {
 		const schema = endpointSchemas[id].input;
 		expect(schema.safeParse({ body: { messages: [] } }).success).toBe(false);
-		for (const destinations of [[], [{}], [{ to: 123 }]])
-			expect(
-				schema.safeParse({
-					body: { messages: [{ content: { text: 'Hi' }, destinations }] },
-				}).success,
-			).toBe(false);
+		const source = cases.find((c) => c.id === id)!.args.body as {
+			messages: Record<string, unknown>[];
+		};
+		const parse = (destinations: unknown[]) =>
+			schema.safeParse({
+				body: {
+					...source,
+					messages: [{ ...source.messages[0], destinations }],
+				},
+			}).success;
+		expect(parse([{ to: '12025550101' }])).toBe(true);
+		for (const bad of [[], [{}], [{ to: 123 }]]) expect(parse(bad)).toBe(false);
 	}
+});
+it('requires the subscription channel', () => {
+	expect(
+		endpointSchemas['subscriptions.getSubscriptions'].input.safeParse({})
+			.success,
+	).toBe(false);
+});
+it('retains arbitrary People and Voice values', async () => {
+	const c = cases[0]!;
+	const fields = {
+		customAttributes: { secret: 'label' },
+		customData: { password: 'label' },
+		objectSchema: { apiKey: 'label' },
+	};
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), ...fields }, 200),
+	);
+	expect(await call(c.id, c.args)).toMatchObject(fields);
 });
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'sms.listLogs')!;

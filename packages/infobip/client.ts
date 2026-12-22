@@ -35,7 +35,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:apiKey|password|secret|secretKey|accessToken|authorization|clientSecret|credentials|authentication|authToken|signingKey|pin|otp|__proto__|constructor|prototype)$/i;
 const userMap =
-	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|customAttributes|objectSchema|customData|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
@@ -154,7 +154,10 @@ export async function send(
 			return scrub(JSON.parse(data));
 		}
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		const decoded = JSON.parse(text);
+		if (path.startsWith('/people/3/lists/') && path.includes('/items'))
+			return decoded;
+		return scrub(decoded);
 	} catch {
 		return undefined;
 	}

@@ -4917,7 +4917,7 @@ export const infobipEndpointInputSchemas = {
 		campaignId: z.string().min(1),
 	}),
 	'subscriptions.getSubscriptions': z.strictObject({
-		channel: z.string().min(1).optional(),
+		channel: z.string().min(1),
 		page: z.string().min(1).optional(),
 		size: z.string().min(1).optional(),
 		applicationId: z.array(z.string().min(1)).optional(),
