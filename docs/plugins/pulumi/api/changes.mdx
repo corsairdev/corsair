@@ -1,0 +1,149 @@
+---
+title: "Pulumi API: Changes"
+sidebarTitle: "Changes"
+description: "Pulumi API reference for Changes: 2 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`changes.get`
+
+Retrieves the details of a specific change request, including its current status, description, approvals, and the proposed infrastructure changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.changes.get({ orgName: 'acme', changeRequestID: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `changeRequestID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `latestRevisionNumber` | `number \| string \| null` | No | — |
+| `orgID` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `gateEvaluation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  avatarUrl?: string | null,
+  githubLogin?: string | null,
+  name?: string | null,
+  servicePrincipalKind?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  entityType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gateEvaluation full type">
+
+```text
+{
+  applicableGates?: {
+    id?: string | number | null,
+    name?: string | null,
+    satisfied?: boolean | null
+  }[] | null,
+  satisfied?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRequests
+
+`changes.listRequests`
+
+Lists change requests for an organization with support for pagination and filtering by entity type and entity ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.changes.listRequests({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `continuationToken` | `string` | No | — |
+| `count` | `number` | No | — |
+| `entityId` | `string \| number` | No | — |
+| `entityType` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequests` | `object[] \| null` | No | — |
+| `continuationToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="changeRequests full type">
+
+```text
+{
+  action?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    avatarUrl?: string | null,
+    githubLogin?: string | null,
+    name?: string | null,
+    servicePrincipalKind?: string | null
+  } | null,
+  description?: string | null,
+  entity?: {
+    entityType?: string | null
+  } | null,
+  id?: string | number | null,
+  latestRevisionNumber?: number | string | null,
+  orgID?: string | number | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

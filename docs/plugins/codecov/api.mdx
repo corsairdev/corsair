@@ -1,0 +1,2322 @@
+---
+title: "Codecov API reference"
+sidebarTitle: "API"
+description: "API reference for the Codecov plugin in Corsair: every `codecov.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Branches
+
+### get
+
+`branches.get`
+
+Read a branch by name. Codecov may reject an encoded slash in a branch name. Use report.get or totals.get with the branch filter in that case.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.branches.get({
+	name: 'main',
+	owner_username: 'acme',
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `owner_username` | `string` | Yes | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `updatestamp` | `string \| null` | No | — |
+| `head_commit` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="head_commit full type">
+
+```text
+{
+  commitid?: string | null,
+  message?: string | null,
+  timestamp?: string | null,
+  ci_passed?: boolean | null,
+  author?: {
+    username?: string | null,
+    name?: string | null
+  } | null,
+  branch?: string | null,
+  totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  parent?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`branches.list`
+
+Returns a paginated list of branches for the specified repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.branches.list({
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `string` | No | — |
+| `ordering` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  updatestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Commits
+
+### get
+
+`commits.get`
+
+Returns a single commit by commitid (SHA).
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.commits.get({
+	commitid: '84ddff1',
+	owner_username: 'acme',
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commitid` | `string` | Yes | — |
+| `owner_username` | `string` | Yes | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commitid` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `ci_passed` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `parent` | `string \| null` | No | — |
+| `report` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  username?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  files?: number | string | null,
+  lines?: number | string | null,
+  hits?: number | string | null,
+  misses?: number | string | null,
+  partials?: number | string | null,
+  coverage?: number | string | null,
+  branches?: number | string | null,
+  methods?: number | string | null,
+  sessions?: number | string | null,
+  complexity?: number | string | null,
+  complexity_total?: number | string | null,
+  complexity_ratio?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="report full type">
+
+```text
+{
+  totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  files?: {
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`commits.list`
+
+Returns a paginated list of commits for the specified repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.commits.list({
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  commitid?: string | null,
+  message?: string | null,
+  timestamp?: string | null,
+  ci_passed?: boolean | null,
+  author?: {
+    username?: string | null,
+    name?: string | null
+  } | null,
+  branch?: string | null,
+  totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  parent?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uploadsList
+
+`commits.uploadsList`
+
+Returns a paginated list of uploads for a single commit by commitid (SHA).
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.commits.uploadsList({
+	commitid: '84ddff1',
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commitid` | `string` | Yes | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  storage_path?: string | null,
+  flags?: string[] | null,
+  provider?: string | null,
+  build_code?: string | null,
+  name?: string | null,
+  job_code?: string | null,
+  build_url?: string | null,
+  state?: string | null,
+  state_id?: number | string | null,
+  upload_type?: string | null,
+  totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Compare
+
+### componentsGet
+
+`compare.componentsGet`
+
+Component comparison.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.compare.componentsGet({
+	owner_username: 'acme',
+	repo_name: 'billing',
+	service: 'github',
+	pullid: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | — |
+| `head` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `pullid` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component_id?: string | number | null,
+  name?: string | null,
+  base_report_totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  head_report_totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  diff_totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### fileGet
+
+`compare.fileGet`
+
+Returns a comparison for a specific file path.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.compare.fileGet({
+	file_path: 'sample',
+	owner_username: 'acme',
+	repo_name: 'billing',
+	service: 'github',
+	pullid: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | — |
+| `file_path` | `string` | Yes | — |
+| `head` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `pullid` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `has_diff` | `boolean \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  base?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  head?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  is_diff?: boolean | null,
+  added?: boolean | null,
+  removed?: boolean | null,
+  sessions?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### flagsGet
+
+`compare.flagsGet`
+
+Returns flag comparisons.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.compare.flagsGet({
+	owner_username: 'acme',
+	repo_name: 'billing',
+	service: 'github',
+	pullid: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | — |
+| `head` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `pullid` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  head_report_totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  diff_totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`compare.get`
+
+Compare coverage between two commits or for one pull request.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.compare.get({
+	owner_username: 'acme',
+	repo_name: 'billing',
+	service: 'github',
+	pullid: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | — |
+| `head` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `pullid` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_commit` | `string \| null` | No | — |
+| `head_commit` | `string \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `commit_uploads` | `object[] \| null` | No | — |
+| `untracked` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  base?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  head?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commit_uploads full type">
+
+```text
+{
+  commitid?: string | null,
+  message?: string | null,
+  timestamp?: string | null,
+  ci_passed?: boolean | null,
+  author?: {
+    username?: string | null,
+    name?: string | null
+  } | null,
+  branch?: string | null,
+  totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  parent?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### impactedFilesGet
+
+`compare.impactedFilesGet`
+
+Compare the affected files between commits or for a pull request.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.compare.impactedFilesGet({
+	owner_username: 'acme',
+	repo_name: 'billing',
+	service: 'github',
+	pullid: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | — |
+| `head` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `pullid` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base_commit` | `string \| null` | No | — |
+| `head_commit` | `string \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `commit_uploads` | `object[] \| null` | No | — |
+| `untracked` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  base?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  head?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="commit_uploads full type">
+
+```text
+{
+  commitid?: string | null,
+  message?: string | null,
+  timestamp?: string | null,
+  ci_passed?: boolean | null,
+  author?: {
+    username?: string | null,
+    name?: string | null
+  } | null,
+  branch?: string | null,
+  totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  parent?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### segmentsGet
+
+`compare.segmentsGet`
+
+Read changed coverage segments for one file.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.compare.segmentsGet({
+	file_path: 'sample',
+	owner_username: 'acme',
+	repo_name: 'billing',
+	service: 'github',
+	pullid: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | — |
+| `file_path` | `string` | Yes | — |
+| `head` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `pullid` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  header: string,
+  has_unintended_changes: boolean,
+  lines: {
+    base_number?: number | string | null,
+    head_number?: number | string | null,
+    base_coverage?: JsonValue,
+    head_coverage?: JsonValue,
+    content: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Components
+
+### list
+
+`components.list`
+
+List coverage components for a repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.components.list({ owner_username: 'acme', repo_name: 'billing', service: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `sha` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  component_id?: string | number | null,
+  name?: string | null,
+  coverage?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Coverage
+
+### list
+
+`coverage.list`
+
+Read coverage measurements for a repository over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.coverage.list({
+	interval: '1d',
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `interval` | `1d \| 30d \| 7d` | Yes | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `start_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  timestamp?: string | null,
+  min?: number | string | null,
+  max?: number | string | null,
+  avg?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## File
+
+### downloadReport
+
+`file.downloadReport`
+
+Download the JSON coverage report for a repository file as a Corsair file.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.file.downloadReport({
+	owner_username: 'acme',
+	path: 'sample',
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `sha` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### reportGet
+
+`file.reportGet`
+
+Read coverage for one file at a commit.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.file.reportGet({
+	owner_username: 'acme',
+	path: 'sample',
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `sha` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_coverage` | `JsonValue[]` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `commit_sha` | `string \| null` | No | — |
+| `commit_file_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  files?: number | string | null,
+  lines?: number | string | null,
+  hits?: number | string | null,
+  misses?: number | string | null,
+  partials?: number | string | null,
+  coverage?: number | string | null,
+  branches?: number | string | null,
+  methods?: number | string | null,
+  messages?: number | string | null,
+  sessions?: number | string | null,
+  complexity?: number | string | null,
+  complexity_total?: number | string | null,
+  complexity_ratio?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Flags
+
+### coverageList
+
+`flags.coverageList`
+
+Read coverage measurements for the selected flags over time.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.flags.coverageList({
+	flag_name: 'sample',
+	interval: '1d',
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `flag_name` | `string` | Yes | — |
+| `interval` | `1d \| 30d \| 7d` | Yes | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `start_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  timestamp?: string | null,
+  min?: number | string | null,
+  max?: number | string | null,
+  avg?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`flags.list`
+
+Returns a paginated list of flags for the specified repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.flags.list({
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  flag_name?: string | null,
+  coverage?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Owners
+
+### get
+
+`owners.get`
+
+Returns a single owner by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.owners.get({ owner_username: 'acme', service: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_username` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`owners.list`
+
+Returns all owners to which the currently authenticated user has access.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.owners.list({ page: 1, page_size: 1, service: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  username?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pulls
+
+### get
+
+`pulls.get`
+
+Returns a single pull by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.pulls.get({
+	owner_username: 'acme',
+	pullid: 'sample',
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_username` | `string` | Yes | — |
+| `pullid` | `string` | Yes | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pullid` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `base_totals` | `object \| null` | No | — |
+| `head_totals` | `object \| null` | No | — |
+| `updatestamp` | `string \| null` | No | — |
+| `ci_passed` | `boolean \| null` | No | — |
+| `author` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="base_totals full type">
+
+```text
+{
+  files?: number | string | null,
+  lines?: number | string | null,
+  hits?: number | string | null,
+  misses?: number | string | null,
+  partials?: number | string | null,
+  coverage?: number | string | null,
+  branches?: number | string | null,
+  methods?: number | string | null,
+  sessions?: number | string | null,
+  complexity?: number | string | null,
+  complexity_total?: number | string | null,
+  complexity_ratio?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="head_totals full type">
+
+```text
+{
+  files?: number | string | null,
+  lines?: number | string | null,
+  hits?: number | string | null,
+  misses?: number | string | null,
+  partials?: number | string | null,
+  coverage?: number | string | null,
+  branches?: number | string | null,
+  methods?: number | string | null,
+  sessions?: number | string | null,
+  complexity?: number | string | null,
+  complexity_total?: number | string | null,
+  complexity_ratio?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  username?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`pulls.list`
+
+Returns a paginated list of pulls for the specified repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.pulls.list({
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ordering` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `start_date` | `string` | No | — |
+| `state` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  pullid?: number | string | null,
+  title?: string | null,
+  base_totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  head_totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null,
+  updatestamp?: string | null,
+  ci_passed?: boolean | null,
+  author?: {
+    username?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Report
+
+### get
+
+`report.get`
+
+Read coverage totals and line-level coverage by file at a commit.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.report.get({ owner_username: 'acme', repo_name: 'billing', service: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `component_id` | `string \| number` | No | — |
+| `flag` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `sha` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `files` | `object \| null` | No | — |
+| `commit_file_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  files?: number | string | null,
+  lines?: number | string | null,
+  hits?: number | string | null,
+  misses?: number | string | null,
+  partials?: number | string | null,
+  coverage?: number | string | null,
+  branches?: number | string | null,
+  methods?: number | string | null,
+  messages?: number | string | null,
+  sessions?: number | string | null,
+  complexity?: number | string | null,
+  complexity_total?: number | string | null,
+  complexity_ratio?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  name?: string | null,
+  totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### treeGet
+
+`report.treeGet`
+
+Returns a hierarchical view of the report that matches the file structure of the covered files.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.report.treeGet({ owner_username: 'acme', repo_name: 'billing', service: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `component_id` | `string \| number` | No | — |
+| `depth` | `string` | No | — |
+| `flag` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `sha` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  full_path?: string | null,
+  coverage?: number | string | null,
+  lines?: number | string | null,
+  hits?: number | string | null,
+  partials?: number | string | null,
+  misses?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Repositories
+
+### get
+
+`repositories.get`
+
+Returns a single repository by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.repositories.get({ owner_username: 'acme', repo_name: 'billing', service: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_username` | `string` | Yes | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `updatestamp` | `string \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `activated` | `boolean \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  username?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  files?: number | string | null,
+  lines?: number | string | null,
+  hits?: number | string | null,
+  misses?: number | string | null,
+  partials?: number | string | null,
+  coverage?: number | string | null,
+  branches?: number | string | null,
+  methods?: number | string | null,
+  sessions?: number | string | null,
+  complexity?: number | string | null,
+  complexity_total?: number | string | null,
+  complexity_ratio?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`repositories.list`
+
+Returns a paginated list of repositories for the specified provider service and owner username.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.repositories.list({
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | — |
+| `names` | `string \| string[]` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `search` | `string` | No | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  private?: boolean | null,
+  updatestamp?: string | null,
+  author?: {
+    username?: string | null,
+    name?: string | null
+  } | null,
+  language?: string | null,
+  branch?: string | null,
+  active?: boolean | null,
+  activated?: boolean | null,
+  totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Test
+
+### analyticsList
+
+`test.analyticsList`
+
+Returns a list of test analytics for the specified repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.test.analyticsList({
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `commit_sha` | `string` | No | — |
+| `duration_max` | `number` | No | — |
+| `duration_min` | `number` | No | — |
+| `outcome` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  test_id?: string | number | null,
+  name?: string | null,
+  classname?: string | null,
+  testsuite?: string | null,
+  computed_name?: string | null,
+  outcome?: string | null,
+  duration_seconds?: number | string | null,
+  failure_message?: string | null,
+  framework?: string | null,
+  filename?: string | null,
+  repo_id?: number | string | null,
+  commit_sha?: string | null,
+  branch?: string | null,
+  flags?: string[] | null,
+  upload_id?: number | string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resultsGet
+
+`test.resultsGet`
+
+Retrieve test results.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.test.resultsGet({
+	id: 'sample',
+	owner_username: 'acme',
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `commit_id` | `string \| number` | No | — |
+| `duration_max` | `number` | No | — |
+| `duration_min` | `number` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `outcome` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `classname` | `string \| null` | No | — |
+| `testsuite` | `string \| null` | No | — |
+| `computed_name` | `string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `duration_seconds` | `number \| string \| null` | No | — |
+| `failure_message` | `string \| null` | No | — |
+| `framework` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `repo_id` | `number \| string \| null` | No | — |
+| `commit_sha` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `flags` | `string[] \| null` | No | — |
+| `upload_id` | `number \| string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+
+
+---
+
+### resultsList
+
+`test.resultsList`
+
+Retrieve test results.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.test.resultsList({
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	repo_name: 'billing',
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `commit_id` | `string \| number` | No | — |
+| `duration_max` | `number` | No | — |
+| `duration_min` | `number` | No | — |
+| `outcome` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  test_id?: string | number | null,
+  name?: string | null,
+  classname?: string | null,
+  testsuite?: string | null,
+  computed_name?: string | null,
+  outcome?: string | null,
+  duration_seconds?: number | string | null,
+  failure_message?: string | null,
+  framework?: string | null,
+  filename?: string | null,
+  repo_id?: number | string | null,
+  commit_sha?: string | null,
+  branch?: string | null,
+  flags?: string[] | null,
+  upload_id?: number | string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Totals
+
+### get
+
+`totals.get`
+
+Read coverage totals for a commit and the breakdown by file.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.totals.get({ owner_username: 'acme', repo_name: 'billing', service: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | No | — |
+| `component_id` | `string \| number` | No | — |
+| `flag` | `string` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `path` | `string` | No | — |
+| `repo_name` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `sha` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `files` | `object \| null` | No | — |
+| `commit_file_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  files?: number | string | null,
+  lines?: number | string | null,
+  hits?: number | string | null,
+  misses?: number | string | null,
+  partials?: number | string | null,
+  coverage?: number | string | null,
+  branches?: number | string | null,
+  methods?: number | string | null,
+  messages?: number | string | null,
+  sessions?: number | string | null,
+  complexity?: number | string | null,
+  complexity_total?: number | string | null,
+  complexity_ratio?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  name?: string | null,
+  totals?: {
+    files?: number | string | null,
+    lines?: number | string | null,
+    hits?: number | string | null,
+    misses?: number | string | null,
+    partials?: number | string | null,
+    coverage?: number | string | null,
+    branches?: number | string | null,
+    methods?: number | string | null,
+    messages?: number | string | null,
+    sessions?: number | string | null,
+    complexity?: number | string | null,
+    complexity_total?: number | string | null,
+    complexity_ratio?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Returns a user for the specified owner_username or ownerid.
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.users.get({ owner_username: 'acme', service: 'github', user_username_or_ownerid: 'reviewer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_username` | `string` | Yes | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+| `user_username_or_ownerid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `activated` | `boolean \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`users.list`
+
+Returns a paginated list of users for the specified owner (org).
+
+**Risk:** `read`
+
+```ts
+await corsair.codecov.api.users.list({
+	owner_username: 'acme',
+	page: 1,
+	page_size: 1,
+	service: 'github',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `boolean` | No | — |
+| `is_admin` | `boolean` | No | — |
+| `owner_username` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `search` | `string` | No | — |
+| `service` | `bitbucket \| bitbucket_server \| github \| github_enterprise \| gitlab \| gitlab_enterprise` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  service?: string | null,
+  username?: string | null,
+  name?: string | null,
+  activated?: boolean | null,
+  is_admin?: boolean | null,
+  last_seen?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setActivation
+
+`users.setActivation`
+
+Change whether a user occupies an active seat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codecov.api.users.setActivation({
+	owner_username: 'acme',
+	service: 'bitbucket',
+	user_username_or_ownerid: 'reviewer',
+	body: { activated: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_username` | `string` | Yes | — |
+| `service` | `string` | Yes | — |
+| `user_username_or_ownerid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  activated?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `activated` | `boolean \| null` | No | — |
+| `is_admin` | `boolean \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+
+
+
+---
+
