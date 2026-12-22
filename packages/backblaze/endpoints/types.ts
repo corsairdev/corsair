@@ -68,6 +68,7 @@ export const backblazeEndpointInputSchemas = {
 		body: z.strictObject({
 			bucketId: z.union([z.string().min(1), z.number().int()]),
 			bucketType: z.enum(['allPrivate', 'allPublic']),
+			bucketInfo: z.record(z.string(), z.string()).optional(),
 		}),
 	}),
 	'buckets.remove': z.strictObject({

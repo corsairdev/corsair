@@ -244,20 +244,24 @@ const examples: { id: Id; response: unknown }[] = JSON.parse(
 it.each(examples)('accepts the published $id response', (c) => {
 	expect(endpointSchemas[c.id].output.parse(c.response)).toBeDefined();
 });
-it('rejects empty reads and removes nested credentials', async () => {
+it('rejects empty reads and preserves customer-defined field names', async () => {
 	const c = cases.find((item) => item.id === 'buckets.list')!;
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow();
 	const data = structuredClone(c.response);
 	const item = Array.isArray(data) ? data[0] : data;
-	if (item && typeof item === 'object')
-		Object.assign(item, {
-			root_password: key,
-			api_key: key,
-			nested: { private_key: key },
-		});
+	const custom = {
+		secret: 'red',
+		token: 'label',
+		authorization: 'approved',
+		webhook_url: 'https://example.org/receiver',
+	};
+	if (!item || typeof item !== 'object')
+		throw new Error('Expected a resource fixture');
+	Object.assign(item, { custom });
 	mock.mockResolvedValueOnce(reply(data, c.status));
-	expect(JSON.stringify(await call(c.id, c.args))).not.toContain(key);
+	const result = await call(c.id, c.args);
+	expect(Array.isArray(result) ? result[0] : result).toMatchObject({ custom });
 });
 it('only returns a new application key on create', async () => {
 	const c = cases.find((c) => c.id === 'keys.create')!;
@@ -423,8 +427,13 @@ it.each([
 });
 
 it('round-trips customer text that contains a reset link and a verification code', async () => {
-	const content =
-		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const content = JSON.stringify({
+		secret: 'secret label',
+		token: 'token label',
+		authorization: 'approved',
+		webhook_url:
+			'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456',
+	});
 	const source = cases.find((x) => x.id === 'files.list')!;
 	const save = cases.find((x) => x.id === 'files.copy')!;
 	mock
@@ -537,4 +546,24 @@ it('reuses a numeric string from listParts for the next page', async () => {
 	expect(
 		new URL(String(mock.mock.calls[1]![0])).searchParams.get('startPartNumber'),
 	).toBe('3');
+});
+
+it('retains customer keys when reading and saving bucket metadata', async () => {
+	const bucketInfo = {
+		secret: 'one',
+		token: 'two',
+		authorization: 'three',
+		webhook_url: 'four',
+	};
+	const bucket = { bucketId: 'bucket-1', bucketType: 'allPrivate', bucketInfo };
+	mock
+		.mockResolvedValueOnce(Response.json({ buckets: [bucket] }))
+		.mockResolvedValueOnce(Response.json(bucket));
+	const result = (await call('buckets.list', { body: {} })) as {
+		buckets: (typeof bucket)[];
+	};
+	await call('buckets.update', { body: result.buckets[0] });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).bucketInfo).toEqual(
+		bucketInfo,
+	);
 });

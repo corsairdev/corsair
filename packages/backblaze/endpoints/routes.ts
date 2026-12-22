@@ -162,7 +162,8 @@ export const routes = {
 	'buckets.setNotificationRules': {
 		method: 'POST',
 		path: '/b2api/v4/b2_set_bucket_notification_rules',
-		description: 'Replace all notification rules for a bucket.',
+		description:
+			'Replace every notification rule. Reads omit signing secrets and custom headers. B2 has no partial edit, so supply the full original configuration.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
