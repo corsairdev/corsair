@@ -13,7 +13,7 @@ pnpm add @corsair-dev/vonage
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `account.balance` | `vonage.api.account.balance` | `read` | Read the current balance and auto-reload setting. |
-| `account.update` | `vonage.api.account.update` | `destructive` | Replace the inbound and receipt callback URLs. |
+| `account.update` | `vonage.api.account.update` | `destructive` | Replace the inbound and receipt callback URLs. An empty string removes one. |
 | `applications.create` | `vonage.api.applications.create` | `destructive` | Create an application. |
 | `applications.createUser` | `vonage.api.applications.createUser` | `destructive` | Create a user. |
 | `applications.delete` | `vonage.api.applications.delete` | `destructive` | Delete an application. |

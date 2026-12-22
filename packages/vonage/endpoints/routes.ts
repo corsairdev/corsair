@@ -12,7 +12,8 @@ export const routes = {
 		method: 'POST',
 		path: '/account/settings',
 		riskLevel: 'destructive',
-		description: 'Replace the inbound and receipt callback URLs.',
+		description:
+			'Replace the inbound and receipt callback URLs. An empty string removes one.',
 		empty: false,
 		service: 'primary',
 		scheme: 'basic',

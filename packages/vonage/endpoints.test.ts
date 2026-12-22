@@ -266,6 +266,32 @@ it('updates one callback without sending undefined fields', async () => {
 		}).success,
 	).toBe(true);
 });
+it('clears callbacks with an empty string', async () => {
+	const clear: [Id, Record<string, string>, string][] = [
+		['account.update', { moCallBackUrl: '' }, 'moCallBackUrl='],
+		['account.update', { drCallBackUrl: '' }, 'drCallBackUrl='],
+		[
+			'numbers.update',
+			{ country: 'GB', msisdn: '447700900000', moHttpUrl: '' },
+			'country=GB&msisdn=447700900000&moHttpUrl=',
+		],
+	];
+	for (const [id, args, body] of clear) {
+		const c = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(reply(c.response, 200));
+		await call(id, args);
+		expect(String(mock.mock.calls.at(-1)![1]?.body)).toBe(body);
+	}
+	expect(endpointSchemas['account.update'].input.safeParse({}).success).toBe(
+		false,
+	);
+	expect(
+		endpointSchemas['numbers.update'].input.safeParse({
+			country: 'GB',
+			msisdn: '447700900000',
+		}).success,
+	).toBe(false);
+});
 it('accepts a video connector receipt and a single ID or name', () => {
 	expect(
 		endpointSchemas['video.connect'].output.safeParse({

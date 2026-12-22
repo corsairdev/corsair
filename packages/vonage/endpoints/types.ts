@@ -17,10 +17,14 @@ export const vonageEndpointInputSchemas = {
 	'account.balance': z.strictObject({}),
 	'account.update': z
 		.strictObject({
-			moCallBackUrl: z.url().optional(),
-			drCallBackUrl: z.url().optional(),
+			// Vonage clears a callback when it receives an empty string.
+			moCallBackUrl: z.union([z.url(), z.literal('')]).optional(),
+			drCallBackUrl: z.union([z.url(), z.literal('')]).optional(),
 		})
-		.refine((v) => !!(v.moCallBackUrl || v.drCallBackUrl)),
+		.refine(
+			(v) => v.moCallBackUrl !== undefined || v.drCallBackUrl !== undefined,
+			'Supply moCallBackUrl or drCallBackUrl. An empty string removes it.',
+		),
 	'numbers.list': z.strictObject({
 		country: z.string().length(2).optional(),
 		index: z.number().int().positive().optional(),
@@ -51,7 +55,7 @@ export const vonageEndpointInputSchemas = {
 		.strictObject({
 			country: z.string().min(1),
 			msisdn: z.string().min(1),
-			moHttpUrl: z.url().optional(),
+			moHttpUrl: z.union([z.url(), z.literal('')]).optional(),
 			app_id: z.string().min(1).optional(),
 			voiceCallbackType: z.string().min(1).optional(),
 			voiceCallbackValue: z.string().min(1).optional(),
@@ -59,7 +63,7 @@ export const vonageEndpointInputSchemas = {
 		.refine(
 			(v) =>
 				!!(
-					v.moHttpUrl ||
+					v.moHttpUrl !== undefined ||
 					v.app_id ||
 					v.voiceCallbackType ||
 					v.voiceCallbackValue
