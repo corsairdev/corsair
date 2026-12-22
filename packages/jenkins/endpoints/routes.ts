@@ -259,7 +259,7 @@ export const routes = {
 	'jobs.rename': {
 		path: '/job/{jobPath}/confirmRename',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Rename a job.',
 		fixed: {},
 		status: 302,
@@ -292,7 +292,7 @@ export const routes = {
 	'folders.create': {
 		path: '/createItem',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a top-level folder from Jenkins XML.',
 		fixed: {},
 		status: 200,
@@ -303,7 +303,7 @@ export const routes = {
 	'folders.createInFolder': {
 		path: '/job/{jobPath}/createItem',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a child folder under an existing folder.',
 		fixed: {},
 		status: 200,
@@ -325,7 +325,7 @@ export const routes = {
 	'folders.rename': {
 		path: '/job/{jobPath}/confirmRename',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Rename a folder.',
 		fixed: {},
 		status: 302,
@@ -347,7 +347,7 @@ export const routes = {
 	'folders.copy': {
 		path: '/createItem',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Copy an existing folder to a new top-level item.',
 		fixed: {},
 		status: 302,
@@ -500,7 +500,7 @@ export const routes = {
 		encoding: 'json',
 	},
 	'agents.disconnect': {
-		path: '/computer/{name}/disconnect',
+		path: '/computer/{name}/doDisconnect',
 		method: 'POST',
 		riskLevel: 'destructive',
 		description: 'Disconnect a Jenkins agent.',
@@ -524,7 +524,7 @@ export const routes = {
 	'views.create': {
 		path: '/createView',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a view from XML.',
 		fixed: {},
 		status: 200,
@@ -535,7 +535,7 @@ export const routes = {
 	'views.configure': {
 		path: '/view/{name}/config.xml',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Configure a view from XML.',
 		fixed: {},
 		status: 200,
@@ -554,10 +554,10 @@ export const routes = {
 		reply: 'redirect',
 		encoding: 'json',
 	},
-	'views.addJobToView': {
+	'views.addJob': {
 		path: '/view/{view}/addJobToView',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Add job to view.',
 		fixed: {},
 		status: 200,
@@ -565,10 +565,10 @@ export const routes = {
 		reply: 'empty',
 		encoding: 'json',
 	},
-	'views.removeJobFromView': {
+	'views.removeJob': {
 		path: '/view/{view}/removeJobFromView',
 		method: 'POST',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Remove job from view.',
 		fixed: {},
 		status: 200,
@@ -593,9 +593,9 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Install the plugins requested in the XML document.',
 		fixed: {},
-		status: 200,
+		status: 302,
 		form: false,
-		reply: 'json',
+		reply: 'redirect',
 		encoding: 'xml',
 	},
 	'controller.status': {

@@ -98,8 +98,8 @@ export const endpoints = {
 		create: operation('views.create'),
 		configure: operation('views.configure'),
 		remove: operation('views.remove'),
-		addJobToView: operation('views.addJobToView'),
-		removeJobFromView: operation('views.removeJobFromView'),
+		addJob: operation('views.addJob'),
+		removeJob: operation('views.removeJob'),
 	},
 	folders: {
 		create: operation('folders.create'),

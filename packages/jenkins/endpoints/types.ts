@@ -155,14 +155,8 @@ export const jenkinsEndpointInputSchemas = {
 		body: text.trim().min(1),
 	}),
 	'views.remove': z.strictObject({ name: text.min(1) }),
-	'views.addJobToView': z.strictObject({
-		view: text.min(1),
-		name: text.min(1),
-	}),
-	'views.removeJobFromView': z.strictObject({
-		view: text.min(1),
-		name: text.min(1),
-	}),
+	'views.addJob': z.strictObject({ view: text.min(1), name: text.min(1) }),
+	'views.removeJob': z.strictObject({ view: text.min(1), name: text.min(1) }),
 	'plugins.list': z.strictObject({}),
 	'plugins.install': z.strictObject({ body: text.trim().min(1) }),
 	'controller.status': z.strictObject({}),
@@ -215,7 +209,7 @@ export const jenkinsEndpointOutputSchemas = {
 	'builds.artifacts': z.looseObject({
 		artifacts: z.array(z.looseObject({ fileName: text, relativePath: text })),
 	}),
-	'builds.download': z.looseObject({ base64: text }),
+	'builds.download': z.looseObject({ base64: z.string() }),
 	'builds.console': text,
 	'queue.cancel': z.null(),
 	'agents.create': z.looseObject({ redirected: z.literal(true) }),
@@ -227,8 +221,8 @@ export const jenkinsEndpointOutputSchemas = {
 	'views.create': z.null(),
 	'views.configure': z.null(),
 	'views.remove': z.looseObject({ redirected: z.literal(true) }),
-	'views.addJobToView': z.null(),
-	'views.removeJobFromView': z.null(),
+	'views.addJob': z.null(),
+	'views.removeJob': z.null(),
 	'plugins.list': z.looseObject({
 		plugins: z.array(
 			z.looseObject({
@@ -239,10 +233,7 @@ export const jenkinsEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'plugins.install': z.looseObject({
-		status: text,
-		data: z.unknown().optional(),
-	}),
+	'plugins.install': z.looseObject({ redirected: z.literal(true) }),
 	'controller.status': z.looseObject({
 		quietingDown: flag,
 		numExecutors: num.nullish(),

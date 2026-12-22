@@ -117,7 +117,11 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	mock.mockResolvedValueOnce(
 		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
 	);
-	await expect(call(c.id, c.args)).rejects.toThrow();
+	if (c.reply === 'text' || c.reply === 'binary') {
+		expect(await call(c.id, c.args)).toEqual(
+			c.reply === 'text' ? '' : { base64: '' },
+		);
+	} else await expect(call(c.id, c.args)).rejects.toThrow();
 });
 it('resolves each field only in an implicit default scope', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };

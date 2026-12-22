@@ -209,7 +209,7 @@ export async function send(
 		}
 		if (format === 'text') {
 			const value = await read(response);
-			if (!value || /^\s*<(?:!doctype|html)/i.test(value)) return;
+			if (/^\s*<(?:!doctype|html)/i.test(value)) return;
 			return value
 				.replace(
 					/((?:password|token|api[_-]?key|secret|authorization)\s*[:=]\s*)[^\r\n]+/gi,
@@ -219,7 +219,7 @@ export async function send(
 		}
 		if (format === 'binary') {
 			const data = await readBytes(response);
-			if (data.byteLength === 0 || data.byteLength > 25 * 1024 * 1024) return;
+			if (data.byteLength > 25 * 1024 * 1024) return;
 			return { base64: Buffer.from(data).toString('base64') };
 		}
 

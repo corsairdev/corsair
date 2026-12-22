@@ -47,15 +47,15 @@ Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS un
 | `jobs.create` | destructive | Create a top-level job from Jenkins XML. |
 | `jobs.createInFolder` | destructive | Create a child job under an existing folder. |
 | `jobs.configure` | destructive | Replace the complete job configuration. |
-| `jobs.rename` | destructive | Rename a job. |
+| `jobs.rename` | write | Rename a job. |
 | `jobs.remove` | destructive | Delete a job and its contents. |
 | `jobs.copy` | destructive | Copy an existing job to a new top-level item. |
-| `folders.create` | destructive | Create a top-level folder from Jenkins XML. |
-| `folders.createInFolder` | destructive | Create a child folder under an existing folder. |
+| `folders.create` | write | Create a top-level folder from Jenkins XML. |
+| `folders.createInFolder` | write | Create a child folder under an existing folder. |
 | `folders.configure` | destructive | Replace the complete folder configuration. |
-| `folders.rename` | destructive | Rename a folder. |
+| `folders.rename` | write | Rename a folder. |
 | `folders.remove` | destructive | Delete a folder and its contents. |
-| `folders.copy` | destructive | Copy an existing folder to a new top-level item. |
+| `folders.copy` | write | Copy an existing folder to a new top-level item. |
 | `jobs.enable` | destructive | Enable scheduling for a job. |
 | `jobs.disable` | destructive | Disable scheduling for a job. |
 | `builds.rebuild` | destructive | Rebuild a job using its current default parameters. |
@@ -71,11 +71,11 @@ Paste the dashboard URL, including a context path such as /jenkins. Use HTTPS un
 | `agents.launch` | destructive | Launch a Jenkins agent. |
 | `agents.disconnect` | destructive | Disconnect a Jenkins agent. |
 | `agents.configure` | destructive | Replace node configuration XML. |
-| `views.create` | destructive | Create a view from XML. |
-| `views.configure` | destructive | Configure a view from XML. |
+| `views.create` | write | Create a view from XML. |
+| `views.configure` | write | Configure a view from XML. |
 | `views.remove` | destructive | Delete a view. |
-| `views.addJobToView` | destructive | Add job to view. |
-| `views.removeJobFromView` | destructive | Remove job from view. |
+| `views.addJob` | write | Add job to view. |
+| `views.removeJob` | write | Remove job from view. |
 | `plugins.list` | read | List installed plugins and versions. |
 | `plugins.install` | destructive | Install the plugins requested in the XML document. |
 | `controller.status` | read | Read the controller scheduling state. |
