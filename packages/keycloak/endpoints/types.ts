@@ -296,7 +296,7 @@ const requestRealmRepresentation = z.looseObject({
 	localizationTexts: jsonObject.optional(),
 	webAuthnPolicyRpEntityName: z.string().optional(),
 	webAuthnPolicySignatureAlgorithms: z.array(z.string()).optional(),
-	webAuthnPolicyRpId: z.union([z.string().min(1), z.number().int()]).optional(),
+	webAuthnPolicyRpId: z.string().optional(),
 	webAuthnPolicyAttestationConveyancePreference: z.string().optional(),
 	webAuthnPolicyAuthenticatorAttachment: z.string().optional(),
 	webAuthnPolicyRequireResidentKey: z.string().optional(),
@@ -308,9 +308,7 @@ const requestRealmRepresentation = z.looseObject({
 	webAuthnPolicyExtraOrigins: z.array(z.string()).optional(),
 	webAuthnPolicyPasswordlessRpEntityName: z.string().optional(),
 	webAuthnPolicyPasswordlessSignatureAlgorithms: z.array(z.string()).optional(),
-	webAuthnPolicyPasswordlessRpId: z
-		.union([z.string().min(1), z.number().int()])
-		.optional(),
+	webAuthnPolicyPasswordlessRpId: z.string().optional(),
 	webAuthnPolicyPasswordlessAttestationConveyancePreference: z
 		.string()
 		.optional(),
@@ -1503,7 +1501,9 @@ export const keycloakEndpointInputSchemas = {
 		realm: z.string().min(1),
 		session: z.string().min(1),
 	}),
-	'realms.create': z.strictObject({ body: jsonObject }),
+	'realms.create': z.strictObject({
+		body: requestRealmRepresentation.extend({ realm: z.string().min(1) }),
+	}),
 	'realms.update': z.strictObject({
 		realm: z.string().min(1),
 		body: requestRealmRepresentation,
@@ -3132,7 +3132,10 @@ export const keycloakEndpointOutputSchemas = {
 	'clients.updateProtocolMappersModels': z.null(),
 	'clients.removeProtocolMappersModels': z.null(),
 	'clients.getProtocolMappersProtocol': z.array(jsonObject),
-	'clients.createPushRevocation': responseGlobalRequestResult,
+	'clients.createPushRevocation': z.union([
+		responseGlobalRequestResult,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'clients.createRoles': z
 		.looseObject({
 			id: z.union([z.string().min(1), z.number().int()]).optional(),
@@ -3213,8 +3216,10 @@ export const keycloakEndpointOutputSchemas = {
 	'identityProviders.removeInstancesMappers': z.null(),
 	'identityProviders.getInstancesReloadKeys': z.boolean(),
 	'identityProviders.getProviders': jsonObject,
-	'identityProviders.createUploadCertificate':
+	'identityProviders.createUploadCertificate': z.union([
 		responseCertificateRepresentation,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'localization.listLocales': z.array(z.string()),
 	'localization.getLocale': jsonObject,
 	'localization.create': z.null(),
@@ -3222,7 +3227,10 @@ export const keycloakEndpointOutputSchemas = {
 	'localization.getTranslation': z.string(),
 	'localization.update': z.null(),
 	'localization.deleteTranslation': z.null(),
-	'sessions.logoutAll': responseGlobalRequestResult,
+	'sessions.logoutAll': z.union([
+		responseGlobalRequestResult,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'organizations.create': z
 		.looseObject({
 			id: z.union([z.string().min(1), z.number().int()]).optional(),
@@ -3266,8 +3274,14 @@ export const keycloakEndpointOutputSchemas = {
 	'organizations.removeMembers': z.null(),
 	'organizations.updateMembersMembershipType': z.null(),
 	'organizations.getMembersOrganizations': z.array(jsonObject),
-	'partialImport.create': jsonObject,
-	'pushRevocation.create': responseGlobalRequestResult,
+	'partialImport.create': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'pushRevocation.create': z.union([
+		responseGlobalRequestResult,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'roles.create': z
 		.looseObject({
 			id: z.union([z.string().min(1), z.number().int()]).optional(),
@@ -3336,12 +3350,15 @@ export const keycloakEndpointOutputSchemas = {
 		.array(jsonObject)
 		.nullable()
 		.nullable(),
-	'clients.createAuthzResourceServerPermission': z
-		.looseObject({
-			id: z.union([z.string().min(1), z.number().int()]).optional(),
-			name: z.string().optional(),
-		})
-		.nullable(),
+	'clients.createAuthzResourceServerPermission': z.union([
+		z
+			.looseObject({
+				id: z.union([z.string().min(1), z.number().int()]).optional(),
+				name: z.string().optional(),
+			})
+			.nullable(),
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'clients.createAuthzResourceServerPermissionEvaluate':
 		responsePolicyEvaluationResponse,
 	'clients.listAuthzResourceServerPermissionProviders': z.array(jsonObject),
@@ -3351,19 +3368,25 @@ export const keycloakEndpointOutputSchemas = {
 		.array(jsonObject)
 		.nullable()
 		.nullable(),
-	'clients.createAuthzResourceServerPolicy': z
-		.looseObject({
-			id: z.union([z.string().min(1), z.number().int()]).optional(),
-			name: z.string().optional(),
-		})
-		.nullable(),
+	'clients.createAuthzResourceServerPolicy': z.union([
+		z
+			.looseObject({
+				id: z.union([z.string().min(1), z.number().int()]).optional(),
+				name: z.string().optional(),
+			})
+			.nullable(),
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'clients.createAuthzResourceServerPolicyEvaluate':
 		responsePolicyEvaluationResponse,
 	'clients.listAuthzResourceServerPolicyProviders': z.array(jsonObject),
 	'clients.getAuthzResourceServerPolicySearch':
 		responseAbstractPolicyRepresentation.nullable().nullable(),
 	'clients.listAuthzResourceServerResource': z.array(jsonObject),
-	'clients.createAuthzResourceServerResource': responseResourceRepresentation,
+	'clients.createAuthzResourceServerResource': z.union([
+		responseResourceRepresentation,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'clients.getAuthzResourceServerResourceSearch': responseResourceRepresentation
 		.nullable()
 		.nullable(),
@@ -3377,12 +3400,15 @@ export const keycloakEndpointOutputSchemas = {
 	'clients.getAuthzResourceServerResourcePermissions': z.array(jsonObject),
 	'clients.listAuthzResourceServerResourceScopes': z.array(jsonObject),
 	'clients.listAuthzResourceServerScope': z.array(jsonObject),
-	'clients.createAuthzResourceServerScope': z
-		.looseObject({
-			id: z.union([z.string().min(1), z.number().int()]).optional(),
-			name: z.string().optional(),
-		})
-		.nullable(),
+	'clients.createAuthzResourceServerScope': z.union([
+		z
+			.looseObject({
+				id: z.union([z.string().min(1), z.number().int()]).optional(),
+				name: z.string().optional(),
+			})
+			.nullable(),
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'clients.getAuthzResourceServerScopeSearch': z
 		.array(jsonObject)
 		.nullable()

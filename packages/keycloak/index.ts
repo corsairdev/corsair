@@ -9,18 +9,20 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { server } from './client';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
 import { KeycloakSchema } from './schema';
 
 export const keycloakAuthConfig = {
+	oauth_2: {},
 	api_key: { account: ['client_id', 'realm', 'base_url'] },
 } as const satisfies PluginAuthConfig;
 
 export type KeycloakPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2'>;
 	key?: string;
 	clientId?: string;
 	realm?: string;
@@ -69,12 +71,29 @@ async function storedValue(
 export function keycloak<const T extends KeycloakPluginOptions>(
 	incoming: KeycloakPluginOptions & T = {} as KeycloakPluginOptions & T,
 ): KeycloakPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = {
+		...incoming,
+		authType: incoming.authType ?? ('api_key' as const),
+	};
+	const issuer =
+		options.authType === 'oauth_2' ? identityProvider(options) : undefined;
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
 		id: 'keycloak',
 		authConfig: keycloakAuthConfig,
+		...(issuer
+			? {
+					oauthConfig: {
+						providerName: 'keycloak',
+						authUrl: issuer.endpoint + '/auth',
+						tokenUrl: issuer.endpoint + '/token',
+						scopes: ['openid'],
+						tokenAuthMethod: 'body' as const,
+						pkce: true,
+					},
+				}
+			: {}),
 		schema: KeycloakSchema,
 		options,
 		hooks: options.hooks,
@@ -102,6 +121,28 @@ export function keycloak<const T extends KeycloakPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
+			if (issuer || ctx.authType === 'oauth_2') {
+				if (!issuer || ctx.authType !== 'oauth_2' || !ctx.keys)
+					throw new AuthMissingError('keycloak', 'oauth_2');
+				const access = await getOAuthAccessToken(ctx, {
+					plugin: 'keycloak',
+					tokenUrl: issuer.endpoint + '/token',
+					tokenAuthMethod: 'body',
+				});
+				const encode = (key: string) =>
+					JSON.stringify({
+						key,
+						oauth: true,
+						realm: issuer.realm,
+						baseUrl: issuer.baseUrl,
+					});
+				const context = ctx as typeof ctx & {
+					_refreshAuth?: () => Promise<string>;
+				};
+				const refresh = context._refreshAuth;
+				if (refresh) context._refreshAuth = async () => encode(await refresh());
+				return encode(access);
+			}
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key?.trim() : undefined);
@@ -125,5 +166,24 @@ export function keycloak<const T extends KeycloakPluginOptions>(
 			const scope = ctx.tenantId;
 			return JSON.stringify({ scope, key, clientId, realm, baseUrl });
 		},
+	};
+}
+function identityProvider(options: KeycloakPluginOptions) {
+	if (
+		!options.baseUrl ||
+		!options.realm ||
+		!/^[a-zA-Z0-9_.-]+$/.test(options.realm) ||
+		['.', '..'].includes(options.realm)
+	)
+		throw new Error('Keycloak OAuth requires a server URL and realm');
+	const baseUrl = server(options.baseUrl);
+	return {
+		baseUrl,
+		realm: options.realm,
+		endpoint:
+			baseUrl +
+			'/realms/' +
+			encodeURIComponent(options.realm) +
+			'/protocol/openid-connect',
 	};
 }

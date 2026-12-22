@@ -21,7 +21,7 @@ const app = createCorsair({
 const result = await app.keycloak.api.realms.list({"briefRepresentation": true});
 ```
 
-Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. The realm in an operation selects the resource. Pass the realm name and the internal client or user ID where the route calls for it. Use first and max on paginated lists. Logout operations require manage-users and terminate active access. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
+Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. The realm in an operation selects the resource. Pass the realm name and the internal client or user ID where the route calls for it. Use first and max on paginated lists. Logout operations require manage-users and terminate active access.  File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The JSON response limit is 32 MiB. For interactive sign-in use authType oauth_2 with the baseUrl and realm options for the registered confidential client. Enable Standard Flow and PKCE S256. Register the redirect URI and grant the signed-in user the required realm-management roles. Use one plugin configuration per issuer. See [client registration](https://www.keycloak.org/securing-apps/client-registration).
 
 [API reference](https://www.keycloak.org/docs-api/latest/rest-api/index.html)
 
@@ -29,7 +29,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | --- | --- | --- |
 | `realms.list` | read | Get accessible realms Returns a list of accessible realms. |
 | `realms.get` | read | Get the top-level representation of the realm It will not include nested information like User and Client representations. |
-| `authentication.listFlows` | read | Get authentication flows Returns a stream of authentication flows. |
+| `authentication.listFlows` | read | List authentication flows. |
 | `authentication.listFlowsExecutions` | read | Get authentication executions for a flow. |
 | `authentication.getFlows` | read | Get authentication flow for id. |
 | `clientScopes.list` | read | Get client scopes belonging to the realm Returns a list of client scopes belonging to the realm. |
@@ -52,8 +52,8 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `clients.listRolesComposites` | read | Get composites of the role. |
 | `clients.getRolesCompositesClients` | read | Get client-level roles for the client that are in the role's composite. |
 | `clients.listRolesCompositesRealm` | read | Get realm-level roles of the role's composite. |
-| `clients.listRolesGroups` | read | Returns a stream of groups that have the specified role name. |
-| `clients.listRolesUsers` | read | Returns a stream of users that have the specified role name. |
+| `clients.listRolesGroups` | read | List groups that have the specified role name. |
+| `clients.listRolesUsers` | read | List users that have the specified role name. |
 | `clients.getScopeMappingsClients` | read | Get the roles associated with a client's scope Returns roles for the client. |
 | `clients.listScopeMappingsClientsAvailable` | read | The available client-level roles Returns the roles for the client that can be associated with the client's scope. |
 | `clients.listScopeMappingsClientsComposite` | read | Get effective client roles Returns the roles for the client that are associated with the client's scope. |
@@ -67,7 +67,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `groups.list` | read | Get group hierarchy. |
 | `groups.get` | read | Get. |
 | `groups.listChildren` | read | Return a paginated list of subgroups that have a parent group corresponding to the group on the URL. |
-| `groups.listMembers` | read | Get users Returns a stream of users, filtered according to query parameters. |
+| `groups.listMembers` | read | List users, filtered according to query parameters. |
 | `groups.listRoleMappings` | read | Get role mappings. |
 | `groups.getRoleMappingsClients` | read | Get client-level role mappings for the user or group, and the app. |
 | `groups.listRoleMappingsClientsAvailable` | read | Get available client-level roles that can be mapped to the user or group. |
@@ -82,7 +82,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `organizations.listGroups` | read | Returns organization groups. |
 | `organizations.getGroupByPath` | read | Returns the organization group with the specified path. |
 | `organizations.getGroups` | read | Get organization group representation. |
-| `organizations.listGroupsChildren` | read | Returns a paginated stream of subgroups that belong to this organization group. |
+| `organizations.listGroupsChildren` | read | List subgroups that belong to this organization group. |
 | `organizations.listGroupsMembers` | read | Returns a paginated list of organization members that belong to this group. |
 | `organizations.listGroupsRoleMappings` | read | Get role mappings. |
 | `organizations.getGroupsRoleMappingsClients` | read | Get client-level role mappings for the user or group, and the app. |
@@ -96,7 +96,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `organizations.listMembers` | read | Returns a paginated list of organization members filtered according to the specified parameters. |
 | `organizations.listMembersCount` | read | Returns number of members in the organization. |
 | `organizations.getMembers` | read | Searches for auser with the given id. |
-| `organizations.listMembersGroups` | read | Searches for auser with the given id. |
+| `organizations.listMembersGroups` | read | List the groups an organization member belongs to. |
 | `roles.list` | read | Get all roles for the realm or client. |
 | `rolesById.get` | read | Get a specific role's representation. |
 | `rolesById.listComposites` | read | Get role's children Returns a set of role's children provided the role is a composite. |
@@ -106,9 +106,9 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `roles.listComposites` | read | Get composites of the role. |
 | `roles.getCompositesClients` | read | Get client-level roles for the client that are in the role's composite. |
 | `roles.listCompositesRealm` | read | Get realm-level roles of the role's composite. |
-| `roles.listGroups` | read | Returns a stream of groups that have the specified role name. |
-| `roles.listUsers` | read | Returns a stream of users that have the specified role name. |
-| `users.list` | read | Returns a stream of users. |
+| `roles.listGroups` | read | List groups that have the specified role name. |
+| `roles.listUsers` | read | List users that have the specified role name. |
+| `users.list` | read | List users. |
 | `users.listCount` | read | It can be called in three different ways. |
 | `users.get` | read | Get representation of the user. |
 | `users.listGroups` | read | List groups. |
@@ -130,8 +130,8 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `attackDetection.clearAllFailures` | destructive | Clear any user login failures for all users This can release temporary disabled users. |
 | `attackDetection.getFailures` | read | Get status of a username in brute force detection. |
 | `attackDetection.clearFailures` | destructive | Clear any user login failures for the user This can release temporary disabled user. |
-| `authentication.listAuthenticatorProviders` | read | Get authenticator providers Returns a stream of authenticator providers. |
-| `authentication.listClientAuthenticatorProviders` | read | Get client authenticator providers Returns a stream of client authenticator providers. |
+| `authentication.listAuthenticatorProviders` | read | List authenticator providers. |
+| `authentication.listClientAuthenticatorProviders` | read | List client authenticator providers. |
 | `authentication.getConfigDescription` | read | Get authenticator provider's configuration description. |
 | `authentication.getConfig` | read | Get authenticator configuration. |
 | `authentication.updateConfig` | destructive | Update authenticator configuration. |
@@ -149,11 +149,11 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `authentication.createFlowsExecutionsFlow` | destructive | Add new flow with new execution to existing flow. |
 | `authentication.updateFlows` | destructive | Update an authentication flow. |
 | `authentication.removeFlows` | destructive | Delete an authentication flow. |
-| `authentication.listFormActionProviders` | read | Get form action providers Returns a stream of form action providers. |
-| `authentication.listFormProviders` | read | Get form providers Returns a stream of form providers. |
+| `authentication.listFormActionProviders` | read | List form action providers. |
+| `authentication.listFormProviders` | read | List form providers. |
 | `authentication.getPerClientConfigDescription` | read | Get configuration descriptions for all clients. |
 | `authentication.createRegisterRequiredAction` | destructive | Register a new required actions. |
-| `authentication.listRequiredActions` | read | Get required actions Returns a stream of required actions. |
+| `authentication.listRequiredActions` | read | List required actions. |
 | `authentication.getRequiredActions` | read | Get required action for alias. |
 | `authentication.updateRequiredActions` | destructive | Update required action. |
 | `authentication.removeRequiredActions` | destructive | Delete required action. |
@@ -163,7 +163,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `authentication.getRequiredActionsConfigDescription` | read | Get RequiredAction provider configuration description. |
 | `authentication.createRequiredActionsLowerPriority` | destructive | Lower required action's priority. |
 | `authentication.createRequiredActionsRaisePriority` | destructive | Raise required action's priority. |
-| `authentication.listUnregisteredRequiredActions` | read | Get unregistered required actions Returns a stream of unregistered required actions. |
+| `authentication.listUnregisteredRequiredActions` | read | List unregistered required actions. |
 | `clients.convertDescription` | read | Base path for importing clients under this realm. |
 | `clientPolicies.getPolicies` | read | Get client policies policies. |
 | `clientPolicies.updatePolicies` | destructive | Update client policies policies. |
@@ -272,7 +272,7 @@ Use HTTPS or loopback HTTP. The authentication realm controls the token issuer. 
 | `identityProviders.createUploadCertificate` | destructive | Uploads a certificate, prepares the jwks or public key associated, and returns the certificate representation. |
 | `localization.listLocales` | read | Get localization. |
 | `localization.getLocale` | read | Get localization. |
-| `localization.create` | write | Import localization from uploaded JSON file. |
+| `localization.create` | destructive | Import localization from uploaded JSON file. |
 | `localization.deleteLocale` | destructive | Remove localization. |
 | `localization.getTranslation` | read | Get localization. |
 | `localization.update` | write | Update localization. |

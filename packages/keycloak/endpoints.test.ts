@@ -323,7 +323,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=' + key,
+		link: 'https://example.org/file?X-Amz-Signature=customer-text',
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -392,4 +392,156 @@ it.each([
 	grant();
 	mock.mockResolvedValueOnce(new Response(null, { status: 204 }));
 	expect(await call(id, c.args)).toBeNull();
+});
+it('preserves ordinary localization query values without exposing invitation links', async () => {
+	const c = cases.find((x) => x.id === 'localization.getLocale')!;
+	grant();
+	mock.mockResolvedValueOnce(
+		Response.json({
+			help: 'https://help.example/search?key=login',
+			inviteLink: key,
+		}),
+	);
+	expect(await call(c.id, c.args)).toEqual({
+		help: 'https://help.example/search?key=login',
+	});
+});
+
+it('keeps a provider error code and status without echoing its message', async () => {
+	const c = cases[0]!;
+	grant();
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'INVALID_ARGUMENT', message: key }, { status: 400 }),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(error).toMatchObject({ status: 400, code: 'INVALID_ARGUMENT' });
+	expect(String(error)).not.toContain(key);
+	expect(String(error)).not.toContain('Check the outcome');
+});
+it('recognizes sign-in errors sent inside successful HTTP responses', async () => {
+	const c = cases[0]!;
+	grant();
+	mock.mockResolvedValueOnce(
+		Response.json({
+			ok: false,
+			error: { code: 'invalid_token', message: key },
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toMatchObject({
+		status: 401,
+		code: 'invalid_token',
+	});
+});
+
+it('preserves customer text and only masks the password in named callback URLs', async () => {
+	const c = cases[0]!;
+	const message =
+		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
+	const fields = {
+		description: message,
+		link: 'https://example.org/?code=abc',
+		webhookUrl: 'https://name:pass@example.org/hook',
+	};
+	const data = Array.isArray(c.response)
+		? [fields]
+		: { ...(c.response as object), ...fields };
+	grant();
+	mock.mockResolvedValueOnce(reply({ ...c, response: data }));
+	const result = await call(c.id, c.args);
+	const item = (Array.isArray(result) ? result[0] : result) as Record<
+		string,
+		unknown
+	>;
+	expect(item).toMatchObject({
+		...fields,
+		webhookUrl: 'https://name:***@example.org/hook',
+	});
+
+	const save = cases.find((x) => x.id === 'realms.create')!;
+	const body = { ...(save.args.body as object), displayName: item.description };
+	grant();
+	mock.mockResolvedValueOnce(reply(save));
+	await call(save.id, { ...save.args, body });
+	const payload = String(mock.mock.calls.at(-1)![1]?.body);
+	expect(
+		save.form ? new URLSearchParams(payload).get('displayName') : payload,
+	).toContain(message);
+});
+
+it('names an invalid input without echoing its contents', async () => {
+	const c = cases.find((x) => x.id === 'realms.get')!;
+	const error = await call(c.id, {
+		...c.args,
+		realm: { sensitive: key },
+	}).catch((e: unknown) => e);
+	expect(String(error)).toContain('realm');
+	expect(String(error)).not.toContain(key);
+});
+
+it('binds interactive authorization and refresh to the configured realm', async () => {
+	const { db, cleanup } = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db, 'keycloak');
+		const oauth = keycloak({
+			authType: 'oauth_2',
+			baseUrl: 'https://login.example/auth',
+			realm: 'admin',
+		});
+		expect(oauth.oauthConfig?.authUrl).toBe(
+			'https://login.example/auth/realms/admin/protocol/openid-connect/auth',
+		);
+		const app = createCorsair({
+			plugins: [oauth],
+			database: db,
+			kek: randomBytes(32).toString('base64'),
+		});
+		await app.keys.keycloak.issue_new_dek();
+		await app.keys.keycloak.set_client_id('admin-client');
+		await app.keys.keycloak.set_client_secret(randomBytes(32).toString('hex'));
+		await app.keycloak.keys.issue_new_dek();
+		await app.keycloak.keys.set_access_token(key);
+		await app.keycloak.keys.set_refresh_token(randomBytes(24).toString('hex'));
+		mock
+			.mockResolvedValueOnce(new Response(null, { status: 401 }))
+			.mockResolvedValueOnce(
+				Response.json({
+					access_token: access,
+					expires_in: 3600,
+					refresh_token: randomBytes(24).toString('hex'),
+				}),
+			)
+			.mockResolvedValueOnce(Response.json([]));
+		expect(await app.keycloak.api.realms.list({})).toEqual([]);
+		expect(String(mock.mock.calls[1]![0])).toBe(
+			'https://login.example/auth/realms/admin/protocol/openid-connect/token',
+		);
+		expect(
+			new Headers(mock.mock.calls[2]![1]?.headers).get('Authorization'),
+		).toBe('Bearer ' + access);
+	} finally {
+		cleanup();
+	}
+});
+
+it('allows the realm to use its host as the default WebAuthn RP ID', () => {
+	const input = {
+		realm: 'demo',
+		body: { webAuthnPolicyRpId: '', webAuthnPolicyPasswordlessRpId: '' },
+	};
+	expect(endpointSchemas['realms.update'].input.parse(input)).toEqual(input);
+});
+
+it('rejects a missing collection envelope', async () => {
+	const c = cases.find((v) => v.id === 'realms.list')!;
+	grant();
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+it('warns before retrying a disconnected write', async () => {
+	const c = cases.find((v) => v.risk === 'destructive')!;
+	grant();
+	mock.mockRejectedValueOnce(new Error('Socket disconnected'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
 });
