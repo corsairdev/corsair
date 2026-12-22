@@ -82,7 +82,7 @@ export async function send(
 		const value = fields[name];
 		if (
 			name === 'subdomain' &&
-			value === undefined &&
+			(value === undefined || value === '') &&
 			id.startsWith('dns.') &&
 			id.endsWith('ByNameType')
 		)
@@ -159,7 +159,29 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		const decoded: unknown = JSON.parse(text);
+		const safe = scrub(decoded);
+		if (
+			id === 'webhook.create' &&
+			decoded &&
+			safe &&
+			typeof decoded === 'object' &&
+			typeof safe === 'object' &&
+			'endpoint' in decoded &&
+			'endpoint' in safe
+		) {
+			const endpoint = decoded.endpoint;
+			if (
+				endpoint &&
+				typeof endpoint === 'object' &&
+				'secret' in endpoint &&
+				typeof endpoint.secret === 'string' &&
+				safe.endpoint &&
+				typeof safe.endpoint === 'object'
+			)
+				Object.assign(safe.endpoint, { secret: endpoint.secret });
+		}
+		return safe;
 	} catch {
 		return undefined;
 	}

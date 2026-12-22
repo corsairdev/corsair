@@ -2,7 +2,7 @@
 
 Manage Porkbun domains, DNS, hosting, mail, marketplace listings, Cloudflare connections, agent registrations and signed events.
 
-Create an API key pair in Account → API Access. Enter the matching secret key and enable API access on each domain. Connect lists your domains. Use the start parameter to move through results. DNS changes and purchases require approval. Store a separate webhook signing secret as webhook_signature. The receiver checks the timestamp and HMAC-SHA256 signature. Deduplicate events by ID.
+Create an API key pair in Account → API Access. Enter the matching secret key and enable API access on each domain. Connect lists your domains. Use the start parameter to move through results. Use strict permissions to require approval for DNS changes and purchases. Store a separate webhook signing secret as webhook_signature. The receiver checks the timestamp and HMAC-SHA256 signature. Deduplicate events by ID.
 
 Install with `pnpm add corsair @corsair-dev/porkbun zod`.
 

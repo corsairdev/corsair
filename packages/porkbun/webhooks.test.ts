@@ -14,7 +14,12 @@ it.each(Object.entries(events))(
 		const rawBody = JSON.stringify({
 			event,
 			id: '018f9c2a-7b3e-7c41-9b8a-2f1e6d4c5a90',
-			data: { password: 'hidden' },
+			data: {
+				id: 42,
+				domain: 'example.org',
+				content: 'hidden',
+				password: 'hidden',
+			},
 		});
 		const ts = String(Math.floor(Date.now() / 1000));
 		const headers = {
@@ -58,6 +63,10 @@ it.each(Object.entries(events))(
 			rawBody,
 		);
 		expect(before).toHaveBeenCalledTimes(1);
+		expect(before.mock.calls[0]?.[1]?.payload.data).toEqual({
+			id: 42,
+			domain: 'example.org',
+		});
 		expect(after).toHaveBeenCalledTimes(1);
 		expect(JSON.stringify(before.mock.calls[0]?.[1]?.payload)).not.toContain(
 			'hidden',

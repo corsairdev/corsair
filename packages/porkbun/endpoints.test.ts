@@ -7,6 +7,7 @@ import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta, endpointSchemas } from './endpoints';
 import { routes } from './endpoints/routes';
+import { errorHandlers } from './error-handlers';
 import { porkbun } from './index';
 
 type Id = keyof typeof endpointMeta;
@@ -234,7 +235,7 @@ it.each(examples)(
 );
 
 it('uses the root-domain endpoint when no subdomain is supplied', async () => {
-	const c = cases.find((c) => c.id === 'dns.dnsRetrieveByNameType')!;
+	const c = cases.find((c) => c.id === 'dns.listByNameType')!;
 	mock.mockResolvedValueOnce(Response.json(c.response));
 	await call(c.id, { domain: 'example.com', type: 'A' });
 	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
@@ -242,7 +243,43 @@ it('uses the root-domain endpoint when no subdomain is supplied', async () => {
 	);
 });
 it('accepts a top-up amount without switching automatic payments on', () => {
-	const input = endpointSchemas['account.setAutoTopup'].input;
+	const input = endpointSchemas['account.setAutoTopUp'].input;
 	expect(input.safeParse({ body: { amount: 1000 } }).success).toBe(true);
 	expect(input.safeParse({ body: {} }).success).toBe(false);
+});
+
+it('returns a signing secret only for the new subscription', async () => {
+	const data = {
+		status: 'SUCCESS',
+		endpoint: { id: 1, secret: key, url: 'https://example.org/hooks' },
+	};
+	for (const op of ['webhook.create', 'webhook.get'] as const) {
+		const item = cases.find((x) => x.id === op)!;
+		mock.mockResolvedValueOnce(Response.json(data));
+		const result = await call(item.id, item.args);
+		if (op === 'webhook.create') expect(result).toMatchObject(data);
+		else expect(JSON.stringify(result)).not.toContain(key);
+	}
+});
+
+it('limits short POST throttling retries to lookups', async () => {
+	const problem = (url: string) =>
+		new ApiError(
+			{ method: 'POST', url },
+			{
+				url,
+				status: 429,
+				statusText: 'Too many requests',
+				body: undefined,
+				ok: false,
+			},
+			'Throttled',
+			{ retryAfter: 200 },
+		);
+	expect(
+		await errorHandlers.RATE_LIMIT.handler(problem('domain.check')),
+	).toMatchObject({ maxRetries: 3 });
+	expect(
+		await errorHandlers.RATE_LIMIT.handler(problem('domain.register')),
+	).toMatchObject({ maxRetries: 0 });
 });

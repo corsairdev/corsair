@@ -1,135 +1,107 @@
 // https://porkbun.com/api/json/v3/spec
 export const routes = {
-	'ping.ping': {
-		method: 'POST',
-		path: '/ping',
-		description: 'Test credentials and get caller IP.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'ping.pingGet': {
+	'account.ping': {
 		method: 'GET',
 		path: '/ping',
 		description: 'Test credentials and get caller IP.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ip.ipPost': {
-		method: 'POST',
-		path: '/ip',
-		description: 'Get caller IP address.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'ip.getIp': {
+	'account.getIp': {
 		method: 'GET',
 		path: '/ip',
 		description: 'Get caller IP address.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'pricing.getPricing': {
-		method: 'POST',
-		path: '/pricing/get',
-		description: 'Retrieve domain pricing (public).',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'pricing.getPricingGet': {
+	'pricing.get': {
 		method: 'GET',
 		path: '/pricing/get',
 		description: 'Retrieve domain pricing (public).',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.domainCheckDomainBulk': {
+	'domain.checkBulk': {
 		method: 'POST',
 		path: '/domain/checkDomain',
 		description: 'Check several domains at once.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.domainCheckDomain': {
+	'domain.check': {
 		method: 'POST',
 		path: '/domain/checkDomain/{domain}',
 		description: 'Check domain availability.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.domainCreate': {
+	'domain.register': {
 		method: 'POST',
 		path: '/domain/create/{domain}',
 		description: 'Register a domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainRenew': {
+	'domain.renew': {
 		method: 'POST',
 		path: '/domain/renew/{domain}',
 		description: 'Renew a domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.transferDomain': {
+	'domain.transfer': {
 		method: 'POST',
 		path: '/domain/transfer/{domain}',
 		description: 'Initiate a domain transfer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainGetTransferSetup': {
+	'domain.getTransferSetup': {
 		method: 'GET',
 		path: '/domain/getTransferSetup/{domain}',
 		description: 'State of an in-flight inbound transfer.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.domainPrepareTransfer': {
+	'domain.prepareTransfer': {
 		method: 'POST',
 		path: '/domain/prepareTransfer/{domain}',
 		description: 'Create the DNS zone for a held transfer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainStartTransfer': {
+	'domain.startTransfer': {
 		method: 'POST',
 		path: '/domain/startTransfer/{domain}',
 		description: 'Release a held transfer to the registry.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainCancelTransfer': {
+	'domain.cancelTransfer': {
 		method: 'POST',
 		path: '/domain/cancelTransfer/{domain}',
 		description: 'Cancel an inbound transfer and refund it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainUpdateTransferAuthCode': {
+	'domain.updateTransferCode': {
 		method: 'POST',
 		path: '/domain/updateTransferAuthCode/{domain}',
 		description: 'Replace the auth code on a stuck transfer.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.getTransferGet': {
+	'domain.getTransfer': {
 		method: 'GET',
 		path: '/domain/getTransfer/{domain}',
 		description: 'Get transfer status.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.listTransfersGet': {
+	'domain.listTransfers': {
 		method: 'GET',
 		path: '/domain/listTransfers',
 		description: 'List active transfers.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'domain.listDomains': {
-		method: 'POST',
-		path: '/domain/listAll',
-		description: 'List all domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -140,455 +112,385 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.getDomain': {
+	'domain.get': {
 		method: 'GET',
 		path: '/domain/get/{domain}',
 		description: 'Get a single domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.domainUpdateAutoRenew': {
+	'domain.updateAutoRenew': {
 		method: 'POST',
 		path: '/domain/updateAutoRenew/{domain}',
 		description: 'Update auto-renew setting.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainGetNs': {
-		method: 'POST',
-		path: '/domain/getNs/{domain}',
-		description: 'Get nameservers.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'domain.getDomainNs': {
+	'domain.getNameservers': {
 		method: 'GET',
 		path: '/domain/getNs/{domain}',
 		description: 'Get nameservers.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.domainUpdateNs': {
+	'domain.updateNameservers': {
 		method: 'POST',
 		path: '/domain/updateNs/{domain}',
 		description: 'Update nameservers.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainGetGlue': {
-		method: 'POST',
-		path: '/domain/getGlue/{domain}',
-		description: 'Get glue records.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'domain.getDomainGlue': {
+	'domain.getGlue': {
 		method: 'GET',
 		path: '/domain/getGlue/{domain}',
 		description: 'Get glue records.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.domainCreateGlue': {
+	'domain.createGlue': {
 		method: 'POST',
 		path: '/domain/createGlue/{domain}/{subdomain}',
 		description: 'Create glue record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainUpdateGlue': {
+	'domain.updateGlue': {
 		method: 'POST',
 		path: '/domain/updateGlue/{domain}/{subdomain}',
 		description: 'Update glue record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainDeleteGlue': {
+	'domain.deleteGlue': {
 		method: 'POST',
 		path: '/domain/deleteGlue/{domain}/{subdomain}',
 		description: 'Delete glue record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainGetUrlForwarding': {
-		method: 'POST',
-		path: '/domain/getUrlForwarding/{domain}',
-		description: 'List URL forwards.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'domain.getDomainUrlForwarding': {
+	'domain.getForwarding': {
 		method: 'GET',
 		path: '/domain/getUrlForwarding/{domain}',
 		description: 'List URL forwards.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.domainAddUrlForward': {
+	'domain.addForwarding': {
 		method: 'POST',
 		path: '/domain/addUrlForward/{domain}',
 		description: 'Add URL forward.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainDeleteUrlForward': {
+	'domain.deleteForwarding': {
 		method: 'POST',
 		path: '/domain/deleteUrlForward/{domain}/{id}',
 		description: 'Delete URL forward.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainGetContacts': {
+	'domain.getContacts': {
 		method: 'GET',
 		path: '/domain/getContacts/{domain}',
 		description: 'Get domain contacts.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domain.domainUpdateContacts': {
+	'domain.updateContacts': {
 		method: 'POST',
 		path: '/domain/updateContacts/{domain}',
 		description: 'Update domain contacts.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dnsRetrieve': {
-		method: 'POST',
-		path: '/dns/retrieve/{domain}',
-		description: 'Retrieve all DNS records.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'dns.getDnsRecords': {
+	'dns.listRecords': {
 		method: 'GET',
 		path: '/dns/retrieve/{domain}',
 		description: 'Retrieve all DNS records.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dnsRetrieveById': {
-		method: 'POST',
-		path: '/dns/retrieve/{domain}/{id}',
-		description: 'Retrieve DNS record by ID.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'dns.getDnsRecordById': {
+	'dns.getRecord': {
 		method: 'GET',
 		path: '/dns/retrieve/{domain}/{id}',
 		description: 'Retrieve DNS record by ID.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dnsRetrieveByNameType': {
-		method: 'POST',
-		path: '/dns/retrieveByNameType/{domain}/{type}/{subdomain}',
-		description: 'Retrieve DNS records by name and type.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'dns.getDnsRecordsByNameType': {
+	'dns.listByNameType': {
 		method: 'GET',
 		path: '/dns/retrieveByNameType/{domain}/{type}/{subdomain}',
 		description: 'Retrieve DNS records by name and type.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dnsCreate': {
+	'dns.createRecord': {
 		method: 'POST',
 		path: '/dns/create/{domain}',
 		description: 'Create DNS record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dnsEdit': {
+	'dns.updateRecord': {
 		method: 'POST',
 		path: '/dns/edit/{domain}/{id}',
 		description: 'Edit DNS record by ID.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dnsEditByNameType': {
+	'dns.updateByNameType': {
 		method: 'POST',
 		path: '/dns/editByNameType/{domain}/{type}/{subdomain}',
 		description: 'Edit DNS records by name and type.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dnsDelete': {
+	'dns.deleteRecord': {
 		method: 'POST',
 		path: '/dns/delete/{domain}/{id}',
 		description: 'Delete DNS record by ID.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dnsDeleteByNameType': {
+	'dns.deleteByNameType': {
 		method: 'POST',
 		path: '/dns/deleteByNameType/{domain}/{type}/{subdomain}',
 		description: 'Delete DNS records by name and type.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'closeout.closeoutSearch': {
+	'closeout.search': {
 		method: 'GET',
 		path: '/closeout/search',
 		description: 'Search expired-domain closeouts.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'closeout.closeoutGet': {
+	'closeout.get': {
 		method: 'GET',
 		path: '/closeout/get/{domain}',
 		description: 'One closeout, with the binding total.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'closeout.closeoutBuy': {
+	'closeout.buy': {
 		method: 'POST',
 		path: '/closeout/buy/{domain}',
 		description: 'Buy a closeout outright.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'aftermarket.aftermarketSearch': {
+	'aftermarket.search': {
 		method: 'GET',
 		path: '/aftermarket/search',
 		description: 'Search domains for sale on the aftermarket.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dnsPreflight': {
+	'dns.preflight': {
 		method: 'GET',
 		path: '/dns/preflight/{domain}',
 		description: 'Check whether a change will break the domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dnsHistory': {
+	'dns.getHistory': {
 		method: 'GET',
 		path: '/dns/history/{domain}',
 		description: 'List restore points for a zone.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dnsDiff': {
+	'dns.compareSnapshots': {
 		method: 'GET',
 		path: '/dns/diff/{domain}/{snapshotId}',
 		description: 'Compare a restore point with the live zone.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dnsRestore': {
+	'dns.restore': {
 		method: 'POST',
 		path: '/dns/restore/{domain}',
 		description: 'Restore a zone to a previous state.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dnsImport': {
+	'dns.importRecords': {
 		method: 'POST',
 		path: '/dns/import/{domain}',
 		description: 'Bulk-create DNS records (transfer restore).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dnsGetDnssecRecords': {
-		method: 'POST',
-		path: '/dns/getDnssecRecords/{domain}',
-		description: 'Get DNSSEC records.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'dns.getDnssecRecords': {
+	'dns.listDnssecRecords': {
 		method: 'GET',
 		path: '/dns/getDnssecRecords/{domain}',
 		description: 'Get DNSSEC records.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'dns.dnsCreateDnssecRecord': {
+	'dns.createDnssecRecord': {
 		method: 'POST',
 		path: '/dns/createDnssecRecord/{domain}',
 		description: 'Create DNSSEC record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'dns.dnsDeleteDnssecRecord': {
+	'dns.deleteDnssecRecord': {
 		method: 'POST',
 		path: '/dns/deleteDnssecRecord/{domain}/{keytag}',
 		description: 'Delete DNSSEC record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingPlans': {
+	'hosting.listPlans': {
 		method: 'GET',
 		path: '/hosting/plans',
 		description: 'List the hosting plans you can buy.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingCreate': {
+	'hosting.create': {
 		method: 'POST',
 		path: '/hosting/create/{domain}',
 		description: 'Buy a hosting plan (static, WordPress or paid Link in Bio).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGet': {
+	'hosting.get': {
 		method: 'GET',
 		path: '/hosting/get/{domain}',
 		description: 'Get the hosting on a domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingDeploy': {
+	'hosting.deploy': {
 		method: 'POST',
 		path: '/hosting/deploy/{domain}',
 		description: 'Upload site files (static hosting only).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingFiles': {
+	'hosting.listFiles': {
 		method: 'GET',
 		path: '/hosting/files/{domain}',
 		description: 'List site files (static hosting only).',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGetFile': {
+	'hosting.getFile': {
 		method: 'POST',
 		path: '/hosting/getFile/{domain}',
 		description: 'Read files from a static site.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteFile': {
+	'hosting.deleteFile': {
 		method: 'POST',
 		path: '/hosting/deleteFile/{domain}',
 		description: 'Delete a site file (static hosting only).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDelete': {
+	'hosting.delete': {
 		method: 'POST',
 		path: '/hosting/delete/{domain}',
 		description: 'Cancel a hosting plan.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'email.emailGetForwards': {
-		method: 'POST',
-		path: '/email/getForwards/{domain}',
-		description: 'List email forwards.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'email.getEmailForwards': {
+	'email.listForwards': {
 		method: 'GET',
 		path: '/email/getForwards/{domain}',
 		description: 'List email forwards.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'email.emailAddForward': {
+	'email.addForward': {
 		method: 'POST',
 		path: '/email/addForward/{domain}',
 		description: 'Add an email forward.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'email.emailDeleteForward': {
+	'email.deleteForward': {
 		method: 'POST',
 		path: '/email/deleteForward/{domain}',
 		description: 'Delete an email forward.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'email.emailGetMailboxes': {
-		method: 'POST',
-		path: '/email/getMailboxes/{domain}',
-		description: 'List mailboxes.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'email.getEmailMailboxes': {
+	'email.listMailboxes': {
 		method: 'GET',
 		path: '/email/getMailboxes/{domain}',
 		description: 'List mailboxes.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'email.emailSetupMailbox': {
+	'email.setUpMailbox': {
 		method: 'POST',
 		path: '/email/setupMailbox/{domain}',
 		description: 'Set up a waiting mailbox.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'email.emailCreateMailbox': {
+	'email.createMailbox': {
 		method: 'POST',
 		path: '/email/createMailbox/{domain}',
 		description: 'Buy and set up a mailbox.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'email.emailRenewMailbox': {
+	'email.renewMailbox': {
 		method: 'POST',
 		path: '/email/renewMailbox/{domain}',
 		description: 'Renew a mailbox for a year.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'email.emailSetPassword': {
+	'email.setPassword': {
 		method: 'POST',
 		path: '/email/setPassword',
 		description: 'Set email hosting password.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'marketplace.listMarketplaceListingsGet': {
+	'marketplace.list': {
 		method: 'GET',
 		path: '/marketplace/getAll',
 		description: 'List marketplace domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'marketplace.listMarketplaceListings': {
-		method: 'POST',
-		path: '/marketplace/getAll',
-		description: 'List marketplace domains.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'account.getAutoTopup': {
+	'account.getAutoTopUp': {
 		method: 'GET',
 		path: '/account/autoTopup',
 		description: 'Read auto top-up settings.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'account.setAutoTopup': {
+	'account.setAutoTopUp': {
 		method: 'POST',
 		path: '/account/autoTopup',
 		description: 'Configure auto top-up.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'account.topupAccountCredit': {
+	'account.topUp': {
 		method: 'POST',
 		path: '/account/topup',
 		description: 'Top up account credit now.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'account.createAccountInvite': {
+	'account.invite': {
 		method: 'POST',
 		path: '/account/invite',
 		description: 'Create an account registration invite.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'account.getAccountInviteStatus': {
+	'account.getInviteStatus': {
 		method: 'GET',
 		path: '/account/inviteStatus',
 		description: 'Check account invite status.',
@@ -623,196 +525,196 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'account.topupCrypto': {
+	'account.fundWithCrypto': {
 		method: 'POST',
 		path: '/account/topupCrypto',
 		description: 'Top up credit with USDC (x402).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'account.topupCryptoStatus': {
+	'account.getCryptoPaymentStatus': {
 		method: 'GET',
 		path: '/account/topupCryptoStatus/{checkoutId}',
 		description: 'Status of a USDC top-up.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'webhook.webhookEventTypes': {
+	'webhook.listEventTypes': {
 		method: 'GET',
 		path: '/webhook/eventTypes',
 		description: 'List subscribable event types.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'webhook.webhookList': {
+	'webhook.list': {
 		method: 'GET',
 		path: '/webhook/list',
 		description: 'List webhook endpoints.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'webhook.webhookGet': {
+	'webhook.get': {
 		method: 'GET',
 		path: '/webhook/get/{id}',
 		description: 'Get a webhook endpoint.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'webhook.webhookCreate': {
+	'webhook.create': {
 		method: 'POST',
 		path: '/webhook/create',
 		description: 'Create a webhook endpoint.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'webhook.webhookUpdate': {
+	'webhook.update': {
 		method: 'POST',
 		path: '/webhook/update',
 		description: 'Update a webhook endpoint.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'webhook.webhookTest': {
+	'webhook.sendTest': {
 		method: 'POST',
 		path: '/webhook/test',
 		description: 'Send a test event.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'webhook.webhookDelete': {
+	'webhook.delete': {
 		method: 'POST',
 		path: '/webhook/delete',
 		description: 'Delete a webhook endpoint.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'webhook.webhookDeliveries': {
+	'webhook.listDeliveries': {
 		method: 'GET',
 		path: '/webhook/deliveries',
 		description: 'List webhook deliveries.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'webhook.webhookDelivery': {
+	'webhook.getDelivery': {
 		method: 'GET',
 		path: '/webhook/delivery/{id}',
 		description: 'Get a webhook delivery.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'webhook.webhookResend': {
+	'webhook.resend': {
 		method: 'POST',
 		path: '/webhook/resend',
 		description: 'Resend a delivery.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domain.domainGetRegistrationRequirements': {
+	'domain.getRegistrationRequirements': {
 		method: 'GET',
 		path: '/domain/getRegistrationRequirements/{tld}',
 		description: 'Get TLD registration requirements (JSON Schema).',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingMakeDir': {
+	'hosting.createDirectory': {
 		method: 'POST',
 		path: '/hosting/makeDir/{domain}',
 		description: 'Create a directory (static hosting only).',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'hosting.hostingWpUploadMedia': {
+	'hosting.uploadWordPressMedia': {
 		method: 'POST',
 		path: '/hosting/wpUploadMedia/{domain}',
 		description: "Add an image or file to a WordPress site's media library.",
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'hosting.hostingDeleteWpCredentials': {
+	'hosting.deleteWordPressCredentials': {
 		method: 'POST',
 		path: '/hosting/deleteWpCredentials/{domain}',
 		description: 'Revoke WordPress application passwords (WordPress only).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cloudflare.cloudflareGetConnection': {
+	'cloudflare.getConnection': {
 		method: 'GET',
 		path: '/cloudflare/getConnection',
 		description: 'Check the Cloudflare account connection (poll target).',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cloudflare.cloudflareInventory': {
+	'cloudflare.getInventory': {
 		method: 'GET',
 		path: '/cloudflare/inventory',
 		description: 'List every domain with its Cloudflare eligibility.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cloudflare.cloudflareConnect': {
+	'cloudflare.connect': {
 		method: 'POST',
 		path: '/cloudflare/connect',
 		description: "Queue domains to move to the customer's Cloudflare account.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cloudflare.cloudflareGetQueue': {
+	'cloudflare.getQueue': {
 		method: 'GET',
 		path: '/cloudflare/getQueue',
 		description: 'List every Cloudflare move for the account.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cloudflare.cloudflareGet': {
+	'cloudflare.getStatus': {
 		method: 'GET',
 		path: '/cloudflare/get/{domain}',
 		description: 'Get the Cloudflare move status for one domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cloudflare.cloudflareRetry': {
+	'cloudflare.retry': {
 		method: 'POST',
 		path: '/cloudflare/retry/{domain}',
 		description: 'Retry a failed or skipped domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cloudflare.cloudflareRollback': {
+	'cloudflare.rollBack': {
 		method: 'POST',
 		path: '/cloudflare/rollback/{domain}',
 		description: 'Undo a completed move (restore Porkbun nameservers).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cloudflare.cloudflareDisconnect': {
+	'cloudflare.disconnect': {
 		method: 'POST',
 		path: '/cloudflare/disconnect',
 		description: 'Remove the stored Cloudflare connection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cloudflare.cloudflareSetProxy': {
+	'cloudflare.setProxy': {
 		method: 'POST',
 		path: '/cloudflare/setProxy/{domain}',
 		description: 'Turn the Cloudflare proxy (orange cloud) on or off.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cloudflare.cloudflareGetRecords': {
+	'cloudflare.listRecords': {
 		method: 'GET',
 		path: '/cloudflare/getRecords/{domain}',
 		description: "List the domain's live DNS records at Cloudflare.",
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cloudflare.cloudflarePreview': {
+	'cloudflare.preview': {
 		method: 'GET',
 		path: '/cloudflare/preview/{domain}',
 		description: 'Preview exactly which records a move would copy.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cloudflare.cloudflareGetZone': {
+	'cloudflare.getZone': {
 		method: 'GET',
 		path: '/cloudflare/getZone/{domain}',
 		description:
@@ -820,336 +722,294 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cloudflare.cloudflareGetZoneSettings': {
+	'cloudflare.getZoneSettings': {
 		method: 'GET',
 		path: '/cloudflare/getZoneSettings/{domain}',
 		description: 'Read the zone settings that matter after a move.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'cloudflare.cloudflareSetZoneSettings': {
+	'cloudflare.updateZoneSettings': {
 		method: 'POST',
 		path: '/cloudflare/setZoneSettings/{domain}',
 		description: 'Change zone settings (allowlisted).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cloudflare.cloudflareCreateRecord': {
+	'cloudflare.createRecord': {
 		method: 'POST',
 		path: '/cloudflare/createRecord/{domain}',
 		description: "Create a DNS record in the domain's Cloudflare zone.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cloudflare.cloudflareEditRecord': {
+	'cloudflare.updateRecord': {
 		method: 'POST',
 		path: '/cloudflare/editRecord/{domain}/{recordId}',
 		description: "Update a DNS record in the domain's Cloudflare zone.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'cloudflare.cloudflareDeleteRecord': {
+	'cloudflare.deleteRecord': {
 		method: 'POST',
 		path: '/cloudflare/deleteRecord/{domain}/{recordId}',
 		description: "Delete a DNS record from the domain's Cloudflare zone.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'linkinbio.linkInBioGet': {
+	'linkinbio.get': {
 		method: 'GET',
 		path: '/linkinbio/get/{domain}',
 		description: 'Get a Link in Bio page.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'linkinbio.linkInBioGetPost': {
-		method: 'POST',
-		path: '/linkinbio/get/{domain}',
-		description: 'Get a Link in Bio page.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'linkinbio.linkInBioCreate': {
+	'linkinbio.create': {
 		method: 'POST',
 		path: '/linkinbio/create/{domain}',
 		description: 'Turn on a free Link in Bio page.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'linkinbio.linkInBioUpdateProfile': {
+	'linkinbio.updateProfile': {
 		method: 'POST',
 		path: '/linkinbio/updateProfile/{domain}',
 		description: 'Update the page title, bio and avatar.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'linkinbio.linkInBioAddLink': {
+	'linkinbio.addLink': {
 		method: 'POST',
 		path: '/linkinbio/addLink/{domain}',
 		description: 'Add a link.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'linkinbio.linkInBioEditLink': {
+	'linkinbio.updateLink': {
 		method: 'POST',
 		path: '/linkinbio/editLink/{domain}',
 		description: 'Edit a link.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'linkinbio.linkInBioDeleteLink': {
+	'linkinbio.deleteLink': {
 		method: 'POST',
 		path: '/linkinbio/deleteLink/{domain}',
 		description: 'Delete a link.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'linkinbio.linkInBioReorderLinks': {
+	'linkinbio.reorderLinks': {
 		method: 'POST',
 		path: '/linkinbio/reorderLinks/{domain}',
 		description: 'Reorder links.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'linkinbio.linkInBioUpdateSocials': {
+	'linkinbio.updateSocials': {
 		method: 'POST',
 		path: '/linkinbio/updateSocials/{domain}',
 		description: 'Update social icons.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'linkinbio.linkInBioUpdateAppearance': {
+	'linkinbio.updateAppearance': {
 		method: 'POST',
 		path: '/linkinbio/updateAppearance/{domain}',
 		description: 'Update the page appearance.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'linkinbio.linkInBioUpdateSettings': {
+	'linkinbio.updateSettings': {
 		method: 'POST',
 		path: '/linkinbio/updateSettings/{domain}',
 		description: 'Update page settings.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'hosting.hostingUpdateAutoRenew': {
+	'hosting.updateAutoRenew': {
 		method: 'POST',
 		path: '/hosting/updateAutoRenew/{domain}',
 		description: 'Turn hosting auto-renew on or off.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingSetPhpVersion': {
+	'hosting.setPhpVersion': {
 		method: 'POST',
 		path: '/hosting/setPhpVersion/{domain}',
 		description: 'Set the PHP version.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingSetWordPressVersion': {
+	'hosting.setWordPressVersion': {
 		method: 'POST',
 		path: '/hosting/setWordPressVersion/{domain}',
 		description: 'Set the WordPress version.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingReissueSsl': {
+	'hosting.reissueSsl': {
 		method: 'POST',
 		path: '/hosting/reissueSsl/{domain}',
 		description: 'Restart SSL issuance.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingSetSearchVisibility': {
+	'hosting.setSearchVisibility': {
 		method: 'POST',
 		path: '/hosting/setSearchVisibility/{domain}',
 		description: 'Show or hide the site from search engines.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingBackupsGet': {
+	'hosting.listBackups': {
 		method: 'GET',
 		path: '/hosting/backups/{domain}',
 		description: 'List backups.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingBackups': {
-		method: 'POST',
-		path: '/hosting/backups/{domain}',
-		description: 'List backups.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'hosting.hostingCreateBackup': {
+	'hosting.createBackup': {
 		method: 'POST',
 		path: '/hosting/createBackup/{domain}',
 		description: 'Take an on-demand backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteBackup': {
+	'hosting.deleteBackup': {
 		method: 'POST',
 		path: '/hosting/deleteBackup/{domain}',
 		description: 'Delete an on-demand backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingRestoreBackup': {
+	'hosting.restoreBackup': {
 		method: 'POST',
 		path: '/hosting/restoreBackup/{domain}',
 		description: 'Restore from a backup.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingGetStagingGet': {
+	'hosting.getStaging': {
 		method: 'GET',
 		path: '/hosting/getStaging/{domain}',
 		description: 'Get the staging site.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingGetStaging': {
-		method: 'POST',
-		path: '/hosting/getStaging/{domain}',
-		description: 'Get the staging site.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'hosting.hostingCreateStaging': {
+	'hosting.createStaging': {
 		method: 'POST',
 		path: '/hosting/createStaging/{domain}',
 		description: 'Create a staging site.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingResetStaging': {
+	'hosting.resetStaging': {
 		method: 'POST',
 		path: '/hosting/resetStaging/{domain}',
 		description: 'Rebuild the staging site.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingPublishStaging': {
+	'hosting.publishStaging': {
 		method: 'POST',
 		path: '/hosting/publishStaging/{domain}',
 		description: 'Publish staging to the live site.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingDeleteStaging': {
+	'hosting.deleteStaging': {
 		method: 'POST',
 		path: '/hosting/deleteStaging/{domain}',
 		description: 'Delete the staging site.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingSetStagingGate': {
+	'hosting.setStagingGate': {
 		method: 'POST',
 		path: '/hosting/setStagingGate/{domain}',
 		description: 'Set staging password protection.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingSetStagingGuard': {
+	'hosting.setStagingGuard': {
 		method: 'POST',
 		path: '/hosting/setStagingGuard/{domain}',
 		description: 'Block or allow outbound email and API calls from staging.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.hostingSetStagingEnvironment': {
+	'hosting.setStagingEnvironment': {
 		method: 'POST',
 		path: '/hosting/setStagingEnvironment/{domain}',
 		description: 'Set the staging environment type.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ans.ansRegister': {
+	'ans.register': {
 		method: 'POST',
 		path: '/ans/register',
 		description: 'Register an AI agent.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ans.ansAdvance': {
+	'ans.advance': {
 		method: 'POST',
 		path: '/ans/advance/{agentId}',
 		description: 'Advance an agent toward ACTIVE.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ans.ansListAllGet': {
+	'ans.list': {
 		method: 'GET',
 		path: '/ans/listAll',
 		description: 'List your AI agents.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ans.ansListAll': {
-		method: 'POST',
-		path: '/ans/listAll',
-		description: 'List your AI agents.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'ans.ansGetGet': {
+	'ans.get': {
 		method: 'GET',
 		path: '/ans/get/{agentId}',
 		description: 'Get an AI agent.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ans.ansGet': {
-		method: 'POST',
-		path: '/ans/get/{agentId}',
-		description: 'Get an AI agent.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'ans.ansCheckGet': {
+	'ans.check': {
 		method: 'GET',
 		path: '/ans/check/{agentId}',
 		description: 'Verify an agent independently.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ans.ansCheck': {
-		method: 'POST',
-		path: '/ans/check/{agentId}',
-		description: 'Verify an agent independently.',
-		riskLevel: 'read',
-		empty: false,
-	},
-	'ans.ansRevoke': {
+	'ans.revoke': {
 		method: 'POST',
 		path: '/ans/revoke/{agentId}',
 		description: 'Revoke an AI agent.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ans.ansEnableDnssec': {
+	'ans.enableDnssec': {
 		method: 'POST',
 		path: '/ans/enableDnssec/{agentId}',
 		description: "Turn on DNSSEC for an agent's domain.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ans.ansSearch': {
+	'ans.search': {
 		method: 'POST',
 		path: '/ans/search',
 		description: 'Search the AI agent directory.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'ans.ansRotateIdentity': {
+	'ans.rotateIdentity': {
 		method: 'POST',
 		path: '/ans/rotateIdentity/{agentId}',
 		description: "Re-issue an agent's identity certificate against a new key.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ans.ansCertificates': {
+	'ans.listCertificates': {
 		method: 'GET',
 		path: '/ans/certificates/{agentId}',
 		description:
@@ -1157,15 +1017,15 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingManifest': {
+	'hosting.buildManifest': {
 		method: 'POST',
 		path: '/hosting/manifest/{domain}',
 		description:
 			'Build an agent manifest for a site and return the bytes to sign.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: false,
 	},
-	'hosting.hostingPublishManifest': {
+	'hosting.publishManifest': {
 		method: 'POST',
 		path: '/hosting/publishManifest/{domain}',
 		description: 'Publish the signed agent manifest to the site.',

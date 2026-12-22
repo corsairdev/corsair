@@ -27,8 +27,10 @@ const eventSchema = z.object({
 	id: z.string().uuid(),
 	data: z
 		.object({
-			domainId: z.union([z.string(), z.number()]).optional(),
-			recordId: z.union([z.string(), z.number()]).optional(),
+			domain: z.string().max(253).optional(),
+			zoneId: z.string().optional(),
+			endpointId: z.number().optional(),
+			id: z.union([z.string(), z.number()]).optional(),
 		})
 		.optional(),
 });

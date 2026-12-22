@@ -15,27 +15,17 @@ const numeric = z.union([
 ]);
 
 export const porkbunEndpointInputSchemas = {
-	'ping.ping': z.strictObject({}),
-	'ping.pingGet': z.strictObject({}),
-	'ip.ipPost': z.strictObject({}),
-	'ip.getIp': z.strictObject({}),
-	'pricing.getPricing': z.strictObject({
-		body: z
-			.strictObject({
-				tld: z.string().optional(),
-				tlds: z.union([z.array(z.string()), z.string()]).optional(),
-			})
-			.optional(),
-	}),
-	'pricing.getPricingGet': z.strictObject({
+	'account.ping': z.strictObject({}),
+	'account.getIp': z.strictObject({}),
+	'pricing.get': z.strictObject({
 		tld: z.string().optional(),
 		tlds: z.string().optional(),
 	}),
-	'domain.domainCheckDomainBulk': z.strictObject({
+	'domain.checkBulk': z.strictObject({
 		body: z.strictObject({ domains: z.array(z.string()) }),
 	}),
-	'domain.domainCheckDomain': z.strictObject({ domain: pathId }),
-	'domain.domainCreate': z.strictObject({
+	'domain.check': z.strictObject({ domain: pathId }),
+	'domain.register': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			cost: z.number().int(),
@@ -48,7 +38,7 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'domain.domainRenew': z.strictObject({
+	'domain.renew': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			cost: z.number().int(),
@@ -58,7 +48,7 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'domain.transferDomain': z.strictObject({
+	'domain.transfer': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			authCode: z.string(),
@@ -70,41 +60,19 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'domain.domainGetTransferSetup': z.strictObject({ domain: pathId }),
-	'domain.domainPrepareTransfer': z.strictObject({ domain: pathId }),
-	'domain.domainStartTransfer': z.strictObject({
+	'domain.getTransferSetup': z.strictObject({ domain: pathId }),
+	'domain.prepareTransfer': z.strictObject({ domain: pathId }),
+	'domain.startTransfer': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ force: z.boolean().optional() }).optional(),
 	}),
-	'domain.domainCancelTransfer': z.strictObject({ domain: pathId }),
-	'domain.domainUpdateTransferAuthCode': z.strictObject({
+	'domain.cancelTransfer': z.strictObject({ domain: pathId }),
+	'domain.updateTransferCode': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ authCode: z.string() }),
 	}),
-	'domain.getTransferGet': z.strictObject({ domain: pathId }),
-	'domain.listTransfersGet': z.strictObject({}),
-	'domain.listDomains': z.strictObject({
-		body: z.strictObject({
-			start: z.number().int().optional(),
-			includeLabels: z.enum(['yes', 'no']).optional(),
-			domain: z.string().optional(),
-			nameContains: z.string().optional(),
-			expiringWithinDays: z.number().int().optional(),
-			addedAfter: z.string().optional(),
-			addedBefore: z.string().optional(),
-			createdAfter: z.string().optional(),
-			createdBefore: z.string().optional(),
-			expiresAfter: z.string().optional(),
-			expiresBefore: z.string().optional(),
-			tlds: z.array(z.string()).optional(),
-			autoRenew: z.enum(['yes', 'no']).optional(),
-			apiAccess: z.enum(['yes', 'no']).optional(),
-			sortName: z
-				.enum(['domain', 'tld', 'create_date', 'added_date', 'expire_date'])
-				.optional(),
-			sortDirection: z.enum(['asc', 'desc']).optional(),
-		}),
-	}),
+	'domain.getTransfer': z.strictObject({ domain: pathId }),
+	'domain.listTransfers': z.strictObject({}),
 	'domain.list': z.strictObject({
 		start: z.number().int().optional(),
 		includeLabels: z.enum(['yes', 'no']).optional(),
@@ -125,42 +93,39 @@ export const porkbunEndpointInputSchemas = {
 			.optional(),
 		sortDirection: z.enum(['asc', 'desc']).optional(),
 	}),
-	'domain.getDomain': z.strictObject({
+	'domain.get': z.strictObject({
 		domain: pathId,
 		includeLabels: z.enum(['yes', 'no']).optional(),
 	}),
-	'domain.domainUpdateAutoRenew': z.strictObject({
+	'domain.updateAutoRenew': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			status: z.enum(['on', 'off']),
 			domains: z.array(z.string()).optional(),
 		}),
 	}),
-	'domain.domainGetNs': z.strictObject({ domain: pathId }),
-	'domain.getDomainNs': z.strictObject({ domain: pathId }),
-	'domain.domainUpdateNs': z.strictObject({
+	'domain.getNameservers': z.strictObject({ domain: pathId }),
+	'domain.updateNameservers': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ ns: z.array(z.string()) }),
 	}),
-	'domain.domainGetGlue': z.strictObject({ domain: pathId }),
-	'domain.getDomainGlue': z.strictObject({ domain: pathId }),
-	'domain.domainCreateGlue': z.strictObject({
+	'domain.getGlue': z.strictObject({ domain: pathId }),
+	'domain.createGlue': z.strictObject({
 		domain: pathId,
 		subdomain: pathId,
 		body: z.strictObject({ ips: z.array(z.string()) }),
 	}),
-	'domain.domainUpdateGlue': z.strictObject({
+	'domain.updateGlue': z.strictObject({
 		domain: pathId,
 		subdomain: pathId,
 		body: z.strictObject({ ips: z.array(z.string()) }),
 	}),
-	'domain.domainDeleteGlue': z.strictObject({
+	'domain.deleteGlue': z.strictObject({
 		domain: pathId,
 		subdomain: pathId,
 	}),
-	'domain.domainGetUrlForwarding': z.strictObject({ domain: pathId }),
-	'domain.getDomainUrlForwarding': z.strictObject({ domain: pathId }),
-	'domain.domainAddUrlForward': z.strictObject({
+	'domain.getForwarding': z.strictObject({ domain: pathId }),
+	'domain.addForwarding': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			subdomain: z.string().optional(),
@@ -171,12 +136,12 @@ export const porkbunEndpointInputSchemas = {
 			wildcard: z.enum(['yes', 'no']),
 		}),
 	}),
-	'domain.domainDeleteUrlForward': z.strictObject({
+	'domain.deleteForwarding': z.strictObject({
 		domain: pathId,
 		id: pathId,
 	}),
-	'domain.domainGetContacts': z.strictObject({ domain: pathId }),
-	'domain.domainUpdateContacts': z.strictObject({
+	'domain.getContacts': z.strictObject({ domain: pathId }),
+	'domain.updateContacts': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			contacts: z
@@ -279,21 +244,14 @@ export const porkbunEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'dns.dnsRetrieve': z.strictObject({ domain: pathId }),
-	'dns.getDnsRecords': z.strictObject({ domain: pathId }),
-	'dns.dnsRetrieveById': z.strictObject({ domain: pathId, id: pathId }),
-	'dns.getDnsRecordById': z.strictObject({ domain: pathId, id: pathId }),
-	'dns.dnsRetrieveByNameType': z.strictObject({
+	'dns.listRecords': z.strictObject({ domain: pathId }),
+	'dns.getRecord': z.strictObject({ domain: pathId, id: pathId }),
+	'dns.listByNameType': z.strictObject({
 		domain: pathId,
 		type: pathId,
-		subdomain: pathId.optional(),
+		subdomain: z.union([pathId, z.literal('')]).optional(),
 	}),
-	'dns.getDnsRecordsByNameType': z.strictObject({
-		domain: pathId,
-		type: pathId,
-		subdomain: pathId.optional(),
-	}),
-	'dns.dnsCreate': z.strictObject({
+	'dns.createRecord': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -322,7 +280,7 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'dns.dnsEdit': z.strictObject({
+	'dns.updateRecord': z.strictObject({
 		domain: pathId,
 		id: pathId,
 		body: z.strictObject({
@@ -353,10 +311,10 @@ export const porkbunEndpointInputSchemas = {
 			notes: z.string().optional(),
 		}),
 	}),
-	'dns.dnsEditByNameType': z.strictObject({
+	'dns.updateByNameType': z.strictObject({
 		domain: pathId,
 		type: pathId,
-		subdomain: pathId.optional(),
+		subdomain: z.union([pathId, z.literal('')]).optional(),
 		body: z.strictObject({
 			content: z.string(),
 			ttl: z.number().int().optional(),
@@ -364,13 +322,13 @@ export const porkbunEndpointInputSchemas = {
 			notes: z.string().optional(),
 		}),
 	}),
-	'dns.dnsDelete': z.strictObject({ domain: pathId, id: pathId }),
-	'dns.dnsDeleteByNameType': z.strictObject({
+	'dns.deleteRecord': z.strictObject({ domain: pathId, id: pathId }),
+	'dns.deleteByNameType': z.strictObject({
 		domain: pathId,
 		type: pathId,
-		subdomain: pathId.optional(),
+		subdomain: z.union([pathId, z.literal('')]).optional(),
 	}),
-	'closeout.closeoutSearch': z.strictObject({
+	'closeout.search': z.strictObject({
 		query: z.string().optional(),
 		tld: z.string().optional(),
 		nameLength: z.number().int().optional(),
@@ -383,8 +341,8 @@ export const porkbunEndpointInputSchemas = {
 		start: z.number().int().optional(),
 		limit: z.number().int().optional(),
 	}),
-	'closeout.closeoutGet': z.strictObject({ domain: pathId }),
-	'closeout.closeoutBuy': z.strictObject({
+	'closeout.get': z.strictObject({ domain: pathId }),
+	'closeout.buy': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			cost: z.number().int(),
@@ -394,7 +352,7 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'aftermarket.aftermarketSearch': z.strictObject({
+	'aftermarket.search': z.strictObject({
 		query: z.string(),
 		tld: z.string().optional(),
 		saleType: z.enum(['buy_now', 'make_offer', 'auction']).optional(),
@@ -402,18 +360,18 @@ export const porkbunEndpointInputSchemas = {
 		priceMax: z.number().int().optional(),
 		limit: z.number().int().optional(),
 	}),
-	'dns.dnsPreflight': z.strictObject({
+	'dns.preflight': z.strictObject({
 		domain: pathId,
 		intent: z
 			.enum(['general', 'move-nameservers', 'transfer-out', 'enable-dnssec'])
 			.optional(),
 	}),
-	'dns.dnsHistory': z.strictObject({ domain: pathId }),
-	'dns.dnsDiff': z.strictObject({
+	'dns.getHistory': z.strictObject({ domain: pathId }),
+	'dns.compareSnapshots': z.strictObject({
 		domain: pathId,
 		snapshotId: z.number().int().positive(),
 	}),
-	'dns.dnsRestore': z.strictObject({
+	'dns.restore': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			snapshotId: z.number().int(),
@@ -421,7 +379,7 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'dns.dnsImport': z.strictObject({
+	'dns.importRecords': z.strictObject({
 		domain: pathId,
 		body: z
 			.strictObject({
@@ -439,9 +397,8 @@ export const porkbunEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'dns.dnsGetDnssecRecords': z.strictObject({ domain: pathId }),
-	'dns.getDnssecRecords': z.strictObject({ domain: pathId }),
-	'dns.dnsCreateDnssecRecord': z.strictObject({
+	'dns.listDnssecRecords': z.strictObject({ domain: pathId }),
+	'dns.createDnssecRecord': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			keyTag: z.string(),
@@ -455,15 +412,15 @@ export const porkbunEndpointInputSchemas = {
 			keyDataPubKey: z.string().optional(),
 		}),
 	}),
-	'dns.dnsDeleteDnssecRecord': z.strictObject({
+	'dns.deleteDnssecRecord': z.strictObject({
 		domain: pathId,
 		keytag: pathId,
 	}),
-	'hosting.hostingPlans': z.strictObject({}),
-	'hosting.hostingCreate': z.strictObject({
+	'hosting.listPlans': z.strictObject({}),
+	'hosting.create': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
-			sku: z.string().min(1).describe('Current SKU from hosting.hostingPlans'),
+			sku: z.string().min(1).describe('Current SKU from hosting.listPlans'),
 			acknowledgedCost: z.number().int(),
 			agreeToTerms: z.enum(['yes']),
 			agreeToNameserverChange: z.boolean().optional(),
@@ -474,8 +431,8 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'hosting.hostingGet': z.strictObject({ domain: pathId }),
-	'hosting.hostingDeploy': z.strictObject({
+	'hosting.get': z.strictObject({ domain: pathId }),
+	'hosting.deploy': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			files: z.array(
@@ -487,31 +444,30 @@ export const porkbunEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'hosting.hostingFiles': z.strictObject({ domain: pathId }),
-	'hosting.hostingGetFile': z.strictObject({
+	'hosting.listFiles': z.strictObject({ domain: pathId }),
+	'hosting.getFile': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			path: z.string().optional(),
 			paths: z.array(z.string()).optional(),
 		}),
 	}),
-	'hosting.hostingDeleteFile': z.strictObject({
+	'hosting.deleteFile': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			path: z.string(),
 			recursive: z.boolean().optional(),
 		}),
 	}),
-	'hosting.hostingDelete': z.strictObject({
+	'hosting.delete': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			confirm: z.string(),
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'email.emailGetForwards': z.strictObject({ domain: pathId }),
-	'email.getEmailForwards': z.strictObject({ domain: pathId }),
-	'email.emailAddForward': z.strictObject({
+	'email.listForwards': z.strictObject({ domain: pathId }),
+	'email.addForward': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			address: z.string(),
@@ -520,13 +476,12 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'email.emailDeleteForward': z.strictObject({
+	'email.deleteForward': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ address: z.string(), forwardTo: z.string() }),
 	}),
-	'email.emailGetMailboxes': z.strictObject({ domain: pathId }),
-	'email.getEmailMailboxes': z.strictObject({ domain: pathId }),
-	'email.emailSetupMailbox': z.strictObject({
+	'email.listMailboxes': z.strictObject({ domain: pathId }),
+	'email.setUpMailbox': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			address: z.string(),
@@ -536,7 +491,7 @@ export const porkbunEndpointInputSchemas = {
 			mailboxId: z.number().int().optional(),
 		}),
 	}),
-	'email.emailCreateMailbox': z.strictObject({
+	'email.createMailbox': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			address: z.string(),
@@ -550,7 +505,7 @@ export const porkbunEndpointInputSchemas = {
 			usdcCheckoutId: z.string().optional(),
 		}),
 	}),
-	'email.emailRenewMailbox': z.strictObject({
+	'email.renewMailbox': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			mailboxId: z.number().int().optional(),
@@ -563,10 +518,10 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'email.emailSetPassword': z.strictObject({
+	'email.setPassword': z.strictObject({
 		body: z.strictObject({ emailAddress: z.string(), password: z.string() }),
 	}),
-	'marketplace.listMarketplaceListingsGet': z.strictObject({
+	'marketplace.list': z.strictObject({
 		query: z.string().optional(),
 		tlds: z.array(z.string()).optional(),
 		sldLengthMin: z.number().int().optional(),
@@ -576,20 +531,8 @@ export const porkbunEndpointInputSchemas = {
 		start: z.number().int().optional(),
 		limit: z.number().int().optional(),
 	}),
-	'marketplace.listMarketplaceListings': z.strictObject({
-		body: z.strictObject({
-			start: z.number().int().optional(),
-			limit: z.number().int().optional(),
-			query: z.string().optional(),
-			tlds: z.array(z.string()).optional(),
-			sldLengthMin: z.number().int().optional(),
-			sldLengthMax: z.number().int().optional(),
-			sortName: z.enum(['domain', 'tld', 'price', 'sld_length']).optional(),
-			sortDirection: z.enum(['asc', 'desc']).optional(),
-		}),
-	}),
-	'account.getAutoTopup': z.strictObject({}),
-	'account.setAutoTopup': z.strictObject({
+	'account.getAutoTopUp': z.strictObject({}),
+	'account.setAutoTopUp': z.strictObject({
 		body: z
 			.strictObject({
 				enabled: z.boolean().optional(),
@@ -602,19 +545,19 @@ export const porkbunEndpointInputSchemas = {
 				'Specify an amount or enabled',
 			),
 	}),
-	'account.topupAccountCredit': z.strictObject({
+	'account.topUp': z.strictObject({
 		body: z.strictObject({
 			amount: z.number().int().optional(),
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'account.createAccountInvite': z.strictObject({
+	'account.invite': z.strictObject({
 		body: z.strictObject({
 			email: z.string().optional(),
 			returnUrl: z.string().optional(),
 		}),
 	}),
-	'account.getAccountInviteStatus': z.strictObject({ token: z.string() }),
+	'account.getInviteStatus': z.strictObject({ token: z.string() }),
 	'account.getBalance': z.strictObject({}),
 	'account.listInvoices': z.strictObject({
 		year: z.number().int().optional(),
@@ -627,23 +570,23 @@ export const porkbunEndpointInputSchemas = {
 	'account.getInvoicePdf': z.strictObject({
 		orderId: z.number().int().positive(),
 	}),
-	'account.topupCrypto': z.strictObject({
+	'account.fundWithCrypto': z.strictObject({
 		body: z.strictObject({
 			amount: z.number().int(),
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'account.topupCryptoStatus': z.strictObject({ checkoutId: pathId }),
-	'webhook.webhookEventTypes': z.strictObject({}),
-	'webhook.webhookList': z.strictObject({}),
-	'webhook.webhookGet': z.strictObject({ id: z.number().int().positive() }),
-	'webhook.webhookCreate': z.strictObject({
+	'account.getCryptoPaymentStatus': z.strictObject({ checkoutId: pathId }),
+	'webhook.listEventTypes': z.strictObject({}),
+	'webhook.list': z.strictObject({}),
+	'webhook.get': z.strictObject({ id: z.number().int().positive() }),
+	'webhook.create': z.strictObject({
 		body: z.strictObject({
 			url: z.string(),
 			events: z.array(z.string()).optional(),
 		}),
 	}),
-	'webhook.webhookUpdate': z.strictObject({
+	'webhook.update': z.strictObject({
 		body: z.strictObject({
 			id: z.number().int(),
 			url: z.string().optional(),
@@ -651,30 +594,30 @@ export const porkbunEndpointInputSchemas = {
 			status: z.enum(['ACTIVE', 'DISABLED']).optional(),
 		}),
 	}),
-	'webhook.webhookTest': z.strictObject({
+	'webhook.sendTest': z.strictObject({
 		body: z.strictObject({ id: z.number().int() }),
 	}),
-	'webhook.webhookDelete': z.strictObject({
+	'webhook.delete': z.strictObject({
 		body: z.strictObject({ id: z.number().int() }),
 	}),
-	'webhook.webhookDeliveries': z.strictObject({
+	'webhook.listDeliveries': z.strictObject({
 		endpointId: z.number().int().optional(),
 		status: z.enum(['PENDING', 'PROCESSING', 'DELIVERED', 'FAILED']).optional(),
 		start: z.number().int().optional(),
 		limit: z.number().int().optional(),
 	}),
-	'webhook.webhookDelivery': z.strictObject({
+	'webhook.getDelivery': z.strictObject({
 		id: z.number().int().positive(),
 	}),
-	'webhook.webhookResend': z.strictObject({
+	'webhook.resend': z.strictObject({
 		body: z.strictObject({ id: z.number().int() }),
 	}),
-	'domain.domainGetRegistrationRequirements': z.strictObject({ tld: pathId }),
-	'hosting.hostingMakeDir': z.strictObject({
+	'domain.getRegistrationRequirements': z.strictObject({ tld: pathId }),
+	'hosting.createDirectory': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ path: z.string() }),
 	}),
-	'hosting.hostingWpUploadMedia': z.strictObject({
+	'hosting.uploadWordPressMedia': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			url: z.string().optional(),
@@ -689,7 +632,7 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'hosting.hostingDeleteWpCredentials': z.strictObject({
+	'hosting.deleteWordPressCredentials': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			uuid: z.string().optional(),
@@ -698,20 +641,20 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'cloudflare.cloudflareGetConnection': z.strictObject({}),
-	'cloudflare.cloudflareInventory': z.strictObject({}),
-	'cloudflare.cloudflareConnect': z.strictObject({
+	'cloudflare.getConnection': z.strictObject({}),
+	'cloudflare.getInventory': z.strictObject({}),
+	'cloudflare.connect': z.strictObject({
 		body: z.strictObject({
 			domains: z.array(z.string()),
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'cloudflare.cloudflareGetQueue': z.strictObject({}),
-	'cloudflare.cloudflareGet': z.strictObject({ domain: pathId }),
-	'cloudflare.cloudflareRetry': z.strictObject({ domain: pathId }),
-	'cloudflare.cloudflareRollback': z.strictObject({ domain: pathId }),
-	'cloudflare.cloudflareDisconnect': z.strictObject({}),
-	'cloudflare.cloudflareSetProxy': z.strictObject({
+	'cloudflare.getQueue': z.strictObject({}),
+	'cloudflare.getStatus': z.strictObject({ domain: pathId }),
+	'cloudflare.retry': z.strictObject({ domain: pathId }),
+	'cloudflare.rollBack': z.strictObject({ domain: pathId }),
+	'cloudflare.disconnect': z.strictObject({}),
+	'cloudflare.setProxy': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			enabled: z.boolean(),
@@ -719,11 +662,11 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'cloudflare.cloudflareGetRecords': z.strictObject({ domain: pathId }),
-	'cloudflare.cloudflarePreview': z.strictObject({ domain: pathId }),
-	'cloudflare.cloudflareGetZone': z.strictObject({ domain: pathId }),
-	'cloudflare.cloudflareGetZoneSettings': z.strictObject({ domain: pathId }),
-	'cloudflare.cloudflareSetZoneSettings': z.strictObject({
+	'cloudflare.listRecords': z.strictObject({ domain: pathId }),
+	'cloudflare.preview': z.strictObject({ domain: pathId }),
+	'cloudflare.getZone': z.strictObject({ domain: pathId }),
+	'cloudflare.getZoneSettings': z.strictObject({ domain: pathId }),
+	'cloudflare.updateZoneSettings': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			ssl: z.enum(['off', 'flexible', 'full', 'strict']).optional(),
@@ -735,7 +678,7 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'cloudflare.cloudflareCreateRecord': z.strictObject({
+	'cloudflare.createRecord': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			type: z.string(),
@@ -749,7 +692,7 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'cloudflare.cloudflareEditRecord': z.strictObject({
+	'cloudflare.updateRecord': z.strictObject({
 		domain: pathId,
 		recordId: pathId,
 		body: z.strictObject({
@@ -764,18 +707,17 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'cloudflare.cloudflareDeleteRecord': z.strictObject({
+	'cloudflare.deleteRecord': z.strictObject({
 		domain: pathId,
 		recordId: pathId,
 		body: z.strictObject({ dryRun: z.boolean().optional() }).optional(),
 	}),
-	'linkinbio.linkInBioGet': z.strictObject({ domain: pathId }),
-	'linkinbio.linkInBioGetPost': z.strictObject({ domain: pathId }),
-	'linkinbio.linkInBioCreate': z.strictObject({
+	'linkinbio.get': z.strictObject({ domain: pathId }),
+	'linkinbio.create': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ agreeToNameserverChange: z.boolean().optional() }),
 	}),
-	'linkinbio.linkInBioUpdateProfile': z.strictObject({
+	'linkinbio.updateProfile': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			title: z.string().optional(),
@@ -783,7 +725,7 @@ export const porkbunEndpointInputSchemas = {
 			avatar: z.string().optional(),
 		}),
 	}),
-	'linkinbio.linkInBioAddLink': z.strictObject({
+	'linkinbio.addLink': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			type: z.enum(['link', 'featured', 'category']).optional(),
@@ -803,7 +745,7 @@ export const porkbunEndpointInputSchemas = {
 			position: z.enum(['bottom', 'top']).optional(),
 		}),
 	}),
-	'linkinbio.linkInBioEditLink': z.strictObject({
+	'linkinbio.updateLink': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			type: z.enum(['link', 'featured', 'category']).optional(),
@@ -823,22 +765,22 @@ export const porkbunEndpointInputSchemas = {
 			id: z.number().int(),
 		}),
 	}),
-	'linkinbio.linkInBioDeleteLink': z.strictObject({
+	'linkinbio.deleteLink': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ id: z.number().int() }),
 	}),
-	'linkinbio.linkInBioReorderLinks': z.strictObject({
+	'linkinbio.reorderLinks': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ ids: z.array(z.number().int()) }),
 	}),
-	'linkinbio.linkInBioUpdateSocials': z.strictObject({
+	'linkinbio.updateSocials': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			location: z.enum(['top', 'bottom']).optional(),
 			socials: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'linkinbio.linkInBioUpdateAppearance': z.strictObject({
+	'linkinbio.updateAppearance': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			preset: z
@@ -860,53 +802,45 @@ export const porkbunEndpointInputSchemas = {
 			borderColor: z.string().optional(),
 		}),
 	}),
-	'linkinbio.linkInBioUpdateSettings': z.strictObject({
+	'linkinbio.updateSettings': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			sensitiveContent: z.enum(['generic', '18', '21', '25']).optional(),
 			analytics: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
-	'hosting.hostingUpdateAutoRenew': z.strictObject({
+	'hosting.updateAutoRenew': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ autoRenew: z.boolean() }),
 	}),
-	'hosting.hostingSetPhpVersion': z.strictObject({
+	'hosting.setPhpVersion': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ version: z.string() }),
 	}),
-	'hosting.hostingSetWordPressVersion': z.strictObject({
+	'hosting.setWordPressVersion': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ version: z.enum(['latest', 'previous']) }),
 	}),
-	'hosting.hostingReissueSsl': z.strictObject({ domain: pathId }),
-	'hosting.hostingSetSearchVisibility': z.strictObject({
+	'hosting.reissueSsl': z.strictObject({ domain: pathId }),
+	'hosting.setSearchVisibility': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ visible: z.boolean() }),
 	}),
-	'hosting.hostingBackupsGet': z.strictObject({
+	'hosting.listBackups': z.strictObject({
 		domain: pathId,
 		staging: z.boolean().optional(),
 		limit: z.number().int().optional(),
 		type: z.enum(['files', 'database']).optional(),
 	}),
-	'hosting.hostingBackups': z.strictObject({
-		domain: pathId,
-		body: z.strictObject({
-			staging: z.boolean().optional(),
-			limit: z.number().int().optional(),
-			type: z.enum(['files', 'database']).optional(),
-		}),
-	}),
-	'hosting.hostingCreateBackup': z.strictObject({
+	'hosting.createBackup': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ staging: z.boolean().optional() }),
 	}),
-	'hosting.hostingDeleteBackup': z.strictObject({
+	'hosting.deleteBackup': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ staging: z.boolean().optional(), id: z.string() }),
 	}),
-	'hosting.hostingRestoreBackup': z.strictObject({
+	'hosting.restoreBackup': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			staging: z.boolean().optional(),
@@ -914,43 +848,42 @@ export const porkbunEndpointInputSchemas = {
 			dbId: z.string(),
 		}),
 	}),
-	'hosting.hostingGetStagingGet': z.strictObject({ domain: pathId }),
-	'hosting.hostingGetStaging': z.strictObject({ domain: pathId }),
-	'hosting.hostingCreateStaging': z.strictObject({
+	'hosting.getStaging': z.strictObject({ domain: pathId }),
+	'hosting.createStaging': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			fsId: z.string().optional(),
 			dbId: z.string().optional(),
 		}),
 	}),
-	'hosting.hostingResetStaging': z.strictObject({
+	'hosting.resetStaging': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			fsId: z.string().optional(),
 			dbId: z.string().optional(),
 		}),
 	}),
-	'hosting.hostingPublishStaging': z.strictObject({ domain: pathId }),
-	'hosting.hostingDeleteStaging': z.strictObject({ domain: pathId }),
-	'hosting.hostingSetStagingGate': z.strictObject({
+	'hosting.publishStaging': z.strictObject({ domain: pathId }),
+	'hosting.deleteStaging': z.strictObject({ domain: pathId }),
+	'hosting.setStagingGate': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			enabled: z.boolean().optional(),
 			password: z.string().optional(),
 		}),
 	}),
-	'hosting.hostingSetStagingGuard': z.strictObject({
+	'hosting.setStagingGuard': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			blockEmail: z.boolean().optional(),
 			blockApiRequests: z.boolean().optional(),
 		}),
 	}),
-	'hosting.hostingSetStagingEnvironment': z.strictObject({
+	'hosting.setStagingEnvironment': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({ type: z.enum(['staging', 'production']) }),
 	}),
-	'ans.ansRegister': z.strictObject({
+	'ans.register': z.strictObject({
 		body: z.strictObject({
 			endpointUrl: z.string(),
 			identityCsrPEM: z.string(),
@@ -979,17 +912,14 @@ export const porkbunEndpointInputSchemas = {
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'ans.ansAdvance': z.strictObject({
+	'ans.advance': z.strictObject({
 		agentId: pathId,
 		body: z.strictObject({ dryRun: z.boolean().optional() }),
 	}),
-	'ans.ansListAllGet': z.strictObject({}),
-	'ans.ansListAll': z.strictObject({}),
-	'ans.ansGetGet': z.strictObject({ agentId: pathId }),
-	'ans.ansGet': z.strictObject({ agentId: pathId }),
-	'ans.ansCheckGet': z.strictObject({ agentId: pathId }),
-	'ans.ansCheck': z.strictObject({ agentId: pathId }),
-	'ans.ansRevoke': z.strictObject({
+	'ans.list': z.strictObject({}),
+	'ans.get': z.strictObject({ agentId: pathId }),
+	'ans.check': z.strictObject({ agentId: pathId }),
+	'ans.revoke': z.strictObject({
 		agentId: pathId,
 		body: z.strictObject({
 			reason: z
@@ -1006,11 +936,11 @@ export const porkbunEndpointInputSchemas = {
 			confirm: z.enum(['revoke']),
 		}),
 	}),
-	'ans.ansEnableDnssec': z.strictObject({
+	'ans.enableDnssec': z.strictObject({
 		agentId: pathId,
 		body: z.strictObject({ dryRun: z.boolean().optional() }),
 	}),
-	'ans.ansSearch': z.strictObject({
+	'ans.search': z.strictObject({
 		body: z.strictObject({
 			query: z.string(),
 			tags: z.array(z.string()).optional(),
@@ -1019,15 +949,15 @@ export const porkbunEndpointInputSchemas = {
 			pageToken: z.string().optional(),
 		}),
 	}),
-	'ans.ansRotateIdentity': z.strictObject({
+	'ans.rotateIdentity': z.strictObject({
 		agentId: pathId,
 		body: z.strictObject({
 			identityCsrPEM: z.string(),
 			dryRun: z.boolean().optional(),
 		}),
 	}),
-	'ans.ansCertificates': z.strictObject({ agentId: pathId }),
-	'hosting.hostingManifest': z.strictObject({
+	'ans.listCertificates': z.strictObject({ agentId: pathId }),
+	'hosting.buildManifest': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			artifacts: z.array(
@@ -1051,7 +981,7 @@ export const porkbunEndpointInputSchemas = {
 			markArtifacts: z.boolean().optional(),
 		}),
 	}),
-	'hosting.hostingPublishManifest': z.strictObject({
+	'hosting.publishManifest': z.strictObject({
 		domain: pathId,
 		body: z.strictObject({
 			signature: z.string(),
@@ -1075,16 +1005,7 @@ export const porkbunEndpointInputSchemas = {
 	}),
 };
 export const porkbunEndpointOutputSchemas = {
-	'ping.ping': z.looseObject({
-		status: z.literal('SUCCESS'),
-		yourIp: z.string().nullish(),
-		xForwardedFor: z.string().nullish(),
-		credentialsValid: z.boolean().nullish(),
-		account: z.string().nullish(),
-		scopes: z.array(z.string()).nullish(),
-		domains: z.array(z.string()).nullish(),
-	}),
-	'ping.pingGet': z.looseObject({
+	'account.ping': z.looseObject({
 		status: z.literal('SUCCESS'),
 		yourIp: z.string().nullish(),
 		xForwardedFor: z.string().nullish(),
@@ -1092,27 +1013,17 @@ export const porkbunEndpointOutputSchemas = {
 		account: z.string().nullish(),
 		scopes: z.array(z.string()).nullish(),
 	}),
-	'ip.ipPost': z.looseObject({
+	'account.getIp': z.looseObject({
 		status: z.literal('SUCCESS'),
 		yourIp: z.string().nullish(),
 		xForwardedFor: z.string().nullish(),
 	}),
-	'ip.getIp': z.looseObject({
-		status: z.literal('SUCCESS'),
-		yourIp: z.string().nullish(),
-		xForwardedFor: z.string().nullish(),
-	}),
-	'pricing.getPricing': z.looseObject({
+	'pricing.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		unsupported: z.array(z.string()).nullish(),
 		pricing: z.record(z.string(), z.json()).nullish(),
 	}),
-	'pricing.getPricingGet': z.looseObject({
-		status: z.literal('SUCCESS'),
-		unsupported: z.array(z.string()).nullish(),
-		pricing: z.record(z.string(), z.json()).nullish(),
-	}),
-	'domain.domainCheckDomainBulk': z.looseObject({
+	'domain.checkBulk': z.looseObject({
 		status: z.literal('SUCCESS'),
 		checked: numeric.nullish(),
 		domains: z.record(z.string(), z.json()).nullish(),
@@ -1120,7 +1031,7 @@ export const porkbunEndpointOutputSchemas = {
 		invalid: z.array(z.record(z.string(), z.json())).nullish(),
 		limits: z.record(z.string(), z.json()).nullish(),
 	}),
-	'domain.domainCheckDomain': z.looseObject({
+	'domain.check': z.looseObject({
 		status: z.literal('SUCCESS'),
 		response: z
 			.looseObject({
@@ -1148,7 +1059,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		ttlRemaining: numeric.nullish(),
 	}),
-	'domain.domainCreate': z.union([
+	'domain.register': z.union([
 		z.looseObject({
 			status: z.string().nullish(),
 			domain: z.string().nullish(),
@@ -1180,7 +1091,7 @@ export const porkbunEndpointOutputSchemas = {
 			requestId: z.string().nullish(),
 		}),
 	]),
-	'domain.domainRenew': z.union([
+	'domain.renew': z.union([
 		z.looseObject({
 			status: z.string().nullish(),
 			domain: z.string().nullish(),
@@ -1213,7 +1124,7 @@ export const porkbunEndpointOutputSchemas = {
 			requestId: z.string().nullish(),
 		}),
 	]),
-	'domain.transferDomain': z.union([
+	'domain.transfer': z.union([
 		z.looseObject({
 			status: z.string().nullish(),
 			domain: z.string().nullish(),
@@ -1246,7 +1157,7 @@ export const porkbunEndpointOutputSchemas = {
 			requestId: z.string().nullish(),
 		}),
 	]),
-	'domain.domainGetTransferSetup': z.looseObject({
+	'domain.getTransferSetup': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		transfer: z.record(z.string(), z.json()).nullish(),
@@ -1258,7 +1169,7 @@ export const porkbunEndpointOutputSchemas = {
 		nextStep: z.record(z.string(), z.json()).nullish(),
 		porkbunNameservers: z.array(z.string()).nullish(),
 	}),
-	'domain.domainPrepareTransfer': z.looseObject({
+	'domain.prepareTransfer': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		zoneReady: z.boolean().nullish(),
@@ -1266,12 +1177,12 @@ export const porkbunEndpointOutputSchemas = {
 		message: z.string().nullish(),
 		porkbunNameservers: z.array(z.string()).nullish(),
 	}),
-	'domain.domainStartTransfer': z.looseObject({
+	'domain.startTransfer': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'domain.domainCancelTransfer': z.looseObject({
+	'domain.cancelTransfer': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		cancelled: z.boolean().nullish(),
@@ -1285,7 +1196,7 @@ export const porkbunEndpointOutputSchemas = {
 		orderId: numeric.nullish(),
 		message: z.string().nullish(),
 	}),
-	'domain.domainUpdateTransferAuthCode': z.looseObject({
+	'domain.updateTransferCode': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		authCodeValid: z.boolean().nullish(),
@@ -1293,7 +1204,7 @@ export const porkbunEndpointOutputSchemas = {
 		transferStatus: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'domain.getTransferGet': z.looseObject({
+	'domain.getTransfer': z.looseObject({
 		status: z.literal('SUCCESS'),
 		transfer: z
 			.looseObject({
@@ -1305,22 +1216,10 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'domain.listTransfersGet': z.looseObject({
+	'domain.listTransfers': z.looseObject({
 		status: z.literal('SUCCESS'),
 		transfers: z
 			.array(z.looseObject({ status: z.string().nullish() }))
-			.nullish(),
-	}),
-	'domain.listDomains': z.looseObject({
-		status: z.literal('SUCCESS'),
-		count: numeric.nullish(),
-		domains: z
-			.array(
-				z.looseObject({
-					status: z.string().nullish(),
-					labels: z.json().nullish(),
-				}),
-			)
 			.nullish(),
 	}),
 	'domain.list': z.looseObject({
@@ -1335,7 +1234,7 @@ export const porkbunEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'domain.getDomain': z.looseObject({
+	'domain.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z
 			.looseObject({
@@ -1352,53 +1251,44 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'domain.domainUpdateAutoRenew': z.looseObject({
+	'domain.updateAutoRenew': z.looseObject({
 		status: z.literal('SUCCESS'),
 		results: z.record(z.string(), z.json()).nullish(),
 	}),
-	'domain.domainGetNs': z.looseObject({
+	'domain.getNameservers': z.looseObject({
 		status: z.literal('SUCCESS'),
 		ns: z.array(z.string()).nullish(),
 	}),
-	'domain.getDomainNs': z.looseObject({
-		status: z.literal('SUCCESS'),
-		ns: z.array(z.string()).nullish(),
-	}),
-	'domain.domainUpdateNs': z.looseObject({
+	'domain.updateNameservers': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'domain.domainGetGlue': z.looseObject({
+	'domain.getGlue': z.looseObject({
 		status: z.literal('SUCCESS'),
 		hosts: z.array(z.array(z.json())).nullish(),
 		glue: z.array(z.looseObject({})).nullish(),
 	}),
-	'domain.getDomainGlue': z.looseObject({
-		status: z.literal('SUCCESS'),
-		hosts: z.array(z.array(z.json())).nullish(),
-		glue: z.array(z.looseObject({})).nullish(),
-	}),
-	'domain.domainCreateGlue': z.looseObject({
+	'domain.createGlue': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'domain.domainUpdateGlue': z.looseObject({
+	'domain.updateGlue': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'domain.domainDeleteGlue': z.looseObject({
+	'domain.deleteGlue': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'domain.domainGetUrlForwarding': z.looseObject({
+	'domain.getForwarding': z.looseObject({
 		status: z.literal('SUCCESS'),
 		forwards: z
 			.array(
@@ -1406,27 +1296,19 @@ export const porkbunEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'domain.getDomainUrlForwarding': z.looseObject({
-		status: z.literal('SUCCESS'),
-		forwards: z
-			.array(
-				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
-			)
-			.nullish(),
-	}),
-	'domain.domainAddUrlForward': z.looseObject({
+	'domain.addForwarding': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'domain.domainDeleteUrlForward': z.looseObject({
+	'domain.deleteForwarding': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'domain.domainGetContacts': z.looseObject({
+	'domain.getContacts': z.looseObject({
 		status: z.literal('SUCCESS'),
 		contacts: z
 			.looseObject({
@@ -1437,12 +1319,12 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'domain.domainUpdateContacts': z.looseObject({
+	'domain.updateContacts': z.looseObject({
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		registrantChanged: z.boolean().nullish(),
 	}),
-	'dns.dnsRetrieve': z.looseObject({
+	'dns.listRecords': z.looseObject({
 		status: z.literal('SUCCESS'),
 		cloudflare: z.string().nullish(),
 		records: z
@@ -1455,7 +1337,7 @@ export const porkbunEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'dns.getDnsRecords': z.looseObject({
+	'dns.getRecord': z.looseObject({
 		status: z.literal('SUCCESS'),
 		cloudflare: z.string().nullish(),
 		records: z
@@ -1468,7 +1350,7 @@ export const porkbunEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'dns.dnsRetrieveById': z.looseObject({
+	'dns.listByNameType': z.looseObject({
 		status: z.literal('SUCCESS'),
 		cloudflare: z.string().nullish(),
 		records: z
@@ -1481,75 +1363,36 @@ export const porkbunEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'dns.getDnsRecordById': z.looseObject({
-		status: z.literal('SUCCESS'),
-		cloudflare: z.string().nullish(),
-		records: z
-			.array(
-				z.looseObject({
-					id: z.string().nullish(),
-					name: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'dns.dnsRetrieveByNameType': z.looseObject({
-		status: z.literal('SUCCESS'),
-		cloudflare: z.string().nullish(),
-		records: z
-			.array(
-				z.looseObject({
-					id: z.string().nullish(),
-					name: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'dns.getDnsRecordsByNameType': z.looseObject({
-		status: z.literal('SUCCESS'),
-		cloudflare: z.string().nullish(),
-		records: z
-			.array(
-				z.looseObject({
-					id: z.string().nullish(),
-					name: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
-	'dns.dnsCreate': z.looseObject({
+	'dns.createRecord': z.looseObject({
 		status: z.literal('SUCCESS'),
 		id: numeric.nullish(),
 		warnings: z.array(z.string()).nullish(),
 	}),
-	'dns.dnsEdit': z.looseObject({
+	'dns.updateRecord': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'dns.dnsEditByNameType': z.looseObject({
+	'dns.updateByNameType': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'dns.dnsDelete': z.looseObject({
+	'dns.deleteRecord': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'dns.dnsDeleteByNameType': z.looseObject({
+	'dns.deleteByNameType': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'closeout.closeoutSearch': z.looseObject({
+	'closeout.search': z.looseObject({
 		status: z.literal('SUCCESS'),
 		count: numeric.nullish(),
 		totalAvailable: numeric.nullish(),
@@ -1557,7 +1400,7 @@ export const porkbunEndpointOutputSchemas = {
 		limit: numeric.nullish(),
 		closeouts: z.array(z.looseObject({})).nullish(),
 	}),
-	'closeout.closeoutGet': z.looseObject({
+	'closeout.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		available: z.boolean().nullish(),
 		closeout: z
@@ -1583,7 +1426,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'closeout.closeoutBuy': z.looseObject({
+	'closeout.buy': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		orderId: numeric.nullish(),
@@ -1593,7 +1436,7 @@ export const porkbunEndpointOutputSchemas = {
 		totalPrice: numeric.nullish(),
 		message: z.string().nullish(),
 	}),
-	'aftermarket.aftermarketSearch': z.looseObject({
+	'aftermarket.search': z.looseObject({
 		status: z.literal('SUCCESS'),
 		query: z.string().nullish(),
 		exactMatch: z
@@ -1615,7 +1458,7 @@ export const porkbunEndpointOutputSchemas = {
 		sourcesUnavailable: z.array(z.string()).nullish(),
 		note: z.string().nullish(),
 	}),
-	'dns.dnsPreflight': z.looseObject({
+	'dns.preflight': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		intent: z.string().nullish(),
@@ -1624,12 +1467,12 @@ export const porkbunEndpointOutputSchemas = {
 		warnings: z.array(z.string()).nullish(),
 		checks: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
 	}),
-	'dns.dnsHistory': z.looseObject({
+	'dns.getHistory': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		restorePoints: z.array(z.looseObject({ id: numeric.nullish() })).nullish(),
 	}),
-	'dns.dnsDiff': z.looseObject({
+	'dns.compareSnapshots': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		snapshot: z
@@ -1657,7 +1500,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		inSync: z.boolean().nullish(),
 	}),
-	'dns.dnsRestore': z.looseObject({
+	'dns.restore': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
@@ -1674,7 +1517,7 @@ export const porkbunEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'dns.dnsImport': z.looseObject({
+	'dns.importRecords': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		created: numeric.nullish(),
@@ -1683,31 +1526,27 @@ export const porkbunEndpointOutputSchemas = {
 		failures: z.array(z.record(z.string(), z.json())).nullish(),
 		warnings: z.array(z.string()).nullish(),
 	}),
-	'dns.dnsGetDnssecRecords': z.looseObject({
+	'dns.listDnssecRecords': z.looseObject({
 		status: z.literal('SUCCESS'),
 		records: z.record(z.string(), z.json()).nullish(),
 	}),
-	'dns.getDnssecRecords': z.looseObject({
-		status: z.literal('SUCCESS'),
-		records: z.record(z.string(), z.json()).nullish(),
-	}),
-	'dns.dnsCreateDnssecRecord': z.looseObject({
+	'dns.createDnssecRecord': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'dns.dnsDeleteDnssecRecord': z.looseObject({
+	'dns.deleteDnssecRecord': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'hosting.hostingPlans': z.looseObject({
+	'hosting.listPlans': z.looseObject({
 		status: z.literal('SUCCESS'),
 		plans: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
 	}),
-	'hosting.hostingCreate': z.looseObject({
+	'hosting.create': z.looseObject({
 		status: z.literal('SUCCESS'),
 		orderId: numeric.nullish(),
 		hosting: z
@@ -1733,7 +1572,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingGet': z.looseObject({
+	'hosting.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		hosting: z
 			.looseObject({
@@ -1751,31 +1590,31 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'hosting.hostingDeploy': z.looseObject({
+	'hosting.deploy': z.looseObject({
 		status: z.literal('SUCCESS'),
 		deployed: z.array(z.string()).nullish(),
 		skipped: z.array(z.looseObject({})).nullish(),
 	}),
-	'hosting.hostingFiles': z.looseObject({
+	'hosting.listFiles': z.looseObject({
 		status: z.literal('SUCCESS'),
 		path: z.string().nullish(),
 		files: z.array(z.string()).nullish(),
 	}),
-	'hosting.hostingGetFile': z.looseObject({
+	'hosting.getFile': z.looseObject({
 		status: z.literal('SUCCESS'),
 		files: z.array(z.looseObject({})).nullish(),
 	}),
-	'hosting.hostingDeleteFile': z.looseObject({
+	'hosting.deleteFile': z.looseObject({
 		status: z.literal('SUCCESS'),
 		deleted: z.string().nullish(),
 	}),
-	'hosting.hostingDelete': z.looseObject({
+	'hosting.delete': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'email.emailGetForwards': z.looseObject({
+	'email.listForwards': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		forwards: z
@@ -1791,23 +1630,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		dnsConfigured: z.boolean().nullish(),
 	}),
-	'email.getEmailForwards': z.looseObject({
-		status: z.literal('SUCCESS'),
-		domain: z.string().nullish(),
-		forwards: z
-			.array(
-				z.looseObject({
-					address: z.string().nullish(),
-					created: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		limits: z
-			.looseObject({ used: numeric.nullish(), max: numeric.nullish() })
-			.nullish(),
-		dnsConfigured: z.boolean().nullish(),
-	}),
-	'email.emailAddForward': z.looseObject({
+	'email.addForward': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		address: z.string().nullish(),
@@ -1824,13 +1647,13 @@ export const porkbunEndpointOutputSchemas = {
 			.looseObject({ used: numeric.nullish(), max: numeric.nullish() })
 			.nullish(),
 	}),
-	'email.emailDeleteForward': z.looseObject({
+	'email.deleteForward': z.looseObject({
 		status: z.literal('SUCCESS'),
 		address: z.string().nullish(),
 		forwardTo: z.string().nullish(),
 		dnsRecordsRemoved: z.boolean().nullish(),
 	}),
-	'email.emailGetMailboxes': z.looseObject({
+	'email.listMailboxes': z.looseObject({
 		status: z.literal('SUCCESS'),
 		mailboxes: z
 			.array(
@@ -1850,27 +1673,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		clientSettings: z.record(z.string(), z.json()).nullish(),
 	}),
-	'email.getEmailMailboxes': z.looseObject({
-		status: z.literal('SUCCESS'),
-		mailboxes: z
-			.array(
-				z.looseObject({
-					id: numeric.nullish(),
-					address: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		price: z
-			.looseObject({
-				amount: numeric.nullish(),
-				formatted: z.string().nullish(),
-				interval: z.string().nullish(),
-			})
-			.nullish(),
-		clientSettings: z.record(z.string(), z.json()).nullish(),
-	}),
-	'email.emailSetupMailbox': z.looseObject({
+	'email.setUpMailbox': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		mailbox: z
@@ -1891,7 +1694,7 @@ export const porkbunEndpointOutputSchemas = {
 		charged: numeric.nullish(),
 		message: z.string().nullish(),
 	}),
-	'email.emailCreateMailbox': z.looseObject({
+	'email.createMailbox': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		mailbox: z
@@ -1912,32 +1715,26 @@ export const porkbunEndpointOutputSchemas = {
 		charged: numeric.nullish(),
 		message: z.string().nullish(),
 	}),
-	'email.emailRenewMailbox': z.looseObject({
+	'email.renewMailbox': z.looseObject({
 		status: z.literal('SUCCESS'),
 		mailbox: z.record(z.string(), z.json()).nullish(),
 		orderId: numeric.nullish(),
 		charged: numeric.nullish(),
 		message: z.string().nullish(),
 	}),
-	'email.emailSetPassword': z.looseObject({
+	'email.setPassword': z.looseObject({
 		warnings: z.array(z.string()).nullish(),
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 		code: z.string().nullish(),
 	}),
-	'marketplace.listMarketplaceListingsGet': z.looseObject({
+	'marketplace.list': z.looseObject({
 		status: z.literal('SUCCESS'),
 		count: numeric.nullish(),
 		filtered: z.boolean().nullish(),
 		domains: z.array(z.looseObject({})).nullish(),
 	}),
-	'marketplace.listMarketplaceListings': z.looseObject({
-		status: z.literal('SUCCESS'),
-		count: numeric.nullish(),
-		filtered: z.boolean().nullish(),
-		domains: z.array(z.looseObject({})).nullish(),
-	}),
-	'account.getAutoTopup': z.looseObject({
+	'account.getAutoTopUp': z.looseObject({
 		status: z.literal('SUCCESS'),
 		enabled: z.boolean().nullish(),
 		threshold: numeric.nullish(),
@@ -1960,7 +1757,7 @@ export const porkbunEndpointOutputSchemas = {
 		maxChargesPerMonth: numeric.nullish(),
 		warnings: z.array(z.string()).nullish(),
 	}),
-	'account.setAutoTopup': z.looseObject({
+	'account.setAutoTopUp': z.looseObject({
 		status: z.literal('SUCCESS'),
 		enabled: z.boolean().nullish(),
 		threshold: numeric.nullish(),
@@ -1983,7 +1780,7 @@ export const porkbunEndpointOutputSchemas = {
 		maxChargesPerMonth: numeric.nullish(),
 		warnings: z.array(z.string()).nullish(),
 	}),
-	'account.topupAccountCredit': z.looseObject({
+	'account.topUp': z.looseObject({
 		status: z.literal('SUCCESS'),
 		charged: numeric.nullish(),
 		chargedDisplay: z.string().nullish(),
@@ -2011,13 +1808,13 @@ export const porkbunEndpointOutputSchemas = {
 			.array(z.looseObject({ type: z.string().nullish() }))
 			.nullish(),
 	}),
-	'account.createAccountInvite': z.looseObject({
+	'account.invite': z.looseObject({
 		status: z.literal('SUCCESS'),
 		inviteToken: z.string().nullish(),
 		inviteUrl: z.string().nullish(),
 		expires: z.string().nullish(),
 	}),
-	'account.getAccountInviteStatus': z.looseObject({
+	'account.getInviteStatus': z.looseObject({
 		status: z.literal('SUCCESS'),
 		inviteStatus: z.string().nullish(),
 		newAccountId: numeric.nullish(),
@@ -2074,7 +1871,7 @@ export const porkbunEndpointOutputSchemas = {
 		downloadUrl: z.string().nullish(),
 		downloadExpires: z.string().nullish(),
 	}),
-	'account.topupCrypto': z.looseObject({
+	'account.fundWithCrypto': z.looseObject({
 		status: z.literal('SUCCESS'),
 		checkoutId: z.string().nullish(),
 		amount_cents: numeric.nullish(),
@@ -2087,7 +1884,7 @@ export const porkbunEndpointOutputSchemas = {
 		expiresAt: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'account.topupCryptoStatus': z.looseObject({
+	'account.getCryptoPaymentStatus': z.looseObject({
 		status: z.literal('SUCCESS'),
 		checkoutId: z.string().nullish(),
 		state: z.string().nullish(),
@@ -2095,11 +1892,11 @@ export const porkbunEndpointOutputSchemas = {
 		balance_cents: numeric.nullish(),
 		balance: z.string().nullish(),
 	}),
-	'webhook.webhookEventTypes': z.looseObject({
+	'webhook.listEventTypes': z.looseObject({
 		status: z.literal('SUCCESS'),
 		eventTypes: z.array(z.string()).nullish(),
 	}),
-	'webhook.webhookList': z.looseObject({
+	'webhook.list': z.looseObject({
 		status: z.literal('SUCCESS'),
 		endpoints: z
 			.array(
@@ -2107,7 +1904,7 @@ export const porkbunEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'webhook.webhookGet': z.looseObject({
+	'webhook.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		endpoint: z
 			.looseObject({
@@ -2122,7 +1919,23 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'webhook.webhookCreate': z.looseObject({
+	'webhook.create': z.looseObject({
+		status: z.literal('SUCCESS'),
+		endpoint: z
+			.looseObject({
+				secret: z.string().optional(),
+				id: numeric.nullish(),
+				events: z.array(z.string()).nullish(),
+				status: z.string().nullish(),
+				consecutiveFailures: numeric.nullish(),
+				lastSuccessDate: z.string().nullish(),
+				lastFailureDate: z.string().nullish(),
+				lastError: z.string().nullish(),
+				createDate: z.string().nullish(),
+			})
+			.nullish(),
+	}),
+	'webhook.update': z.looseObject({
 		status: z.literal('SUCCESS'),
 		endpoint: z
 			.looseObject({
@@ -2137,31 +1950,16 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'webhook.webhookUpdate': z.looseObject({
-		status: z.literal('SUCCESS'),
-		endpoint: z
-			.looseObject({
-				id: numeric.nullish(),
-				events: z.array(z.string()).nullish(),
-				status: z.string().nullish(),
-				consecutiveFailures: numeric.nullish(),
-				lastSuccessDate: z.string().nullish(),
-				lastFailureDate: z.string().nullish(),
-				lastError: z.string().nullish(),
-				createDate: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'webhook.webhookTest': z.looseObject({
+	'webhook.sendTest': z.looseObject({
 		status: z.literal('SUCCESS'),
 		eventId: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'webhook.webhookDelete': z.looseObject({
+	'webhook.delete': z.looseObject({
 		status: z.literal('SUCCESS'),
 		message: z.string().nullish(),
 	}),
-	'webhook.webhookDeliveries': z.looseObject({
+	'webhook.listDeliveries': z.looseObject({
 		status: z.literal('SUCCESS'),
 		deliveries: z
 			.array(
@@ -2173,7 +1971,7 @@ export const porkbunEndpointOutputSchemas = {
 		limit: numeric.nullish(),
 		message: z.string().nullish(),
 	}),
-	'webhook.webhookDelivery': z.looseObject({
+	'webhook.getDelivery': z.looseObject({
 		status: z.literal('SUCCESS'),
 		delivery: z
 			.looseObject({
@@ -2193,7 +1991,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'webhook.webhookResend': z.looseObject({
+	'webhook.resend': z.looseObject({
 		status: z.literal('SUCCESS'),
 		delivery: z
 			.looseObject({
@@ -2214,7 +2012,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'domain.domainGetRegistrationRequirements': z.looseObject({
+	'domain.getRegistrationRequirements': z.looseObject({
 		status: z.literal('SUCCESS'),
 		tld: z.string().nullish(),
 		apiRegisterable: z.boolean().nullish(),
@@ -2227,11 +2025,11 @@ export const porkbunEndpointOutputSchemas = {
 		registryRequirements: z.record(z.string(), z.json()).nullish(),
 		notApiRegisterableReason: z.string().nullish(),
 	}),
-	'hosting.hostingMakeDir': z.looseObject({
+	'hosting.createDirectory': z.looseObject({
 		status: z.literal('SUCCESS'),
 		created: z.string().nullish(),
 	}),
-	'hosting.hostingWpUploadMedia': z.looseObject({
+	'hosting.uploadWordPressMedia': z.looseObject({
 		status: z.literal('SUCCESS'),
 		media: z
 			.looseObject({
@@ -2244,29 +2042,29 @@ export const porkbunEndpointOutputSchemas = {
 		actsAs: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingDeleteWpCredentials': z.looseObject({
+	'hosting.deleteWordPressCredentials': z.looseObject({
 		status: z.literal('SUCCESS'),
 		revoked: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'cloudflare.cloudflareGetConnection': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareInventory': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareConnect': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareGetQueue': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareGet': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareRetry': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareRollback': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareDisconnect': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareSetProxy': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareGetRecords': z.record(z.string(), z.json()),
-	'cloudflare.cloudflarePreview': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareGetZone': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareGetZoneSettings': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareSetZoneSettings': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareCreateRecord': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareEditRecord': z.record(z.string(), z.json()),
-	'cloudflare.cloudflareDeleteRecord': z.record(z.string(), z.json()),
-	'linkinbio.linkInBioGet': z.looseObject({
+	'cloudflare.getConnection': z.record(z.string(), z.json()),
+	'cloudflare.getInventory': z.record(z.string(), z.json()),
+	'cloudflare.connect': z.record(z.string(), z.json()),
+	'cloudflare.getQueue': z.record(z.string(), z.json()),
+	'cloudflare.getStatus': z.record(z.string(), z.json()),
+	'cloudflare.retry': z.record(z.string(), z.json()),
+	'cloudflare.rollBack': z.record(z.string(), z.json()),
+	'cloudflare.disconnect': z.record(z.string(), z.json()),
+	'cloudflare.setProxy': z.record(z.string(), z.json()),
+	'cloudflare.listRecords': z.record(z.string(), z.json()),
+	'cloudflare.preview': z.record(z.string(), z.json()),
+	'cloudflare.getZone': z.record(z.string(), z.json()),
+	'cloudflare.getZoneSettings': z.record(z.string(), z.json()),
+	'cloudflare.updateZoneSettings': z.record(z.string(), z.json()),
+	'cloudflare.createRecord': z.record(z.string(), z.json()),
+	'cloudflare.updateRecord': z.record(z.string(), z.json()),
+	'cloudflare.deleteRecord': z.record(z.string(), z.json()),
+	'linkinbio.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		linkInBio: z
 			.looseObject({
@@ -2287,7 +2085,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkinbio.linkInBioGetPost': z.looseObject({
+	'linkinbio.create': z.looseObject({
 		status: z.literal('SUCCESS'),
 		linkInBio: z
 			.looseObject({
@@ -2308,7 +2106,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkinbio.linkInBioCreate': z.looseObject({
+	'linkinbio.updateProfile': z.looseObject({
 		status: z.literal('SUCCESS'),
 		linkInBio: z
 			.looseObject({
@@ -2329,28 +2127,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkinbio.linkInBioUpdateProfile': z.looseObject({
-		status: z.literal('SUCCESS'),
-		linkInBio: z
-			.looseObject({
-				domain: z.string().nullish(),
-				delivery: z.string().nullish(),
-				plan: z.looseObject({ name: z.string().nullish() }).nullish(),
-				status: z.string().nullish(),
-				isTrial: z.boolean().nullish(),
-				expireDate: z.string().nullish(),
-				features: z.looseObject({}).nullish(),
-				linkCount: numeric.nullish(),
-				profile: z.looseObject({}).nullish(),
-				links: z.array(z.json()).nullish(),
-				socials: z.looseObject({}).nullish(),
-				appearance: z.looseObject({}).nullish(),
-				settings: z.looseObject({}).nullish(),
-				editorUrl: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'linkinbio.linkInBioAddLink': z.looseObject({
+	'linkinbio.addLink': z.looseObject({
 		status: z.literal('SUCCESS'),
 		link: z
 			.looseObject({
@@ -2390,7 +2167,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkinbio.linkInBioEditLink': z.looseObject({
+	'linkinbio.updateLink': z.looseObject({
 		status: z.literal('SUCCESS'),
 		link: z
 			.looseObject({
@@ -2430,7 +2207,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkinbio.linkInBioDeleteLink': z.looseObject({
+	'linkinbio.deleteLink': z.looseObject({
 		status: z.literal('SUCCESS'),
 		linkInBio: z
 			.looseObject({
@@ -2451,7 +2228,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkinbio.linkInBioReorderLinks': z.looseObject({
+	'linkinbio.reorderLinks': z.looseObject({
 		status: z.literal('SUCCESS'),
 		linkInBio: z
 			.looseObject({
@@ -2472,7 +2249,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkinbio.linkInBioUpdateSocials': z.looseObject({
+	'linkinbio.updateSocials': z.looseObject({
 		status: z.literal('SUCCESS'),
 		linkInBio: z
 			.looseObject({
@@ -2493,7 +2270,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkinbio.linkInBioUpdateAppearance': z.looseObject({
+	'linkinbio.updateAppearance': z.looseObject({
 		status: z.literal('SUCCESS'),
 		linkInBio: z
 			.looseObject({
@@ -2514,7 +2291,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'linkinbio.linkInBioUpdateSettings': z.looseObject({
+	'linkinbio.updateSettings': z.looseObject({
 		status: z.literal('SUCCESS'),
 		linkInBio: z
 			.looseObject({
@@ -2535,7 +2312,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'hosting.hostingUpdateAutoRenew': z.looseObject({
+	'hosting.updateAutoRenew': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		product: z.string().nullish(),
@@ -2551,41 +2328,27 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingSetPhpVersion': z.looseObject({
+	'hosting.setPhpVersion': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingSetWordPressVersion': z.looseObject({
+	'hosting.setWordPressVersion': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingReissueSsl': z.looseObject({
+	'hosting.reissueSsl': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingSetSearchVisibility': z.looseObject({
+	'hosting.setSearchVisibility': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingBackupsGet': z.looseObject({
-		status: z.literal('SUCCESS'),
-		domain: z.string().nullish(),
-		target: z.string().nullish(),
-		backups: z
-			.array(
-				z.looseObject({ id: z.string().nullish(), type: z.string().nullish() }),
-			)
-			.nullish(),
-		count: numeric.nullish(),
-		total: numeric.nullish(),
-		retention: z.string().nullish(),
-		message: z.string().nullish(),
-	}),
-	'hosting.hostingBackups': z.looseObject({
+	'hosting.listBackups': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		target: z.string().nullish(),
@@ -2599,17 +2362,17 @@ export const porkbunEndpointOutputSchemas = {
 		retention: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingCreateBackup': z.looseObject({
+	'hosting.createBackup': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingDeleteBackup': z.looseObject({
+	'hosting.deleteBackup': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingRestoreBackup': z.looseObject({
+	'hosting.restoreBackup': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		target: z.string().nullish(),
@@ -2622,7 +2385,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingGetStagingGet': z.looseObject({
+	'hosting.getStaging': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		staging: z
@@ -2639,24 +2402,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'hosting.hostingGetStaging': z.looseObject({
-		status: z.literal('SUCCESS'),
-		domain: z.string().nullish(),
-		staging: z
-			.looseObject({
-				status: z.string().nullish(),
-				operation: z.string().nullish(),
-				operationState: z.string().nullish(),
-				builtFromBackup: z.looseObject({}).nullish(),
-				passwordProtection: z.looseObject({}).nullish(),
-				outbound: z.looseObject({}).nullish(),
-				environment: z.string().nullish(),
-				ssl: z.looseObject({}).nullish(),
-				createdAt: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'hosting.hostingCreateStaging': z.looseObject({
+	'hosting.createStaging': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		staging: z
@@ -2674,7 +2420,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingResetStaging': z.looseObject({
+	'hosting.resetStaging': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		operation: z
@@ -2682,7 +2428,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingPublishStaging': z.looseObject({
+	'hosting.publishStaging': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		operation: z
@@ -2690,7 +2436,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingDeleteStaging': z.looseObject({
+	'hosting.deleteStaging': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		operation: z
@@ -2698,7 +2444,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingSetStagingGate': z.looseObject({
+	'hosting.setStagingGate': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		passwordProtection: z
@@ -2706,7 +2452,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingSetStagingGuard': z.looseObject({
+	'hosting.setStagingGuard': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		operation: z
@@ -2714,7 +2460,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'hosting.hostingSetStagingEnvironment': z.looseObject({
+	'hosting.setStagingEnvironment': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		operation: z
@@ -2722,7 +2468,7 @@ export const porkbunEndpointOutputSchemas = {
 			.nullish(),
 		message: z.string().nullish(),
 	}),
-	'ans.ansRegister': z.looseObject({
+	'ans.register': z.looseObject({
 		status: z.literal('SUCCESS'),
 		agentStatus: z.string().nullish(),
 		agentId: z.string().nullish(),
@@ -2737,7 +2483,7 @@ export const porkbunEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'ans.ansAdvance': z.looseObject({
+	'ans.advance': z.looseObject({
 		status: z.literal('SUCCESS'),
 		agentStatus: z.string().nullish(),
 		dnsResults: z
@@ -2750,15 +2496,11 @@ export const porkbunEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'ans.ansListAllGet': z.looseObject({
+	'ans.list': z.looseObject({
 		status: z.literal('SUCCESS'),
 		agents: z.array(z.looseObject({ status: z.string().nullish() })).nullish(),
 	}),
-	'ans.ansListAll': z.looseObject({
-		status: z.literal('SUCCESS'),
-		agents: z.array(z.looseObject({ status: z.string().nullish() })).nullish(),
-	}),
-	'ans.ansGetGet': z.looseObject({
+	'ans.get': z.looseObject({
 		status: z.literal('SUCCESS'),
 		agent: z
 			.looseObject({
@@ -2772,21 +2514,7 @@ export const porkbunEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'ans.ansGet': z.looseObject({
-		status: z.literal('SUCCESS'),
-		agent: z
-			.looseObject({
-				agentId: z.string().nullish(),
-				ansName: z.string().nullish(),
-				host: z.string().nullish(),
-				version: z.string().nullish(),
-				status: z.string().nullish(),
-				certExpires: z.string().nullish(),
-				createdAt: z.string().nullish(),
-			})
-			.nullish(),
-	}),
-	'ans.ansCheckGet': z.looseObject({
+	'ans.check': z.looseObject({
 		status: z.literal('SUCCESS'),
 		verdict: z.string().nullish(),
 		proofs: z
@@ -2806,43 +2534,23 @@ export const porkbunEndpointOutputSchemas = {
 		warnings: z.array(z.string()).nullish(),
 		dnssecOffer: z.string().nullish(),
 	}),
-	'ans.ansCheck': z.looseObject({
-		status: z.literal('SUCCESS'),
-		verdict: z.string().nullish(),
-		proofs: z
-			.looseObject({
-				identity: z.string().nullish(),
-				liveness: z.string().nullish(),
-				possession: z.string().nullish(),
-			})
-			.nullish(),
-		log: z
-			.looseObject({
-				host: z.string().nullish(),
-				registry: z.string().nullish(),
-			})
-			.nullish(),
-		checks: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
-		warnings: z.array(z.string()).nullish(),
-		dnssecOffer: z.string().nullish(),
-	}),
-	'ans.ansRevoke': z.looseObject({
+	'ans.revoke': z.looseObject({
 		status: z.literal('SUCCESS'),
 		agentStatus: z.string().nullish(),
 		manualDnsCleanup: z.array(z.string()).nullish(),
 		alreadyRevoked: z.boolean().nullish(),
 	}),
-	'ans.ansEnableDnssec': z.looseObject({
+	'ans.enableDnssec': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		message: z.string().nullish(),
 	}),
-	'ans.ansSearch': z.looseObject({
+	'ans.search': z.looseObject({
 		status: z.literal('SUCCESS'),
 		results: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
 		pageToken: z.string().nullish(),
 	}),
-	'ans.ansRotateIdentity': z.looseObject({
+	'ans.rotateIdentity': z.looseObject({
 		status: z.literal('SUCCESS'),
 		agentId: z.string().nullish(),
 		ansName: z.string().nullish(),
@@ -2850,7 +2558,7 @@ export const porkbunEndpointOutputSchemas = {
 		identityCertificates: z.array(z.looseObject({})).nullish(),
 		note: z.string().nullish(),
 	}),
-	'ans.ansCertificates': z.looseObject({
+	'ans.listCertificates': z.looseObject({
 		status: z.literal('SUCCESS'),
 		agentId: z.string().nullish(),
 		ansName: z.string().nullish(),
@@ -2858,7 +2566,7 @@ export const porkbunEndpointOutputSchemas = {
 		identityCertificates: z.array(z.looseObject({})).nullish(),
 		note: z.string().nullish(),
 	}),
-	'hosting.hostingManifest': z.looseObject({
+	'hosting.buildManifest': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		ansName: z.string().nullish(),
@@ -2879,7 +2587,7 @@ export const porkbunEndpointOutputSchemas = {
 		markedArtifacts: z.array(z.string()).nullish(),
 		unmarkedArtifacts: z.array(z.looseObject({})).nullish(),
 	}),
-	'hosting.hostingPublishManifest': z.looseObject({
+	'hosting.publishManifest': z.looseObject({
 		status: z.literal('SUCCESS'),
 		domain: z.string().nullish(),
 		ansName: z.string().nullish(),

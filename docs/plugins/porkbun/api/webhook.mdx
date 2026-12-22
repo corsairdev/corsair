@@ -9,17 +9,17 @@ robots: "noindex"
 Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## webhookCreate
+## create
 
-`webhook.webhookCreate`
+`webhook.create`
 
 Create a webhook endpoint.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.webhook.webhookCreate({
-	body: { url: 'example' },
+await corsair.porkbun.api.webhook.create({
+	body: { url: 'https://example.org/hooks' },
 });
 ```
 
@@ -55,6 +55,7 @@ await corsair.porkbun.api.webhook.webhookCreate({
 
 ```text
 {
+  secret?: string,
   id?: number | string | null,
   events?: string[] | null,
   status?: string | null,
@@ -72,16 +73,16 @@ await corsair.porkbun.api.webhook.webhookCreate({
 
 ---
 
-## webhookDelete
+## delete
 
-`webhook.webhookDelete`
+`webhook.delete`
 
 Delete a webhook endpoint.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.webhook.webhookDelete({
+await corsair.porkbun.api.webhook.delete({
 	body: { id: 1 },
 });
 ```
@@ -116,16 +117,157 @@ await corsair.porkbun.api.webhook.webhookDelete({
 
 ---
 
-## webhookDeliveries
+## get
 
-`webhook.webhookDeliveries`
+`webhook.get`
+
+Get a webhook endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.webhook.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `endpoint` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoint full type">
+
+```text
+{
+  id?: number | string | null,
+  events?: string[] | null,
+  status?: string | null,
+  consecutiveFailures?: number | string | null,
+  lastSuccessDate?: string | null,
+  lastFailureDate?: string | null,
+  lastError?: string | null,
+  createDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDelivery
+
+`webhook.getDelivery`
+
+Get a webhook delivery.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.webhook.getDelivery({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `delivery` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  id?: number | string | null,
+  endpointId?: number | string | null,
+  eventType?: string | null,
+  eventId?: string | null,
+  status?: string | null,
+  attempts?: number | string | null,
+  maxAttempts?: number | string | null,
+  httpStatus?: number | string | null,
+  lastError?: string | null,
+  nextAttemptAt?: string | null,
+  createDate?: string | null,
+  deliveredDate?: string | null,
+  payload?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhook.list`
+
+List webhook endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.webhook.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `endpoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveries
+
+`webhook.listDeliveries`
 
 List webhook deliveries.
 
 **Risk:** `read`
 
 ```ts
-await corsair.porkbun.api.webhook.webhookDeliveries({ limit: 1 });
+await corsair.porkbun.api.webhook.listDeliveries({ limit: 1 });
 ```
 
 **Input**
@@ -166,70 +308,16 @@ await corsair.porkbun.api.webhook.webhookDeliveries({ limit: 1 });
 
 ---
 
-## webhookDelivery
+## listEventTypes
 
-`webhook.webhookDelivery`
-
-Get a webhook delivery.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.webhook.webhookDelivery({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `delivery` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="delivery full type">
-
-```text
-{
-  id?: number | string | null,
-  endpointId?: number | string | null,
-  eventType?: string | null,
-  eventId?: string | null,
-  status?: string | null,
-  attempts?: number | string | null,
-  maxAttempts?: number | string | null,
-  httpStatus?: number | string | null,
-  lastError?: string | null,
-  nextAttemptAt?: string | null,
-  createDate?: string | null,
-  deliveredDate?: string | null,
-  payload?: Record<string, JsonValue> | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## webhookEventTypes
-
-`webhook.webhookEventTypes`
+`webhook.listEventTypes`
 
 List subscribable event types.
 
 **Risk:** `read`
 
 ```ts
-await corsair.porkbun.api.webhook.webhookEventTypes({});
+await corsair.porkbun.api.webhook.listEventTypes({});
 ```
 
 **Input:** _empty object_
@@ -246,103 +334,16 @@ await corsair.porkbun.api.webhook.webhookEventTypes({});
 
 ---
 
-## webhookGet
+## resend
 
-`webhook.webhookGet`
-
-Get a webhook endpoint.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.webhook.webhookGet({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `endpoint` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="endpoint full type">
-
-```text
-{
-  id?: number | string | null,
-  events?: string[] | null,
-  status?: string | null,
-  consecutiveFailures?: number | string | null,
-  lastSuccessDate?: string | null,
-  lastFailureDate?: string | null,
-  lastError?: string | null,
-  createDate?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## webhookList
-
-`webhook.webhookList`
-
-List webhook endpoints.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.webhook.webhookList({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `endpoints` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="endpoints full type">
-
-```text
-{
-  id?: number | string | null,
-  status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## webhookResend
-
-`webhook.webhookResend`
+`webhook.resend`
 
 Resend a delivery.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.webhook.webhookResend({
+await corsair.porkbun.api.webhook.resend({
 	body: { id: 1 },
 });
 ```
@@ -401,16 +402,16 @@ await corsair.porkbun.api.webhook.webhookResend({
 
 ---
 
-## webhookTest
+## sendTest
 
-`webhook.webhookTest`
+`webhook.sendTest`
 
 Send a test event.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.webhook.webhookTest({
+await corsair.porkbun.api.webhook.sendTest({
 	body: { id: 1 },
 });
 ```
@@ -446,16 +447,16 @@ await corsair.porkbun.api.webhook.webhookTest({
 
 ---
 
-## webhookUpdate
+## update
 
-`webhook.webhookUpdate`
+`webhook.update`
 
 Update a webhook endpoint.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.webhook.webhookUpdate({
+await corsair.porkbun.api.webhook.update({
 	body: { id: 1 },
 });
 ```

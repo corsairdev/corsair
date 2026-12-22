@@ -1,7 +1,7 @@
 ---
 title: "Porkbun API: Domain"
 sidebarTitle: "Domain"
-description: "Porkbun API reference for Domain: 31 `porkbun.api.*` operations with input and output types."
+description: "Porkbun API reference for Domain: 27 `porkbun.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Porkbun API reference](/plugins/porkbun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## domainAddUrlForward
+## addForwarding
 
-`domain.domainAddUrlForward`
+`domain.addForwarding`
 
 Add URL forward.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainAddUrlForward({
+await corsair.porkbun.api.domain.addForwarding({
 	domain: 'example.com',
 	body: {
 		location: 'example',
@@ -67,16 +67,16 @@ await corsair.porkbun.api.domain.domainAddUrlForward({
 
 ---
 
-## domainCancelTransfer
+## cancelTransfer
 
-`domain.domainCancelTransfer`
+`domain.cancelTransfer`
 
 Cancel an inbound transfer and refund it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainCancelTransfer({ domain: 'example.com' });
+await corsair.porkbun.api.domain.cancelTransfer({ domain: 'example.com' });
 ```
 
 **Input**
@@ -108,16 +108,16 @@ await corsair.porkbun.api.domain.domainCancelTransfer({ domain: 'example.com' })
 
 ---
 
-## domainCheckDomain
+## check
 
-`domain.domainCheckDomain`
+`domain.check`
 
 Check domain availability.
 
 **Risk:** `read`
 
 ```ts
-await corsair.porkbun.api.domain.domainCheckDomain({ domain: 'example.com' });
+await corsair.porkbun.api.domain.check({ domain: 'example.com' });
 ```
 
 **Input**
@@ -176,16 +176,16 @@ await corsair.porkbun.api.domain.domainCheckDomain({ domain: 'example.com' });
 
 ---
 
-## domainCheckDomainBulk
+## checkBulk
 
-`domain.domainCheckDomainBulk`
+`domain.checkBulk`
 
 Check several domains at once.
 
 **Risk:** `read`
 
 ```ts
-await corsair.porkbun.api.domain.domainCheckDomainBulk({
+await corsair.porkbun.api.domain.checkBulk({
 	body: {
 		domains: ['example.com'],
 	},
@@ -226,16 +226,613 @@ await corsair.porkbun.api.domain.domainCheckDomainBulk({
 
 ---
 
-## domainCreate
+## createGlue
 
-`domain.domainCreate`
+`domain.createGlue`
+
+Create glue record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.createGlue({
+	domain: 'example.com',
+	subdomain: 'example.com',
+	body: {
+		ips: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `subdomain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ips: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteForwarding
+
+`domain.deleteForwarding`
+
+Delete URL forward.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.deleteForwarding({ domain: 'example.com', id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteGlue
+
+`domain.deleteGlue`
+
+Delete glue record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.deleteGlue({ domain: 'example.com', subdomain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `subdomain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warnings` | `string[] \| null` | No | — |
+| `status` | `SUCCESS` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`domain.get`
+
+Get a single domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.get({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `includeLabels` | `yes \| no` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  domain?: string | null,
+  status?: string | null,
+  tld?: string | null,
+  createDate?: string | null,
+  expireDate?: string | null,
+  securityLock?: number | string | null,
+  whoisPrivacy?: number | string | null,
+  autoRenew?: number | string | null,
+  apiAccess?: number | string | null,
+  notLocal?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContacts
+
+`domain.getContacts`
+
+Get domain contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getContacts({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `contacts` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  registrant?: {
+    state?: string | null
+  } | null,
+  admin?: {
+    state?: string | null
+  } | null,
+  tech?: {
+    state?: string | null
+  } | null,
+  billing?: {
+    state?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForwarding
+
+`domain.getForwarding`
+
+List URL forwards.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getForwarding({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `forwards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="forwards full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGlue
+
+`domain.getGlue`
+
+Get glue records.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getGlue({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `hosts` | `JsonValue[][] \| null` | No | — |
+| `glue` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="glue full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNameservers
+
+`domain.getNameservers`
+
+Get nameservers.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getNameservers({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `ns` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getRegistrationRequirements
+
+`domain.getRegistrationRequirements`
+
+Get TLD registration requirements (JSON Schema).
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getRegistrationRequirements({ tld: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tld` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `tld` | `string \| null` | No | — |
+| `apiRegisterable` | `boolean \| null` | No | — |
+| `registrationDurationYears` | `number \| string \| null` | No | — |
+| `maxRegistrationYears` | `number \| string \| null` | No | — |
+| `whoisPrivacySupported` | `boolean \| null` | No | — |
+| `requiresValidatedAddress` | `boolean \| null` | No | — |
+| `registrantOnly` | `boolean \| null` | No | — |
+| `requestSchema` | `Record<string, JsonValue> \| null` | No | — |
+| `registryRequirements` | `Record<string, JsonValue> \| null` | No | — |
+| `notApiRegisterableReason` | `string \| null` | No | — |
+
+
+
+---
+
+## getTransfer
+
+`domain.getTransfer`
+
+Get transfer status.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getTransfer({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `transfer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfer full type">
+
+```text
+{
+  domain?: string | null,
+  status?: string | null,
+  statusDescription?: string | null,
+  transferDate?: string | null,
+  orderId?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTransferSetup
+
+`domain.getTransferSetup`
+
+State of an in-flight inbound transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.getTransferSetup({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `transfer` | `Record<string, JsonValue> \| null` | No | — |
+| `held` | `number \| string \| null` | No | — |
+| `zoneReady` | `number \| string \| null` | No | — |
+| `recordCount` | `number \| string \| null` | No | — |
+| `delegation` | `Record<string, JsonValue> \| null` | No | — |
+| `dnssec` | `number \| string \| null` | No | — |
+| `nextStep` | `Record<string, JsonValue> \| null` | No | — |
+| `porkbunNameservers` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`domain.list`
+
+List all domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `number` | No | — |
+| `includeLabels` | `yes \| no` | No | — |
+| `domain` | `string` | No | — |
+| `nameContains` | `string` | No | — |
+| `expiringWithinDays` | `number` | No | — |
+| `addedAfter` | `string` | No | — |
+| `addedBefore` | `string` | No | — |
+| `createdAfter` | `string` | No | — |
+| `createdBefore` | `string` | No | — |
+| `expiresAfter` | `string` | No | — |
+| `expiresBefore` | `string` | No | — |
+| `tlds` | `string[]` | No | — |
+| `autoRenew` | `yes \| no` | No | — |
+| `apiAccess` | `yes \| no` | No | — |
+| `sortName` | `domain \| tld \| create_date \| added_date \| expire_date` | No | — |
+| `sortDirection` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  status?: string | null,
+  labels?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransfers
+
+`domain.listTransfers`
+
+List active transfers.
+
+**Risk:** `read`
+
+```ts
+await corsair.porkbun.api.domain.listTransfers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `transfers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transfers full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## prepareTransfer
+
+`domain.prepareTransfer`
+
+Create the DNS zone for a held transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.prepareTransfer({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `SUCCESS` | Yes | — |
+| `domain` | `string \| null` | No | — |
+| `zoneReady` | `boolean \| null` | No | — |
+| `recordCount` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `porkbunNameservers` | `string[] \| null` | No | — |
+
+
+
+---
+
+## register
+
+`domain.register`
 
 Register a domain.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainCreate({
+await corsair.porkbun.api.domain.register({
 	domain: 'example.com',
 	body: { cost: 1, agreeToTerms: 'yes' },
 });
@@ -311,419 +908,16 @@ await corsair.porkbun.api.domain.domainCreate({
 
 ---
 
-## domainCreateGlue
+## renew
 
-`domain.domainCreateGlue`
-
-Create glue record.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.porkbun.api.domain.domainCreateGlue({
-	domain: 'example.com',
-	subdomain: 'example.com',
-	body: {
-		ips: ['example'],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `subdomain` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  ips: string[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `warnings` | `string[] \| null` | No | — |
-| `status` | `SUCCESS` | Yes | — |
-| `message` | `string \| null` | No | — |
-| `code` | `string \| null` | No | — |
-
-
-
----
-
-## domainDeleteGlue
-
-`domain.domainDeleteGlue`
-
-Delete glue record.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.porkbun.api.domain.domainDeleteGlue({ domain: 'example.com', subdomain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `subdomain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `warnings` | `string[] \| null` | No | — |
-| `status` | `SUCCESS` | Yes | — |
-| `message` | `string \| null` | No | — |
-| `code` | `string \| null` | No | — |
-
-
-
----
-
-## domainDeleteUrlForward
-
-`domain.domainDeleteUrlForward`
-
-Delete URL forward.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.porkbun.api.domain.domainDeleteUrlForward({ domain: 'example.com', id: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `warnings` | `string[] \| null` | No | — |
-| `status` | `SUCCESS` | Yes | — |
-| `message` | `string \| null` | No | — |
-| `code` | `string \| null` | No | — |
-
-
-
----
-
-## domainGetContacts
-
-`domain.domainGetContacts`
-
-Get domain contacts.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.domainGetContacts({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `contacts` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="contacts full type">
-
-```text
-{
-  registrant?: {
-    state?: string | null
-  } | null,
-  admin?: {
-    state?: string | null
-  } | null,
-  tech?: {
-    state?: string | null
-  } | null,
-  billing?: {
-    state?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## domainGetGlue
-
-`domain.domainGetGlue`
-
-Get glue records.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.domainGetGlue({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `hosts` | `JsonValue[][] \| null` | No | — |
-| `glue` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="glue full type">
-
-```text
-{
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## domainGetNs
-
-`domain.domainGetNs`
-
-Get nameservers.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.domainGetNs({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `ns` | `string[] \| null` | No | — |
-
-
-
----
-
-## domainGetRegistrationRequirements
-
-`domain.domainGetRegistrationRequirements`
-
-Get TLD registration requirements (JSON Schema).
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.domainGetRegistrationRequirements({ tld: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `tld` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `tld` | `string \| null` | No | — |
-| `apiRegisterable` | `boolean \| null` | No | — |
-| `registrationDurationYears` | `number \| string \| null` | No | — |
-| `maxRegistrationYears` | `number \| string \| null` | No | — |
-| `whoisPrivacySupported` | `boolean \| null` | No | — |
-| `requiresValidatedAddress` | `boolean \| null` | No | — |
-| `registrantOnly` | `boolean \| null` | No | — |
-| `requestSchema` | `Record<string, JsonValue> \| null` | No | — |
-| `registryRequirements` | `Record<string, JsonValue> \| null` | No | — |
-| `notApiRegisterableReason` | `string \| null` | No | — |
-
-
-
----
-
-## domainGetTransferSetup
-
-`domain.domainGetTransferSetup`
-
-State of an in-flight inbound transfer.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.domainGetTransferSetup({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `domain` | `string \| null` | No | — |
-| `transfer` | `Record<string, JsonValue> \| null` | No | — |
-| `held` | `number \| string \| null` | No | — |
-| `zoneReady` | `number \| string \| null` | No | — |
-| `recordCount` | `number \| string \| null` | No | — |
-| `delegation` | `Record<string, JsonValue> \| null` | No | — |
-| `dnssec` | `number \| string \| null` | No | — |
-| `nextStep` | `Record<string, JsonValue> \| null` | No | — |
-| `porkbunNameservers` | `string[] \| null` | No | — |
-
-
-
----
-
-## domainGetUrlForwarding
-
-`domain.domainGetUrlForwarding`
-
-List URL forwards.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.domainGetUrlForwarding({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `forwards` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="forwards full type">
-
-```text
-{
-  id?: string | null,
-  type?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## domainPrepareTransfer
-
-`domain.domainPrepareTransfer`
-
-Create the DNS zone for a held transfer.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.porkbun.api.domain.domainPrepareTransfer({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `domain` | `string \| null` | No | — |
-| `zoneReady` | `boolean \| null` | No | — |
-| `recordCount` | `number \| string \| null` | No | — |
-| `message` | `string \| null` | No | — |
-| `porkbunNameservers` | `string[] \| null` | No | — |
-
-
-
----
-
-## domainRenew
-
-`domain.domainRenew`
+`domain.renew`
 
 Renew a domain.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainRenew({
+await corsair.porkbun.api.domain.renew({
 	domain: 'example.com',
 	body: { cost: 1 },
 });
@@ -797,16 +991,16 @@ await corsair.porkbun.api.domain.domainRenew({
 
 ---
 
-## domainStartTransfer
+## startTransfer
 
-`domain.domainStartTransfer`
+`domain.startTransfer`
 
 Release a held transfer to the registry.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainStartTransfer({
+await corsair.porkbun.api.domain.startTransfer({
 	domain: 'example.com',
 	body: {},
 });
@@ -844,16 +1038,101 @@ await corsair.porkbun.api.domain.domainStartTransfer({
 
 ---
 
-## domainUpdateAutoRenew
+## transfer
 
-`domain.domainUpdateAutoRenew`
+`domain.transfer`
+
+Initiate a domain transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.porkbun.api.domain.transfer({
+	domain: 'example.com',
+	body: { authCode: 'example', cost: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  authCode: string,
+  cost: number,
+  holdForDnsSetup?: boolean,
+  payWith?: usdc | card,
+  usdcCheckoutId?: string,
+  cardPaymentId?: string,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  domain?: string | null,
+  orderId?: number | string | null,
+  transferId?: number | string | null,
+  message?: string | null,
+  balance?: number | string | null,
+  ttlRemaining?: number | string | null,
+  limits?: {
+  } | null,
+  requestId?: string | null
+} | {
+  status?: string | null,
+  dryRun?: boolean | null,
+  wouldSucceed?: boolean | null,
+  operation?: string | null,
+  domain?: string | null,
+  tld?: string | null,
+  available?: string | null,
+  premium?: boolean | null,
+  duration?: number | string | null,
+  cost?: number | string | null,
+  costDisplay?: string | null,
+  balance?: number | string | null,
+  sufficientFunds?: boolean | null,
+  monthlySpendLimit?: number | string | null,
+  monthlySpendSoFar?: number | string | null,
+  withinMonthlySpendLimit?: boolean | null,
+  message?: string | null,
+  requestId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAutoRenew
+
+`domain.updateAutoRenew`
 
 Update auto-renew setting.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainUpdateAutoRenew({
+await corsair.porkbun.api.domain.updateAutoRenew({
 	domain: 'example.com',
 	body: { status: 'on' },
 });
@@ -891,16 +1170,16 @@ await corsair.porkbun.api.domain.domainUpdateAutoRenew({
 
 ---
 
-## domainUpdateContacts
+## updateContacts
 
-`domain.domainUpdateContacts`
+`domain.updateContacts`
 
 Update domain contacts.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainUpdateContacts({
+await corsair.porkbun.api.domain.updateContacts({
 	domain: 'example.com',
 	body: {},
 });
@@ -1021,16 +1300,16 @@ await corsair.porkbun.api.domain.domainUpdateContacts({
 
 ---
 
-## domainUpdateGlue
+## updateGlue
 
-`domain.domainUpdateGlue`
+`domain.updateGlue`
 
 Update glue record.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainUpdateGlue({
+await corsair.porkbun.api.domain.updateGlue({
 	domain: 'example.com',
 	subdomain: 'example.com',
 	body: {
@@ -1073,16 +1352,16 @@ await corsair.porkbun.api.domain.domainUpdateGlue({
 
 ---
 
-## domainUpdateNs
+## updateNameservers
 
-`domain.domainUpdateNs`
+`domain.updateNameservers`
 
 Update nameservers.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainUpdateNs({
+await corsair.porkbun.api.domain.updateNameservers({
 	domain: 'example.com',
 	body: {
 		ns: ['example'],
@@ -1123,16 +1402,16 @@ await corsair.porkbun.api.domain.domainUpdateNs({
 
 ---
 
-## domainUpdateTransferAuthCode
+## updateTransferCode
 
-`domain.domainUpdateTransferAuthCode`
+`domain.updateTransferCode`
 
 Replace the auth code on a stuck transfer.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.porkbun.api.domain.domainUpdateTransferAuthCode({
+await corsair.porkbun.api.domain.updateTransferCode({
 	domain: 'example.com',
 	body: { authCode: 'example' },
 });
@@ -1169,473 +1448,6 @@ await corsair.porkbun.api.domain.domainUpdateTransferAuthCode({
 | `transferStatus` | `string \| null` | No | — |
 | `message` | `string \| null` | No | — |
 
-
-
----
-
-## getDomain
-
-`domain.getDomain`
-
-Get a single domain.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.getDomain({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `includeLabels` | `yes \| no` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `domain` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="domain full type">
-
-```text
-{
-  domain?: string | null,
-  status?: string | null,
-  tld?: string | null,
-  createDate?: string | null,
-  expireDate?: string | null,
-  securityLock?: number | string | null,
-  whoisPrivacy?: number | string | null,
-  autoRenew?: number | string | null,
-  apiAccess?: number | string | null,
-  notLocal?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getDomainGlue
-
-`domain.getDomainGlue`
-
-Get glue records.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.getDomainGlue({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `hosts` | `JsonValue[][] \| null` | No | — |
-| `glue` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="glue full type">
-
-```text
-{
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getDomainNs
-
-`domain.getDomainNs`
-
-Get nameservers.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.getDomainNs({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `ns` | `string[] \| null` | No | — |
-
-
-
----
-
-## getDomainUrlForwarding
-
-`domain.getDomainUrlForwarding`
-
-List URL forwards.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.getDomainUrlForwarding({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `forwards` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="forwards full type">
-
-```text
-{
-  id?: string | null,
-  type?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getTransferGet
-
-`domain.getTransferGet`
-
-Get transfer status.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.getTransferGet({ domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `transfer` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="transfer full type">
-
-```text
-{
-  domain?: string | null,
-  status?: string | null,
-  statusDescription?: string | null,
-  transferDate?: string | null,
-  orderId?: number | string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`domain.list`
-
-List all domains.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `start` | `number` | No | — |
-| `includeLabels` | `yes \| no` | No | — |
-| `domain` | `string` | No | — |
-| `nameContains` | `string` | No | — |
-| `expiringWithinDays` | `number` | No | — |
-| `addedAfter` | `string` | No | — |
-| `addedBefore` | `string` | No | — |
-| `createdAfter` | `string` | No | — |
-| `createdBefore` | `string` | No | — |
-| `expiresAfter` | `string` | No | — |
-| `expiresBefore` | `string` | No | — |
-| `tlds` | `string[]` | No | — |
-| `autoRenew` | `yes \| no` | No | — |
-| `apiAccess` | `yes \| no` | No | — |
-| `sortName` | `domain \| tld \| create_date \| added_date \| expire_date` | No | — |
-| `sortDirection` | `asc \| desc` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `count` | `number \| string \| null` | No | — |
-| `domains` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="domains full type">
-
-```text
-{
-  status?: string | null,
-  labels?: JsonValue | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listDomains
-
-`domain.listDomains`
-
-List all domains.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.listDomains({
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  start?: number,
-  includeLabels?: yes | no,
-  domain?: string,
-  nameContains?: string,
-  expiringWithinDays?: number,
-  addedAfter?: string,
-  addedBefore?: string,
-  createdAfter?: string,
-  createdBefore?: string,
-  expiresAfter?: string,
-  expiresBefore?: string,
-  tlds?: string[],
-  autoRenew?: yes | no,
-  apiAccess?: yes | no,
-  sortName?: domain | tld | create_date | added_date | expire_date,
-  sortDirection?: asc | desc
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `count` | `number \| string \| null` | No | — |
-| `domains` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="domains full type">
-
-```text
-{
-  status?: string | null,
-  labels?: JsonValue | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listTransfersGet
-
-`domain.listTransfersGet`
-
-List active transfers.
-
-**Risk:** `read`
-
-```ts
-await corsair.porkbun.api.domain.listTransfersGet({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `SUCCESS` | Yes | — |
-| `transfers` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="transfers full type">
-
-```text
-{
-  status?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## transferDomain
-
-`domain.transferDomain`
-
-Initiate a domain transfer.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.porkbun.api.domain.transferDomain({
-	domain: 'example.com',
-	body: { authCode: 'example', cost: 1 },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  authCode: string,
-  cost: number,
-  holdForDnsSetup?: boolean,
-  payWith?: usdc | card,
-  usdcCheckoutId?: string,
-  cardPaymentId?: string,
-  dryRun?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  status?: string | null,
-  domain?: string | null,
-  orderId?: number | string | null,
-  transferId?: number | string | null,
-  message?: string | null,
-  balance?: number | string | null,
-  ttlRemaining?: number | string | null,
-  limits?: {
-  } | null,
-  requestId?: string | null
-} | {
-  status?: string | null,
-  dryRun?: boolean | null,
-  wouldSucceed?: boolean | null,
-  operation?: string | null,
-  domain?: string | null,
-  tld?: string | null,
-  available?: string | null,
-  premium?: boolean | null,
-  duration?: number | string | null,
-  cost?: number | string | null,
-  costDisplay?: string | null,
-  balance?: number | string | null,
-  sufficientFunds?: boolean | null,
-  monthlySpendLimit?: number | string | null,
-  monthlySpendSoFar?: number | string | null,
-  withinMonthlySpendLimit?: boolean | null,
-  message?: string | null,
-  requestId?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---

@@ -8,7 +8,7 @@ connect:
   fields: {"api_key": {"required": true, "label": "API key", "placeholder": "Create an API key pair in Account → API Access"}, "secret_api_key": {"required": true, "label": "Secret API key", "placeholder": "Copy the paired secret when creating the key", "example": "example-secret"}}
   check: {"op": "domain.list", "args": {}}
 overviewNote: |
-  Create an API key pair in Account → API Access. Enter the matching secret key and enable API access on each domain. Connect lists your domains. Use the start parameter to move through results. DNS changes and purchases require approval. Store a separate webhook signing secret as webhook_signature. The receiver checks the timestamp and HMAC-SHA256 signature. Deduplicate events by ID.
+  Create an API key pair in Account → API Access. Enter the matching secret key and enable API access on each domain. Connect lists your domains. Use the start parameter to move through results. Use strict permissions to require approval for DNS changes and purchases. Store a separate webhook signing secret as webhook_signature. The receiver checks the timestamp and HMAC-SHA256 signature. Deduplicate events by ID.
 
   See the [Porkbun API reference](https://porkbun.com/api/json/v3/spec).
 examples:
@@ -17,175 +17,147 @@ examples:
     title: "List all domains."
     args: {}
 apiExamples:
-  ping.ping:
+  account.ping:
     args: {}
-  ping.pingGet:
+  account.getIp:
     args: {}
-  ip.ipPost:
+  pricing.get:
     args: {}
-  ip.getIp:
-    args: {}
-  pricing.getPricing:
-    args: {"body": {}}
-  pricing.getPricingGet:
-    args: {}
-  domain.domainCheckDomainBulk:
+  domain.checkBulk:
     args: {"body": {"domains": ["example.com"]}}
-  domain.domainCheckDomain:
+  domain.check:
     args: {"domain": "example.com"}
-  domain.domainCreate:
+  domain.register:
     args: {"domain": "example.com", "body": {"cost": 1, "agreeToTerms": "yes"}}
-  domain.domainRenew:
+  domain.renew:
     args: {"domain": "example.com", "body": {"cost": 1}}
-  domain.transferDomain:
+  domain.transfer:
     args: {"domain": "example.com", "body": {"authCode": "example", "cost": 1}}
-  domain.domainGetTransferSetup:
+  domain.getTransferSetup:
     args: {"domain": "example.com"}
-  domain.domainPrepareTransfer:
+  domain.prepareTransfer:
     args: {"domain": "example.com"}
-  domain.domainStartTransfer:
+  domain.startTransfer:
     args: {"domain": "example.com", "body": {}}
-  domain.domainCancelTransfer:
+  domain.cancelTransfer:
     args: {"domain": "example.com"}
-  domain.domainUpdateTransferAuthCode:
+  domain.updateTransferCode:
     args: {"domain": "example.com", "body": {"authCode": "example"}}
-  domain.getTransferGet:
+  domain.getTransfer:
     args: {"domain": "example.com"}
-  domain.listTransfersGet:
+  domain.listTransfers:
     args: {}
-  domain.listDomains:
-    args: {"body": {}}
   domain.list:
     args: {}
-  domain.getDomain:
+  domain.get:
     args: {"domain": "example.com"}
-  domain.domainUpdateAutoRenew:
+  domain.updateAutoRenew:
     args: {"domain": "example.com", "body": {"status": "on"}}
-  domain.domainGetNs:
+  domain.getNameservers:
     args: {"domain": "example.com"}
-  domain.getDomainNs:
-    args: {"domain": "example.com"}
-  domain.domainUpdateNs:
+  domain.updateNameservers:
     args: {"domain": "example.com", "body": {"ns": ["example"]}}
-  domain.domainGetGlue:
+  domain.getGlue:
     args: {"domain": "example.com"}
-  domain.getDomainGlue:
-    args: {"domain": "example.com"}
-  domain.domainCreateGlue:
+  domain.createGlue:
     args: {"domain": "example.com", "subdomain": "example.com", "body": {"ips": ["example"]}}
-  domain.domainUpdateGlue:
+  domain.updateGlue:
     args: {"domain": "example.com", "subdomain": "example.com", "body": {"ips": ["example"]}}
-  domain.domainDeleteGlue:
+  domain.deleteGlue:
     args: {"domain": "example.com", "subdomain": "example.com"}
-  domain.domainGetUrlForwarding:
+  domain.getForwarding:
     args: {"domain": "example.com"}
-  domain.getDomainUrlForwarding:
-    args: {"domain": "example.com"}
-  domain.domainAddUrlForward:
+  domain.addForwarding:
     args: {"domain": "example.com", "body": {"location": "example", "type": "temporary", "includePath": "yes", "wildcard": "yes"}}
-  domain.domainDeleteUrlForward:
+  domain.deleteForwarding:
     args: {"domain": "example.com", "id": "01234567-89ab-4cde-8123-456789abcdef"}
-  domain.domainGetContacts:
+  domain.getContacts:
     args: {"domain": "example.com"}
-  domain.domainUpdateContacts:
+  domain.updateContacts:
     args: {"domain": "example.com", "body": {}}
-  dns.dnsRetrieve:
+  dns.listRecords:
     args: {"domain": "example.com"}
-  dns.getDnsRecords:
-    args: {"domain": "example.com"}
-  dns.dnsRetrieveById:
+  dns.getRecord:
     args: {"domain": "example.com", "id": "01234567-89ab-4cde-8123-456789abcdef"}
-  dns.getDnsRecordById:
-    args: {"domain": "example.com", "id": "01234567-89ab-4cde-8123-456789abcdef"}
-  dns.dnsRetrieveByNameType:
+  dns.listByNameType:
     args: {"domain": "example.com", "type": "example", "subdomain": "example.com"}
-  dns.getDnsRecordsByNameType:
-    args: {"domain": "example.com", "type": "example", "subdomain": "example.com"}
-  dns.dnsCreate:
+  dns.createRecord:
     args: {"domain": "example.com", "body": {"type": "A", "content": "example"}}
-  dns.dnsEdit:
+  dns.updateRecord:
     args: {"domain": "example.com", "id": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
-  dns.dnsEditByNameType:
+  dns.updateByNameType:
     args: {"domain": "example.com", "type": "example", "subdomain": "example.com", "body": {"content": "example"}}
-  dns.dnsDelete:
+  dns.deleteRecord:
     args: {"domain": "example.com", "id": "01234567-89ab-4cde-8123-456789abcdef"}
-  dns.dnsDeleteByNameType:
+  dns.deleteByNameType:
     args: {"domain": "example.com", "type": "example", "subdomain": "example.com"}
-  closeout.closeoutSearch:
+  closeout.search:
     args: {"limit": 1}
-  closeout.closeoutGet:
+  closeout.get:
     args: {"domain": "example.com"}
-  closeout.closeoutBuy:
+  closeout.buy:
     args: {"domain": "example.com", "body": {"cost": 1}}
-  aftermarket.aftermarketSearch:
+  aftermarket.search:
     args: {"query": "example", "limit": 1}
-  dns.dnsPreflight:
+  dns.preflight:
     args: {"domain": "example.com"}
-  dns.dnsHistory:
+  dns.getHistory:
     args: {"domain": "example.com"}
-  dns.dnsDiff:
+  dns.compareSnapshots:
     args: {"domain": "example.com", "snapshotId": 1}
-  dns.dnsRestore:
+  dns.restore:
     args: {"domain": "example.com", "body": {"snapshotId": 1}}
-  dns.dnsImport:
+  dns.importRecords:
     args: {"domain": "example.com", "body": {}}
-  dns.dnsGetDnssecRecords:
+  dns.listDnssecRecords:
     args: {"domain": "example.com"}
-  dns.getDnssecRecords:
-    args: {"domain": "example.com"}
-  dns.dnsCreateDnssecRecord:
+  dns.createDnssecRecord:
     args: {"domain": "example.com", "body": {"keyTag": "example", "alg": "example", "digestType": "example", "digest": "example"}}
-  dns.dnsDeleteDnssecRecord:
+  dns.deleteDnssecRecord:
     args: {"domain": "example.com", "keytag": "example"}
-  hosting.hostingPlans:
+  hosting.listPlans:
     args: {}
-  hosting.hostingCreate:
+  hosting.create:
     args: {"domain": "example.com", "body": {"sku": "PIXIESECURESTATICM2", "acknowledgedCost": 1, "agreeToTerms": "yes"}}
-  hosting.hostingGet:
+  hosting.get:
     args: {"domain": "example.com"}
-  hosting.hostingDeploy:
-    args: {"domain": "example.com", "body": {"files": [{}]}}
-  hosting.hostingFiles:
+  hosting.deploy:
+    args: {"domain": "example.com", "body": {"files": [{"path": "index.html", "text": "<h1>Hello</h1>"}]}}
+  hosting.listFiles:
     args: {"domain": "example.com"}
-  hosting.hostingGetFile:
+  hosting.getFile:
     args: {"domain": "example.com", "body": {}}
-  hosting.hostingDeleteFile:
+  hosting.deleteFile:
     args: {"domain": "example.com", "body": {"path": "example"}}
-  hosting.hostingDelete:
-    args: {"domain": "example.com", "body": {"confirm": "example"}}
-  email.emailGetForwards:
+  hosting.delete:
+    args: {"domain": "example.com", "body": {"confirm": "example.com"}}
+  email.listForwards:
     args: {"domain": "example.com"}
-  email.getEmailForwards:
-    args: {"domain": "example.com"}
-  email.emailAddForward:
+  email.addForward:
     args: {"domain": "example.com", "body": {"address": "example", "forwardTo": "example"}}
-  email.emailDeleteForward:
+  email.deleteForward:
     args: {"domain": "example.com", "body": {"address": "example", "forwardTo": "example"}}
-  email.emailGetMailboxes:
+  email.listMailboxes:
     args: {"domain": "example.com"}
-  email.getEmailMailboxes:
-    args: {"domain": "example.com"}
-  email.emailSetupMailbox:
+  email.setUpMailbox:
     args: {"domain": "example.com", "body": {"address": "example"}}
-  email.emailCreateMailbox:
+  email.createMailbox:
     args: {"domain": "example.com", "body": {"address": "example", "cost": 1, "agreeToTerms": "yes"}}
-  email.emailRenewMailbox:
+  email.renewMailbox:
     args: {"domain": "example.com", "body": {"cost": 1, "agreeToTerms": "yes"}}
-  email.emailSetPassword:
+  email.setPassword:
     args: {"body": {"emailAddress": "example", "password": "example"}}
-  marketplace.listMarketplaceListingsGet:
+  marketplace.list:
     args: {"limit": 1}
-  marketplace.listMarketplaceListings:
-    args: {"body": {}}
-  account.getAutoTopup:
+  account.getAutoTopUp:
     args: {}
-  account.setAutoTopup:
+  account.setAutoTopUp:
     args: {"body": {"enabled": false}}
-  account.topupAccountCredit:
+  account.topUp:
     args: {"body": {}}
-  account.createAccountInvite:
+  account.invite:
     args: {"body": {}}
-  account.getAccountInviteStatus:
+  account.getInviteStatus:
     args: {"token": "example"}
   account.getBalance:
     args: {}
@@ -195,159 +167,147 @@ apiExamples:
     args: {"orderId": 1}
   account.getInvoicePdf:
     args: {"orderId": 1}
-  account.topupCrypto:
+  account.fundWithCrypto:
     args: {"body": {"amount": 100}}
-  account.topupCryptoStatus:
+  account.getCryptoPaymentStatus:
     args: {"checkoutId": "01234567-89ab-4cde-8123-456789abcdef"}
-  webhook.webhookEventTypes:
+  webhook.listEventTypes:
     args: {}
-  webhook.webhookList:
+  webhook.list:
     args: {}
-  webhook.webhookGet:
+  webhook.get:
     args: {"id": 1}
-  webhook.webhookCreate:
-    args: {"body": {"url": "example"}}
-  webhook.webhookUpdate:
+  webhook.create:
+    args: {"body": {"url": "https://example.org/hooks"}}
+  webhook.update:
     args: {"body": {"id": 1}}
-  webhook.webhookTest:
+  webhook.sendTest:
     args: {"body": {"id": 1}}
-  webhook.webhookDelete:
+  webhook.delete:
     args: {"body": {"id": 1}}
-  webhook.webhookDeliveries:
+  webhook.listDeliveries:
     args: {"limit": 1}
-  webhook.webhookDelivery:
+  webhook.getDelivery:
     args: {"id": 1}
-  webhook.webhookResend:
+  webhook.resend:
     args: {"body": {"id": 1}}
-  domain.domainGetRegistrationRequirements:
+  domain.getRegistrationRequirements:
     args: {"tld": "example"}
-  hosting.hostingMakeDir:
+  hosting.createDirectory:
     args: {"domain": "example.com", "body": {"path": "example"}}
-  hosting.hostingWpUploadMedia:
+  hosting.uploadWordPressMedia:
     args: {"domain": "example.com", "body": {}}
-  hosting.hostingDeleteWpCredentials:
+  hosting.deleteWordPressCredentials:
     args: {"domain": "example.com", "body": {}}
-  cloudflare.cloudflareGetConnection:
+  cloudflare.getConnection:
     args: {}
-  cloudflare.cloudflareInventory:
+  cloudflare.getInventory:
     args: {}
-  cloudflare.cloudflareConnect:
+  cloudflare.connect:
     args: {"body": {"domains": ["example.com"]}}
-  cloudflare.cloudflareGetQueue:
+  cloudflare.getQueue:
     args: {}
-  cloudflare.cloudflareGet:
+  cloudflare.getStatus:
     args: {"domain": "example.com"}
-  cloudflare.cloudflareRetry:
+  cloudflare.retry:
     args: {"domain": "example.com"}
-  cloudflare.cloudflareRollback:
+  cloudflare.rollBack:
     args: {"domain": "example.com"}
-  cloudflare.cloudflareDisconnect:
+  cloudflare.disconnect:
     args: {}
-  cloudflare.cloudflareSetProxy:
+  cloudflare.setProxy:
     args: {"domain": "example.com", "body": {"enabled": false}}
-  cloudflare.cloudflareGetRecords:
+  cloudflare.listRecords:
     args: {"domain": "example.com"}
-  cloudflare.cloudflarePreview:
+  cloudflare.preview:
     args: {"domain": "example.com"}
-  cloudflare.cloudflareGetZone:
+  cloudflare.getZone:
     args: {"domain": "example.com"}
-  cloudflare.cloudflareGetZoneSettings:
+  cloudflare.getZoneSettings:
     args: {"domain": "example.com"}
-  cloudflare.cloudflareSetZoneSettings:
+  cloudflare.updateZoneSettings:
     args: {"domain": "example.com", "body": {}}
-  cloudflare.cloudflareCreateRecord:
+  cloudflare.createRecord:
     args: {"domain": "example.com", "body": {"type": "example"}}
-  cloudflare.cloudflareEditRecord:
+  cloudflare.updateRecord:
     args: {"domain": "example.com", "recordId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
-  cloudflare.cloudflareDeleteRecord:
+  cloudflare.deleteRecord:
     args: {"domain": "example.com", "recordId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
-  linkinbio.linkInBioGet:
+  linkinbio.get:
     args: {"domain": "example.com"}
-  linkinbio.linkInBioGetPost:
-    args: {"domain": "example.com"}
-  linkinbio.linkInBioCreate:
+  linkinbio.create:
     args: {"domain": "example.com", "body": {}}
-  linkinbio.linkInBioUpdateProfile:
+  linkinbio.updateProfile:
     args: {"domain": "example.com", "body": {}}
-  linkinbio.linkInBioAddLink:
+  linkinbio.addLink:
     args: {"domain": "example.com", "body": {"title": "example"}}
-  linkinbio.linkInBioEditLink:
+  linkinbio.updateLink:
     args: {"domain": "example.com", "body": {"id": 1}}
-  linkinbio.linkInBioDeleteLink:
+  linkinbio.deleteLink:
     args: {"domain": "example.com", "body": {"id": 1}}
-  linkinbio.linkInBioReorderLinks:
+  linkinbio.reorderLinks:
     args: {"domain": "example.com", "body": {"ids": [1]}}
-  linkinbio.linkInBioUpdateSocials:
+  linkinbio.updateSocials:
     args: {"domain": "example.com", "body": {}}
-  linkinbio.linkInBioUpdateAppearance:
+  linkinbio.updateAppearance:
     args: {"domain": "example.com", "body": {}}
-  linkinbio.linkInBioUpdateSettings:
+  linkinbio.updateSettings:
     args: {"domain": "example.com", "body": {}}
-  hosting.hostingUpdateAutoRenew:
+  hosting.updateAutoRenew:
     args: {"domain": "example.com", "body": {"autoRenew": false}}
-  hosting.hostingSetPhpVersion:
+  hosting.setPhpVersion:
     args: {"domain": "example.com", "body": {"version": "example"}}
-  hosting.hostingSetWordPressVersion:
+  hosting.setWordPressVersion:
     args: {"domain": "example.com", "body": {"version": "latest"}}
-  hosting.hostingReissueSsl:
+  hosting.reissueSsl:
     args: {"domain": "example.com"}
-  hosting.hostingSetSearchVisibility:
+  hosting.setSearchVisibility:
     args: {"domain": "example.com", "body": {"visible": false}}
-  hosting.hostingBackupsGet:
+  hosting.listBackups:
     args: {"domain": "example.com", "limit": 1}
-  hosting.hostingBackups:
+  hosting.createBackup:
     args: {"domain": "example.com", "body": {}}
-  hosting.hostingCreateBackup:
-    args: {"domain": "example.com", "body": {}}
-  hosting.hostingDeleteBackup:
+  hosting.deleteBackup:
     args: {"domain": "example.com", "body": {"id": "01234567-89ab-4cde-8123-456789abcdef"}}
-  hosting.hostingRestoreBackup:
+  hosting.restoreBackup:
     args: {"domain": "example.com", "body": {"fsId": "01234567-89ab-4cde-8123-456789abcdef", "dbId": "01234567-89ab-4cde-8123-456789abcdef"}}
-  hosting.hostingGetStagingGet:
+  hosting.getStaging:
     args: {"domain": "example.com"}
-  hosting.hostingGetStaging:
+  hosting.createStaging:
+    args: {"domain": "example.com", "body": {}}
+  hosting.resetStaging:
+    args: {"domain": "example.com", "body": {}}
+  hosting.publishStaging:
     args: {"domain": "example.com"}
-  hosting.hostingCreateStaging:
-    args: {"domain": "example.com", "body": {}}
-  hosting.hostingResetStaging:
-    args: {"domain": "example.com", "body": {}}
-  hosting.hostingPublishStaging:
+  hosting.deleteStaging:
     args: {"domain": "example.com"}
-  hosting.hostingDeleteStaging:
-    args: {"domain": "example.com"}
-  hosting.hostingSetStagingGate:
+  hosting.setStagingGate:
     args: {"domain": "example.com", "body": {}}
-  hosting.hostingSetStagingGuard:
+  hosting.setStagingGuard:
     args: {"domain": "example.com", "body": {}}
-  hosting.hostingSetStagingEnvironment:
+  hosting.setStagingEnvironment:
     args: {"domain": "example.com", "body": {"type": "staging"}}
-  ans.ansRegister:
-    args: {"body": {"endpointUrl": "example", "identityCsrPEM": "01234567-89ab-4cde-8123-456789abcdef"}}
-  ans.ansAdvance:
+  ans.register:
+    args: {"body": {"endpointUrl": "https://example.org/agent", "identityCsrPEM": "-----BEGIN CERTIFICATE REQUEST-----\n<replace with your base64 CSR>\n-----END CERTIFICATE REQUEST-----"}}
+  ans.advance:
     args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
-  ans.ansListAllGet:
+  ans.list:
     args: {}
-  ans.ansListAll:
-    args: {}
-  ans.ansGetGet:
+  ans.get:
     args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef"}
-  ans.ansGet:
+  ans.check:
     args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef"}
-  ans.ansCheckGet:
-    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef"}
-  ans.ansCheck:
-    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef"}
-  ans.ansRevoke:
+  ans.revoke:
     args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"confirm": "revoke"}}
-  ans.ansEnableDnssec:
+  ans.enableDnssec:
     args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
-  ans.ansSearch:
+  ans.search:
     args: {"body": {"query": "example"}}
-  ans.ansRotateIdentity:
-    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"identityCsrPEM": "01234567-89ab-4cde-8123-456789abcdef"}}
-  ans.ansCertificates:
+  ans.rotateIdentity:
+    args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"identityCsrPEM": "-----BEGIN CERTIFICATE REQUEST-----\n<replace with your base64 CSR>\n-----END CERTIFICATE REQUEST-----"}}
+  ans.listCertificates:
     args: {"agentId": "01234567-89ab-4cde-8123-456789abcdef"}
-  hosting.hostingManifest:
+  hosting.buildManifest:
     args: {"domain": "example.com", "body": {"artifacts": [{"path": "example"}]}}
-  hosting.hostingPublishManifest:
+  hosting.publishManifest:
     args: {"domain": "example.com", "body": {"signature": "example"}}
