@@ -339,7 +339,7 @@ export function createPrintfulOperation<Id extends PrintfulOperationId>(
 		let rawBody: unknown;
 		for (const field of fields) {
 			if (field.in === 'body') continue;
-			const value = valid[field.name];
+			const value = valid[field.name] ?? field.defaultValue;
 			delete valid[field.name];
 			if (value === undefined) continue;
 			if (field.in === 'rawBody') {
@@ -524,8 +524,14 @@ export function createPrintfulOperation<Id extends PrintfulOperationId>(
 		// doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getPrintfulOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
+			// The write already ran, so an error that reads as a failure would get it
+			// sent twice (a second order).
+			const landed =
+				operation.method === 'GET' || operation.readOnly
+					? ''
+					: 'Printful accepted this call, so do not send it again: read the record to check it. ';
 			throw new Error(
-				`Printful ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				`${landed}Printful ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
 		}
 

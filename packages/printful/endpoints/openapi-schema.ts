@@ -104,6 +104,14 @@ function enumSchema(members: unknown[]): z.ZodType {
 	);
 }
 
+/**
+ * Printful (PHP) sends a map with no entries, or with keys 0, 1, 2…, as a list:
+ * `[]`, or `["Yes", "No"]`.
+ */
+function orList(map: z.ZodType, entry: z.ZodType, strict: boolean): z.ZodType {
+	return strict ? map : z.union([map, z.array(entry)]);
+}
+
 // `unknown` is necessary because union members are provider JSON Schema values of any shape.
 function isNullSchema(value: unknown): boolean {
 	return isRecord(value) && value.type === 'null';
@@ -361,7 +369,12 @@ function schemaFromOpenApi(
 		if (strict && typeof value.minItems === 'number') {
 			arraySchema = arraySchema.min(value.minItems);
 		}
-		if (strict && typeof value.maxItems === 'number') {
+		// A list the spec says is always empty is a shape, not a limit, so
+		// responses keep it too.
+		if (
+			typeof value.maxItems === 'number' &&
+			(strict || value.maxItems === 0)
+		) {
 			arraySchema = arraySchema.max(value.maxItems);
 		}
 		schema = arraySchema;
@@ -382,10 +395,8 @@ function schemaFromOpenApi(
 			isRecord(value.additionalProperties)
 		) {
 			// A map (metadata by key): check the values, keep any key.
-			schema = z.record(
-				z.string(),
-				schemaFromOpenApi(value.additionalProperties, mode, cache),
-			);
+			const entry = schemaFromOpenApi(value.additionalProperties, mode, cache);
+			schema = orList(z.record(z.string(), entry), entry, strict);
 		} else {
 			const shape: Record<string, z.ZodType> = {};
 			for (const [name, property] of Object.entries(properties)) {
@@ -425,7 +436,12 @@ function schemaFromOpenApi(
 					}
 				});
 			}
-			schema = objectSchema;
+			// `additionalProperties: true` and no fields of its own: an open map.
+			schema =
+				Object.keys(properties).length === 0 &&
+				value.additionalProperties === true
+					? orList(objectSchema, z.unknown(), strict)
+					: objectSchema;
 		}
 	} else {
 		// `unknown` is necessary because the spec leaves this JSON value untyped.
@@ -588,6 +604,8 @@ export type PrintfulInputField = {
 	slashes?: boolean;
 	/** A route segment the vendor marks optional: left out of the route when the value is not given. */
 	optionalSegment?: boolean;
+	/** Sent when the value is not given: Printful documents this default but refuses the call without it. */
+	defaultValue?: string;
 };
 
 const fieldCache = new Map<string, readonly PrintfulInputField[]>();
@@ -622,6 +640,10 @@ export function printfulInputFields(id: string): readonly PrintfulInputField[] {
 			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
 			...(record['x-corsair-optional-segment'] === true
 				? { optionalSegment: true }
+				: {}),
+			...(record['x-corsair-send-default'] === true &&
+			typeof record.default === 'string'
+				? { defaultValue: record.default }
 				: {}),
 		};
 	});

@@ -48,6 +48,8 @@ const OperationSchema = z
 		maxUploadBytes: z.number().int().positive().optional(),
 		/** A raw upload the vendor reads as base64 text, not bytes (Azure DevOps wiki attachments). */
 		base64Body: z.literal(true).optional(),
+		/** A POST that only calculates or looks up: nothing is saved, so it is safe to send again. */
+		readOnly: z.literal(true).optional(),
 		/** A route whose 429 means a daily quota is spent: sent once, never retried. */
 		singleAttempt: z.literal(true).optional(),
 		/**
