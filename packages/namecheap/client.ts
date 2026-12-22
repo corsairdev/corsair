@@ -175,6 +175,33 @@ type Element = {
 	attributes: Record<string, string>;
 	children: Element[];
 };
+const paidOperations = new Set<keyof typeof routes>([
+	'domains.create',
+	'domains.renew',
+	'domains.reactivate',
+	'transfer.create',
+	'ssl.create',
+	'ssl.renew',
+	'ssl.purchaseAdditionalSans',
+]);
+// A purchase can have a false completion flag while the order is being processed.
+function hasOrder(item: Element): boolean {
+	return (
+		Object.entries(item.attributes).some(([field, raw]) => {
+			const value = raw.trim();
+			switch (field.toLowerCase()) {
+				case 'nonrealtimedomain':
+					return /^(true|1)$/i.test(value);
+				case 'chargedamount':
+					return Number.isFinite(Number(value)) && Number(value) !== 0;
+				case 'orderid':
+					return value !== '' && !/^0+$/.test(value);
+				default:
+					return false;
+			}
+		}) || item.children.some(hasOrder)
+	);
+}
 function parseXML(text: string, command: string, result: string) {
 	if (/<!DOCTYPE/i.test(text)) throw new Error('Unexpected XML declaration');
 	// Only the command result element and its immediate credential children are private.
@@ -240,7 +267,8 @@ function parseXML(text: string, command: string, result: string) {
 	const items = envelope.children.filter(
 		(x) => x.name.toLowerCase() === result.toLowerCase(),
 	);
-	const page = envelope?.children.find((x) => x.name === 'Paging');
+	if (!items.length) throw new Error('Missing Namecheap command result');
+	const page = envelope.children.find((x) => x.name === 'Paging');
 	return {
 		result,
 		items,
@@ -374,7 +402,7 @@ export async function send(
 		if (/<ApiResponse\b[^>]*\bStatus=["']ERROR["']/i.test(text)) {
 			const uncertain =
 				route.riskLevel !== 'read' &&
-				(/^(?:5\d{6}|3050900)$/.test(errorCode(text).trim()) ||
+				(/^(?:[35]\d{6}|402[36]\d{3})$/.test(errorCode(text).trim()) ||
 					/unknown exception/i.test(text));
 			const status =
 				/<Error\b[^>]*Number=["'](?:10111|10101|10171|10174)\d+/i.test(text)
@@ -391,11 +419,14 @@ export async function send(
 			);
 		}
 		const parsed = parseXML(text, command, result);
+		const paid = paidOperations.has(id);
+		if (paid && parsed.items.some(hasOrder)) return parsed;
 		if (
 			parsed.items.some((item) =>
 				Object.entries(item.attributes).some(
 					([field, value]) =>
-						/^(?:Registered|IsSuccess)$/i.test(field) && /^false$/i.test(value),
+						/^(?:Registered|IsSuccess|Success|Updated|Renew)$/i.test(field) &&
+						/^false$/i.test(value),
 				),
 			)
 		)
@@ -408,7 +439,10 @@ export async function send(
 					url: id,
 					body: undefined,
 				},
-				'Namecheap rejected ' + id + ' (HTTP 200)',
+				'Namecheap rejected ' +
+					id +
+					' (HTTP 200)' +
+					(paid ? '. Check the outcome before retrying.' : ''),
 			);
 		return parsed;
 	} catch (error) {

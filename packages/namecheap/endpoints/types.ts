@@ -232,7 +232,7 @@ export const namecheapEndpointInputSchemas = {
 		Years: z.number().int().positive(),
 		RegistrantFirstName: z.string().min(1),
 		RegistrantLastName: z.string().min(1),
-		RegistrantOrganizationName: z.string().min(1).optional(),
+		RegistrantOrganizationName: z.string().optional(),
 		RegistrantJobTitle: z.string().min(1).optional(),
 		RegistrantAddress1: z.string().min(1),
 		RegistrantAddress2: z.string().min(1).optional(),

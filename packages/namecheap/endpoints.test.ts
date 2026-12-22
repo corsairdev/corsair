@@ -441,21 +441,28 @@ it('encodes special transfer codes with the vendor prefix', async () => {
 		new URLSearchParams(String(mock.mock.calls[0]![1]?.body)).get('EPPCode'),
 	).toBe('base64:' + Buffer.from('test&+').toString('base64'));
 });
-it.each(['5050900', '5019169', '3050900'])(
-	'warns about ambiguous paid XML errors %s',
-	async (code) => {
-		const ex = cases.find((x) => x.id === 'domains.create')!;
-		mock.mockResolvedValueOnce(
-			new Response(
-				'<ApiResponse Status="ERROR"><Errors><Error Number="' +
-					code +
-					'">error</Error></Errors></ApiResponse>',
-			),
-		);
-		await expect(call(ex.id, ex.args)).rejects.toThrow('Check the outcome');
-		expect(mock).toHaveBeenCalledTimes(1);
-	},
-);
+it.each([
+	'5050900',
+	'5019169',
+	'3050900',
+	'3031900',
+	'3028166',
+	'3050511',
+	'4023271',
+	'4023166',
+	'4026312',
+])('warns about ambiguous paid XML errors %s', async (code) => {
+	const ex = cases.find((x) => x.id === 'domains.create')!;
+	mock.mockResolvedValueOnce(
+		new Response(
+			'<ApiResponse Status="ERROR"><Errors><Error Number="' +
+				code +
+				'">error</Error></Errors></ApiResponse>',
+		),
+	);
+	await expect(call(ex.id, ex.args)).rejects.toThrow('Check the outcome');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
 it.each(['Registered', 'IsSuccess'])(
 	'rejects a false %s in an OK envelope',
 	async (field) => {
@@ -504,5 +511,148 @@ it('uses the sandbox only when configured', async () => {
 	await sandbox.namecheap.api.users.getBalances({});
 	expect(String(mock.mock.calls[0]![0])).toBe(
 		'https://api.sandbox.namecheap.com/xml.response',
+	);
+});
+
+it.each([
+	'domains.create',
+	'domains.renew',
+	'domains.reactivate',
+	'transfer.create',
+	'ssl.create',
+	'ssl.renew',
+	'ssl.purchaseAdditionalSans',
+] as const)(
+	'preserves %s order evidence and warns on an unconfirmed failure',
+	async (id) => {
+		const fixture = cases.find((x) => x.id === id)!;
+		const field =
+			id === 'domains.create'
+				? 'Registered'
+				: id === 'domains.renew'
+					? 'Renew'
+					: 'IsSuccess';
+		const respond = (attrs: string) =>
+			mock.mockResolvedValueOnce(
+				new Response(
+					String(fixture.response).replace(
+						/<([A-Za-z]+Result)\s[^>]*?(\/?)>/,
+						'<$1 ' + field + '="false" ' + attrs + '$2>',
+					),
+				),
+			);
+		for (const [name, value] of [
+			['ChargedAmount', '20.36'],
+			['OrderID', '196074'],
+			['NonRealTimeDomain', 'true'],
+		] as const) {
+			respond(name + '="' + value + '"');
+			expect(await call(id, fixture.args)).toMatchObject({
+				items: [{ attributes: { [name]: value, [field]: 'false' } }],
+			});
+		}
+		respond('ChargedAmount="0.00" OrderID="0" NonRealTimeDomain="false"');
+		await expect(call(id, fixture.args)).rejects.toThrow(
+			'Check the outcome before retrying.',
+		);
+	},
+);
+it.each([
+	'dns.setHosts',
+	'dns.setCustom',
+	'address.update',
+	'users.update',
+] as const)('keeps a plain failure for unpaid %s', async (id) => {
+	const fixture = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(
+		new Response(
+			String(fixture.response).replace(
+				/(IsSuccess|Updated|Success)="true"/i,
+				'$1="false"',
+			),
+		),
+	);
+	await expect(call(id, fixture.args)).rejects.toThrow(
+		new Error('Namecheap rejected ' + id + ' (HTTP 200)'),
+	);
+});
+it('accepts an empty registrant organization and preserves a pending order', async () => {
+	const fixture = cases.find((x) => x.id === 'domains.create')!;
+	mock.mockResolvedValueOnce(
+		new Response(
+			String(fixture.response)
+				.replace('NonRealTimeDomain="false"', 'NonRealTimeDomain="true"')
+				.replace('Registered="true"', 'Registered="false"'),
+		),
+	);
+	expect(
+		await call(fixture.id, { ...fixture.args, RegistrantOrganizationName: '' }),
+	).toMatchObject({
+		items: [
+			{
+				attributes: {
+					Registered: 'false',
+					NonRealTimeDomain: 'true',
+					ChargedAmount: '10.87',
+					OrderID: '987654',
+				},
+			},
+		],
+	});
+	expect(
+		new URLSearchParams(String(mock.mock.calls[0]![1]?.body)).get(
+			'RegistrantOrganizationName',
+		),
+	).toBe('');
+});
+it('distinguishes a missing list result from an empty one', async () => {
+	const xml = (inner: string) =>
+		new Response(
+			'<ApiResponse Status="OK"><CommandResponse Type="namecheap.domains.getList">' +
+				inner +
+				'</CommandResponse></ApiResponse>',
+		);
+	mock
+		.mockResolvedValueOnce(xml(''))
+		.mockResolvedValueOnce(xml('<DomainGetListResult/>'));
+	await expect(call('domains.list', {})).rejects.toThrow();
+	expect(await call('domains.list', {})).toMatchObject({
+		items: [{ children: [] }],
+	});
+});
+it('decodes domain records, pagination, DNS records and nested prices', async () => {
+	async function readFixture(id: Id) {
+		const fixture = cases.find((x) => x.id === id)!;
+		mock.mockResolvedValueOnce(new Response(String(fixture.response)));
+		return call(id, fixture.args);
+	}
+	expect(await readFixture('domains.list')).toMatchObject({
+		paging: { TotalItems: '2' },
+		items: [
+			{
+				children: [
+					{ attributes: { Name: 'domain.com' } },
+					{ attributes: { Name: 'domain2.net' } },
+				],
+			},
+		],
+	});
+	expect(await readFixture('dns.getHosts')).toMatchObject({
+		items: [
+			{
+				children: expect.arrayContaining([
+					expect.objectContaining({
+						attributes: expect.objectContaining({
+							Address: 'addr.domain.com.',
+							MXPref: '10',
+						}),
+					}),
+				]),
+			},
+		],
+	});
+	expect(await readFixture('users.getPricing')).toHaveProperty(
+		'items.0.children.0.children.0.children.0.children.0.attributes.YourPrice',
+		'13.98',
 	);
 });
