@@ -410,9 +410,16 @@ it('preserves customer text and only masks the password in named callback URLs',
 		link: 'https://example.org/?code=abc',
 		callbackUrl: 'https://name:pass@example.org/hook',
 	};
+	const secured = {
+		...fields,
+		kube_config: key,
+		kubeconfig: key,
+		connectionString: key,
+		connection_uri: key,
+	};
 	const data = Array.isArray(c.response)
-		? [fields]
-		: { ...(c.response as object), ...fields };
+		? [secured]
+		: { ...(c.response as object), ...secured };
 
 	mock.mockResolvedValueOnce(reply({ ...c, response: data }));
 	const result = await call(c.id, c.args);
@@ -420,6 +427,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
+	expect(JSON.stringify(item)).not.toContain(key);
 	expect(item).toMatchObject({
 		...fields,
 		callbackUrl: 'https://name:***@example.org/hook',
@@ -466,4 +474,23 @@ it('clears the default deployment role with an empty string', () => {
 	expect(
 		endpointSchemas['orgs.updateOrganizationSettings'].input.parse(input),
 	).toEqual(input);
+});
+
+it('sends the continuation value from the previous response unchanged', async () => {
+	const c = cases.find((x) => x.id === 'stacks.list')!;
+	const marker = 'page+A/B==';
+	mock.mockResolvedValueOnce(
+		Response.json({ stacks: [], continuationToken: marker }),
+	);
+	const previous = (await call(c.id, c.args)) as { continuationToken: string };
+	mock.mockResolvedValueOnce(reply(c));
+	await call(c.id, {
+		...c.args,
+		continuationToken: previous.continuationToken,
+	});
+	expect(
+		new URL(String(mock.mock.calls.at(-1)![0])).searchParams.get(
+			'continuationToken',
+		),
+	).toBe(marker);
 });

@@ -469,6 +469,12 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 		fields
 			.filter(([k, v]) => {
 				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
+				if (
+					/^(?:kube_?config|connection_?string|connection_?uri|database_?url|client_?key_?data|private_?key_?data)$/i.test(
+						k,
+					)
+				)
+					return false;
 				if (v === null || typeof v === 'boolean' || typeof v === 'number')
 					return true;
 				if (
@@ -480,9 +486,12 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 					(k === 'config' || k === 'downloadURL')
 				)
 					return false;
-				if (k === 'value' && Reflect.get(value, 'secret') === true)
+				if (
+					['value', 'plaintext', 'default'].includes(k) &&
+					Reflect.get(value, 'secret') === true
+				)
 					return false;
-				return !/^(?:acceptInviteUrl|password|token|accessToken|privateKey|secret|sharedSecret|clientSecret|secretValue|ciphertext|signingSecret|environmentVariables|secretAccessKey|personalAccessToken|sessionToken|webhookUrl)$/i.test(
+				return !/^(?:acceptInviteUrl|password|token|accessToken|privateKey|secret|sharedSecret|clientSecret|secretValue|ciphertext|signingSecret|environmentVariables|secretAccessKey|personalAccessToken|sessionToken)$/i.test(
 					k,
 				);
 			})

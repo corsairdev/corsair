@@ -33,57 +33,56 @@ const normalized = z.object({
 	status: z.string().nullish(),
 	version: z.number().nullish(),
 });
-const eventSchema = z
-	.object({
-		organization: z.object({
-			githubLogin: z.string().optional().catch(undefined),
-		}),
-		projectName: z.string().optional(),
-		stackName: z.string().optional(),
-		action: z.string().optional(),
-		result: z.string().optional(),
-		version: z.number().optional(),
-		status: z.string().optional(),
-		updateVersion: z.number().optional(),
-		updateUrl: z.string().optional(),
-		deploymentUrl: z.string().optional(),
-		driftRunId: z.string().optional().catch(undefined),
-		transition: z.string().optional(),
-		referenceUrl: z.string().optional(),
-	})
-	.transform((v, ctx) => {
-		const kind = v.transition
-			? 'findings'
-			: v.driftRunId
-				? 'drift'
-				: v.deploymentUrl
-					? 'deployment'
-					: v.result
-						? 'update'
-						: v.action
-							? 'stack'
-							: v.referenceUrl
-								? 'remediation'
-								: undefined;
-		if (!kind || (kind !== 'findings' && (!v.projectName || !v.stackName))) {
-			ctx.addIssue({ code: 'custom', message: 'Unknown notification' });
-			return z.NEVER;
-		}
-		const suffix = (v.updateUrl ?? v.deploymentUrl ?? v.referenceUrl)
-			?.split('/')
-			.at(-1);
-		const ref = v.driftRunId ?? suffix ?? v.updateVersion ?? v.version;
-		const resourceId = ref === undefined ? undefined : String(ref);
-		return normalized.parse({
-			kind,
-			orgName: v.organization.githubLogin,
-			projectName: v.projectName,
-			stackName: v.stackName,
-			resourceId,
-			status: v.status ?? v.result ?? v.action ?? v.transition,
-			version: v.version,
-		});
+const wireSchema = z.object({
+	organization: z.object({
+		githubLogin: z.string().optional().catch(undefined),
+	}),
+	projectName: z.string().optional(),
+	stackName: z.string().optional(),
+	action: z.string().optional(),
+	result: z.string().optional(),
+	version: z.number().optional(),
+	status: z.string().optional(),
+	updateVersion: z.number().optional(),
+	updateUrl: z.string().optional(),
+	deploymentUrl: z.string().optional(),
+	driftRunId: z.string().optional().catch(undefined),
+	transition: z.string().optional(),
+	referenceUrl: z.string().optional(),
+});
+const eventSchema = wireSchema.transform((v, ctx) => {
+	const kind = v.transition
+		? 'findings'
+		: v.driftRunId
+			? 'drift'
+			: v.deploymentUrl
+				? 'deployment'
+				: v.result
+					? 'update'
+					: v.action
+						? 'stack'
+						: v.referenceUrl
+							? 'remediation'
+							: undefined;
+	if (!kind || (kind !== 'findings' && (!v.projectName || !v.stackName))) {
+		ctx.addIssue({ code: 'custom', message: 'Unknown notification' });
+		return z.NEVER;
+	}
+	const suffix = (v.updateUrl ?? v.deploymentUrl ?? v.referenceUrl)
+		?.split('/')
+		.at(-1);
+	const ref = v.driftRunId ?? suffix ?? v.updateVersion ?? v.version;
+	const resourceId = ref === undefined ? undefined : String(ref);
+	return normalized.parse({
+		kind,
+		orgName: v.organization.githubLogin,
+		projectName: v.projectName,
+		stackName: v.stackName,
+		resourceId,
+		status: v.status ?? v.result ?? v.action ?? v.transition,
+		version: v.version,
 	});
+});
 function parse(body: unknown) {
 	try {
 		return eventSchema.parse(
@@ -172,7 +171,7 @@ export const webhookSchemas = Object.fromEntries(
 	Object.values(events).map((path) => [
 		path,
 		{
-			payload: eventSchema,
+			payload: wireSchema,
 			response: normalized,
 			description: 'Signed Pulumi ' + path + ' event.',
 		},
