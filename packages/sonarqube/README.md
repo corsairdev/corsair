@@ -19,7 +19,7 @@ const app = createCorsair({
 const result = await app.sonarqube.api.favorites.search({"p": 1, "ps": 10});
 ```
 
-The connection reads your favorites. For Cloud, supply the organization key where required. Server editions can omit it. Each edition exposes a different subset of the Web API. Check /web_api on your instance for supported filters. Pages start at 1. Pass comma-separated lists for multi-value filters. Cloud and Server expose different APIs. Check your installation’s [reference](https://api-docs.sonarsource.com/content/server) before using an operation. The Server v2 user and group endpoints require the matching server version. Under Administration, Webhooks, add a receiver with a unique secret. Set `webhook_signature` on the account or use `webhookSecret` for local development. Corsair verifies X-Sonar-Webhook-HMAC-SHA256 against the exact request bytes. Deduplicate by task ID.
+The connection reads your favorites. For Cloud, supply the organization key where required. Server editions can omit it. Each edition exposes a different subset of the Web API. Check /web_api on your instance for supported filters. Pages start at 1. Pass comma-separated lists for multi-value filters. Cloud and Server expose different APIs. Check your installation’s [reference](https://api-docs.sonarsource.com/content/server) before using an operation. The Server v2 user and group endpoints require the matching server version. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools. Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. Under Administration, Webhooks, add a receiver with a unique secret. Set `webhook_signature` on the account or use `webhookSecret` for local development. Corsair verifies X-Sonar-Webhook-HMAC-SHA256 against the exact request bytes. Deduplicate by task ID.
 
 [API reference](https://sonarcloud.io/web_api)
 
@@ -30,8 +30,8 @@ The connection reads your favorites. For Cloud, supply the organization key wher
 | `ce.activityStatus` | read | Returns CE activity related metrics. |
 | `ce.component` | read | Get the pending tasks, in-progress tasks and the last executed task of a given component (usually a project). |
 | `ce.task` | read | Give Compute Engine task details such as type, status, duration and associated component. |
-| `components.search` | read | Search for projects. |
-| `components.show` | read | Returns a component (file, directory, project) and its ancestors. |
+| `components.search` | read | Search for components. |
+| `components.show` | read | Returns a component (file, directory, project, portfolio…) and its ancestors. |
 | `components.tree` | read | Navigate through components based on the chosen strategy. |
 | `duplications.show` | read | Get duplications. |
 | `issues.addComment` | destructive | Add a comment. |
@@ -51,285 +51,287 @@ The connection reads your favorites. For Cloud, supply the organization key wher
 | `metrics.search` | read | Search for metrics. |
 | `metrics.types` | read | List all available metric types. |
 | `projectAnalyses.search` | read | Search a project analyses and attached events. |
-| `projectBranches.list` | read | List the branches of a project. |
+| `projectBranches.list` | read | List the branches of a project or application. |
 | `projectPullRequests.list` | read | List the pull requests of a project. |
 | `projectTags.search` | read | Search tags. |
-| `projects.search` | read | Search for projects. |
-| `qualityProfiles.changelog` | read | Get the history of changes on a quality profile: rule activation/deactivation, change in parameters/severity. |
+| `projects.search` | read | Search for projects or views to administrate them. |
+| `qualityProfiles.changelog` | read | Get the history of changes on a quality profile: rule activation/deactivation, change in parameters/severity/impacts. |
 | `qualityProfiles.inheritance` | read | Show a quality profile's ancestors and children. |
 | `qualityProfiles.projects` | read | List projects with their association status regarding a quality profile. |
 | `qualityProfiles.search` | read | Search quality profiles. |
 | `rules.repositories` | read | List available rule repositories. |
 | `rules.search` | read | Search for a collection of relevant rules matching a specified query. |
-| `rules.show` | read | Get detailed information about a rule Since 5. |
+| `rules.show` | read | Get detailed information about a rule. |
 | `rules.tags` | read | List rule tags. |
-| `dopTranslation.createOrUpdateBoundProject` | destructive | Create or update a bound SonarQube project. |
+| `dopTranslation.createOrUpdateBoundProject` | destructive | Create a SonarQube project bound to a DevOps platform repository, or update the binding if the project already exists. |
 | `dopTranslation.createBoundProject` | destructive | Create a SonarQube project with the information from the provided DevOps platform project. |
-| `usersManagement.searchUsers` | read | Users search. |
-| `usersManagement.createUser` | destructive | User creation. |
-| `remediationAgent.createPullRequestJob` | destructive | Create a remediation pull-request job. |
-| `remediationAgent.createBacklogJob` | destructive | Create a remediation backlog job. |
-| `fixSuggestions.createAiFixSuggestion` | destructive | Suggest a fix for the given issueId. |
+| `usersManagement.searchUsers` | read | Get a list of users. |
+| `usersManagement.createUser` | destructive | Create a user. |
+| `remediationAgent.createPullRequestJob` | destructive | Triggers a new pull-request-scoped remediation job for a project. |
+| `remediationAgent.createBacklogJob` | destructive | Triggers a new full-repository remediation job for a project. |
+| `fixSuggestions.createAiFixSuggestion` | destructive | Requires Code Viewer permission. |
 | `dashboards.list` | read | List dashboards for a resource. |
 | `dashboards.create` | write | Create a custom dashboard. |
-| `authorizations.searchGroups` | read | Group search. |
+| `authorizations.searchGroups` | read | Get the list of groups. |
 | `authorizations.createGroup` | destructive | Create a new group. |
-| `authorizations.searchGroupMemberships` | read | Search across group memberships. |
-| `authorizations.addGroupMembership` | destructive | Add a group membership. |
-| `architecture.getSdks` | read | List SDKs. |
-| `architecture.createSdks` | write | Create an SDK. |
-| `architecture.getProjectRelationships` | read | List project relationships for a project. |
+| `authorizations.searchGroupMemberships` | read | Get the list of groups and members matching the query. |
+| `authorizations.addGroupMembership` | destructive | Add a user to a group. |
+| `architecture.getSdks` | read | Return the SDKs defined for the given organization. |
+| `architecture.createSdks` | write | Create a new SDK for the given organization. |
+| `architecture.getProjectRelationships` | read | Return all project relationships for a project. |
 | `architecture.createProjectRelationships` | write | Store a project relationship. |
-| `architecture.getProjectIntendedArchitectures` | read | Get intended architectures for a project. |
-| `architecture.createProjectIntendedArchitecture` | write | Create intended architecture for a project. |
-| `architecture.getProjectDirectives` | read | List the directives for a project. |
-| `architecture.createProjectDirective` | write | Create a project directive. |
-| `architecture.getPatterns` | read | List patterns for an organization. |
-| `architecture.createPatterns` | write | Create a pattern. |
-| `architecture.getOrganizationPlaceholders` | read | List organization placeholders. |
-| `architecture.createOrganizationPlaceholders` | write | Create a placeholder. |
-| `architecture.getOrganizationModels` | read | Search organization model by organization. |
-| `architecture.createOrganizationModels` | write | Create organization model. |
-| `architecture.getDirectives` | read | List directives for a project. |
+| `architecture.getProjectIntendedArchitectures` | read | Search intended architectures by project. |
+| `architecture.createProjectIntendedArchitecture` | write | Create intended architecture for a project from a full set of perspectives. |
+| `architecture.getProjectDirectives` | read | Returns the directives stored for a project, oldest first. |
+| `architecture.createProjectDirective` | write | Creates a new directive for a project. |
+| `architecture.getPatterns` | read | Return all patterns for an organization. |
+| `architecture.createPatterns` | write | Create a pattern and return it including the generated id. |
+| `architecture.getOrganizationPlaceholders` | read | Return the placeholders for the given organization. |
+| `architecture.createOrganizationPlaceholders` | write | Create a new placeholder for the given organization. |
+| `architecture.getOrganizationModels` | read | Find the organization model for the given organization. |
+| `architecture.createOrganizationModels` | write | Create a new organization model for the given organization. |
+| `architecture.getDirectives` | read | Return all directives for a project sorted by dateCreated ascending (oldest first). |
 | `architecture.createDirectives` | write | Store a directive. |
-| `architecture.getBoundaryDescriptors` | read | List boundary descriptors for a project. |
+| `architecture.getBoundaryDescriptors` | read | Return all boundary descriptors for a project sorted by their uuid. |
 | `architecture.createBoundaryDescriptors` | write | Store a boundary descriptor. |
-| `architecture.getAssertions` | read | List assertions. |
-| `architecture.createAssertions` | write | Create an assertion. |
+| `architecture.getAssertions` | read | Return the architecture assertions defined for the given organization. |
+| `architecture.createAssertions` | write | Create a new architecture assertion for the given organization. |
 | `architecture.createAnalysis` | destructive | Store analysis data. |
 | `a3s.createPrivateAnalysis` | destructive | Create a new analysis. |
 | `usersManagement.fetchUser` | read | Fetch a single user. |
-| `usersManagement.deactivateUser` | destructive | Deactivate a user. |
-| `usersManagement.updateUser` | destructive | Update a user. |
+| `usersManagement.deactivateUser` | destructive | Deactivates a user. |
+| `usersManagement.updateUser` | destructive | Update users attributes. |
 | `dashboards.get` | read | Get a custom dashboard. |
 | `dashboards.delete` | destructive | Delete a custom dashboard. |
 | `dashboards.update` | write | Update a custom dashboard. |
 | `authorizations.fetchGroup` | read | Fetch a single group. |
 | `authorizations.deleteGroup` | destructive | Deletes a group. |
-| `authorizations.updateGroup` | destructive | Update a group. |
-| `architecture.getSdksById` | read | Get an SDK by id. |
-| `architecture.deleteSdks` | destructive | Delete an SDK. |
-| `architecture.updateSdks` | write | Update an SDK. |
-| `architecture.getProjectRelationshipsById` | read | Get a project relationship by id. |
-| `architecture.deleteProjectRelationships` | destructive | Delete a project relationship. |
-| `architecture.updateProjectRelationships` | write | Update a project relationship. |
-| `architecture.deleteProjectIntendedArchitecture` | destructive | Delete intended architecture by id. |
-| `architecture.updateProjectIntendedArchitecture` | write | Update intended architecture by id. |
-| `architecture.getProjectDirective` | read | Get a project directive by id. |
-| `architecture.deleteProjectDirective` | destructive | Delete a project directive. |
-| `architecture.updateProjectDirective` | write | Update a project directive. |
-| `architecture.getPatternsById` | read | Get a pattern by id. |
-| `architecture.deletePatterns` | destructive | Delete a pattern. |
-| `architecture.updatePatterns` | write | Update a pattern. |
-| `architecture.getOrganizationPlaceholdersById` | read | Get a placeholder by id. |
-| `architecture.deleteOrganizationPlaceholders` | destructive | Delete a placeholder. |
-| `architecture.updateOrganizationPlaceholders` | write | Update a placeholder. |
-| `architecture.getOrganizationModelsById` | read | Get organization model. |
-| `architecture.deleteOrganizationModels` | destructive | Delete organization model. |
-| `architecture.updateOrganizationModels` | write | Update organization model. |
-| `architecture.getBoundaryDescriptorsById` | read | Get a boundary descriptor by id. |
-| `architecture.deleteBoundaryDescriptors` | destructive | Delete a boundary descriptor. |
+| `authorizations.updateGroup` | destructive | Update a group name or description. |
+| `architecture.getSdksById` | read | Return the SDK with the given id. |
+| `architecture.deleteSdks` | destructive | Delete the SDK with the given id, together with its boundary descriptors. |
+| `architecture.updateSdks` | write | Update the mutable fields of an SDK. |
+| `architecture.getProjectRelationshipsById` | read | Return a single project relationship by id. |
+| `architecture.deleteProjectRelationships` | destructive | Delete a project relationship by id. |
+| `architecture.updateProjectRelationships` | write | Update project relationship fields. |
+| `architecture.deleteProjectIntendedArchitecture` | destructive | Delete the entire intended architecture model for a project, including every perspective it defines. |
+| `architecture.updateProjectIntendedArchitecture` | destructive | Replace the full set of perspectives of an intended architecture model by id — every perspective is overwritten by this call's payload in one step. |
+| `architecture.getProjectDirective` | read | Returns a single directive by id. |
+| `architecture.deleteProjectDirective` | destructive | Deletes a directive by id. |
+| `architecture.updateProjectDirective` | write | Updates a directive's data. |
+| `architecture.getPatternsById` | read | Return a single pattern by id. |
+| `architecture.deletePatterns` | destructive | Delete a pattern by id. |
+| `architecture.updatePatterns` | write | Update pattern data and/or name. |
+| `architecture.getOrganizationPlaceholdersById` | read | Return the placeholder with the given id. |
+| `architecture.deleteOrganizationPlaceholders` | destructive | Delete the placeholder with the given id. |
+| `architecture.updateOrganizationPlaceholders` | write | Update the mutable fields of a placeholder. |
+| `architecture.getOrganizationModelsById` | read | Return the organization model with the given id. |
+| `architecture.deleteOrganizationModels` | destructive | Delete the organization model for the given organization. |
+| `architecture.updateOrganizationModels` | write | Partially update the organization model with the given id. |
+| `architecture.getBoundaryDescriptorsById` | read | Return a single boundary descriptor by id. |
+| `architecture.deleteBoundaryDescriptors` | destructive | Delete a boundary descriptor by id. |
 | `architecture.updateBoundaryDescriptors` | write | Update a boundary descriptor. |
-| `architecture.getAssertionsById` | read | Get an assertion by id. |
-| `architecture.deleteAssertions` | destructive | Delete an assertion. |
-| `architecture.updateAssertions` | write | Update an assertion. |
-| `sca.getSbomReport` | read | Get a software bill of materials (SBOM) report. |
-| `sca.getRiskReport` | read | Get a report for all the current SCA dependency risks for a given component and branch. |
-| `remediationAgent.getPullRequestJob` | read | Get a remediation pull-request job. |
-| `remediationAgent.getBlockedRules` | read | Get the rules blocked from remediation. |
-| `remediationAgent.getBacklogJob` | read | Get a remediation backlog job. |
+| `architecture.getAssertionsById` | read | Return the architecture assertion with the given id. |
+| `architecture.deleteAssertions` | destructive | Delete the architecture assertion with the given id. |
+| `architecture.updateAssertions` | write | Update the mutable fields of an architecture assertion. |
+| `sca.getSbomReport` | read | Return a report based on the dependencies in this component's branch, using. |
+| `sca.getRiskReport` | read | Returns list of all current risks for a given component and branch. |
+| `remediationAgent.getPullRequestJob` | read | Retrieve a remediation pull-request job, including its current status. |
+| `remediationAgent.getBlockedRules` | read | Returns the rules and rule repositories that the orchestrator refuses to dispatch to the remediation agent. |
+| `remediationAgent.getBacklogJob` | read | Retrieve a remediation backlog job, including its current status. |
 | `onboarding.getStatistics` | read | Get onboarding statistics. |
 | `onboarding.getProjects` | read | Get onboarding projects. |
 | `onboarding.getOverview` | read | Get onboarding overview. |
 | `onboarding.getOrganizations` | read | Get onboarding organizations. |
-| `history.getScaResolutionHistory` | read | Provides SCA resolution history data for an entity. |
-| `history.getProjectScaResolution` | read | Get project SCA resolution. |
-| `history.getProjectMeasures` | read | Get current project measure values. |
-| `history.getProjectIssueResolution` | read | Get project issue resolution. |
-| `history.getProjectIssueCounts` | read | Get project issue counts. |
-| `history.getMeasuresHistory` | read | Get measures history. |
-| `history.getIssueResolutionHistory` | read | Provides issue resolution history data for an entity. |
-| `history.getIssueDensityHistory` | read | Provides issue density history data for an entity. |
-| `history.getIssueCountHistory` | read | Provides issue count history data for an entity. |
-| `fixSuggestions.getIssueAiFixSuggestionAvailability` | read | Fetch AI suggestion availability for the given issueId. |
-| `dopTranslation.getJFrogEvidence` | read | Get JFrog evidence for a Compute Engine task. |
-| `dopTranslation.fetchAllDopSettings` | read | List all DevOps Platform Integration settings. |
+| `history.getScaResolutionHistory` | read | Returns the history of SCA resolution metrics for an entity. |
+| `history.getProjectScaResolution` | read | Get SCA resolution values for the flattened list of projects in a portfolio or application. |
+| `history.getProjectMeasures` | read | Get current measure values for the flattened list of projects in a portfolio or application. |
+| `history.getProjectIssueResolution` | read | Get issue resolution values for the flattened list of projects in a portfolio or application. |
+| `history.getProjectIssueCounts` | read | Get issue counts for the flattened list of projects in a portfolio or application. |
+| `history.getMeasuresHistory` | read | Returns the history of measures for the given entity. |
+| `history.getIssueResolutionHistory` | read | Returns issue resolution metrics for an entity. |
+| `history.getIssueDensityHistory` | read | Returns the history of issue density (issues per 1000 NCLOC) for an entity. |
+| `history.getIssueCountHistory` | read | Returns the history of issue counts for an entity. |
+| `fixSuggestions.getIssueAiFixSuggestionAvailability` | read | Requires Code Viewer permission. |
+| `dopTranslation.getJFrogEvidence` | read | Returns a JFrog evidence statement for the specified Compute Engine task. |
+| `dopTranslation.fetchAllDopSettings` | read | Requires the 'Create Projects' permission. |
 | `dashboards.listBuiltInDashboards` | read | List built-in dashboards. |
 | `dashboards.getBuiltInDashboard` | read | Get a built-in dashboard. |
-| `components.getProjects` | read | Get projects. |
-| `architecture.getUdgBundles` | read | Get UDG bundles. |
-| `architecture.getSnapshots` | read | List snapshots for a project. |
-| `architecture.getProjectSummaries` | read | Get current architecture summaries for a branch. |
-| `architecture.getProjectFindings` | read | Get current architecture findings for a branch. |
-| `architecture.getProjectConfigurations` | read | Get project configurations. |
-| `architecture.getOrganizationFindings` | read | Search organization findings. |
-| `architecture.getOrganizationComponents` | read | List organization components. |
-| `architecture.getOrganizationComponentsById` | read | Get an organization component by id. |
-| `architecture.getOrganizationArchitectures` | read | Get current architecture for an organization. |
-| `architecture.getExternalInterfaces` | read | List external interfaces. |
-| `architecture.getDirectivesById` | read | Get a directive by id. |
-| `architecture.deleteDirectives` | destructive | Delete a directive. |
-| `architecture.getCurrentArchitectures` | read | Get the current (as-scanned) architecture for a branch and language. |
-| `analysis.getVersion` | read | Server version. |
-| `analysis.getJresMetadata` | read | All JREs metadata. |
-| `analysis.downloadJre` | read | JRE download/metadata. |
-| `analysis.downloadScannerEngine` | read | Scanner engine download/metadata. |
-| `analysis.getActiveRules` | read | Get all active rules for a specific project. |
-| `agentic.searchJobs` | read | Search agentic jobs. |
-| `agentic.downloadJobLogs` | read | Download agent job logs. |
+| `components.getProjects` | read | Get projects using query parameters. |
+| `architecture.getUdgBundles` | read | Returns UDG bundle resources with pre-signed download URLs. |
+| `architecture.getSnapshots` | read | Return all snapshots for a project, sorted by analysis date descending. |
+| `architecture.getProjectSummaries` | read | Returns the per-language architecture summaries for the current state. |
+| `architecture.getProjectFindings` | read | Returns current findings, filtered before counting and pagination. |
+| `architecture.getProjectConfigurations` | read | Return project configurations for a given project. |
+| `architecture.getOrganizationFindings` | read | Return findings raised against the organization architecture. |
+| `architecture.getOrganizationComponents` | read | Return the organization components (projects and placeholders) for the given organization. |
+| `architecture.getOrganizationComponentsById` | read | Return the organization component (project or placeholder) with the given id. |
+| `architecture.getOrganizationArchitectures` | read | fetch the current architecture for the organization. |
+| `architecture.getExternalInterfaces` | read | Allow searching for external interfaces within an organization, filtering by direction or organization component ID if provided. |
+| `architecture.getDirectivesById` | read | Return a single directive by id. |
+| `architecture.deleteDirectives` | destructive | Delete a directive by id. |
+| `architecture.getCurrentArchitectures` | read | Returns the current architecture graph(s) identified by organizationId, branchId and language. |
+| `analysis.getVersion` | read | Get the version of the Scanner Engine. |
+| `analysis.getJresMetadata` | read | Get metadata of all available JREs. |
+| `analysis.downloadJre` | read | This endpoint return the JRE metadata by default. |
+| `analysis.downloadScannerEngine` | read | This endpoint return the Scanner Engine metadata by default. |
+| `analysis.getActiveRules` | read | Used by the scanner-engine to get all active rules for a given project. |
+| `agentic.searchJobs` | read | List agentic orchestration jobs (Hunter and Remediation agents), most recent first. |
+| `agentic.downloadJobLogs` | read | Download the stdout/stderr logs archive for a Hunter/Remediation agent job, as a zip file. |
 | `a3s.getPrivateOrgEntitlement` | read | Get the A3S entitlement for an organization (internal). |
-| `mcpOauth.revokeMcpOAuthAuthorizations` | destructive | Revoke MCP OAuth authorizations. |
-| `authorizations.removeGroupMembership` | destructive | Remove a group membership. |
-| `almIntegrations.listAzureProjects` | read | List azure projects. |
-| `almIntegrations.listBitbucketserverProjects` | read | List bitbucketserver projects. |
-| `almIntegrations.searchAzureRepos` | read | Search azure repos. |
-| `almIntegrations.searchBitbucketcloudRepos` | read | Search bitbucketcloud repos. |
-| `almIntegrations.searchBitbucketserverRepos` | read | Search bitbucketserver repos. |
-| `almIntegrations.searchGitlabRepos` | read | Search gitlab repos. |
-| `almIntegrations.setPat` | destructive | Set pat. |
-| `almSettings.countBinding` | read | Count binding. |
-| `almSettings.createAzure` | destructive | Create azure. |
-| `almSettings.createBitbucket` | destructive | Create bitbucket. |
-| `almSettings.createBitbucketcloud` | destructive | Create bitbucketcloud. |
-| `almSettings.createGithub` | destructive | Create github. |
-| `almSettings.createGitlab` | destructive | Create gitlab. |
-| `almSettings.delete` | destructive | Delete for alm settings. |
-| `almSettings.deleteBinding` | destructive | Delete binding. |
-| `almSettings.getBinding` | read | Get binding. |
-| `almSettings.list` | read | List for alm settings. |
-| `almSettings.listDefinitions` | read | List definitions. |
-| `almSettings.updateAzure` | destructive | Update azure. |
-| `almSettings.updateBitbucket` | destructive | Update bitbucket. |
-| `almSettings.updateBitbucketcloud` | destructive | Update bitbucketcloud. |
-| `almSettings.updateGithub` | destructive | Update github. |
-| `almSettings.updateGitlab` | destructive | Update gitlab. |
-| `almSettings.validate` | read | Validate for alm settings. |
-| `analysisCache.get` | read | Get for analysis cache. |
-| `applications.addProject` | write | Add project. |
-| `applications.create` | write | Create for applications. |
-| `applications.createBranch` | write | Create branch. |
-| `applications.delete` | destructive | Delete for applications. |
-| `applications.deleteBranch` | destructive | Delete branch. |
-| `applications.removeProject` | destructive | Remove project. |
-| `applications.setTags` | destructive | Set tags. |
-| `applications.show` | read | Show for applications. |
-| `applications.update` | write | Update for applications. |
-| `applications.updateBranch` | write | Update branch. |
-| `auditLogs.download` | read | Download for audit logs. |
-| `editions.activateGracePeriod` | destructive | Activate grace period. |
-| `favorites.add` | write | Add for favorites. |
-| `favorites.remove` | destructive | Remove for favorites. |
-| `issues.bulkChange` | destructive | Bulk change. |
-| `issues.gitlabSastExport` | read | Gitlab sast export. |
-| `issues.reindex` | destructive | Reindex for issues. |
-| `issues.setSeverity` | destructive | Set severity. |
-| `newCodePeriods.list` | read | List for new code periods. |
-| `newCodePeriods.set` | write | Set for new code periods. |
-| `newCodePeriods.show` | read | Show for new code periods. |
-| `newCodePeriods.unset` | write | Unset for new code periods. |
-| `notifications.add` | destructive | Add for notifications. |
-| `notifications.list` | read | List for notifications. |
-| `notifications.remove` | destructive | Remove for notifications. |
-| `permissions.addGroup` | destructive | Add group. |
-| `permissions.addGroupToTemplate` | destructive | Add group to template. |
-| `permissions.addProjectCreatorToTemplate` | destructive | Add project creator to template. |
-| `permissions.addUser` | destructive | Add user. |
-| `permissions.addUserToTemplate` | destructive | Add user to template. |
-| `permissions.applyTemplate` | destructive | Apply template. |
-| `permissions.bulkApplyTemplate` | destructive | Bulk apply template. |
-| `permissions.createTemplate` | destructive | Create template. |
-| `permissions.deleteTemplate` | destructive | Delete template. |
-| `permissions.removeGroup` | destructive | Remove group. |
-| `permissions.removeGroupFromTemplate` | destructive | Remove group from template. |
-| `permissions.removeProjectCreatorFromTemplate` | destructive | Remove project creator from template. |
-| `permissions.removeUser` | destructive | Remove user. |
-| `permissions.removeUserFromTemplate` | destructive | Remove user from template. |
-| `permissions.searchTemplates` | read | Search templates. |
-| `permissions.setDefaultTemplate` | destructive | Set default template. |
-| `permissions.updateTemplate` | destructive | Update template. |
-| `projectAnalyses.createEvent` | write | Create event. |
-| `projectAnalyses.delete` | destructive | Delete for project analyses. |
-| `projectAnalyses.deleteEvent` | destructive | Delete event. |
-| `projectAnalyses.updateEvent` | write | Update event. |
-| `projectBranches.delete` | destructive | Delete for project branches. |
-| `projectBranches.rename` | write | Rename for project branches. |
-| `projectBranches.setAutomaticDeletionProtection` | destructive | Set automatic deletion protection. |
-| `projectBranches.setMain` | destructive | Set main. |
-| `projectLinks.create` | write | Create for project links. |
-| `projectLinks.delete` | destructive | Delete for project links. |
-| `projectLinks.search` | read | Search for project links. |
-| `projectPullRequests.delete` | destructive | Delete for project pull requests. |
-| `projectTags.set` | write | Set for project tags. |
-| `projects.bulkDelete` | destructive | Bulk delete. |
-| `projects.create` | write | Create for projects. |
-| `projects.delete` | destructive | Delete for projects. |
-| `projects.exportFindings` | read | Export findings. |
-| `projects.getContainsAiCode` | read | Get contains ai code. |
-| `projects.licenseUsage` | read | License usage. |
-| `projects.setContainsAiCode` | write | Set contains ai code. |
-| `projects.updateKey` | write | Update key. |
-| `projects.updateVisibility` | destructive | Update visibility. |
-| `qualityGates.addGroup` | destructive | Add group. |
-| `qualityGates.addUser` | destructive | Add user. |
-| `qualityGates.copy` | write | Copy for qualitygates. |
-| `qualityGates.create` | write | Create for qualitygates. |
-| `qualityGates.createCondition` | write | Create condition. |
-| `qualityGates.deleteCondition` | destructive | Delete condition. |
-| `qualityGates.deselect` | write | Deselect for qualitygates. |
-| `qualityGates.destroy` | destructive | Destroy for qualitygates. |
-| `qualityGates.getByProject` | read | Get by project. |
-| `qualityGates.list` | read | List for qualitygates. |
-| `qualityGates.projectStatus` | read | Project status. |
-| `qualityGates.removeGroup` | destructive | Remove group. |
-| `qualityGates.removeUser` | destructive | Remove user. |
-| `qualityGates.rename` | write | Rename for qualitygates. |
-| `qualityGates.search` | read | Search for qualitygates. |
-| `qualityGates.searchGroups` | read | Search groups. |
-| `qualityGates.searchUsers` | read | Search users. |
-| `qualityGates.select` | write | Select for qualitygates. |
-| `qualityGates.setAsDefault` | destructive | Set as default. |
-| `qualityGates.show` | read | Show for qualitygates. |
-| `qualityGates.updateCondition` | write | Update condition. |
-| `qualityProfiles.activateRule` | destructive | Activate rule. |
-| `qualityProfiles.activateRules` | destructive | Activate rules. |
-| `qualityProfiles.addProject` | write | Add project. |
-| `qualityProfiles.changeParent` | destructive | Change parent. |
-| `qualityProfiles.copy` | write | Copy for qualityprofiles. |
-| `qualityProfiles.create` | write | Create for qualityprofiles. |
-| `qualityProfiles.deactivateRule` | destructive | Deactivate rule. |
-| `qualityProfiles.deactivateRules` | destructive | Deactivate rules. |
-| `qualityProfiles.delete` | destructive | Delete for qualityprofiles. |
-| `qualityProfiles.removeProject` | destructive | Remove project. |
-| `qualityProfiles.rename` | write | Rename for qualityprofiles. |
-| `qualityProfiles.setDefault` | destructive | Set default. |
-| `rules.create` | write | Create for rules. |
-| `rules.delete` | destructive | Delete for rules. |
-| `rules.update` | write | Update for rules. |
-| `views.addApplication` | write | Add application. |
-| `views.addApplicationBranch` | write | Add application branch. |
-| `views.addPortfolio` | write | Add portfolio. |
-| `views.addProject` | write | Add project. |
-| `views.addProjectBranch` | write | Add project branch. |
-| `views.applications` | read | Applications for views. |
-| `views.create` | write | Create for views. |
-| `views.delete` | destructive | Delete for views. |
-| `views.list` | read | List for views. |
-| `views.move` | write | Move for views. |
-| `views.moveOptions` | read | Move options. |
-| `views.portfolios` | read | Portfolios for views. |
-| `views.removeApplication` | destructive | Remove application. |
-| `views.removeApplicationBranch` | destructive | Remove application branch. |
-| `views.removePortfolio` | destructive | Remove portfolio. |
-| `views.removeProject` | destructive | Remove project. |
-| `views.removeProjectBranch` | destructive | Remove project branch. |
-| `views.setManualMode` | write | Set manual mode. |
-| `views.setNoneMode` | write | Set none mode. |
-| `views.setRegexpMode` | write | Set regexp mode. |
-| `views.setRemainingProjectsMode` | write | Set remaining projects mode. |
-| `views.setTagsMode` | write | Set tags mode. |
-| `views.show` | read | Show for views. |
-| `views.update` | write | Update for views. |
-| `webhooks.create` | destructive | Create for webhooks. |
-| `webhooks.delete` | destructive | Delete for webhooks. |
-| `webhooks.list` | read | List for webhooks. |
-| `webhooks.update` | destructive | Update for webhooks. |
+| `mcpOauth.revokeMcpOAuthAuthorizations` | destructive | Revoke all the MCP OAuth authorizations of a user, whatever the MCP client: the access tokens stop being accepted. |
+| `authorizations.removeGroupMembership` | destructive | Remove a user from a group. |
+| `almIntegrations.listAzureProjects` | read | List Azure projects Requires the 'Create Projects' permission. |
+| `almIntegrations.listBitbucketserverProjects` | read | List the Bitbucket Server projects Requires the 'Create Projects' permission. |
+| `almIntegrations.searchAzureRepos` | read | Search the Azure repositories Requires the 'Create Projects' permission. |
+| `almIntegrations.searchBitbucketcloudRepos` | read | Search the Bitbucket Cloud repositories Requires the 'Create Projects' permission. |
+| `almIntegrations.searchBitbucketserverRepos` | read | Search the Bitbucket Server repositories with REPO_ADMIN access Requires the 'Create Projects' permission. |
+| `almIntegrations.searchGitlabRepos` | read | Search the GitLab projects. |
+| `almIntegrations.setPat` | destructive | Set a Personal Access Token for the given DevOps Platform setting Requires the 'Create Projects' permission. |
+| `almSettings.countBinding` | read | Count number of project bound to an DevOps Platform setting. |
+| `almSettings.createAzure` | destructive | Create Azure instance Setting. |
+| `almSettings.createBitbucket` | destructive | Create Bitbucket instance Setting. |
+| `almSettings.createBitbucketcloud` | destructive | Configure a new instance of Bitbucket Cloud. |
+| `almSettings.createGithub` | destructive | Create GitHub instance Setting. |
+| `almSettings.createGitlab` | destructive | Create GitLab instance Setting. |
+| `almSettings.delete` | destructive | Delete an DevOps Platform Setting. |
+| `almSettings.deleteBinding` | destructive | Delete the DevOps Platform binding of a project. |
+| `almSettings.getBinding` | read | Get DevOps Platform binding of a given project. |
+| `almSettings.list` | read | List DevOps Platform setting available for a given project, sorted by DevOps Platform key Requires the 'Administer project' permission if the 'project' parameter is provided, requires the 'Create Projects' permission otherwise. |
+| `almSettings.listDefinitions` | read | List DevOps Platform Settings, sorted by created date. |
+| `almSettings.updateAzure` | destructive | Update Azure instance Setting. |
+| `almSettings.updateBitbucket` | destructive | Update Bitbucket instance Setting. |
+| `almSettings.updateBitbucketcloud` | destructive | Update Bitbucket Cloud Setting. |
+| `almSettings.updateGithub` | destructive | Update GitHub instance Setting. |
+| `almSettings.updateGitlab` | destructive | Update GitLab instance Setting. |
+| `almSettings.validate` | read | Validate an DevOps Platform Setting by checking connectivity and permissions Requires the 'Administer System' permission. |
+| `analysisCache.get` | read | Get the scanner's cached data for a branch. Returns a file. |
+| `applications.addProject` | write | Add a project to an application. |
+| `applications.create` | write | Create a new application. Use applications.createWithVisibility for visibility. |
+| `applications.createBranch` | destructive | Create a new branch on a given application. |
+| `applications.delete` | destructive | Delete an application definition. |
+| `applications.deleteBranch` | destructive | Delete a branch on a given application. |
+| `applications.removeProject` | destructive | Remove a project from an application Requires 'Administrator' permission on the application. |
+| `applications.setTags` | destructive | Set tags on a application. |
+| `applications.show` | read | Returns an application and its associated projects. |
+| `applications.update` | write | Update an application. |
+| `applications.updateBranch` | write | Update a branch on a given application. |
+| `auditLogs.download` | read | Returns security related audits of this SonarQube instance. |
+| `editions.activateGracePeriod` | destructive | Enable a license 7-days grace period if the Server ID is invalid. |
+| `favorites.add` | write | Add a component (project, portfolio, etc.) as favorite for the authenticated user. |
+| `favorites.remove` | destructive | Remove a component (project, portfolio, application etc.) as favorite for the authenticated user. |
+| `issues.bulkChange` | destructive | Bulk change on issues. |
+| `issues.gitlabSastExport` | read | Return a list of vulnerabilities according to the Gitlab SAST JSON format. |
+| `issues.reindex` | destructive | Reindex issues for a project. |
+| `issues.setSeverity` | destructive | Change severity. |
+| `newCodePeriods.list` | read | Lists the new code definition for all branches in a project. |
+| `newCodePeriods.set` | write | Updates the new code definition on different levels: Not providing a project key and a branch key will update the default value at global level. |
+| `newCodePeriods.show` | read | Shows the new code definition. |
+| `newCodePeriods.unset` | write | Unsets the new code definition for a branch, project or global. |
+| `notifications.add` | destructive | Add a notification for the authenticated user. |
+| `notifications.list` | read | List notifications of the authenticated user. |
+| `notifications.remove` | destructive | Remove a notification for the authenticated user. |
+| `permissions.addGroup` | destructive | Add a permission to a group. |
+| `permissions.addGroupToTemplate` | destructive | Add a group to a permission template. |
+| `permissions.addProjectCreatorToTemplate` | destructive | Add a project creator to a permission template. |
+| `permissions.addUser` | destructive | Add permission to a user. |
+| `permissions.addUserToTemplate` | destructive | Add a user to a permission template. |
+| `permissions.applyTemplate` | destructive | Apply a permission template to one project. |
+| `permissions.bulkApplyTemplate` | destructive | Apply a permission template to several components. |
+| `permissions.createTemplate` | destructive | Create a permission template. |
+| `permissions.deleteTemplate` | destructive | Delete a permission template. |
+| `permissions.removeGroup` | destructive | Remove a permission from a group. |
+| `permissions.removeGroupFromTemplate` | destructive | Remove a group from a permission template. |
+| `permissions.removeProjectCreatorFromTemplate` | destructive | Remove a project creator from a permission template. |
+| `permissions.removeUser` | destructive | Remove permission from a user. |
+| `permissions.removeUserFromTemplate` | destructive | Remove a user from a permission template. |
+| `permissions.searchTemplates` | read | List permission templates. |
+| `permissions.setDefaultTemplate` | destructive | Set a permission template as default. |
+| `permissions.updateTemplate` | destructive | Update a permission template. |
+| `projectAnalyses.createEvent` | write | Create a project analysis event. |
+| `projectAnalyses.delete` | destructive | Delete a project analysis. |
+| `projectAnalyses.deleteEvent` | destructive | Delete a project analysis event. |
+| `projectAnalyses.updateEvent` | write | Update a project analysis event. |
+| `projectBranches.delete` | destructive | Delete a non-main branch of a project or application. |
+| `projectBranches.rename` | write | Rename the main branch of a project or application. |
+| `projectBranches.setAutomaticDeletionProtection` | destructive | Protect a specific branch from automatic deletion. |
+| `projectBranches.setMain` | destructive | Allow to set a new main branch. |
+| `projectLinks.create` | write | Create a new project link. |
+| `projectLinks.delete` | destructive | Delete existing project link. |
+| `projectLinks.search` | read | List links of a project. |
+| `projectPullRequests.delete` | destructive | Delete a pull request. |
+| `projectTags.set` | write | Set tags on a project. |
+| `projects.bulkDelete` | destructive | Delete one or several projects. |
+| `projects.create` | write | Create a project. Use projects.createWithVisibility for visibility. |
+| `projects.delete` | destructive | Delete a project. |
+| `projects.exportFindings` | read | Export all findings (issues and hotspots) of a specific project branch. |
+| `projects.getContainsAiCode` | read | Get whether a project contains AI code or not. |
+| `projects.licenseUsage` | read | Help admins to understand how much each project affects the total number of lines of code. |
+| `projects.setContainsAiCode` | destructive | Sets if the project passed as parameter contains or not AI code according to the value of the contains_ai_code parameter. |
+| `projects.updateKey` | write | Update a project all its sub-components keys. |
+| `projects.updateVisibility` | destructive | Updates visibility of a project, application or a portfolio. |
+| `qualityGates.addGroup` | destructive | Allow a group of users to edit a Quality Gate. |
+| `qualityGates.addUser` | destructive | Allow a user to edit a Quality Gate. |
+| `qualityGates.copy` | write | Copy a Quality Gate. |
+| `qualityGates.create` | write | Create a Quality Gate. |
+| `qualityGates.createCondition` | write | Add a new condition to a quality gate. |
+| `qualityGates.deleteCondition` | destructive | Delete a condition from a quality gate. |
+| `qualityGates.deselect` | write | Remove the association of a project from a quality gate. |
+| `qualityGates.destroy` | destructive | Delete a Quality Gate. |
+| `qualityGates.getByProject` | read | Get the quality gate of a project. |
+| `qualityGates.list` | read | Get a list of quality gates. |
+| `qualityGates.projectStatus` | read | Get the quality gate status of a project or a Compute Engine task. |
+| `qualityGates.removeGroup` | destructive | Remove the ability from a group to edit a Quality Gate. |
+| `qualityGates.removeUser` | destructive | Remove the ability from an user to edit a Quality Gate. |
+| `qualityGates.rename` | write | Rename a Quality Gate. |
+| `qualityGates.search` | read | Search for projects associated (or not) to a quality gate. |
+| `qualityGates.searchGroups` | read | List the groups that are allowed to edit a Quality Gate. |
+| `qualityGates.searchUsers` | read | List the users that are allowed to edit a Quality Gate. |
+| `qualityGates.select` | write | Associate a project to a quality gate. |
+| `qualityGates.setAsDefault` | destructive | Set a quality gate as the default quality gate. |
+| `qualityGates.show` | read | Display the details of a quality gate. |
+| `qualityGates.updateCondition` | write | Update a condition attached to a quality gate. |
+| `qualityProfiles.activateRule` | destructive | Activate a rule on a Quality Profile. |
+| `qualityProfiles.activateRules` | destructive | Bulk-activate rules on one quality profile. |
+| `qualityProfiles.addProject` | write | Associate a project with a quality profile. |
+| `qualityProfiles.changeParent` | destructive | Change a quality profile's parent. |
+| `qualityProfiles.copy` | write | Copy a quality profile. |
+| `qualityProfiles.create` | write | Create a quality profile. |
+| `qualityProfiles.deactivateRule` | destructive | Deactivate a rule on a quality profile. |
+| `qualityProfiles.deactivateRules` | destructive | Bulk deactivate rules on Quality profiles. |
+| `qualityProfiles.delete` | destructive | Delete a quality profile and all its descendants. |
+| `qualityProfiles.removeProject` | destructive | Remove a project's association with a quality profile. |
+| `qualityProfiles.rename` | write | Rename a quality profile. |
+| `qualityProfiles.setDefault` | destructive | Select the default profile for a given language. |
+| `rules.create` | write | Create a custom rule. |
+| `rules.delete` | destructive | Delete custom rule. |
+| `rules.update` | write | Update an existing rule. |
+| `views.addApplication` | write | Add an existing application to a portfolio. |
+| `views.addApplicationBranch` | write | Add a branch of an application selected in a portfolio. |
+| `views.addPortfolio` | write | Add an existing portfolio to the structure of another portfolio. |
+| `views.addProject` | write | Add a project to a portfolio. |
+| `views.addProjectBranch` | write | Add a branch of a project selected in a portfolio. |
+| `views.applications` | read | List applications which the user has access to that can be added to a portfolio. |
+| `views.create` | write | Create a new portfolio. |
+| `views.delete` | destructive | Delete a portfolio definition. |
+| `views.list` | read | List root portfolios. |
+| `views.move` | write | Move a portfolio. |
+| `views.moveOptions` | read | List possible portfolio destinations. |
+| `views.portfolios` | read | List portfolios that can be referenced. |
+| `views.removeApplication` | destructive | Remove an application from a portfolio. |
+| `views.removeApplicationBranch` | destructive | Remove a branch of an application selected in a portfolio. |
+| `views.removePortfolio` | destructive | Remove a reference to a portfolio. |
+| `views.removeProject` | destructive | Remove a project from a portfolio. |
+| `views.removeProjectBranch` | destructive | Remove a branch of a project selected in a portfolio. |
+| `views.setManualMode` | write | Set the projects selection mode of a portfolio on manual selection. |
+| `views.setNoneMode` | write | Set the projects selection mode of a portfolio to none. |
+| `views.setRegexpMode` | write | Set the projects selection mode of a portfolio on regular expression. |
+| `views.setRemainingProjectsMode` | write | Set the projects selection mode of a portfolio on unassociated projects in hierarchy. |
+| `views.setTagsMode` | write | Set the projects selection mode of a portfolio on project tags. |
+| `views.show` | read | Show the details of a portfolio, including its hierarchy and project selection mode. |
+| `views.update` | write | Update a portfolio. |
+| `webhooks.create` | destructive | Create a Webhook. |
+| `webhooks.delete` | destructive | Delete a Webhook. |
+| `webhooks.list` | read | Search for global webhooks or project webhooks. |
+| `webhooks.update` | destructive | Update a Webhook. |
+| `applications.createWithVisibility` | destructive | Create a new application. Can change visibility. |
+| `projects.createWithVisibility` | destructive | Create a project. Can change visibility. |

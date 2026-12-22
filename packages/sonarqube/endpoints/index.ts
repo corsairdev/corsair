@@ -126,6 +126,7 @@ export const endpoints = {
 		setContainsAiCode: operation('projects.setContainsAiCode'),
 		updateKey: operation('projects.updateKey'),
 		updateVisibility: operation('projects.updateVisibility'),
+		createWithVisibility: operation('projects.createWithVisibility'),
 	},
 	qualityProfiles: {
 		changelog: operation('qualityProfiles.changelog'),
@@ -400,6 +401,7 @@ export const endpoints = {
 		show: operation('applications.show'),
 		update: operation('applications.update'),
 		updateBranch: operation('applications.updateBranch'),
+		createWithVisibility: operation('applications.createWithVisibility'),
 	},
 	auditLogs: { download: operation('auditLogs.download') },
 	editions: { activateGracePeriod: operation('editions.activateGracePeriod') },
