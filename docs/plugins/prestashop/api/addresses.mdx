@@ -1,7 +1,7 @@
 ---
 title: "PrestaShop API: Addresses"
 sidebarTitle: "Addresses"
-description: "PrestaShop API reference for Addresses: 6 `prestashop.api.*` operations with input and output types."
+description: "PrestaShop API reference for Addresses: 7 `prestashop.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -34,7 +34,63 @@ await corsair.prestashop.api.addresses.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithStatus
+
+`addresses.createWithStatus`
+
+Change pricing, associations or visibility on a address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.addresses.createWithStatus({
+	body: {
+		id_country: 1,
+		alias: 'Office',
+		lastname: 'Smith',
+		firstname: 'Alex',
+		address1: '10 Example Road',
+		city: 'London',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -130,8 +186,9 @@ await corsair.prestashop.api.addresses.list({ limit: '0,20', display: 'full' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `date` | `1` | No | — |
 | `limit` | `string` | No | — |
-| `display` | `full` | No | — |
+| `display` | `string` | No | — |
 | `sort` | `string` | No | — |
 | `filter[id]` | `string` | No | — |
 | `language` | `number` | No | — |
@@ -147,7 +204,7 @@ await corsair.prestashop.api.addresses.list({ limit: '0,20', display: 'full' });
 ```text
 {
   addresses: {
-    id: number | string,
+    id?: number | string,
     name?: string | {
       value: string
     }[] | null,
@@ -188,25 +245,18 @@ await corsair.prestashop.api.addresses.remove({ id: 1 });
 
 ---
 
-## replace
+## update
 
-`addresses.replace`
+`addresses.update`
 
-Replace a address. Supply the writable fields from the shop schema.
+Update a address. Supply the writable fields from the shop schema.
 
 **Risk:** `write`
 
 ```ts
-await corsair.prestashop.api.addresses.replace({
+await corsair.prestashop.api.addresses.update({
 	id: 1,
-	body: {
-		id_country: 1,
-		alias: 'Office',
-		lastname: 'Smith',
-		firstname: 'Alex',
-		address1: '10 Example Road',
-		city: 'London',
-	},
+	body: { city: 'London' },
 });
 ```
 
@@ -215,7 +265,7 @@ await corsair.prestashop.api.addresses.replace({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -246,16 +296,16 @@ await corsair.prestashop.api.addresses.replace({
 
 ---
 
-## update
+## updateWithStatus
 
-`addresses.update`
+`addresses.updateWithStatus`
 
-Update a address. Supply the writable fields from the shop schema.
+Change pricing, associations or visibility on a address.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.prestashop.api.addresses.update({
+await corsair.prestashop.api.addresses.updateWithStatus({
 	id: 1,
 	body: { city: 'London' },
 });
@@ -266,7 +316,7 @@ await corsair.prestashop.api.addresses.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 

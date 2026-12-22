@@ -1,7 +1,7 @@
 ---
 title: "PrestaShop API: Tags"
 sidebarTitle: "Tags"
-description: "PrestaShop API reference for Tags: 6 `prestashop.api.*` operations with input and output types."
+description: "PrestaShop API reference for Tags: 7 `prestashop.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -27,7 +27,56 @@ await corsair.prestashop.api.tags.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tag full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithStatus
+
+`tags.createWithStatus`
+
+Change pricing, associations or visibility on a tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.tags.createWithStatus({
+	body: { id_lang: 1, name: 'Travel mug' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -123,8 +172,9 @@ await corsair.prestashop.api.tags.list({ limit: '0,20', display: 'full' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `date` | `1` | No | — |
 | `limit` | `string` | No | — |
-| `display` | `full` | No | — |
+| `display` | `string` | No | — |
 | `sort` | `string` | No | — |
 | `filter[id]` | `string` | No | — |
 | `language` | `number` | No | — |
@@ -140,7 +190,7 @@ await corsair.prestashop.api.tags.list({ limit: '0,20', display: 'full' });
 ```text
 {
   tags: {
-    id: number | string,
+    id?: number | string,
     name?: string | {
       value: string
     }[] | null,
@@ -181,18 +231,18 @@ await corsair.prestashop.api.tags.remove({ id: 1 });
 
 ---
 
-## replace
+## update
 
-`tags.replace`
+`tags.update`
 
-Replace a tag. Supply the writable fields from the shop schema.
+Update a tag. Supply the writable fields from the shop schema.
 
 **Risk:** `write`
 
 ```ts
-await corsair.prestashop.api.tags.replace({
+await corsair.prestashop.api.tags.update({
 	id: 1,
-	body: { id_lang: 1, name: 'Travel mug' },
+	body: { id_lang: 1 },
 });
 ```
 
@@ -201,7 +251,7 @@ await corsair.prestashop.api.tags.replace({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -232,16 +282,16 @@ await corsair.prestashop.api.tags.replace({
 
 ---
 
-## update
+## updateWithStatus
 
-`tags.update`
+`tags.updateWithStatus`
 
-Update a tag. Supply the writable fields from the shop schema.
+Change pricing, associations or visibility on a tag.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.prestashop.api.tags.update({
+await corsair.prestashop.api.tags.updateWithStatus({
 	id: 1,
 	body: { id_lang: 1 },
 });
@@ -252,7 +302,7 @@ await corsair.prestashop.api.tags.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 

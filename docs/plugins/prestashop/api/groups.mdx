@@ -1,7 +1,7 @@
 ---
 title: "PrestaShop API: Groups"
 sidebarTitle: "Groups"
-description: "PrestaShop API reference for Groups: 6 `prestashop.api.*` operations with input and output types."
+description: "PrestaShop API reference for Groups: 7 `prestashop.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -20,6 +20,57 @@ Create a group. Supply the writable fields from the shop schema.
 ```ts
 await corsair.prestashop.api.groups.create({
 	body: {
+		name: { 1: 'Example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: number | string,
+  name?: string | {
+    value: string
+  }[] | null,
+  date_add?: string | null,
+  date_upd?: string | null,
+  active?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithStatus
+
+`groups.createWithStatus`
+
+Change pricing, associations or visibility on a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prestashop.api.groups.createWithStatus({
+	body: {
 		price_display_method: 0,
 		name: { 1: 'Travel mug' },
 	},
@@ -30,7 +81,7 @@ await corsair.prestashop.api.groups.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -126,8 +177,9 @@ await corsair.prestashop.api.groups.list({ limit: '0,20', display: 'full' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `date` | `1` | No | — |
 | `limit` | `string` | No | — |
-| `display` | `full` | No | — |
+| `display` | `string` | No | — |
 | `sort` | `string` | No | — |
 | `filter[id]` | `string` | No | — |
 | `language` | `number` | No | — |
@@ -143,7 +195,7 @@ await corsair.prestashop.api.groups.list({ limit: '0,20', display: 'full' });
 ```text
 {
   groups: {
-    id: number | string,
+    id?: number | string,
     name?: string | {
       value: string
     }[] | null,
@@ -184,20 +236,19 @@ await corsair.prestashop.api.groups.remove({ id: 1 });
 
 ---
 
-## replace
+## update
 
-`groups.replace`
+`groups.update`
 
-Replace a group. Supply the writable fields from the shop schema.
+Update a group. Supply the writable fields from the shop schema.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.prestashop.api.groups.replace({
+await corsair.prestashop.api.groups.update({
 	id: 1,
 	body: {
-		price_display_method: 0,
-		name: { 1: 'Travel mug' },
+		name: { 1: 'Example' },
 	},
 });
 ```
@@ -207,7 +258,7 @@ await corsair.prestashop.api.groups.replace({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
@@ -238,16 +289,16 @@ await corsair.prestashop.api.groups.replace({
 
 ---
 
-## update
+## updateWithStatus
 
-`groups.update`
+`groups.updateWithStatus`
 
-Update a group. Supply the writable fields from the shop schema.
+Change pricing, associations or visibility on a group.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.prestashop.api.groups.update({
+await corsair.prestashop.api.groups.updateWithStatus({
 	id: 1,
 	body: { price_display_method: 0 },
 });
@@ -258,7 +309,7 @@ await corsair.prestashop.api.groups.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | — |
-| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean>>` | Yes | — |
+| `body` | `Record<string, string \| number \| boolean \| Record<string, string \| number \| boolean> \| Record<cart_rows \| product_option_values \| categories \| products \| images \| combinations \| product_features \| tags \| accessories \| groups \| attachments, Record<string, string \| number \| boolean>[]>>` | Yes | Use language IDs for translated text. A plain string replaces every language. Use associations with arrays such as cart_rows, categories or product_option_values. |
 
 
 
