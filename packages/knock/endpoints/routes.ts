@@ -254,8 +254,9 @@ export const routes = {
 	'users.bulkIdentify': {
 		method: 'POST',
 		path: '/v1/users/bulk/identify',
-		riskLevel: 'write',
-		description: 'Bulk identify users.',
+		riskLevel: 'destructive',
+		description:
+			'Bulk identify users. Audience membership changes may start notification workflows.',
 		empty: false,
 	},
 	'tenants.bulkSet': {
@@ -297,7 +298,8 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/workflows/{key}/trigger',
 		riskLevel: 'destructive',
-		description: 'Trigger workflow.',
+		description:
+			'Trigger workflow. Reuse retryKey after a timeout to avoid duplicate delivery.',
 		empty: false,
 	},
 	'users.markGuideArchived': {
@@ -331,8 +333,9 @@ export const routes = {
 	'users.identify': {
 		method: 'PUT',
 		path: '/v1/users/{user_id}',
-		riskLevel: 'write',
-		description: 'Identify user.',
+		riskLevel: 'destructive',
+		description:
+			'Identify user. Audience membership changes may start notification workflows.',
 		empty: false,
 	},
 	'messages.markInteractedBatch': {
@@ -457,8 +460,9 @@ export const routes = {
 	'objects.updatePreferenceSet': {
 		method: 'PUT',
 		path: '/v1/objects/{collection}/{object_id}/preferences/{id}',
-		riskLevel: 'write',
-		description: 'Update a preference set.',
+		riskLevel: 'destructive',
+		description:
+			'Replace the preference set by default. Set __persistence_strategy__ to merge to keep omitted preferences.',
 		empty: false,
 	},
 	'users.markGuideSeen': {
@@ -583,8 +587,9 @@ export const routes = {
 	'users.updatePreferenceSet': {
 		method: 'PUT',
 		path: '/v1/users/{user_id}/preferences/{id}',
-		riskLevel: 'write',
-		description: 'Update user preference set.',
+		riskLevel: 'destructive',
+		description:
+			'Replace the preference set by default. Set __persistence_strategy__ to merge to keep omitted preferences.',
 		empty: false,
 	},
 } as const;

@@ -66,31 +66,35 @@ export const events = {
 	'workflow.unarchived': 'events.workflowUnarchived',
 } as const;
 type Event = keyof typeof events;
-const opaque = z
-	.string()
-	.regex(/^[A-Za-z0-9_-]{1,150}$/)
-	.optional();
+const opaque = z.string().min(1).max(512).optional().catch(undefined);
 const eventSchema = z.object({
 	event_type: z.enum(Object.keys(events) as Event[]),
 	messageId: opaque,
 	workflowRunId: opaque,
-	eventId: opaque,
+	resourceId: opaque,
+	key: opaque,
+	branch: opaque,
+	commitId: opaque,
 });
 function parse(body: unknown) {
 	try {
 		const x = typeof body === 'string' ? JSON.parse(body) : body;
+		const data = x?.data;
 		return eventSchema.safeParse({
 			event_type: x?.type,
-			eventId: x?.id,
+			resourceId: data?.id,
+			key: data?.key,
+			branch: data?.branch?.slug ?? data?.branch_slug ?? data?.slug,
+			commitId: x?.event_data?.commit_id,
 			messageId:
-				x?.data?.message_id ??
-				x?.data?.message?.id ??
-				(x?.type?.startsWith('message.') ? x?.data?.id : undefined),
+				data?.message_id ??
+				data?.message?.id ??
+				(x?.type?.startsWith('message.') ? data?.id : undefined),
 			workflowRunId:
-				x?.data?.source?.workflow_run_id ??
-				x?.data?.workflow_run_id ??
-				x?.data?.workflow_run?.id ??
-				(x?.type?.startsWith('workflow_run.') ? x?.data?.id : undefined),
+				data?.source?.workflow_run_id ??
+				data?.workflow_run_id ??
+				data?.workflow_run?.id ??
+				(x?.type?.startsWith('workflow_recipient_run.') ? data?.id : undefined),
 		}).data;
 	} catch {
 		return undefined;

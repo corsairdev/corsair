@@ -89,7 +89,10 @@ it.each(cases)(
 				([k]) => k !== 'body' && !routes[c.id].path.includes('{' + k + '}'),
 			)
 			.flatMap(([k, v]) =>
-				(Array.isArray(v) ? v : [v]).map((x) => [k, String(x)]),
+				(Array.isArray(v) ? v : [v]).map((x) => [
+					Array.isArray(v) ? k + '[]' : k,
+					String(x),
+				]),
 			);
 		expect([...url.searchParams]).toEqual(query);
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
@@ -215,6 +218,22 @@ it('compares numeric batch IDs to header IDs as strings', async () => {
 		failures: [{ id: '2', code: 'rate_limited' }],
 	});
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>([]);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'users.list')!;
 	const content = {
@@ -288,7 +307,15 @@ it('retains confirmed batch successes and failed IDs together', async () => {
 		failures: [{ id: 'limited', code: 'rate_limited' }],
 	});
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'users.list')!;
 	const text =
@@ -297,4 +324,83 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+it.each(['workflows.trigger'])(
+	'passes the retry key for %s only as a header',
+	async (id) => {
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		const retryKey = 'f4024057-8497-4c22-8c13-2dc96a604e7e';
+		await call(c.id, { ...c.args, retryKey });
+		const [url, init] = mock.mock.calls[0]!;
+		expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(retryKey);
+		expect(String(url) + String(init?.body)).not.toContain(retryKey);
+	},
+);
+
+it.each([
+	'users.identify',
+	'users.bulkIdentify',
+	'objects.updatePreferenceSet',
+	'users.updatePreferenceSet',
+] as const)('R7 %s protects live preferences and workflow triggers', (id) => {
+	expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+it.each([
+	['messages.batchGetContents', 'message_ids'],
+	['tenants.bulkDelete', 'tenant_ids'],
+])('R7 sends %s lists with bracket suffixes', async (id, field) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { [field!]: ['one', 'two'] });
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll(field + '[]'),
+	).toEqual(['one', 'two']);
+});
+it('R7 retains a running bulk job on throttling', async () => {
+	const c = cases.find((x) => x.id === 'users.bulkIdentify')!;
+	mock.mockResolvedValueOnce(
+		new Response(JSON.stringify(c.response), {
+			headers: { 'x-ratelimited-user_ids': 'u2' },
+		}),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		id: (c.response as { id: string }).id,
+		failures: [{ id: 'u2' }],
+	});
+});
+
+it('R7 uses indexed fields for Knock subscription object filters', async () => {
+	const c = cases.find((x) => x.id === 'objects.listSubscriptions')!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(c.id, {
+		...c.args,
+		'objects[]': [{ collection: 'teams', id: 'east' }],
+		'recipients[]': ['alex'],
+	});
+	const query = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(query.get('objects[0][id]')).toBe('east');
+	expect(query.get('objects[0][collection]')).toBe('teams');
+	expect(query.getAll('recipients[]')).toEqual(['alex']);
+});
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });

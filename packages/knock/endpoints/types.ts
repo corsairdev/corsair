@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+// An absent response payload is different from a collection with zero entries.
+function hasPayload(value: unknown) {
+	return (
+		value === null ||
+		typeof value !== 'object' ||
+		Array.isArray(value) ||
+		Object.keys(value).length > 0
+	);
+}
+
 export const knockEndpointInputSchemas = {
 	'objects.bulkDeleteSubscriptions': z.strictObject({
 		collection: z.string().min(1),
@@ -533,6 +543,10 @@ export const knockEndpointInputSchemas = {
 		]),
 	}),
 	'workflows.trigger': z.strictObject({
+		retryKey: z
+			.string()
+			.regex(/^[\x21-\x7e]{1,128}$/)
+			.optional(),
 		key: z.string().min(1),
 		body: z.strictObject({
 			actor: z.json().optional(),
@@ -977,1547 +991,1745 @@ export const knockEndpointInputSchemas = {
 	}),
 };
 export const knockEndpointOutputSchemas = {
-	'objects.bulkDeleteSubscriptions': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'users.getPreferenceCenterConfig': z.looseObject({
-		account_name: z.string().nullish(),
-		branding: z
-			.looseObject({
-				dark: z.looseObject({}).nullish(),
-				icon_url: z.string().nullish(),
-				logo_url: z.string().nullish(),
-				primary_color: z.string().nullish(),
-				primary_color_contrast: z.string().nullish(),
-			})
-			.nullish(),
-		config: z
-			.looseObject({
-				body: z.string().nullish(),
-				rows: z.array(z.record(z.string(), z.json())).nullish(),
-				show_account_name: z.boolean().nullish(),
-				title: z.string().nullish(),
-			})
-			.nullish(),
-		enabled: z.boolean().nullish(),
-		knock_branding_required: z.boolean().nullish(),
-		user_email: z.string().nullish(),
-	}),
-	'channels.bulkUpdateMessagesForChannel': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'bulkOperations.getBulkOperation': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'objects.bulkAddSubscriptions': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'users.list': z.looseObject({
-		entries: z
-			.array(
+	'objects.bulkDeleteSubscriptions': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'users.getPreferenceCenterConfig': z
+		.looseObject({
+			account_name: z.string().nullish(),
+			branding: z
+				.looseObject({
+					dark: z.looseObject({}).nullish(),
+					icon_url: z.string().nullish(),
+					logo_url: z.string().nullish(),
+					primary_color: z.string().nullish(),
+					primary_color_contrast: z.string().nullish(),
+				})
+				.nullish(),
+			config: z
+				.looseObject({
+					body: z.string().nullish(),
+					rows: z.array(z.record(z.string(), z.json())).nullish(),
+					show_account_name: z.boolean().nullish(),
+					title: z.string().nullish(),
+				})
+				.nullish(),
+			enabled: z.boolean().nullish(),
+			knock_branding_required: z.boolean().nullish(),
+			user_email: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'channels.bulkUpdateMessagesForChannel': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'bulkOperations.getBulkOperation': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'objects.bulkAddSubscriptions': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'users.list': z
+		.looseObject({
+			entries: z
+				.array(
+					z.looseObject({
+						created_at: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'objects.delete': z.null().nullable(),
+	'objects.get': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			collection: z.string().nullish(),
+			created_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			properties: z.record(z.string(), z.json()).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'objects.set': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			collection: z.string().nullish(),
+			created_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			properties: z.record(z.string(), z.json()).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'users.markGuideInteractedBatch': z
+		.looseObject({ status: z.string() })
+		.refine(hasPayload),
+	'users.listSubscriptions': z
+		.looseObject({
+			entries: z.array(z.looseObject({})).nullish(),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'workflows.cancel': z.null().nullable(),
+	'users.markGuideUnarchived': z
+		.looseObject({ status: z.string() })
+		.refine(hasPayload),
+	'users.markGuideArchivedBatch': z
+		.looseObject({ status: z.string() })
+		.refine(hasPayload),
+	'messages.list': z
+		.looseObject({
+			items: z.array(
 				z.looseObject({
+					channel: z.record(z.string(), z.json()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markInteracted': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			actors: z.array(z.json()).nullish(),
+			archived_at: z.string().nullish(),
+			channel: z
+				.looseObject({
 					created_at: z.string().nullish(),
 					id: z.union([z.string(), z.number()]).nullish(),
+					key: z.string().nullish(),
 					name: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'objects.delete': z.null().nullable(),
-	'objects.get': z.looseObject({
-		__typename: z.string().nullish(),
-		collection: z.string().nullish(),
-		created_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		properties: z.record(z.string(), z.json()).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'objects.set': z.looseObject({
-		__typename: z.string().nullish(),
-		collection: z.string().nullish(),
-		created_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		properties: z.record(z.string(), z.json()).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'users.markGuideInteractedBatch': z.looseObject({ status: z.string() }),
-	'users.listSubscriptions': z.looseObject({
-		entries: z.array(z.looseObject({})).nullish(),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'workflows.cancel': z.null().nullable(),
-	'users.markGuideUnarchived': z.looseObject({ status: z.string() }),
-	'users.markGuideArchivedBatch': z.looseObject({ status: z.string() }),
-	'messages.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				channel: z.record(z.string(), z.json()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'messages.markInteracted': z.looseObject({
-		__typename: z.string().nullish(),
-		actors: z.array(z.json()).nullish(),
-		archived_at: z.string().nullish(),
-		channel: z
-			.looseObject({
-				created_at: z.string().nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				key: z.string().nullish(),
-				name: z.string().nullish(),
-				provider: z.string().nullish(),
-				type: z.string().nullish(),
-				updated_at: z.string().nullish(),
-			})
-			.nullish(),
-		channel_id: z.union([z.string(), z.number()]).nullish(),
-		clicked_at: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		engagement_statuses: z.array(z.string()).nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		interacted_at: z.string().nullish(),
-		link_clicked_at: z.string().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		read_at: z.string().nullish(),
-		recipient: z.json().nullish(),
-		recipient_snapshot: z
-			.looseObject({
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				name: z.string().nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				via_incoming_webhook: z.boolean().nullish(),
-			})
-			.nullish(),
-		scheduled_at: z.string().nullish(),
-		seen_at: z.string().nullish(),
-		source: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				branch_path: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.string()).nullish(),
-				key: z.string().nullish(),
-				step_ref: z.string().nullish(),
-				type: z.string().nullish(),
-				version_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_recipient_run_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		status: z.string(),
-		tenant: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		workflow: z.string().nullish(),
-	}),
-	'messages.listEvents': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				type: z.string().nullish(),
-			}),
-		),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'users.listMessages': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				channel: z.record(z.string(), z.json()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'objects.bulkDelete': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'users.listGuides': z.looseObject({
-		entries: z
-			.array(
+					provider: z.string().nullish(),
+					type: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+			channel_id: z.union([z.string(), z.number()]).nullish(),
+			clicked_at: z.string().nullish(),
+			data: z.record(z.string(), z.json()).nullish(),
+			engagement_statuses: z.array(z.string()).nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			interacted_at: z.string().nullish(),
+			link_clicked_at: z.string().nullish(),
+			metadata: z.record(z.string(), z.json()).nullish(),
+			read_at: z.string().nullish(),
+			recipient: z.json().nullish(),
+			recipient_snapshot: z
+				.looseObject({
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					name: z.string().nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					via_incoming_webhook: z.boolean().nullish(),
+				})
+				.nullish(),
+			scheduled_at: z.string().nullish(),
+			seen_at: z.string().nullish(),
+			source: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					branch_path: z.array(z.record(z.string(), z.json())).nullish(),
+					categories: z.array(z.string()).nullish(),
+					key: z.string().nullish(),
+					step_ref: z.string().nullish(),
+					type: z.string().nullish(),
+					version_id: z.union([z.string(), z.number()]).nullish(),
+					workflow_recipient_run_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			status: z.string(),
+			tenant: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			workflow: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'messages.listEvents': z
+		.looseObject({
+			items: z.array(
 				z.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
 					type: z.string().nullish(),
 				}),
-			)
-			.nullish(),
-		guide_group_display_logs: z.record(z.string(), z.json()).nullish(),
-		guide_groups: z.array(z.looseObject({})).nullish(),
-		ineligible_guides: z
-			.array(z.looseObject({ message: z.string().nullish() }))
-			.nullish(),
-	}),
-	'users.listSchedules': z.looseObject({
-		entries: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		page_info: z
-			.looseObject({
+			),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'users.listMessages': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					channel: z.record(z.string(), z.json()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'objects.bulkDelete': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'users.listGuides': z
+		.looseObject({
+			entries: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						type: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			guide_group_display_logs: z.record(z.string(), z.json()).nullish(),
+			guide_groups: z.array(z.looseObject({})).nullish(),
+			ineligible_guides: z
+				.array(z.looseObject({ message: z.string().nullish() }))
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'users.listSchedules': z
+		.looseObject({
+			entries: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'messages.getContents': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			data: z.record(z.string(), z.json()),
+			inserted_at: z.string().nullish(),
+			message_id: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'users.getInAppFeedSettings': z
+		.looseObject({
+			features: z
+				.looseObject({ branding_required: z.boolean().nullish() })
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'users.resetGuideEngagement': z
+		.looseObject({ status: z.string() })
+		.refine(hasPayload),
+	'objects.listPreferenceSets': z
+		.array(
+			z.looseObject({
+				categories: z.json().nullish(),
+				channel_types: z.json().nullish(),
+				channels: z.json().nullish(),
+				commercial_subscribed: z.json().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				workflows: z.json().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'messages.listActivities': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+			),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'tenants.list': z
+		.looseObject({
+			entries: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'objects.listMessages': z
+		.looseObject({
+			items: z.array(
+				z.looseObject({
+					channel: z.record(z.string(), z.json()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					status: z.string().nullish(),
+				}),
+			),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markArchivedBatch': z
+		.union([
+			z.array(
+				z.looseObject({
+					__typename: z.string().nullish(),
+					actors: z.array(z.json()).nullish(),
+					archived_at: z.string().nullish(),
+					channel: z
+						.looseObject({
+							created_at: z.string().nullish(),
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					clicked_at: z.string().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					engagement_statuses: z.array(z.string()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					inserted_at: z.string().nullish(),
+					interacted_at: z.string().nullish(),
+					link_clicked_at: z.string().nullish(),
+					metadata: z.record(z.string(), z.json()).nullish(),
+					read_at: z.string().nullish(),
+					recipient: z.json().nullish(),
+					recipient_snapshot: z
+						.looseObject({ name: z.string().nullish() })
+						.nullish(),
+					scheduled_at: z.string().nullish(),
+					seen_at: z.string().nullish(),
+					source: z.looseObject({ type: z.string().nullish() }).nullish(),
+					status: z.string().nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
+				}),
+			),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
+			}),
+		])
+		.refine(hasPayload),
+	'users.listInAppFeedItems': z
+		.looseObject({
+			entries: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			meta: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					total_count: z.union([z.string(), z.number()]).nullish(),
+					unread_count: z.union([z.string(), z.number()]).nullish(),
+					unseen_count: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			vars: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markUnarchivedBatch': z
+		.union([
+			z.array(
+				z.looseObject({
+					__typename: z.string().nullish(),
+					actors: z.array(z.json()).nullish(),
+					archived_at: z.string().nullish(),
+					channel: z
+						.looseObject({
+							created_at: z.string().nullish(),
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					clicked_at: z.string().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					engagement_statuses: z.array(z.string()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					inserted_at: z.string().nullish(),
+					interacted_at: z.string().nullish(),
+					link_clicked_at: z.string().nullish(),
+					metadata: z.record(z.string(), z.json()).nullish(),
+					read_at: z.string().nullish(),
+					recipient: z.json().nullish(),
+					recipient_snapshot: z
+						.looseObject({ name: z.string().nullish() })
+						.nullish(),
+					scheduled_at: z.string().nullish(),
+					seen_at: z.string().nullish(),
+					source: z.looseObject({ type: z.string().nullish() }).nullish(),
+					status: z.string().nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
+				}),
+			),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
+			}),
+		])
+		.refine(hasPayload),
+	'users.merge': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			avatar: z.string().nullish(),
+			created_at: z.string().nullish(),
+			email: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			name: z.string().nullish(),
+			phone_number: z.string().nullish(),
+			timezone: z.string().nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'objects.list': z
+		.looseObject({
+			entries: z
+				.array(
+					z.looseObject({
+						created_at: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
+					}),
+				)
+				.nullish(),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'workflowRecipientRuns.get': z
+		.looseObject({
+			events: z
+				.array(
+					z.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			__typename: z.string().nullish(),
+			actor: z.json().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			recipient: z.json().nullish(),
+			status: z.string(),
+			tenant: z.string().nullish(),
+			trigger_source: z
+				.looseObject({
+					audience_key: z.string().nullish(),
+					cancellation_key: z.string().nullish(),
+					schedule_id: z.union([z.string(), z.number()]).nullish(),
+					type: z.string().nullish(),
+				})
+				.nullish(),
+			updated_at: z.string().nullish(),
+			workflow: z.string().nullish(),
+			workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markSeen': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			actors: z.array(z.json()).nullish(),
+			archived_at: z.string().nullish(),
+			channel: z
+				.looseObject({
+					created_at: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					key: z.string().nullish(),
+					name: z.string().nullish(),
+					provider: z.string().nullish(),
+					type: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+			channel_id: z.union([z.string(), z.number()]).nullish(),
+			clicked_at: z.string().nullish(),
+			data: z.record(z.string(), z.json()).nullish(),
+			engagement_statuses: z.array(z.string()).nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			interacted_at: z.string().nullish(),
+			link_clicked_at: z.string().nullish(),
+			metadata: z.record(z.string(), z.json()).nullish(),
+			read_at: z.string().nullish(),
+			recipient: z.json().nullish(),
+			recipient_snapshot: z
+				.looseObject({
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					name: z.string().nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					via_incoming_webhook: z.boolean().nullish(),
+				})
+				.nullish(),
+			scheduled_at: z.string().nullish(),
+			seen_at: z.string().nullish(),
+			source: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					branch_path: z.array(z.record(z.string(), z.json())).nullish(),
+					categories: z.array(z.string()).nullish(),
+					key: z.string().nullish(),
+					step_ref: z.string().nullish(),
+					type: z.string().nullish(),
+					version_id: z.union([z.string(), z.number()]).nullish(),
+					workflow_recipient_run_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			status: z.string(),
+			tenant: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			workflow: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'users.bulkDelete': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'users.bulkIdentify': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'tenants.bulkSet': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'audiences.removeMembers': z.null().nullable(),
+	'audiences.listMembers': z
+		.looseObject({
+			entries: z.array(z.looseObject({})).nullish(),
+			page_info: z
+				.looseObject({
+					limit: z.union([z.string(), z.number()]).nullish(),
+					total_count: z.union([z.string(), z.number()]).nullish(),
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'audiences.addMembers': z.null().nullable(),
+	'messages.archive': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			actors: z.array(z.json()).nullish(),
+			archived_at: z.string().nullish(),
+			channel: z
+				.looseObject({
+					created_at: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					key: z.string().nullish(),
+					name: z.string().nullish(),
+					provider: z.string().nullish(),
+					type: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+			channel_id: z.union([z.string(), z.number()]).nullish(),
+			clicked_at: z.string().nullish(),
+			data: z.record(z.string(), z.json()).nullish(),
+			engagement_statuses: z.array(z.string()).nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			interacted_at: z.string().nullish(),
+			link_clicked_at: z.string().nullish(),
+			metadata: z.record(z.string(), z.json()).nullish(),
+			read_at: z.string().nullish(),
+			recipient: z.json().nullish(),
+			recipient_snapshot: z
+				.looseObject({
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					name: z.string().nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					via_incoming_webhook: z.boolean().nullish(),
+				})
+				.nullish(),
+			scheduled_at: z.string().nullish(),
+			seen_at: z.string().nullish(),
+			source: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					branch_path: z.array(z.record(z.string(), z.json())).nullish(),
+					categories: z.array(z.string()).nullish(),
+					key: z.string().nullish(),
+					step_ref: z.string().nullish(),
+					type: z.string().nullish(),
+					version_id: z.union([z.string(), z.number()]).nullish(),
+					workflow_recipient_run_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			status: z.string(),
+			tenant: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			workflow: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'workflows.trigger': z
+		.looseObject({
+			workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+		})
+		.refine(hasPayload),
+	'users.markGuideArchived': z
+		.looseObject({ status: z.string() })
+		.refine(hasPayload),
+	'tenants.bulkDelete': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'users.delete': z.null().nullable(),
+	'users.get': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			avatar: z.string().nullish(),
+			created_at: z.string().nullish(),
+			email: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			name: z.string().nullish(),
+			phone_number: z.string().nullish(),
+			timezone: z.string().nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'users.identify': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			avatar: z.string().nullish(),
+			created_at: z.string().nullish(),
+			email: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			name: z.string().nullish(),
+			phone_number: z.string().nullish(),
+			timezone: z.string().nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markInteractedBatch': z
+		.union([
+			z.array(
+				z.looseObject({
+					__typename: z.string().nullish(),
+					actors: z.array(z.json()).nullish(),
+					archived_at: z.string().nullish(),
+					channel: z
+						.looseObject({
+							created_at: z.string().nullish(),
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					clicked_at: z.string().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					engagement_statuses: z.array(z.string()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					inserted_at: z.string().nullish(),
+					interacted_at: z.string().nullish(),
+					link_clicked_at: z.string().nullish(),
+					metadata: z.record(z.string(), z.json()).nullish(),
+					read_at: z.string().nullish(),
+					recipient: z.json().nullish(),
+					recipient_snapshot: z
+						.looseObject({ name: z.string().nullish() })
+						.nullish(),
+					scheduled_at: z.string().nullish(),
+					seen_at: z.string().nullish(),
+					source: z.looseObject({ type: z.string().nullish() }).nullish(),
+					status: z.string().nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
+				}),
+			),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
+			}),
+		])
+		.refine(hasPayload),
+	'tenants.delete': z.null().nullable(),
+	'tenants.get': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			name: z.string().nullish(),
+			settings: z
+				.looseObject({
+					branding: z.looseObject({}).nullish(),
+					preference_set: z.json().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'tenants.set': z.record(z.string(), z.json()).refine(hasPayload),
+	'users.markGuideSeenBatch': z
+		.looseObject({ status: z.string() })
+		.refine(hasPayload),
+	'messages.markUnseen': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			actors: z.array(z.json()).nullish(),
+			archived_at: z.string().nullish(),
+			channel: z
+				.looseObject({
+					created_at: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					key: z.string().nullish(),
+					name: z.string().nullish(),
+					provider: z.string().nullish(),
+					type: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+			channel_id: z.union([z.string(), z.number()]).nullish(),
+			clicked_at: z.string().nullish(),
+			data: z.record(z.string(), z.json()).nullish(),
+			engagement_statuses: z.array(z.string()).nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			interacted_at: z.string().nullish(),
+			link_clicked_at: z.string().nullish(),
+			metadata: z.record(z.string(), z.json()).nullish(),
+			read_at: z.string().nullish(),
+			recipient: z.json().nullish(),
+			recipient_snapshot: z
+				.looseObject({
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					name: z.string().nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					via_incoming_webhook: z.boolean().nullish(),
+				})
+				.nullish(),
+			scheduled_at: z.string().nullish(),
+			seen_at: z.string().nullish(),
+			source: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					branch_path: z.array(z.record(z.string(), z.json())).nullish(),
+					categories: z.array(z.string()).nullish(),
+					key: z.string().nullish(),
+					step_ref: z.string().nullish(),
+					type: z.string().nullish(),
+					version_id: z.union([z.string(), z.number()]).nullish(),
+					workflow_recipient_run_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			status: z.string(),
+			tenant: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			workflow: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'objects.deleteSubscriptions': z
+		.array(
+			z.looseObject({
 				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'messages.getContents': z.looseObject({
-		__typename: z.string().nullish(),
-		data: z.record(z.string(), z.json()),
-		inserted_at: z.string().nullish(),
-		message_id: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'users.getInAppFeedSettings': z.looseObject({
-		features: z
-			.looseObject({ branding_required: z.boolean().nullish() })
-			.nullish(),
-	}),
-	'users.resetGuideEngagement': z.looseObject({ status: z.string() }),
-	'objects.listPreferenceSets': z.array(
-		z.looseObject({
+				inserted_at: z.string().nullish(),
+				object: z
+					.looseObject({
+						created_at: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
+					})
+					.nullish(),
+				properties: z.record(z.string(), z.json()).nullish(),
+				recipient: z.record(z.string(), z.json()).nullish(),
+				updated_at: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'objects.listSubscriptions': z
+		.looseObject({
+			entries: z.array(z.looseObject({})).nullish(),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'objects.addSubscriptions': z
+		.array(
+			z.looseObject({
+				__typename: z.string().nullish(),
+				inserted_at: z.string().nullish(),
+				object: z
+					.looseObject({
+						created_at: z.string().nullish(),
+						id: z.union([z.string(), z.number()]).nullish(),
+					})
+					.nullish(),
+				properties: z.record(z.string(), z.json()).nullish(),
+				recipient: z.record(z.string(), z.json()).nullish(),
+				updated_at: z.string().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'messages.markUnread': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			actors: z.array(z.json()).nullish(),
+			archived_at: z.string().nullish(),
+			channel: z
+				.looseObject({
+					created_at: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					key: z.string().nullish(),
+					name: z.string().nullish(),
+					provider: z.string().nullish(),
+					type: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+			channel_id: z.union([z.string(), z.number()]).nullish(),
+			clicked_at: z.string().nullish(),
+			data: z.record(z.string(), z.json()).nullish(),
+			engagement_statuses: z.array(z.string()).nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			interacted_at: z.string().nullish(),
+			link_clicked_at: z.string().nullish(),
+			metadata: z.record(z.string(), z.json()).nullish(),
+			read_at: z.string().nullish(),
+			recipient: z.json().nullish(),
+			recipient_snapshot: z
+				.looseObject({
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					name: z.string().nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					via_incoming_webhook: z.boolean().nullish(),
+				})
+				.nullish(),
+			scheduled_at: z.string().nullish(),
+			seen_at: z.string().nullish(),
+			source: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					branch_path: z.array(z.record(z.string(), z.json())).nullish(),
+					categories: z.array(z.string()).nullish(),
+					key: z.string().nullish(),
+					step_ref: z.string().nullish(),
+					type: z.string().nullish(),
+					version_id: z.union([z.string(), z.number()]).nullish(),
+					workflow_recipient_run_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			status: z.string(),
+			tenant: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			workflow: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markRead': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			actors: z.array(z.json()).nullish(),
+			archived_at: z.string().nullish(),
+			channel: z
+				.looseObject({
+					created_at: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					key: z.string().nullish(),
+					name: z.string().nullish(),
+					provider: z.string().nullish(),
+					type: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+			channel_id: z.union([z.string(), z.number()]).nullish(),
+			clicked_at: z.string().nullish(),
+			data: z.record(z.string(), z.json()).nullish(),
+			engagement_statuses: z.array(z.string()).nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			interacted_at: z.string().nullish(),
+			link_clicked_at: z.string().nullish(),
+			metadata: z.record(z.string(), z.json()).nullish(),
+			read_at: z.string().nullish(),
+			recipient: z.json().nullish(),
+			recipient_snapshot: z
+				.looseObject({
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					name: z.string().nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					via_incoming_webhook: z.boolean().nullish(),
+				})
+				.nullish(),
+			scheduled_at: z.string().nullish(),
+			seen_at: z.string().nullish(),
+			source: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					branch_path: z.array(z.record(z.string(), z.json())).nullish(),
+					categories: z.array(z.string()).nullish(),
+					key: z.string().nullish(),
+					step_ref: z.string().nullish(),
+					type: z.string().nullish(),
+					version_id: z.union([z.string(), z.number()]).nullish(),
+					workflow_recipient_run_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			status: z.string(),
+			tenant: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			workflow: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'schedules.delete': z
+		.union([
+			z.array(
+				z.looseObject({
+					__typename: z.string().nullish(),
+					actor: z.json().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					inserted_at: z.string().nullish(),
+					last_occurrence_at: z.string().nullish(),
+					next_occurrence_at: z.string().nullish(),
+					recipient: z.record(z.string(), z.json()).nullish(),
+					repeats: z.array(z.record(z.string(), z.json())).nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
+				}),
+			),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
+			}),
+		])
+		.refine(hasPayload),
+	'schedules.list': z
+		.looseObject({
+			entries: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'schedules.create': z
+		.union([
+			z.array(
+				z.looseObject({
+					__typename: z.string().nullish(),
+					actor: z.json().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					inserted_at: z.string().nullish(),
+					last_occurrence_at: z.string().nullish(),
+					next_occurrence_at: z.string().nullish(),
+					recipient: z.record(z.string(), z.json()).nullish(),
+					repeats: z.array(z.record(z.string(), z.json())).nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
+				}),
+			),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
+			}),
+		])
+		.refine(hasPayload),
+	'schedules.update': z
+		.union([
+			z.array(
+				z.looseObject({
+					__typename: z.string().nullish(),
+					actor: z.json().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					inserted_at: z.string().nullish(),
+					last_occurrence_at: z.string().nullish(),
+					next_occurrence_at: z.string().nullish(),
+					recipient: z.record(z.string(), z.json()).nullish(),
+					repeats: z.array(z.record(z.string(), z.json())).nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
+				}),
+			),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
+			}),
+		])
+		.refine(hasPayload),
+	'objects.deletePreferenceSet': z.null().nullable(),
+	'objects.getPreferenceSet': z
+		.looseObject({
 			categories: z.json().nullish(),
 			channel_types: z.json().nullish(),
 			channels: z.json().nullish(),
 			commercial_subscribed: z.json().nullish(),
-			id: z.union([z.string(), z.number()]).nullish(),
+			id: z.union([z.string(), z.number()]),
 			workflows: z.json().nullish(),
-		}),
-	),
-	'messages.listActivities': z.looseObject({
-		items: z.array(
-			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
-		),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'tenants.list': z.looseObject({
-		entries: z
-			.array(
+		})
+		.refine(hasPayload),
+	'objects.updatePreferenceSet': z
+		.looseObject({
+			categories: z.json().nullish(),
+			channel_types: z.json().nullish(),
+			channels: z.json().nullish(),
+			commercial_subscribed: z.json().nullish(),
+			id: z.union([z.string(), z.number()]),
+			workflows: z.json().nullish(),
+		})
+		.refine(hasPayload),
+	'users.markGuideSeen': z
+		.looseObject({ status: z.string() })
+		.refine(hasPayload),
+	'objects.bulkSet': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markUnseenBatch': z
+		.union([
+			z.array(
 				z.looseObject({
+					__typename: z.string().nullish(),
+					actors: z.array(z.json()).nullish(),
+					archived_at: z.string().nullish(),
+					channel: z
+						.looseObject({
+							created_at: z.string().nullish(),
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					clicked_at: z.string().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					engagement_statuses: z.array(z.string()).nullish(),
 					id: z.union([z.string(), z.number()]).nullish(),
-					name: z.string().nullish(),
+					inserted_at: z.string().nullish(),
+					interacted_at: z.string().nullish(),
+					link_clicked_at: z.string().nullish(),
+					metadata: z.record(z.string(), z.json()).nullish(),
+					read_at: z.string().nullish(),
+					recipient: z.json().nullish(),
+					recipient_snapshot: z
+						.looseObject({ name: z.string().nullish() })
+						.nullish(),
+					scheduled_at: z.string().nullish(),
+					seen_at: z.string().nullish(),
+					source: z.looseObject({ type: z.string().nullish() }).nullish(),
+					status: z.string().nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
 				}),
-			)
-			.nullish(),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'objects.listMessages': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				channel: z.record(z.string(), z.json()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'messages.markArchivedBatch': z.union([
-		z.array(
-			z.looseObject({
-				__typename: z.string().nullish(),
-				actors: z.array(z.json()).nullish(),
-				archived_at: z.string().nullish(),
-				channel: z
-					.looseObject({
-						created_at: z.string().nullish(),
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					})
-					.nullish(),
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				clicked_at: z.string().nullish(),
-				data: z.record(z.string(), z.json()).nullish(),
-				engagement_statuses: z.array(z.string()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				inserted_at: z.string().nullish(),
-				interacted_at: z.string().nullish(),
-				link_clicked_at: z.string().nullish(),
-				metadata: z.record(z.string(), z.json()).nullish(),
-				read_at: z.string().nullish(),
-				recipient: z.json().nullish(),
-				recipient_snapshot: z
-					.looseObject({ name: z.string().nullish() })
-					.nullish(),
-				scheduled_at: z.string().nullish(),
-				seen_at: z.string().nullish(),
-				source: z.looseObject({ type: z.string().nullish() }).nullish(),
-				status: z.string().nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
-			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
 			),
-		}),
-	]),
-	'users.listInAppFeedItems': z.looseObject({
-		entries: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		meta: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				total_count: z.union([z.string(), z.number()]).nullish(),
-				unread_count: z.union([z.string(), z.number()]).nullish(),
-				unseen_count: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		vars: z.record(z.string(), z.json()).nullish(),
-	}),
-	'messages.markUnarchivedBatch': z.union([
-		z.array(
-			z.looseObject({
-				__typename: z.string().nullish(),
-				actors: z.array(z.json()).nullish(),
-				archived_at: z.string().nullish(),
-				channel: z
-					.looseObject({
-						created_at: z.string().nullish(),
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					})
-					.nullish(),
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				clicked_at: z.string().nullish(),
-				data: z.record(z.string(), z.json()).nullish(),
-				engagement_statuses: z.array(z.string()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				inserted_at: z.string().nullish(),
-				interacted_at: z.string().nullish(),
-				link_clicked_at: z.string().nullish(),
-				metadata: z.record(z.string(), z.json()).nullish(),
-				read_at: z.string().nullish(),
-				recipient: z.json().nullish(),
-				recipient_snapshot: z
-					.looseObject({ name: z.string().nullish() })
-					.nullish(),
-				scheduled_at: z.string().nullish(),
-				seen_at: z.string().nullish(),
-				source: z.looseObject({ type: z.string().nullish() }).nullish(),
-				status: z.string().nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
 			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
-			),
-		}),
-	]),
-	'users.merge': z.looseObject({
-		__typename: z.string().nullish(),
-		avatar: z.string().nullish(),
-		created_at: z.string().nullish(),
-		email: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		name: z.string().nullish(),
-		phone_number: z.string().nullish(),
-		timezone: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'objects.list': z.looseObject({
-		entries: z
-			.array(
+		])
+		.refine(hasPayload),
+	'objects.listSchedules': z
+		.looseObject({
+			entries: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'schedules.bulkCreate': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markUnreadBatch': z
+		.union([
+			z.array(
 				z.looseObject({
-					created_at: z.string().nullish(),
+					__typename: z.string().nullish(),
+					actors: z.array(z.json()).nullish(),
+					archived_at: z.string().nullish(),
+					channel: z
+						.looseObject({
+							created_at: z.string().nullish(),
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					clicked_at: z.string().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					engagement_statuses: z.array(z.string()).nullish(),
 					id: z.union([z.string(), z.number()]).nullish(),
+					inserted_at: z.string().nullish(),
+					interacted_at: z.string().nullish(),
+					link_clicked_at: z.string().nullish(),
+					metadata: z.record(z.string(), z.json()).nullish(),
+					read_at: z.string().nullish(),
+					recipient: z.json().nullish(),
+					recipient_snapshot: z
+						.looseObject({ name: z.string().nullish() })
+						.nullish(),
+					scheduled_at: z.string().nullish(),
+					seen_at: z.string().nullish(),
+					source: z.looseObject({ type: z.string().nullish() }).nullish(),
+					status: z.string().nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
 				}),
-			)
-			.nullish(),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'workflowRecipientRuns.get': z.looseObject({
-		events: z
-			.array(
+			),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
+			}),
+		])
+		.refine(hasPayload),
+	'workflowRecipientRuns.list': z
+		.looseObject({
+			items: z.array(
 				z.looseObject({
 					id: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
 				}),
-			)
-			.nullish(),
-		__typename: z.string().nullish(),
-		actor: z.json().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		recipient: z.json().nullish(),
-		status: z.string(),
-		tenant: z.string().nullish(),
-		trigger_source: z
-			.looseObject({
-				audience_key: z.string().nullish(),
-				cancellation_key: z.string().nullish(),
-				schedule_id: z.union([z.string(), z.number()]).nullish(),
-				type: z.string().nullish(),
-			})
-			.nullish(),
-		updated_at: z.string().nullish(),
-		workflow: z.string().nullish(),
-		workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'messages.markSeen': z.looseObject({
-		__typename: z.string().nullish(),
-		actors: z.array(z.json()).nullish(),
-		archived_at: z.string().nullish(),
-		channel: z
-			.looseObject({
-				created_at: z.string().nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				key: z.string().nullish(),
-				name: z.string().nullish(),
-				provider: z.string().nullish(),
-				type: z.string().nullish(),
-				updated_at: z.string().nullish(),
-			})
-			.nullish(),
-		channel_id: z.union([z.string(), z.number()]).nullish(),
-		clicked_at: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		engagement_statuses: z.array(z.string()).nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		interacted_at: z.string().nullish(),
-		link_clicked_at: z.string().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		read_at: z.string().nullish(),
-		recipient: z.json().nullish(),
-		recipient_snapshot: z
-			.looseObject({
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				name: z.string().nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				via_incoming_webhook: z.boolean().nullish(),
-			})
-			.nullish(),
-		scheduled_at: z.string().nullish(),
-		seen_at: z.string().nullish(),
-		source: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				branch_path: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.string()).nullish(),
-				key: z.string().nullish(),
-				step_ref: z.string().nullish(),
-				type: z.string().nullish(),
-				version_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_recipient_run_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		status: z.string(),
-		tenant: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		workflow: z.string().nullish(),
-	}),
-	'users.bulkDelete': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'users.bulkIdentify': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'tenants.bulkSet': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'audiences.removeMembers': z.null().nullable(),
-	'audiences.listMembers': z.looseObject({
-		entries: z.array(z.looseObject({})).nullish(),
-		page_info: z
-			.looseObject({
-				limit: z.union([z.string(), z.number()]).nullish(),
-				total_count: z.union([z.string(), z.number()]).nullish(),
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'audiences.addMembers': z.null().nullable(),
-	'messages.archive': z.looseObject({
-		__typename: z.string().nullish(),
-		actors: z.array(z.json()).nullish(),
-		archived_at: z.string().nullish(),
-		channel: z
-			.looseObject({
-				created_at: z.string().nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				key: z.string().nullish(),
-				name: z.string().nullish(),
-				provider: z.string().nullish(),
-				type: z.string().nullish(),
-				updated_at: z.string().nullish(),
-			})
-			.nullish(),
-		channel_id: z.union([z.string(), z.number()]).nullish(),
-		clicked_at: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		engagement_statuses: z.array(z.string()).nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		interacted_at: z.string().nullish(),
-		link_clicked_at: z.string().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		read_at: z.string().nullish(),
-		recipient: z.json().nullish(),
-		recipient_snapshot: z
-			.looseObject({
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				name: z.string().nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				via_incoming_webhook: z.boolean().nullish(),
-			})
-			.nullish(),
-		scheduled_at: z.string().nullish(),
-		seen_at: z.string().nullish(),
-		source: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				branch_path: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.string()).nullish(),
-				key: z.string().nullish(),
-				step_ref: z.string().nullish(),
-				type: z.string().nullish(),
-				version_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_recipient_run_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		status: z.string(),
-		tenant: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		workflow: z.string().nullish(),
-	}),
-	'workflows.trigger': z.looseObject({
-		workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-	}),
-	'users.markGuideArchived': z.looseObject({ status: z.string() }),
-	'tenants.bulkDelete': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'users.delete': z.null().nullable(),
-	'users.get': z.looseObject({
-		__typename: z.string().nullish(),
-		avatar: z.string().nullish(),
-		created_at: z.string().nullish(),
-		email: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		name: z.string().nullish(),
-		phone_number: z.string().nullish(),
-		timezone: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'users.identify': z.looseObject({
-		__typename: z.string().nullish(),
-		avatar: z.string().nullish(),
-		created_at: z.string().nullish(),
-		email: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		name: z.string().nullish(),
-		phone_number: z.string().nullish(),
-		timezone: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'messages.markInteractedBatch': z.union([
-		z.array(
+			),
+			page_info: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					after: z.string().nullish(),
+					before: z.string().nullish(),
+					page_size: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markSeenBatch': z
+		.union([
+			z.array(
+				z.looseObject({
+					__typename: z.string().nullish(),
+					actors: z.array(z.json()).nullish(),
+					archived_at: z.string().nullish(),
+					channel: z
+						.looseObject({
+							created_at: z.string().nullish(),
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					clicked_at: z.string().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					engagement_statuses: z.array(z.string()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					inserted_at: z.string().nullish(),
+					interacted_at: z.string().nullish(),
+					link_clicked_at: z.string().nullish(),
+					metadata: z.record(z.string(), z.json()).nullish(),
+					read_at: z.string().nullish(),
+					recipient: z.json().nullish(),
+					recipient_snapshot: z
+						.looseObject({ name: z.string().nullish() })
+						.nullish(),
+					scheduled_at: z.string().nullish(),
+					seen_at: z.string().nullish(),
+					source: z.looseObject({ type: z.string().nullish() }).nullish(),
+					status: z.string().nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
+				}),
+			),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
+			}),
+		])
+		.refine(hasPayload),
+	'users.bulkSetPreferences': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			completed_at: z.string().nullish(),
+			error_count: z.union([z.string(), z.number()]).nullish(),
+			error_items: z
+				.array(
+					z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+				)
+				.nullish(),
+			estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
+			failed_at: z.string().nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			name: z.string().nullish(),
+			processed_rows: z.union([z.string(), z.number()]).nullish(),
+			progress_path: z.string().nullish(),
+			started_at: z.string().nullish(),
+			status: z.string(),
+			success_count: z.union([z.string(), z.number()]).nullish(),
+			updated_at: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'messages.markReadBatch': z
+		.union([
+			z.array(
+				z.looseObject({
+					__typename: z.string().nullish(),
+					actors: z.array(z.json()).nullish(),
+					archived_at: z.string().nullish(),
+					channel: z
+						.looseObject({
+							created_at: z.string().nullish(),
+							id: z.union([z.string(), z.number()]).nullish(),
+							name: z.string().nullish(),
+							type: z.string().nullish(),
+						})
+						.nullish(),
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					clicked_at: z.string().nullish(),
+					data: z.record(z.string(), z.json()).nullish(),
+					engagement_statuses: z.array(z.string()).nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					inserted_at: z.string().nullish(),
+					interacted_at: z.string().nullish(),
+					link_clicked_at: z.string().nullish(),
+					metadata: z.record(z.string(), z.json()).nullish(),
+					read_at: z.string().nullish(),
+					recipient: z.json().nullish(),
+					recipient_snapshot: z
+						.looseObject({ name: z.string().nullish() })
+						.nullish(),
+					scheduled_at: z.string().nullish(),
+					seen_at: z.string().nullish(),
+					source: z.looseObject({ type: z.string().nullish() }).nullish(),
+					status: z.string().nullish(),
+					tenant: z.string().nullish(),
+					updated_at: z.string().nullish(),
+					workflow: z.string().nullish(),
+				}),
+			),
+			z.object({
+				successful: z.array(z.json()),
+				failures: z.array(
+					z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
+				),
+			}),
+		])
+		.refine(hasPayload),
+	'messages.batchGetContents': z
+		.array(
 			z.looseObject({
 				__typename: z.string().nullish(),
-				actors: z.array(z.json()).nullish(),
-				archived_at: z.string().nullish(),
-				channel: z
-					.looseObject({
-						created_at: z.string().nullish(),
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					})
-					.nullish(),
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				clicked_at: z.string().nullish(),
 				data: z.record(z.string(), z.json()).nullish(),
-				engagement_statuses: z.array(z.string()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
 				inserted_at: z.string().nullish(),
-				interacted_at: z.string().nullish(),
-				link_clicked_at: z.string().nullish(),
-				metadata: z.record(z.string(), z.json()).nullish(),
-				read_at: z.string().nullish(),
-				recipient: z.json().nullish(),
-				recipient_snapshot: z
-					.looseObject({ name: z.string().nullish() })
-					.nullish(),
-				scheduled_at: z.string().nullish(),
-				seen_at: z.string().nullish(),
-				source: z.looseObject({ type: z.string().nullish() }).nullish(),
-				status: z.string().nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
+				message_id: z.union([z.string(), z.number()]).nullish(),
 			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
-			),
-		}),
-	]),
-	'tenants.delete': z.null().nullable(),
-	'tenants.get': z.looseObject({
-		__typename: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		name: z.string().nullish(),
-		settings: z
-			.looseObject({
-				branding: z.looseObject({}).nullish(),
-				preference_set: z.json().nullish(),
-			})
-			.nullish(),
-	}),
-	'tenants.set': z.record(z.string(), z.json()),
-	'users.markGuideSeenBatch': z.looseObject({ status: z.string() }),
-	'messages.markUnseen': z.looseObject({
-		__typename: z.string().nullish(),
-		actors: z.array(z.json()).nullish(),
-		archived_at: z.string().nullish(),
-		channel: z
-			.looseObject({
-				created_at: z.string().nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				key: z.string().nullish(),
-				name: z.string().nullish(),
-				provider: z.string().nullish(),
-				type: z.string().nullish(),
-				updated_at: z.string().nullish(),
-			})
-			.nullish(),
-		channel_id: z.union([z.string(), z.number()]).nullish(),
-		clicked_at: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		engagement_statuses: z.array(z.string()).nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		interacted_at: z.string().nullish(),
-		link_clicked_at: z.string().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		read_at: z.string().nullish(),
-		recipient: z.json().nullish(),
-		recipient_snapshot: z
-			.looseObject({
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				name: z.string().nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				via_incoming_webhook: z.boolean().nullish(),
-			})
-			.nullish(),
-		scheduled_at: z.string().nullish(),
-		seen_at: z.string().nullish(),
-		source: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				branch_path: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.string()).nullish(),
-				key: z.string().nullish(),
-				step_ref: z.string().nullish(),
-				type: z.string().nullish(),
-				version_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_recipient_run_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		status: z.string(),
-		tenant: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		workflow: z.string().nullish(),
-	}),
-	'objects.deleteSubscriptions': z.array(
-		z.looseObject({
+		)
+		.refine(hasPayload),
+	'users.markGuideInteracted': z
+		.looseObject({ status: z.string() })
+		.refine(hasPayload),
+	'messages.get': z
+		.looseObject({
 			__typename: z.string().nullish(),
-			inserted_at: z.string().nullish(),
-			object: z
+			actors: z.array(z.json()).nullish(),
+			archived_at: z.string().nullish(),
+			channel: z
 				.looseObject({
 					created_at: z.string().nullish(),
 					id: z.union([z.string(), z.number()]).nullish(),
+					key: z.string().nullish(),
+					name: z.string().nullish(),
+					provider: z.string().nullish(),
+					type: z.string().nullish(),
+					updated_at: z.string().nullish(),
 				})
 				.nullish(),
-			properties: z.record(z.string(), z.json()).nullish(),
-			recipient: z.record(z.string(), z.json()).nullish(),
-			updated_at: z.string().nullish(),
-		}),
-	),
-	'objects.listSubscriptions': z.looseObject({
-		entries: z.array(z.looseObject({})).nullish(),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'objects.addSubscriptions': z.array(
-		z.looseObject({
-			__typename: z.string().nullish(),
-			inserted_at: z.string().nullish(),
-			object: z
-				.looseObject({
-					created_at: z.string().nullish(),
-					id: z.union([z.string(), z.number()]).nullish(),
-				})
-				.nullish(),
-			properties: z.record(z.string(), z.json()).nullish(),
-			recipient: z.record(z.string(), z.json()).nullish(),
-			updated_at: z.string().nullish(),
-		}),
-	),
-	'messages.markUnread': z.looseObject({
-		__typename: z.string().nullish(),
-		actors: z.array(z.json()).nullish(),
-		archived_at: z.string().nullish(),
-		channel: z
-			.looseObject({
-				created_at: z.string().nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				key: z.string().nullish(),
-				name: z.string().nullish(),
-				provider: z.string().nullish(),
-				type: z.string().nullish(),
-				updated_at: z.string().nullish(),
-			})
-			.nullish(),
-		channel_id: z.union([z.string(), z.number()]).nullish(),
-		clicked_at: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		engagement_statuses: z.array(z.string()).nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		interacted_at: z.string().nullish(),
-		link_clicked_at: z.string().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		read_at: z.string().nullish(),
-		recipient: z.json().nullish(),
-		recipient_snapshot: z
-			.looseObject({
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				name: z.string().nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				via_incoming_webhook: z.boolean().nullish(),
-			})
-			.nullish(),
-		scheduled_at: z.string().nullish(),
-		seen_at: z.string().nullish(),
-		source: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				branch_path: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.string()).nullish(),
-				key: z.string().nullish(),
-				step_ref: z.string().nullish(),
-				type: z.string().nullish(),
-				version_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_recipient_run_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		status: z.string(),
-		tenant: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		workflow: z.string().nullish(),
-	}),
-	'messages.markRead': z.looseObject({
-		__typename: z.string().nullish(),
-		actors: z.array(z.json()).nullish(),
-		archived_at: z.string().nullish(),
-		channel: z
-			.looseObject({
-				created_at: z.string().nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				key: z.string().nullish(),
-				name: z.string().nullish(),
-				provider: z.string().nullish(),
-				type: z.string().nullish(),
-				updated_at: z.string().nullish(),
-			})
-			.nullish(),
-		channel_id: z.union([z.string(), z.number()]).nullish(),
-		clicked_at: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		engagement_statuses: z.array(z.string()).nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		interacted_at: z.string().nullish(),
-		link_clicked_at: z.string().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		read_at: z.string().nullish(),
-		recipient: z.json().nullish(),
-		recipient_snapshot: z
-			.looseObject({
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				name: z.string().nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				via_incoming_webhook: z.boolean().nullish(),
-			})
-			.nullish(),
-		scheduled_at: z.string().nullish(),
-		seen_at: z.string().nullish(),
-		source: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				branch_path: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.string()).nullish(),
-				key: z.string().nullish(),
-				step_ref: z.string().nullish(),
-				type: z.string().nullish(),
-				version_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_recipient_run_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		status: z.string(),
-		tenant: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		workflow: z.string().nullish(),
-	}),
-	'schedules.delete': z.union([
-		z.array(
-			z.looseObject({
-				__typename: z.string().nullish(),
-				actor: z.json().nullish(),
-				data: z.record(z.string(), z.json()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				inserted_at: z.string().nullish(),
-				last_occurrence_at: z.string().nullish(),
-				next_occurrence_at: z.string().nullish(),
-				recipient: z.record(z.string(), z.json()).nullish(),
-				repeats: z.array(z.record(z.string(), z.json())).nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
-			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
-			),
-		}),
-	]),
-	'schedules.list': z.looseObject({
-		entries: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'schedules.create': z.union([
-		z.array(
-			z.looseObject({
-				__typename: z.string().nullish(),
-				actor: z.json().nullish(),
-				data: z.record(z.string(), z.json()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				inserted_at: z.string().nullish(),
-				last_occurrence_at: z.string().nullish(),
-				next_occurrence_at: z.string().nullish(),
-				recipient: z.record(z.string(), z.json()).nullish(),
-				repeats: z.array(z.record(z.string(), z.json())).nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
-			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
-			),
-		}),
-	]),
-	'schedules.update': z.union([
-		z.array(
-			z.looseObject({
-				__typename: z.string().nullish(),
-				actor: z.json().nullish(),
-				data: z.record(z.string(), z.json()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				inserted_at: z.string().nullish(),
-				last_occurrence_at: z.string().nullish(),
-				next_occurrence_at: z.string().nullish(),
-				recipient: z.record(z.string(), z.json()).nullish(),
-				repeats: z.array(z.record(z.string(), z.json())).nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
-			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
-			),
-		}),
-	]),
-	'objects.deletePreferenceSet': z.null().nullable(),
-	'objects.getPreferenceSet': z.looseObject({
-		categories: z.json().nullish(),
-		channel_types: z.json().nullish(),
-		channels: z.json().nullish(),
-		commercial_subscribed: z.json().nullish(),
-		id: z.union([z.string(), z.number()]),
-		workflows: z.json().nullish(),
-	}),
-	'objects.updatePreferenceSet': z.looseObject({
-		categories: z.json().nullish(),
-		channel_types: z.json().nullish(),
-		channels: z.json().nullish(),
-		commercial_subscribed: z.json().nullish(),
-		id: z.union([z.string(), z.number()]),
-		workflows: z.json().nullish(),
-	}),
-	'users.markGuideSeen': z.looseObject({ status: z.string() }),
-	'objects.bulkSet': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'messages.markUnseenBatch': z.union([
-		z.array(
-			z.looseObject({
-				__typename: z.string().nullish(),
-				actors: z.array(z.json()).nullish(),
-				archived_at: z.string().nullish(),
-				channel: z
-					.looseObject({
-						created_at: z.string().nullish(),
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					})
-					.nullish(),
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				clicked_at: z.string().nullish(),
-				data: z.record(z.string(), z.json()).nullish(),
-				engagement_statuses: z.array(z.string()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				inserted_at: z.string().nullish(),
-				interacted_at: z.string().nullish(),
-				link_clicked_at: z.string().nullish(),
-				metadata: z.record(z.string(), z.json()).nullish(),
-				read_at: z.string().nullish(),
-				recipient: z.json().nullish(),
-				recipient_snapshot: z
-					.looseObject({ name: z.string().nullish() })
-					.nullish(),
-				scheduled_at: z.string().nullish(),
-				seen_at: z.string().nullish(),
-				source: z.looseObject({ type: z.string().nullish() }).nullish(),
-				status: z.string().nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
-			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
-			),
-		}),
-	]),
-	'objects.listSchedules': z.looseObject({
-		entries: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'schedules.bulkCreate': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'messages.markUnreadBatch': z.union([
-		z.array(
-			z.looseObject({
-				__typename: z.string().nullish(),
-				actors: z.array(z.json()).nullish(),
-				archived_at: z.string().nullish(),
-				channel: z
-					.looseObject({
-						created_at: z.string().nullish(),
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					})
-					.nullish(),
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				clicked_at: z.string().nullish(),
-				data: z.record(z.string(), z.json()).nullish(),
-				engagement_statuses: z.array(z.string()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				inserted_at: z.string().nullish(),
-				interacted_at: z.string().nullish(),
-				link_clicked_at: z.string().nullish(),
-				metadata: z.record(z.string(), z.json()).nullish(),
-				read_at: z.string().nullish(),
-				recipient: z.json().nullish(),
-				recipient_snapshot: z
-					.looseObject({ name: z.string().nullish() })
-					.nullish(),
-				scheduled_at: z.string().nullish(),
-				seen_at: z.string().nullish(),
-				source: z.looseObject({ type: z.string().nullish() }).nullish(),
-				status: z.string().nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
-			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
-			),
-		}),
-	]),
-	'workflowRecipientRuns.list': z.looseObject({
-		items: z.array(
-			z.looseObject({
-				id: z.union([z.string(), z.number()]).nullish(),
-				status: z.string().nullish(),
-			}),
-		),
-		page_info: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				after: z.string().nullish(),
-				before: z.string().nullish(),
-				page_size: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-	}),
-	'messages.markSeenBatch': z.union([
-		z.array(
-			z.looseObject({
-				__typename: z.string().nullish(),
-				actors: z.array(z.json()).nullish(),
-				archived_at: z.string().nullish(),
-				channel: z
-					.looseObject({
-						created_at: z.string().nullish(),
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					})
-					.nullish(),
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				clicked_at: z.string().nullish(),
-				data: z.record(z.string(), z.json()).nullish(),
-				engagement_statuses: z.array(z.string()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				inserted_at: z.string().nullish(),
-				interacted_at: z.string().nullish(),
-				link_clicked_at: z.string().nullish(),
-				metadata: z.record(z.string(), z.json()).nullish(),
-				read_at: z.string().nullish(),
-				recipient: z.json().nullish(),
-				recipient_snapshot: z
-					.looseObject({ name: z.string().nullish() })
-					.nullish(),
-				scheduled_at: z.string().nullish(),
-				seen_at: z.string().nullish(),
-				source: z.looseObject({ type: z.string().nullish() }).nullish(),
-				status: z.string().nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
-			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
-			),
-		}),
-	]),
-	'users.bulkSetPreferences': z.looseObject({
-		__typename: z.string().nullish(),
-		completed_at: z.string().nullish(),
-		error_count: z.union([z.string(), z.number()]).nullish(),
-		error_items: z
-			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
-			.nullish(),
-		estimated_total_rows: z.union([z.string(), z.number()]).nullish(),
-		failed_at: z.string().nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		name: z.string().nullish(),
-		processed_rows: z.union([z.string(), z.number()]).nullish(),
-		progress_path: z.string().nullish(),
-		started_at: z.string().nullish(),
-		status: z.string(),
-		success_count: z.union([z.string(), z.number()]).nullish(),
-		updated_at: z.string().nullish(),
-	}),
-	'messages.markReadBatch': z.union([
-		z.array(
-			z.looseObject({
-				__typename: z.string().nullish(),
-				actors: z.array(z.json()).nullish(),
-				archived_at: z.string().nullish(),
-				channel: z
-					.looseObject({
-						created_at: z.string().nullish(),
-						id: z.union([z.string(), z.number()]).nullish(),
-						name: z.string().nullish(),
-						type: z.string().nullish(),
-					})
-					.nullish(),
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				clicked_at: z.string().nullish(),
-				data: z.record(z.string(), z.json()).nullish(),
-				engagement_statuses: z.array(z.string()).nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				inserted_at: z.string().nullish(),
-				interacted_at: z.string().nullish(),
-				link_clicked_at: z.string().nullish(),
-				metadata: z.record(z.string(), z.json()).nullish(),
-				read_at: z.string().nullish(),
-				recipient: z.json().nullish(),
-				recipient_snapshot: z
-					.looseObject({ name: z.string().nullish() })
-					.nullish(),
-				scheduled_at: z.string().nullish(),
-				seen_at: z.string().nullish(),
-				source: z.looseObject({ type: z.string().nullish() }).nullish(),
-				status: z.string().nullish(),
-				tenant: z.string().nullish(),
-				updated_at: z.string().nullish(),
-				workflow: z.string().nullish(),
-			}),
-		),
-		z.object({
-			successful: z.array(z.json()),
-			failures: z.array(
-				z.object({ id: z.string(), code: z.string(), parameter: z.string() }),
-			),
-		}),
-	]),
-	'messages.batchGetContents': z.array(
-		z.looseObject({
-			__typename: z.string().nullish(),
+			channel_id: z.union([z.string(), z.number()]).nullish(),
+			clicked_at: z.string().nullish(),
 			data: z.record(z.string(), z.json()).nullish(),
+			engagement_statuses: z.array(z.string()).nullish(),
+			id: z.union([z.string(), z.number()]),
 			inserted_at: z.string().nullish(),
-			message_id: z.union([z.string(), z.number()]).nullish(),
-		}),
-	),
-	'users.markGuideInteracted': z.looseObject({ status: z.string() }),
-	'messages.get': z.looseObject({
-		__typename: z.string().nullish(),
-		actors: z.array(z.json()).nullish(),
-		archived_at: z.string().nullish(),
-		channel: z
-			.looseObject({
-				created_at: z.string().nullish(),
+			interacted_at: z.string().nullish(),
+			link_clicked_at: z.string().nullish(),
+			metadata: z.record(z.string(), z.json()).nullish(),
+			read_at: z.string().nullish(),
+			recipient: z.json().nullish(),
+			recipient_snapshot: z
+				.looseObject({
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					name: z.string().nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					via_incoming_webhook: z.boolean().nullish(),
+				})
+				.nullish(),
+			scheduled_at: z.string().nullish(),
+			seen_at: z.string().nullish(),
+			source: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					branch_path: z.array(z.record(z.string(), z.json())).nullish(),
+					categories: z.array(z.string()).nullish(),
+					key: z.string().nullish(),
+					step_ref: z.string().nullish(),
+					type: z.string().nullish(),
+					version_id: z.union([z.string(), z.number()]).nullish(),
+					workflow_recipient_run_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			status: z.string(),
+			tenant: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			workflow: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'messages.unarchive': z
+		.looseObject({
+			__typename: z.string().nullish(),
+			actors: z.array(z.json()).nullish(),
+			archived_at: z.string().nullish(),
+			channel: z
+				.looseObject({
+					created_at: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
+					key: z.string().nullish(),
+					name: z.string().nullish(),
+					provider: z.string().nullish(),
+					type: z.string().nullish(),
+					updated_at: z.string().nullish(),
+				})
+				.nullish(),
+			channel_id: z.union([z.string(), z.number()]).nullish(),
+			clicked_at: z.string().nullish(),
+			data: z.record(z.string(), z.json()).nullish(),
+			engagement_statuses: z.array(z.string()).nullish(),
+			id: z.union([z.string(), z.number()]),
+			inserted_at: z.string().nullish(),
+			interacted_at: z.string().nullish(),
+			link_clicked_at: z.string().nullish(),
+			metadata: z.record(z.string(), z.json()).nullish(),
+			read_at: z.string().nullish(),
+			recipient: z.json().nullish(),
+			recipient_snapshot: z
+				.looseObject({
+					channel_id: z.union([z.string(), z.number()]).nullish(),
+					email: z.string().nullish(),
+					name: z.string().nullish(),
+					user_id: z.union([z.string(), z.number()]).nullish(),
+					via_incoming_webhook: z.boolean().nullish(),
+				})
+				.nullish(),
+			scheduled_at: z.string().nullish(),
+			seen_at: z.string().nullish(),
+			source: z
+				.looseObject({
+					__typename: z.string().nullish(),
+					branch_path: z.array(z.record(z.string(), z.json())).nullish(),
+					categories: z.array(z.string()).nullish(),
+					key: z.string().nullish(),
+					step_ref: z.string().nullish(),
+					type: z.string().nullish(),
+					version_id: z.union([z.string(), z.number()]).nullish(),
+					workflow_recipient_run_id: z
+						.union([z.string(), z.number()])
+						.nullish(),
+					workflow_run_id: z.union([z.string(), z.number()]).nullish(),
+				})
+				.nullish(),
+			status: z.string(),
+			tenant: z.string().nullish(),
+			updated_at: z.string().nullish(),
+			workflow: z.string().nullish(),
+		})
+		.refine(hasPayload),
+	'users.listPreferenceSets': z
+		.array(
+			z.looseObject({
+				categories: z.json().nullish(),
+				channel_types: z.json().nullish(),
+				channels: z.json().nullish(),
+				commercial_subscribed: z.json().nullish(),
 				id: z.union([z.string(), z.number()]).nullish(),
-				key: z.string().nullish(),
-				name: z.string().nullish(),
-				provider: z.string().nullish(),
-				type: z.string().nullish(),
-				updated_at: z.string().nullish(),
-			})
-			.nullish(),
-		channel_id: z.union([z.string(), z.number()]).nullish(),
-		clicked_at: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		engagement_statuses: z.array(z.string()).nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		interacted_at: z.string().nullish(),
-		link_clicked_at: z.string().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		read_at: z.string().nullish(),
-		recipient: z.json().nullish(),
-		recipient_snapshot: z
-			.looseObject({
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				name: z.string().nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				via_incoming_webhook: z.boolean().nullish(),
-			})
-			.nullish(),
-		scheduled_at: z.string().nullish(),
-		seen_at: z.string().nullish(),
-		source: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				branch_path: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.string()).nullish(),
-				key: z.string().nullish(),
-				step_ref: z.string().nullish(),
-				type: z.string().nullish(),
-				version_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_recipient_run_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		status: z.string(),
-		tenant: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		workflow: z.string().nullish(),
-	}),
-	'messages.unarchive': z.looseObject({
-		__typename: z.string().nullish(),
-		actors: z.array(z.json()).nullish(),
-		archived_at: z.string().nullish(),
-		channel: z
-			.looseObject({
-				created_at: z.string().nullish(),
-				id: z.union([z.string(), z.number()]).nullish(),
-				key: z.string().nullish(),
-				name: z.string().nullish(),
-				provider: z.string().nullish(),
-				type: z.string().nullish(),
-				updated_at: z.string().nullish(),
-			})
-			.nullish(),
-		channel_id: z.union([z.string(), z.number()]).nullish(),
-		clicked_at: z.string().nullish(),
-		data: z.record(z.string(), z.json()).nullish(),
-		engagement_statuses: z.array(z.string()).nullish(),
-		id: z.union([z.string(), z.number()]),
-		inserted_at: z.string().nullish(),
-		interacted_at: z.string().nullish(),
-		link_clicked_at: z.string().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-		read_at: z.string().nullish(),
-		recipient: z.json().nullish(),
-		recipient_snapshot: z
-			.looseObject({
-				channel_id: z.union([z.string(), z.number()]).nullish(),
-				email: z.string().nullish(),
-				name: z.string().nullish(),
-				user_id: z.union([z.string(), z.number()]).nullish(),
-				via_incoming_webhook: z.boolean().nullish(),
-			})
-			.nullish(),
-		scheduled_at: z.string().nullish(),
-		seen_at: z.string().nullish(),
-		source: z
-			.looseObject({
-				__typename: z.string().nullish(),
-				branch_path: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.string()).nullish(),
-				key: z.string().nullish(),
-				step_ref: z.string().nullish(),
-				type: z.string().nullish(),
-				version_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_recipient_run_id: z.union([z.string(), z.number()]).nullish(),
-				workflow_run_id: z.union([z.string(), z.number()]).nullish(),
-			})
-			.nullish(),
-		status: z.string(),
-		tenant: z.string().nullish(),
-		updated_at: z.string().nullish(),
-		workflow: z.string().nullish(),
-	}),
-	'users.listPreferenceSets': z.array(
-		z.looseObject({
+				workflows: z.json().nullish(),
+			}),
+		)
+		.refine(hasPayload),
+	'users.deletePreferenceSet': z.null().nullable(),
+	'users.getPreferenceSet': z
+		.looseObject({
 			categories: z.json().nullish(),
 			channel_types: z.json().nullish(),
 			channels: z.json().nullish(),
 			commercial_subscribed: z.json().nullish(),
-			id: z.union([z.string(), z.number()]).nullish(),
+			id: z.union([z.string(), z.number()]),
 			workflows: z.json().nullish(),
-		}),
-	),
-	'users.deletePreferenceSet': z.null().nullable(),
-	'users.getPreferenceSet': z.looseObject({
-		categories: z.json().nullish(),
-		channel_types: z.json().nullish(),
-		channels: z.json().nullish(),
-		commercial_subscribed: z.json().nullish(),
-		id: z.union([z.string(), z.number()]),
-		workflows: z.json().nullish(),
-	}),
-	'users.updatePreferenceSet': z.looseObject({
-		categories: z.json().nullish(),
-		channel_types: z.json().nullish(),
-		channels: z.json().nullish(),
-		commercial_subscribed: z.json().nullish(),
-		id: z.union([z.string(), z.number()]),
-		workflows: z.json().nullish(),
-	}),
+		})
+		.refine(hasPayload),
+	'users.updatePreferenceSet': z
+		.looseObject({
+			categories: z.json().nullish(),
+			channel_types: z.json().nullish(),
+			channels: z.json().nullish(),
+			commercial_subscribed: z.json().nullish(),
+			id: z.union([z.string(), z.number()]),
+			workflows: z.json().nullish(),
+		})
+		.refine(hasPayload),
 };

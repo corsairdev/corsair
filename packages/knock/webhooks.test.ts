@@ -21,12 +21,18 @@ it.each(Object.entries(events))(
 	'verifies %s and dispatches %s without customer content',
 	async (event, action) => {
 		const rawBody = JSON.stringify({
+			__typename: 'Event',
 			type: event,
+			created_at: '2026-01-31T17:12:59.958Z',
 			data: {
-				message_id: 'msg_1',
-				source: { workflow_run_id: 'run_1' },
-				text: 'sensitive',
+				id: event.startsWith('workflow_recipient_run.') ? 'run_1' : 'msg_1',
+				key: 'welcome.01',
+				branch: { slug: 'main' },
+				source: event.startsWith('message.')
+					? { workflow_run_id: 'run_1' }
+					: undefined,
 			},
+			event_data: { commit_id: 'c-1', failure_details: 'sensitive' },
 		});
 		const t = Date.now();
 		const headers = {
@@ -59,9 +65,17 @@ it.each(Object.entries(events))(
 		const delivered = after.mock.calls[0]?.[1].data;
 		expect(delivered).toEqual(before.mock.calls[0]?.[1].payload);
 		expect(delivered).toMatchObject({
-			messageId: 'msg_1',
-			workflowRunId: 'run_1',
+			key: 'welcome.01',
+			branch: 'main',
+			commitId: 'c-1',
 		});
+		if (event.startsWith('message.'))
+			expect(delivered).toMatchObject({
+				messageId: 'msg_1',
+				workflowRunId: 'run_1',
+			});
+		if (event.startsWith('workflow_recipient_run.'))
+			expect(delivered.workflowRunId).toBe('run_1');
 		expect(JSON.stringify(delivered)).not.toContain('sensitive');
 	},
 );

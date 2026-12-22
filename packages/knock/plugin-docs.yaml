@@ -11,7 +11,7 @@ connect:
     op: users.list
     args: {"page_size": 1}
 overviewNote: |
-  Copy the secret API key for the intended environment from the Knock dashboard. Use a development environment when testing. Connect lists users. Use page_size with after or before for cursor pagination. A workflow can send to more than one recipient. Check the workflow run before retrying. On partial batch throttling, check individual recipients before retrying. A failed batch may have delivered other messages. In Developers, Outbound webhooks, create a destination and store its secret as webhook_signature for that account. The receiver checks the raw body HMAC and rejects timestamps outside five minutes. It emits the event type and opaque message, event and workflow run IDs without message content. See the [API reference](https://docs.knock.app/api-reference/overview).
+  Copy the secret API key for the intended environment from the Knock dashboard. Use a development environment when testing. Connect lists users. Use page_size with after or before for cursor pagination. A workflow can send to more than one recipient. Check the workflow run before retrying. On partial batch throttling, check individual recipients before retrying. A failed batch may have delivered other messages. Use retryKey on a workflow trigger to reuse its Idempotency-Key. Bulk responses keep the running job ID even when only some records are accepted. In Developers, Outbound webhooks, create a destination and store its secret as webhook_signature for that account. The receiver checks the raw body HMAC and rejects timestamps outside five minutes. It emits the event type and opaque message, event and workflow run IDs without message content. Message and workflow-recipient-run events include their resource IDs. Changes include the resource key, branch and commit ID when supplied. See the [API reference](https://docs.knock.app/api-reference/overview).
 examples:
   read:
     path: users.list
@@ -143,7 +143,7 @@ apiExamples:
   objects.getPreferenceSet:
     args: {"object_id": "123456789", "collection": "sample", "id": "123456789"}
   objects.updatePreferenceSet:
-    args: {"object_id": "123456789", "collection": "sample", "id": "123456789", "body": {}}
+    args: {"object_id": "123456789", "collection": "sample", "id": "123456789", "body": {"__persistence_strategy__": "merge", "workflows": {"order-updates": true}}}
   users.markGuideSeen:
     args: {"user_id": "123456789", "message_id": "123456789", "body": {"channel_id": "123456789", "content": {}, "guide_id": "123456789", "guide_key": "123456789", "guide_step_ref": "123456789"}}
   objects.bulkSet:
@@ -183,6 +183,6 @@ apiExamples:
   users.getPreferenceSet:
     args: {"user_id": "123456789", "id": "123456789"}
   users.updatePreferenceSet:
-    args: {"user_id": "123456789", "id": "123456789", "body": {}}
+    args: {"user_id": "123456789", "id": "123456789", "body": {"__persistence_strategy__": "merge", "workflows": {"order-updates": true}}}
   objects.bulkAddSubscriptions:
     args: {"collection": "sample", "body": {"subscriptions": [{"id": "123456789", "recipients": [{}]}]}}
