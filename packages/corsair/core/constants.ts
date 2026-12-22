@@ -22,6 +22,7 @@ export const BaseProviders = [
 	'activecampaign',
 	'activepieces',
 	'adafruitio',
+	'adobecommerce',
 	'adobefirefly',
 	'adobepdfservices',
 	'adobesign',
@@ -352,6 +353,7 @@ export const BaseProviders = [
 	'coros',
 	'cosmic',
 	'countdownapi',
+	'courier',
 	'craftmypdf',
 	'cratesio',
 	'crawl4ai',
@@ -466,6 +468,7 @@ export const BaseProviders = [
 	'dropcontact',
 	'dropleads',
 	'dub',
+	'duffel',
 	'dungeonfighteronline',
 	'duo',
 	'dynamicmockups',
@@ -1006,6 +1009,7 @@ export const BaseProviders = [
 	'mondaymcp',
 	'moneybird',
 	'mongodbatlas',
+	'moodle',
 	'moonclerk',
 	'moosend',
 	'mopinion',
@@ -1194,6 +1198,7 @@ export const BaseProviders = [
 	'predicthq',
 	'predictleads',
 	'prerender',
+	'prestashop',
 	'printful',
 	'prismic',
 	'proabono',
@@ -1376,6 +1381,7 @@ export const BaseProviders = [
 	'shortio',
 	'shortpixel',
 	'shotstack',
+	'sidetracker',
 	'signeasy',
 	'signnow',
 	'signpath',
@@ -1727,6 +1733,7 @@ export const ProviderDisplayNames = {
 	activecampaign: 'ActiveCampaign',
 	activepieces: 'Activepieces',
 	adafruitio: 'Adafruit IO',
+	adobecommerce: 'Adobe Commerce',
 	adobefirefly: 'Adobe Firefly',
 	adobepdfservices: 'Adobe PDF Services',
 	adobesign: 'Adobe Acrobat Sign',
@@ -2057,6 +2064,7 @@ export const ProviderDisplayNames = {
 	coros: 'COROS',
 	cosmic: 'Cosmic',
 	countdownapi: 'Countdown API',
+	courier: 'Courier',
 	craftmypdf: 'CraftMyPDF',
 	cratesio: 'crates.io',
 	crawl4ai: 'Crawl4AI',
@@ -2171,6 +2179,7 @@ export const ProviderDisplayNames = {
 	dropcontact: 'Dropcontact',
 	dropleads: 'DropLeads',
 	dub: 'Dub',
+	duffel: 'Duffel',
 	dungeonfighteronline: 'Dungeon Fighter Online',
 	duo: 'Cisco Duo',
 	dynamicmockups: 'Dynamic Mockups',
@@ -2711,6 +2720,7 @@ export const ProviderDisplayNames = {
 	mondaymcp: 'Monday MCP',
 	moneybird: 'Moneybird',
 	mongodbatlas: 'MongoDB Atlas',
+	moodle: 'Moodle',
 	moonclerk: 'MoonClerk',
 	moosend: 'Moosend',
 	mopinion: 'Mopinion',
@@ -2899,6 +2909,7 @@ export const ProviderDisplayNames = {
 	predicthq: 'PredictHQ',
 	predictleads: 'PredictLeads',
 	prerender: 'Prerender',
+	prestashop: 'PrestaShop',
 	printful: 'Printful',
 	prismic: 'Prismic',
 	proabono: 'ProAbono',
@@ -3081,6 +3092,7 @@ export const ProviderDisplayNames = {
 	shortio: 'Short.io',
 	shortpixel: 'ShortPixel',
 	shotstack: 'Shotstack',
+	sidetracker: 'Sidetracker',
 	signeasy: 'Signeasy',
 	signnow: 'SignNow',
 	signpath: 'SignPath',
@@ -3439,6 +3451,7 @@ export type AllProviders =
 	| 'activecampaign'
 	| 'activepieces'
 	| 'adafruitio'
+	| 'adobecommerce'
 	| 'adobefirefly'
 	| 'adobepdfservices'
 	| 'adobesign'
@@ -3769,6 +3782,7 @@ export type AllProviders =
 	| 'coros'
 	| 'cosmic'
 	| 'countdownapi'
+	| 'courier'
 	| 'craftmypdf'
 	| 'cratesio'
 	| 'crawl4ai'
@@ -3883,6 +3897,7 @@ export type AllProviders =
 	| 'dropcontact'
 	| 'dropleads'
 	| 'dub'
+	| 'duffel'
 	| 'dungeonfighteronline'
 	| 'duo'
 	| 'dynamicmockups'
@@ -4423,6 +4438,7 @@ export type AllProviders =
 	| 'mondaymcp'
 	| 'moneybird'
 	| 'mongodbatlas'
+	| 'moodle'
 	| 'moonclerk'
 	| 'moosend'
 	| 'mopinion'
@@ -4611,6 +4627,7 @@ export type AllProviders =
 	| 'predicthq'
 	| 'predictleads'
 	| 'prerender'
+	| 'prestashop'
 	| 'printful'
 	| 'prismic'
 	| 'proabono'
@@ -4793,6 +4810,7 @@ export type AllProviders =
 	| 'shortio'
 	| 'shortpixel'
 	| 'shotstack'
+	| 'sidetracker'
 	| 'signeasy'
 	| 'signnow'
 	| 'signpath'
