@@ -385,6 +385,10 @@ it('retains storage throttling details without exposing the upload URL', async (
 	expect(failure).toMatchObject({ status: 429, retryAfter: 3000 });
 	expect(String(failure)).not.toContain(key);
 });
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of ['models.list'] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it.each(['123', '!!!'])(
 	'keeps %s credentials out of errors',
 	async (secret) => {
@@ -440,4 +444,28 @@ it('preserves customer map keys and content but strips credential fields', async
 		details: { body: 'content', has_password: true, headers: { count: 1 } },
 	});
 	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'user.getBalance')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'audio.getResult')!;
+	const error = await call(c.id, {
+		...c.args,
+		['id']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('id');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });
