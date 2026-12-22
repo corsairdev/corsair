@@ -13,7 +13,22 @@ function retryAfter(response: Response) {
 async function read(response: Response) {
 	return (await readBytes(response)).toString('utf8');
 }
+const responseLimit = 32 * 1024 * 1024;
+class OversizeError extends Error {
+	constructor() {
+		super(
+			'Response too large. Limit: ' +
+				responseLimit / 1024 / 1024 +
+				' MiB. Use the vendor download or request a smaller page.',
+		);
+	}
+}
 async function readBytes(response: Response) {
+	if (Number(response.headers.get('content-length')) > responseLimit) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new OversizeError();
+	}
+
 	if (!response.body) return Buffer.alloc(0);
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
@@ -23,9 +38,9 @@ async function readBytes(response: Response) {
 			const chunk = await reader.read();
 			if (chunk.done) break;
 			size += chunk.value.length;
-			if (size > 25 * 1024 * 1024) {
+			if (size > responseLimit) {
 				await reader.cancel();
-				throw new Error('Response too large');
+				throw new OversizeError();
 			}
 			parts.push(chunk.value);
 		}
@@ -153,6 +168,12 @@ export async function send(
 		);
 	}
 	try {
+		const acceptsEmpty: readonly string[] = [];
+		if (acceptsEmpty.includes(id)) {
+			if (response.status === 204 || !response.body) return null;
+			const raw = await read(response);
+			return raw.trim() ? sanitize(JSON.parse(raw)) : null;
+		}
 		const format = String(route.reply);
 		if (format === 'optional' && response.status === 204) return null;
 		if (format === 'empty') {
@@ -172,8 +193,16 @@ export async function send(
 		const decoded = JSON.parse(await read(response));
 		if (graph && Array.isArray(decoded?.errors) && decoded.errors.length)
 			return;
+		if (
+			id === 'push.send' &&
+			Array.isArray(decoded?.data) &&
+			decoded.data.length &&
+			decoded.data.every((v: { status: string }) => v.status === 'error')
+		)
+			return;
 		return sanitize(decoded);
-	} catch {
+	} catch (error) {
+		if (error instanceof OversizeError) throw error;
 		return undefined;
 	}
 }
@@ -182,6 +211,20 @@ export async function send(
 function sanitize(value: unknown, depth = 0): unknown {
 	if (depth > 40) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1));
+	if (typeof value === 'string') {
+		if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(value))
+			return '[redacted]';
+		return value.replace(/https?:\/\/[^\s"'<>]+/gi, (link) => {
+			if (
+				/[?&](?:X-Amz-Signature|X-Goog-Signature|sig|signature|token|secret|access_token|invitation|activationCode|oneTimeCode|code|key)=/i.test(
+					link,
+				) ||
+				/\/(?:invite|activate|reset-password)\/[A-Za-z0-9_-]{10,}/i.test(link)
+			)
+				return '[redacted link]';
+			return link;
+		});
+	}
 	if (value === null || typeof value !== 'object') return value;
 	const fields = Object.entries(value);
 

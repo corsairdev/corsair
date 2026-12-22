@@ -79,7 +79,7 @@ export const expoEndpointInputSchemas = {
 	}),
 	'workflows.dispatch': z.strictObject({
 		body: z.strictObject({
-			appId: z.uuid(),
+			appId: z.union([z.string().min(1), z.number().int()]),
 			gitRef: text,
 			fileName: text.regex(/^[a-zA-Z0-9._-]+\.ya?ml$/),
 			inputs: z.record(text, z.json()).optional(),
@@ -88,7 +88,7 @@ export const expoEndpointInputSchemas = {
 	'workflows.get': z.strictObject({ id: text }),
 	'simulators.create': z.strictObject({
 		body: z.strictObject({
-			appId: z.uuid(),
+			appId: z.union([z.string().min(1), z.number().int()]),
 			platform,
 			name: text.max(255).optional(),
 			tags: z.array(text.max(64)).max(16).optional(),
@@ -99,7 +99,7 @@ export const expoEndpointInputSchemas = {
 			deviceIdentifier: text.optional(),
 			maxDurationMinutes: z.int().min(0).max(115).optional(),
 			maxIdleTimeMinutes: z.int().positive().optional(),
-			buildId: z.uuid().optional(),
+			buildId: z.union([z.string().min(1), z.number().int()]).optional(),
 			buildFingerprint: text.optional(),
 			applicationArchiveUrl: z.url().optional(),
 			expoGo: z.boolean().optional(),
@@ -111,7 +111,7 @@ export const expoEndpointInputSchemas = {
 	}),
 	'simulators.get': z.strictObject({ id: text }),
 	'simulators.list': z.strictObject({
-		appId: z.uuid(),
+		appId: z.union([z.string().min(1), z.number().int()]),
 		limit: z.int().min(1).max(100).optional(),
 		cursor: text.optional(),
 		tags: z.array(text).optional(),

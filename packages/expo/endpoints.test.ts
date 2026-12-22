@@ -62,7 +62,7 @@ function reply(c: Case) {
 	return new Response(
 		['empty', 'created'].includes(c.reply) || c.location
 			? null
-			: c.reply === 'text'
+			: ['text', 'textFile'].includes(c.reply)
 				? String(c.response)
 				: c.reply === 'binary'
 					? 'file'
@@ -105,8 +105,19 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 	).toEqual(c.payload ?? c.args.body);
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	if (c.reply === 'binary')
+		expect(result).toMatchObject({ byteLength: 4, contentBase64: 'ZmlsZQ==' });
+	if (['textFile', 'logs'].includes(c.reply))
+		expect(result).toHaveProperty('byteLength');
+
 	mock.mockResolvedValueOnce(
-		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+		new Response(
+			c.reply === 'text'
+				? '<html>login</html>'
+				: ['textFile', 'binary'].includes(c.reply)
+					? null
+					: 'broken',
+		),
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
@@ -213,4 +224,20 @@ it('rejects partial GraphQL data without leaking provider errors', async () => {
 	const error = await api.account.current({}).catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
+});
+
+it('distinguishes partial push failures from a fully rejected batch', async () => {
+	const c = cases.find((x) => x.id === 'push.send')!;
+	const rejected = {
+		status: 'error',
+		details: { error: 'DeviceNotRegistered' },
+	};
+	mock.mockResolvedValueOnce(
+		Response.json({ data: [{ status: 'ok', id: 'ticket-1' }, rejected] }),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		data: [{ id: 'ticket-1' }, rejected],
+	});
+	mock.mockResolvedValueOnce(Response.json({ data: [rejected] }));
+	await expect(call(c.id, c.args)).rejects.toThrow();
 });
