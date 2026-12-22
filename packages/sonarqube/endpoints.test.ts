@@ -266,28 +266,6 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	expect(await call(c.id, c.args)).toBeNull();
 });
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		token: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
-});
 it('defaults qualifiers only on Server and omits an undefined assignee', async () => {
 	const server = createCorsair({
 		plugins: [sonarqube({ key, baseUrl: 'https://sonar.example' })],
@@ -378,7 +356,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -397,10 +375,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(item).toMatchObject({
-		...fields,
-		webhookUrl: 'https://name:***@example.org/hook',
-	});
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'issues.addComment')!;
 	const body = { ...(save.args.body as object), text: item.description };
@@ -502,3 +477,26 @@ it.each(['', '/projects', '/organizations/acme/projects', '/account/security'])(
 		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(c.path);
 	},
 );
+
+it('masks only webhook credentials and refuses to save a placeholder', async () => {
+	const url = 'https://operator:***@example.org/callback';
+	mock.mockResolvedValueOnce(
+		Response.json({
+			webhooks: [
+				{
+					key: 'id',
+					name: 'ci',
+					secret: key,
+					url: 'https://operator:private@example.org/callback',
+				},
+			],
+		}),
+	);
+	expect(await call('webhooks.list', {})).toEqual({
+		webhooks: [{ key: 'id', name: 'ci', url }],
+	});
+	await expect(
+		call('webhooks.update', { body: { name: 'ci', webhook: 'id', url } }),
+	).rejects.toThrow(/real password/i);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
