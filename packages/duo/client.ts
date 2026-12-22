@@ -74,6 +74,7 @@ const ownedMaps = new Set([
 	'preferences',
 	'custom_fields',
 	'custom_attributes',
+	'answerPartsValues',
 	'customFields',
 	'attributes',
 ]);
@@ -242,7 +243,20 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		const raw: unknown = JSON.parse(text);
+		if (id === 'users.enroll') {
+			if (
+				!raw ||
+				typeof raw !== 'object' ||
+				!('stat' in raw) ||
+				raw.stat !== 'OK' ||
+				!('response' in raw) ||
+				typeof raw.response !== 'string'
+			)
+				return undefined;
+			return { stat: 'OK', response: '' };
+		}
+		return scrub(raw);
 	} catch {
 		return undefined;
 	}

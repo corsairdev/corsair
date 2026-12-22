@@ -368,6 +368,11 @@ it('rejects invalid quarantine and Passport settings', () => {
 		}).success,
 	).toBe(false);
 });
+it('drops the bare one-time enrollment response', async () => {
+	const c = cases.find((c) => c.id === 'users.enroll')!;
+	mock.mockResolvedValueOnce(Response.json({ stat: 'OK', response: key }));
+	expect(await call(c.id, c.args)).toEqual({ stat: 'OK', response: '' });
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'billing.getEdition')!;
 	const wire = { ...(c.response as object), more: { count: 123, skey: key } };
