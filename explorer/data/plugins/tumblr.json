@@ -6,7 +6,7 @@
   "authTypes": ["api_key", "oauth_2"],
   "recommendedAuth": "api_key",
   "counts": {
-    "api": 47,
+    "api": 58,
     "webhooks": 0,
     "db": 0
   },
@@ -190,6 +190,31 @@
       }
     },
     {
+      "path": "tumblr.api.blogs.getAvatar",
+      "shortPath": "blogs.getAvatar",
+      "description": "Get the address of a blog’s avatar image, 64 pixels wide unless you pick a size.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "16 | 24 | 30 | 40 | 48 | 64 | 96 | 128 | 512"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: { avatar_url: string } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
       "path": "tumblr.api.blogs.isFollowedBy",
       "shortPath": "blogs.isFollowedBy",
       "description": "Check whether a named blog follows the authenticated blog.",
@@ -355,6 +380,101 @@
       }
     },
     {
+      "path": "tumblr.api.communities.addReaction",
+      "shortPath": "communities.addReaction",
+      "description": "React to a community post with an emoji, by slug or by the character.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "post-id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "grapheme",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.cancelInvitation",
+      "shortPath": "communities.cancelInvitation",
+      "description": "Cancel a pending invitation, or decline one sent to you. Set do_not_invite to block future ones.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "do_not_invite",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.createInvitation",
+      "shortPath": "communities.createInvitation",
+      "description": "Invite a blog to a community, with an optional message. Admins only, up to 250 a day.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recipient_blog",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
       "path": "tumblr.api.communities.get",
       "shortPath": "communities.get",
       "description": "Read a community and its settings. The edit context adds settings available to edit.",
@@ -371,6 +491,31 @@
             "key": "context",
             "optional": true,
             "type": "edit"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.getInvitation",
+      "shortPath": "communities.getInvitation",
+      "description": "Check whether one of your blogs has an invitation to a community, and who sent it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
           }
         ]
       },
@@ -416,6 +561,31 @@
       "output": {
         "kind": "inline",
         "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {}[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.listInvitations",
+      "shortPath": "communities.listInvitations",
+      "description": "List a community’s pending invitations, 20 at a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
       }
     },
     {
@@ -494,6 +664,126 @@
       }
     },
     {
+      "path": "tumblr.api.communities.regenerateInviteLink",
+      "shortPath": "communities.regenerateInviteLink",
+      "description": "Make a new invite link for a community. The old link stops working.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.removeMember",
+      "shortPath": "communities.removeMember",
+      "description": "Remove a member from a community, or leave it with your own blog. Set ban_user to stop them rejoining.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "community_guidelines | off_topic | spam | inappropriate_behavior | tumblr_guidelines | other"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ban_user",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.removeReaction",
+      "shortPath": "communities.removeReaction",
+      "description": "Remove your own reaction from a community post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "post-id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "reaction-id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.setMemberRole",
+      "shortPath": "communities.setMemberRole",
+      "description": "Make a community member a member, moderator or admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "member | moderator | admin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
       "path": "tumblr.api.communities.unmute",
       "shortPath": "communities.unmute",
       "description": "Resume notifications from a community.",
@@ -505,6 +795,71 @@
             "key": "community-handle",
             "optional": false,
             "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.update",
+      "shortPath": "communities.update",
+      "description": "Edit a community. Changing the handle frees the old one and is possible once every 7 days.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "handle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "0 | 1"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "about",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "guidelines",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "invite_links_enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "join_type",
+            "optional": true,
+            "type": "invite | free"
           }
         ]
       },
@@ -624,7 +979,7 @@
     {
       "path": "tumblr.api.posts.create",
       "shortPath": "posts.create",
-      "description": "Create a Tumblr post in Neue Post Format. The default state is published and publishing can notify followers.",
+      "description": "Create a Tumblr post in Neue Post Format, with images or videos given as files or image links. The default state is published and publishing can notify followers. A post with an uploaded video reports the state transcoding until Tumblr has processed it.",
       "riskLevel": "destructive",
       "input": {
         "kind": "object",
@@ -637,7 +992,7 @@
           {
             "key": "content",
             "optional": false,
-            "type": "({ type: text, text: string, subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item, indent_level?: number, formatting?: { start: number, end: number, type: bold | italic | strikethrough | small | link | mention | color, url?: string, blog?: { name?: string, uuid?: string, url?: string }, hex?: string }[] } | { type: image, media: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string, caption?: string, colors?: Record<string, string> } | { type: link, url: string, title?: string, description?: string, author?: string, site_name?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: video, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, poster?: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string } | { type: audio, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, title?: string, artist?: string, album?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: paywall })[]"
+            "type": "({ type: text, text: string, subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item, indent_level?: number, formatting?: { start: number, end: number, type: bold | italic | strikethrough | small | link | mention | color, url?: string, blog?: { name?: string, uuid?: string, url?: string }, hex?: string }[] } | { type: image, media: ({ url: string, type?: string, width?: number, height?: number } | { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom, type?: string, width?: number, height?: number })[], alt_text?: string, caption?: string, colors?: Record<string, string> } | { type: link, url: string, title?: string, description?: string, author?: string, site_name?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: video, media?: { url: string, type?: string, width?: number, height?: number } | { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom, type?: string, width?: number, height?: number }, url?: string, provider?: string, poster?: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string } | { type: audio, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, title?: string, artist?: string, album?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: paywall })[]"
           },
           {
             "key": "layout",
@@ -1032,7 +1387,7 @@
           {
             "key": "content",
             "optional": true,
-            "type": "({ type: text, text: string, subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item, indent_level?: number, formatting?: { start: number, end: number, type: bold | italic | strikethrough | small | link | mention | color, url?: string, blog?: { name?: string, uuid?: string, url?: string }, hex?: string }[] } | { type: image, media: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string, caption?: string, colors?: Record<string, string> } | { type: link, url: string, title?: string, description?: string, author?: string, site_name?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: video, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, poster?: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string } | { type: audio, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, title?: string, artist?: string, album?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: paywall })[]"
+            "type": "({ type: text, text: string, subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item, indent_level?: number, formatting?: { start: number, end: number, type: bold | italic | strikethrough | small | link | mention | color, url?: string, blog?: { name?: string, uuid?: string, url?: string }, hex?: string }[] } | { type: image, media: ({ url: string, type?: string, width?: number, height?: number } | { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom, type?: string, width?: number, height?: number })[], alt_text?: string, caption?: string, colors?: Record<string, string> } | { type: link, url: string, title?: string, description?: string, author?: string, site_name?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: video, media?: { url: string, type?: string, width?: number, height?: number } | { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom, type?: string, width?: number, height?: number }, url?: string, provider?: string, poster?: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string } | { type: audio, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, title?: string, artist?: string, album?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: paywall })[]"
           },
           {
             "key": "layout",
@@ -1219,7 +1574,7 @@
     {
       "path": "tumblr.api.posts.update",
       "shortPath": "posts.update",
-      "description": "Edit Neue Post Format content, layout, or scheduling. This call can publish the post and replace content.",
+      "description": "Edit Neue Post Format content, layout, or scheduling. This call can publish the post and replace content. Tumblr refuses some PNG files on an edit with error 8005; give that image as a link instead.",
       "riskLevel": "destructive",
       "input": {
         "kind": "object",
@@ -1237,7 +1592,7 @@
           {
             "key": "content",
             "optional": true,
-            "type": "({ type: text, text: string, subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item, indent_level?: number, formatting?: { start: number, end: number, type: bold | italic | strikethrough | small | link | mention | color, url?: string, blog?: { name?: string, uuid?: string, url?: string }, hex?: string }[] } | { type: image, media: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string, caption?: string, colors?: Record<string, string> } | { type: link, url: string, title?: string, description?: string, author?: string, site_name?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: video, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, poster?: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string } | { type: audio, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, title?: string, artist?: string, album?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: paywall })[]"
+            "type": "({ type: text, text: string, subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item, indent_level?: number, formatting?: { start: number, end: number, type: bold | italic | strikethrough | small | link | mention | color, url?: string, blog?: { name?: string, uuid?: string, url?: string }, hex?: string }[] } | { type: image, media: ({ url: string, type?: string, width?: number, height?: number } | { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom, type?: string, width?: number, height?: number })[], alt_text?: string, caption?: string, colors?: Record<string, string> } | { type: link, url: string, title?: string, description?: string, author?: string, site_name?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: video, media?: { url: string, type?: string, width?: number, height?: number } | { file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom, type?: string, width?: number, height?: number }, url?: string, provider?: string, poster?: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string } | { type: audio, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, title?: string, artist?: string, album?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: paywall })[]"
           },
           {
             "key": "layout",
