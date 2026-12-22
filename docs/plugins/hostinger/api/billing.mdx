@@ -1,7 +1,7 @@
 ---
 title: "Hostinger API: Billing"
 sidebarTitle: "Billing"
-description: "Hostinger API reference for Billing: 10 `hostinger.api.*` operations with input and output types."
+description: "Hostinger API reference for Billing: 11 `hostinger.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -52,7 +52,7 @@ await corsair.hostinger.api.billing.claimPromotion({ promotionCode: 'example' })
 
 `billing.createPurchaseOrder`
 
-Create a purchase order for any Hostinger product.
+Buy catalog items. Hostinger automatically charges the default payment method unless you choose another. HTTP 202 means payment is processing. Check billing.listSubscriptions before ordering again.
 
 **Risk:** `destructive`
 
@@ -328,6 +328,46 @@ await corsair.hostinger.api.billing.listCatalogItems({});
 
 ---
 
+## listPaymentMethods
+
+`billing.listPaymentMethods`
+
+Find a payment method ID and check which method is the default before approving a charge.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.billing.listPaymentMethods({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  identifier?: string | null,
+  payment_method?: string | null,
+  is_default?: boolean | null,
+  is_expired?: boolean | null,
+  is_suspended?: boolean | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  suspended_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## listPromotions
 
 `billing.listPromotions`
@@ -414,7 +454,7 @@ await corsair.hostinger.api.billing.listSubscriptions({});
 
 `billing.renewSubscription`
 
-Create a renewal order for an existing Hostinger subscription.
+Renew and charge the selected or default payment method automatically. HTTP 202 means payment is processing. Check billing.listSubscriptions before retrying.
 
 **Risk:** `destructive`
 
@@ -489,7 +529,7 @@ await corsair.hostinger.api.billing.renewSubscription({
 
 `billing.upgradeSubscription`
 
-Upgrade a subscription to another plan and charge the difference.
+Upgrade a paid subscription. The default payment method is charged automatically unless another is selected. HTTP 202 means pending payment. Check billing.listSubscriptions.
 
 **Risk:** `destructive`
 

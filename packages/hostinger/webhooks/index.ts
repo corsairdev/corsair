@@ -31,6 +31,8 @@ const eventSchema = z.object({
 	id: z.string().min(1),
 	store_id: identifier,
 	schema_version: z.string().min(1),
+	occurred_at: z.string().nullish(),
+	sales_channel_id: identifier,
 	ordering_key: z.string().optional(),
 	version: z.string().optional(),
 	truncated: z.boolean().optional(),

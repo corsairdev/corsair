@@ -1,8 +1,8 @@
 # Hostinger for Corsair
 
-Manage Hostinger hosting, VPS, domains, DNS, billing, managed apps, stores and signed ecommerce events.
+Manage Hostinger hosting, VPS, domains, billing, stores and Reach contacts, segments, tags and campaigns. Mailboxes and email aliases are not supported.
 
-Generate an API token in hPanel under Account → API. Connect lists virtual machines. Use the numeric virtual machine ID for power, snapshot and firewall operations. Review any requested purchase or renewal before approval. DNS changes can disrupt website and email access. For ecommerce notifications, store the whsec_ signing secret as webhook_signature. The receiver verifies Standard Webhooks signatures with a five-minute tolerance and returns event type and ID. Deduplicate by ID.
+Generate an API token in hPanel under Account → API. Connect lists virtual machines. Use the numeric virtual machine ID for power, snapshot and firewall operations. Review charges before approval. Find cards with billing.listPaymentMethods. A 202 payment response is pending. Complete setup after payment without ordering again. Provide a password or SSH key for a VPS. Use reach.listProfiles for the profile UUID and check the audience with campaigns.get before sending. Mailboxes and email aliases are not supported. DNS changes can disrupt website and email access. For ecommerce notifications, store the whsec_ signing secret as webhook_signature. The receiver verifies Standard Webhooks signatures with a five-minute tolerance and returns event type and ID. Deduplicate by ID.
 
 Install with `pnpm add corsair @corsair-dev/hostinger zod`.
 

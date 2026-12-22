@@ -838,7 +838,7 @@ export const hostingerEndpointInputSchemas = {
 			tracking: z.array(
 				z.strictObject({
 					tracking_number: z.string(),
-					url: z.string().optional(),
+					url: z.string().nullish(),
 				}),
 			),
 			fulfillment_id: z.union([z.string(), z.number().int()]).optional(),
@@ -1750,40 +1750,7 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'hosting.getGitPublicKey': z.strictObject({ username: pathId }),
 	'hosting.generateGitKey': z.strictObject({ username: pathId }),
-	'hosting.submitBuildReport': z.strictObject({
-		body: z.strictObject({
-			schema_version: z.enum(['1']),
-			generated_at: z.string(),
-			consent: z.strictObject({
-				sent: z.boolean(),
-				note: z.string().optional(),
-			}),
-			run: z.strictObject({
-				id: z.union([z.string(), z.number().int()]),
-				kind: z.enum(['build', 'resume', 'redesign', 'iterate']),
-				skill: z.string().optional(),
-				follow_ups: z.array(z.record(z.string(), z.json())).optional(),
-			}),
-			info: z.strictObject({
-				domain: z.string(),
-				tool: z.string().nullable(),
-				outcome: z.enum(['live', 'stopped', 'failed', 'abandoned']),
-			}),
-			timing: z.strictObject({
-				started_at: z.string(),
-				ended_at: z.string(),
-				minutes_total: z.number().nullable(),
-				stages: z.array(z.record(z.string(), z.json())),
-			}),
-			tokens: z.record(z.string(), z.json()).nullable(),
-			issues: z.array(z.record(z.string(), z.json())),
-			user_feedback: z.array(z.record(z.string(), z.json())),
-			skill_gaps: z.array(z.record(z.string(), z.json())),
-			what_went_well: z.array(z.record(z.string(), z.json())),
-			logging_gaps: z.array(z.record(z.string(), z.json())).optional(),
-			previous_runs: z.array(z.record(z.string(), z.json())),
-		}),
-	}),
+
 	'hosting.getJob': z.strictObject({ job_id: pathId }),
 	'hosting.listNodeBuilds': z.strictObject({
 		username: pathId,
@@ -2159,10 +2126,7 @@ export const hostingerEndpointInputSchemas = {
 		virtualMachineId: pathId,
 		page: z.union([z.number().int(), z.string().regex(/^\d+$/)]).optional(),
 	}),
-	'managedApps.listContainers': z.strictObject({
-		virtualMachineId: pathId,
-		projectName: pathId,
-	}),
+
 	'managedApps.delete': z.strictObject({
 		virtualMachineId: pathId,
 		projectName: pathId,
@@ -2190,22 +2154,7 @@ export const hostingerEndpointInputSchemas = {
 		virtualMachineId: pathId,
 		projectName: pathId,
 	}),
-	'managedApps.runAction': z.strictObject({
-		virtualMachineId: pathId,
-		projectName: pathId,
-		applicationAction: pathId,
-		body: z
-			.strictObject({ params: z.record(z.string(), z.json()).optional() })
-			.optional(),
-	}),
-	'managedApps.saveSettings': z.strictObject({
-		virtualMachineId: pathId,
-		projectName: pathId,
-		body: z.strictObject({
-			content: z.string().optional(),
-			environment: z.string().optional(),
-		}),
-	}),
+
 	'managedApps.start': z.strictObject({
 		virtualMachineId: pathId,
 		projectName: pathId,
@@ -2233,33 +2182,12 @@ export const hostingerEndpointInputSchemas = {
 				.pipe(z.number().int().positive()),
 		]),
 	}),
-	'managedApps.getCatalogItem': z.strictObject({
-		virtualMachineId: pathId,
-		catalogApplicationId: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^\d+$/)
-				.transform(Number)
-				.pipe(z.number().int().positive()),
-		]),
-	}),
+
 	'managedApps.listCatalogItems': z.strictObject({
 		virtualMachineId: pathId,
 	}),
 	'managedApps.listDataCenters': z.strictObject({}),
-	'managedApps.renameFirewall': z.strictObject({
-		virtualMachineId: pathId,
-		firewallId: z.union([
-			z.number().int().positive(),
-			z
-				.string()
-				.regex(/^\d+$/)
-				.transform(Number)
-				.pipe(z.number().int().positive()),
-		]),
-		body: z.strictObject({ name: z.string() }),
-	}),
+
 	'managedApps.removeFirewall': z.strictObject({
 		virtualMachineId: pathId,
 		firewallId: z.union([
@@ -2408,10 +2336,7 @@ export const hostingerEndpointInputSchemas = {
 		virtualMachineId: pathId,
 	}),
 	'managedApps.listVirtualMachines': z.strictObject({}),
-	'managedApps.getMetrics': z.strictObject({
-		virtualMachineId: pathId,
-		period: z.enum(['daily', 'weekly', 'monthly', '6months']),
-	}),
+
 	'managedApps.recreateWithApp': z.strictObject({
 		virtualMachineId: pathId,
 		body: z.strictObject({
@@ -2431,7 +2356,7 @@ export const hostingerEndpointInputSchemas = {
 			]),
 		}),
 	}),
-	'managedApps.forceRestart': z.strictObject({ virtualMachineId: pathId }),
+
 	'managedApps.setUpVirtualMachine': z.strictObject({
 		virtualMachineId: pathId,
 		body: z.strictObject({
@@ -3401,6 +3326,286 @@ export const hostingerEndpointInputSchemas = {
 	}),
 	'ecommerce.exportProducts': z.strictObject({
 		store_id: pathId,
+	}),
+	'reach.listProfiles': z.strictObject({}),
+	'reach.listTemplates': z.strictObject({ profileUuid: pathId }),
+	'contacts.list': z.strictObject({
+		profileUuid: pathId,
+		subscription_status: z
+			.enum(['subscribed', 'unsubscribed', 'confirmed', 'pending'])
+			.optional(),
+		tag_uuid: z.union([z.string(), z.number().int()]).optional(),
+		search: z.string().max(255).optional(),
+		page: z.number().int().optional(),
+		per_page: z.number().int().optional(),
+	}),
+	'contacts.get': z.strictObject({ profileUuid: pathId, contactUuid: pathId }),
+	'contacts.create': z.strictObject({
+		profileUuid: pathId,
+		body: z.strictObject({
+			email: z.string(),
+			name: z.string().nullable().optional(),
+			surname: z.string().nullable().optional(),
+			phone: z.string().max(20).nullable().optional(),
+			note: z.string().max(75).nullable().optional(),
+			tag_uuids: z.array(z.string()).optional(),
+			fields: z
+				.array(
+					z.strictObject({
+						uuid: z.union([z.string(), z.number().int()]),
+						value: z.string().nullable().optional(),
+						selected_option_uuids: z.array(z.string()).optional(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'contacts.createBulk': z.strictObject({
+		profileUuid: pathId,
+		body: z.strictObject({
+			contacts: z
+				.array(
+					z.strictObject({
+						email: z.string(),
+						name: z.string().nullable().optional(),
+						surname: z.string().nullable().optional(),
+						phone: z.string().max(20).nullable().optional(),
+						fields: z
+							.array(
+								z.strictObject({
+									uuid: z.union([z.string(), z.number().int()]),
+									value: z.string().nullable().optional(),
+									selected_option_uuids: z.array(z.string()).optional(),
+								}),
+							)
+							.optional(),
+					}),
+				)
+				.max(1000),
+			tag_uuids: z.array(z.string()).optional(),
+			note: z.string().max(75).nullable().optional(),
+		}),
+	}),
+	'contacts.update': z.strictObject({
+		profileUuid: pathId,
+		contactUuid: pathId,
+		body: z.strictObject({
+			email: z.string().nullable().optional(),
+			name: z.string().nullable().optional(),
+			surname: z.string().nullable().optional(),
+			phone: z.string().max(20).nullable().optional(),
+			subscription_status: z
+				.enum(['subscribed', 'unsubscribed', 'confirmed', 'pending'])
+				.nullable()
+				.optional(),
+			note: z.string().max(75).nullable().optional(),
+			fields: z
+				.array(
+					z.strictObject({
+						uuid: z.union([z.string(), z.number().int()]),
+						value: z.string().nullable().optional(),
+						selected_option_uuids: z.array(z.string()).optional(),
+					}),
+				)
+				.optional(),
+		}),
+	}),
+	'contacts.delete': z.strictObject({
+		profileUuid: pathId,
+		contactUuid: pathId,
+	}),
+	'contacts.listFields': z.strictObject({ profileUuid: pathId }),
+	'segments.list': z.strictObject({
+		profileUuid: pathId,
+		count_type: z.enum(['all', 'subscribed']).optional(),
+		page: z.number().int().optional(),
+		per_page: z.number().int().optional(),
+	}),
+	'segments.get': z.strictObject({ profileUuid: pathId, segmentUuid: pathId }),
+	'segments.create': z.strictObject({
+		profileUuid: pathId,
+		body: z.strictObject({
+			name: z.string().max(255),
+			conditions: z
+				.array(
+					z.strictObject({
+						attribute: z.string(),
+						operator: z.enum([
+							'equals',
+							'not_equals',
+							'contains',
+							'not_contains',
+							'gte',
+							'lte',
+							'exists',
+							'within_last_days',
+							'not_within_last_days',
+							'older_than_days',
+							'processed',
+							'not_processed',
+							'delivered',
+							'not_delivered',
+							'dropped',
+							'not_dropped',
+							'bounced',
+							'not_bounced',
+							'soft_bounced',
+							'not_soft_bounced',
+							'opened',
+							'not_opened',
+							'clicked',
+							'not_clicked',
+							'unsubscribed',
+							'not_unsubscribed',
+						]),
+						value: z.string(),
+					}),
+				)
+				.max(5),
+			logic: z.enum(['AND', 'OR']),
+		}),
+	}),
+	'segments.update': z.strictObject({
+		profileUuid: pathId,
+		segmentUuid: pathId,
+		body: z.strictObject({
+			name: z.string().max(255),
+			conditions: z
+				.array(
+					z.strictObject({
+						attribute: z.string(),
+						operator: z.enum([
+							'equals',
+							'not_equals',
+							'contains',
+							'not_contains',
+							'gte',
+							'lte',
+							'exists',
+							'within_last_days',
+							'not_within_last_days',
+							'older_than_days',
+							'processed',
+							'not_processed',
+							'delivered',
+							'not_delivered',
+							'dropped',
+							'not_dropped',
+							'bounced',
+							'not_bounced',
+							'soft_bounced',
+							'not_soft_bounced',
+							'opened',
+							'not_opened',
+							'clicked',
+							'not_clicked',
+							'unsubscribed',
+							'not_unsubscribed',
+						]),
+						value: z.string(),
+					}),
+				)
+				.max(5)
+				.optional(),
+			logic: z.enum(['AND', 'OR']).optional(),
+		}),
+	}),
+	'segments.delete': z.strictObject({
+		profileUuid: pathId,
+		segmentUuid: pathId,
+	}),
+	'segments.listContacts': z.strictObject({
+		profileUuid: pathId,
+		segmentUuid: pathId,
+		page: z.number().int().optional(),
+		per_page: z.number().int().optional(),
+	}),
+	'segments.count': z.strictObject({
+		profileUuid: pathId,
+		segmentUuid: pathId,
+	}),
+	'segments.listAttributes': z.strictObject({ profileUuid: pathId }),
+	'tags.list': z.strictObject({ profileUuid: pathId }),
+	'tags.create': z.strictObject({
+		profileUuid: pathId,
+		body: z.strictObject({ names: z.array(z.string().max(255)).max(100) }),
+	}),
+	'tags.update': z.strictObject({
+		profileUuid: pathId,
+		tagUuid: pathId,
+		body: z.strictObject({ value: z.string().max(255) }),
+	}),
+	'tags.delete': z.strictObject({ profileUuid: pathId, tagUuid: pathId }),
+	'tags.assign': z.strictObject({
+		profileUuid: pathId,
+		tagUuid: pathId,
+		contactUuid: pathId,
+	}),
+	'tags.remove': z.strictObject({
+		profileUuid: pathId,
+		tagUuid: pathId,
+		contactUuid: pathId,
+	}),
+	'campaigns.list': z.strictObject({
+		profileUuid: pathId,
+		status: z
+			.enum(['draft', 'scheduled', 'sending', 'publish', 'failed'])
+			.optional(),
+		type: z.enum(['campaign', 'automation', 'double_opt_in']).optional(),
+		sort_direction: z.enum(['asc', 'desc']).optional(),
+		page: z.number().int().optional(),
+		per_page: z.number().int().optional(),
+	}),
+	'campaigns.get': z.strictObject({
+		profileUuid: pathId,
+		campaignUuid: pathId,
+	}),
+	'campaigns.create': z.strictObject({
+		profileUuid: pathId,
+		body: z.strictObject({
+			sender_name: z.string().max(50),
+			sender_email: z.string(),
+			title: z.string().optional(),
+			subject: z.string().optional(),
+			template_uuid: z.union([z.string(), z.number().int()]).optional(),
+			metadata: z
+				.strictObject({
+					preheader: z.string().max(255).optional(),
+					source: z.string().max(255).optional(),
+				})
+				.nullable()
+				.optional(),
+		}),
+	}),
+	'campaigns.update': z.strictObject({
+		profileUuid: pathId,
+		campaignUuid: pathId,
+		body: z.strictObject({
+			title: z.string().max(255).optional(),
+			subject: z.string().max(255).optional(),
+			sender_name: z.string().max(50).optional(),
+			sender_email: z.string().optional(),
+			template_uuid: z.union([z.string(), z.number().int()]).optional(),
+			all_contacts: z.boolean().optional(),
+			segment_uuids: z.array(z.string()).optional(),
+			excluded_segment_uuids: z.array(z.string()).optional(),
+			metadata: z
+				.strictObject({
+					preheader: z.string().max(255).optional(),
+					source: z.string().max(255).optional(),
+				})
+				.nullable()
+				.optional(),
+		}),
+	}),
+	'campaigns.send': z.strictObject({
+		profileUuid: pathId,
+		campaignUuid: pathId,
+	}),
+	'billing.listPaymentMethods': z.strictObject({}),
+	'vps.setRootPassword': z.strictObject({
+		virtualMachineId: pathId,
+		body: z.strictObject({ password: z.string().min(12).max(50) }),
 	}),
 };
 export const hostingerEndpointOutputSchemas = {
@@ -5284,11 +5489,7 @@ export const hostingerEndpointOutputSchemas = {
 	'hosting.generateGitKey': z.looseObject({
 		public_key: z.string().nullable(),
 	}),
-	'hosting.submitBuildReport': z.looseObject({
-		id: z.union([z.string(), z.number()]),
-		run_id: z.union([z.string(), z.number()]).nullish(),
-		created_at: z.string().nullish(),
-	}),
+
 	'hosting.getJob': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
 		operation_name: z.string().nullish(),
@@ -5698,14 +5899,7 @@ export const hostingerEndpointOutputSchemas = {
 			(value) => Array.isArray(value) || hasCollection(value, 'data'),
 			'Expected data collection',
 		),
-	'managedApps.listContainers': z.array(
-		z.looseObject({
-			service: z.string().nullish(),
-			state: z.string().nullish(),
-			health: z.string().nullish(),
-			is_main: z.boolean().nullish(),
-		}),
-	),
+
 	'managedApps.delete': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
@@ -5747,16 +5941,7 @@ export const hostingerEndpointOutputSchemas = {
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
-	'managedApps.runAction': z
-		.record(z.string(), z.json())
-		.refine(hasResult, 'Missing response fields'),
-	'managedApps.saveSettings': z.looseObject({
-		id: z.union([z.string(), z.number()]),
-		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
-		action: z.string().nullish(),
-		state: z.string().nullish(),
-		created_at: z.string().nullish(),
-	}),
+
 	'managedApps.start': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
@@ -5795,27 +5980,7 @@ export const hostingerEndpointOutputSchemas = {
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
-	'managedApps.getCatalogItem': z.looseObject({
-		id: z.union([z.string(), z.number()]),
-		name: z.string().nullish(),
-		slug: z.string().nullish(),
-		category: z.string().nullish(),
-		family: z.string().nullish(),
-		channels: z.array(z.looseObject({})).nullish(),
-		login_username: z.string().nullish(),
-		version: z.string().nullish(),
-		documentation_url: z.string().nullish(),
-		kb_url: z.string().nullish(),
-		is_recommended: z.boolean().nullish(),
-		variables: z
-			.array(
-				z.looseObject({
-					name: z.string().nullish(),
-					type: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
+
 	'managedApps.listCatalogItems': z.array(
 		z.looseObject({
 			id: z.union([z.string(), z.number()]).nullish(),
@@ -5841,23 +6006,7 @@ export const hostingerEndpointOutputSchemas = {
 			continent: z.string().nullish(),
 		}),
 	),
-	'managedApps.renameFirewall': z.looseObject({
-		id: z.union([z.string(), z.number()]),
-		name: z.string().nullish(),
-		is_enabled: z.boolean().nullish(),
-		is_synced: z.boolean().nullish(),
-		rules_count: numeric.nullish(),
-		rules: z
-			.array(
-				z.looseObject({
-					id: z.union([z.string(), z.number()]).nullish(),
-					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		created_at: z.string().nullish(),
-		updated_at: z.string().nullish(),
-	}),
+
 	'managedApps.removeFirewall': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
@@ -6037,11 +6186,7 @@ export const hostingerEndpointOutputSchemas = {
 			created_at: z.string().nullish(),
 		}),
 	),
-	'managedApps.getMetrics': z.looseObject({
-		period: z.string(),
-		resolution: z.string().nullish(),
-		points: z.array(z.looseObject({})).nullish(),
-	}),
+
 	'managedApps.recreateWithApp': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
@@ -6056,13 +6201,7 @@ export const hostingerEndpointOutputSchemas = {
 		state: z.string().nullish(),
 		created_at: z.string().nullish(),
 	}),
-	'managedApps.forceRestart': z.looseObject({
-		id: z.union([z.string(), z.number()]),
-		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
-		action: z.string().nullish(),
-		state: z.string().nullish(),
-		created_at: z.string().nullish(),
-	}),
+
 	'managedApps.setUpVirtualMachine': z.looseObject({
 		id: z.union([z.string(), z.number()]),
 		virtual_machine_id: z.union([z.string(), z.number()]).nullish(),
@@ -6774,4 +6913,335 @@ export const hostingerEndpointOutputSchemas = {
 	'hosting.uploadFile': z.object({ path: z.string(), byteLength: z.number() }),
 	'ecommerce.uploadProductImage': z.object({ object_name: z.string() }),
 	'ecommerce.exportProducts': FileOutputSchema,
+	'reach.listProfiles': z.array(
+		z.looseObject({
+			limits: z
+				.looseObject({
+					ai_messages_limit: numeric.nullish(),
+					subscribers_limit: numeric.nullish(),
+					emails_monthly_limit: numeric.nullish(),
+					ai_messages_additional: numeric.nullish(),
+					profiles_limit: numeric.nullish(),
+				})
+				.nullish(),
+			is_trial: z.boolean().nullish(),
+			expires_at: z.string().nullish(),
+			resource_id: z.union([z.string(), z.number().int()]).nullish(),
+			status: z.string().nullish(),
+			profiles: z
+				.array(
+					z.looseObject({
+						uuid: z.json().nullish(),
+						name: z.json().nullish(),
+						domain: z.json().nullish(),
+						created_at: z.json().nullish(),
+						updated_at: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+		}),
+	),
+	'reach.listTemplates': z.array(
+		z.looseObject({
+			uuid: z.union([z.string(), z.number().int()]).nullish(),
+			title: z.string().nullish(),
+			created_at: z.string().nullish(),
+			updated_at: z.string().nullish(),
+		}),
+	),
+	'contacts.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				uuid: z.union([z.string(), z.number().int()]).nullish(),
+				name: z.string().nullish(),
+				surname: z.string().nullish(),
+				email: z.string().nullish(),
+				phone: z.string().nullish(),
+				subscription_status: z.string().nullish(),
+				subscribed_at: z.string().nullish(),
+				unsubscribed_at: z.string().nullish(),
+				source: z.string().nullish(),
+				note: z.string().nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				current_page: numeric.nullish(),
+				per_page: numeric.nullish(),
+				total: numeric.nullish(),
+			})
+			.nullish(),
+	}),
+	'contacts.get': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		email: z.string().nullish(),
+		name: z.string().nullish(),
+		surname: z.string().nullish(),
+		phone: z.string().nullish(),
+		subscription_status: z.string().nullish(),
+		subscribed_at: z.string().nullish(),
+		unsubscribed_at: z.string().nullish(),
+		created_at: z.string().nullish(),
+		domain: z.string().nullish(),
+		source: z.string().nullish(),
+		note: z.string().nullish(),
+		tags: z
+			.array(
+				z.looseObject({
+					uuid: z.union([z.string(), z.number().int()]).nullish(),
+					type: z.string().nullish(),
+					value: z.string().nullish(),
+					created_at: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		fields: z
+			.array(
+				z.looseObject({
+					uuid: z.union([z.string(), z.number().int()]).nullish(),
+					type: z.string().nullish(),
+					label: z.string().nullish(),
+					slug: z.string().nullish(),
+					value: z.string().nullish(),
+					selected_option_uuids: z.array(z.json()).nullish(),
+					options: z.array(z.json()).nullish(),
+				}),
+			)
+			.nullish(),
+	}),
+	'contacts.create': z.looseObject({ message: z.string() }),
+	'contacts.createBulk': z.looseObject({ message: z.string() }),
+	'contacts.update': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		name: z.string().nullish(),
+		surname: z.string().nullish(),
+		email: z.string().nullish(),
+		phone: z.string().nullish(),
+		subscription_status: z.string().nullish(),
+		subscribed_at: z.string().nullish(),
+		unsubscribed_at: z.string().nullish(),
+	}),
+	'contacts.delete': z.looseObject({ message: z.string() }),
+	'contacts.listFields': z.array(
+		z.looseObject({
+			uuid: z.union([z.string(), z.number().int()]).nullish(),
+			type: z.string().nullish(),
+			label: z.string().nullish(),
+			slug: z.string().nullish(),
+			options: z
+				.array(
+					z.looseObject({
+						uuid: z.json().nullish(),
+						label: z.json().nullish(),
+						sort_order: z.json().nullish(),
+					}),
+				)
+				.nullish(),
+			created_at: z.string().nullish(),
+		}),
+	),
+	'segments.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				uuid: z.union([z.string(), z.number().int()]).nullish(),
+				name: z.string().nullish(),
+				contacts_count: numeric.nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				current_page: numeric.nullish(),
+				per_page: numeric.nullish(),
+				total: numeric.nullish(),
+			})
+			.nullish(),
+	}),
+	'segments.get': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		name: z.string().nullish(),
+		query: z.array(z.json()).nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+	'segments.create': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		name: z.string().nullish(),
+		query: z.array(z.json()).nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+	'segments.update': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		name: z.string().nullish(),
+		query: z.array(z.json()).nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+	'segments.delete': z.looseObject({ message: z.string() }),
+	'segments.listContacts': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				uuid: z.union([z.string(), z.number().int()]).nullish(),
+				name: z.string().nullish(),
+				surname: z.string().nullish(),
+				email: z.string().nullish(),
+				subscription_status: z.string().nullish(),
+				subscribed_at: z.string().nullish(),
+				source: z.string().nullish(),
+				note: z.string().nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				current_page: numeric.nullish(),
+				per_page: numeric.nullish(),
+				total: numeric.nullish(),
+			})
+			.nullish(),
+	}),
+	'segments.count': z.looseObject({ count: numeric }),
+	'segments.listAttributes': z.looseObject({
+		attributes: z.record(z.string(), z.json()),
+		logic_operators: z.record(z.string(), z.json()).nullish(),
+	}),
+	'tags.list': z.array(
+		z.looseObject({
+			uuid: z.union([z.string(), z.number().int()]).nullish(),
+			type: z.string().nullish(),
+			value: z.string().nullish(),
+			created_at: z.string().nullish(),
+		}),
+	),
+	'tags.create': z.array(
+		z.looseObject({
+			uuid: z.union([z.string(), z.number().int()]).nullish(),
+			type: z.string().nullish(),
+			value: z.string().nullish(),
+			created_at: z.string().nullish(),
+		}),
+	),
+	'tags.update': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		type: z.string().nullish(),
+		value: z.string().nullish(),
+		created_at: z.string().nullish(),
+	}),
+	'tags.delete': z.looseObject({ message: z.string() }),
+	'tags.assign': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		type: z.string().nullish(),
+		value: z.string().nullish(),
+		created_at: z.string().nullish(),
+	}),
+	'tags.remove': z.looseObject({ message: z.string() }),
+	'campaigns.list': z.looseObject({
+		data: z.array(
+			z.looseObject({
+				uuid: z.union([z.string(), z.number().int()]).nullish(),
+				title: z.string().nullish(),
+				subject: z.string().nullish(),
+				sender_name: z.string().nullish(),
+				sender_email: z.string().nullish(),
+				template_uuid: z.union([z.string(), z.number().int()]).nullish(),
+				status: z.string().nullish(),
+				type: z.string().nullish(),
+				created_at: z.string().nullish(),
+				updated_at: z.string().nullish(),
+				sent_at: z.string().nullish(),
+				scheduled_at: z.string().nullish(),
+				statistics: z
+					.looseObject({
+						total_sent: z.json().nullish(),
+						open_rate: z.json().nullish(),
+						click_rate: z.json().nullish(),
+						click_to_open_rate: z.json().nullish(),
+					})
+					.nullish(),
+			}),
+		),
+		meta: z
+			.looseObject({
+				current_page: numeric.nullish(),
+				per_page: numeric.nullish(),
+				total: numeric.nullish(),
+			})
+			.nullish(),
+	}),
+	'campaigns.get': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		title: z.string().nullish(),
+		subject: z.string().nullish(),
+		sender_name: z.string().nullish(),
+		sender_email: z.string().nullish(),
+		template_uuid: z.union([z.string(), z.number().int()]).nullish(),
+		status: z.string().nullish(),
+		type: z.string().nullish(),
+		failure_reason: z.string().nullish(),
+		is_smart_send: z.boolean().nullish(),
+		is_all_contacts: z.boolean().nullish(),
+		delivery: z
+			.looseObject({
+				total_sent: numeric.nullish(),
+				estimated_total_recipients: numeric.nullish(),
+				subscribers_count: numeric.nullish(),
+			})
+			.nullish(),
+		segment_uuids: z.array(z.string()).nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		sent_at: z.string().nullish(),
+		scheduled_at: z.string().nullish(),
+	}),
+	'campaigns.create': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		title: z.string().nullish(),
+		subject: z.string().nullish(),
+		sender_name: z.string().nullish(),
+		sender_email: z.string().nullish(),
+		template_uuid: z.union([z.string(), z.number().int()]).nullish(),
+		status: z.string().nullish(),
+		type: z.string().nullish(),
+		is_all_contacts: z.boolean().nullish(),
+		metadata: z.record(z.string(), z.json()).nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+	'campaigns.update': z.looseObject({
+		uuid: z.union([z.string(), z.number().int()]),
+		title: z.string().nullish(),
+		subject: z.string().nullish(),
+		sender_name: z.string().nullish(),
+		sender_email: z.string().nullish(),
+		template_uuid: z.union([z.string(), z.number().int()]).nullish(),
+		status: z.string().nullish(),
+		type: z.string().nullish(),
+		is_all_contacts: z.boolean().nullish(),
+		metadata: z.record(z.string(), z.json()).nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+	'campaigns.send': z.looseObject({ message: z.string() }),
+	'billing.listPaymentMethods': z.array(
+		z.looseObject({
+			id: z.union([z.string(), z.number().int()]).nullish(),
+			name: z.string().nullish(),
+			identifier: z.string().nullish(),
+			payment_method: z.string().nullish(),
+			is_default: z.boolean().nullish(),
+			is_expired: z.boolean().nullish(),
+			is_suspended: z.boolean().nullish(),
+			created_at: z.string().nullish(),
+			expires_at: z.string().nullish(),
+			suspended_at: z.string().nullish(),
+		}),
+	),
+	'vps.setRootPassword': z.looseObject({
+		id: z.union([z.string(), z.number().int()]),
+		name: z.string().nullish(),
+		state: z.string().nullish(),
+		created_at: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
 };

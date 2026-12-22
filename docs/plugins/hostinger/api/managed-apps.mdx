@@ -1,7 +1,7 @@
 ---
 title: "Hostinger API: Managed Apps"
 sidebarTitle: "Managed Apps"
-description: "Hostinger API reference for Managed Apps: 40 `hostinger.api.*` operations with input and output types."
+description: "Hostinger API reference for Managed Apps: 33 `hostinger.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every
 
 `managedApps.activateFirewall`
 
-Activate a firewall of a Managed apps virtual machine and apply its rules.
+Activate firewall on virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -181,7 +181,7 @@ await corsair.hostinger.api.managedApps.createFirewall({
 
 `managedApps.deactivateFirewall`
 
-Deactivate a firewall of a Managed apps virtual machine, keeping its rules.
+Deactivate firewall on virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -216,7 +216,7 @@ await corsair.hostinger.api.managedApps.deactivateFirewall({ virtualMachineId: '
 
 `managedApps.delete`
 
-Remove an installed app from its virtual machine with its containers, data volumes and project files, the .env included.
+Delete application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -251,7 +251,7 @@ await corsair.hostinger.api.managedApps.delete({ virtualMachineId: '01234567-89a
 
 `managedApps.deleteSnapshot`
 
-Delete the snapshot of a Managed apps virtual machine.
+Delete virtual machine snapshot. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -285,7 +285,7 @@ await corsair.hostinger.api.managedApps.deleteSnapshot({ virtualMachineId: '0123
 
 `managedApps.deploy`
 
-Deploy a catalog app on a Managed apps virtual machine that has no app, or redeploy the installed app with a new .env.
+Deploy application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -403,40 +403,6 @@ await corsair.hostinger.api.managedApps.editFirewallRule({
 
 ---
 
-## forceRestart
-
-`managedApps.forceRestart`
-
-Restart a Managed apps virtual machine.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.managedApps.forceRestart({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `string \| number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| number` | Yes | — |
-| `virtual_machine_id` | `string \| number \| null` | No | — |
-| `action` | `string \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-
-
-
----
-
 ## getAction
 
 `managedApps.getAction`
@@ -467,68 +433,6 @@ await corsair.hostinger.api.managedApps.getAction({ virtualMachineId: '01234567-
 | `action` | `string \| null` | No | — |
 | `state` | `string \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
-
-
-
----
-
-## getCatalogItem
-
-`managedApps.getCatalogItem`
-
-Retrieve a catalog app with the variables its .env takes.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.managedApps.getCatalogItem({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', catalogApplicationId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `string \| number` | Yes | — |
-| `catalogApplicationId` | `number \| string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| number` | Yes | — |
-| `name` | `string \| null` | No | — |
-| `slug` | `string \| null` | No | — |
-| `category` | `string \| null` | No | — |
-| `family` | `string \| null` | No | — |
-| `channels` | `object[] \| null` | No | — |
-| `login_username` | `string \| null` | No | — |
-| `version` | `string \| null` | No | — |
-| `documentation_url` | `string \| null` | No | — |
-| `kb_url` | `string \| null` | No | — |
-| `is_recommended` | `boolean \| null` | No | — |
-| `variables` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="channels full type">
-
-```text
-{
-}[] | null
-```
-</Accordion>
-
-<Accordion title="variables full type">
-
-```text
-{
-  name?: string | null,
-  type?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -568,49 +472,6 @@ await corsair.hostinger.api.managedApps.getLogs({ virtualMachineId: '01234567-89
 ```
 </Accordion>
 </AccordionGroup>
-
-
----
-
-## getMetrics
-
-`managedApps.getMetrics`
-
-Retrieve CPU, memory, disk and network usage of a Managed apps virtual machine over a trailing period.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.managedApps.getMetrics({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', period: 'daily' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `string \| number` | Yes | — |
-| `period` | `daily \| weekly \| monthly \| 6months` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `period` | `string` | Yes | — |
-| `resolution` | `string \| null` | No | — |
-| `points` | `object[] \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="points full type">
-
-```text
-{
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
 
 
 ---
@@ -908,46 +769,6 @@ await corsair.hostinger.api.managedApps.listCatalogItems({ virtualMachineId: '01
 
 ---
 
-## listContainers
-
-`managedApps.listContainers`
-
-Read the state of every container of an installed app, such as `redis` restarting or the app `unhealthy`.
-
-**Risk:** `read`
-
-```ts
-await corsair.hostinger.api.managedApps.listContainers({ virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef', projectName: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `string \| number` | Yes | — |
-| `projectName` | `string \| number` | Yes | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  service?: string | null,
-  state?: string | null,
-  health?: string | null,
-  is_main?: boolean | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
 ## listDataCenters
 
 `managedApps.listDataCenters`
@@ -1074,7 +895,7 @@ await corsair.hostinger.api.managedApps.listVirtualMachines({});
 
 `managedApps.moveToDataCenter`
 
-Moves the virtual machine to another data center, for when it was set up in the wrong one.
+Move the virtual machine to another data center. This erases its disk. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1123,7 +944,7 @@ await corsair.hostinger.api.managedApps.moveToDataCenter({
 
 `managedApps.powerOn`
 
-Start a stopped Managed apps virtual machine.
+Power on virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1157,7 +978,7 @@ await corsair.hostinger.api.managedApps.powerOn({ virtualMachineId: '01234567-89
 
 `managedApps.recreateWithApp`
 
-Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the catalog app and the app is deployed.
+Reinstall the virtual machine with an application and erase existing disk data. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1207,7 +1028,7 @@ await corsair.hostinger.api.managedApps.recreateWithApp({
 
 `managedApps.removeFirewall`
 
-Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls left.
+Remove firewall. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1289,77 +1110,11 @@ await corsair.hostinger.api.managedApps.removeFirewallRule({ virtualMachineId: '
 
 ---
 
-## renameFirewall
-
-`managedApps.renameFirewall`
-
-Rename a firewall of a Managed apps virtual machine.
-
-**Risk:** `write`
-
-```ts
-await corsair.hostinger.api.managedApps.renameFirewall({
-	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
-	firewallId: 1,
-	body: { name: 'example' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `string \| number` | Yes | — |
-| `firewallId` | `number \| string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  name: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| number` | Yes | — |
-| `name` | `string \| null` | No | — |
-| `is_enabled` | `boolean \| null` | No | — |
-| `is_synced` | `boolean \| null` | No | — |
-| `rules_count` | `number \| string \| null` | No | — |
-| `rules` | `object[] \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="rules full type">
-
-```text
-{
-  id?: string | number | null,
-  created_at?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ## restart
 
 `managedApps.restart`
 
-Restart an installed app's containers on its virtual machine.
+Restart application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1394,7 +1149,7 @@ await corsair.hostinger.api.managedApps.restart({ virtualMachineId: '01234567-89
 
 `managedApps.restoreBackup`
 
-Restore the disk of a Managed apps virtual machine to a backup.
+Replace the virtual machine contents with a backup. Current data will be lost. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1429,7 +1184,7 @@ await corsair.hostinger.api.managedApps.restoreBackup({ virtualMachineId: '01234
 
 `managedApps.restoreSnapshot`
 
-Restore the disk of a Managed apps virtual machine to its snapshot.
+Overwrite the virtual machine disk with the saved snapshot. Newer data will be lost. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1459,107 +1214,11 @@ await corsair.hostinger.api.managedApps.restoreSnapshot({ virtualMachineId: '012
 
 ---
 
-## runAction
-
-`managedApps.runAction`
-
-Run one action inside an installed app and get the app's answer, within about 45 seconds.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.managedApps.runAction({
-	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
-	projectName: 'example',
-	applicationAction: 'example',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `string \| number` | Yes | — |
-| `projectName` | `string \| number` | Yes | — |
-| `applicationAction` | `string \| number` | Yes | — |
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  params?: Record<string, JsonValue>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `Record<string, JsonValue>`
-
-
----
-
-## saveSettings
-
-`managedApps.saveSettings`
-
-Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.managedApps.saveSettings({
-	virtualMachineId: '01234567-89ab-4cde-8123-456789abcdef',
-	projectName: 'example',
-	body: {},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `virtualMachineId` | `string \| number` | Yes | — |
-| `projectName` | `string \| number` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  content?: string,
-  environment?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| number` | Yes | — |
-| `virtual_machine_id` | `string \| number \| null` | No | — |
-| `action` | `string \| null` | No | — |
-| `state` | `string \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-
-
-
----
-
 ## setUpVirtualMachine
 
 `managedApps.setUpVirtualMachine`
 
-Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center.
+Setup virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1610,7 +1269,7 @@ await corsair.hostinger.api.managedApps.setUpVirtualMachine({
 
 `managedApps.start`
 
-Start an installed app's stopped containers on its virtual machine.
+Start application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1645,7 +1304,7 @@ await corsair.hostinger.api.managedApps.start({ virtualMachineId: '01234567-89ab
 
 `managedApps.stop`
 
-Stop an installed app's containers on its virtual machine.
+Stop application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1680,7 +1339,7 @@ await corsair.hostinger.api.managedApps.stop({ virtualMachineId: '01234567-89ab-
 
 `managedApps.syncFirewalls`
 
-Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a firewall not synced.
+Sync firewalls. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1714,7 +1373,7 @@ await corsair.hostinger.api.managedApps.syncFirewalls({ virtualMachineId: '01234
 
 `managedApps.takeSnapshot`
 
-Take a snapshot of the disk of a Managed apps virtual machine, to restore it to this point later.
+Replace the existing snapshot. The previous snapshot will be lost. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 
@@ -1748,7 +1407,7 @@ await corsair.hostinger.api.managedApps.takeSnapshot({ virtualMachineId: '012345
 
 `managedApps.update`
 
-Pull the latest images of an installed app and recreate its containers.
+Update application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.
 
 **Risk:** `destructive`
 

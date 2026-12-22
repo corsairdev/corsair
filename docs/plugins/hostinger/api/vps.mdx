@@ -1,7 +1,7 @@
 ---
 title: "Hostinger API: Vps"
 sidebarTitle: "Vps"
-description: "Hostinger API reference for Vps: 43 `hostinger.api.*` operations with input and output types."
+description: "Hostinger API reference for Vps: 44 `hostinger.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -216,7 +216,7 @@ await corsair.hostinger.api.vps.createPtrRecord({
 
 `vps.createSnapshot`
 
-Create a snapshot of a specified virtual machine.
+Overwrite the existing VPS snapshot. The previous snapshot cannot be recovered.
 
 **Risk:** `destructive`
 
@@ -1132,7 +1132,7 @@ await corsair.hostinger.api.vps.listTemplates({});
 
 `vps.purchase`
 
-Purchase and setup a new virtual machine.
+Buy a VPS and automatically charge the selected or default payment method. Supply a password or SSH key because generated passwords are not shown. HTTP 202 means payment is pending and setup has not started. After payment use vps.list and vps.setUp.
 
 **Risk:** `destructive`
 
@@ -1239,7 +1239,7 @@ await corsair.hostinger.api.vps.purchase({
 
 `vps.recreate`
 
-Recreate a virtual machine from scratch.
+Erase the VPS disk and all snapshots, then reinstall the operating system.
 
 **Risk:** `destructive`
 
@@ -1322,7 +1322,7 @@ await corsair.hostinger.api.vps.removeCpuLimit({ virtualMachineId: 1 });
 
 `vps.replaceFirewallRules`
 
-Replaces all firewall rules within a specified firewall group with the provided set of rules in a single atomic operation, instead of creating or deleting rules one by one.
+Replace the entire firewall rule list. Include all rules to keep.
 
 **Risk:** `destructive`
 
@@ -1464,7 +1464,7 @@ await corsair.hostinger.api.vps.restart({ virtualMachineId: 1 });
 
 `vps.restoreBackup`
 
-Restore a backup for a specified virtual machine.
+Replace all VPS data with the backup. Current data will be lost.
 
 **Risk:** `destructive`
 
@@ -1499,7 +1499,7 @@ await corsair.hostinger.api.vps.restoreBackup({ virtualMachineId: 1, backupId: 1
 
 `vps.restoreSnapshot`
 
-Restore a specified virtual machine to a previous state using a snapshot.
+Overwrite the VPS disk with the snapshot. All later changes will be lost.
 
 **Risk:** `destructive`
 
@@ -1582,7 +1582,7 @@ await corsair.hostinger.api.vps.setHostname({
 
 `vps.setNameservers`
 
-Set nameservers for a specified virtual machine.
+Replace the complete nameserver list for the VPS.
 
 **Risk:** `destructive`
 
@@ -1629,11 +1629,60 @@ await corsair.hostinger.api.vps.setNameservers({
 
 ---
 
+## setRootPassword
+
+`vps.setRootPassword`
+
+Replace the VPS root password. Use 12 to 50 characters including upper and lower case, a digit and a supported symbol. Check vps.getAction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.vps.setRootPassword({
+	virtualMachineId: 1,
+	body: { password: 'ExampleOnly-871' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtualMachineId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  password: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
 ## setUp
 
 `vps.setUp`
 
-Setup newly purchased virtual machine with `initial` state.
+Set up the purchased VPS. Provide a password or SSH key. An automatically generated password is not shown.
 
 **Risk:** `destructive`
 

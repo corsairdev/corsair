@@ -717,3 +717,31 @@ it.each([
 		);
 	},
 );
+
+it('allows a missing tracking URL and keeps the null in the replacement list', async () => {
+	const ex = cases.find((x) => x.id === 'ecommerce.updateOrderTracking')!;
+	const tracking = [{ tracking_number: 'TRACK', url: null }];
+	mock.mockResolvedValueOnce(Response.json(ex.response));
+	await call(ex.id, { ...ex.args, body: { tracking } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		tracking,
+	});
+});
+it('does not disguise a transfer error as invalid JSON', async () => {
+	const ex = cases.find((x) => x.id === 'ecommerce.exportProducts')!;
+	const failed = jest
+		.spyOn(transfers, 'download')
+		.mockRejectedValue(new Error(key));
+	try {
+		mock.mockResolvedValueOnce(
+			Response.json({ download_url: 'https://example.org/a.csv' }),
+		);
+		await expect(call(ex.id, ex.args)).rejects.toThrow('file transfer failed');
+	} finally {
+		failed.mockRestore();
+	}
+});
+it('requires approval to send a campaign and allows drafting without sending', () => {
+	expect(endpointMeta['campaigns.create'].riskLevel).toBe('write');
+	expect(endpointMeta['campaigns.send'].riskLevel).toBe('destructive');
+});

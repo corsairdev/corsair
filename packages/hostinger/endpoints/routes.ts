@@ -10,7 +10,8 @@ export const routes = {
 	'billing.createPurchaseOrder': {
 		method: 'POST',
 		path: '/api/billing/v1/orders',
-		description: 'Create a purchase order for any Hostinger product.',
+		description:
+			'Buy catalog items. Hostinger automatically charges the default payment method unless you choose another. HTTP 202 means payment is processing. Check billing.listSubscriptions before ordering again.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -56,7 +57,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/billing/v1/subscriptions/{subscriptionId}/renew',
 		description:
-			'Create a renewal order for an existing Hostinger subscription.',
+			'Renew and charge the selected or default payment method automatically. HTTP 202 means payment is processing. Check billing.listSubscriptions before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -72,7 +73,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/billing/v1/subscriptions/{subscriptionId}/upgrade',
 		description:
-			'Upgrade a subscription to another plan and charge the difference.',
+			'Upgrade a paid subscription. The default payment method is charged automatically unless another is selected. HTTP 202 means pending payment. Check billing.listSubscriptions.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -102,7 +103,8 @@ export const routes = {
 	'dns.restoreSnapshot': {
 		method: 'POST',
 		path: '/api/dns/v1/snapshots/{domain}/{snapshotId}/restore',
-		description: 'Restore DNS zone to the selected snapshot.',
+		description:
+			'Overwrite the current DNS zone with the selected snapshot. Newer records will be lost.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -116,7 +118,8 @@ export const routes = {
 	'dns.deleteRecords': {
 		method: 'DELETE',
 		path: '/api/dns/v1/zones/{domain}',
-		description: 'Delete DNS records for the selected domain.',
+		description:
+			'Delete matching records. Without content this removes every record of that name and type, including SPF entries in TXT records.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -138,7 +141,8 @@ export const routes = {
 	'dns.resetRecords': {
 		method: 'POST',
 		path: '/api/dns/v1/zones/{domain}/reset',
-		description: 'Reset DNS zone to the default records.',
+		description:
+			'Restore DNS defaults. Mail records are reset too unless explicitly preserved.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -176,7 +180,8 @@ export const routes = {
 	'domains.deleteFolder': {
 		method: 'DELETE',
 		path: '/api/domains/v1/folders/{folderId}',
-		description: 'Delete a domain folder.',
+		description:
+			'Delete the folder and remove its domain assignments. Domains remain registered.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -226,7 +231,8 @@ export const routes = {
 	'domains.updateForwarding': {
 		method: 'PUT',
 		path: '/api/domains/v1/forwarding/{domain}',
-		description: 'Update domain forwarding configuration.',
+		description:
+			'Edit forwarding. This changes the domain nameservers and replaces root A and AAAA records.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -240,7 +246,8 @@ export const routes = {
 	'domains.createForwarding': {
 		method: 'POST',
 		path: '/api/domains/v1/forwarding',
-		description: 'Create domain forwarding configuration.',
+		description:
+			'Configure forwarding. This changes the domain nameservers and replaces root A and AAAA records.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -356,7 +363,8 @@ export const routes = {
 	'domains.purchase': {
 		method: 'POST',
 		path: '/api/domains/v1/portfolio',
-		description: 'Purchase and register a new domain name.',
+		description:
+			'Buy a domain. Hostinger automatically charges the selected or default payment method. HTTP 202 means payment is pending and registration has not started. After payment use domains.completeSetup instead of purchasing again.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -393,7 +401,8 @@ export const routes = {
 	'domains.updateNameservers': {
 		method: 'PUT',
 		path: '/api/domains/v1/portfolio/{domain}/nameservers',
-		description: 'Set nameservers for a specified domain.',
+		description:
+			'Replace every nameserver. A change can interrupt DNS and email.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -422,7 +431,8 @@ export const routes = {
 	'domains.startTransfer': {
 		method: 'POST',
 		path: '/api/domains/v1/transfers',
-		description: 'Transfer a domain from another registrar to your account.',
+		description:
+			'Start a paid domain transfer. Check the price and payment method first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -502,7 +512,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/invoices/exports',
 		description:
-			"Email the store owner a link to a ZIP of the invoices the store issued from `from` to `to` (inclusive days): the stored PDFs, cancellation documents included, and a CSV register with each invoice's buyer and net, tax and gross per tax rate.",
+			'Queue an invoice archive email to the recipient. HTTP 202 means accepted, not complete. Check ecommerce.listOrderInvoices before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -572,7 +582,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/tracking',
 		description:
-			'Replace the tracking numbers and URLs of one fulfilment of an order.',
+			'Replace the entire tracking list for a fulfillment. Include all numbers to keep. Setting notify_customer sends an email.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -627,7 +637,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/integrations/printful/sync',
 		description:
-			'Start a background sync of the products Printful still lists for the store.',
+			'Synchronize Printful products. Product variants missing from Printful can be deleted. HTTP 202 means accepted, not complete. Check ecommerce.listProducts before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1048,7 +1058,8 @@ export const routes = {
 	'gpu.createInstance': {
 		method: 'POST',
 		path: '/api/gpu/v1/instances',
-		description: 'Create a new GPU instance.',
+		description:
+			'Start a billable GPU instance. Check gpu.getInstance before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1148,8 +1159,8 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/backups',
 		description:
-			'Requests a new backup of the whole hosting account: its files and databases.',
-		riskLevel: 'destructive',
+			'Queue a backup of all hosting account files and databases. HTTP 202 means accepted, not complete. Check hosting.listBackupRequests before retrying.',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'hosting.listBackupRequests': {
@@ -1180,7 +1191,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/backups/restores/databases',
 		description:
-			'Restores one database of the hosting account from a `databases` backup snapshot, replacing its current content.',
+			'Overwrite the current database with the backup. Later changes will be lost. HTTP 202 means accepted, not complete. Check hosting.listRestores before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1188,7 +1199,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/backups/restores/files',
 		description:
-			'Restores selected files and directories of the hosting account from a `files` backup snapshot, overwriting their current content.',
+			'Overwrite website files with the backup. Local changes may be lost. HTTP 202 means accepted, not complete. Check hosting.listRestores before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1259,7 +1270,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate',
 		description:
-			'Start generating one or more images from a prompt and an image type with the Hostinger AI image generator, for any website of the hosting account, whatever its type.',
+			'Start an image generation job that can consume paid credits. HTTP 202 means accepted, not complete. Check hosting.getWebsiteImages before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1321,7 +1332,7 @@ export const routes = {
 	'hosting.deleteDatabase': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/databases/{name}',
-		description: 'Permanently deletes a database and its remote connections.',
+		description: 'Permanently delete the database and all its data.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1523,14 +1534,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'hosting.submitBuildReport': {
-		method: 'POST',
-		path: '/api/hosting/v1/headless/agent-reports',
-		description:
-			'Submits the build report the headless skill writes at the end of a run (including early stops), so Hostinger can learn where builds get stuck.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
+
 	'hosting.getJob': {
 		method: 'GET',
 		path: '/api/hosting/v1/jobs/{job_id}',
@@ -1550,7 +1554,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds',
 		description:
-			"Start a Node.js build process using files already present on the website's file storage.",
+			'Start a Node.js build. A successful build permanently overwrites the website. Check hosting.getNodeBuild for completion.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1565,7 +1569,8 @@ export const routes = {
 	'hosting.replaceNodeBuildSettings': {
 		method: 'PUT',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/settings',
-		description: 'Replaces the build settings stored for the website.',
+		description:
+			'Replace the full Node.js build settings. Read hosting.getNodeBuildSettings first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1861,7 +1866,8 @@ export const routes = {
 	'hosting.deleteWebsite': {
 		method: 'DELETE',
 		path: '/api/hosting/v1/websites/{domain}',
-		description: 'Delete website.',
+		description:
+			'Delete the website and its files. Back up required data first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1876,21 +1882,24 @@ export const routes = {
 	'hosting.deleteSubdomain': {
 		method: 'DELETE',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/subdomains/{subdomain}',
-		description: 'Delete an existing subdomain from the selected website.',
+		description:
+			'Delete website subdomain. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'hosting.updatePhpVersion': {
 		method: 'PATCH',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/php/version',
-		description: 'Changes the PHP version of the website.',
+		description:
+			'Update PHP version. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'hosting.deployStaticArchive': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/deploy',
-		description: 'Deploy a static application from an archive file.',
+		description:
+			'Deploy an archive and permanently overwrite the website. This cannot be undone. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1910,19 +1919,12 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.listContainers': {
-		method: 'GET',
-		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/containers',
-		description:
-			'Read the state of every container of an installed app, such as `redis` restarting or the app `unhealthy`.',
-		riskLevel: 'read',
-		empty: false,
-	},
+
 	'managedApps.delete': {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}',
 		description:
-			'Remove an installed app from its virtual machine with its containers, data volumes and project files, the .env included.',
+			'Delete application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1930,7 +1932,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}/deploy',
 		description:
-			'Deploy a catalog app on a Managed apps virtual machine that has no app, or redeploy the installed app with a new .env.',
+			'Deploy application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1954,38 +1956,24 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/restart',
 		description:
-			"Restart an installed app's containers on its virtual machine.",
+			'Restart application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.runAction': {
-		method: 'POST',
-		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/actions/{applicationAction}',
-		description:
-			"Run one action inside an installed app and get the app's answer, within about 45 seconds.",
-		riskLevel: 'destructive',
-		empty: false,
-	},
-	'managedApps.saveSettings': {
-		method: 'POST',
-		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/deploy',
-		description:
-			"Save an installed app's docker-compose.yaml, .env or both, and redeploy the app with them.",
-		riskLevel: 'destructive',
-		empty: false,
-	},
+
 	'managedApps.start': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/start',
 		description:
-			"Start an installed app's stopped containers on its virtual machine.",
+			'Start application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'managedApps.stop': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/stop',
-		description: "Stop an installed app's containers on its virtual machine.",
+		description:
+			'Stop application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1993,7 +1981,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}/update',
 		description:
-			'Pull the latest images of an installed app and recreate its containers.',
+			'Update application. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2009,17 +1997,11 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore',
 		description:
-			'Restore the disk of a Managed apps virtual machine to a backup.',
+			'Replace the virtual machine contents with a backup. Current data will be lost. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.getCatalogItem': {
-		method: 'GET',
-		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}',
-		description: 'Retrieve a catalog app with the variables its .env takes.',
-		riskLevel: 'read',
-		empty: false,
-	},
+
 	'managedApps.listCatalogItems': {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog',
@@ -2036,18 +2018,12 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.renameFirewall': {
-		method: 'PUT',
-		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}',
-		description: 'Rename a firewall of a Managed apps virtual machine.',
-		riskLevel: 'write',
-		empty: false,
-	},
+
 	'managedApps.removeFirewall': {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}',
 		description:
-			'Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls left.',
+			'Remove firewall. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2055,7 +2031,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/disable',
 		description:
-			'Deactivate a firewall of a Managed apps virtual machine, keeping its rules.',
+			'Deactivate firewall on virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2063,7 +2039,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}/enable',
 		description:
-			'Activate a firewall of a Managed apps virtual machine and apply its rules.',
+			'Activate firewall on virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2110,7 +2086,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/sync',
 		description:
-			'Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a firewall not synced.',
+			'Sync firewalls. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2125,14 +2101,15 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot',
 		description:
-			'Take a snapshot of the disk of a Managed apps virtual machine, to restore it to this point later.',
+			'Replace the existing snapshot. The previous snapshot will be lost. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'managedApps.deleteSnapshot': {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot',
-		description: 'Delete the snapshot of a Managed apps virtual machine.',
+		description:
+			'Delete virtual machine snapshot. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2140,7 +2117,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/snapshot/restore',
 		description:
-			'Restore the disk of a Managed apps virtual machine to its snapshot.',
+			'Overwrite the virtual machine disk with the saved snapshot. Newer data will be lost. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2160,19 +2137,12 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'managedApps.getMetrics': {
-		method: 'GET',
-		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/metrics',
-		description:
-			'Retrieve CPU, memory, disk and network usage of a Managed apps virtual machine over a trailing period.',
-		riskLevel: 'read',
-		empty: false,
-	},
+
 	'managedApps.recreateWithApp': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/recreate',
 		description:
-			'Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the catalog app and the app is deployed.',
+			'Reinstall the virtual machine with an application and erase existing disk data. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2180,29 +2150,24 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/move',
 		description:
-			'Moves the virtual machine to another data center, for when it was set up in the wrong one.',
+			'Move the virtual machine to another data center. This erases its disk. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'managedApps.forceRestart': {
-		method: 'POST',
-		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/restart',
-		description: 'Restart a Managed apps virtual machine.',
-		riskLevel: 'destructive',
-		empty: false,
-	},
+
 	'managedApps.setUpVirtualMachine': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/setup',
 		description:
-			'Set up a new Managed apps virtual machine, one that is waiting for setup, in a data center.',
+			'Setup virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'managedApps.powerOn': {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/start',
-		description: 'Start a stopped Managed apps virtual machine.',
+		description:
+			'Power on virtual machine. HTTP 202 means accepted, not complete. Check managedApps.getAction before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2273,7 +2238,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/vps/v1/firewall/{firewallId}/rules',
 		description:
-			'Replaces all firewall rules within a specified firewall group with the provided set of rules in a single atomic operation, instead of creating or deleting rules one by one.',
+			'Replace the entire firewall rule list. Include all rules to keep.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2347,7 +2312,8 @@ export const routes = {
 	'vps.restoreBackup': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/backups/{backupId}/restore',
-		description: 'Restore a backup for a specified virtual machine.',
+		description:
+			'Replace all VPS data with the backup. Current data will be lost.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2400,7 +2366,8 @@ export const routes = {
 	'vps.purchase': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines',
-		description: 'Purchase and setup a new virtual machine.',
+		description:
+			'Buy a VPS and automatically charge the selected or default payment method. Supply a password or SSH key because generated passwords are not shown. HTTP 202 means payment is pending and setup has not started. After payment use vps.list and vps.setUp.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2430,7 +2397,7 @@ export const routes = {
 	'vps.setNameservers': {
 		method: 'PUT',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/nameservers',
-		description: 'Set nameservers for a specified virtual machine.',
+		description: 'Replace the complete nameserver list for the VPS.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2453,7 +2420,8 @@ export const routes = {
 	'vps.recreate': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/recreate',
-		description: 'Recreate a virtual machine from scratch.',
+		description:
+			'Erase the VPS disk and all snapshots, then reinstall the operating system.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2468,7 +2436,8 @@ export const routes = {
 	'vps.setUp': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/setup',
-		description: 'Setup newly purchased virtual machine with `initial` state.',
+		description:
+			'Set up the purchased VPS. Provide a password or SSH key. An automatically generated password is not shown.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2482,7 +2451,8 @@ export const routes = {
 	'vps.createSnapshot': {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/snapshot',
-		description: 'Create a snapshot of a specified virtual machine.',
+		description:
+			'Overwrite the existing VPS snapshot. The previous snapshot cannot be recovered.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2497,7 +2467,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/snapshot/restore',
 		description:
-			'Restore a specified virtual machine to a previous state using a snapshot.',
+			'Overwrite the VPS disk with the snapshot. All later changes will be lost.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2527,7 +2497,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/content/images/generate',
 		description:
-			'Start generating one or more images from a prompt and an image type for the specified WordPress installation.',
+			'Start an image generation job that can consume paid credits. HTTP 202 means accepted, not complete. Check wordpress.getGenerationResult before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2566,7 +2536,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/installations/detect',
 		description:
-			'Trigger a background scan to detect WordPress installations for the account.',
+			'Queue WordPress installation detection. Check wordpress.listInstallations after the scan.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2628,7 +2598,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/update',
 		description:
-			'Update the WordPress core for the specified installation (minor update or a specific version).',
+			'Update WordPress core. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2660,7 +2630,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/toggle',
 		description:
-			'Enable or disable maintenance mode for the specified WordPress installation, based on the `enabled` flag.',
+			'Toggle maintenance mode. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2767,7 +2737,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}',
 		description:
-			'Delete the specified WordPress installation, with optional file and database removal.',
+			'Delete WordPress installation. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2775,14 +2745,15 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle',
 		description:
-			'Activate or deactivate the Memcached object cache for the specified WordPress installation, based on the `enabled` flag.',
+			'Toggle Memcached object cache. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'wordpress.activatePlugin': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/activate',
-		description: 'Activate an installed plugin on a WordPress installation.',
+		description:
+			'Activate WordPress plugin. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2790,7 +2761,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/plugins/deploy',
 		description:
-			'Deploy a WordPress plugin from an already uploaded directory.',
+			'Deploy WordPress plugin. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2798,14 +2769,15 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/install',
 		description:
-			'Install one or more plugins on an existing WordPress installation.',
+			'Install WordPress plugins. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'wordpress.uninstallPlugins': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/uninstall',
-		description: 'Uninstall one or more plugins from a WordPress installation.',
+		description:
+			'Uninstall WordPress plugins. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2813,21 +2785,23 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/plugins/hostinger/update',
 		description:
-			'Update a Hostinger plugin to its latest version on a WordPress installation.',
+			'Update Hostinger WordPress plugin. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'wordpress.deployTheme': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/websites/{domain}/wordpress/themes/deploy',
-		description: 'Deploy a WordPress theme from an already uploaded directory.',
+		description:
+			'Deploy WordPress theme. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
 	'wordpress.uninstallThemes': {
 		method: 'POST',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/themes/uninstall',
-		description: 'Uninstall one or more themes from a WordPress installation.',
+		description:
+			'Uninstall WordPress themes. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2850,7 +2824,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}/variants/batch',
 		description:
-			'Replace variant prices or change available inventory for a product.',
+			'Replace each supplied variant price list in full. Inventory changes affect availability.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2867,7 +2841,7 @@ export const routes = {
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}/images/upload-url',
 		description:
 			'Upload an image of up to 15 MB to staging and return its object name for attachment to a product.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'ecommerce.exportProducts': {
@@ -2876,6 +2850,230 @@ export const routes = {
 		description:
 			'Download the store catalogue as a CSV without returning the temporary download URL.',
 		riskLevel: 'read',
+		empty: false,
+	},
+	'reach.listProfiles': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles',
+		description: 'Find the Reach profile UUID for your mailing audience.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'reach.listTemplates': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/templates',
+		description: 'Find email template UUIDs for campaign drafts.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'contacts.list': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/contacts',
+		description:
+			'List contacts in a Reach profile by subscription status, tag or search text.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'contacts.get': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}',
+		description: 'Read a contact and its subscription details.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'contacts.create': {
+		method: 'POST',
+		path: '/api/reach/v1/profiles/{profileUuid}/contacts',
+		description:
+			'Add an email address to the audience. For existing contacts only missing custom values are filled.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'contacts.createBulk': {
+		method: 'POST',
+		path: '/api/reach/v1/profiles/{profileUuid}/contacts/bulk',
+		description:
+			'Add contacts to the mailing audience in bulk. Check contacts.list before retrying.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'contacts.update': {
+		method: 'PATCH',
+		path: '/api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}',
+		description:
+			'Edit the address or subscription status of a contact. Changing the subscription affects future deliveries.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'contacts.delete': {
+		method: 'DELETE',
+		path: '/api/reach/v1/profiles/{profileUuid}/contacts/{contactUuid}',
+		description: 'Delete a contact from this Reach profile.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'contacts.listFields': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/contacts/fields',
+		description:
+			'Find the field and choice UUIDs needed to set custom contact fields.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'segments.list': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/segmentation/segments',
+		description: 'List saved campaign audiences.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'segments.get': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}',
+		description: 'Read a segment and its conditions.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'segments.create': {
+		method: 'POST',
+		path: '/api/reach/v1/profiles/{profileUuid}/segmentation/segments',
+		description:
+			'Save a new segment using conditions from segments.listAttributes.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'segments.update': {
+		method: 'PUT',
+		path: '/api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}',
+		description:
+			'Replace the segment definition. Changes affect the audience of campaigns using it.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'segments.delete': {
+		method: 'DELETE',
+		path: '/api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}',
+		description: 'Delete this segment from the profile.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'segments.listContacts': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}/contacts',
+		description: 'List contacts matching the saved segment.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'segments.count': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/segmentation/segments/{segmentUuid}/count',
+		description: 'Count the contacts matching this audience before sending.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'segments.listAttributes': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/segmentation/filters/attributes',
+		description: 'List available segment attributes and supported comparisons.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'tags.list': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/tags',
+		description: 'List profile tags and their UUIDs.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'tags.create': {
+		method: 'POST',
+		path: '/api/reach/v1/profiles/{profileUuid}/tags',
+		description: 'Create tags or find existing tags by name.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'tags.update': {
+		method: 'PATCH',
+		path: '/api/reach/v1/profiles/{profileUuid}/tags/{tagUuid}',
+		description: 'Rename a custom contact tag.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'tags.delete': {
+		method: 'DELETE',
+		path: '/api/reach/v1/profiles/{profileUuid}/tags/{tagUuid}',
+		description: 'Remove a tag from the profile and all associated contacts.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'tags.assign': {
+		method: 'POST',
+		path: '/api/reach/v1/profiles/{profileUuid}/tags/{tagUuid}/contacts/{contactUuid}',
+		description:
+			'Assign a contact to a tag. This can change the audience of a mailing.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'tags.remove': {
+		method: 'DELETE',
+		path: '/api/reach/v1/profiles/{profileUuid}/tags/{tagUuid}/contacts/{contactUuid}',
+		description: 'Remove a contact from a tag without deleting the contact.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'campaigns.list': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/campaigns',
+		description: 'List campaigns by status or type.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'campaigns.get': {
+		method: 'GET',
+		path: '/api/reach/v1/profiles/{profileUuid}/campaigns/{campaignUuid}',
+		description:
+			'Check the saved audience, subject and delivery status of a campaign.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'campaigns.create': {
+		method: 'POST',
+		path: '/api/reach/v1/profiles/{profileUuid}/campaigns',
+		description:
+			'Create an unsent campaign draft with a verified sender. Find a template with reach.listTemplates.',
+		riskLevel: 'write',
+		empty: false,
+	},
+	'campaigns.update': {
+		method: 'PATCH',
+		path: '/api/reach/v1/profiles/{profileUuid}/campaigns/{campaignUuid}',
+		description:
+			'Change campaign details or recipients. Include the complete segment lists when replacing the audience.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'campaigns.send': {
+		method: 'POST',
+		path: '/api/reach/v1/profiles/{profileUuid}/campaigns/{campaignUuid}/send',
+		description:
+			'Irreversibly email the stored audience. Check the subject, verified sender, template and recipients first. Success means queued. Poll campaigns.get for publish or failed before considering a retry.',
+		riskLevel: 'destructive',
+		empty: false,
+	},
+	'billing.listPaymentMethods': {
+		method: 'GET',
+		path: '/api/billing/v1/payment-methods',
+		description:
+			'Find a payment method ID and check which method is the default before approving a charge.',
+		riskLevel: 'read',
+		empty: false,
+	},
+	'vps.setRootPassword': {
+		method: 'PUT',
+		path: '/api/vps/v1/virtual-machines/{virtualMachineId}/root-password',
+		description:
+			'Replace the VPS root password. Use 12 to 50 characters including upper and lower case, a digit and a supported symbol. Check vps.getAction.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 } as const;

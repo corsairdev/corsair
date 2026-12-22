@@ -210,16 +210,16 @@ export async function send(
 		const text = await read(response);
 		const decoded: unknown = JSON.parse(text);
 		if (upload && id === 'hosting.uploadFile')
-			return uploadSite(decoded, upload, String(args.path));
+			return await uploadSite(decoded, upload, String(args.path));
 		if (upload && id === 'ecommerce.uploadProductImage')
-			return uploadProduct(decoded, upload);
+			return await uploadProduct(decoded, upload);
 		if (
 			id === 'ecommerce.exportProducts' &&
 			decoded &&
 			typeof decoded === 'object' &&
 			'download_url' in decoded
 		)
-			return download(String(decoded.download_url), 'products.csv');
+			return await download(String(decoded.download_url), 'products.csv');
 		if (
 			id === 'hosting.getFileContent' &&
 			decoded &&
@@ -287,12 +287,22 @@ export async function send(
 			return decoded;
 		return omitCredentials(id, decoded);
 	} catch (error) {
+		if (error instanceof SyntaxError) return undefined;
 		if (error instanceof RangeError) {
 			if (route.riskLevel === 'read') throw error;
 			throw new RangeError(
 				id + ': ' + error.message + '. Check the outcome before retrying.',
 			);
 		}
+		if (
+			upload ||
+			id === 'ecommerce.exportProducts' ||
+			id === 'hosting.getFileContent'
+		)
+			throw new Error(
+				id +
+					' file transfer failed. Check the file, its size and the transfer destination before retrying.',
+			);
 		return undefined;
 	}
 }

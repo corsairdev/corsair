@@ -1,0 +1,405 @@
+---
+title: "Hostinger API: Contacts"
+sidebarTitle: "Contacts"
+description: "Hostinger API reference for Contacts: 7 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Add an email address to the audience. For existing contacts only missing custom values are filled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.contacts.create({
+	profileUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { email: 'john.doe@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name?: string | null,
+  surname?: string | null,
+  phone?: string | null,
+  note?: string | null,
+  tag_uuids?: string[],
+  fields?: {
+    uuid: string | number,
+    value?: string | null,
+    selected_option_uuids?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## createBulk
+
+`contacts.createBulk`
+
+Add contacts to the mailing audience in bulk. Check contacts.list before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.contacts.createBulk({
+	profileUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		contacts: [{ email: 'john.doe@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts: {
+    email: string,
+    name?: string | null,
+    surname?: string | null,
+    phone?: string | null,
+    fields?: {
+      uuid: string | number,
+      value?: string | null,
+      selected_option_uuids?: string[]
+    }[]
+  }[],
+  tag_uuids?: string[],
+  note?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a contact from this Reach profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.contacts.delete({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', contactUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `contactUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read a contact and its subscription details.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.contacts.get({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', contactUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `contactUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `surname` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `subscription_status` | `string \| null` | No | — |
+| `subscribed_at` | `string \| null` | No | — |
+| `unsubscribed_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  uuid?: string | number | null,
+  type?: string | null,
+  value?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid?: string | number | null,
+  type?: string | null,
+  label?: string | null,
+  slug?: string | null,
+  value?: string | null,
+  selected_option_uuids?: JsonValue[] | null,
+  options?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts in a Reach profile by subscription status, tag or search text.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.contacts.list({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `subscription_status` | `subscribed \| unsubscribed \| confirmed \| pending` | No | — |
+| `tag_uuid` | `string \| number` | No | — |
+| `search` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | null,
+  surname?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  subscription_status?: string | null,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  source?: string | null,
+  note?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`contacts.listFields`
+
+Find the field and choice UUIDs needed to set custom contact fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.contacts.listFields({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  type?: string | null,
+  label?: string | null,
+  slug?: string | null,
+  options?: {
+    uuid?: JsonValue | null,
+    label?: JsonValue | null,
+    sort_order?: JsonValue | null
+  }[] | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Edit the address or subscription status of a contact. Changing the subscription affects future deliveries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.contacts.update({
+	profileUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	contactUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { name: 'Alex' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `contactUuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null,
+  surname?: string | null,
+  phone?: string | null,
+  subscription_status?: subscribed | unsubscribed | confirmed | pending | null,
+  note?: string | null,
+  fields?: {
+    uuid: string | number,
+    value?: string | null,
+    selected_option_uuids?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `surname` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `subscription_status` | `string \| null` | No | — |
+| `subscribed_at` | `string \| null` | No | — |
+| `unsubscribed_at` | `string \| null` | No | — |
+
+
+
+---
+

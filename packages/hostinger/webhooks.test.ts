@@ -16,6 +16,8 @@ it.each(Object.entries(events))(
 			id: 'event-1',
 			store_id: 'store_01J8Z5F8W9K8M4A7B3C2D1E0FG',
 			schema_version: '1',
+			occurred_at: '2026-01-02T03:04:05Z',
+			sales_channel_id: 'channel-1',
 			ordering_key: 'order:123',
 			version: '3',
 			truncated: true,
@@ -79,6 +81,8 @@ it.each(Object.entries(events))(
 		clock.mockRestore();
 		expect(before).toHaveBeenCalledTimes(1);
 		expect(before.mock.calls[0]?.[1]?.payload).toMatchObject({
+			occurred_at: '2026-01-02T03:04:05Z',
+			sales_channel_id: 'channel-1',
 			ordering_key: 'order:123',
 			version: '3',
 			truncated: true,

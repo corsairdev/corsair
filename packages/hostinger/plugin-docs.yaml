@@ -1,6 +1,6 @@
 displayName: Hostinger
 domain: hostinger.com
-description: "Manage Hostinger hosting, VPS, domains, DNS, billing, managed apps, stores and signed ecommerce events."
+description: "Manage Hostinger hosting, VPS, domains, billing, stores and Reach contacts, segments, tags and campaigns. Mailboxes and email aliases are not supported."
 category: developer
 readmeAuthLine: "Generate an API token in hPanel under Account → API."
 recommendedAuth: api_key
@@ -10,7 +10,7 @@ connect:
 overviewNote: |
   Site uploads accept files up to 32 MiB and product images up to 15 MB. Exports and generated images return Corsair files.
 
-  Generate an API token in hPanel under Account → API. Connect lists virtual machines. Use the numeric virtual machine ID for power, snapshot and firewall operations. Review any requested purchase or renewal before approval. DNS changes can disrupt website and email access. For ecommerce notifications, store the whsec_ signing secret as webhook_signature. The receiver verifies Standard Webhooks signatures with a five-minute tolerance and returns event type and ID. Deduplicate by ID.
+  Generate an API token in hPanel under Account → API. Connect lists virtual machines. Use the numeric virtual machine ID for power, snapshot and firewall operations. Review charges before approval. Find cards with billing.listPaymentMethods. A 202 payment response is pending. Complete setup after payment without ordering again. Provide a password or SSH key for a VPS. Use reach.listProfiles for the profile UUID and check the audience with campaigns.get before sending. Mailboxes and email aliases are not supported. DNS changes can disrupt website and email access. For ecommerce notifications, store the whsec_ signing secret as webhook_signature. The receiver verifies Standard Webhooks signatures with a five-minute tolerance and returns event type and ID. Deduplicate by ID.
 
   See the [Hostinger API reference](https://github.com/hostinger/api/blob/main/openapi.json).
 examples:
@@ -19,6 +19,66 @@ examples:
     title: "Get virtual machines."
     args: {}
 apiExamples:
+  vps.setRootPassword:
+    args: {"virtualMachineId": 1, "body": {"password": "ExampleOnly-871"}}
+  billing.listPaymentMethods:
+    args: {}
+  campaigns.send:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "campaignUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  campaigns.update:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "campaignUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"subject": "News", "template_uuid": "01234567-89ab-4cde-8123-456789abcdef", "segment_uuids": ["01234567-89ab-4cde-8123-456789abcdef"]}}
+  campaigns.create:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"sender_name": "Marketing Team", "sender_email": "marketing@example.com"}}
+  campaigns.get:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "campaignUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  campaigns.list:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  tags.remove:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "tagUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  tags.assign:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "tagUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  tags.delete:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "tagUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  tags.update:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "tagUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"value": "Newsletter"}}
+  tags.create:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"names": ["Newsletter"]}}
+  tags.list:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.listAttributes:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.count:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.listContacts:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  segments.delete:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.update:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "Newsletter", "conditions": [{"attribute": "email", "operator": "contains", "value": "example.org"}], "logic": "AND"}}
+  segments.create:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "VIP Customers", "conditions": [{"attribute": "email", "operator": "equals", "value": "example@example.com"}], "logic": "AND"}}
+  segments.get:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "segmentUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  segments.list:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  contacts.listFields:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  contacts.delete:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  contacts.update:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "Alex"}}
+  contacts.createBulk:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"contacts": [{"email": "john.doe@example.com"}]}}
+  contacts.create:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "body": {"email": "john.doe@example.com"}}
+  contacts.get:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "contactUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  contacts.list:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  reach.listTemplates:
+    args: {"profileUuid": "01234567-89ab-4cde-8123-456789abcdef"}
+  reach.listProfiles:
+    args: {}
   ecommerce.replaceVariantPrices:
     args: {"store_id": "01234567-89ab-4cde-8123-456789abcdef", "product_id": "01234567-89ab-4cde-8123-456789abcdef", "body": {"variants": [{"variant_id": "example", "prices": [{"amount": 500, "currency": "USD"}]}]}}
   ecommerce.setChannelUrl:
@@ -433,8 +493,6 @@ apiExamples:
     args: {"username": "example"}
   hosting.generateGitKey:
     args: {"username": "example"}
-  hosting.submitBuildReport:
-    args: {"body": {"schema_version": "1", "generated_at": "example", "consent": {"sent": false}, "run": {"id": "01234567-89ab-4cde-8123-456789abcdef", "kind": "build"}, "info": {"domain": "example.com", "tool": "example", "outcome": "live"}, "timing": {"started_at": "example", "ended_at": "example", "minutes_total": 1, "stages": [{}]}, "tokens": {}, "issues": [{}], "user_feedback": [{}], "skill_gaps": [{}], "what_went_well": [{}], "previous_runs": [{}]}}
   hosting.getJob:
     args: {"job_id": "01234567-89ab-4cde-8123-456789abcdef"}
   hosting.listNodeBuilds:
@@ -533,8 +591,6 @@ apiExamples:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "actionId": 1}
   managedApps.listActions:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "page": 1}
-  managedApps.listContainers:
-    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
   managedApps.delete:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
   managedApps.deploy:
@@ -545,10 +601,6 @@ apiExamples:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
   managedApps.restart:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
-  managedApps.runAction:
-    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example", "applicationAction": "example", "body": {}}
-  managedApps.saveSettings:
-    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example", "body": {}}
   managedApps.start:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "projectName": "example"}
   managedApps.stop:
@@ -559,14 +611,10 @@ apiExamples:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
   managedApps.restoreBackup:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "backupId": 1}
-  managedApps.getCatalogItem:
-    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "catalogApplicationId": 1}
   managedApps.listCatalogItems:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
   managedApps.listDataCenters:
     args: {}
-  managedApps.renameFirewall:
-    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "firewallId": 1, "body": {"name": "example"}}
   managedApps.removeFirewall:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "firewallId": 1}
   managedApps.deactivateFirewall:
@@ -597,14 +645,10 @@ apiExamples:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
   managedApps.listVirtualMachines:
     args: {}
-  managedApps.getMetrics:
-    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "period": "daily"}
   managedApps.recreateWithApp:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"catalog_application_id": 1}}
   managedApps.moveToDataCenter:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"data_center_id": 1}}
-  managedApps.forceRestart:
-    args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef"}
   managedApps.setUpVirtualMachine:
     args: {"virtualMachineId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"data_center_id": 1}}
   managedApps.powerOn:

@@ -1183,7 +1183,7 @@ await corsair.hostinger.api.ecommerce.disconnectPrintful({ store_id: '01234567-8
 
 `ecommerce.emailInvoiceArchive`
 
-Email the store owner a link to a ZIP of the invoices the store issued from `from` to `to` (inclusive days): the stored PDFs, cancellation documents included, and a CSV register with each invoice's buyer and net, tax and gross per tax rate.
+Queue an invoice archive email to the recipient. HTTP 202 means accepted, not complete. Check ecommerce.listOrderInvoices before retrying.
 
 **Risk:** `destructive`
 
@@ -2590,7 +2590,7 @@ await corsair.hostinger.api.ecommerce.renameStore({
 
 `ecommerce.replaceVariantPrices`
 
-Replace variant prices or change available inventory for a product.
+Replace each supplied variant price list in full. Inventory changes affect availability.
 
 **Risk:** `destructive`
 
@@ -3217,7 +3217,7 @@ await corsair.hostinger.api.ecommerce.sortProducts({
 
 `ecommerce.syncPrintfulProducts`
 
-Start a background sync of the products Printful still lists for the store.
+Synchronize Printful products. Product variants missing from Printful can be deleted. HTTP 202 means accepted, not complete. Check ecommerce.listProducts before retrying.
 
 **Risk:** `destructive`
 
@@ -3247,7 +3247,7 @@ await corsair.hostinger.api.ecommerce.syncPrintfulProducts({ store_id: '01234567
 
 `ecommerce.updateOrderTracking`
 
-Replace the tracking numbers and URLs of one fulfilment of an order.
+Replace the entire tracking list for a fulfillment. Include all numbers to keep. Setting notify_customer sends an email.
 
 **Risk:** `destructive`
 
@@ -3276,7 +3276,7 @@ await corsair.hostinger.api.ecommerce.updateOrderTracking({
 {
   tracking: {
     tracking_number: string,
-    url?: string
+    url?: string | null
   }[],
   fulfillment_id?: string | number,
   notify_customer?: boolean
@@ -4038,7 +4038,7 @@ await corsair.hostinger.api.ecommerce.updateWebhook({
 
 Upload an image of up to 15 MB to staging and return its object name for attachment to a product.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.hostinger.api.ecommerce.uploadProductImage({

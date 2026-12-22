@@ -1,7 +1,7 @@
 ---
 title: "Hostinger API: Hosting"
 sidebarTitle: "Hosting"
-description: "Hostinger API reference for Hosting: 98 `hostinger.api.*` operations with input and output types."
+description: "Hostinger API reference for Hosting: 97 `hostinger.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -157,9 +157,9 @@ await corsair.hostinger.api.hosting.clearRuntimeLogs({ username: 'example', doma
 
 `hosting.createBackup`
 
-Requests a new backup of the whole hosting account: its files and databases.
+Queue a backup of all hosting account files and databases. HTTP 202 means accepted, not complete. Check hosting.listBackupRequests before retrying.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.hostinger.api.hosting.createBackup({ username: 'example' });
@@ -527,7 +527,7 @@ await corsair.hostinger.api.hosting.deleteCronJob({ username: 'example', uid: '0
 
 `hosting.deleteDatabase`
 
-Permanently deletes a database and its remote connections.
+Permanently delete the database and all its data.
 
 **Risk:** `destructive`
 
@@ -715,7 +715,7 @@ await corsair.hostinger.api.hosting.deleteSshKey({ username: 'example', name: 'e
 
 `hosting.deleteSubdomain`
 
-Delete an existing subdomain from the selected website.
+Delete website subdomain. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.
 
 **Risk:** `destructive`
 
@@ -747,7 +747,7 @@ await corsair.hostinger.api.hosting.deleteSubdomain({ username: 'example', domai
 
 `hosting.deleteWebsite`
 
-Delete website.
+Delete the website and its files. Back up required data first.
 
 **Risk:** `destructive`
 
@@ -827,7 +827,7 @@ await corsair.hostinger.api.hosting.deployGitRepository({
 
 `hosting.deployStaticArchive`
 
-Deploy a static application from an archive file.
+Deploy an archive and permanently overwrite the website. This cannot be undone. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.
 
 **Risk:** `destructive`
 
@@ -1051,7 +1051,7 @@ await corsair.hostinger.api.hosting.generateGitKey({ username: 'example' });
 
 `hosting.generateWebsiteImages`
 
-Start generating one or more images from a prompt and an image type with the Hostinger AI image generator, for any website of the hosting account, whatever its type.
+Start an image generation job that can consume paid credits. HTTP 202 means accepted, not complete. Check hosting.getWebsiteImages before retrying.
 
 **Risk:** `destructive`
 
@@ -3256,7 +3256,7 @@ await corsair.hostinger.api.hosting.repairDatabase({ username: 'example', name: 
 
 `hosting.replaceNodeBuildSettings`
 
-Replaces the build settings stored for the website.
+Replace the full Node.js build settings. Read hosting.getNodeBuildSettings first.
 
 **Risk:** `destructive`
 
@@ -3379,7 +3379,7 @@ await corsair.hostinger.api.hosting.restartNodeApp({ username: 'example', domain
 
 `hosting.restoreDatabase`
 
-Restores one database of the hosting account from a `databases` backup snapshot, replacing its current content.
+Overwrite the current database with the backup. Later changes will be lost. HTTP 202 means accepted, not complete. Check hosting.listRestores before retrying.
 
 **Risk:** `destructive`
 
@@ -3426,7 +3426,7 @@ await corsair.hostinger.api.hosting.restoreDatabase({
 
 `hosting.restoreFiles`
 
-Restores selected files and directories of the hosting account from a `files` backup snapshot, overwriting their current content.
+Overwrite website files with the backup. Local changes may be lost. HTTP 202 means accepted, not complete. Check hosting.listRestores before retrying.
 
 **Risk:** `destructive`
 
@@ -3590,7 +3590,7 @@ await corsair.hostinger.api.hosting.setUpDatabase({
 
 `hosting.startNodeBuild`
 
-Start a Node.js build process using files already present on the website's file storage.
+Start a Node.js build. A successful build permanently overwrites the website. Check hosting.getNodeBuild for completion.
 
 **Risk:** `destructive`
 
@@ -3734,98 +3734,6 @@ await corsair.hostinger.api.hosting.startWebsiteSetup({
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
----
-
-## submitBuildReport
-
-`hosting.submitBuildReport`
-
-Submits the build report the headless skill writes at the end of a run (including early stops), so Hostinger can learn where builds get stuck.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.hostinger.api.hosting.submitBuildReport({
-	body: {
-		schema_version: '1',
-		generated_at: 'example',
-		consent: { sent: false },
-		run: { id: '01234567-89ab-4cde-8123-456789abcdef', kind: 'build' },
-		info: { domain: 'example.com', tool: 'example', outcome: 'live' },
-		timing: {
-			started_at: 'example',
-			ended_at: 'example',
-			minutes_total: 1,
-			stages: [{}],
-		},
-		tokens: {},
-		issues: [{}],
-		user_feedback: [{}],
-		skill_gaps: [{}],
-		what_went_well: [{}],
-		previous_runs: [{}],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  schema_version: 1,
-  generated_at: string,
-  consent: {
-    sent: boolean,
-    note?: string
-  },
-  run: {
-    id: string | number,
-    kind: build | resume | redesign | iterate,
-    skill?: string,
-    follow_ups?: Record<string, JsonValue>[]
-  },
-  info: {
-    domain: string,
-    tool: string | null,
-    outcome: live | stopped | failed | abandoned
-  },
-  timing: {
-    started_at: string,
-    ended_at: string,
-    minutes_total: number | null,
-    stages: Record<string, JsonValue>[]
-  },
-  tokens: Record<string, JsonValue> | null,
-  issues: Record<string, JsonValue>[],
-  user_feedback: Record<string, JsonValue>[],
-  skill_gaps: Record<string, JsonValue>[],
-  what_went_well: Record<string, JsonValue>[],
-  logging_gaps?: Record<string, JsonValue>[],
-  previous_runs: Record<string, JsonValue>[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| number` | Yes | — |
-| `run_id` | `string \| number \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
 
 
 
@@ -4162,7 +4070,7 @@ await corsair.hostinger.api.hosting.updatePhpOptions({
 
 `hosting.updatePhpVersion`
 
-Changes the PHP version of the website.
+Update PHP version. HTTP 202 means accepted, not complete. Check hosting.getJob before retrying.
 
 **Risk:** `destructive`
 
