@@ -9,16 +9,110 @@ robots: "noindex"
 Part of the [GoDaddy API reference](/plugins/godaddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## deleteActions
+## acceptTransferIn
 
-`domainsV2.deleteActions`
+`domainsV2.acceptTransferIn`
+
+Accept the inbound transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV2.acceptTransferIn({
+	customerId: '01234567-89ab-4cde-8123-456789abcdef',
+	domain: 'example.com',
+	body: { authCode: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  authCode: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## acceptTransferOut
+
+`domainsV2.acceptTransferOut`
+
+Accept the outbound transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV2.acceptTransferOut({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## acknowledgeNotification
+
+`domainsV2.acknowledgeNotification`
+
+Acknowledge a domain notification.
+
+**Risk:** `write`
+
+```ts
+await corsair.godaddy.api.domainsV2.acknowledgeNotification({ customerId: '01234567-89ab-4cde-8123-456789abcdef', notificationId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `notificationId` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## cancelAction
+
+`domainsV2.cancelAction`
 
 Cancel the most recent user action for the specified domain.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.deleteActions({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com', type: 'AUTH_CODE_REGENERATE' });
+await corsair.godaddy.api.domainsV2.cancelAction({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com', type: 'AUTH_CODE_REGENERATE' });
 ```
 
 **Input**
@@ -36,16 +130,16 @@ await corsair.godaddy.api.domainsV2.deleteActions({ customerId: '01234567-89ab-4
 
 ---
 
-## deleteChangeOfRegistrant
+## cancelRegistrantChange
 
-`domainsV2.deleteChangeOfRegistrant`
+`domainsV2.cancelRegistrantChange`
 
 Cancel a pending change of registrant request.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.deleteChangeOfRegistrant({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
+await corsair.godaddy.api.domainsV2.cancelRegistrantChange({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
 ```
 
 **Input**
@@ -62,16 +156,16 @@ await corsair.godaddy.api.domainsV2.deleteChangeOfRegistrant({ customerId: '0123
 
 ---
 
-## domainsForwardsDelete
+## cancelTransferIn
 
-`domainsV2.domainsForwardsDelete`
+`domainsV2.cancelTransferIn`
 
-Submit a forwarding cancellation request for the given fqdn.
+Cancel the inbound transfer.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.domainsForwardsDelete({ customerId: '01234567-89ab-4cde-8123-456789abcdef', fqdn: 'example' });
+await corsair.godaddy.api.domainsV2.cancelTransferIn({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
 ```
 
 **Input**
@@ -79,7 +173,7 @@ await corsair.godaddy.api.domainsV2.domainsForwardsDelete({ customerId: '0123456
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `customerId` | `string` | Yes | — |
-| `fqdn` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
 
 
 
@@ -88,58 +182,16 @@ await corsair.godaddy.api.domainsV2.domainsForwardsDelete({ customerId: '0123456
 
 ---
 
-## domainsForwardsGet
+## createForwarding
 
-`domainsV2.domainsForwardsGet`
-
-Retrieve the forwarding information for the given fqdn.
-
-**Risk:** `read`
-
-```ts
-await corsair.godaddy.api.domainsV2.domainsForwardsGet({ customerId: '01234567-89ab-4cde-8123-456789abcdef', fqdn: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `fqdn` | `string` | Yes | — |
-| `includeSubs` | `boolean` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  fqdn?: string | null,
-  type?: string | null,
-  url?: string | null,
-  mask?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## domainsForwardsPost
-
-`domainsV2.domainsForwardsPost`
+`domainsV2.createForwarding`
 
 Create a new forwarding configuration for the given FQDN.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.domainsForwardsPost({
+await corsair.godaddy.api.domainsV2.createForwarding({
 	customerId: '01234567-89ab-4cde-8123-456789abcdef',
 	fqdn: 'example',
 	body: { type: 'MASKED', url: 'example' },
@@ -178,20 +230,16 @@ await corsair.godaddy.api.domainsV2.domainsForwardsPost({
 
 ---
 
-## domainsForwardsPut
+## deleteForwarding
 
-`domainsV2.domainsForwardsPut`
+`domainsV2.deleteForwarding`
 
-Modify the forwarding information for the given fqdn.
+Submit a forwarding cancellation request for the given fqdn.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.domainsForwardsPut({
-	customerId: '01234567-89ab-4cde-8123-456789abcdef',
-	fqdn: 'example',
-	body: { type: 'MASKED', url: 'example' },
-});
+await corsair.godaddy.api.domainsV2.deleteForwarding({ customerId: '01234567-89ab-4cde-8123-456789abcdef', fqdn: 'example' });
 ```
 
 **Input**
@@ -200,24 +248,6 @@ await corsair.godaddy.api.domainsV2.domainsForwardsPut({
 |------|------|----------|-------------|
 | `customerId` | `string` | Yes | — |
 | `fqdn` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  type: MASKED | REDIRECT_PERMANENT | REDIRECT_TEMPORARY,
-  url: string,
-  mask?: {
-    title?: string,
-    description?: string,
-    keywords?: string
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -340,62 +370,16 @@ await corsair.godaddy.api.domainsV2.get({ customerId: '01234567-89ab-4cde-8123-4
 
 ---
 
-## getActions
+## getAction
 
-`domainsV2.getActions`
-
-Retrieves a list of the most recent actions for the specified domain.
-
-**Risk:** `read`
-
-```ts
-await corsair.godaddy.api.domainsV2.getActions({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `domain` | `string` | Yes | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  type?: string | null,
-  origination?: string | null,
-  createdAt?: string | null,
-  startedAt?: string | null,
-  completedAt?: string | null,
-  modifiedAt?: string | null,
-  status?: string | null,
-  reason?: {
-  } | null,
-  requestId?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## getActionsGet
-
-`domainsV2.getActionsGet`
+`domainsV2.getAction`
 
 Retrieves the most recent action for the specified domain.
 
 **Risk:** `read`
 
 ```ts
-await corsair.godaddy.api.domainsV2.getActionsGet({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com', type: 'AUTH_CODE_REGENERATE' });
+await corsair.godaddy.api.domainsV2.getAction({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com', type: 'AUTH_CODE_REGENERATE' });
 ```
 
 **Input**
@@ -439,16 +423,16 @@ await corsair.godaddy.api.domainsV2.getActionsGet({ customerId: '01234567-89ab-4
 
 ---
 
-## getChangeOfRegistrant
+## getForwarding
 
-`domainsV2.getChangeOfRegistrant`
+`domainsV2.getForwarding`
 
-Retrieve change of registrant information.
+Retrieve the forwarding information for the given fqdn.
 
 **Risk:** `read`
 
 ```ts
-await corsair.godaddy.api.domainsV2.getChangeOfRegistrant({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
+await corsair.godaddy.api.domainsV2.getForwarding({ customerId: '01234567-89ab-4cde-8123-456789abcdef', fqdn: 'example' });
 ```
 
 **Input**
@@ -456,141 +440,41 @@ await corsair.godaddy.api.domainsV2.getChangeOfRegistrant({ customerId: '0123456
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `customerId` | `string` | Yes | — |
-| `domain` | `string` | Yes | — |
+| `fqdn` | `string` | Yes | — |
+| `includeSubs` | `boolean` | No | — |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `createDate` | `string \| null` | No | — |
-| `gainingContact` | `object \| null` | No | — |
-| `losingContact` | `object \| null` | No | — |
-| `otherDomainsAffected` | `number \| string \| null` | No | — |
-| `shopperEmail` | `string \| null` | No | — |
+**Output:** `object[]`
 
 <AccordionGroup>
-<Accordion title="gainingContact full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  email?: string | null,
-  firstName?: string | null,
-  lastName?: string | null,
-  organization?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="losingContact full type">
-
-```text
-{
-  email?: string | null,
-  firstName?: string | null,
-  lastName?: string | null,
-  organization?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getGet
-
-`domainsV2.getGet`
-
-Retrieve api usage request counts for a specific year/month.  The data is retained for a period of three months.
-
-**Risk:** `read`
-
-```ts
-await corsair.godaddy.api.domainsV2.getGet({ yyyymm: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `yyyymm` | `string` | Yes | — |
-| `includes` | `details[]` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `details` | `object[]` | Yes | — |
-| `quota` | `number \| string \| null` | No | — |
-| `total` | `number \| string \| null` | No | — |
-| `yyyymm` | `string \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="details full type">
-
-```text
-{
+  fqdn?: string | null,
+  type?: string | null,
+  url?: string | null,
+  mask?: {
+  } | null
 }[]
 ```
 </Accordion>
 </AccordionGroup>
 
 
-
 ---
 
-## getNotifications
+## getNotificationPreferences
 
-`domainsV2.getNotifications`
-
-Retrieve the next domain notification.
-
-**Risk:** `read`
-
-```ts
-await corsair.godaddy.api.domainsV2.getNotifications({ customerId: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `notificationId` | `string \| null` | No | — |
-| `type` | `string \| null` | No | — |
-| `resource` | `string \| null` | No | — |
-| `resourceType` | `string \| null` | No | — |
-| `status` | `string` | Yes | — |
-| `addedAt` | `string \| null` | No | — |
-| `requestId` | `string \| null` | No | — |
-| `metadata` | `Record<string, JsonValue> \| null` | No | — |
-
-
-
----
-
-## getNotificationsOptIn
-
-`domainsV2.getNotificationsOptIn`
+`domainsV2.getNotificationPreferences`
 
 Retrieve a list of notification types that are opted in.
 
 **Risk:** `read`
 
 ```ts
-await corsair.godaddy.api.domainsV2.getNotificationsOptIn({ customerId: '01234567-89ab-4cde-8123-456789abcdef' });
+await corsair.godaddy.api.domainsV2.getNotificationPreferences({ customerId: '01234567-89ab-4cde-8123-456789abcdef' });
 ```
 
 **Input**
@@ -624,16 +508,16 @@ await corsair.godaddy.api.domainsV2.getNotificationsOptIn({ customerId: '0123456
 
 ---
 
-## getNotificationsSchemas
+## getNotificationSchema
 
-`domainsV2.getNotificationsSchemas`
+`domainsV2.getNotificationSchema`
 
 Retrieve the schema for the notification data for the specified notification type.
 
 **Risk:** `read`
 
 ```ts
-await corsair.godaddy.api.domainsV2.getNotificationsSchemas({ customerId: '01234567-89ab-4cde-8123-456789abcdef', type: 'AUTH_CODE_REGENERATE' });
+await corsair.godaddy.api.domainsV2.getNotificationSchema({ customerId: '01234567-89ab-4cde-8123-456789abcdef', type: 'AUTH_CODE_REGENERATE' });
 ```
 
 **Input**
@@ -703,16 +587,77 @@ await corsair.godaddy.api.domainsV2.getPrivacyForwarding({ customerId: '01234567
 
 ---
 
-## getRegisterSchema
+## getRegistrantChange
 
-`domainsV2.getRegisterSchema`
+`domainsV2.getRegistrantChange`
+
+Retrieve change of registrant information.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domainsV2.getRegistrantChange({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createDate` | `string \| null` | No | — |
+| `gainingContact` | `object \| null` | No | — |
+| `losingContact` | `object \| null` | No | — |
+| `otherDomainsAffected` | `number \| string \| null` | No | — |
+| `shopperEmail` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="gainingContact full type">
+
+```text
+{
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  organization?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="losingContact full type">
+
+```text
+{
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  organization?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRegistrationSchema
+
+`domainsV2.getRegistrationSchema`
 
 Retrieve the schema to be submitted when registering a Domain for the specified TLD.
 
 **Risk:** `read`
 
 ```ts
-await corsair.godaddy.api.domainsV2.getRegisterSchema({ customerId: '01234567-89ab-4cde-8123-456789abcdef', tld: 'example' });
+await corsair.godaddy.api.domainsV2.getRegistrationSchema({ customerId: '01234567-89ab-4cde-8123-456789abcdef', tld: 'example' });
 ```
 
 **Input**
@@ -749,19 +694,370 @@ await corsair.godaddy.api.domainsV2.getRegisterSchema({ customerId: '01234567-89
 
 ---
 
-## patchPrivacyForwarding
+## getUsage
 
-`domainsV2.patchPrivacyForwarding`
+`domainsV2.getUsage`
 
-Update privacy email forwarding settings to determine how emails are delivered.
+Retrieve api usage request counts for a specific year/month.  The data is retained for a period of three months.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domainsV2.getUsage({ yyyymm: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yyyymm` | `string` | Yes | — |
+| `includes` | `details[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `details` | `object[]` | Yes | — |
+| `quota` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `yyyymm` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActions
+
+`domainsV2.listActions`
+
+Retrieves a list of the most recent actions for the specified domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domainsV2.listActions({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  origination?: string | null,
+  createdAt?: string | null,
+  startedAt?: string | null,
+  completedAt?: string | null,
+  modifiedAt?: string | null,
+  status?: string | null,
+  reason?: {
+  } | null,
+  requestId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listNotifications
+
+`domainsV2.listNotifications`
+
+Retrieve the next domain notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domainsV2.listNotifications({ customerId: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+| `resourceType` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `addedAt` | `string \| null` | No | — |
+| `requestId` | `string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## register
+
+`domainsV2.register`
+
+Purchase and register the specified Domain.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.patchPrivacyForwarding({
+await corsair.godaddy.api.domainsV2.register({
+	customerId: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		domain: 'example.com',
+		consent: {
+			agreementKeys: ['example'],
+			price: 1,
+			currency: 'example',
+			agreedBy: 'example',
+			agreedAt: 'example',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  consent: {
+    agreementKeys: string[],
+    price: number,
+    currency: string,
+    registryPremiumPricing?: boolean,
+    agreedBy: string,
+    agreedAt: string,
+    claimToken?: string
+  },
+  period?: number,
+  nameServers?: string[],
+  renewAuto?: boolean,
+  privacy?: boolean,
+  contacts?: {
+    admin?: {
+      encoding: ASCII | UTF-8,
+      nameFirst: string,
+      nameMiddle?: string,
+      nameLast: string,
+      organization?: string,
+      jobTitle?: string,
+      email: string,
+      phone: string,
+      fax?: string,
+      addressMailing: {
+        address1: string,
+        address2?: string,
+        city: string,
+        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+        postalCode: string,
+        state: string
+      },
+      metadata?: Record<string, JsonValue>
+    },
+    adminId?: string,
+    billing?: {
+      encoding: ASCII | UTF-8,
+      nameFirst: string,
+      nameMiddle?: string,
+      nameLast: string,
+      organization?: string,
+      jobTitle?: string,
+      email: string,
+      phone: string,
+      fax?: string,
+      addressMailing: {
+        address1: string,
+        address2?: string,
+        city: string,
+        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+        postalCode: string,
+        state: string
+      },
+      metadata?: Record<string, JsonValue>
+    },
+    billingId?: string,
+    registrant?: {
+      encoding: ASCII | UTF-8,
+      nameFirst: string,
+      nameMiddle?: string,
+      nameLast: string,
+      organization?: string,
+      jobTitle?: string,
+      email: string,
+      phone: string,
+      fax?: string,
+      addressMailing: {
+        address1: string,
+        address2?: string,
+        city: string,
+        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+        postalCode: string,
+        state: string
+      },
+      metadata?: Record<string, JsonValue>
+    },
+    registrantId?: string,
+    tech?: {
+      encoding: ASCII | UTF-8,
+      nameFirst: string,
+      nameMiddle?: string,
+      nameLast: string,
+      organization?: string,
+      jobTitle?: string,
+      email: string,
+      phone: string,
+      fax?: string,
+      addressMailing: {
+        address1: string,
+        address2?: string,
+        city: string,
+        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+        postalCode: string,
+        state: string
+      },
+      metadata?: Record<string, JsonValue>
+    },
+    techId?: string
+  },
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## rejectTransferOut
+
+`domainsV2.rejectTransferOut`
+
+Reject the outbound transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV2.rejectTransferOut({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `reason` | `EVIDENCE_OF_FRAUD \| URDP_ACTION \| COURT_ORDER \| DISPUTE_OVER_IDENTITY \| NO_PAYMENT_FOR_PREVIOUS_REGISTRATION_PERIOD \| WRITTEN_OBJECTION \| TRANSFERRED_WITHIN_SIXTY_DAYS` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replaceForwarding
+
+`domainsV2.replaceForwarding`
+
+Modify the forwarding information for the given fqdn.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV2.replaceForwarding({
+	customerId: '01234567-89ab-4cde-8123-456789abcdef',
+	fqdn: 'example',
+	body: { type: 'MASKED', url: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `fqdn` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: MASKED | REDIRECT_PERMANENT | REDIRECT_TEMPORARY,
+  url: string,
+  mask?: {
+    title?: string,
+    description?: string,
+    keywords?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## replaceNameservers
+
+`domainsV2.replaceNameservers`
+
+Replaces the existing name servers on the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV2.replaceNameservers({
 	customerId: '01234567-89ab-4cde-8123-456789abcdef',
 	domain: 'example.com',
-	body: { privateEmailType: 'DEFAULT', emailPreference: 'EMAIL_FILTER' },
+	body: {},
 });
 ```
 
@@ -778,9 +1074,7 @@ await corsair.godaddy.api.domainsV2.patchPrivacyForwarding({
 
 ```text
 {
-  privateEmailType: DEFAULT | RANDOM,
-  forwardingEmail?: string,
-  emailPreference: EMAIL_FILTER | EMAIL_SEND_ALL | EMAIL_SEND_NONE
+  nameServers?: string[]
 }
 ```
 </Accordion>
@@ -793,340 +1087,16 @@ await corsair.godaddy.api.domainsV2.patchPrivacyForwarding({
 
 ---
 
-## postNotificationsAcknowledge
+## requestTransfer
 
-`domainsV2.postNotificationsAcknowledge`
-
-Acknowledge a domain notification.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV2.postNotificationsAcknowledge({ customerId: '01234567-89ab-4cde-8123-456789abcdef', notificationId: '01234567-89ab-4cde-8123-456789abcdef' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `notificationId` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## postRegister
-
-`domainsV2.postRegister`
-
-Purchase and register the specified Domain.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV2.postRegister({
-	customerId: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		domain: 'example.com',
-		consent: {
-			agreementKeys: ['example'],
-			price: 1,
-			currency: 'example',
-			agreedBy: 'example',
-			agreedAt: 'example',
-		},
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  domain: string,
-  consent: {
-    agreementKeys: string[],
-    price: number,
-    currency: string,
-    registryPremiumPricing?: boolean,
-    agreedBy: string,
-    agreedAt: string,
-    claimToken?: string
-  },
-  period?: number,
-  nameServers?: string[],
-  renewAuto?: boolean,
-  privacy?: boolean,
-  contacts?: {
-    admin?: {
-      encoding: ASCII | UTF-8,
-      nameFirst: string,
-      nameMiddle?: string,
-      nameLast: string,
-      organization?: string,
-      jobTitle?: string,
-      email: string,
-      phone: string,
-      fax?: string,
-      addressMailing: {
-        address1: string,
-        address2?: string,
-        city: string,
-        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-        postalCode: string,
-        state: string
-      },
-      metadata?: Record<string, JsonValue>
-    },
-    adminId?: string,
-    billing?: {
-      encoding: ASCII | UTF-8,
-      nameFirst: string,
-      nameMiddle?: string,
-      nameLast: string,
-      organization?: string,
-      jobTitle?: string,
-      email: string,
-      phone: string,
-      fax?: string,
-      addressMailing: {
-        address1: string,
-        address2?: string,
-        city: string,
-        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-        postalCode: string,
-        state: string
-      },
-      metadata?: Record<string, JsonValue>
-    },
-    billingId?: string,
-    registrant?: {
-      encoding: ASCII | UTF-8,
-      nameFirst: string,
-      nameMiddle?: string,
-      nameLast: string,
-      organization?: string,
-      jobTitle?: string,
-      email: string,
-      phone: string,
-      fax?: string,
-      addressMailing: {
-        address1: string,
-        address2?: string,
-        city: string,
-        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-        postalCode: string,
-        state: string
-      },
-      metadata?: Record<string, JsonValue>
-    },
-    registrantId?: string,
-    tech?: {
-      encoding: ASCII | UTF-8,
-      nameFirst: string,
-      nameMiddle?: string,
-      nameLast: string,
-      organization?: string,
-      jobTitle?: string,
-      email: string,
-      phone: string,
-      fax?: string,
-      addressMailing: {
-        address1: string,
-        address2?: string,
-        city: string,
-        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-        postalCode: string,
-        state: string
-      },
-      metadata?: Record<string, JsonValue>
-    },
-    techId?: string
-  },
-  metadata?: Record<string, JsonValue>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
-## postRegisterValidate
-
-`domainsV2.postRegisterValidate`
-
-Validate the request body using the Domain Registration Schema for the specified TLD.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV2.postRegisterValidate({
-	customerId: '01234567-89ab-4cde-8123-456789abcdef',
-	body: {
-		domain: 'example.com',
-		consent: {
-			agreementKeys: ['example'],
-			price: 1,
-			currency: 'example',
-			agreedBy: 'example',
-			agreedAt: 'example',
-		},
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  domain: string,
-  consent: {
-    agreementKeys: string[],
-    price: number,
-    currency: string,
-    registryPremiumPricing?: boolean,
-    agreedBy: string,
-    agreedAt: string,
-    claimToken?: string
-  },
-  period?: number,
-  nameServers?: string[],
-  renewAuto?: boolean,
-  privacy?: boolean,
-  contacts?: {
-    admin?: {
-      encoding: ASCII | UTF-8,
-      nameFirst: string,
-      nameMiddle?: string,
-      nameLast: string,
-      organization?: string,
-      jobTitle?: string,
-      email: string,
-      phone: string,
-      fax?: string,
-      addressMailing: {
-        address1: string,
-        address2?: string,
-        city: string,
-        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-        postalCode: string,
-        state: string
-      },
-      metadata?: Record<string, JsonValue>
-    },
-    adminId?: string,
-    billing?: {
-      encoding: ASCII | UTF-8,
-      nameFirst: string,
-      nameMiddle?: string,
-      nameLast: string,
-      organization?: string,
-      jobTitle?: string,
-      email: string,
-      phone: string,
-      fax?: string,
-      addressMailing: {
-        address1: string,
-        address2?: string,
-        city: string,
-        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-        postalCode: string,
-        state: string
-      },
-      metadata?: Record<string, JsonValue>
-    },
-    billingId?: string,
-    registrant?: {
-      encoding: ASCII | UTF-8,
-      nameFirst: string,
-      nameMiddle?: string,
-      nameLast: string,
-      organization?: string,
-      jobTitle?: string,
-      email: string,
-      phone: string,
-      fax?: string,
-      addressMailing: {
-        address1: string,
-        address2?: string,
-        city: string,
-        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-        postalCode: string,
-        state: string
-      },
-      metadata?: Record<string, JsonValue>
-    },
-    registrantId?: string,
-    tech?: {
-      encoding: ASCII | UTF-8,
-      nameFirst: string,
-      nameMiddle?: string,
-      nameLast: string,
-      organization?: string,
-      jobTitle?: string,
-      email: string,
-      phone: string,
-      fax?: string,
-      addressMailing: {
-        address1: string,
-        address2?: string,
-        city: string,
-        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-        postalCode: string,
-        state: string
-      },
-      metadata?: Record<string, JsonValue>
-    },
-    techId?: string
-  },
-  metadata?: Record<string, JsonValue>
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
-## postTransfer
-
-`domainsV2.postTransfer`
+`domainsV2.requestTransfer`
 
 Initiate inbound transfer.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.postTransfer({
+await corsair.godaddy.api.domainsV2.requestTransfer({
 	customerId: '01234567-89ab-4cde-8123-456789abcdef',
 	domain: 'example.com',
 	body: {
@@ -1268,84 +1238,16 @@ await corsair.godaddy.api.domainsV2.postTransfer({
 
 ---
 
-## postTransferInAccept
+## restartTransferIn
 
-`domainsV2.postTransferInAccept`
-
-Accept the inbound transfer.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV2.postTransferInAccept({
-	customerId: '01234567-89ab-4cde-8123-456789abcdef',
-	domain: 'example.com',
-	body: { authCode: 'example' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `domain` | `string` | Yes | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  authCode: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
-## postTransferInCancel
-
-`domainsV2.postTransferInCancel`
-
-Cancel the inbound transfer.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV2.postTransferInCancel({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `domain` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## postTransferInRestart
-
-`domainsV2.postTransferInRestart`
+`domainsV2.restartTransferIn`
 
 Restart the inbound transfer from the beginning.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.postTransferInRestart({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
+await corsair.godaddy.api.domainsV2.restartTransferIn({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
 ```
 
 **Input**
@@ -1362,16 +1264,16 @@ await corsair.godaddy.api.domainsV2.postTransferInRestart({ customerId: '0123456
 
 ---
 
-## postTransferInRetry
+## retryTransferIn
 
-`domainsV2.postTransferInRetry`
+`domainsV2.retryTransferIn`
 
 Retry the inbound transfer with a new authorization code.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.postTransferInRetry({
+await corsair.godaddy.api.domainsV2.retryTransferIn({
 	customerId: '01234567-89ab-4cde-8123-456789abcdef',
 	domain: 'example.com',
 	body: { authCode: 'example' },
@@ -1404,16 +1306,45 @@ await corsair.godaddy.api.domainsV2.postTransferInRetry({
 
 ---
 
-## postTransferOut
+## setNotificationPreferences
 
-`domainsV2.postTransferOut`
+`domainsV2.setNotificationPreferences`
+
+Opt in to receive notifications for the submitted notification types.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV2.setNotificationPreferences({
+	customerId: '01234567-89ab-4cde-8123-456789abcdef',
+	types: ['AUTH_CODE_REGENERATE'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | — |
+| `types` | `(AUTH_CODE_REGENERATE \| AUTO_RENEWAL \| CHANGE_OF_REGISTRANT_DELETE \| DOMAIN_DELETE \| DOMAIN_UPDATE \| DOMAIN_UPDATE_NAME_SERVERS \| PRIVACY_FORWARDING_UPDATE \| REGISTER \| TRANSFER \| TRANSFER_IN \| TRANSFER_IN_ACCEPT \| TRANSFER_IN_CANCEL \| TRANSFER_IN_RESTART \| TRANSFER_IN_RETRY \| TRANSFER_OUT \| TRANSFER_OUT_ACCEPT \| TRANSFER_OUT_REJECT)[]` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## transferOut
+
+`domainsV2.transferOut`
 
 Initiate an outbound transfer.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.postTransferOut({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com', registrar: 'example' });
+await corsair.godaddy.api.domainsV2.transferOut({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com', registrar: 'example' });
 ```
 
 **Input**
@@ -1431,72 +1362,19 @@ await corsair.godaddy.api.domainsV2.postTransferOut({ customerId: '01234567-89ab
 
 ---
 
-## postTransferOutAccept
+## updatePrivacyForwarding
 
-`domainsV2.postTransferOutAccept`
+`domainsV2.updatePrivacyForwarding`
 
-Accept the outbound transfer.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV2.postTransferOutAccept({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `domain` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## postTransferOutReject
-
-`domainsV2.postTransferOutReject`
-
-Reject the outbound transfer.
+Update privacy email forwarding settings to determine how emails are delivered.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV2.postTransferOutReject({ customerId: '01234567-89ab-4cde-8123-456789abcdef', domain: 'example.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string` | Yes | — |
-| `domain` | `string` | Yes | — |
-| `reason` | `EVIDENCE_OF_FRAUD \| URDP_ACTION \| COURT_ORDER \| DISPUTE_OVER_IDENTITY \| NO_PAYMENT_FOR_PREVIOUS_REGISTRATION_PERIOD \| WRITTEN_OBJECTION \| TRANSFERRED_WITHIN_SIXTY_DAYS` | No | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## putNameServers
-
-`domainsV2.putNameServers`
-
-Replaces the existing name servers on the domain.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV2.putNameServers({
+await corsair.godaddy.api.domainsV2.updatePrivacyForwarding({
 	customerId: '01234567-89ab-4cde-8123-456789abcdef',
 	domain: 'example.com',
-	body: {},
+	body: { privateEmailType: 'DEFAULT', emailPreference: 'EMAIL_FILTER' },
 });
 ```
 
@@ -1513,7 +1391,9 @@ await corsair.godaddy.api.domainsV2.putNameServers({
 
 ```text
 {
-  nameServers?: string[]
+  privateEmailType: DEFAULT | RANDOM,
+  forwardingEmail?: string,
+  emailPreference: EMAIL_FILTER | EMAIL_SEND_ALL | EMAIL_SEND_NONE
 }
 ```
 </Accordion>
@@ -1526,18 +1406,27 @@ await corsair.godaddy.api.domainsV2.putNameServers({
 
 ---
 
-## putNotificationsOptIn
+## validateRegistration
 
-`domainsV2.putNotificationsOptIn`
+`domainsV2.validateRegistration`
 
-Opt in to receive notifications for the submitted notification types.
+Validate the request body using the Domain Registration Schema for the specified TLD.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.godaddy.api.domainsV2.putNotificationsOptIn({
+await corsair.godaddy.api.domainsV2.validateRegistration({
 	customerId: '01234567-89ab-4cde-8123-456789abcdef',
-	types: ['AUTH_CODE_REGENERATE'],
+	body: {
+		domain: 'example.com',
+		consent: {
+			agreementKeys: ['example'],
+			price: 1,
+			currency: 'example',
+			agreedBy: 'example',
+			agreedAt: 'example',
+		},
+	},
 });
 ```
 
@@ -1546,7 +1435,118 @@ await corsair.godaddy.api.domainsV2.putNotificationsOptIn({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `customerId` | `string` | Yes | — |
-| `types` | `(AUTH_CODE_REGENERATE \| AUTO_RENEWAL \| CHANGE_OF_REGISTRANT_DELETE \| DOMAIN_DELETE \| DOMAIN_UPDATE \| DOMAIN_UPDATE_NAME_SERVERS \| PRIVACY_FORWARDING_UPDATE \| REGISTER \| TRANSFER \| TRANSFER_IN \| TRANSFER_IN_ACCEPT \| TRANSFER_IN_CANCEL \| TRANSFER_IN_RESTART \| TRANSFER_IN_RETRY \| TRANSFER_OUT \| TRANSFER_OUT_ACCEPT \| TRANSFER_OUT_REJECT)[]` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domain: string,
+  consent: {
+    agreementKeys: string[],
+    price: number,
+    currency: string,
+    registryPremiumPricing?: boolean,
+    agreedBy: string,
+    agreedAt: string,
+    claimToken?: string
+  },
+  period?: number,
+  nameServers?: string[],
+  renewAuto?: boolean,
+  privacy?: boolean,
+  contacts?: {
+    admin?: {
+      encoding: ASCII | UTF-8,
+      nameFirst: string,
+      nameMiddle?: string,
+      nameLast: string,
+      organization?: string,
+      jobTitle?: string,
+      email: string,
+      phone: string,
+      fax?: string,
+      addressMailing: {
+        address1: string,
+        address2?: string,
+        city: string,
+        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+        postalCode: string,
+        state: string
+      },
+      metadata?: Record<string, JsonValue>
+    },
+    adminId?: string,
+    billing?: {
+      encoding: ASCII | UTF-8,
+      nameFirst: string,
+      nameMiddle?: string,
+      nameLast: string,
+      organization?: string,
+      jobTitle?: string,
+      email: string,
+      phone: string,
+      fax?: string,
+      addressMailing: {
+        address1: string,
+        address2?: string,
+        city: string,
+        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+        postalCode: string,
+        state: string
+      },
+      metadata?: Record<string, JsonValue>
+    },
+    billingId?: string,
+    registrant?: {
+      encoding: ASCII | UTF-8,
+      nameFirst: string,
+      nameMiddle?: string,
+      nameLast: string,
+      organization?: string,
+      jobTitle?: string,
+      email: string,
+      phone: string,
+      fax?: string,
+      addressMailing: {
+        address1: string,
+        address2?: string,
+        city: string,
+        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+        postalCode: string,
+        state: string
+      },
+      metadata?: Record<string, JsonValue>
+    },
+    registrantId?: string,
+    tech?: {
+      encoding: ASCII | UTF-8,
+      nameFirst: string,
+      nameMiddle?: string,
+      nameLast: string,
+      organization?: string,
+      jobTitle?: string,
+      email: string,
+      phone: string,
+      fax?: string,
+      addressMailing: {
+        address1: string,
+        address2?: string,
+        city: string,
+        country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+        postalCode: string,
+        state: string
+      },
+      metadata?: Record<string, JsonValue>
+    },
+    techId?: string
+  },
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

@@ -90,6 +90,21 @@ it.each(cases)(
 				pathNames.has(name)
 			)
 				continue;
+			if (
+				[
+					'statuses',
+					'lifecycleGroups',
+					'includes',
+					'statusGroups',
+					'tlds',
+					'sources',
+					'types',
+				].includes(name) &&
+				Array.isArray(value)
+			) {
+				expected.set(name, value.join(','));
+				continue;
+			}
 			for (const item of Array.isArray(value) ? value : [value])
 				expected.append(
 					name,
@@ -187,10 +202,10 @@ it('rejects empty reads and removes nested credentials', async () => {
 		expect(received).toContain('"env":"prod"');
 });
 it('requires between two and thirteen nameservers', () => {
-	const c = cases.find((item) => item.id === 'domainNames.updateNameservers')!;
+	const c = cases.find((item) => item.id === 'domains.updateNameservers')!;
 	for (const n of [0, 1, 14])
 		expect(
-			endpointSchemas['domainNames.updateNameservers'].input.safeParse({
+			endpointSchemas['domains.updateNameservers'].input.safeParse({
 				...c.args,
 				body: Array(n).fill('ns.example.com'),
 			}).success,
@@ -245,7 +260,7 @@ it.each(examples)(
 );
 
 it('keeps callback metadata but removes the authentication value', async () => {
-	const c = cases.find((c) => c.id === 'payments.getPaymentRequestById')!;
+	const c = cases.find((c) => c.id === 'payments.get')!;
 	mock.mockResolvedValueOnce(
 		Response.json({
 			...(c.response as object),
@@ -267,14 +282,18 @@ it('uses one parameter for the v3 status filter', async () => {
 });
 
 it('preserves a quote for the destructive registration request', async () => {
-	const c = cases.find(
-		(c) => c.id === 'registrationQuotes.quoteDomainRegistration',
-	)!;
+	const c = cases.find((c) => c.id === 'registrations.quote')!;
 	mock.mockResolvedValueOnce(
 		Response.json({ ...(c.response as object), quoteToken: key }),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ quoteToken: key });
-	expect(endpointMeta['registrations.registerDomain'].riskLevel).toBe(
-		'destructive',
-	);
+	expect(endpointMeta['registrations.create'].riskLevel).toBe('destructive');
+});
+
+it('rejects nonboolean availability in a batch', () => {
+	expect(
+		endpointSchemas['domains.checkBulkAvailability'].output.safeParse({
+			items: [{ domain: 'example.com', available: 'false' }],
+		}).success,
+	).toBe(false);
 });

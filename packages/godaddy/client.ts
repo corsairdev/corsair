@@ -112,8 +112,25 @@ export async function send(
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
 		if (
-			id === 'domains.list' &&
-			['statuses', 'lifecycleGroups'].includes(k) &&
+			[
+				'domains.list',
+				'domains.suggest',
+				'domainsV1.list',
+				'domainsV1.getAgreement',
+				'domainsV1.suggest',
+				'domainsV2.get',
+				'domainsV2.getUsage',
+				'domainsV2.setNotificationPreferences',
+			].includes(id) &&
+			[
+				'statuses',
+				'lifecycleGroups',
+				'includes',
+				'statusGroups',
+				'tlds',
+				'sources',
+				'types',
+			].includes(k) &&
 			Array.isArray(value)
 		) {
 			url.searchParams.set(k, value.join(','));

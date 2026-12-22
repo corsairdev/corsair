@@ -9,16 +9,89 @@ robots: "noindex"
 Part of the [GoDaddy API reference](/plugins/godaddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## available
+## addRecords
 
-`domainsV1.available`
+`domainsV1.addRecords`
+
+Add the specified DNS Records to the specified Domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV1.addRecords({
+	domain: 'example.com',
+	body: [{ data: '192.0.2.1', name: 'example', type: 'A' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: string,
+  name: string,
+  port?: number,
+  priority?: number,
+  protocol?: string,
+  service?: string,
+  ttl?: number,
+  type: A | AAAA | CAA | CNAME | MX | NS | SOA | SRV | TXT,
+  weight?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## cancel
+
+`domainsV1.cancel`
+
+Cancel a purchased domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV1.cancel({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## checkAvailability
+
+`domainsV1.checkAvailability`
 
 Check availability of a domain.
 
 **Risk:** `read`
 
 ```ts
-await corsair.godaddy.api.domainsV1.available({ domain: 'example.com' });
+await corsair.godaddy.api.domainsV1.checkAvailability({ domain: 'example.com' });
 ```
 
 **Input**
@@ -46,16 +119,16 @@ await corsair.godaddy.api.domainsV1.available({ domain: 'example.com' });
 
 ---
 
-## availableBulk
+## checkBulkAvailability
 
-`domainsV1.availableBulk`
+`domainsV1.checkBulkAvailability`
 
 Check availability of multiple domains.
 
 **Risk:** `read`
 
 ```ts
-await corsair.godaddy.api.domainsV1.availableBulk({
+await corsair.godaddy.api.domainsV1.checkBulkAvailability({
 	body: ['example'],
 });
 ```
@@ -89,16 +162,16 @@ await corsair.godaddy.api.domainsV1.availableBulk({
 
 ---
 
-## cancel
+## deleteRecordsByName
 
-`domainsV1.cancel`
+`domainsV1.deleteRecordsByName`
 
-Cancel a purchased domain.
+Delete DNS records by type and name.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV1.cancel({ domain: 'example.com' });
+await corsair.godaddy.api.domainsV1.deleteRecordsByName({ domain: 'example.com', type: 'A', name: 'example' });
 ```
 
 **Input**
@@ -106,138 +179,8 @@ await corsair.godaddy.api.domainsV1.cancel({ domain: 'example.com' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## contactsValidate
-
-`domainsV1.contactsValidate`
-
-Validate a domain contact request body.
-
-**Risk:** `read`
-
-```ts
-await corsair.godaddy.api.domainsV1.contactsValidate({
-	body: {
-		domains: ['example.com'],
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `marketId` | `string` | No | — |
-| `body` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  contactAdmin?: {
-    addressMailing: {
-      address1: string,
-      address2?: string,
-      city: string,
-      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-      postalCode: string,
-      state: string
-    },
-    email: string,
-    fax?: string,
-    jobTitle?: string,
-    nameFirst: string,
-    nameLast: string,
-    nameMiddle?: string,
-    organization?: string,
-    phone: string
-  },
-  contactBilling?: {
-    addressMailing: {
-      address1: string,
-      address2?: string,
-      city: string,
-      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-      postalCode: string,
-      state: string
-    },
-    email: string,
-    fax?: string,
-    jobTitle?: string,
-    nameFirst: string,
-    nameLast: string,
-    nameMiddle?: string,
-    organization?: string,
-    phone: string
-  },
-  contactPresence?: {
-    addressMailing: {
-      address1: string,
-      address2?: string,
-      city: string,
-      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-      postalCode: string,
-      state: string
-    },
-    email: string,
-    fax?: string,
-    jobTitle?: string,
-    nameFirst: string,
-    nameLast: string,
-    nameMiddle?: string,
-    organization?: string,
-    phone: string
-  },
-  contactRegistrant?: {
-    addressMailing: {
-      address1: string,
-      address2?: string,
-      city: string,
-      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-      postalCode: string,
-      state: string
-    },
-    email: string,
-    fax?: string,
-    jobTitle?: string,
-    nameFirst: string,
-    nameLast: string,
-    nameMiddle?: string,
-    organization?: string,
-    phone: string
-  },
-  contactTech?: {
-    addressMailing: {
-      address1: string,
-      address2?: string,
-      city: string,
-      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
-      postalCode: string,
-      state: string
-    },
-    email: string,
-    fax?: string,
-    jobTitle?: string,
-    nameFirst: string,
-    nameLast: string,
-    nameMiddle?: string,
-    organization?: string,
-    phone: string
-  },
-  domains: string[],
-  entityType?: ABORIGINAL | ASSOCIATION | CITIZEN | CORPORATION | EDUCATIONAL | GOVERNMENT | HOSPITAL | INDIAN_BAND | LEGAL_REPRESENTATIVE | LIBRARY_ARCHIVE_MUSEUM | MARK_REGISTERED | MARK_TRADE | PARTNERSHIP | POLITICAL_PARTY | RESIDENT_PERMANENT | TRUST | UNION
-}
-```
-</Accordion>
-</AccordionGroup>
+| `type` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
 
 
 
@@ -435,6 +378,51 @@ await corsair.godaddy.api.domainsV1.getAgreement({
 
 ---
 
+## getPurchaseSchema
+
+`domainsV1.getPurchaseSchema`
+
+Get the registration schema for a TLD.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domainsV1.getPurchaseSchema({ tld: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tld` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `models` | `Record<string, JsonValue>[] \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `required` | `string[] \| null` | No | — |
+| `type` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## list
 
 `domainsV1.list`
@@ -493,6 +481,93 @@ await corsair.godaddy.api.domainsV1.list({ limit: 1 });
   renewable?: boolean | null,
   status?: string | null,
   transferProtected?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecords
+
+`domainsV1.listRecords`
+
+List DNS records for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domainsV1.listRecords({
+	domain: 'example.com',
+	type: 'A',
+	name: 'example',
+	offset: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: string | null,
+  name?: string | null,
+  port?: number | string | null,
+  priority?: number | string | null,
+  protocol?: string | null,
+  service?: string | null,
+  ttl?: number | string | null,
+  type?: string | null,
+  weight?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTlds
+
+`domainsV1.listTlds`
+
+Retrieves a list of TLDs supported and enabled for sale.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domainsV1.listTlds({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  data?: string | null
 }[]
 ```
 </Accordion>
@@ -635,282 +710,6 @@ await corsair.godaddy.api.domainsV1.purchase({
 
 ---
 
-## recordAdd
-
-`domainsV1.recordAdd`
-
-Add the specified DNS Records to the specified Domain.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV1.recordAdd({
-	domain: 'example.com',
-	body: [{ data: '192.0.2.1', name: 'example', type: 'A' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `body` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  data: string,
-  name: string,
-  port?: number,
-  priority?: number,
-  protocol?: string,
-  service?: string,
-  ttl?: number,
-  type: A | AAAA | CAA | CNAME | MX | NS | SOA | SRV | TXT,
-  weight?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
-## recordDeleteTypeName
-
-`domainsV1.recordDeleteTypeName`
-
-Delete DNS records by type and name.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV1.recordDeleteTypeName({ domain: 'example.com', type: 'A', name: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-
-
-
-**Output:** `null`
-
-
----
-
-## recordGet
-
-`domainsV1.recordGet`
-
-List DNS records for a domain.
-
-**Risk:** `read`
-
-```ts
-await corsair.godaddy.api.domainsV1.recordGet({
-	domain: 'example.com',
-	type: 'A',
-	name: 'example',
-	offset: 1,
-	limit: 1,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `offset` | `number` | No | — |
-| `limit` | `number` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  data?: string | null,
-  name?: string | null,
-  port?: number | string | null,
-  priority?: number | string | null,
-  protocol?: string | null,
-  service?: string | null,
-  ttl?: number | string | null,
-  type?: string | null,
-  weight?: number | string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## recordReplace
-
-`domainsV1.recordReplace`
-
-Replace all DNS Records for the specified Domain.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV1.recordReplace({
-	domain: 'example.com',
-	body: [{ data: '192.0.2.1', name: 'example', type: 'A' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `body` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  data: string,
-  name: string,
-  port?: number,
-  priority?: number,
-  protocol?: string,
-  service?: string,
-  ttl?: number,
-  type: A | AAAA | CAA | CNAME | MX | NS | SOA | SRV | TXT,
-  weight?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
-## recordReplaceType
-
-`domainsV1.recordReplaceType`
-
-Replace DNS records by type.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV1.recordReplaceType({
-	domain: 'example.com',
-	type: 'A',
-	body: [{ data: '192.0.2.1', name: 'example' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `body` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  data: string,
-  name: string,
-  port?: number,
-  priority?: number,
-  protocol?: string,
-  service?: string,
-  ttl?: number,
-  weight?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
-## recordReplaceTypeName
-
-`domainsV1.recordReplaceTypeName`
-
-Replace DNS records by type and name.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.godaddy.api.domainsV1.recordReplaceTypeName({
-	domain: 'example.com',
-	type: 'A',
-	name: 'example',
-	body: [{ data: '192.0.2.1' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domain` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `body` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  data: string,
-  port?: number,
-  priority?: number,
-  protocol?: string,
-  service?: string,
-  ttl?: number,
-  weight?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `null`
-
-
----
-
 ## renew
 
 `domainsV1.renew`
@@ -959,47 +758,149 @@ await corsair.godaddy.api.domainsV1.renew({
 
 ---
 
-## schema
+## replaceRecords
 
-`domainsV1.schema`
+`domainsV1.replaceRecords`
 
-Get the registration schema for a TLD.
+Replace all DNS Records for the specified Domain.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
-await corsair.godaddy.api.domainsV1.schema({ tld: 'example' });
+await corsair.godaddy.api.domainsV1.replaceRecords({
+	domain: 'example.com',
+	body: [{ data: '192.0.2.1', name: 'example', type: 'A' }],
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `tld` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `models` | `Record<string, JsonValue>[] \| null` | No | — |
-| `properties` | `object[] \| null` | No | — |
-| `required` | `string[] \| null` | No | — |
-| `type` | `JsonValue \| null` | No | — |
+| `domain` | `string` | Yes | — |
+| `body` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="properties full type">
+<Accordion title="body full type">
 
 ```text
 {
-  type?: string | null
-}[] | null
+  data: string,
+  name: string,
+  port?: number,
+  priority?: number,
+  protocol?: string,
+  service?: string,
+  ttl?: number,
+  type: A | AAAA | CAA | CNAME | MX | NS | SOA | SRV | TXT,
+  weight?: number
+}[]
 ```
 </Accordion>
 </AccordionGroup>
 
+
+
+**Output:** `null`
+
+
+---
+
+## replaceRecordsByName
+
+`domainsV1.replaceRecordsByName`
+
+Replace DNS records by type and name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV1.replaceRecordsByName({
+	domain: 'example.com',
+	type: 'A',
+	name: 'example',
+	body: [{ data: '192.0.2.1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: string,
+  port?: number,
+  priority?: number,
+  protocol?: string,
+  service?: string,
+  ttl?: number,
+  weight?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## replaceRecordsByType
+
+`domainsV1.replaceRecordsByType`
+
+Replace DNS records by type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.domainsV1.replaceRecordsByType({
+	domain: 'example.com',
+	type: 'A',
+	body: [{ data: '192.0.2.1', name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: string,
+  name: string,
+  port?: number,
+  priority?: number,
+  protocol?: string,
+  service?: string,
+  ttl?: number,
+  weight?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
 
 
 ---
@@ -1040,38 +941,6 @@ await corsair.godaddy.api.domainsV1.suggest({ limit: 1 });
 ```text
 {
   domain?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## tlds
-
-`domainsV1.tlds`
-
-Retrieves a list of TLDs supported and enabled for sale.
-
-**Risk:** `read`
-
-```ts
-await corsair.godaddy.api.domainsV1.tlds({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  name?: string | null,
-  type?: string | null
 }[]
 ```
 </Accordion>
@@ -1390,16 +1259,148 @@ await corsair.godaddy.api.domainsV1.updateContacts({
 
 ---
 
-## validate
+## validateContacts
 
-`domainsV1.validate`
+`domainsV1.validateContacts`
+
+Validate a domain contact request body.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.domainsV1.validateContacts({
+	body: {
+		domains: ['example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketId` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactAdmin?: {
+    addressMailing: {
+      address1: string,
+      address2?: string,
+      city: string,
+      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+      postalCode: string,
+      state: string
+    },
+    email: string,
+    fax?: string,
+    jobTitle?: string,
+    nameFirst: string,
+    nameLast: string,
+    nameMiddle?: string,
+    organization?: string,
+    phone: string
+  },
+  contactBilling?: {
+    addressMailing: {
+      address1: string,
+      address2?: string,
+      city: string,
+      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+      postalCode: string,
+      state: string
+    },
+    email: string,
+    fax?: string,
+    jobTitle?: string,
+    nameFirst: string,
+    nameLast: string,
+    nameMiddle?: string,
+    organization?: string,
+    phone: string
+  },
+  contactPresence?: {
+    addressMailing: {
+      address1: string,
+      address2?: string,
+      city: string,
+      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+      postalCode: string,
+      state: string
+    },
+    email: string,
+    fax?: string,
+    jobTitle?: string,
+    nameFirst: string,
+    nameLast: string,
+    nameMiddle?: string,
+    organization?: string,
+    phone: string
+  },
+  contactRegistrant?: {
+    addressMailing: {
+      address1: string,
+      address2?: string,
+      city: string,
+      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+      postalCode: string,
+      state: string
+    },
+    email: string,
+    fax?: string,
+    jobTitle?: string,
+    nameFirst: string,
+    nameLast: string,
+    nameMiddle?: string,
+    organization?: string,
+    phone: string
+  },
+  contactTech?: {
+    addressMailing: {
+      address1: string,
+      address2?: string,
+      city: string,
+      country: AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KV | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TP | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+      postalCode: string,
+      state: string
+    },
+    email: string,
+    fax?: string,
+    jobTitle?: string,
+    nameFirst: string,
+    nameLast: string,
+    nameMiddle?: string,
+    organization?: string,
+    phone: string
+  },
+  domains: string[],
+  entityType?: ABORIGINAL | ASSOCIATION | CITIZEN | CORPORATION | EDUCATIONAL | GOVERNMENT | HOSPITAL | INDIAN_BAND | LEGAL_REPRESENTATIVE | LIBRARY_ARCHIVE_MUSEUM | MARK_REGISTERED | MARK_TRADE | PARTNERSHIP | POLITICAL_PARTY | RESIDENT_PERMANENT | TRUST | UNION
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## validatePurchase
+
+`domainsV1.validatePurchase`
 
 Validate a domain purchase request body.
 
 **Risk:** `read`
 
 ```ts
-await corsair.godaddy.api.domainsV1.validate({
+await corsair.godaddy.api.domainsV1.validatePurchase({
 	body: {
 		consent: {
 			agreedAt: 'example',

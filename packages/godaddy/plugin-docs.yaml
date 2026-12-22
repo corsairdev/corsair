@@ -8,7 +8,7 @@ connect:
   fields: {"api_key": {"required": true, "label": "Personal access token or classic key pair", "placeholder": "Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon"}}
   check: {"op": "domainsV1.list", "args": {"limit": 1}}
 overviewNote: |
-  Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon. Connect lists your domains through v1. For certificates use a separate classic key connection. Domain APIs cover v1, v2 and v3. Use the customer ID for v2 forwarding, transfers and notifications. Supply a new idempotencyKey for each v3 nameserver, auto-renew or lock change. Keep it unchanged on retry. Check agreements and prices before approving checkout. Commerce GraphQL calls require the store ID and always request approval because they can contain mutations.
+  Create a PAT in the developer dashboard or enter a classic key and secret separated by a colon. Connect lists your domains through v1. For certificates use a separate classic key connection. Domain APIs cover v1, v2 and v3. Use the customer ID for v2 forwarding, transfers and notifications. Supply a new idempotencyKey for each v3 nameserver, auto-renew or lock change. Keep it unchanged on retry. Check agreements and prices before approving checkout. Commerce GraphQL calls require the store ID and are marked destructive because they can contain mutations. Configure a restrictive permissions mode to require approval.
 
   See the [GoDaddy API reference](https://developer.godaddy.com/en/docs/references/rest).
 examples:
@@ -17,65 +17,65 @@ examples:
     title: "Retrieve a list of Domains for the specified Shopper."
     args: {"limit": 1}
 apiExamples:
-  suggestions.suggestDomains:
+  domains.suggest:
     args: {"pageSize": 1}
-  checkAvailability.getDomainAvailability:
+  domains.checkAvailability:
     args: {"domain": "example.com"}
-  checkAvailability.checkAvailability:
+  domains.checkBulkAvailability:
     args: {"body": {"domains": ["example.com"]}}
-  registrationQuotes.quoteDomainRegistration:
+  registrations.quote:
     args: {"body": {"domain": "example.com"}}
-  registrations.registerDomain:
+  registrations.create:
     args: {"idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": {"domain": "example.com", "quoteToken": "example", "consent": {"agreementTypes": ["example"], "agreedAt": "example"}}}
-  registrations.getRegistration:
+  registrations.get:
     args: {"registrationId": "01234567-89ab-4cde-8123-456789abcdef"}
-  profileSchemas.getProfileSchema:
+  profileSchemas.get:
     args: {"tld": "example"}
-  renewalQuotes.quoteRenewal:
+  renewals.quote:
     args: {"body": {"domain": "example.com"}}
-  renewals.renewDomain:
+  renewals.create:
     args: {"idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": {"domain": "example.com", "quoteToken": "example", "consent": {"agreedAt": "example"}}}
-  renewals.getRenewal:
+  renewals.get:
     args: {"renewalId": "01234567-89ab-4cde-8123-456789abcdef"}
   domains.list:
     args: {"pageSize": 1}
-  domainNames.getDomain:
+  domains.get:
     args: {"domain-name": "example.com"}
-  domainNames.updateNameservers:
+  domains.updateNameservers:
     args: {"domain-name": "example.com", "idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": ["ns1.example.com", "ns2.example.com"]}
-  domainNames.setAutoRenew:
+  domains.setAutoRenew:
     args: {"domain-name": "example.com", "idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": false}
-  domainNames.setTransferLock:
+  domains.setTransferLock:
     args: {"domain-name": "example.com", "idempotencyKey": "01234567-89ab-4cde-8123-456789abcdef", "body": false}
-  zones.listDNSRecords:
+  zones.listRecords:
     args: {"zone": "example.com", "page": 1, "pageSize": 1}
-  zones.createDNSRecord:
+  zones.createRecord:
     args: {"zone": "example.com", "body": {"name": "example", "type": "A", "data": "192.0.2.1", "ttl": 600}}
-  zones.replaceDNSRecord:
+  zones.replaceRecord:
     args: {"zone": "example.com", "recordId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "type": "A", "data": "192.0.2.1", "ttl": 600}}
-  zones.deleteDNSRecord:
+  zones.deleteRecord:
     args: {"zone": "example.com", "recordId": "01234567-89ab-4cde-8123-456789abcdef"}
-  operations.getOperation:
+  operations.get:
     args: {"operationId": "01234567-89ab-4cde-8123-456789abcdef"}
   domainsV1.list:
     args: {"limit": 1}
   domainsV1.getAgreement:
     args: {"tlds": ["example"], "v1-privacy": false}
-  domainsV1.available:
+  domainsV1.checkAvailability:
     args: {"domain": "example.com"}
-  domainsV1.availableBulk:
+  domainsV1.checkBulkAvailability:
     args: {"body": ["example"]}
-  domainsV1.contactsValidate:
+  domainsV1.validateContacts:
     args: {"body": {"domains": ["example.com"]}}
   domainsV1.purchase:
     args: {"body": {"consent": {"agreedAt": "example", "agreedBy": "example", "agreementKeys": ["example"]}, "domain": "example.com"}}
-  domainsV1.schema:
+  domainsV1.getPurchaseSchema:
     args: {"tld": "example"}
-  domainsV1.validate:
+  domainsV1.validatePurchase:
     args: {"body": {"consent": {"agreedAt": "example", "agreedBy": "example", "agreementKeys": ["example"]}, "domain": "example.com"}}
   domainsV1.suggest:
     args: {"limit": 1}
-  domainsV1.tlds:
+  domainsV1.listTlds:
     args: {}
   domainsV1.cancel:
     args: {"domain": "example.com"}
@@ -85,17 +85,17 @@ apiExamples:
     args: {"domain": "example.com", "body": {}}
   domainsV1.updateContacts:
     args: {"domain": "example.com", "body": {"contactRegistrant": {"addressMailing": {"address1": "example", "city": "example", "country": "AC", "postalCode": "example", "state": "example"}, "email": "example", "nameFirst": "example", "nameLast": "example", "phone": "example"}}}
-  domainsV1.recordAdd:
+  domainsV1.addRecords:
     args: {"domain": "example.com", "body": [{"data": "192.0.2.1", "name": "example", "type": "A"}]}
-  domainsV1.recordReplace:
+  domainsV1.replaceRecords:
     args: {"domain": "example.com", "body": [{"data": "192.0.2.1", "name": "example", "type": "A"}]}
-  domainsV1.recordGet:
+  domainsV1.listRecords:
     args: {"domain": "example.com", "type": "A", "name": "example", "offset": 1, "limit": 1}
-  domainsV1.recordReplaceTypeName:
+  domainsV1.replaceRecordsByName:
     args: {"domain": "example.com", "type": "A", "name": "example", "body": [{"data": "192.0.2.1"}]}
-  domainsV1.recordDeleteTypeName:
+  domainsV1.deleteRecordsByName:
     args: {"domain": "example.com", "type": "A", "name": "example"}
-  domainsV1.recordReplaceType:
+  domainsV1.replaceRecordsByType:
     args: {"domain": "example.com", "type": "A", "body": [{"data": "192.0.2.1", "name": "example"}]}
   domainsV1.renew:
     args: {"domain": "example.com", "body": {}}
@@ -103,83 +103,83 @@ apiExamples:
     args: {"domain": "example.com", "body": {"authCode": "example", "consent": {"agreedAt": "example", "agreedBy": "example", "agreementKeys": ["example"]}}}
   domainsV1.verifyEmail:
     args: {"domain": "example.com"}
-  domainsV2.deleteChangeOfRegistrant:
+  domainsV2.cancelRegistrantChange:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
-  domainsV2.getChangeOfRegistrant:
+  domainsV2.getRegistrantChange:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
-  domainsV2.putNameServers:
+  domainsV2.replaceNameservers:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {}}
-  domainsV2.postTransfer:
+  domainsV2.requestTransfer:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {"authCode": "example", "consent": {"agreementKeys": ["example"], "price": 1, "currency": "example", "agreedBy": "example", "agreedAt": "example"}}}
-  domainsV2.postTransferInAccept:
+  domainsV2.acceptTransferIn:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {"authCode": "example"}}
-  domainsV2.postTransferInCancel:
+  domainsV2.cancelTransferIn:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
-  domainsV2.postTransferInRestart:
+  domainsV2.restartTransferIn:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
-  domainsV2.postTransferInRetry:
+  domainsV2.retryTransferIn:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {"authCode": "example"}}
   domainsV2.get:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
   domainsV2.getPrivacyForwarding:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
-  domainsV2.patchPrivacyForwarding:
+  domainsV2.updatePrivacyForwarding:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "body": {"privateEmailType": "DEFAULT", "emailPreference": "EMAIL_FILTER"}}
-  domainsV2.postTransferOut:
+  domainsV2.transferOut:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "registrar": "example"}
-  domainsV2.postTransferOutAccept:
+  domainsV2.acceptTransferOut:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
-  domainsV2.postTransferOutReject:
+  domainsV2.rejectTransferOut:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
-  domainsV2.getActions:
+  domainsV2.listActions:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com"}
-  domainsV2.deleteActions:
+  domainsV2.cancelAction:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "type": "AUTH_CODE_REGENERATE"}
-  domainsV2.getActionsGet:
+  domainsV2.getAction:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "domain": "example.com", "type": "AUTH_CODE_REGENERATE"}
-  domainsV2.domainsForwardsDelete:
+  domainsV2.deleteForwarding:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "fqdn": "example"}
-  domainsV2.domainsForwardsGet:
+  domainsV2.getForwarding:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "fqdn": "example"}
-  domainsV2.domainsForwardsPut:
+  domainsV2.replaceForwarding:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "fqdn": "example", "body": {"type": "MASKED", "url": "example"}}
-  domainsV2.domainsForwardsPost:
+  domainsV2.createForwarding:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "fqdn": "example", "body": {"type": "MASKED", "url": "example"}}
-  domainsV2.getNotifications:
+  domainsV2.listNotifications:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef"}
-  domainsV2.getNotificationsOptIn:
+  domainsV2.getNotificationPreferences:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef"}
-  domainsV2.putNotificationsOptIn:
+  domainsV2.setNotificationPreferences:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "types": ["AUTH_CODE_REGENERATE"]}
-  domainsV2.getNotificationsSchemas:
+  domainsV2.getNotificationSchema:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "type": "AUTH_CODE_REGENERATE"}
-  domainsV2.postNotificationsAcknowledge:
+  domainsV2.acknowledgeNotification:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "notificationId": "01234567-89ab-4cde-8123-456789abcdef"}
-  domainsV2.postRegister:
+  domainsV2.register:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"domain": "example.com", "consent": {"agreementKeys": ["example"], "price": 1, "currency": "example", "agreedBy": "example", "agreedAt": "example"}}}
-  domainsV2.getRegisterSchema:
+  domainsV2.getRegistrationSchema:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "tld": "example"}
-  domainsV2.postRegisterValidate:
+  domainsV2.validateRegistration:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"domain": "example.com", "consent": {"agreementKeys": ["example"], "price": 1, "currency": "example", "agreedBy": "example", "agreedAt": "example"}}}
-  domainsV2.getGet:
+  domainsV2.getUsage:
     args: {"yyyymm": "example"}
-  channels.getChannels:
+  channels.list:
     args: {"pageSize": 1, "page": 1}
-  channels.getChannelById:
+  channels.get:
     args: {"channelId": "01234567-89ab-4cde-8123-456789abcdef"}
-  customers.customersList:
+  customers.list:
     args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "pageSize": 1}
-  customers.commerceCustomersCreate:
+  customers.create:
     args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"customer": {"firstName": "example", "lastName": "example", "listKeys": ["example"]}, "source": "COMMERCE"}}
-  customers.commerceCustomersUpdate:
+  customers.update:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "storeId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"customer": {"firstName": "example", "lastName": "example", "listKeys": ["example"], "updatedAt": "example"}}}
-  customers.fetchCustomer:
+  customers.get:
     args: {"customerId": "01234567-89ab-4cde-8123-456789abcdef", "storeId": "01234567-89ab-4cde-8123-456789abcdef"}
-  payments.getPaymentRequests:
+  payments.list:
     args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "pageSize": 1}
-  payments.createPaymentRequest:
+  payments.create:
     args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "body": {"type": "SALE"}}
-  payments.getPaymentRequestById:
+  payments.get:
     args: {"storeId": "01234567-89ab-4cde-8123-456789abcdef", "paymentRequestId": "01234567-89ab-4cde-8123-456789abcdef"}
   orders.execute:
     args: {"body": {"query": "query Store { __typename }"}, "storeIdHeader": "example-store"}
@@ -189,15 +189,15 @@ apiExamples:
     args: {"body": {"csr": "PEM-encoded CSR", "commonName": "example.com"}}
   certificates.get:
     args: {"certificateId": "example"}
-  certificates.actions:
+  certificates.listActions:
     args: {"certificateId": "example"}
-  certificates.resend:
+  certificates.resendEmail:
     args: {"certificateId": "example", "emailId": "example"}
   certificates.addEmail:
     args: {"certificateId": "example", "email": "admin@example.com"}
-  certificates.resendTo:
+  certificates.resendToAddress:
     args: {"certificateId": "example", "emailId": "example", "email": "admin@example.com"}
-  certificates.history:
+  certificates.getEmailHistory:
     args: {"certificateId": "example"}
   certificates.removeCallback:
     args: {"certificateId": "example"}
@@ -213,7 +213,7 @@ apiExamples:
     args: {"certificateId": "example", "body": {"csr": "PEM-encoded CSR", "commonName": "example.com"}}
   certificates.revoke:
     args: {"certificateId": "example", "body": {"reason": "CESSATION_OF_OPERATION"}}
-  certificates.siteSeal:
+  certificates.getSiteSeal:
     args: {"certificateId": "example"}
-  certificates.verify:
+  certificates.verifyDomainControl:
     args: {"certificateId": "example"}

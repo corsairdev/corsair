@@ -2,7 +2,7 @@ import { defineConfig } from 'tsup';
 
 export default defineConfig({
 	clean: false,
-	dts: false,
+	dts: { compilerOptions: { composite: false, incremental: false } },
 	format: ['esm'],
 	target: 'esnext',
 	platform: 'node',

@@ -1,69 +1,69 @@
 // https://developer.godaddy.com/en/docs/references/rest
 export const routes = {
-	'suggestions.suggestDomains': {
+	'domains.suggest': {
 		method: 'GET',
 		path: '/v3/domains/suggestions',
 		description: 'Suggest available domains for a query.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'checkAvailability.getDomainAvailability': {
+	'domains.checkAvailability': {
 		method: 'GET',
 		path: '/v3/domains/check-availability',
 		description: 'Check availability of a single domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'checkAvailability.checkAvailability': {
+	'domains.checkBulkAvailability': {
 		method: 'POST',
 		path: '/v3/domains/check-availability',
 		description: 'Check availability of one or more specific domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'registrationQuotes.quoteDomainRegistration': {
+	'registrations.quote': {
 		method: 'POST',
 		path: '/v3/domains/registration-quotes',
 		description: 'Quote a single-domain registration (no commitment).',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'registrations.registerDomain': {
+	'registrations.create': {
 		method: 'POST',
 		path: '/v3/domains/registrations',
 		description: 'Register a domain (requires quoteToken).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'registrations.getRegistration': {
+	'registrations.get': {
 		method: 'GET',
 		path: '/v3/domains/registrations/{registrationId}',
 		description: 'Get a registration record.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'profileSchemas.getProfileSchema': {
+	'profileSchemas.get': {
 		method: 'GET',
 		path: '/v3/domains/profile-schemas/{tld}',
 		description: 'Retrieve the profile schema for a TLD.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'renewalQuotes.quoteRenewal': {
+	'renewals.quote': {
 		method: 'POST',
 		path: '/v3/domains/renewal-quotes',
 		description: 'Quote a single-domain renewal (no commitment).',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'renewals.renewDomain': {
+	'renewals.create': {
 		method: 'POST',
 		path: '/v3/domains/renewals',
 		description: 'Renew a domain (requires quoteToken).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'renewals.getRenewal': {
+	'renewals.get': {
 		method: 'GET',
 		path: '/v3/domains/renewals/{renewalId}',
 		description: 'Get a renewal record.',
@@ -77,63 +77,63 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainNames.getDomain': {
+	'domains.get': {
 		method: 'GET',
 		path: '/v3/domains/domain-names/{domain-name}',
 		description: 'Get a registered domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainNames.updateNameservers': {
+	'domains.updateNameservers': {
 		method: 'PUT',
 		path: '/v3/domains/domain-names/{domain-name}/nameservers',
 		description: 'Replace the nameservers for a domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domainNames.setAutoRenew': {
+	'domains.setAutoRenew': {
 		method: 'POST',
 		path: '/v3/domains/domain-names/{domain-name}/auto-renew',
 		description: 'Set auto-renew setting for a domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domainNames.setTransferLock': {
+	'domains.setTransferLock': {
 		method: 'POST',
 		path: '/v3/domains/domain-names/{domain-name}/transfer-lock',
 		description: 'Set transfer-lock setting for a domain.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.listDNSRecords': {
+	'zones.listRecords': {
 		method: 'GET',
 		path: '/v3/domains/zones/{zone}/dns-records',
 		description: 'List DNS records in a zone.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'zones.createDNSRecord': {
+	'zones.createRecord': {
 		method: 'POST',
 		path: '/v3/domains/zones/{zone}/dns-records',
 		description: 'Create a DNS record for a zone.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.replaceDNSRecord': {
+	'zones.replaceRecord': {
 		method: 'PUT',
 		path: '/v3/domains/zones/{zone}/dns-records/{recordId}',
 		description: 'Replace a DNS record.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'zones.deleteDNSRecord': {
+	'zones.deleteRecord': {
 		method: 'DELETE',
 		path: '/v3/domains/zones/{zone}/dns-records/{recordId}',
 		description: 'Delete a DNS record.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'operations.getOperation': {
+	'operations.get': {
 		method: 'GET',
 		path: '/v3/domains/operations/{operationId}',
 		description: 'Poll an async domain operation.',
@@ -154,21 +154,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV1.available': {
+	'domainsV1.checkAvailability': {
 		method: 'GET',
 		path: '/v1/domains/available',
 		description: 'Check availability of a domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV1.availableBulk': {
+	'domainsV1.checkBulkAvailability': {
 		method: 'POST',
 		path: '/v1/domains/available',
 		description: 'Check availability of multiple domains.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV1.contactsValidate': {
+	'domainsV1.validateContacts': {
 		method: 'POST',
 		path: '/v1/domains/contacts/validate',
 		description: 'Validate a domain contact request body.',
@@ -182,14 +182,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'domainsV1.schema': {
+	'domainsV1.getPurchaseSchema': {
 		method: 'GET',
 		path: '/v1/domains/purchase/schema/{tld}',
 		description: 'Get the registration schema for a TLD.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV1.validate': {
+	'domainsV1.validatePurchase': {
 		method: 'POST',
 		path: '/v1/domains/purchase/validate',
 		description: 'Validate a domain purchase request body.',
@@ -203,7 +203,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV1.tlds': {
+	'domainsV1.listTlds': {
 		method: 'GET',
 		path: '/v1/domains/tlds',
 		description: 'Retrieves a list of TLDs supported and enabled for sale.',
@@ -238,42 +238,42 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: 200,
 	},
-	'domainsV1.recordAdd': {
+	'domainsV1.addRecords': {
 		method: 'PATCH',
 		path: '/v1/domains/{domain}/records',
 		description: 'Add the specified DNS Records to the specified Domain.',
 		riskLevel: 'destructive',
 		empty: 200,
 	},
-	'domainsV1.recordReplace': {
+	'domainsV1.replaceRecords': {
 		method: 'PUT',
 		path: '/v1/domains/{domain}/records',
 		description: 'Replace all DNS Records for the specified Domain.',
 		riskLevel: 'destructive',
 		empty: 200,
 	},
-	'domainsV1.recordGet': {
+	'domainsV1.listRecords': {
 		method: 'GET',
 		path: '/v1/domains/{domain}/records/{type}/{name}',
 		description: 'List DNS records for a domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV1.recordReplaceTypeName': {
+	'domainsV1.replaceRecordsByName': {
 		method: 'PUT',
 		path: '/v1/domains/{domain}/records/{type}/{name}',
 		description: 'Replace DNS records by type and name.',
 		riskLevel: 'destructive',
 		empty: 200,
 	},
-	'domainsV1.recordDeleteTypeName': {
+	'domainsV1.deleteRecordsByName': {
 		method: 'DELETE',
 		path: '/v1/domains/{domain}/records/{type}/{name}',
 		description: 'Delete DNS records by type and name.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'domainsV1.recordReplaceType': {
+	'domainsV1.replaceRecordsByType': {
 		method: 'PUT',
 		path: '/v1/domains/{domain}/records/{type}',
 		description: 'Replace DNS records by type.',
@@ -301,56 +301,56 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: 200,
 	},
-	'domainsV2.deleteChangeOfRegistrant': {
+	'domainsV2.cancelRegistrantChange': {
 		method: 'DELETE',
 		path: '/v2/customers/{customerId}/domains/{domain}/changeOfRegistrant',
 		description: 'Cancel a pending change of registrant request.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.getChangeOfRegistrant': {
+	'domainsV2.getRegistrantChange': {
 		method: 'GET',
 		path: '/v2/customers/{customerId}/domains/{domain}/changeOfRegistrant',
 		description: 'Retrieve change of registrant information.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV2.putNameServers': {
+	'domainsV2.replaceNameservers': {
 		method: 'PUT',
 		path: '/v2/customers/{customerId}/domains/{domain}/nameServers',
 		description: 'Replaces the existing name servers on the domain.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.postTransfer': {
+	'domainsV2.requestTransfer': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/{domain}/transfer',
 		description: 'Initiate inbound transfer.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.postTransferInAccept': {
+	'domainsV2.acceptTransferIn': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/{domain}/transferInAccept',
 		description: 'Accept the inbound transfer.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.postTransferInCancel': {
+	'domainsV2.cancelTransferIn': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/{domain}/transferInCancel',
 		description: 'Cancel the inbound transfer.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.postTransferInRestart': {
+	'domainsV2.restartTransferIn': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/{domain}/transferInRestart',
 		description: 'Restart the inbound transfer from the beginning.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.postTransferInRetry': {
+	'domainsV2.retryTransferIn': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/{domain}/transferInRetry',
 		description: 'Retry the inbound transfer with a new authorization code.',
@@ -372,7 +372,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV2.patchPrivacyForwarding': {
+	'domainsV2.updatePrivacyForwarding': {
 		method: 'PATCH',
 		path: '/v2/customers/{customerId}/domains/{domain}/privacy/forwarding',
 		description:
@@ -380,28 +380,28 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.postTransferOut': {
+	'domainsV2.transferOut': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/{domain}/transferOut',
 		description: 'Initiate an outbound transfer.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.postTransferOutAccept': {
+	'domainsV2.acceptTransferOut': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/{domain}/transferOutAccept',
 		description: 'Accept the outbound transfer.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.postTransferOutReject': {
+	'domainsV2.rejectTransferOut': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/{domain}/transferOutReject',
 		description: 'Reject the outbound transfer.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.getActions': {
+	'domainsV2.listActions': {
 		method: 'GET',
 		path: '/v2/customers/{customerId}/domains/{domain}/actions',
 		description:
@@ -409,63 +409,63 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV2.deleteActions': {
+	'domainsV2.cancelAction': {
 		method: 'DELETE',
 		path: '/v2/customers/{customerId}/domains/{domain}/actions/{type}',
 		description: 'Cancel the most recent user action for the specified domain.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'domainsV2.getActionsGet': {
+	'domainsV2.getAction': {
 		method: 'GET',
 		path: '/v2/customers/{customerId}/domains/{domain}/actions/{type}',
 		description: 'Retrieves the most recent action for the specified domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV2.domainsForwardsDelete': {
+	'domainsV2.deleteForwarding': {
 		method: 'DELETE',
 		path: '/v2/customers/{customerId}/domains/forwards/{fqdn}',
 		description: 'Submit a forwarding cancellation request for the given fqdn.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'domainsV2.domainsForwardsGet': {
+	'domainsV2.getForwarding': {
 		method: 'GET',
 		path: '/v2/customers/{customerId}/domains/forwards/{fqdn}',
 		description: 'Retrieve the forwarding information for the given fqdn.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV2.domainsForwardsPut': {
+	'domainsV2.replaceForwarding': {
 		method: 'PUT',
 		path: '/v2/customers/{customerId}/domains/forwards/{fqdn}',
 		description: 'Modify the forwarding information for the given fqdn.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'domainsV2.domainsForwardsPost': {
+	'domainsV2.createForwarding': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/forwards/{fqdn}',
 		description: 'Create a new forwarding configuration for the given FQDN.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'domainsV2.getNotifications': {
+	'domainsV2.listNotifications': {
 		method: 'GET',
 		path: '/v2/customers/{customerId}/domains/notifications',
 		description: 'Retrieve the next domain notification.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV2.getNotificationsOptIn': {
+	'domainsV2.getNotificationPreferences': {
 		method: 'GET',
 		path: '/v2/customers/{customerId}/domains/notifications/optIn',
 		description: 'Retrieve a list of notification types that are opted in.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV2.putNotificationsOptIn': {
+	'domainsV2.setNotificationPreferences': {
 		method: 'PUT',
 		path: '/v2/customers/{customerId}/domains/notifications/optIn',
 		description:
@@ -473,7 +473,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'domainsV2.getNotificationsSchemas': {
+	'domainsV2.getNotificationSchema': {
 		method: 'GET',
 		path: '/v2/customers/{customerId}/domains/notifications/schemas/{type}',
 		description:
@@ -481,21 +481,21 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV2.postNotificationsAcknowledge': {
+	'domainsV2.acknowledgeNotification': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/notifications/{notificationId}/acknowledge',
 		description: 'Acknowledge a domain notification.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: 204,
 	},
-	'domainsV2.postRegister': {
+	'domainsV2.register': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/register',
 		description: 'Purchase and register the specified Domain.',
 		riskLevel: 'destructive',
 		empty: 202,
 	},
-	'domainsV2.getRegisterSchema': {
+	'domainsV2.getRegistrationSchema': {
 		method: 'GET',
 		path: '/v2/customers/{customerId}/domains/register/schema/{tld}',
 		description:
@@ -503,15 +503,15 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'domainsV2.postRegisterValidate': {
+	'domainsV2.validateRegistration': {
 		method: 'POST',
 		path: '/v2/customers/{customerId}/domains/register/validate',
 		description:
 			'Validate the request body using the Domain Registration Schema for the specified TLD.',
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		empty: 204,
 	},
-	'domainsV2.getGet': {
+	'domainsV2.getUsage': {
 		method: 'GET',
 		path: '/v2/domains/usage/{yyyymm}',
 		description:
@@ -519,63 +519,63 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'channels.getChannels': {
+	'channels.list': {
 		method: 'GET',
 		path: '/v1/commerce/channels',
 		description: 'Get all channels.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'channels.getChannelById': {
+	'channels.get': {
 		method: 'GET',
 		path: '/v1/commerce/channels/{channelId}',
 		description: 'Get channel by ID.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customers.customersList': {
+	'customers.list': {
 		method: 'GET',
 		path: '/v1/commerce/stores/{storeId}/customers',
 		description: 'Get customers.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'customers.commerceCustomersCreate': {
+	'customers.create': {
 		method: 'POST',
 		path: '/v1/commerce/stores/{storeId}/customers',
 		description: 'Create a new customer.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'customers.commerceCustomersUpdate': {
+	'customers.update': {
 		method: 'PATCH',
 		path: '/v1/commerce/stores/{storeId}/customers/{customerId}',
 		description: 'Update customer.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'customers.fetchCustomer': {
+	'customers.get': {
 		method: 'GET',
 		path: '/v1/commerce/stores/{storeId}/customers/{customerId}',
 		description: 'Get customer by ID.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'payments.getPaymentRequests': {
+	'payments.list': {
 		method: 'GET',
 		path: '/v1/commerce/stores/{storeId}/payment-requests',
 		description: 'Get all payment requests.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'payments.createPaymentRequest': {
+	'payments.create': {
 		method: 'POST',
 		path: '/v1/commerce/stores/{storeId}/payment-requests',
 		description: 'Create a new payment request (Async).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'payments.getPaymentRequestById': {
+	'payments.get': {
 		method: 'GET',
 		path: '/v1/commerce/stores/{storeId}/payment-requests/{paymentRequestId}',
 		description: 'Get payment request by ID.',
@@ -611,14 +611,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'certificates.actions': {
+	'certificates.listActions': {
 		method: 'GET',
 		path: '/v1/certificates/{certificateId}/actions',
 		description: 'Retrieve all certificate actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'certificates.resend': {
+	'certificates.resendEmail': {
 		method: 'POST',
 		path: '/v1/certificates/{certificateId}/email/{emailId}/resend',
 		description: 'Resend an email.',
@@ -632,14 +632,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'certificates.resendTo': {
+	'certificates.resendToAddress': {
 		method: 'POST',
 		path: '/v1/certificates/{certificateId}/email/{emailId}/resend/{email}',
 		description: 'Resend email to email address.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'certificates.history': {
+	'certificates.getEmailHistory': {
 		method: 'GET',
 		path: '/v1/certificates/{certificateId}/email/history',
 		description: 'Retrieve email history.',
@@ -695,14 +695,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'certificates.siteSeal': {
+	'certificates.getSiteSeal': {
 		method: 'GET',
 		path: '/v1/certificates/{certificateId}/siteSeal',
 		description: 'Get Site seal.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'certificates.verify': {
+	'certificates.verifyDomainControl': {
 		method: 'POST',
 		path: '/v1/certificates/{certificateId}/verifyDomainControl',
 		description: 'Check Domain Control.',
