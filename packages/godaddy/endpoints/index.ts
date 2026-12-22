@@ -28,14 +28,25 @@ function callbackAddress(data: unknown, path: string, writing = false): void {
 		return;
 	}
 	if (typeof field !== 'string') return;
-	const match = /^(https?:\/\/[^/@?#]*:)([^/@?#]+)(@[^/]*.*)$/i.exec(field);
-	if (!match) return;
+	// Limit credential parsing to the authority. Keep path and query bytes intact.
+	const scheme = /^https?:\/\//i.exec(field);
+	if (!scheme) return;
+	const start = scheme[0].length;
+	const authority = /^[^/?#]*/.exec(field.slice(start))![0];
+	const end = authority.lastIndexOf('@');
+	const colon = authority.indexOf(':');
+	if (colon < 0 || end <= colon + 1) return;
+	const password = authority.slice(colon + 1, end);
 	if (writing) {
-		if (/^(?:\*|%2a){3}$/i.test(match[2]!))
+		if (/^(?:\*|%2a){3}$/i.test(password))
 			throw new Error('Enter the real callback password in ' + key);
 		return;
 	}
-	Reflect.set(data, key, match[1] + '***' + match[3]);
+	Reflect.set(
+		data,
+		key,
+		field.slice(0, start + colon + 1) + '***' + field.slice(start + end),
+	);
 }
 
 function operation<K extends Id>(

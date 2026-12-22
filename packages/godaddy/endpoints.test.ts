@@ -609,3 +609,25 @@ it('masks callback passwords inside payment lists without changing payment data'
 	});
 	expect(JSON.stringify(result)).not.toContain(key);
 });
+
+it('masks the complete callback password but keeps caller query settings intact', async () => {
+	const fixture = cases.find((x) => x.id === 'payments.list')!;
+	const query = '?target=account@example.org&signature=example';
+	const values = [
+		'https://user:a:b:c@example.org/hook' + query,
+		'https://example.org/hook' + query,
+		'https://' + 'a:'.repeat(10000) + 'a',
+	];
+	mock.mockResolvedValueOnce(
+		Response.json({
+			items: values.map((url) => ({ callbackConfig: { url } })),
+		}),
+	);
+	expect(await call(fixture.id, fixture.args)).toMatchObject({
+		items: [
+			{ callbackConfig: { url: 'https://user:***@example.org/hook' + query } },
+			{ callbackConfig: { url: values[1] } },
+			{ callbackConfig: { url: values[2] } },
+		],
+	});
+});
