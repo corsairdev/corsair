@@ -21,6 +21,7 @@ function callbackAddress(data: unknown, path: string, writing = false): void {
 	if (!data || typeof data !== 'object') return;
 	const [key, ...rest] = path.split('.');
 	if (!key || !Object.hasOwn(data, key)) return;
+	// Only string leaves at the configured path are callback URLs.
 	const field: unknown = Reflect.get(data, key);
 	if (rest.length) {
 		callbackAddress(field, rest.join('.'), writing);
@@ -50,7 +51,22 @@ function operation<K extends Id>(
 					' input at ' +
 					(input.error.issues[0]?.path.join('.') || 'request'),
 			);
-		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
+		// B2 accepts mode: null to reset encryption to SSE-B2. The algorithm and
+		// optional CORS header lists must be omitted when a read returned null.
+		const data = input.data;
+		if ('body' in data) {
+			const body = data.body;
+			if (
+				'defaultServerSideEncryption' in body &&
+				body.defaultServerSideEncryption?.mode === null
+			)
+				body.defaultServerSideEncryption.algorithm = undefined;
+			if ('corsRules' in body)
+				for (const rule of body.corsRules ?? []) {
+					if (rule.allowedHeaders === null) rule.allowedHeaders = undefined;
+					if (rule.exposeHeaders === null) rule.exposeHeaders = undefined;
+				}
+		}
 		if (
 			id === 'buckets.getNotificationRules' ||
 			id === 'buckets.setNotificationRules'
@@ -59,6 +75,7 @@ function operation<K extends Id>(
 				'body.eventNotificationRules.targetConfiguration.url',
 			])
 				callbackAddress(input.data, path, true);
+		// The transport enumerates the validated fields of different operation inputs.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		if (
 			id === 'buckets.getNotificationRules' ||

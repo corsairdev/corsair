@@ -73,6 +73,7 @@ const ticket = z.object({
 export async function transfer(
 	session: Awaited<ReturnType<typeof authorize>>,
 	id: string,
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>,
 ) {
 	if (id === 'files.download' || id === 'files.downloadByName') {
@@ -145,11 +146,16 @@ export async function transfer(
 		} finally {
 			reader.releaseLock();
 		}
-		return toFileOutput(
+		const file = toFileOutput(
 			Buffer.concat(chunks),
 			response.headers.get('Content-Type'),
 			{ filename, includeContent: true, maxBytes: limit },
 		);
+		const match = /^bytes \d+-\d+\/(\d+)$/i.exec(
+			response.headers.get('Content-Range') ?? '',
+		);
+		const totalSize = Number(match?.[1]);
+		return Number.isSafeInteger(totalSize) ? { ...file, totalSize } : file;
 	}
 	const part = id === 'files.uploadPart';
 	const file = await resolveFileInput(FileInputSchema.parse(args.file), {

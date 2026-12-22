@@ -99,6 +99,7 @@ export async function errorCode(response: Response) {
 			}
 			text += decoder.decode(part.value, { stream: true });
 		}
+		// The provider JSON has not been checked against its schema yet.
 		const data: unknown = JSON.parse(text);
 		return data &&
 			typeof data === 'object' &&

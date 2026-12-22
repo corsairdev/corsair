@@ -51,6 +51,16 @@ function hasCollection(value: unknown, key: string) {
 	);
 }
 
+const download = FileOutputSchema.extend({
+	totalSize: z
+		.number()
+		.int()
+		.nonnegative()
+		.optional()
+		.describe(
+			'Complete file size in bytes when Content-Range supplies it. byteLength is the size of this response.',
+		),
+});
 const byteRange = z
 	.string()
 	.regex(/^bytes=\d+-\d+$/)
@@ -85,9 +95,9 @@ const bucketSettings = {
 			z.strictObject({
 				corsRuleName: z.string(),
 				allowedOrigins: z.array(z.string()),
-				allowedHeaders: z.array(z.string()).optional(),
+				allowedHeaders: z.array(z.string()).nullish(),
 				allowedOperations: z.array(z.string()),
-				exposeHeaders: z.array(z.string()).optional(),
+				exposeHeaders: z.array(z.string()).nullish(),
 				maxAgeSeconds: z.number().int().nonnegative(),
 			}),
 		)
@@ -98,10 +108,9 @@ const bucketSettings = {
 				mode: z.literal('SSE-B2'),
 				algorithm: z.literal('AES256'),
 			}),
-			z.strictObject({ mode: z.null() }),
+			z.strictObject({ mode: z.null(), algorithm: z.null().optional() }),
 		])
 		.optional(),
-	fileLockEnabled: z.boolean().optional(),
 };
 export const backblazeEndpointInputSchemas = {
 	'buckets.list': z.strictObject({
@@ -121,6 +130,7 @@ export const backblazeEndpointInputSchemas = {
 	'buckets.update': z.strictObject({
 		body: z.strictObject({
 			...bucketSettings,
+			fileLockEnabled: z.boolean().optional(),
 			bucketId: z.union([z.string().min(1), z.number().int()]),
 			bucketType: z.enum(['allPrivate', 'allPublic']).optional(),
 			ifRevisionIs: z.number().int().nonnegative().optional(),
@@ -313,6 +323,7 @@ export const backblazeEndpointInputSchemas = {
 	'buckets.createPublic': z.strictObject({
 		body: z.strictObject({
 			...bucketSettings,
+			fileLockEnabled: z.boolean().optional(),
 			bucketName: z.string().min(1),
 			bucketType: z.literal('allPublic'),
 		}),
@@ -361,7 +372,12 @@ export const backblazeEndpointOutputSchemas = {
 	'files.get': file,
 	'files.listParts': z
 		.looseObject({
-			parts: z.array(z.looseObject({ partNumber: numeric })),
+			parts: z.array(
+				z.looseObject({
+					partNumber: numeric,
+					contentSha1: z.string().nullish(),
+				}),
+			),
 			nextPartNumber: numeric.nullish(),
 		})
 		.refine(
@@ -408,7 +424,7 @@ export const backblazeEndpointOutputSchemas = {
 	]),
 	'files.upload': file,
 	'files.uploadPart': part,
-	'files.download': FileOutputSchema,
-	'files.downloadByName': FileOutputSchema,
+	'files.download': download,
+	'files.downloadByName': download,
 	'buckets.createPublic': bucket,
 };

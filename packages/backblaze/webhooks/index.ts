@@ -91,6 +91,7 @@ export const webhookContract: PluginWebhookContract = {
 };
 function receive(
 	event: Event,
+	// The webhook receives an untrusted body and returns a validated event.
 ): CorsairWebhook<BackblazeContext, unknown, z.output<typeof eventSchema>> {
 	return {
 		match: (request) => parse(request.body)?.kind === event,

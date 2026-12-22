@@ -8,12 +8,8 @@ import { transfer } from './transfer';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
+			// The error code comes from unvalidated JSON and must be checked before display.
 			code?: unknown;
-			id?: unknown;
-			status?: unknown;
-			type?: unknown;
-			name?: unknown;
-			error?: { code?: unknown };
 		} = JSON.parse(text);
 		const code = data.code;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -112,8 +108,10 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'keys.list': ['keys.applicationKey'],
 		'keys.remove': ['applicationKey'],
 	};
+// Remove credentials before parsing the different response shapes with the selected schema.
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
+		// A response path can traverse an array, an object or a scalar.
 		node: unknown,
 		parts: string[],
 		index: number,
@@ -144,6 +142,7 @@ async function once(
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
+	// The caller selects the response schema using the operation ID.
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
@@ -275,6 +274,7 @@ async function once(
 	}
 	try {
 		const text = await read(response);
+		// The provider JSON has not been checked against its schema yet.
 		const decoded: unknown = JSON.parse(text);
 		return omitCredentials(id, decoded);
 	} catch (error) {
@@ -296,7 +296,9 @@ const sessions = new Map<
 export async function send(
 	key: string,
 	id: keyof typeof routes,
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>,
+	// The caller selects the response schema using the operation ID.
 ): Promise<unknown> {
 	for (let attempt = 0; attempt < 2; attempt++) {
 		const prior = sessions.get(key);

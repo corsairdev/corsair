@@ -13,7 +13,9 @@ import { backblaze } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>;
+	// Fixtures span multiple response shapes and are validated by operation ID.
 	response: unknown;
 	path: string;
 	method: string;
@@ -44,6 +46,7 @@ function call(id: Id, args: object): Promise<unknown> {
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
+	// The fixture chooses the group at runtime, so check it before looking up a method.
 	const resource: unknown = Reflect.get(api, group);
 	if (
 		!resource ||
@@ -51,6 +54,7 @@ function call(id: Id, args: object): Promise<unknown> {
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
+	// The method name comes from a fixture and must resolve to a callable.
 	const method: unknown = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
@@ -60,6 +64,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
+// Fixtures include JSON, empty responses and provider error bodies.
 function reply(data: unknown, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
@@ -244,6 +249,7 @@ it.each([301, 403, 429, 500])(
 		mock.mockResolvedValueOnce(
 			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
+		// A promise can reject with a non-Error value.
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status, retryAfter: 120000 });
@@ -251,6 +257,7 @@ it.each([301, 403, 429, 500])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
+// Fixtures span multiple response shapes and are validated by operation ID.
 const examples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
@@ -357,6 +364,7 @@ it('rejects a malformed token without exposing its contents', async () => {
 			} as never,
 			'endpoint',
 		),
+		// A promise can reject with a non-Error value.
 	).catch((error: unknown) => error);
 	expect(e).toBeInstanceOf(Error);
 	expect(String(e)).not.toContain(key);
@@ -424,6 +432,7 @@ it('passes through the machine code without echoing the error message', async ()
 		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
 	);
 	const failure = await call(change.id, change.args).catch(
+		// A promise can reject with a non-Error value.
 		(error: unknown) => error,
 	);
 	expect(failure).toBeInstanceOf(ApiError);
@@ -595,14 +604,21 @@ it('downloads a bounded range and preserves the file name', async () => {
 		.mockResolvedValueOnce(
 			new Response('Hi', {
 				status: 206,
-				headers: { 'X-Bz-File-Name': 'folder%2Fmy%20file.txt' },
+				headers: {
+					'X-Bz-File-Name': 'folder%2Fmy%20file.txt',
+					'Content-Range': 'bytes 10-11/40000001',
+				},
 			}),
 		);
 	const result = await call('files.download', {
 		fileId: 'x',
 		range: 'bytes=10-11',
 	});
-	expect(result).toMatchObject({ filename: 'my file.txt', byteLength: 2 });
+	expect(result).toMatchObject({
+		filename: 'my file.txt',
+		byteLength: 2,
+		totalSize: 40000001,
+	});
 	expect(new Headers(mock.mock.calls[1]![1]?.headers).get('Range')).toBe(
 		'bytes=10-11',
 	);
@@ -648,4 +664,52 @@ it('reports an uncertain 503 upload with its machine code', async () => {
 	await expect(call(item.id, item.args)).rejects.toThrow(
 		/503.*service_unavailable.*Check the outcome/,
 	);
+});
+
+it('sends only the explicit encryption reset and omits null optional CORS headers', async () => {
+	const rule = {
+		corsRuleName: 'downloads',
+		allowedOrigins: ['https://example.com'],
+		allowedOperations: ['b2_download_file_by_id'],
+		maxAgeSeconds: 600,
+	};
+	const bucketId = 'bucket';
+	mock
+		.mockResolvedValueOnce(Response.json({ bucketId }))
+		.mockResolvedValueOnce(Response.json({ bucketId }));
+	await call('buckets.update', {
+		body: {
+			bucketId,
+			defaultServerSideEncryption: { mode: null, algorithm: null },
+			corsRules: [{ ...rule, allowedHeaders: null, exposeHeaders: null }],
+		},
+	});
+	const sent = JSON.parse(String(mock.mock.calls[0]![1]?.body));
+	expect(sent.defaultServerSideEncryption).toEqual({ mode: null });
+	expect(sent.corsRules).toEqual([rule]);
+	await call('buckets.update', {
+		body: { bucketId, bucketInfo: { label: 'one' } },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).not.toHaveProperty(
+		'defaultServerSideEncryption',
+	);
+});
+it('requires a destructive operation to enable Object Lock', async () => {
+	const bucketId = 'bucket';
+	await expect(
+		call('buckets.create', {
+			body: {
+				bucketName: 'example-private',
+				bucketType: 'allPrivate',
+				fileLockEnabled: true,
+			},
+		}),
+	).rejects.toThrow('Invalid Backblaze');
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(Response.json({ bucketId }));
+	await call('buckets.update', { body: { bucketId, fileLockEnabled: true } });
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body)).fileLockEnabled).toBe(
+		true,
+	);
+	expect(endpointMeta['buckets.update'].riskLevel).toBe('destructive');
 });

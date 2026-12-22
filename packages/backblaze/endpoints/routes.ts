@@ -12,7 +12,7 @@ export const routes = {
 		method: 'POST',
 		path: '/b2api/v4/b2_create_bucket',
 		description:
-			'Create a private bucket. Enabling Object Lock is permanent. Lifecycle rules can delete versions automatically.',
+			'Create a private bucket. Lifecycle rules can delete versions automatically. Use buckets.update to enable permanent Object Lock.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -20,7 +20,7 @@ export const routes = {
 		method: 'POST',
 		path: '/b2api/v4/b2_update_bucket',
 		description:
-			'Change supplied settings only. Setting allPublic exposes files. bucketInfo, lifecycleRules and corsRules each replace the entire corresponding collection. Object Lock cannot be turned off.',
+			'Change only supplied settings. allPublic exposes files. Each of bucketInfo, lifecycleRules and corsRules replaces the whole collection. Object Lock is permanent. A null encryption mode resets the default to SSE-B2 with AES256. Omit the encryption setting to preserve it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

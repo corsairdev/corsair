@@ -14,7 +14,7 @@ description: "API reference for the Backblaze B2 plugin in Corsair: every `backb
 
 `buckets.create`
 
-Create a private bucket. Enabling Object Lock is permanent. Lifecycle rules can delete versions automatically.
+Create a private bucket. Lifecycle rules can delete versions automatically. Use buckets.update to enable permanent Object Lock.
 
 **Risk:** `write`
 
@@ -44,18 +44,18 @@ await corsair.backblaze.api.buckets.create({
   corsRules?: {
     corsRuleName: string,
     allowedOrigins: string[],
-    allowedHeaders?: string[],
+    allowedHeaders?: string[] | null,
     allowedOperations: string[],
-    exposeHeaders?: string[],
+    exposeHeaders?: string[] | null,
     maxAgeSeconds: number
   }[],
   defaultServerSideEncryption?: {
     mode: SSE-B2,
     algorithm: AES256
   } | {
-    mode: null
+    mode: null,
+    algorithm?: null
   },
-  fileLockEnabled?: boolean,
   bucketName: string,
   bucketType: allPrivate,
   bucketInfo?: Record<string, string>
@@ -113,16 +113,17 @@ await corsair.backblaze.api.buckets.createPublic({
   corsRules?: {
     corsRuleName: string,
     allowedOrigins: string[],
-    allowedHeaders?: string[],
+    allowedHeaders?: string[] | null,
     allowedOperations: string[],
-    exposeHeaders?: string[],
+    exposeHeaders?: string[] | null,
     maxAgeSeconds: number
   }[],
   defaultServerSideEncryption?: {
     mode: SSE-B2,
     algorithm: AES256
   } | {
-    mode: null
+    mode: null,
+    algorithm?: null
   },
   fileLockEnabled?: boolean,
   bucketName: string,
@@ -365,7 +366,7 @@ await corsair.backblaze.api.buckets.setNotificationRules({
 
 `buckets.update`
 
-Change supplied settings only. Setting allPublic exposes files. bucketInfo, lifecycleRules and corsRules each replace the entire corresponding collection. Object Lock cannot be turned off.
+Change only supplied settings. allPublic exposes files. Each of bucketInfo, lifecycleRules and corsRules replaces the whole collection. Object Lock is permanent. A null encryption mode resets the default to SSE-B2 with AES256. Omit the encryption setting to preserve it.
 
 **Risk:** `destructive`
 
@@ -395,16 +396,17 @@ await corsair.backblaze.api.buckets.update({
   corsRules?: {
     corsRuleName: string,
     allowedOrigins: string[],
-    allowedHeaders?: string[],
+    allowedHeaders?: string[] | null,
     allowedOperations: string[],
-    exposeHeaders?: string[],
+    exposeHeaders?: string[] | null,
     maxAgeSeconds: number
   }[],
   defaultServerSideEncryption?: {
     mode: SSE-B2,
     algorithm: AES256
   } | {
-    mode: null
+    mode: null,
+    algorithm?: null
   },
   fileLockEnabled?: boolean,
   bucketId: string | number,
@@ -621,6 +623,7 @@ await corsair.backblaze.api.files.download({ fileId: 'file-1' });
 | `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
 | `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
 | `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `totalSize` | `number` | No | Complete file size in bytes when Content-Range supplies it. byteLength is the size of this response. |
 
 
 
@@ -663,6 +666,7 @@ Slash separators in file names are preserved. Use download by file ID for names 
 | `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
 | `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
 | `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `totalSize` | `number` | No | Complete file size in bytes when Content-Range supplies it. byteLength is the size of this response. |
 
 
 
@@ -886,7 +890,8 @@ await corsair.backblaze.api.files.listParts({ fileId: 'example', startPartNumber
 
 ```text
 {
-  partNumber: number | string
+  partNumber: number | string,
+  contentSha1?: string | null
 }[]
 ```
 </Accordion>
