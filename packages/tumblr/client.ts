@@ -63,7 +63,8 @@ export async function requestTumblr(
 		}
 		break;
 	}
-	const accepted = response.ok || (redirects && response.status === 302);
+	const redirected = redirects && response.status === 302;
+	const accepted = response.ok || redirected;
 	const raw = await response.text().catch(() => {
 		if (accepted && method === 'GET')
 			throw new Error('Unable to read the Tumblr response.');
@@ -77,6 +78,9 @@ export async function requestTumblr(
 			data = raw;
 		}
 	}
+	// A redirect is only an answer if it says where to.
+	if (redirected && data === undefined)
+		throw new Error('Unable to read the Tumblr response.');
 	if (accepted)
 		return { status: response.status, data: cleanTumblrOutput(data, [token]) };
 	const info = record(data);

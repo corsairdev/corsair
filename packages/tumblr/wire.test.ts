@@ -107,10 +107,13 @@ it('reads the avatar address from the redirect without following it', async () =
 	).toBe('manual');
 });
 
-it('reports an avatar answer it could not read', async () => {
-	const broken = new Response(null, { status: 302 });
-	jest.spyOn(broken, 'text').mockRejectedValue(new Error('socket closed'));
-	jest.mocked(fetch).mockResolvedValueOnce(broken);
+it.each([
+	['that breaks off', new Error('socket closed')],
+	['with no body', undefined],
+])('reports an avatar answer %s', async (_, failure) => {
+	const response = new Response(null, { status: 302 });
+	if (failure) jest.spyOn(response, 'text').mockRejectedValue(failure);
+	jest.mocked(fetch).mockResolvedValueOnce(response);
 	await expect(api().blogs.getAvatar(blog)).rejects.toThrow(
 		'Unable to read the Tumblr response.',
 	);
