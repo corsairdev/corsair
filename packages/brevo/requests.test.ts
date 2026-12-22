@@ -603,6 +603,15 @@ describe('requests Brevo used to ignore or that failed after they worked', () =>
 		).rejects.toThrow('Expected a valid JSON response');
 	});
 
+	it("passes core's ApiError through with Brevo's reason", async () => {
+		reply(400, { code: 'missing_parameter', message: 'listIds are mandatory' });
+		await expect(run('lists.get', { listId: 7 })).rejects.toMatchObject({
+			name: 'ApiError',
+			status: 400,
+			message: expect.stringContaining('listIds are mandatory'),
+		});
+	});
+
 	it('contacts.create still fails on an empty reply to a plain create', async () => {
 		reply(204);
 		await expect(

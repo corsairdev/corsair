@@ -1,7 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import * as client from './client';
-import { BrevoAPIError } from './client';
-import { Account, Contacts, EmailCampaigns } from './endpoints';
+import { Account, Automations, Contacts, EmailCampaigns } from './endpoints';
 import {
 	BrevoEndpointInputSchemas,
 	BrevoEndpointOutputSchemas,
@@ -25,6 +25,20 @@ jest.mock('corsair/core', () => {
 		logEventFromContext: jest.fn(),
 	};
 });
+
+const apiError = (status: number, message: string, retryAfter?: number) =>
+	new ApiError(
+		{ method: 'GET', url: '/contacts' },
+		{
+			url: 'https://api.brevo.com/v3/contacts',
+			ok: false,
+			status,
+			statusText: '',
+			body: { message },
+		},
+		message,
+		{ retryAfter },
+	);
 
 describe('Brevo Plugin & Client Tests', () => {
 	const mockMakeBrevoRequest = client.makeBrevoRequest as jest.MockedFunction<
@@ -623,67 +637,68 @@ describe('Brevo Plugin & Client Tests', () => {
 		});
 	});
 
+	describe('Automation status', () => {
+		it.each([
+			[{ status: true }, 'completed'],
+			[{ status: false, reason: 'template inactive' }, 'failed'],
+		])('returns %j and logs it as %s', async (response, logged) => {
+			const ctx = createMockContext();
+			mockMakeBrevoRequest.mockResolvedValueOnce(response);
+			const input = { workflow_id: 4, status: 'active' as const };
+			expect(await Automations.updateStatus(ctx, input)).toEqual(response);
+			expect(mockLogEventFromContext).toHaveBeenCalledWith(
+				ctx,
+				'brevo.automations.updateStatus',
+				input,
+				logged,
+			);
+		});
+	});
+
 	describe('Error Handlers', () => {
 		it('RATE_LIMIT_ERROR matches 429 status and returns backoff', async () => {
-			const err = new BrevoAPIError('Too many requests', '429', {
-				status: 429,
-				retryAfter: 5000,
-			});
-			expect(errorHandlers.RATE_LIMIT_ERROR.match(err as any)).toBe(true);
+			const err = apiError(429, 'Too many requests', 5000);
+			expect(errorHandlers.RATE_LIMIT_ERROR.match(err)).toBe(true);
 
-			const res = await errorHandlers.RATE_LIMIT_ERROR.handler(err as any);
+			const res = await errorHandlers.RATE_LIMIT_ERROR.handler(err);
 			expect(res.maxRetries).toBe(3);
 			expect(res.headersRetryAfterMs).toBe(5000);
 			expect(res).not.toHaveProperty('backoffMs');
 		});
 
 		it('QUOTA_ERROR matches 402 and does not retry', async () => {
-			const err = new BrevoAPIError('Payment required', '402', {
-				status: 402,
-			});
-			expect(errorHandlers.QUOTA_ERROR.match(err as any)).toBe(true);
+			const err = apiError(402, 'Payment required');
+			expect(errorHandlers.QUOTA_ERROR.match(err)).toBe(true);
 			const res = await errorHandlers.QUOTA_ERROR.handler();
 			expect(res.maxRetries).toBe(0);
 		});
 
 		it('AUTH_ERROR matches 401 status and sets maxRetries 0', async () => {
-			const err = new BrevoAPIError('Invalid API key', 'unauthorized', {
-				status: 401,
-			});
-			expect(errorHandlers.AUTH_ERROR.match(err as any)).toBe(true);
+			const err = apiError(401, 'Invalid API key');
+			expect(errorHandlers.AUTH_ERROR.match(err)).toBe(true);
 
 			const res = await errorHandlers.AUTH_ERROR.handler();
 			expect(res.maxRetries).toBe(0);
 		});
 
 		it('PERMISSION_ERROR matches 403 status', async () => {
-			const err = new BrevoAPIError('Access denied', 'forbidden', {
-				status: 403,
-			});
-			expect(errorHandlers.PERMISSION_ERROR.match(err as any)).toBe(true);
+			const err = apiError(403, 'Access denied');
+			expect(errorHandlers.PERMISSION_ERROR.match(err)).toBe(true);
 		});
 
 		it('NOT_FOUND_ERROR matches 404 and document_not_found code', async () => {
-			const err = new BrevoAPIError('Contact not found', 'document_not_found', {
-				status: 404,
-			});
-			expect(errorHandlers.NOT_FOUND_ERROR.match(err as any)).toBe(true);
+			const err = apiError(404, 'Contact not found');
+			expect(errorHandlers.NOT_FOUND_ERROR.match(err)).toBe(true);
 		});
 
 		it('BAD_REQUEST_ERROR matches invalid_parameter code', async () => {
-			const err = new BrevoAPIError(
-				'Invalid parameter email',
-				'invalid_parameter',
-				{ status: 400 },
-			);
-			expect(errorHandlers.BAD_REQUEST_ERROR.match(err as any)).toBe(true);
+			const err = apiError(400, 'Invalid parameter email');
+			expect(errorHandlers.BAD_REQUEST_ERROR.match(err)).toBe(true);
 		});
 
 		it('SERVER_ERROR matches 500 status and sets retry backoff', async () => {
-			const err = new BrevoAPIError('Internal server error', '500', {
-				status: 500,
-			});
-			expect(errorHandlers.SERVER_ERROR.match(err as any)).toBe(true);
+			const err = apiError(500, 'Internal server error');
+			expect(errorHandlers.SERVER_ERROR.match(err)).toBe(true);
 
 			const retry = (operation: string) =>
 				errorHandlers.SERVER_ERROR.handler(err, {

@@ -92,6 +92,8 @@ export const updateStatus: BrevoEndpoints['automationsUpdateStatus'] = async (
 		method: 'PUT',
 		body: { status },
 		log: { workflow_id, status },
+		// Brevo can answer 200 and still refuse, with the reason in the reply.
+		done: (response) => response.status,
 	});
 };
 

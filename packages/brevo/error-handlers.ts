@@ -1,19 +1,15 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { BrevoAPIError } from './client';
 
 function getStatus(error: Error): number | undefined {
-	if (error instanceof ApiError || error instanceof BrevoAPIError) {
+	if (error instanceof ApiError) {
 		return error.status;
 	}
 	return undefined;
 }
 
 function getRetryAfterMs(error: Error): number | undefined {
-	if (
-		(error instanceof ApiError || error instanceof BrevoAPIError) &&
-		typeof error.retryAfter === 'number'
-	) {
+	if (error instanceof ApiError && typeof error.retryAfter === 'number') {
 		return error.retryAfter;
 	}
 	return undefined;
@@ -89,13 +85,6 @@ export const errorHandlers = {
 			if (getStatus(error) === 404) {
 				return true;
 			}
-			if (
-				error instanceof BrevoAPIError &&
-				(error.code === 'document_not_found' ||
-					error.code === 'resourcenotfound')
-			) {
-				return true;
-			}
 			const errorMessage = error.message.toLowerCase();
 			return errorMessage.includes('not found');
 		},
@@ -109,14 +98,6 @@ export const errorHandlers = {
 		match: (error) => {
 			const status = getStatus(error);
 			if (status === 400 || status === 422) {
-				return true;
-			}
-			if (
-				error instanceof BrevoAPIError &&
-				(error.code === 'invalid_parameter' ||
-					error.code === 'missing_parameter' ||
-					error.code === 'duplicate_parameter')
-			) {
 				return true;
 			}
 			const errorMessage = error.message.toLowerCase();

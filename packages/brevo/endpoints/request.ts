@@ -22,7 +22,18 @@ type Output<T> = { parse: (reply: unknown) => T };
 export async function callBrevo<T>(
 	ctx: BrevoContext,
 	output: Output<T>,
-	{ name, path, method = 'GET', query, body, log = {} }: Call,
+	{
+		name,
+		path,
+		method = 'GET',
+		query,
+		body,
+		log = {},
+		done = () => true,
+	}: Call & {
+		/** false when a 2xx reply says nothing was done. Logged as failed. */
+		done?: (response: T) => boolean;
+	},
 ): Promise<T> {
 	const raw = await makeBrevoRequest<unknown>(path, ctx.key, {
 		method,
@@ -31,7 +42,12 @@ export async function callBrevo<T>(
 		requireJson: true,
 	});
 	const response = output.parse(raw);
-	await logEventFromContext(ctx, `brevo.${name}`, log, 'completed');
+	await logEventFromContext(
+		ctx,
+		`brevo.${name}`,
+		log,
+		done(response) ? 'completed' : 'failed',
+	);
 	return response;
 }
 
