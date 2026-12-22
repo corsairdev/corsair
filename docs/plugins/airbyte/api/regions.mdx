@@ -1,7 +1,7 @@
 ---
 title: "Airbyte API: Regions"
 sidebarTitle: "Regions"
-description: "Airbyte API reference for Regions: 5 `airbyte.api.*` operations with input and output types."
+description: "Airbyte API reference for Regions: 6 `airbyte.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -9,13 +9,64 @@ robots: "noindex"
 Part of the [Airbyte API reference](/plugins/airbyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## changeAvailability
+
+`regions.changeAvailability`
+
+Update a region. Can change enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.regions.changeAvailability({
+	regionId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826',
+	body: { name: 'sample', enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regionId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regionId` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
 ## create
 
 `regions.create`
 
 Create a region.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.airbyte.api.regions.create({
@@ -35,7 +86,7 @@ await corsair.airbyte.api.regions.create({
 ```text
 {
   name: string,
-  organizationId: string,
+  organizationId: string | number,
   enabled?: boolean
 }
 ```
@@ -48,9 +99,9 @@ await corsair.airbyte.api.regions.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `regionId` | `string \| null` | No | — |
+| `regionId` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
-| `organizationId` | `string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
 | `createdAt` | `string \| null` | No | — |
 | `updatedAt` | `string \| null` | No | — |
@@ -75,7 +126,7 @@ await corsair.airbyte.api.regions.delete({ regionId: '18dccc91-0ab1-4f72-9ed7-0b
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `regionId` | `string` | Yes | — |
+| `regionId` | `string \| number` | Yes | — |
 
 
 
@@ -83,9 +134,9 @@ await corsair.airbyte.api.regions.delete({ regionId: '18dccc91-0ab1-4f72-9ed7-0b
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `regionId` | `string \| null` | No | — |
+| `regionId` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
-| `organizationId` | `string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
 | `createdAt` | `string \| null` | No | — |
 | `updatedAt` | `string \| null` | No | — |
@@ -110,7 +161,7 @@ await corsair.airbyte.api.regions.get({ regionId: '6d765ccd-f30c-46ba-83dd-e27dd
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `regionId` | `string` | Yes | — |
+| `regionId` | `string \| number` | Yes | — |
 
 
 
@@ -118,9 +169,9 @@ await corsair.airbyte.api.regions.get({ regionId: '6d765ccd-f30c-46ba-83dd-e27dd
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `regionId` | `string \| null` | No | — |
+| `regionId` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
-| `organizationId` | `string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
 | `createdAt` | `string \| null` | No | — |
 | `updatedAt` | `string \| null` | No | — |
@@ -145,7 +196,7 @@ await corsair.airbyte.api.regions.list({ organizationId: '6d765ccd-f30c-46ba-83d
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `organizationId` | `string` | Yes | — |
+| `organizationId` | `string \| number` | Yes | — |
 
 
 
@@ -160,9 +211,9 @@ await corsair.airbyte.api.regions.list({ organizationId: '6d765ccd-f30c-46ba-83d
 
 ```text
 {
-  regionId?: string | null,
+  regionId?: string | number | null,
   name?: string | null,
-  organizationId?: string | null,
+  organizationId?: string | number | null,
   enabled?: boolean | null,
   createdAt?: string | null,
   updatedAt?: string | null
@@ -179,7 +230,7 @@ await corsair.airbyte.api.regions.list({ organizationId: '6d765ccd-f30c-46ba-83d
 
 `regions.update`
 
-Update a region.
+Update a region. Use regions.changeAvailability for enabled.
 
 **Risk:** `write`
 
@@ -194,7 +245,7 @@ await corsair.airbyte.api.regions.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `regionId` | `string` | Yes | — |
+| `regionId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -215,9 +266,9 @@ await corsair.airbyte.api.regions.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `regionId` | `string \| null` | No | — |
+| `regionId` | `string \| number \| null` | No | — |
 | `name` | `string \| null` | No | — |
-| `organizationId` | `string \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
 | `createdAt` | `string \| null` | No | — |
 | `updatedAt` | `string \| null` | No | — |

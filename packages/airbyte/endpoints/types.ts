@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const numeric = z.union([z.number(), z.string()]);
 const modelWorkspaceResponse1 = z.looseObject({
-	workspaceId: z.string().nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	dataResidency: z.string().nullish(),
 });
@@ -18,12 +18,12 @@ const modelJobResponse1 = z.looseObject({
 	status: z.string().nullish(),
 	jobType: z.string().nullish(),
 	startTime: z.string().nullish(),
-	connectionId: z.string().nullish(),
+	connectionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	lastUpdatedAt: z.string().nullish(),
 	duration: z.string().nullish(),
 	bytesSynced: numeric.nullish(),
 	rowsSynced: numeric.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const modelJobsResponse = z.looseObject({
 	previous: z.string().nullish(),
@@ -35,17 +35,17 @@ const modelJobResponse = z.looseObject({
 	status: z.string().nullish(),
 	jobType: z.string().nullish(),
 	startTime: z.string().nullish(),
-	connectionId: z.string().nullish(),
+	connectionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	lastUpdatedAt: z.string().nullish(),
 	duration: z.string().nullish(),
 	bytesSynced: numeric.nullish(),
 	rowsSynced: numeric.nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const modelRegionResponse1 = z.looseObject({
-	regionId: z.string().nullish(),
+	regionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	enabled: z.boolean().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
@@ -54,17 +54,17 @@ const modelRegionsResponse = z.looseObject({
 	data: z.array(modelRegionResponse1).nullish(),
 });
 const modelRegionResponse = z.looseObject({
-	regionId: z.string().nullish(),
+	regionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	enabled: z.boolean().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
 const modelDataplaneResponse1 = z.looseObject({
-	dataplaneId: z.string().nullish(),
+	dataplaneId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
-	regionId: z.string().nullish(),
+	regionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	enabled: z.boolean().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
@@ -73,15 +73,15 @@ const modelDataplanesResponse = z.looseObject({
 	data: z.array(modelDataplaneResponse1).nullish(),
 });
 const modelDataplaneResponse = z.looseObject({
-	dataplaneId: z.string().nullish(),
+	dataplaneId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
-	regionId: z.string().nullish(),
+	regionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	enabled: z.boolean().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
 const modelConnectorDefinitionResponse1 = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	connectorDefinitionType: z.string().nullish(),
 	version: z.string().nullish(),
@@ -90,11 +90,11 @@ const modelConnectorDefinitionsResponse = z.looseObject({
 	data: z.array(modelConnectorDefinitionResponse1).nullish(),
 });
 const modelSourceResponse1 = z.looseObject({
-	sourceId: z.string().nullish(),
+	sourceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	sourceType: z.string().nullish(),
-	definitionId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	definitionId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	createdAt: numeric.nullish(),
 });
 const modelSourcesResponse = z.looseObject({
@@ -120,20 +120,20 @@ const modelScopedResourceRequirements1 = z.looseObject({
 	jobSpecific: z.array(modelJobTypeResourceLimit2).nullish(),
 });
 const modelSourceResponse = z.looseObject({
-	sourceId: z.string().nullish(),
+	sourceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	sourceType: z.string().nullish(),
-	definitionId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	definitionId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	createdAt: numeric.nullish(),
 	resourceAllocation: modelScopedResourceRequirements1.nullish(),
 });
 const modelDestinationResponse1 = z.looseObject({
-	destinationId: z.string().nullish(),
+	destinationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	destinationType: z.string().nullish(),
-	definitionId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	definitionId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	createdAt: numeric.nullish(),
 });
 const modelDestinationsResponse = z.looseObject({
@@ -144,11 +144,11 @@ const modelDestinationsResponse = z.looseObject({
 		.nullish(),
 });
 const modelDestinationResponse = z.looseObject({
-	destinationId: z.string().nullish(),
+	destinationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	destinationType: z.string().nullish(),
-	definitionId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	definitionId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	createdAt: numeric.nullish(),
 	resourceAllocation: modelScopedResourceRequirements1.nullish(),
 });
@@ -158,17 +158,17 @@ const modelConnectionScheduleResponse2 = z.looseObject({
 	basicTiming: z.string().nullish(),
 });
 const modelTag2 = z.looseObject({
-	tagId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	tagId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	color: z.string().nullish(),
 });
 const modelConnectionResponse1 = z.looseObject({
-	connectionId: z.string().nullish(),
+	connectionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
-	sourceId: z.string().nullish(),
-	destinationId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	sourceId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	destinationId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	status: z.string().nullish(),
 	schedule: modelConnectionScheduleResponse2.nullish(),
 	nonBreakingSchemaUpdatesBehavior: z.string().nullish(),
@@ -191,17 +191,17 @@ const modelConnectionScheduleResponse1 = z.looseObject({
 	basicTiming: z.string().nullish(),
 });
 const modelTag1 = z.looseObject({
-	tagId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	tagId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	color: z.string().nullish(),
 });
 const modelConnectionResponse = z.looseObject({
-	connectionId: z.string().nullish(),
+	connectionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
-	sourceId: z.string().nullish(),
-	destinationId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	sourceId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	destinationId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	status: z.string().nullish(),
 	schedule: modelConnectionScheduleResponse1.nullish(),
 	nonBreakingSchemaUpdatesBehavior: z.string().nullish(),
@@ -214,29 +214,29 @@ const modelConnectionResponse = z.looseObject({
 	statusReason: z.string().nullish(),
 });
 const modelWorkspaceResponse = z.looseObject({
-	workspaceId: z.string().nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	dataResidency: z.string().nullish(),
 });
 const modelPermissionResponse = z.looseObject({
-	permissionId: z.string().nullish(),
+	permissionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	permissionType: z.string().nullish(),
-	userId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	userId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const modelPermissionResponseRead1 = z.looseObject({
-	permissionId: z.string().nullish(),
+	permissionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	permissionType: z.string().nullish(),
-	userId: z.string().nullish(),
-	scopeId: z.string().nullish(),
+	userId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	scopeId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	scope: z.string().nullish(),
 });
 const modelPermissionsResponse = z.looseObject({
 	data: z.array(modelPermissionResponseRead1).nullish(),
 });
 const modelOrganizationResponse1 = z.looseObject({
-	organizationId: z.string().nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	organizationName: z.string().nullish(),
 });
 const modelOrganizationsResponse = z.looseObject({
@@ -244,16 +244,16 @@ const modelOrganizationsResponse = z.looseObject({
 });
 const modelUserResponse1 = z.looseObject({
 	name: z.string().nullish(),
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const modelUsersResponse = z.looseObject({
 	data: z.array(modelUserResponse1).nullish(),
 });
 const modelGroupResponse1 = z.looseObject({
-	groupId: z.string().nullish(),
+	groupId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	memberCount: numeric.nullish(),
 });
 const modelGroupsResponse = z.looseObject({
@@ -262,16 +262,16 @@ const modelGroupsResponse = z.looseObject({
 	previous: z.string().nullish(),
 });
 const modelGroupResponse = z.looseObject({
-	groupId: z.string().nullish(),
+	groupId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	memberCount: numeric.nullish(),
 });
 const modelGroupMemberResponse1 = z.looseObject({
-	memberId: z.string().nullish(),
-	groupId: z.string().nullish(),
-	userId: z.string().nullish(),
+	memberId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	groupId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	userId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	userEmail: z.string().nullish(),
 	userName: z.string().nullish(),
 });
@@ -281,42 +281,42 @@ const modelGroupMembersResponse = z.looseObject({
 	previous: z.string().nullish(),
 });
 const modelGroupPermissionResponse1 = z.looseObject({
-	permissionId: z.string().nullish(),
-	groupId: z.string().nullish(),
+	permissionId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	groupId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	permissionType: z.string().nullish(),
-	workspaceId: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const modelGroupPermissionsResponse = z.looseObject({
 	data: z.array(modelGroupPermissionResponse1).nullish(),
 });
 const modelTagResponse1 = z.looseObject({
-	tagId: z.string().nullish(),
+	tagId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	color: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const modelTagsResponse = z.looseObject({
 	data: z.array(modelTagResponse1).nullish(),
 });
 const modelTagResponse = z.looseObject({
-	tagId: z.string().nullish(),
+	tagId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	color: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 
 const jsonValue = z.json();
 const jsonObject = z.record(z.string(), jsonValue);
 const requestRegionCreateRequest = z.looseObject({
 	name: z.string(),
-	organizationId: z.string(),
+	organizationId: z.union([z.string().min(1), z.number().int()]),
 	enabled: z.boolean().optional(),
 });
 const responseRegionResponse = z.looseObject({
-	regionId: z.string().nullish(),
+	regionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	enabled: z.boolean().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
@@ -330,9 +330,9 @@ const requestDataplanePatchRequest = z.looseObject({
 	enabled: z.boolean().optional(),
 });
 const responseDataplaneResponse = z.looseObject({
-	dataplaneId: z.string().nullish(),
+	dataplaneId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
-	regionId: z.string().nullish(),
+	regionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	enabled: z.boolean().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
@@ -347,7 +347,7 @@ const requestCreateDeclarativeSourceDefinitionRequest = z.looseObject({
 	manifest: jsonObject,
 });
 const responseDeclarativeSourceDefinitionResponse = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	manifest: jsonObject.nullish(),
 	version: numeric.nullish(),
@@ -367,7 +367,7 @@ const requestCreateDefinitionRequest = z.looseObject({
 	documentationUrl: z.string().optional(),
 });
 const responseDefinitionResponse = z.looseObject({
-	id: z.string().nullish(),
+	id: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	dockerRepository: z.string().nullish(),
 	dockerImageTag: z.string().nullish(),
@@ -379,26 +379,26 @@ const requestUpdateDefinitionRequest = z.looseObject({
 });
 const requestSourceCreateRequest = z.looseObject({
 	name: z.string(),
-	definitionId: z.string().optional(),
-	workspaceId: z.string(),
+	definitionId: z.union([z.string().min(1), z.number().int()]).optional(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]),
 	configuration: jsonObject,
-	secretId: z.string().optional(),
+	secretId: z.union([z.string().min(1), z.number().int()]).optional(),
 	resourceAllocation: jsonObject.optional(),
 });
 const responseSourceResponse = z.looseObject({
-	sourceId: z.string().nullish(),
+	sourceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	sourceType: z.string().nullish(),
-	definitionId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	definitionId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	createdAt: numeric.nullish(),
 	resourceAllocation: jsonObject.nullish(),
 });
 const requestSourcePatchRequest = z.looseObject({
 	name: z.string().optional(),
-	workspaceId: z.string().optional(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).optional(),
 	configuration: jsonObject.optional(),
-	secretId: z.string().optional(),
+	secretId: z.union([z.string().min(1), z.number().int()]).optional(),
 	resourceAllocation: jsonObject.optional(),
 });
 const requestSourcePutRequest = z.looseObject({
@@ -408,17 +408,17 @@ const requestSourcePutRequest = z.looseObject({
 });
 const requestDestinationCreateRequest = z.looseObject({
 	name: z.string(),
-	definitionId: z.string().optional(),
-	workspaceId: z.string(),
+	definitionId: z.union([z.string().min(1), z.number().int()]).optional(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]),
 	configuration: jsonObject,
 	resourceAllocation: jsonObject.optional(),
 });
 const responseDestinationResponse = z.looseObject({
-	destinationId: z.string().nullish(),
+	destinationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	destinationType: z.string().nullish(),
-	definitionId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	definitionId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	createdAt: numeric.nullish(),
 	resourceAllocation: jsonObject.nullish(),
 });
@@ -434,8 +434,8 @@ const requestDestinationPutRequest = z.looseObject({
 });
 const requestConnectionCreateRequest = z.looseObject({
 	name: z.string().optional(),
-	sourceId: z.string(),
-	destinationId: z.string(),
+	sourceId: z.union([z.string().min(1), z.number().int()]),
+	destinationId: z.union([z.string().min(1), z.number().int()]),
 	configurations: jsonObject.optional(),
 	schedule: jsonObject.optional(),
 	dataResidency: z.string().optional(),
@@ -457,11 +457,11 @@ const requestConnectionCreateRequest = z.looseObject({
 	tags: z.array(jsonObject).optional(),
 });
 const responseConnectionResponse = z.looseObject({
-	connectionId: z.string().nullish(),
+	connectionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
-	sourceId: z.string().nullish(),
-	destinationId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	sourceId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	destinationId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	status: z.string().nullish(),
 	schedule: jsonObject.nullish(),
 	nonBreakingSchemaUpdatesBehavior: z.string().nullish(),
@@ -498,19 +498,19 @@ const requestConnectionPatchRequest = z.looseObject({
 });
 const requestWorkspaceCreateRequest = z.looseObject({
 	name: z.string(),
-	organizationId: z.string().optional(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).optional(),
 	notifications: jsonObject.optional(),
-	regionId: z.string().optional(),
+	regionId: z.union([z.string().min(1), z.number().int()]).optional(),
 });
 const responseWorkspaceResponse = z.looseObject({
-	workspaceId: z.string().nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	dataResidency: z.string().nullish(),
 });
 const requestWorkspaceUpdateRequest = z.looseObject({
 	name: z.string().optional(),
 	notifications: jsonObject.optional(),
-	regionId: z.string().optional(),
+	regionId: z.union([z.string().min(1), z.number().int()]).optional(),
 });
 const requestWorkspaceOAuthCredentialsRequest = z.looseObject({
 	actorType: z.enum(['source', 'destination']),
@@ -533,11 +533,11 @@ const requestPermissionUpdateRequest = z.looseObject({
 	]),
 });
 const responsePermissionResponse = z.looseObject({
-	permissionId: z.string().nullish(),
+	permissionId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	permissionType: z.string().nullish(),
-	userId: z.string().nullish(),
-	workspaceId: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	userId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestPermissionCreateRequest = z.looseObject({
 	permissionType: z.enum([
@@ -551,9 +551,9 @@ const requestPermissionCreateRequest = z.looseObject({
 		'workspace_runner',
 		'workspace_reader',
 	]),
-	userId: z.string(),
-	workspaceId: z.string().optional(),
-	organizationId: z.string().optional(),
+	userId: z.union([z.string().min(1), z.number().int()]),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).optional(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).optional(),
 });
 const requestOrganizationOAuthCredentialsRequest = z.looseObject({
 	actorType: z.enum(['source', 'destination']),
@@ -563,24 +563,26 @@ const requestOrganizationOAuthCredentialsRequest = z.looseObject({
 const requestGroupCreateRequest = z.looseObject({
 	name: z.string(),
 	description: z.string().nullable().optional(),
-	organizationId: z.string(),
+	organizationId: z.union([z.string().min(1), z.number().int()]),
 });
 const responseGroupResponse = z.looseObject({
-	groupId: z.string().nullish(),
+	groupId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	description: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	memberCount: numeric.nullish(),
 });
 const requestGroupUpdateRequest = z.looseObject({
 	name: z.string().optional(),
 	description: z.string().nullable().optional(),
 });
-const requestGroupMemberAddRequest = z.looseObject({ userId: z.string() });
+const requestGroupMemberAddRequest = z.looseObject({
+	userId: z.union([z.string().min(1), z.number().int()]),
+});
 const responseGroupMemberResponse = z.looseObject({
-	memberId: z.string().nullish(),
-	groupId: z.string().nullish(),
-	userId: z.string().nullish(),
+	memberId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	groupId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	userId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	userEmail: z.string().nullish(),
 	userName: z.string().nullish(),
 });
@@ -598,26 +600,32 @@ const requestGroupPermissionCreateRequest = z.looseObject({
 		'workspace_editor',
 		'workspace_reader',
 	]),
-	workspaceId: z.string().nullable().optional(),
-	organizationId: z.string().nullable().optional(),
+	workspaceId: z
+		.union([z.string().min(1), z.number().int()])
+		.nullable()
+		.optional(),
+	organizationId: z
+		.union([z.string().min(1), z.number().int()])
+		.nullable()
+		.optional(),
 });
 const responseGroupPermissionResponse = z.looseObject({
-	permissionId: z.string().nullish(),
-	groupId: z.string().nullish(),
+	permissionId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	groupId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	permissionType: z.string().nullish(),
-	workspaceId: z.string().nullish(),
-	organizationId: z.string().nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	organizationId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestTagCreateRequest = z.looseObject({
 	name: z.string(),
 	color: z.string(),
-	workspaceId: z.string(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]),
 });
 const responseTagResponse = z.looseObject({
-	tagId: z.string().nullish(),
+	tagId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	name: z.string().nullish(),
 	color: z.string().nullish(),
-	workspaceId: z.string().nullish(),
+	workspaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestTagPatchRequest = z.looseObject({
 	name: z.string(),
@@ -635,7 +643,7 @@ export const airbyteEndpointInputSchemas = {
 		offset: z.number().int().min(0).optional(),
 	}),
 	'jobs.list': z.strictObject({
-		connectionId: z.string().min(1).optional(),
+		connectionId: z.union([z.string().min(1), z.number().int()]).optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 		jobType: z.enum(['sync', 'reset', 'refresh', 'clear']).optional(),
@@ -657,16 +665,24 @@ export const airbyteEndpointInputSchemas = {
 		updatedAtEnd: z.string().min(1).optional(),
 		orderBy: z.string().min(1).optional(),
 	}),
-	'jobs.get': z.strictObject({ jobId: z.number().int() }),
-	'regions.list': z.strictObject({ organizationId: z.string().min(1) }),
-	'regions.get': z.strictObject({ regionId: z.string().min(1) }),
+	'jobs.get': z.strictObject({
+		jobId: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'regions.list': z.strictObject({
+		organizationId: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'regions.get': z.strictObject({
+		regionId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'dataplanes.list': z.strictObject({
 		regionIds: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'dataplanes.get': z.strictObject({ dataplaneId: z.string().min(1) }),
+	'dataplanes.get': z.strictObject({
+		dataplaneId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'connectorDefinitions.list': z.strictObject({
 		type: z.enum(['source', 'destination']),
-		workspaceId: z.string().min(1).optional(),
+		workspaceId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'sources.list': z.strictObject({
 		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
@@ -674,14 +690,18 @@ export const airbyteEndpointInputSchemas = {
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'sources.get': z.strictObject({ sourceId: z.string().min(1) }),
+	'sources.get': z.strictObject({
+		sourceId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'destinations.list': z.strictObject({
 		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		includeDeleted: z.boolean().optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'destinations.get': z.strictObject({ destinationId: z.string().min(1) }),
+	'destinations.get': z.strictObject({
+		destinationId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'connections.list': z.strictObject({
 		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 		tagIds: z.union([z.string(), z.array(z.string())]).optional(),
@@ -689,201 +709,254 @@ export const airbyteEndpointInputSchemas = {
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'connections.get': z.strictObject({ connectionId: z.string().min(1) }),
-	'workspaces.get': z.strictObject({ workspaceId: z.string().min(1) }),
-	'permissions.get': z.strictObject({ permissionId: z.string().min(1) }),
+	'connections.get': z.strictObject({
+		connectionId: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'workspaces.get': z.strictObject({
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+	}),
+	'permissions.get': z.strictObject({
+		permissionId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'permissions.list': z.strictObject({
-		userId: z.string().min(1).optional(),
-		organizationId: z.string().min(1).optional(),
+		userId: z.union([z.string().min(1), z.number().int()]).optional(),
+		organizationId: z.union([z.string().min(1), z.number().int()]).optional(),
 	}),
 	'organizations.listForUser': z.strictObject({}),
 	'users.listWithinAnOrganization': z.strictObject({
-		organizationId: z.string().min(1),
+		organizationId: z.union([z.string().min(1), z.number().int()]),
 		ids: z.union([z.string(), z.array(z.string())]).optional(),
 		emails: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
 	'groups.list': z.strictObject({
-		organizationId: z.string().min(1),
+		organizationId: z.union([z.string().min(1), z.number().int()]),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'groups.get': z.strictObject({ groupId: z.string().min(1) }),
+	'groups.get': z.strictObject({
+		groupId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'groups.listMembers': z.strictObject({
-		groupId: z.string().min(1),
+		groupId: z.union([z.string().min(1), z.number().int()]),
 		limit: z.number().int().min(1).max(100).optional(),
 		offset: z.number().int().min(0).optional(),
 	}),
-	'groups.listPermissions': z.strictObject({ groupId: z.string().min(1) }),
+	'groups.listPermissions': z.strictObject({
+		groupId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'tags.list': z.strictObject({
 		workspaceIds: z.union([z.string(), z.array(z.string())]).optional(),
 	}),
-	'tags.get': z.strictObject({ tagId: z.string().min(1) }),
+	'tags.get': z.strictObject({
+		tagId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'jobs.create': z.strictObject({
 		body: z.strictObject({
-			connectionId: z.string().min(1),
+			connectionId: z.union([z.string().min(1), z.number().int()]),
 			jobType: z.enum(['sync', 'reset', 'refresh', 'clear']),
 		}),
 	}),
-	'jobs.cancel': z.strictObject({ jobId: z.number().int().nonnegative() }),
-	'regions.create': z.strictObject({ body: requestRegionCreateRequest }),
-	'regions.update': z.strictObject({
-		regionId: z.string().min(1),
-		body: requestRegionPatchRequest,
+	'jobs.cancel': z.strictObject({
+		jobId: z.union([z.string().min(1), z.number().int()]),
 	}),
-	'regions.delete': z.strictObject({ regionId: z.string().min(1) }),
+	'regions.create': z.strictObject({ body: requestRegionCreateRequest }),
+	'regions.update': z
+		.strictObject({
+			regionId: z.union([z.string().min(1), z.number().int()]),
+			body: requestRegionPatchRequest,
+		})
+		.refine(
+			(v) => !['enabled'].some((key) => v.body && Object.hasOwn(v.body, key)),
+			{ message: 'Use regions.changeAvailability to change enabled' },
+		),
+	'regions.delete': z.strictObject({
+		regionId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'dataplanes.update': z.strictObject({
-		dataplaneId: z.string().min(1),
+		dataplaneId: z.union([z.string().min(1), z.number().int()]),
 		body: requestDataplanePatchRequest,
 	}),
-	'dataplanes.delete': z.strictObject({ dataplaneId: z.string().min(1) }),
+	'dataplanes.delete': z.strictObject({
+		dataplaneId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'workspaces.listDeclarativeSourceDefinitions': z.strictObject({
-		workspaceId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'workspaces.createDeclarativeSourceDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateDeclarativeSourceDefinitionRequest,
 	}),
 	'workspaces.getDeclarativeSourceDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
-		definitionId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+		definitionId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'workspaces.updateDeclarativeSourceDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
-		definitionId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+		definitionId: z.union([z.string().min(1), z.number().int()]),
 		body: requestUpdateDeclarativeSourceDefinitionRequest,
 	}),
 	'workspaces.deleteDeclarativeSourceDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
-		definitionId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+		definitionId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'workspaces.listSourceDefinitions': z.strictObject({
-		workspaceId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'workspaces.createSourceDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateDefinitionRequest,
 	}),
 	'workspaces.getSourceDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
-		definitionId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+		definitionId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'workspaces.updateSourceDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
-		definitionId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+		definitionId: z.union([z.string().min(1), z.number().int()]),
 		body: requestUpdateDefinitionRequest,
 	}),
 	'workspaces.deleteSourceDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
-		definitionId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+		definitionId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'workspaces.listDestinationDefinitions': z.strictObject({
-		workspaceId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'workspaces.createDestinationDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateDefinitionRequest,
 	}),
 	'workspaces.getDestinationDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
-		definitionId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+		definitionId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'workspaces.updateDestinationDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
-		definitionId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+		definitionId: z.union([z.string().min(1), z.number().int()]),
 		body: requestUpdateDefinitionRequest,
 	}),
 	'workspaces.deleteDestinationDefinition': z.strictObject({
-		workspaceId: z.string().min(1),
-		definitionId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+		definitionId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'sources.create': z.strictObject({ body: requestSourceCreateRequest }),
 	'sources.update': z.strictObject({
-		sourceId: z.string().min(1),
+		sourceId: z.union([z.string().min(1), z.number().int()]),
 		body: requestSourcePatchRequest,
 	}),
-	'sources.delete': z.strictObject({ sourceId: z.string().min(1) }),
+	'sources.delete': z.strictObject({
+		sourceId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'destinations.create': z.strictObject({
 		body: requestDestinationCreateRequest,
 	}),
-	'destinations.delete': z.strictObject({ destinationId: z.string().min(1) }),
+	'destinations.delete': z.strictObject({
+		destinationId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'destinations.update': z.strictObject({
-		destinationId: z.string().min(1),
+		destinationId: z.union([z.string().min(1), z.number().int()]),
 		body: requestDestinationPatchRequest,
 	}),
 	'connections.create': z.strictObject({
 		body: requestConnectionCreateRequest,
 	}),
 	'connections.update': z.strictObject({
-		connectionId: z.string().min(1),
+		connectionId: z.union([z.string().min(1), z.number().int()]),
 		body: requestConnectionPatchRequest,
 	}),
-	'connections.delete': z.strictObject({ connectionId: z.string().min(1) }),
+	'connections.delete': z.strictObject({
+		connectionId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'streams.getProperties': z.strictObject({
-		sourceId: z.string(),
-		destinationId: z.string().optional(),
+		sourceId: z.union([z.string().min(1), z.number().int()]),
+		destinationId: z.union([z.string().min(1), z.number().int()]).optional(),
 		ignoreCache: z.boolean().optional(),
 	}),
-	'workspaces.create': z.strictObject({ body: requestWorkspaceCreateRequest }),
+	'workspaces.create': z
+		.strictObject({ body: requestWorkspaceCreateRequest })
+		.refine(
+			(v) =>
+				!['notifications'].some((key) => v.body && Object.hasOwn(v.body, key)),
+			{
+				message:
+					'Use workspaces.createWithNotifications to change notifications',
+			},
+		),
 	'workspaces.update': z.strictObject({
-		workspaceId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
 		body: requestWorkspaceUpdateRequest,
 	}),
-	'workspaces.delete': z.strictObject({ workspaceId: z.string().min(1) }),
+	'workspaces.delete': z.strictObject({
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'workspaces.createOrUpdateWorkspaceOAuthCredentials': z.strictObject({
-		workspaceId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
 		body: requestWorkspaceOAuthCredentialsRequest,
 	}),
 	'workspaces.deleteOAuthCredentials': z.strictObject({
-		workspaceId: z.string().min(1),
+		workspaceId: z.union([z.string().min(1), z.number().int()]),
 		actorType: z.string().min(1),
 		name: z.string().min(1),
 	}),
 	'permissions.update': z.strictObject({
-		permissionId: z.string().min(1),
+		permissionId: z.union([z.string().min(1), z.number().int()]),
 		body: requestPermissionUpdateRequest,
 	}),
-	'permissions.delete': z.strictObject({ permissionId: z.string().min(1) }),
+	'permissions.delete': z.strictObject({
+		permissionId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'permissions.create': z.strictObject({
 		body: requestPermissionCreateRequest,
 	}),
 	'organizations.createOrUpdateOrganizationOAuthCredentials': z.strictObject({
-		organizationId: z.string().min(1),
+		organizationId: z.union([z.string().min(1), z.number().int()]),
 		body: requestOrganizationOAuthCredentialsRequest,
 	}),
 	'organizations.deleteOAuthCredentials': z.strictObject({
-		organizationId: z.string().min(1),
+		organizationId: z.union([z.string().min(1), z.number().int()]),
 		actorType: z.string().min(1),
 		name: z.string().min(1),
 	}),
 	'groups.create': z.strictObject({ body: requestGroupCreateRequest }),
 	'groups.update': z.strictObject({
-		groupId: z.string().min(1),
+		groupId: z.union([z.string().min(1), z.number().int()]),
 		body: requestGroupUpdateRequest,
 	}),
-	'groups.delete': z.strictObject({ groupId: z.string().min(1) }),
+	'groups.delete': z.strictObject({
+		groupId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'groups.addMember': z.strictObject({
-		groupId: z.string().min(1),
+		groupId: z.union([z.string().min(1), z.number().int()]),
 		body: requestGroupMemberAddRequest,
 	}),
 	'groups.removeMember': z.strictObject({
-		groupId: z.string().min(1),
-		userId: z.string().min(1),
+		groupId: z.union([z.string().min(1), z.number().int()]),
+		userId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'groups.createPermission': z.strictObject({
-		groupId: z.string().min(1),
+		groupId: z.union([z.string().min(1), z.number().int()]),
 		body: requestGroupPermissionCreateRequest,
 	}),
 	'groups.deletePermission': z.strictObject({
-		groupId: z.string().min(1),
-		permissionId: z.string().min(1),
+		groupId: z.union([z.string().min(1), z.number().int()]),
+		permissionId: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'tags.create': z.strictObject({ body: requestTagCreateRequest }),
-	'tags.delete': z.strictObject({ tagId: z.string().min(1) }),
+	'tags.delete': z.strictObject({
+		tagId: z.union([z.string().min(1), z.number().int()]),
+	}),
 	'tags.update': z.strictObject({
-		tagId: z.string().min(1),
+		tagId: z.union([z.string().min(1), z.number().int()]),
 		body: requestTagPatchRequest,
 	}),
 	'embedded.listOrganizationsByUser': z.strictObject({}),
+	'regions.changeAvailability': z.strictObject({
+		regionId: z.union([z.string().min(1), z.number().int()]),
+		body: requestRegionPatchRequest,
+	}),
+	'workspaces.createWithNotifications': z.strictObject({
+		body: requestWorkspaceCreateRequest,
+	}),
 };
 export const airbyteEndpointOutputSchemas = {
 	'workspaces.list': modelWorkspacesResponse,
@@ -969,4 +1042,6 @@ export const airbyteEndpointOutputSchemas = {
 	'tags.delete': z.null(),
 	'tags.update': responseTagResponse,
 	'embedded.listOrganizationsByUser': responseEmbeddedOrganizationsList,
+	'regions.changeAvailability': responseRegionResponse,
+	'workspaces.createWithNotifications': responseWorkspaceResponse,
 };

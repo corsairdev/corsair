@@ -64,7 +64,7 @@ function reply(c: Case) {
 	return new Response(
 		['empty', 'created'].includes(c.reply) || c.location
 			? null
-			: c.reply === 'text'
+			: ['text', 'textFile'].includes(c.reply)
 				? String(c.response)
 				: c.reply === 'binary'
 					? 'file'
@@ -113,9 +113,20 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		'Bearer ' + access,
 	);
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	if (c.reply === 'binary')
+		expect(result).toMatchObject({ byteLength: 4, contentBase64: 'ZmlsZQ==' });
+	if (['textFile', 'logs'].includes(c.reply))
+		expect(result).toHaveProperty('byteLength');
+
 	grant();
 	mock.mockResolvedValueOnce(
-		new Response(['empty', 'created'].includes(c.reply) ? 'broken' : null),
+		new Response(
+			c.reply === 'text'
+				? '<html>login</html>'
+				: ['textFile', 'binary'].includes(c.reply)
+					? null
+					: 'broken',
+		),
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
@@ -282,6 +293,7 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
 	const c = cases[0]!;
 	const sample = {
+		link: 'https://example.org/file?X-Amz-Signature=' + key,
 		message: 'review',
 		metadata: { secret: 'label' },
 		description: 'notes',
@@ -315,4 +327,24 @@ it('rejects a malformed issued token before a bearer header is built', async () 
 	expect(err).toBeInstanceOf(Error);
 	expect(String(err)).not.toContain(key);
 	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('routes privileged settings away from regions.update', () => {
+	const c = cases.find((x) => x.id === 'regions.update')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			...c.args,
+			body: { ...(c.args.body as object), ['enabled']: true },
+		}).success,
+	).toBe(false);
+});
+
+it('routes privileged settings away from workspaces.create', () => {
+	const c = cases.find((x) => x.id === 'workspaces.create')!;
+	expect(
+		endpointSchemas[c.id].input.safeParse({
+			...c.args,
+			body: { ...(c.args.body as object), ['notifications']: true },
+		}).success,
+	).toBe(false);
 });

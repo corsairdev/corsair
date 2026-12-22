@@ -90,6 +90,7 @@ export const endpoints = {
 			'workspaces.createOrUpdateWorkspaceOAuthCredentials',
 		),
 		deleteOAuthCredentials: operation('workspaces.deleteOAuthCredentials'),
+		createWithNotifications: operation('workspaces.createWithNotifications'),
 	},
 	jobs: {
 		list: operation('jobs.list'),
@@ -103,6 +104,7 @@ export const endpoints = {
 		create: operation('regions.create'),
 		update: operation('regions.update'),
 		delete: operation('regions.delete'),
+		changeAvailability: operation('regions.changeAvailability'),
 	},
 	dataplanes: {
 		list: operation('dataplanes.list'),

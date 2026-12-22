@@ -28,8 +28,9 @@ overviewNote: Create an application under Settings, Applications. Save its clien
   for Cloud or your Airbyte 2.0 or later API root ending in /api/public/v1. Use HTTPS or loopback HTTP. The plugin exchanges
   client credentials for a short-lived access token. Use limit and offset for pagination. Find a connection ID before
   calling jobs.create. A sync may incur charges. A reset can clear destination data. Check jobs.list before retrying.
-  Connector settings are write-only. Updates, deletions and job starts can change or remove destination data. See the
-  [Airbyte API reference](https://reference.airbyte.com/reference/getting-started).
+  Connector settings are write-only. Updates, deletions and job starts can change or remove destination data. Operations
+  with a separate approval path reject the sensitive settings in the basic call. See each operation description for the
+  matching action. See the [Airbyte API reference](https://reference.airbyte.com/reference/getting-started).
 examples:
   read:
     path: workspaces.list
@@ -232,6 +233,8 @@ apiExamples:
           schema: public
           username: reporting
           ssl: true
+          ssl_mode:
+            mode: require
         definitionId: decd338e-5647-4c0b-adf4-da0e75f5a750
   sources.update:
     args:
@@ -253,6 +256,8 @@ apiExamples:
           schema: public
           username: reporting
           ssl: true
+          ssl_mode:
+            mode: require
         definitionId: 25c5221d-dce2-4163-ade9-739ef790f503
   destinations.delete:
     args:
@@ -378,3 +383,14 @@ apiExamples:
         color: sample
   embedded.listOrganizationsByUser:
     args: {}
+  regions.changeAvailability:
+    args:
+      regionId: 18dccc91-0ab1-4f72-9ed7-0b8fc27c5826
+      body:
+        name: sample
+        enabled: true
+  workspaces.createWithNotifications:
+    args:
+      body:
+        name: sample
+        notifications: {}
