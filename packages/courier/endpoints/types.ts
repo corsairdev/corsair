@@ -14,6 +14,13 @@ function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
 				'properties',
 				'customData',
 				'topic_data',
+				'raw',
+				'headers',
+				'query_params',
+				'content',
+				'profile',
+				'message',
+				'elements',
 			].includes(k) &&
 			((names.test(k) &&
 				!(k === 'state' && v === 'DRAFT') &&

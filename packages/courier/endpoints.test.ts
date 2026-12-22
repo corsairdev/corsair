@@ -423,6 +423,31 @@ it('allows customer topic fields named status', () => {
 		}).success,
 	).toBe(true);
 });
+it('preserves raw locale data while guarding publication', () => {
+	const input = endpointSchemas['notifications.putLocale'].input;
+	const args = {
+		id: 'n',
+		localeId: 'en',
+		body: { elements: [{ id: 'e', raw: { status: 'paid', token: 'label' } }] },
+	};
+	expect(input.safeParse(args).success).toBe(true);
+	expect(
+		input.safeParse({ ...args, body: { ...args.body, state: 'PUBLISHED' } })
+			.success,
+	).toBe(false);
+});
+it('passes the returned preferences cursor to the next page', async () => {
+	const c = cases.find((x) => x.id === 'users.listPreferences')!;
+	mock
+		.mockResolvedValueOnce(reply(c.response, 200))
+		.mockResolvedValueOnce(reply(c.response, 200));
+	const page = (await call(c.id, c.args)) as { paging: { cursor: string } };
+	expect(page.paging.cursor).toBeTruthy();
+	await call(c.id, { ...c.args, cursor: page.paging.cursor });
+	expect(
+		new URL(String(mock.mock.calls[1]![0])).searchParams.get('cursor'),
+	).toBe(page.paging.cursor);
+});
 
 // Provider JSON examples supply the body. The route fixture supplies path and query arguments.
 const requests: [Id, unknown][] = JSON.parse(
