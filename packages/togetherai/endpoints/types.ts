@@ -32,6 +32,7 @@ const inlineFile = z.strictObject({
 const binaryFile = z.union([inlineFile, FileInputSchema]);
 const download = FileOutputSchema;
 
+// The provider leaves nested values open, so the schema preserves fields with no documented type.
 const rollout = z
 	.strictObject({
 		sourceDeploymentId: z.string().min(1),
@@ -51,7 +52,47 @@ const rollout = z
 			.optional(),
 		blueGreen: z.record(z.string(), z.unknown()).optional(),
 		rolling: z.record(z.string(), z.unknown()).optional(),
-		metrics: z.array(z.union([z.unknown(), z.unknown()])).optional(),
+		metrics: z
+			.array(
+				z
+					.strictObject({
+						name: z.enum([
+							'inflight_requests',
+							'router_error_rate',
+							'router_latency',
+						]),
+						stat: z
+							.enum(['METRIC_STAT_TYPE_AVG', 'METRIC_STAT_TYPE_PERCENTILE'])
+							.optional(),
+						percentile: z.number().int().optional(),
+						thresholdCheck: z
+							.strictObject({
+								value: z.number().optional(),
+								operator: z.enum([
+									'THRESHOLD_OPERATOR_GT',
+									'THRESHOLD_OPERATOR_GTE',
+									'THRESHOLD_OPERATOR_LT',
+									'THRESHOLD_OPERATOR_LTE',
+								]),
+							})
+							.optional(),
+						regressionCheck: z
+							.strictObject({
+								maxRegressionPercent: z.number().optional(),
+								direction: z.enum([
+									'REGRESSION_DIRECTION_HIGHER_IS_WORSE',
+									'REGRESSION_DIRECTION_LOWER_IS_WORSE',
+								]),
+							})
+							.optional(),
+						window: z.string().min(1).optional(),
+					})
+					.refine(
+						(v) => Boolean(v.thresholdCheck) !== Boolean(v.regressionCheck),
+						'Select exactly one metric check',
+					),
+			)
+			.optional(),
 		finalSourceReplicas: z.number().int().optional(),
 		finalTargetReplicas: z.number().int().optional(),
 		maxSurge: z.number().int().min(1).max(1000).optional(),
@@ -2579,8 +2620,8 @@ export const togetheraiEndpointInputSchemas = {
 	}),
 };
 export const togetheraiEndpointOutputSchemas = {
-	'projects.listEndpoints': z.union([
-		z.looseObject({
+	'projects.listEndpoints': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2611,9 +2652,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.getEndpoint': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2647,8 +2690,8 @@ export const togetheraiEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'projects.listRollouts': z.union([
-		z.looseObject({
+	'projects.listRollouts': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2666,9 +2709,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.getRollout': z.looseObject({
 		id: z.string(),
 		endpointId: z.string(),
@@ -2690,8 +2735,8 @@ export const togetheraiEndpointOutputSchemas = {
 		maxSurge: numeric.optional().nullable(),
 		maxUnavailable: numeric.optional().nullable(),
 	}),
-	'projects.listAbExperiments': z.union([
-		z.looseObject({
+	'projects.listAbExperiments': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2713,9 +2758,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.getAbExperiment': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2734,8 +2781,8 @@ export const togetheraiEndpointOutputSchemas = {
 		updatedAt: z.string(),
 		etag: z.string(),
 	}),
-	'projects.listShadowExperiments': z.union([
-		z.looseObject({
+	'projects.listShadowExperiments': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2765,9 +2812,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.getShadowExperiment': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2796,8 +2845,8 @@ export const togetheraiEndpointOutputSchemas = {
 		etag: z.string(),
 		state: z.string(),
 	}),
-	'projects.listTargets': z.union([
-		z.looseObject({
+	'projects.listTargets': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2811,9 +2860,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.getTarget': z.looseObject({
 		id: z.string(),
 		experimentId: z.string(),
@@ -2845,8 +2896,8 @@ export const togetheraiEndpointOutputSchemas = {
 				.nullable(),
 		})
 		.extend({ endpointId: z.string() }),
-	'projects.listEndpointEvents': z.union([
-		z.looseObject({
+	'projects.listEndpointEvents': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2860,11 +2911,13 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
-	'projects.listModels': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'projects.listModels': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2877,9 +2930,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.getModel': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2908,8 +2963,8 @@ export const togetheraiEndpointOutputSchemas = {
 		createdAt: z.string().optional().nullable(),
 		updatedAt: z.string().optional().nullable(),
 	}),
-	'projects.listPlacementProfiles': z.union([
-		z.looseObject({
+	'projects.listPlacementProfiles': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2921,9 +2976,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.getPlacementProfile': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -2931,25 +2988,24 @@ export const togetheraiEndpointOutputSchemas = {
 		name: z.string(),
 		preferredRegions: z.array(z.string()),
 	}),
-	'projects.listModelRevisions': z.union([
-		z
-			.looseObject({
-				data: z
-					.array(
-						z.looseObject({ revisionId: z.string(), createdAt: z.string() }),
-					)
-					.optional()
-					.nullable(),
-				next_cursor: z.string().optional().nullable(),
-				object: z.unknown().optional().nullable(),
-			})
-			.extend({
-				data: z.array(
-					z.looseObject({ revisionId: z.string(), createdAt: z.string() }),
-				),
-			}),
-		z.strictObject({}),
-	]),
+	'projects.listModelRevisions': z
+		.looseObject({
+			data: z
+				.array(z.looseObject({ revisionId: z.string(), createdAt: z.string() }))
+				.optional()
+				.nullable(),
+			next_cursor: z.string().optional().nullable(),
+			object: z.unknown().optional().nullable(),
+		})
+		.extend({
+			data: z.array(
+				z.looseObject({ revisionId: z.string(), createdAt: z.string() }),
+			),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.getRevisionByModelType': z.looseObject({
 		revisionId: z.string(),
 		createdAt: z.string(),
@@ -2960,8 +3016,8 @@ export const togetheraiEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'public.listEndpoints': z.union([
-		z.looseObject({
+	'public.listEndpoints': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2974,11 +3030,13 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
-	'public.listInferenceInstanceTypes': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'public.listInferenceInstanceTypes': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -2993,9 +3051,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'public.getInferenceInstanceType': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -3006,8 +3066,8 @@ export const togetheraiEndpointOutputSchemas = {
 		priceCentsPerHour: numeric,
 		regions: z.array(z.looseObject({ name: z.string() })),
 	}),
-	'supportedModels.list': z.union([
-		z.looseObject({
+	'supportedModels.list': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -3043,9 +3103,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'supportedModels.get': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -3104,17 +3166,19 @@ export const togetheraiEndpointOutputSchemas = {
 		createdAt: z.string(),
 		updatedAt: z.string(),
 	}),
-	'voices.list': z.union([
-		z.looseObject({
+	'voices.list': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					model: z.string(),
 					voices: z.array(z.looseObject({ id: z.string(), name: z.string() })),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'videos.get': z.looseObject({
 		id: z.string(),
 		object: z.unknown().optional().nullable(),
@@ -3188,8 +3252,8 @@ export const togetheraiEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'files.list': z.union([
-		z.looseObject({
+	'files.list': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -3201,9 +3265,11 @@ export const togetheraiEndpointOutputSchemas = {
 					FileType: z.string(),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'files.get': z.looseObject({
 		id: z.string(),
 		object: z.unknown().optional(),
@@ -3237,8 +3303,8 @@ export const togetheraiEndpointOutputSchemas = {
 			deleted: z.boolean().optional().nullable(),
 		})
 		.extend({ deleted: z.boolean() }),
-	'fineTunes.list': z.union([
-		z.looseObject({
+	'fineTunes.list': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -3248,9 +3314,11 @@ export const togetheraiEndpointOutputSchemas = {
 					user_id: z.string(),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'fineTunes.get': z.looseObject({
 		id: z.string(),
 		training_file: z.string().optional().nullable(),
@@ -3354,8 +3422,8 @@ export const togetheraiEndpointOutputSchemas = {
 		early_stopping_best_step: numeric.optional().nullable(),
 		early_stopping_best_metric: numeric.optional().nullable(),
 	}),
-	'fineTunes.listJobEvents': z.union([
-		z.looseObject({
+	'fineTunes.listJobEvents': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					object: z.unknown().optional(),
@@ -3364,11 +3432,13 @@ export const togetheraiEndpointOutputSchemas = {
 					type: z.string(),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
-	'fineTunes.listCheckpoints': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'fineTunes.listCheckpoints': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					step: numeric,
@@ -3377,9 +3447,11 @@ export const togetheraiEndpointOutputSchemas = {
 					checkpoint_type: z.string(),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'fineTunes.cancelJob': z.looseObject({
 		id: z.string(),
 		status: z.string(),
@@ -3472,15 +3544,17 @@ export const togetheraiEndpointOutputSchemas = {
 			metrics: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 		})
 		.extend({ metrics: z.array(z.record(z.string(), z.unknown())) }),
-	'fineTunes.listSupportedModels': z.union([
-		z.looseObject({
+	'fineTunes.listSupportedModels': z
+		.looseObject({
 			models: z.array(z.string()),
 			detailed_models: z.array(
 				z.looseObject({ name: z.string(), parent_model: z.string() }),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'fineTunes.getModelLimits': z.looseObject({
 		model_name: z.string(),
 		full_training: z
@@ -3514,8 +3588,8 @@ export const togetheraiEndpointOutputSchemas = {
 		max_seq_length_sft: numeric,
 		max_seq_length_dpo: numeric,
 	}),
-	'shaping.listJobs': z.union([
-		z.looseObject({
+	'shaping.listJobs': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string().nullish(),
@@ -3523,9 +3597,11 @@ export const togetheraiEndpointOutputSchemas = {
 				}),
 			),
 			next_cursor: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'shaping.getJob': z
 		.looseObject({
 			id: z.string(),
@@ -3587,8 +3663,8 @@ export const togetheraiEndpointOutputSchemas = {
 		),
 		model: z.string().nullish(),
 	}),
-	'compute.listClusters': z.union([
-		z.looseObject({
+	'compute.listClusters': z
+		.looseObject({
 			clusters: z.array(
 				z.looseObject({
 					cluster_id: z.string(),
@@ -3638,7 +3714,6 @@ export const togetheraiEndpointOutputSchemas = {
 							),
 						}),
 					),
-					kube_config: z.string(),
 					num_gpus: numeric,
 					cuda_version: z.string(),
 					nvidia_driver_version: z.string(),
@@ -3662,9 +3737,11 @@ export const togetheraiEndpointOutputSchemas = {
 					num_reserved_gpus: numeric,
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'compute.getCluster': z.looseObject({
 		cluster_id: z.string(),
 		cluster_type: z.string(),
@@ -3708,7 +3785,6 @@ export const togetheraiEndpointOutputSchemas = {
 				),
 			}),
 		),
-		kube_config: z.string(),
 		num_gpus: numeric,
 		slurm_shm_size_gib: numeric.optional().nullable(),
 		capacity_pool_id: z.string().optional().nullable(),
@@ -3813,8 +3889,8 @@ export const togetheraiEndpointOutputSchemas = {
 		preemptible_eligible: z.boolean(),
 		preemptible_gpu_capacity: numeric,
 	}),
-	'compute.listRegions': z.union([
-		z.looseObject({
+	'compute.listRegions': z
+		.looseObject({
 			regions: z.array(
 				z.looseObject({
 					name: z.string(),
@@ -3829,11 +3905,13 @@ export const togetheraiEndpointOutputSchemas = {
 					supported_instance_types: z.array(z.string()),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
-	'compute.listVolumes': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'compute.listVolumes': z
+		.looseObject({
 			volumes: z.array(
 				z.looseObject({
 					volume_id: z.string(),
@@ -3842,36 +3920,35 @@ export const togetheraiEndpointOutputSchemas = {
 					status: z.string(),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'compute.getVolume': z.looseObject({
 		volume_id: z.string(),
 		volume_name: z.string(),
 		size_tib: numeric,
 		status: z.string(),
 	}),
-	'batches.list': z.union([
-		z.array(
-			z.looseObject({
-				id: z.string().optional().nullable(),
-				user_id: z.string().optional().nullable(),
-				input_file_id: z.string().optional().nullable(),
-				file_size_bytes: numeric.optional().nullable(),
-				status: z.string().optional().nullable(),
-				job_deadline: z.string().optional().nullable(),
-				created_at: z.string().optional().nullable(),
-				endpoint: z.string().optional().nullable(),
-				progress: numeric.optional().nullable(),
-				model_id: z.string().optional().nullable(),
-				output_file_id: z.string().optional().nullable(),
-				error_file_id: z.string().optional().nullable(),
-				error: z.string().optional().nullable(),
-				completed_at: z.string().optional().nullable(),
-			}),
-		),
-		z.strictObject({}).transform(() => []),
-	]),
+	'batches.list': z.array(
+		z.looseObject({
+			id: z.string().optional().nullable(),
+			user_id: z.string().optional().nullable(),
+			input_file_id: z.string().optional().nullable(),
+			file_size_bytes: numeric.optional().nullable(),
+			status: z.string().optional().nullable(),
+			job_deadline: z.string().optional().nullable(),
+			created_at: z.string().optional().nullable(),
+			endpoint: z.string().optional().nullable(),
+			progress: numeric.optional().nullable(),
+			model_id: z.string().optional().nullable(),
+			output_file_id: z.string().optional().nullable(),
+			error_file_id: z.string().optional().nullable(),
+			error: z.string().optional().nullable(),
+			completed_at: z.string().optional().nullable(),
+		}),
+	),
 	'batches.create': z
 		.looseObject({
 			job: z
@@ -3951,8 +4028,8 @@ export const togetheraiEndpointOutputSchemas = {
 		status: z.string(),
 		warnings: z.array(z.string()).optional().nullable(),
 	}),
-	'rl.listModelResources': z.union([
-		z.looseObject({
+	'rl.listModelResources': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -3976,9 +4053,11 @@ export const togetheraiEndpointOutputSchemas = {
 				has_more: z.boolean().optional().nullable(),
 				next_cursor: z.string().optional().nullable(),
 			}),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'rl.getModelResources': z.looseObject({
 		id: z.string(),
 		status: z.string(),
@@ -4011,67 +4090,70 @@ export const togetheraiEndpointOutputSchemas = {
 		inactive_timeout: numeric,
 		expires_at: z.string().optional().nullable(),
 	}),
-	'rl.listTrainingSessions': z.union([
-		z
-			.looseObject({
-				data: z
-					.array(
-						z.looseObject({
-							id: z.string(),
-							metadata: z.record(z.string(), z.unknown()),
-							status: z.string(),
-							inference_checkpoints: z.array(
-								z.looseObject({
-									id: z.string(),
-									step: z.union([z.string(), numeric]),
-									created_at: z.string(),
-								}),
-							),
-							training_checkpoints: z.array(
-								z.looseObject({
-									id: z.string(),
-									step: z.union([z.string(), numeric]),
-									created_at: z.string(),
-								}),
-							),
-							step: z.union([z.string(), numeric]),
-							created_at: z.string(),
-							updated_at: z.string(),
-							model_resources_id: z.string(),
-							base_model: z.string(),
-							created_by: z.string(),
-							policy_state: z.looseObject({
-								trainer_step: z.union([z.string(), numeric]),
-								target_weights_version: z.union([z.string(), numeric]),
-								applied_weights_version: z.union([z.string(), numeric]),
-								pending_publish: z.boolean(),
+	'rl.listTrainingSessions': z
+		.looseObject({
+			data: z
+				.array(
+					z.looseObject({
+						id: z.string(),
+						metadata: z.record(z.string(), z.unknown()),
+						status: z.string(),
+						inference_checkpoints: z.array(
+							z.looseObject({
+								id: z.string(),
+								step: z.union([z.string(), numeric]),
+								created_at: z.string(),
 							}),
+						),
+						training_checkpoints: z.array(
+							z.looseObject({
+								id: z.string(),
+								step: z.union([z.string(), numeric]),
+								created_at: z.string(),
+							}),
+						),
+						step: z.union([z.string(), numeric]),
+						created_at: z.string(),
+						updated_at: z.string(),
+						model_resources_id: z.string(),
+						base_model: z.string(),
+						created_by: z.string(),
+						policy_state: z.looseObject({
+							trainer_step: z.union([z.string(), numeric]),
+							target_weights_version: z.union([z.string(), numeric]),
+							applied_weights_version: z.union([z.string(), numeric]),
+							pending_publish: z.boolean(),
 						}),
-					)
-					.optional()
-					.nullable(),
-				meta: z
-					.looseObject({
-						limit: numeric.optional().nullable(),
-						has_more: z.boolean().optional().nullable(),
-						next_cursor: z.string().optional().nullable(),
-					})
-					.optional()
-					.nullable(),
-			})
-			.extend({
-				data: z.array(z.looseObject({ id: z.string(), status: z.string() })),
-			}),
-		z.strictObject({}),
-	]),
-	'rl.listSupportedModels': z.union([
-		z.looseObject({
+					}),
+				)
+				.optional()
+				.nullable(),
+			meta: z
+				.looseObject({
+					limit: numeric.optional().nullable(),
+					has_more: z.boolean().optional().nullable(),
+					next_cursor: z.string().optional().nullable(),
+				})
+				.optional()
+				.nullable(),
+		})
+		.extend({
+			data: z.array(z.looseObject({ id: z.string(), status: z.string() })),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'rl.listSupportedModels': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({ base_model: z.string(), default_gpu_type: z.string() }),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'rl.getTrainingSession': z.looseObject({
 		id: z.string(),
 		display_name: z.string().optional().nullable(),
@@ -4125,8 +4207,8 @@ export const togetheraiEndpointOutputSchemas = {
 			pending_publish: z.boolean(),
 		}),
 	}),
-	'rl.listCheckpoints': z.union([
-		z.looseObject({
+	'rl.listCheckpoints': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -4142,9 +4224,11 @@ export const togetheraiEndpointOutputSchemas = {
 				has_more: z.boolean().optional().nullable(),
 				next_cursor: z.string().optional().nullable(),
 			}),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'rl.getCheckpoint': z.looseObject({
 		id: z.string(),
 		session_id: z.string(),
@@ -4171,8 +4255,8 @@ export const togetheraiEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'compute.listAddons': z.union([
-		z.looseObject({
+	'compute.listAddons': z
+		.looseObject({
 			add_ons: z.array(
 				z.looseObject({
 					name: z.string(),
@@ -4181,9 +4265,11 @@ export const togetheraiEndpointOutputSchemas = {
 					state: z.record(z.string(), z.unknown()),
 				}),
 			),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'compute.getAddon': z.looseObject({
 		name: z.string(),
 		add_on_type: z.string(),
@@ -4200,8 +4286,8 @@ export const togetheraiEndpointOutputSchemas = {
 			headlamp: z.record(z.string(), z.unknown()).optional().nullable(),
 		}),
 	}),
-	'compute.listPassiveHealthCheckAlerts': z.union([
-		z.looseObject({
+	'compute.listPassiveHealthCheckAlerts': z
+		.looseObject({
 			alerts: z.array(
 				z.looseObject({
 					passive_health_check_alert_id: z.string(),
@@ -4219,18 +4305,22 @@ export const togetheraiEndpointOutputSchemas = {
 				}),
 			),
 			next_page_token: z.string(),
-		}),
-		z.strictObject({}),
-	]),
-	'projects.list': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'projects.list': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({ id: z.string(), name: z.string().nullish() }),
 			),
 			next_cursor: z.string().nullish(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'account.getIdentity': z.looseObject({
 		type: z.string(),
 		organization: z
@@ -4240,8 +4330,8 @@ export const togetheraiEndpointOutputSchemas = {
 			.looseObject({ id: z.string().nullish(), slug: z.string().nullish() })
 			.nullish(),
 	}),
-	'organizations.listEndpoints': z.union([
-		z.looseObject({
+	'organizations.listEndpoints': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -4272,11 +4362,13 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
-	'organizations.listModels': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'organizations.listModels': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -4289,9 +4381,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'organizations.getModel': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -4387,8 +4481,8 @@ export const togetheraiEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'projects.deleteEndpoint': z.record(z.string(), z.unknown()),
-	'projects.listDeployments': z.union([
-		z.looseObject({
+	'projects.listDeployments': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -4413,9 +4507,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.createDeployment': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -4522,8 +4618,8 @@ export const togetheraiEndpointOutputSchemas = {
 			.nullable(),
 	}),
 	'projects.deleteDeployment': z.record(z.string(), z.unknown()),
-	'projects.listAdapters': z.union([
-		z.looseObject({
+	'projects.listAdapters': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					adapterModelId: z.string(),
@@ -4545,9 +4641,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.addAdapter': z.looseObject({
 		adapterModelId: z.string(),
 		desiredRevisionId: z.string(),
@@ -4921,19 +5019,21 @@ export const togetheraiEndpointOutputSchemas = {
 		createdAt: z.string().optional().nullable(),
 		updatedAt: z.string().optional().nullable(),
 	}),
-	'projects.listModelFiles': z.union([
-		z.looseObject({
+	'projects.listModelFiles': z
+		.looseObject({
 			data: z.array(z.record(z.string(), z.unknown())),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
 			revisionId: z.string().optional().nullable(),
 			revisionCreatedAt: z.string().optional().nullable(),
 			totalSizeBytes: z.string().optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
-	'projects.listRemoteModelUploads': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'projects.listRemoteModelUploads': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -4946,9 +5046,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'projects.createRemoteModelUpload': z.looseObject({
 		id: z.string(),
 		projectId: z.string(),
@@ -4973,8 +5075,8 @@ export const togetheraiEndpointOutputSchemas = {
 		createdAt: z.string(),
 		updatedAt: z.string().optional().nullable(),
 	}),
-	'projects.listRemoteModelUploadEvents': z.union([
-		z.looseObject({
+	'projects.listRemoteModelUploadEvents': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -4986,16 +5088,20 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_cursor: z.string().optional().nullable(),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
-	'deployments.listVolumes': z.union([
-		z.looseObject({
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
+	'deployments.listVolumes': z
+		.looseObject({
 			data: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 			object: z.unknown().optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'deployments.createVolume': z.looseObject({
 		content: z
 			.looseObject({
@@ -5360,7 +5466,6 @@ export const togetheraiEndpointOutputSchemas = {
 				),
 			}),
 		),
-		kube_config: z.string(),
 		num_gpus: numeric,
 		slurm_shm_size_gib: numeric.optional().nullable(),
 		capacity_pool_id: z.string().optional().nullable(),
@@ -5497,7 +5602,6 @@ export const togetheraiEndpointOutputSchemas = {
 				),
 			}),
 		),
-		kube_config: z.string(),
 		num_gpus: numeric,
 		slurm_shm_size_gib: numeric.optional().nullable(),
 		capacity_pool_id: z.string().optional().nullable(),
@@ -6196,8 +6300,8 @@ export const togetheraiEndpointOutputSchemas = {
 		}),
 	}),
 	'compute.deleteAddon': z.record(z.string(), z.unknown()),
-	'compute.listRemediations': z.union([
-		z.looseObject({
+	'compute.listRemediations': z
+		.looseObject({
 			remediations: z.array(
 				z.looseObject({
 					id: z.string(),
@@ -6210,9 +6314,11 @@ export const togetheraiEndpointOutputSchemas = {
 			),
 			next_page_token: z.string(),
 			has_next: z.boolean(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'compute.createRemediation': z.looseObject({
 		id: z.string(),
 		cluster_id: z.string(),
@@ -6485,13 +6591,15 @@ export const togetheraiEndpointOutputSchemas = {
 		),
 		next_cursor: z.string().nullable(),
 	}),
-	'deployments.list': z.union([
-		z.looseObject({
+	'deployments.list': z
+		.looseObject({
 			data: z.array(z.record(z.string(), z.unknown())).optional().nullable(),
 			object: z.unknown().optional().nullable(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'deployments.create': z.looseObject({
 		args: z.array(z.string()).optional().nullable(),
 		autoscaling: z
@@ -6631,8 +6739,8 @@ export const togetheraiEndpointOutputSchemas = {
 			.optional()
 			.nullable(),
 	}),
-	'deployments.listRevisions': z.union([
-		z.looseObject({
+	'deployments.listRevisions': z
+		.looseObject({
 			data: z.array(
 				z.looseObject({
 					object: z.unknown().optional(),
@@ -6645,9 +6753,11 @@ export const togetheraiEndpointOutputSchemas = {
 				}),
 			),
 			object: z.unknown().optional(),
-		}),
-		z.strictObject({}),
-	]),
+		})
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 	'deployments.getRevision': z.looseObject({
 		object: z.unknown().optional(),
 		revision_id: z.string(),
@@ -6730,8 +6840,10 @@ export const togetheraiEndpointOutputSchemas = {
 	'deployments.getDownloadUrl': z.looseObject({
 		url: z.string().optional().nullable(),
 	}),
-	'deployments.listLogs': z.union([
-		z.looseObject({ lines: z.array(z.string()).optional().nullable() }),
-		z.strictObject({}),
-	]),
+	'deployments.listLogs': z
+		.looseObject({ lines: z.array(z.string()).optional().nullable() })
+		.refine(
+			(value) => Object.keys(value ?? {}).length > 0,
+			'Missing collection',
+		),
 };

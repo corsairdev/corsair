@@ -138,9 +138,9 @@ pnpm add @corsair-dev/togetherai
 | `projects.startRollout` | `togetherai.api.projects.startRollout` | `destructive` | Starts a pending rollout and begins its configured traffic-shifting workflow. |
 | `projects.updateAbExperiment` | `togetherai.api.projects.updateAbExperiment` | `destructive` | Updates an experiment's description or member traffic percentages. |
 | `projects.updateAdapter` | `togetherai.api.projects.updateAdapter` | `destructive` | Updates the pinned revision of an adapter attachment by its dad_ id using its row-level etag for optimistic concurrency. |
-| `projects.updateDeployment` | `togetherai.api.projects.updateDeployment` | `destructive` | Updates mutable deployment fields such as its model, configuration, autoscaling bounds, or LoRA support. |
+| `projects.updateDeployment` | `togetherai.api.projects.updateDeployment` | `destructive` | Change a deployment’s name or autoscaling settings. |
 | `projects.updateEndpoint` | `togetherai.api.projects.updateEndpoint` | `destructive` | Updates mutable endpoint fields such as its endpoint string, visibility, or deployment traffic split. |
-| `projects.updateModel` | `togetherai.api.projects.updateModel` | `write` | Updates mutable model metadata such as its inference name, description, base model, or visibility. |
+| `projects.updateModel` | `togetherai.api.projects.updateModel` | `destructive` | Update the model name, description or visibility. |
 | `projects.updateShadowExperiment` | `togetherai.api.projects.updateShadowExperiment` | `destructive` | Updates a shadow experiment's description or source sampling strategy. |
 | `projects.updateTarget` | `togetherai.api.projects.updateTarget` | `destructive` | Updates a shadow target's name, deployment, or description. |
 | `public.getInferenceInstanceType` | `togetherai.api.public.getInferenceInstanceType` | `read` | Retrieves the GPU resources, pricing, regional availability, and best-effort capacity headroom for one inference instance type. |
@@ -152,7 +152,7 @@ pnpm add @corsair-dev/togetherai
 | `queue.getMetrics` | `togetherai.api.queue.getMetrics` | `read` | Get the current queue statistics for a model, including pending and running job counts. |
 | `queue.submitJob` | `togetherai.api.queue.submitJob` | `destructive` | Submit a new job to the queue for asynchronous processing. |
 | `rerank.rank` | `togetherai.api.rerank.rank` | `destructive` | Rerank a list of documents by relevance to a query. |
-| `responses.create` | `togetherai.api.responses.create` | `destructive` | Create a model response using the OpenAI Responses API format, supporting streaming, function calling, custom tools, client-side tool_search, structured outputs, and reasoning. |
+| `responses.create` | `togetherai.api.responses.create` | `destructive` | Create a non-streaming model response with optional tools, reasoning and structured output. |
 | `rl.createInferenceCheckpoint` | `togetherai.api.rl.createInferenceCheckpoint` | `destructive` | Submits an operation that will asynchronously save the current LoRA adapter as an inference checkpoint and upload it to object storage. |
 | `rl.createModelResources` | `togetherai.api.rl.createModelResources` | `destructive` | Provisions a standalone model resource that training sessions can attach to. |
 | `rl.createTrainingCheckpoint` | `togetherai.api.rl.createTrainingCheckpoint` | `destructive` | Submits an operation that will asynchronously save the full training state (adapter + optimizer + step). |
@@ -185,7 +185,7 @@ pnpm add @corsair-dev/togetherai
 | `rl.weightsSync` | `togetherai.api.rl.weightsSync` | `destructive` | Submits a weights-sync operation that makes the session's current trained parameters available for sampling. |
 | `shaping.cancelJob` | `togetherai.api.shaping.cancelJob` | `destructive` | Request cancellation of a shaping job owned by the caller's project. |
 | `shaping.createQuantizationJob` | `togetherai.api.shaping.createQuantizationJob` | `destructive` | Prepares a fine-tuned model for FP4 inference: an adapter is merged into its base model and the result quantized to FP4; a full model is quantized as it is. |
-| `shaping.estimateQuantizationJob` | `togetherai.api.shaping.estimateQuantizationJob` | `read` | Reports the price and expected wall-clock time for preparing the model named by model_object_id or the deprecated adapter_object_id without creating a job. |
+| `shaping.estimateQuantizationJob` | `togetherai.api.shaping.estimateQuantizationJob` | `read` | Estimate the price and duration of preparing the model identified by model_object_id without starting a job. |
 | `shaping.getEvents` | `togetherai.api.shaping.getEvents` | `read` | List events for a shaping job owned by the caller's project. |
 | `shaping.getJob` | `togetherai.api.shaping.getJob` | `read` | Retrieve a shaping job owned by the caller's project. |
 | `shaping.listJobs` | `togetherai.api.shaping.listJobs` | `read` | List shaping jobs owned by the caller's project. |

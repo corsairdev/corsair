@@ -212,7 +212,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/responses',
 		description:
-			'Create a model response using the OpenAI Responses API format, supporting streaming, function calling, custom tools, client-side tool_search, structured outputs, and reasoning.',
+			'Create a non-streaming model response with optional tools, reasoning and structured output.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -582,8 +582,7 @@ export const routes = {
 	'projects.updateDeployment': {
 		method: 'PATCH',
 		path: '/v2/projects/{projectId}/endpoints/{endpointId}/deployments/{id}',
-		description:
-			'Updates mutable deployment fields such as its model, configuration, autoscaling bounds, or LoRA support.',
+		description: 'Change a deployment’s name or autoscaling settings.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -791,9 +790,8 @@ export const routes = {
 	'projects.updateModel': {
 		method: 'PATCH',
 		path: '/v2/projects/{projectId}/models/{id}',
-		description:
-			'Updates mutable model metadata such as its inference name, description, base model, or visibility.',
-		riskLevel: 'write',
+		description: 'Update the model name, description or visibility.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'projects.listModelFiles': {
@@ -936,7 +934,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/shaping/prepare-for-fp4-inference/estimate',
 		description:
-			'Reports the price and expected wall-clock time for preparing the model named by model_object_id or the deprecated adapter_object_id without creating a job.',
+			'Estimate the price and duration of preparing the model identified by model_object_id without starting a job.',
 		riskLevel: 'read',
 		empty: false,
 	},

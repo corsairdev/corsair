@@ -7,6 +7,7 @@ import {
 } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+// Values from the wire are untrusted until the response or event schema validates them.
 async function filePart(input: unknown) {
 	const file =
 		input && typeof input === 'object' && 'contentBase64' in input
@@ -49,6 +50,24 @@ async function encodePayload(id: string, body: unknown, headers: Headers) {
 		for (const value of Array.isArray(input) ? input : [input]) {
 			if (value == null) continue;
 			if (['file', 'files', 'externalEvidence', 'favicon'].includes(key)) {
+				if (
+					(id === 'audio.transcribe' || id === 'audio.translate') &&
+					key === 'file'
+				) {
+					const link =
+						typeof value === 'string'
+							? value
+							: typeof value === 'object' && 'url' in value
+								? value.url
+								: undefined;
+					if (typeof link === 'string' && link.startsWith('https://')) {
+						const target = new URL(link);
+						if (target.password || target.username)
+							throw new Error('Audio URL must not include credentials');
+						form.append(key, link);
+						continue;
+					}
+				}
 				const file = await filePart(value);
 				form.append(key, file.file, file.filename);
 			} else
@@ -94,6 +113,7 @@ async function read(response: Response) {
 
 // Preserve user-defined map keys even when they overlap an account field.
 const credentialFields = new Set([
+	'kubeconfig',
 	'apikey',
 	'accesstoken',
 	'privatekey',
@@ -200,11 +220,10 @@ export async function send(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(180000),
 		});
-	} catch (error) {
+	} catch {
 		throw new Error(
 			'TogetherAI connection failed.' +
-				(route.riskLevel === 'read' ||
-				!(error instanceof Error && error.name === 'TimeoutError')
+				(route.riskLevel === 'read'
 					? ''
 					: ' Check the outcome before retrying.'),
 		);
@@ -256,7 +275,15 @@ export async function send(
 					/^data:image\/[a-z0-9.+-]+;base64,/i,
 					'',
 				);
+				if (
+					!encoded ||
+					encoded.length % 4 !== 0 ||
+					!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)
+				)
+					throw new Error('Invalid image encoding');
 				const bytes = Buffer.from(encoded, 'base64');
+				if (!bytes.length || bytes.toString('base64') !== encoded)
+					throw new Error('Invalid image encoding');
 				const type =
 					bytes[0] === 255
 						? 'image/jpeg'

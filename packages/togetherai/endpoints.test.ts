@@ -417,7 +417,9 @@ it('keeps user messages intact and sends structured inference options to the cha
 	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual(body);
 });
 
-it('accepts empty accounts with no result collection or count', () => {
+// Successful list shapes follow https://docs.together.ai/openapi.yaml
+it('distinguishes a documented empty result from a missing list', () => {
+	const allowed = new Set<string>([]);
 	for (const id of [
 		'projects.listEndpoints',
 		'projects.listRollouts',
@@ -461,8 +463,97 @@ it('accepts empty accounts with no result collection or count', () => {
 		'deployments.list',
 		'deployments.listRevisions',
 		'deployments.listLogs',
-	] as const)
-		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+	] as const) {
+		const result = endpointSchemas[id].output.safeParse({});
+		expect({ id, accepted: result.success }).toEqual({
+			id,
+			accepted: allowed.has(id),
+		});
+	}
+});
+it('warns after a dropped connection on a write but not a read', async () => {
+	for (const id of ['chat.complete', 'account.getIdentity'] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await call(c.id, c.args).catch((e: unknown) => e);
+		expect(String(error)).toContain('connection failed');
+		expect(String(error).includes('Check the outcome before retrying.')).toBe(
+			id === 'chat.complete',
+		);
+	}
+});
+// https://docs.together.ai/docs/gpu-clusters-automation
+it.each([
+	'compute.getCluster',
+	'compute.listClusters',
+	'compute.createCluster',
+	'compute.updateCluster',
+] as const)('omits the administrative kubeconfig from %s', async (id) => {
+	const c = cases.find((v) => v.id === id)!;
+	for (const include of [false, true]) {
+		const data = JSON.parse(JSON.stringify(c.response));
+		for (const cluster of data.clusters ?? [data])
+			if (include) cluster.kube_config = key;
+		mock.mockResolvedValueOnce(Response.json(data));
+		const result = await call(id, c.args);
+		expect(result).toEqual(c.response);
+		expect(JSON.stringify(result)).not.toContain('kube_config');
+	}
+});
+it.each(['', '%%%', 'QQ==junk', 'TQ==TQ=='])(
+	'rejects invalid inline image bytes (%s)',
+	async (b64_json) => {
+		const c = cases.find((v) => v.id === 'images.create')!;
+		mock.mockResolvedValueOnce(Response.json({ data: [{ b64_json }] }));
+		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
+	},
+);
+// https://docs.together.ai/reference/audio-transcriptions
+it.each(['audio.translate', 'audio.transcribe'] as const)(
+	'forwards an HTTPS audio URL directly for %s',
+	async (id) => {
+		const file = 'https://example.org/track.wav';
+		mock.mockResolvedValueOnce(Response.json({ text: 'done' }));
+		await call(id, { body: { file } });
+		expect(mock).toHaveBeenCalledTimes(1);
+		expect((mock.mock.calls[0]?.[1]?.body as FormData).get('file')).toBe(file);
+	},
+);
+// https://docs.together.ai/openapi.yaml — canary rollout with a metric gate
+it('requires the metric name and exactly one gate for canary rollouts', () => {
+	const schema = endpointSchemas['projects.createRollout'].input;
+	const c = cases.find((v) => v.id === 'projects.createRollout')!;
+	const gate = {
+		name: 'router_latency',
+		stat: 'METRIC_STAT_TYPE_PERCENTILE',
+		percentile: 95,
+		thresholdCheck: { value: 30000, operator: 'THRESHOLD_OPERATOR_LT' },
+		window: '300s',
+	};
+	const request = (metric: object) => ({
+		...c.args,
+		body: {
+			sourceDeploymentId: 'dep_source123',
+			targetDeploymentId: 'dep_target456',
+			canary: {
+				steps: [{ traffic: 25 }, { traffic: 50 }, { traffic: 100 }],
+				stepInterval: '300s',
+			},
+			metrics: [metric],
+		},
+	});
+	expect(schema.safeParse(request(gate)).success).toBe(true);
+	expect(
+		schema.safeParse(request({ thresholdCheck: gate.thresholdCheck })).success,
+	).toBe(false);
+	expect(
+		schema.safeParse(
+			request({
+				...gate,
+				regressionCheck: { direction: 'REGRESSION_DIRECTION_HIGHER_IS_WORSE' },
+			}),
+		).success,
+	).toBe(false);
 });
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'projects.listEndpoints')!;

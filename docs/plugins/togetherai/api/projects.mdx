@@ -669,7 +669,20 @@ await corsair.togetherai.api.projects.createRollout({
   },
   blueGreen?: Record<string, any>,
   rolling?: Record<string, any>,
-  metrics?: (any | any)[],
+  metrics?: {
+    name: inflight_requests | router_error_rate | router_latency,
+    stat?: METRIC_STAT_TYPE_AVG | METRIC_STAT_TYPE_PERCENTILE,
+    percentile?: number,
+    thresholdCheck?: {
+      value?: number,
+      operator: THRESHOLD_OPERATOR_GT | THRESHOLD_OPERATOR_GTE | THRESHOLD_OPERATOR_LT | THRESHOLD_OPERATOR_LTE
+    },
+    regressionCheck?: {
+      maxRegressionPercent?: number,
+      direction: REGRESSION_DIRECTION_HIGHER_IS_WORSE | REGRESSION_DIRECTION_LOWER_IS_WORSE
+    },
+    window?: string
+  }[],
   finalSourceReplicas?: number,
   finalTargetReplicas?: number,
   maxSurge?: number,
@@ -1792,23 +1805,25 @@ await corsair.togetherai.api.projects.list({ limit: 1 });
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    name?: string | null
-  }[],
-  next_cursor?: string | null
-} | {
-}
+  id: string,
+  name?: string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -1836,35 +1851,37 @@ await corsair.togetherai.api.projects.listAbExperiments({ projectId: 'example', 
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    projectId: string,
-    endpointId: string,
-    name: string,
-    members: {
-      deploymentId: string,
-      role: string,
-      percent: number | string
-    }[],
-    createdBy: string,
-    createdAt: string,
-    updatedAt: string,
-    etag: string
+  id: string,
+  projectId: string,
+  endpointId: string,
+  name: string,
+  members: {
+    deploymentId: string,
+    role: string,
+    percent: number | string
   }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  createdBy: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -1898,35 +1915,37 @@ await corsair.togetherai.api.projects.listAdapters({
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
+  adapterModelId: string,
+  desiredRevisionId: string,
+  perCluster: {
     adapterModelId: string,
-    desiredRevisionId: string,
-    perCluster: {
-      adapterModelId: string,
-      clusterId: string,
-      state: string,
-      readyPodCount: number | string,
-      failedPodCount: number | string,
-      totalPodCount: number | string
-    }[],
-    etag: string,
-    id: string,
-    servingState: string
+    clusterId: string,
+    state: string,
+    readyPodCount: number | string,
+    failedPodCount: number | string,
+    totalPodCount: number | string
   }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  etag: string,
+  id: string,
+  servingState: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -1956,41 +1975,43 @@ await corsair.togetherai.api.projects.listDeployments({ projectId: 'example', en
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    projectId: string,
-    endpointId: string,
-    name: string,
-    createdAt: string,
-    updatedAt: string,
-    modelId: string,
-    modelRevisionId: string,
-    model: string,
-    autoscaling: Record<string, any>& Record<string, any>,
-    configId: string,
-    config: string,
-    etag: string,
-    hardware: string,
-    trafficMode: string,
-    status: {
-      state: string,
-      message: string
-    }
-  }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  id: string,
+  projectId: string,
+  endpointId: string,
+  name: string,
+  createdAt: string,
+  updatedAt: string,
+  modelId: string,
+  modelRevisionId: string,
+  model: string,
+  autoscaling: Record<string, any>& Record<string, any>,
+  configId: string,
+  config: string,
+  etag: string,
+  hardware: string,
+  trafficMode: string,
+  status: {
+    state: string,
+    message: string
+  }
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2025,29 +2046,31 @@ await corsair.togetherai.api.projects.listEndpointEvents({ projectId: 'example',
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    createdAt: string,
-    level: string,
-    type: string,
-    source: string,
-    sourceKind: string,
-    endpointId: string
-  }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  id: string,
+  createdAt: string,
+  level: string,
+  type: string,
+  source: string,
+  sourceKind: string,
+  endpointId: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2076,45 +2099,47 @@ await corsair.togetherai.api.projects.listEndpoints({ projectId: 'example', limi
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
+  id: string,
+  projectId: string,
+  name: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string,
+  trafficSplit: {
+    deploymentId: string,
+    weight: number | string
+  }[],
+  visibility: string,
+  endpointType: string,
+  deployments: {
     id: string,
-    projectId: string,
+    modelId: string,
+    trafficMode: string,
+    state: string,
     name: string,
     createdAt: string,
-    updatedAt: string,
-    etag: string,
-    trafficSplit: {
-      deploymentId: string,
-      weight: number | string
-    }[],
-    visibility: string,
-    endpointType: string,
-    deployments: {
-      id: string,
-      modelId: string,
-      trafficMode: string,
-      state: string,
-      name: string,
-      createdAt: string,
-      autoscaling: any & any,
-      model: string,
-      estimatedEffectiveTrafficShare: number | string
-    }[]
-  }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+    autoscaling: any & any,
+    model: string,
+    estimatedEffectiveTrafficShare: number | string
+  }[]
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2141,24 +2166,17 @@ await corsair.togetherai.api.projects.listModelFiles({ projectId: 'example', id:
 
 
 
-**Output:** `object`
+**Output**
 
-<AccordionGroup>
-<Accordion title="Output full type">
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+| `revisionId` | `string \| null` | No | — |
+| `revisionCreatedAt` | `string \| null` | No | — |
+| `totalSizeBytes` | `string \| null` | No | — |
 
-```text
-{
-  data: Record<string, any>[],
-  next_cursor?: string | null,
-  object?: any,
-  revisionId?: string | null,
-  revisionCreatedAt?: string | null,
-  totalSizeBytes?: string | null
-} | {
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 ---
@@ -2184,24 +2202,26 @@ await corsair.togetherai.api.projects.listModelRevisions({ projectId: 'example',
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    revisionId: string,
-    createdAt: string
-  }[],
-  next_cursor?: string | null,
-  object?: any | null
-} | {
-}
+  revisionId: string,
+  createdAt: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2231,28 +2251,30 @@ await corsair.togetherai.api.projects.listModels({ projectId: 'example', limit: 
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    projectId: string,
-    organizationId: string,
-    name: string,
-    weights: Record<string, any>,
-    visibility: string
-  }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  id: string,
+  projectId: string,
+  organizationId: string,
+  name: string,
+  weights: Record<string, any>,
+  visibility: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2279,27 +2301,29 @@ await corsair.togetherai.api.projects.listPlacementProfiles({ projectId: 'exampl
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    projectId: string,
-    organizationId: string,
-    name: string,
-    preferredRegions: string[]
-  }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  id: string,
+  projectId: string,
+  organizationId: string,
+  name: string,
+  preferredRegions: string[]
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2327,27 +2351,29 @@ await corsair.togetherai.api.projects.listRemoteModelUploadEvents({ projectId: '
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    createdAt: string,
-    level: string,
-    type: string,
-    message: string
-  }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  id: string,
+  createdAt: string,
+  level: string,
+  type: string,
+  message: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2374,28 +2400,30 @@ await corsair.togetherai.api.projects.listRemoteModelUploads({ projectId: 'examp
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    projectId: string,
-    modelId: string,
-    remoteUrl: string,
-    status: string,
-    createdAt: string
-  }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  id: string,
+  projectId: string,
+  modelId: string,
+  remoteUrl: string,
+  status: string,
+  createdAt: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2424,33 +2452,35 @@ await corsair.togetherai.api.projects.listRollouts({ projectId: 'example', endpo
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    endpointId: string,
-    sourceDeploymentId: string,
-    targetDeploymentId: string,
-    strategy: string,
-    state: string,
-    createdAt: string,
-    status: {
-      totalSteps: number | string,
-      steps: Record<string, any>[]
-    }
-  }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  id: string,
+  endpointId: string,
+  sourceDeploymentId: string,
+  targetDeploymentId: string,
+  strategy: string,
+  state: string,
+  createdAt: string,
+  status: {
+    totalSteps: number | string,
+    steps: Record<string, any>[]
+  }
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2479,45 +2509,47 @@ await corsair.togetherai.api.projects.listShadowExperiments({ projectId: 'exampl
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
+  id: string,
+  projectId: string,
+  endpointId: string,
+  name: string,
+  source: {
+    endpoint: {
+      sampling?: any
+    }
+  },
+  targets: {
     id: string,
-    projectId: string,
-    endpointId: string,
+    experimentId: string,
     name: string,
-    source: {
-      endpoint: {
-        sampling?: any
-      }
-    },
-    targets: {
-      id: string,
-      experimentId: string,
-      name: string,
-      targetDeploymentId: string,
-      createdAt: string,
-      updatedAt: string,
-      etag: string
-    }[],
-    createdBy: string,
+    targetDeploymentId: string,
     createdAt: string,
     updatedAt: string,
-    etag: string,
-    state: string
+    etag: string
   }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  createdBy: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string,
+  state: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2551,29 +2583,31 @@ await corsair.togetherai.api.projects.listTargets({
 
 
 
-**Output:** `object`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
-  data: {
-    id: string,
-    experimentId: string,
-    name: string,
-    targetDeploymentId: string,
-    createdAt: string,
-    updatedAt: string,
-    etag: string
-  }[],
-  next_cursor?: string | null,
-  object?: any
-} | {
-}
+  id: string,
+  experimentId: string,
+  name: string,
+  targetDeploymentId: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -2708,7 +2742,20 @@ await corsair.togetherai.api.projects.previewRolloutDefaults({
   },
   blueGreen?: Record<string, any>,
   rolling?: Record<string, any>,
-  metrics?: (any | any)[],
+  metrics?: {
+    name: inflight_requests | router_error_rate | router_latency,
+    stat?: METRIC_STAT_TYPE_AVG | METRIC_STAT_TYPE_PERCENTILE,
+    percentile?: number,
+    thresholdCheck?: {
+      value?: number,
+      operator: THRESHOLD_OPERATOR_GT | THRESHOLD_OPERATOR_GTE | THRESHOLD_OPERATOR_LT | THRESHOLD_OPERATOR_LTE
+    },
+    regressionCheck?: {
+      maxRegressionPercent?: number,
+      direction: REGRESSION_DIRECTION_HIGHER_IS_WORSE | REGRESSION_DIRECTION_LOWER_IS_WORSE
+    },
+    window?: string
+  }[],
   finalSourceReplicas?: number,
   finalTargetReplicas?: number,
   maxSurge?: number,
@@ -2752,7 +2799,20 @@ await corsair.togetherai.api.projects.previewRolloutDefaults({
   },
   blueGreen?: Record<string, any>,
   rolling?: Record<string, any>,
-  metrics?: (any | any)[],
+  metrics?: {
+    name: inflight_requests | router_error_rate | router_latency,
+    stat?: METRIC_STAT_TYPE_AVG | METRIC_STAT_TYPE_PERCENTILE,
+    percentile?: number,
+    thresholdCheck?: {
+      value?: number,
+      operator: THRESHOLD_OPERATOR_GT | THRESHOLD_OPERATOR_GTE | THRESHOLD_OPERATOR_LT | THRESHOLD_OPERATOR_LTE
+    },
+    regressionCheck?: {
+      maxRegressionPercent?: number,
+      direction: REGRESSION_DIRECTION_HIGHER_IS_WORSE | REGRESSION_DIRECTION_LOWER_IS_WORSE
+    },
+    window?: string
+  }[],
   finalSourceReplicas?: number,
   finalTargetReplicas?: number,
   maxSurge?: number,
@@ -3215,7 +3275,7 @@ await corsair.togetherai.api.projects.updateAdapter({
 
 `projects.updateDeployment`
 
-Updates mutable deployment fields such as its model, configuration, autoscaling bounds, or LoRA support.
+Change a deployment’s name or autoscaling settings.
 
 **Risk:** `destructive`
 
@@ -3450,9 +3510,9 @@ await corsair.togetherai.api.projects.updateEndpoint({
 
 `projects.updateModel`
 
-Updates mutable model metadata such as its inference name, description, base model, or visibility.
+Update the model name, description or visibility.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.togetherai.api.projects.updateModel({
