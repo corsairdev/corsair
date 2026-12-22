@@ -14,6 +14,9 @@ export type PrintfulJsonValue =
 	| PrintfulJsonValue[]
 	| { [key: string]: PrintfulJsonValue | undefined };
 
+/** Text for most options, true or false for a switch (`lifelike`), a list for thread colors. */
+export type PrintfulV1OptionValue = string | number | boolean | Array<string>;
+
 export const PRINTFUL_OPERATION_IDS = [
 	'approvalSheets.download',
 	'approvalSheets.list',
@@ -201,7 +204,7 @@ export type PrintfulV1FileOptionInput = {
 	/** Option id */
 	id: string;
 	/** Option value */
-	value: string;
+	value: PrintfulV1OptionValue;
 };
 
 /** Placement and file mapping to be generated. */
@@ -260,9 +263,9 @@ export type PrintfulV1ItemInput = {
 	/** Number of items ordered (Limited to 1000 for one item) */
 	quantity?: number;
 	/** Printful price of the item */
-	price?: string;
+	price?: string | number;
 	/** Original retail price of the item to be displayed on the packing slip */
-	retail_price?: string;
+	retail_price?: string | number;
 	/** Display name of the item. If not given, a name from the Printful system will be displayed on the packing slip */
 	name?: string;
 	product?: PrintfulV1ProductVariantInput;
@@ -304,7 +307,7 @@ export type PrintfulV1ItemOptionInput = {
 	/** Option id */
 	id: string;
 	/** Option value */
-	value: string;
+	value: PrintfulV1OptionValue;
 };
 
 /** Additional option for order item */
@@ -312,7 +315,7 @@ export type PrintfulV1OptionInput = {
 	/** Option ID */
 	id?: string;
 	/** Option value */
-	value?: string;
+	value?: PrintfulV1OptionValue;
 };
 
 /** Custom packing slip for this order. Example of a packing slip with explained fields can be found [here](#packing-slip). */
@@ -348,13 +351,13 @@ export type PrintfulV1RetailCostsInput = {
 	/** 3 letter currency code */
 	currency?: string;
 	/** Total cost of all items */
-	subtotal?: string | null;
+	subtotal?: string | number | null;
 	/** Discount sum */
-	discount?: string | null;
+	discount?: string | number | null;
 	/** Shipping costs */
-	shipping?: string | null;
+	shipping?: string | number | null;
 	/** Sum of taxes (not included in the item price) */
-	tax?: string | null;
+	tax?: string | number | null;
 };
 
 /** Recipient address information for shipping rate calculation. **Required fields:** - `country_code`: Always required **Conditionally required fields:** - `state_code`: Required for United States (US), Australia (AU), and Canada (CA) **Optional fields:** - All other fields are optional but… */
@@ -1064,25 +1067,25 @@ export type PrintfulV1Costs = {
 	/** 3 letter currency code */
 	currency?: string | null;
 	/** Total cost of all items */
-	subtotal?: string | null;
+	subtotal?: string | number | null;
 	/** Discount sum */
-	discount?: string | null;
+	discount?: string | number | null;
 	/** Shipping costs */
-	shipping?: string | null;
+	shipping?: string | number | null;
 	/** Digitization costs */
-	digitization?: string | null;
+	digitization?: string | number | null;
 	/** Additional fee for custom product */
-	additional_fee?: string | null;
+	additional_fee?: string | number | null;
 	/** Custom product fulfillment fee */
-	fulfillment_fee?: string | null;
+	fulfillment_fee?: string | number | null;
 	/** Retail delivery fee */
-	retail_delivery_fee?: string | null;
+	retail_delivery_fee?: string | number | null;
 	/** Sum of taxes (not included in the item price) */
-	tax?: string | null;
+	tax?: string | number | null;
 	/** Sum of vat (not included in the item price) */
-	vat?: string | null;
+	vat?: string | number | null;
 	/** Grand Total (subtotal-discount+tax+vat+shipping) */
-	total?: string | null;
+	total?: string | number | null;
 };
 
 /** Costs by amount report */
@@ -1189,7 +1192,7 @@ export type PrintfulV1FileOption = {
 	/** Option id */
 	id?: string | null;
 	/** Option value */
-	value?: string | null;
+	value?: PrintfulV1OptionValue | null;
 };
 
 export type PrintfulV1FileType = {
@@ -1312,9 +1315,9 @@ export type PrintfulV1Item = {
 	/** Number of items ordered (Limited to 1000 for one item) */
 	quantity?: number | null;
 	/** Printful price of the item */
-	price?: string | null;
+	price?: string | number | null;
 	/** Original retail price of the item to be displayed on the packing slip */
-	retail_price?: string | null;
+	retail_price?: string | number | null;
 	/** Display name of the item. If not given, a name from the Printful system will be displayed on the packing slip */
 	name?: string | null;
 	product?: PrintfulV1ProductVariant | null;
@@ -1344,7 +1347,7 @@ export type PrintfulV1ItemOption = {
 	/** Option id */
 	id?: string | null;
 	/** Option value */
-	value?: string | null;
+	value?: PrintfulV1OptionValue | null;
 };
 
 export type PrintfulV1Material = {
@@ -1381,7 +1384,7 @@ export type PrintfulV1Option = {
 	/** Option ID */
 	id?: string | null;
 	/** Option value */
-	value?: string | null;
+	value?: PrintfulV1OptionValue | null;
 };
 
 export type PrintfulV1OptionType = {
@@ -1392,11 +1395,14 @@ export type PrintfulV1OptionType = {
 	/** Data type of this option (currently only 'bool' is supported) */
 	type?: string | null;
 	/** Possible option values - [key, value] map */
-	values?: Record<string, PrintfulJsonValue> | null;
+	values?: Record<string, PrintfulJsonValue> | Array<PrintfulJsonValue> | null;
 	/** Additional price when this option is used */
 	additional_price?: string | null;
 	/** Additional price breakdown by type - [key, value] map */
-	additional_price_breakdown?: Record<string, PrintfulJsonValue> | null;
+	additional_price_breakdown?:
+		| Record<string, PrintfulJsonValue>
+		| Array<PrintfulJsonValue>
+		| null;
 };
 
 /** Information about the Order */
@@ -1439,23 +1445,23 @@ export type PrintfulV1OrderEstimateCosts = {
 	/** 3 letter currency code */
 	currency?: string | null;
 	/** Total cost of all items */
-	subtotal?: number | null;
+	subtotal?: string | number | null;
 	/** Discount sum */
-	discount?: number | null;
+	discount?: string | number | null;
 	/** Shipping costs */
-	shipping?: number | null;
+	shipping?: string | number | null;
 	/** Digitization costs */
-	digitization?: string | null;
+	digitization?: string | number | null;
 	/** Additional fee for custom product */
-	additional_fee?: number | null;
+	additional_fee?: string | number | null;
 	/** Custom product fulfillment fee */
-	fulfillment_fee?: number | null;
+	fulfillment_fee?: string | number | null;
 	/** Sum of taxes (not included in the item price) */
-	tax?: number | null;
+	tax?: string | number | null;
 	/** Sum of vat (not included in the item price) */
-	vat?: number | null;
+	vat?: string | number | null;
 	/** Grand Total (subtotal-discount+tax+vat+shipping) */
-	total?: number | null;
+	total?: string | number | null;
 };
 
 /** Retail costs that are to be displayed on the packing slip for international shipments. Retail costs are used only if every item in order contains the `retail_price` attribute. */
@@ -1463,17 +1469,17 @@ export type PrintfulV1OrderEstimateRetailCosts = {
 	/** 3 letter currency code */
 	currency?: string | null;
 	/** Total cost of all items */
-	subtotal?: number | null;
+	subtotal?: string | number | null;
 	/** Discount sum */
-	discount?: number | null;
+	discount?: string | number | null;
 	/** Shipping costs */
-	shipping?: number | null;
+	shipping?: string | number | null;
 	/** Sum of taxes (not included in the item price) */
-	tax?: number | null;
+	tax?: string | number | null;
 	/** Sum of VAT (not included in the item price) */
-	vat?: number | null;
+	vat?: string | number | null;
 	/** Grand Total (subtotal-discount+tax+vat+shipping) */
-	total?: number | null;
+	total?: string | number | null;
 };
 
 /** Information about item in an order shipment */
@@ -1663,17 +1669,17 @@ export type PrintfulV1RetailCosts = {
 	/** 3 letter currency code */
 	currency?: string | null;
 	/** Total cost of all items */
-	subtotal?: string | null;
+	subtotal?: string | number | null;
 	/** Discount sum */
-	discount?: string | null;
+	discount?: string | number | null;
 	/** Shipping costs */
-	shipping?: string | null;
+	shipping?: string | number | null;
 	/** Sum of taxes (not included in the item price) */
-	tax?: string | null;
+	tax?: string | number | null;
 	/** Sum of VAT (not included in the item price) */
-	vat?: string | null;
+	vat?: string | number | null;
 	/** Grand Total (subtotal-discount+tax+vat+shipping) */
-	total?: string | null;
+	total?: string | number | null;
 };
 
 /** Sales and costs report */
@@ -1747,9 +1753,9 @@ export type PrintfulV1ShippingInfo = {
 	/** Estimated maximum delivery days. <span style="color:orange">Warning! This value may not be present in response.</span> */
 	maxDeliveryDays?: number | null;
 	/** Estimated minimum delivery date. <span style="color:orange">Warning! This value may not be present in response.</span> */
-	minDeliveryDate?: number | null;
+	minDeliveryDate?: string | null;
 	/** Estimated maximum delivery date. <span style="color:orange">Warning! This value may not be present in response.</span> */
-	maxDeliveryDate?: number | null;
+	maxDeliveryDate?: string | null;
 };
 
 /** Size table for the Product */
@@ -1889,7 +1895,7 @@ export type PrintfulV1Template = {
 	/** Background image URL (optional). */
 	background_url?: string | null;
 	/** HEX color code that should be used as a background color. */
-	background_color?: number | null;
+	background_color?: string | null;
 	/** Printfile ID that should be generated for this template. See [printfile API endpoint](#operation/getPrintfiles) for list of Printfiles. */
 	printfile_id?: number | null;
 	/** Width of the whole template in pixels. */
@@ -2003,7 +2009,10 @@ export type PrintfulV1Variant = {
 	/** Stock availability of this variant */
 	in_stock?: boolean | null;
 	/** Map of [region code, region name] of regions where the variant is available for fulfillment */
-	availability_regions?: Record<string, PrintfulJsonValue> | null;
+	availability_regions?:
+		| Record<string, PrintfulJsonValue>
+		| Array<PrintfulJsonValue>
+		| null;
 	/** Detailed stock status per region */
 	availability_status?: Array<PrintfulV1AvailabilityStatus> | null;
 	/** A list of materials this Variant is composed of */
@@ -2074,7 +2083,7 @@ export type PrintfulV1WebhookInfo = {
 	url?: string | null;
 	/** Array of enabled webhook event types */
 	types?: Array<string> | null;
-	params?: Record<string, PrintfulJsonValue> | null;
+	params?: Record<string, PrintfulJsonValue> | Array<PrintfulJsonValue> | null;
 };
 
 /** Should thread use 3d puff technique */
@@ -2329,7 +2338,7 @@ export type PrintfulV2CatalogOption = {
 	/** Type of accepted value */
 	type?: string | null;
 	/** List of available option values. */
-	values?: Array<PrintfulJsonValue> | null;
+	values?: Array<PrintfulJsonValue> | Record<string, PrintfulJsonValue> | null;
 };
 
 /** Information about the Category */
@@ -2551,7 +2560,7 @@ export type PrintfulV2FileOptionPrices = {
 	/** Option value type */
 	type?: string | null;
 	/** Possible option values */
-	values?: Array<PrintfulJsonValue> | null;
+	values?: Array<PrintfulJsonValue> | Record<string, PrintfulJsonValue> | null;
 	/** Option description */
 	description?: string | null;
 	/** Additional price expressed in the region currency */
@@ -2706,7 +2715,7 @@ export type PrintfulV2LayerOptionPrices = {
 	/** Option value type */
 	type?: string | null;
 	/** Possible option values */
-	values?: Array<PrintfulJsonValue> | null;
+	values?: Array<PrintfulJsonValue> | Record<string, PrintfulJsonValue> | null;
 	/** Option description */
 	description?: string | null;
 	/** Additional price expressed in the region currency */
@@ -2857,7 +2866,7 @@ export type PrintfulV2MockupTemplates = {
 	/** Background image URL (optional). Used for certain mockups e.g. a wall behind hanged poster. If it's defined it is intended to be layered under the image defined in `image_url`. */
 	background_url?: string | null;
 	/** HEX color code that should be used as a background color of `image_url`. */
-	background_color?: number | null;
+	background_color?: string | null;
 	/** Width of the whole template in pixels. */
 	template_width?: number | null;
 	/** Height of the whole template in pixels. */
@@ -4938,7 +4947,7 @@ export type PrintfulOperationOutputs = {
 		data?: Array<PrintfulV2ShippingCountry> | null;
 	};
 	'catalog.listVariantImages': {
-		data?: Array<PrintfulV2VariantImages> | null;
+		data?: PrintfulV2VariantImages | null;
 		/** HATEOAS links */
 		_links?: {
 			self?: (PrintfulV2HateoasLink & PrintfulJsonValue) | null;
@@ -5003,10 +5012,10 @@ export type PrintfulOperationOutputs = {
 		result?: PrintfulV1ApprovalSheet | null;
 	};
 	'legacyCatalog.getCategories': PrintfulV1Response200 & {
-		result?: Array<PrintfulV1Category> | null;
+		result?: { categories?: Array<PrintfulV1Category> | null } | null;
 	};
 	'legacyCatalog.getCategory': PrintfulV1Response200 & {
-		result?: PrintfulV1Category | null;
+		result?: { category?: PrintfulV1Category | null } | null;
 	};
 	'legacyCatalog.getProduct': PrintfulV1Response200 & {
 		result?: PrintfulV1ProductInfo | null;
@@ -5156,11 +5165,11 @@ export type PrintfulOperationOutputs = {
 		data?: PrintfulV2Order | null;
 	};
 	'orders.createItem': {
-		data?: Array<
+		data?:
 			| PrintfulV2CatalogItemReadonly
 			| PrintfulV2WarehouseItemReadonly
 			| PrintfulV2ProductTemplateItem
-		> | null;
+			| null;
 		/** HATEOAS links */
 		_links?: {
 			/** Link to same resource */
@@ -5290,11 +5299,11 @@ export type PrintfulOperationOutputs = {
 		data?: PrintfulV2Order | null;
 	};
 	'orders.updateItem': {
-		data?: Array<
+		data?:
 			| PrintfulV2CatalogItemReadonly
 			| PrintfulV2WarehouseItemReadonly
 			| PrintfulV2ProductTemplateItem
-		> | null;
+			| null;
 		/** HATEOAS links */
 		_links?: {
 			/** Link to same resource */
@@ -5332,11 +5341,14 @@ export type PrintfulOperationOutputs = {
 		result?: PrintfulV1SyncVariant | null;
 	};
 	'products.delete': PrintfulV1Response200 & {
-		result?: {
-			sync_product?: PrintfulV1SyncProduct | null;
-			/** Array of Sync Variants available for the selected product */
-			sync_variants?: Array<PrintfulV1SyncVariant> | null;
-		} | null;
+		result?:
+			| {
+					sync_product?: PrintfulV1SyncProduct | null;
+					/** Array of Sync Variants available for the selected product */
+					sync_variants?: Array<PrintfulV1SyncVariant> | null;
+			  }
+			| []
+			| null;
 	};
 	'products.deleteSyncVariant': {
 		/** Response status code `200` */

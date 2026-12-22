@@ -277,7 +277,8 @@
               "all"
             ],
             "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "x-corsair-send-default": true
           },
           "language": {
             "type": "string",
@@ -347,7 +348,8 @@
               "all"
             ],
             "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "x-corsair-send-default": true
           },
           "limit": {
             "type": "integer",
@@ -466,8 +468,10 @@
           },
           "selling_region_name": {
             "type": "string",
-            "description": "Specifies the region production currency that the product prices will be calculated in",
-            "x-corsair-in": "query"
+            "description": "Specifies the region production currency that the product prices will be calculated in. `worldwide` when not given.",
+            "x-corsair-in": "query",
+            "default": "worldwide",
+            "x-corsair-send-default": true
           },
           "currency": {
             "type": "string",
@@ -631,6 +635,9 @@
       "summary": "Retrieve information about specific catalog variant",
       "request": "none",
       "response": "json",
+      "fixedQuery": {
+        "selling_region_name": "worldwide"
+      },
       "input": {
         "type": "object",
         "properties": {
@@ -766,7 +773,8 @@
               "all"
             ],
             "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "x-corsair-send-default": true
           },
           "language": {
             "type": "string",
@@ -831,8 +839,10 @@
           },
           "selling_region_name": {
             "type": "string",
-            "description": "Specifies the region production currency that the product prices will be calculated in",
-            "x-corsair-in": "query"
+            "description": "Specifies the region production currency that the product prices will be calculated in. `worldwide` when not given.",
+            "x-corsair-in": "query",
+            "default": "worldwide",
+            "x-corsair-send-default": true
           },
           "currency": {
             "type": "string",
@@ -1226,7 +1236,8 @@
               "all"
             ],
             "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "x-corsair-send-default": true
           }
         },
         "additionalProperties": false,
@@ -1475,7 +1486,8 @@
               "all"
             ],
             "description": "Only returns the products that can be sold in the specified region. If is set to 'all' returns each region availability for specified product.",
-            "x-corsair-in": "query"
+            "x-corsair-in": "query",
+            "x-corsair-send-default": true
           },
           "sort_direction": {
             "type": "string",
@@ -1540,6 +1552,9 @@
       "summary": "Retrieve the shipping countries for a Product",
       "request": "none",
       "response": "json",
+      "fixedQuery": {
+        "selling_region_name": "worldwide"
+      },
       "input": {
         "type": "object",
         "properties": {
@@ -1612,10 +1627,7 @@
         "required": ["data", "_links"],
         "properties": {
           "data": {
-            "type": "array",
-            "items": {
-              "$ref": "v2_VariantImages"
-            }
+            "$ref": "v2_VariantImages"
           },
           "_links": {
             "type": "object",
@@ -1654,6 +1666,9 @@
       "summary": "Retrieve information about catalog product variants",
       "request": "none",
       "response": "json",
+      "fixedQuery": {
+        "selling_region_name": "worldwide"
+      },
       "input": {
         "type": "object",
         "properties": {
@@ -2175,9 +2190,14 @@
           {
             "properties": {
               "result": {
-                "type": "array",
-                "items": {
-                  "$ref": "v1_Category"
+                "type": "object",
+                "properties": {
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "v1_Category"
+                    }
+                  }
                 }
               }
             }
@@ -2213,7 +2233,12 @@
           {
             "properties": {
               "result": {
-                "$ref": "v1_Category"
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "$ref": "v1_Category"
+                  }
+                }
               }
             }
           }
@@ -4214,20 +4239,17 @@
         "required": ["data", "_links"],
         "properties": {
           "data": {
-            "type": "array",
-            "items": {
-              "oneOf": [
-                {
-                  "$ref": "v2_CatalogItemReadonly"
-                },
-                {
-                  "$ref": "v2_WarehouseItemReadonly"
-                },
-                {
-                  "$ref": "v2_ProductTemplateItem"
-                }
-              ]
-            }
+            "oneOf": [
+              {
+                "$ref": "v2_CatalogItemReadonly"
+              },
+              {
+                "$ref": "v2_WarehouseItemReadonly"
+              },
+              {
+                "$ref": "v2_ProductTemplateItem"
+              }
+            ]
           },
           "_links": {
             "type": "object",
@@ -5232,20 +5254,17 @@
         "required": ["data", "_links"],
         "properties": {
           "data": {
-            "type": "array",
-            "items": {
-              "oneOf": [
-                {
-                  "$ref": "v2_CatalogItemReadonly"
-                },
-                {
-                  "$ref": "v2_WarehouseItemReadonly"
-                },
-                {
-                  "$ref": "v2_ProductTemplateItem"
-                }
-              ]
-            }
+            "oneOf": [
+              {
+                "$ref": "v2_CatalogItemReadonly"
+              },
+              {
+                "$ref": "v2_WarehouseItemReadonly"
+              },
+              {
+                "$ref": "v2_ProductTemplateItem"
+              }
+            ]
           },
           "_links": {
             "type": "object",
@@ -5649,18 +5668,27 @@
           {
             "properties": {
               "result": {
-                "properties": {
-                  "sync_product": {
-                    "$ref": "v1_SyncProduct"
-                  },
-                  "sync_variants": {
-                    "type": "array",
-                    "description": "Array of Sync Variants available for the selected product",
-                    "items": {
-                      "$ref": "v1_SyncVariant"
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "sync_product": {
+                        "$ref": "v1_SyncProduct"
+                      },
+                      "sync_variants": {
+                        "type": "array",
+                        "description": "Array of Sync Variants available for the selected product",
+                        "items": {
+                          "$ref": "v1_SyncVariant"
+                        }
+                      }
                     }
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 0
                   }
-                }
+                ]
               }
             }
           }
@@ -8018,43 +8046,43 @@
           "description": "3 letter currency code"
         },
         "subtotal": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Total cost of all items"
         },
         "discount": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Discount sum"
         },
         "shipping": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Shipping costs"
         },
         "digitization": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Digitization costs"
         },
         "additional_fee": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Additional fee for custom product"
         },
         "fulfillment_fee": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Custom product fulfillment fee"
         },
         "retail_delivery_fee": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Retail delivery fee"
         },
         "tax": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Sum of taxes (not included in the item price)"
         },
         "vat": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Sum of vat (not included in the item price)"
         },
         "total": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Grand Total (subtotal-discount+tax+vat+shipping)"
         }
       }
@@ -8289,8 +8317,11 @@
           "description": "Option id"
         },
         "value": {
-          "type": "string",
-          "description": "Option value"
+          "type": ["string", "number", "boolean", "array"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Option value. Text for most options, true or false for a switch (`lifelike`), a list for thread colors (`[\"#FFFFFF\"]`)."
         }
       }
     },
@@ -8567,11 +8598,11 @@
         },
         "price": {
           "description": "Printful price of the item",
-          "type": "string"
+          "type": ["string", "number"]
         },
         "retail_price": {
           "description": "Original retail price of the item to be displayed on the packing slip",
-          "type": "string"
+          "type": ["string", "number"]
         },
         "name": {
           "description": "Display name of the item. If not given, a name from the Printful system will be displayed on the packing slip",
@@ -8691,8 +8722,11 @@
           "description": "Option id"
         },
         "value": {
-          "type": "string",
-          "description": "Option value"
+          "type": ["string", "number", "boolean", "array"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Option value. Text for most options, true or false for a switch (`lifelike`), a list for thread colors (`[\"#FFFFFF\"]`)."
         }
       }
     },
@@ -8763,8 +8797,11 @@
           "description": "Option ID"
         },
         "value": {
-          "type": "string",
-          "description": "Option value"
+          "type": ["string", "number", "boolean", "array"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Option value. Text for most options, true or false for a switch (`lifelike`), a list for thread colors (`[\"#FFFFFF\"]`)."
         }
       }
     },
@@ -8915,39 +8952,39 @@
           "description": "3 letter currency code"
         },
         "subtotal": {
-          "type": "number",
+          "type": ["string", "number"],
           "description": "Total cost of all items"
         },
         "discount": {
-          "type": "number",
+          "type": ["string", "number"],
           "description": "Discount sum"
         },
         "shipping": {
-          "type": "number",
+          "type": ["string", "number"],
           "description": "Shipping costs"
         },
         "digitization": {
-          "type": "string",
+          "type": ["string", "number"],
           "description": "Digitization costs"
         },
         "additional_fee": {
-          "type": "number",
+          "type": ["string", "number"],
           "description": "Additional fee for custom product"
         },
         "fulfillment_fee": {
-          "type": "number",
+          "type": ["string", "number"],
           "description": "Custom product fulfillment fee"
         },
         "tax": {
-          "type": "number",
+          "type": ["string", "number"],
           "description": "Sum of taxes (not included in the item price)"
         },
         "vat": {
-          "type": "number",
+          "type": ["string", "number"],
           "description": "Sum of vat (not included in the item price)"
         },
         "total": {
-          "type": "number",
+          "type": ["string", "number"],
           "description": "Grand Total (subtotal-discount+tax+vat+shipping)"
         }
       }
@@ -8961,33 +8998,33 @@
           "description": "3 letter currency code"
         },
         "subtotal": {
-          "type": "number",
+          "type": ["string", "number"],
           "nullable": true,
           "description": "Total cost of all items"
         },
         "discount": {
-          "type": "number",
+          "type": ["string", "number"],
           "nullable": true,
           "description": "Discount sum"
         },
         "shipping": {
-          "type": "number",
+          "type": ["string", "number"],
           "nullable": true,
           "description": "Shipping costs"
         },
         "tax": {
-          "type": "number",
+          "type": ["string", "number"],
           "nullable": true,
           "description": "Sum of taxes (not included in the item price)"
         },
         "vat": {
-          "type": "number",
+          "type": ["string", "number"],
           "nullable": true,
           "readOnly": true,
           "description": "Sum of VAT (not included in the item price)"
         },
         "total": {
-          "type": "number",
+          "type": ["string", "number"],
           "nullable": true,
           "readOnly": true,
           "description": "Grand Total (subtotal-discount+tax+vat+shipping)"
@@ -9413,33 +9450,33 @@
           "description": "3 letter currency code"
         },
         "subtotal": {
-          "type": "string",
+          "type": ["string", "number"],
           "nullable": true,
           "description": "Total cost of all items"
         },
         "discount": {
-          "type": "string",
+          "type": ["string", "number"],
           "nullable": true,
           "description": "Discount sum"
         },
         "shipping": {
-          "type": "string",
+          "type": ["string", "number"],
           "nullable": true,
           "description": "Shipping costs"
         },
         "tax": {
-          "type": "string",
+          "type": ["string", "number"],
           "nullable": true,
           "description": "Sum of taxes (not included in the item price)"
         },
         "vat": {
-          "type": "string",
+          "type": ["string", "number"],
           "nullable": true,
           "readOnly": true,
           "description": "Sum of VAT (not included in the item price)"
         },
         "total": {
-          "type": "string",
+          "type": ["string", "number"],
           "nullable": true,
           "readOnly": true,
           "description": "Grand Total (subtotal-discount+tax+vat+shipping)"
@@ -9590,11 +9627,11 @@
           "description": "Estimated maximum delivery days. <span style=\"color:orange\">Warning! This value may not be present in response.</span>"
         },
         "minDeliveryDate": {
-          "type": "integer",
+          "type": "string",
           "description": "Estimated minimum delivery date. <span style=\"color:orange\">Warning! This value may not be present in response.</span>"
         },
         "maxDeliveryDate": {
-          "type": "integer",
+          "type": "string",
           "description": "Estimated maximum delivery date. <span style=\"color:orange\">Warning! This value may not be present in response.</span>"
         }
       }
@@ -9974,7 +10011,7 @@
           "nullable": true
         },
         "background_color": {
-          "type": "integer",
+          "type": "string",
           "description": "HEX color code that should be used as a background color.",
           "nullable": true
         },
@@ -11104,8 +11141,16 @@
           "type": "string"
         },
         "values": {
-          "description": "List of available option values.",
-          "type": "array"
+          "description": "List of available option values: a list, or a map of value to display name.",
+          "anyOf": [
+            {
+              "type": "array"
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
         }
       }
     },
@@ -11800,8 +11845,16 @@
           "type": "string"
         },
         "values": {
-          "description": "Possible option values",
-          "type": "array"
+          "description": "Possible option values: a list, or a map of value to display name.",
+          "anyOf": [
+            {
+              "type": "array"
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
         },
         "description": {
           "description": "Option description",
@@ -12271,8 +12324,16 @@
           "type": "string"
         },
         "values": {
-          "description": "Possible option values",
-          "type": "array"
+          "description": "Possible option values: a list, or a map of value to display name.",
+          "anyOf": [
+            {
+              "type": "array"
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
         },
         "description": {
           "description": "Option description",
@@ -12670,7 +12731,7 @@
           "nullable": true
         },
         "background_color": {
-          "type": "integer",
+          "type": "string",
           "description": "HEX color code that should be used as a background color of `image_url`.",
           "nullable": true
         },

@@ -207,6 +207,7 @@ it('passes the next offset for catalog variants', async () => {
 	expect(Object.fromEntries(request.searchParams)).toEqual({
 		limit: '1',
 		offset: '1',
+		selling_region_name: 'worldwide',
 	});
 	expect(init?.method).toBe('GET');
 });
