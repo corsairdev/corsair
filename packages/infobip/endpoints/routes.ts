@@ -121,7 +121,7 @@ export const routes = {
 	'email.updateScheduledEmailStatuses': {
 		method: 'PUT',
 		path: '/email/1/bulks/status',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update scheduled message statuses.',
 		empty: false,
 	},
@@ -156,7 +156,7 @@ export const routes = {
 	'email.addDomain': {
 		method: 'POST',
 		path: '/email/1/domains',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add domain.',
 		empty: false,
 	},
@@ -177,7 +177,7 @@ export const routes = {
 	'email.updateTrackingEvents': {
 		method: 'PUT',
 		path: '/email/1/domains/{domainName}/tracking',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update domain tracking events.',
 		empty: false,
 	},
@@ -198,7 +198,7 @@ export const routes = {
 	'email.addSuppressions': {
 		method: 'POST',
 		path: '/email/1/suppressions',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add suppressions.',
 		empty: true,
 	},
@@ -254,7 +254,7 @@ export const routes = {
 	'email.createIpPool': {
 		method: 'POST',
 		path: '/email/1/ip-management/pools',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create IP pool.',
 		empty: false,
 	},
@@ -268,7 +268,7 @@ export const routes = {
 	'email.updateIpPool': {
 		method: 'PUT',
 		path: '/email/1/ip-management/pools/{poolId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update IP pool.',
 		empty: false,
 	},
@@ -324,7 +324,7 @@ export const routes = {
 	'email.updateDomainPoolPriority': {
 		method: 'PUT',
 		path: '/email/1/ip-management/domains/{domainId}/pools/{poolId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update IP pool sending priority.',
 		empty: true,
 	},
@@ -338,7 +338,7 @@ export const routes = {
 	'people.setPersonContactInformation': {
 		method: 'PUT',
 		path: '/people/2/persons/contactInformation',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Set contact information to person.',
 		empty: false,
 	},
@@ -444,7 +444,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/people/2/companies',
 		riskLevel: 'write',
-		description: 'Partial company update.',
+		description:
+			'Partial company update. Use people.updateCompanyWithSettings to change live settings.',
 		empty: false,
 	},
 	'people.createCompanies': {
@@ -583,7 +584,7 @@ export const routes = {
 	'people.createEventsExportRequest': {
 		method: 'POST',
 		path: '/peopleevents/1/export',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Submit event export request.',
 		empty: false,
 	},
@@ -639,7 +640,7 @@ export const routes = {
 	'forms.addFlowParticipants': {
 		method: 'POST',
 		path: '/moments/1/flows/{campaignId}/participants',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Add participants to flow.',
 		empty: false,
 	},
@@ -1089,7 +1090,7 @@ export const routes = {
 		path: '/numbers/1/numbers',
 		riskLevel: 'destructive',
 		description: 'Purchase number.',
-		empty: false,
+		empty: true,
 	},
 	'numbers.getCampaignNumbers': {
 		method: 'GET',
@@ -1145,7 +1146,7 @@ export const routes = {
 		path: '/numbers/2/numbers/{numberKey}/voice',
 		riskLevel: 'destructive',
 		description: 'Create voice setup on number.',
-		empty: false,
+		empty: true,
 	},
 	'numbers.deleteVoiceSetupOnNumber': {
 		method: 'DELETE',
@@ -1437,7 +1438,7 @@ export const routes = {
 	'subscriptions.createProfile': {
 		method: 'POST',
 		path: '/subscriptions/1/profiles',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create notification profile.',
 		empty: false,
 	},
@@ -1451,7 +1452,7 @@ export const routes = {
 	'subscriptions.updateProfile': {
 		method: 'PUT',
 		path: '/subscriptions/1/profiles/{profileId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update notification profile.',
 		empty: false,
 	},
@@ -1472,7 +1473,7 @@ export const routes = {
 	'subscriptions.createSecuritySettings': {
 		method: 'POST',
 		path: '/subscriptions/1/security',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create security settings.',
 		empty: false,
 	},
@@ -1486,7 +1487,7 @@ export const routes = {
 	'subscriptions.updateSecuritySettings': {
 		method: 'PUT',
 		path: '/subscriptions/1/security/{authId}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update security settings.',
 		empty: false,
 	},
@@ -1577,7 +1578,7 @@ export const routes = {
 	'sms.updateScheduledMessagesStatus': {
 		method: 'PUT',
 		path: '/sms/1/bulks/status',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update scheduled SMS messages status.',
 		empty: false,
 	},
@@ -1745,7 +1746,7 @@ export const routes = {
 	'whatsapp.generateFlow': {
 		method: 'POST',
 		path: '/whatsapp/1/senders/{sender}/flows/generate',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Generate WhatsApp Flow.',
 		empty: false,
 	},
@@ -1773,7 +1774,7 @@ export const routes = {
 	'whatsapp.updateSenderBusinessInfo': {
 		method: 'PATCH',
 		path: '/whatsapp/1/senders/{sender}/business-info',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update business info of WhatsApp sender.',
 		empty: true,
 	},
@@ -2356,7 +2357,8 @@ export const routes = {
 		method: 'POST',
 		path: '/2fa/2/applications',
 		riskLevel: 'write',
-		description: 'Create 2FA application.',
+		description:
+			'Create 2FA application. Use twoFactor.createApplicationWithSettings to change live settings.',
 		empty: false,
 	},
 	'twoFactor.getApplication': {
@@ -2370,7 +2372,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/2fa/2/applications/{appId}',
 		riskLevel: 'write',
-		description: 'Update 2FA application.',
+		description:
+			'Update 2FA application. Use twoFactor.updateApplicationWithSettings to change live settings.',
 		empty: false,
 	},
 	'twoFactor.sendPinCodeOver': {
@@ -2757,5 +2760,43 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Resend 2FA Email For Brand Authentication.',
 		empty: true,
+	},
+	'people.updateCompanyWithSettings': {
+		method: 'PATCH',
+		path: '/people/2/companies',
+		riskLevel: 'destructive',
+		description:
+			'Partial company update. Allows changes to replaceDomains, replaceTags.',
+		empty: false,
+	},
+	'twoFactor.createApplicationWithSettings': {
+		method: 'POST',
+		path: '/2fa/2/applications',
+		riskLevel: 'destructive',
+		description: 'Create 2FA application. Allows changes to enabled.',
+		empty: false,
+	},
+	'twoFactor.updateApplicationWithSettings': {
+		method: 'PUT',
+		path: '/2fa/2/applications/{appId}',
+		riskLevel: 'destructive',
+		description: 'Update 2FA application. Allows changes to enabled.',
+		empty: false,
+	},
+	'whatsapp.downloadMedia': {
+		method: 'GET',
+		path: '/whatsapp/1/senders/{sender}/media/{mediaId}',
+		riskLevel: 'read',
+		description:
+			'Download WhatsApp media. A CDN redirect is refused to protect the API key.',
+		empty: false,
+	},
+	'email.uploadContent': {
+		method: 'POST',
+		path: '/email/1/content',
+		riskLevel: 'write',
+		description:
+			'Upload binary content for inline use in an email. This does not send a message.',
+		empty: false,
 	},
 } as const;

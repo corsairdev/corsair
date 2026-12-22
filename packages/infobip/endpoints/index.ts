@@ -162,6 +162,7 @@ export const endpoints = {
 		deleteIdentity: operation('whatsapp.deleteIdentity'),
 		submitConversions: operation('whatsapp.submitConversions'),
 		submitWabaConversions: operation('whatsapp.submitWabaConversions'),
+		downloadMedia: operation('whatsapp.downloadMedia'),
 	},
 	viber: {
 		sendMessages: operation('viber.sendMessages'),
@@ -264,6 +265,7 @@ export const endpoints = {
 		assignPoolToDomain: operation('email.assignPoolToDomain'),
 		updateDomainPoolPriority: operation('email.updateDomainPoolPriority'),
 		removeIpPoolFromDomain: operation('email.removeIpPoolFromDomain'),
+		uploadContent: operation('email.uploadContent'),
 	},
 	twoFactor: {
 		getMessageTemplates: operation('twoFactor.getMessageTemplates'),
@@ -287,6 +289,12 @@ export const endpoints = {
 		sendPinCodeOverEmail: operation('twoFactor.sendPinCodeOverEmail'),
 		resendPinCodeOverEmail: operation('twoFactor.resendPinCodeOverEmail'),
 		getVerificationStatus: operation('twoFactor.getVerificationStatus'),
+		createApplicationWithSettings: operation(
+			'twoFactor.createApplicationWithSettings',
+		),
+		updateApplicationWithSettings: operation(
+			'twoFactor.updateApplicationWithSettings',
+		),
 	},
 	people: {
 		list: operation('people.list'),
@@ -362,6 +370,7 @@ export const endpoints = {
 		getSegment: operation('people.getSegment'),
 		updateSegment: operation('people.updateSegment'),
 		deleteSegment: operation('people.deleteSegment'),
+		updateCompanyWithSettings: operation('people.updateCompanyWithSettings'),
 	},
 	forms: {
 		addFlowParticipants: operation('forms.addFlowParticipants'),

@@ -1,5 +1,13 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
+function hasSensitiveSetting(value: unknown, names: RegExp): boolean {
+	if (!value || typeof value !== 'object') return false;
+	return Object.entries(value).some(
+		([k, v]) =>
+			v !== undefined && (names.test(k) || hasSensitiveSetting(v, names)),
+	);
+}
 export const infobipEndpointInputSchemas = {
 	'sms.send': z
 		.strictObject({
@@ -19,7 +27,12 @@ export const infobipEndpointInputSchemas = {
 					.strictObject({
 						schedule: z
 							.strictObject({
-								bulkId: z.string().min(1).optional(),
+								bulkId: z
+									.union([
+										z.string().min(1),
+										z.number().int().transform(String),
+									])
+									.optional(),
 								sendAt: z.string().min(1).optional(),
 								sendingSpeedLimit: z.record(z.string(), z.json()).optional(),
 							})
@@ -48,7 +61,9 @@ export const infobipEndpointInputSchemas = {
 	'sms.sendText': z
 		.strictObject({
 			body: z.strictObject({
-				bulkId: z.string().min(1).optional(),
+				bulkId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				messages: z.array(
 					z.strictObject({
 						callbackData: z.string().min(1).optional(),
@@ -67,9 +82,15 @@ export const infobipEndpointInputSchemas = {
 						text: z.string().min(1).optional(),
 						transliteration: z.string().min(1).optional(),
 						validityPeriod: z.number().int().optional(),
-						entityId: z.string().min(1).optional(),
-						applicationId: z.string().min(1).optional(),
-						campaignReferenceId: z.string().min(1).optional(),
+						entityId: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
+						applicationId: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
+						campaignReferenceId: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 					}),
 				),
 				sendingSpeedLimit: z
@@ -102,7 +123,9 @@ export const infobipEndpointInputSchemas = {
 	'sms.sendBinary': z
 		.strictObject({
 			body: z.strictObject({
-				bulkId: z.string().min(1).optional(),
+				bulkId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				messages: z.array(
 					z.strictObject({
 						binary: z.record(z.string(), z.json()).optional(),
@@ -119,9 +142,15 @@ export const infobipEndpointInputSchemas = {
 						regional: z.record(z.string(), z.json()).optional(),
 						sendAt: z.string().min(1).optional(),
 						validityPeriod: z.number().int().optional(),
-						entityId: z.string().min(1).optional(),
-						applicationId: z.string().min(1).optional(),
-						campaignReferenceId: z.string().min(1).optional(),
+						entityId: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
+						applicationId: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
+						campaignReferenceId: z
+							.union([z.string().min(1), z.number().int().transform(String)])
+							.optional(),
 					}),
 				),
 				sendingSpeedLimit: z
@@ -133,12 +162,18 @@ export const infobipEndpointInputSchemas = {
 			}),
 		})
 		.refine((x) => x.body.messages.length > 0),
-	'sms.logEndTag': z.strictObject({ messageId: z.string().min(1) }),
+	'sms.logEndTag': z.strictObject({
+		messageId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'email.getEmailMessageLogs': z.strictObject({
 		sender: z.string().min(1).optional(),
 		destination: z.string().min(1).optional(),
-		bulkId: z.array(z.string().min(1)).optional(),
-		messageId: z.array(z.string().min(1)).optional(),
+		bulkId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		messageId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		generalStatus: z
 			.enum([
 				'ACCEPTED',
@@ -152,60 +187,131 @@ export const infobipEndpointInputSchemas = {
 		sentSince: z.string().min(1).optional(),
 		sentUntil: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.array(z.string().min(1)).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		useCursor: z.boolean().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
 	'email.getOutboundEmailMessageDeliveryReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'email.getEmailLogs': z.strictObject({
-		messageId: z.string().min(1).optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		from: z.string().min(1).optional(),
 		to: z.string().min(1).optional(),
-		bulkId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		generalStatus: z.string().min(1).optional(),
 		sentSince: z.string().min(1).optional(),
 		sentUntil: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		useCursor: z.boolean().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
 	'email.getEmailDeliveryReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'email.getEmailTemplates': z.strictObject({
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 	}),
-	'email.getEmailTemplate': z.strictObject({ templateId: z.number().int() }),
-	'email.deleteEmailTemplate': z.strictObject({ templateId: z.number().int() }),
+	'email.getEmailTemplate': z.strictObject({
+		templateId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
+	'email.deleteEmailTemplate': z.strictObject({
+		templateId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'email.getEmailTemplateAttachments': z.strictObject({
-		templateId: z.number().int(),
+		templateId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'email.deleteEmailTemplateAttachment': z.strictObject({
-		attachmentId: z.string().min(1),
-		templateId: z.number().int(),
+		attachmentId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		templateId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'email.sendMimeEmail': z.strictObject({
 		body: z.strictObject({
-			messageId: z.string().min(1).optional(),
-			bulkId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			bulkId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			from: z.string().min(1).optional(),
 			destinations: z.array(z.string().min(1)).optional(),
 			mimeMessage: z.string().min(1),
@@ -215,20 +321,26 @@ export const infobipEndpointInputSchemas = {
 			callbackData: z.string().min(1).optional(),
 			trackingUrl: z.string().min(1).optional(),
 			clientPriority: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
-	'email.getScheduledEmails': z.strictObject({ bulkId: z.string().min(1) }),
+	'email.getScheduledEmails': z.strictObject({
+		bulkId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'email.rescheduleEmails': z.strictObject({
-		bulkId: z.string().min(1),
+		bulkId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({ sendAt: z.string().min(1) }),
 	}),
 	'email.getScheduledEmailStatuses': z.strictObject({
-		bulkId: z.string().min(1),
+		bulkId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'email.updateScheduledEmailStatuses': z.strictObject({
-		bulkId: z.string().min(1),
+		bulkId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			status: z.enum([
 				'PENDING',
@@ -244,7 +356,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({ to: z.string().min(1) }),
 	}),
 	'email.getValidations': z.strictObject({
-		validationRequestId: z.string().min(1).optional(),
+		validationRequestId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		destination: z.array(z.string().min(1)).optional(),
 		validMailbox: z.string().min(1).optional(),
 		validSyntax: z.boolean().optional(),
@@ -259,7 +373,9 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'email.requestValidations': z.strictObject({
 		body: z.strictObject({
-			validationRequestId: z.string().min(1).optional(),
+			validationRequestId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			destinations: z.array(z.strictObject({ destination: z.string().min(1) })),
 		}),
 	}),
@@ -272,8 +388,12 @@ export const infobipEndpointInputSchemas = {
 			domainName: z.string().min(1),
 			dkimKeyLength: z.number().int().optional(),
 			targetedDailyTraffic: z.number().int(),
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'email.getDomainDetails': z.strictObject({ domainName: z.string().min(1) }),
@@ -325,25 +445,35 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'email.getAllIps': z.strictObject({}),
 	'email.commissionIp': z.strictObject({}),
-	'email.getIpDetails': z.strictObject({ ipId: z.string().min(1) }),
-	'email.decommissionIp': z.strictObject({ ipId: z.string().min(1) }),
+	'email.getIpDetails': z.strictObject({
+		ipId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'email.decommissionIp': z.strictObject({
+		ipId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'email.getIpPools': z.strictObject({ name: z.string().min(1).optional() }),
 	'email.createIpPool': z.strictObject({
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'email.getIpPool': z.strictObject({ poolId: z.string().min(1) }),
+	'email.getIpPool': z.strictObject({
+		poolId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'email.updateIpPool': z.strictObject({
-		poolId: z.string().min(1),
+		poolId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'email.deleteIpPool': z.strictObject({ poolId: z.string().min(1) }),
+	'email.deleteIpPool': z.strictObject({
+		poolId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'email.assignIpToPool': z.strictObject({
-		poolId: z.string().min(1),
-		body: z.strictObject({ ipId: z.string().min(1) }),
+		poolId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		body: z.strictObject({
+			ipId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		}),
 	}),
 	'email.removeIpFromPool': z.strictObject({
-		poolId: z.string().min(1),
-		ipId: z.string().min(1),
+		poolId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		ipId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'email.getAllIpsPaginated': z.strictObject({
 		page: z.number().int().optional(),
@@ -353,22 +483,48 @@ export const infobipEndpointInputSchemas = {
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 	}),
-	'email.getIpDomain': z.strictObject({ domainId: z.number().int() }),
+	'email.getIpDomain': z.strictObject({
+		domainId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'email.assignPoolToDomain': z.strictObject({
-		domainId: z.number().int(),
+		domainId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
-			poolId: z.string().min(1),
+			poolId: z.union([z.string().min(1), z.number().int().transform(String)]),
 			priority: z.number().int(),
 		}),
 	}),
 	'email.updateDomainPoolPriority': z.strictObject({
-		domainId: z.number().int(),
-		poolId: z.string().min(1),
+		domainId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		poolId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({ priority: z.number().int() }),
 	}),
 	'email.removeIpPoolFromDomain': z.strictObject({
-		domainId: z.number().int(),
-		poolId: z.string().min(1),
+		domainId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		poolId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'people.setPersonContactInformation': z.strictObject({
 		identifier: z.string().min(1).optional(),
@@ -511,7 +667,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			persons: z.array(
 				z.strictObject({
-					externalId: z.string().min(1).optional(),
+					externalId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					type: z.enum(['CUSTOMER', 'LEAD']).optional(),
 					firstName: z.string().min(1).optional(),
 					middleName: z.string().min(1).optional(),
@@ -537,7 +695,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			persons: z.array(
 				z.strictObject({
-					externalId: z.string().min(1).optional(),
+					externalId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					type: z.enum(['CUSTOMER', 'LEAD']).optional(),
 					firstName: z.string().min(1).optional(),
 					middleName: z.string().min(1).optional(),
@@ -563,7 +723,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			persons: z.array(
 				z.strictObject({
-					externalId: z.string().min(1).optional(),
+					externalId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					type: z.enum(['CUSTOMER', 'LEAD']).optional(),
 					firstName: z.string().min(1).optional(),
 					middleName: z.string().min(1).optional(),
@@ -586,8 +748,18 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'people.batchRemovePersonsFromCompany': z.strictObject({
-		id: z.number().int().optional(),
-		externalId: z.string().min(1).optional(),
+		id: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
+		externalId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		name: z.string().min(1).optional(),
 		domain: z.string().min(1).optional(),
 		body: z
@@ -603,8 +775,18 @@ export const infobipEndpointInputSchemas = {
 			.optional(),
 	}),
 	'people.batchAddPersonsToCompany': z.strictObject({
-		id: z.number().int().optional(),
-		externalId: z.string().min(1).optional(),
+		id: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
+		externalId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		name: z.string().min(1).optional(),
 		domain: z.string().min(1).optional(),
 		body: z
@@ -648,8 +830,11 @@ export const infobipEndpointInputSchemas = {
 			.optional(),
 	}),
 	'people.sendCustomEvent': z.strictObject({
-		definitionId: z.string().min(1),
-		personId: z.string().min(1),
+		definitionId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		personId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		identifierType: z.enum([
 			'ID',
 			'EXTERNAL_ID',
@@ -675,14 +860,26 @@ export const infobipEndpointInputSchemas = {
 		createPerson: z.boolean().optional(),
 		body: z
 			.strictObject({
-				eventId: z.string().min(1).optional(),
-				properties: z.record(z.string(), z.json()).optional(),
-				interactionId: z.string().min(1).optional(),
+				eventId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.nullable()
+					.optional(),
+				properties: z.record(z.string(), z.json()).nullable().optional(),
+				interactionId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.nullable()
+					.optional(),
 			})
 			.optional(),
 	}),
 	'people.getSegmentPersons': z.strictObject({
-		segmentId: z.number().int(),
+		segmentId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 		sort: z.array(z.string().min(1)).optional(),
@@ -694,7 +891,9 @@ export const infobipEndpointInputSchemas = {
 			customAttributes: z.record(z.string(), z.json()).optional(),
 			customerStage: z.string().min(1).optional(),
 			domains: z.array(z.string().min(1)).optional(),
-			externalId: z.string().min(1).optional(),
+			externalId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			industry: z.string().min(1).optional(),
 			name: z.string().min(1),
 			notes: z.string().min(1).optional(),
@@ -706,35 +905,66 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'people.deleteCompany': z.strictObject({
-		id: z.number().int().optional(),
-		externalId: z.string().min(1).optional(),
+		id: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
+		externalId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		name: z.string().min(1).optional(),
 		domain: z.string().min(1).optional(),
 	}),
-	'people.updateCompany': z.strictObject({
-		id: z.number().int().optional(),
-		externalId: z.string().min(1).optional(),
-		name: z.string().min(1).optional(),
-		domain: z.string().min(1).optional(),
-		replaceTags: z.boolean().optional(),
-		replaceDomains: z.boolean().optional(),
-		body: z.strictObject({
-			accountManager: z.string().min(1).optional(),
-			country: z.string().min(1).optional(),
-			customAttributes: z.record(z.string(), z.json()).optional(),
-			customerStage: z.string().min(1).optional(),
-			domains: z.array(z.string().min(1)).optional(),
-			externalId: z.string().min(1).optional(),
-			industry: z.string().min(1).optional(),
-			name: z.string().min(1),
-			notes: z.string().min(1).optional(),
-			region: z.string().min(1).optional(),
-			segment: z.string().min(1).optional(),
-			serviceData: z.record(z.string(), z.json()).optional(),
-			tags: z.array(z.string().min(1)).optional(),
-			vatNumber: z.string().min(1).optional(),
-		}),
-	}),
+	'people.updateCompany': z
+		.strictObject({
+			id: z
+				.union([
+					z.number().int(),
+					z
+						.string()
+						.regex(/^[0-9]+$/)
+						.transform(Number),
+				])
+				.optional(),
+			externalId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			name: z.string().min(1).optional(),
+			domain: z.string().min(1).optional(),
+			replaceTags: z.boolean().optional(),
+			replaceDomains: z.boolean().optional(),
+			body: z.strictObject({
+				accountManager: z.string().min(1).optional(),
+				country: z.string().min(1).optional(),
+				customAttributes: z.record(z.string(), z.json()).optional(),
+				customerStage: z.string().min(1).optional(),
+				domains: z.array(z.string().min(1)).optional(),
+				externalId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				industry: z.string().min(1).optional(),
+				name: z.string().min(1),
+				notes: z.string().min(1).optional(),
+				region: z.string().min(1).optional(),
+				segment: z.string().min(1).optional(),
+				serviceData: z.record(z.string(), z.json()).optional(),
+				tags: z.array(z.string().min(1)).optional(),
+				vatNumber: z.string().min(1).optional(),
+			}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(enabled|replaceDomains|replaceTags|notifyUrl|sendAt|schedule|webhook|startDate|activate)$/i,
+				),
+			'Use people.updateCompanyWithSettings for live settings.',
+		),
 	'people.createCompanies': z.strictObject({
 		body: z
 			.strictObject({
@@ -746,7 +976,9 @@ export const infobipEndpointInputSchemas = {
 							customAttributes: z.record(z.string(), z.json()).optional(),
 							customerStage: z.string().min(1).optional(),
 							domains: z.array(z.json()).optional(),
-							externalId: z.string().min(1).optional(),
+							externalId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							industry: z.string().min(1).optional(),
 							name: z.string().min(1),
 							notes: z.string().min(1).optional(),
@@ -851,7 +1083,9 @@ export const infobipEndpointInputSchemas = {
 		]),
 		identifier: z.string().min(1),
 		sender: z.string().min(1).optional(),
-		itemIds: z.array(z.string().min(1)),
+		itemIds: z.array(
+			z.union([z.string().min(1), z.number().int().transform(String)]),
+		),
 	}),
 	'people.appendListItems': z.strictObject({
 		listName: z.string().min(1),
@@ -907,11 +1141,13 @@ export const infobipEndpointInputSchemas = {
 		]),
 		identifier: z.string().min(1),
 		sender: z.string().min(1).optional(),
-		itemIds: z.array(z.string().min(1)),
+		itemIds: z.array(
+			z.union([z.string().min(1), z.number().int().transform(String)]),
+		),
 	}),
 	'people.replaceListItem': z.strictObject({
 		listName: z.string().min(1),
-		itemId: z.string().min(1),
+		itemId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		type: z.enum([
 			'ID',
 			'EXTERNAL_ID',
@@ -940,7 +1176,7 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'people.updateListItem': z.strictObject({
 		listName: z.string().min(1),
-		itemId: z.string().min(1),
+		itemId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		type: z.enum([
 			'ID',
 			'EXTERNAL_ID',
@@ -1081,11 +1317,20 @@ export const infobipEndpointInputSchemas = {
 		body: z
 			.array(
 				z.strictObject({
-					eventId: z.string().min(1).optional(),
-					definitionId: z.string().min(1),
+					eventId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.nullable()
+						.optional(),
+					definitionId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					occurredTime: z.string().min(1),
 					identifier: z.strictObject({
-						id: z.string().min(1),
+						id: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
 						type: z.enum([
 							'ID',
 							'EXTERNAL_ID',
@@ -1108,9 +1353,9 @@ export const infobipEndpointInputSchemas = {
 							'ZALO_FOLLOWER',
 							'TIKTOK_BM',
 						]),
-						sender: z.string().min(1).optional(),
+						sender: z.string().min(1).nullable().optional(),
 					}),
-					properties: z.record(z.string(), z.json()).optional(),
+					properties: z.record(z.string(), z.json()).nullable().optional(),
 				}),
 			)
 			.optional(),
@@ -1127,10 +1372,16 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'people.createEventDefinition': z.strictObject({
 		body: z.strictObject({
-			templateId: z.string().min(1).optional(),
-			definitionId: z.string().min(1).optional(),
-			title: z.string().min(1).optional(),
-			description: z.string().min(1).optional(),
+			templateId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.nullable()
+				.optional(),
+			definitionId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.nullable()
+				.optional(),
+			title: z.string().min(1).nullable().optional(),
+			description: z.string().min(1).nullable().optional(),
 			fields: z
 				.array(
 					z.strictObject({
@@ -1146,17 +1397,24 @@ export const infobipEndpointInputSchemas = {
 						schema: z.record(z.string(), z.json()).optional(),
 					}),
 				)
+				.nullable()
 				.optional(),
 		}),
 	}),
 	'people.getEventDefinition': z.strictObject({
-		definitionId: z.string().min(1),
+		definitionId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'people.updateEventDefinition': z.strictObject({
-		definitionId: z.string().min(1),
+		definitionId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			title: z.string().min(1),
-			description: z.string().min(1).optional(),
+			description: z.string().min(1).nullable().optional(),
 			fields: z
 				.array(
 					z.strictObject({
@@ -1172,6 +1430,7 @@ export const infobipEndpointInputSchemas = {
 						schema: z.record(z.string(), z.json()).optional(),
 					}),
 				)
+				.nullable()
 				.optional(),
 		}),
 	}),
@@ -1188,7 +1447,7 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'people.getEventsExportRequestStatus': z.strictObject({
-		requestId: z.string().min(1),
+		requestId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'people.getEventsDefinitionsForExport': z.strictObject({}),
 	'people.getSegments': z.strictObject({
@@ -1204,7 +1463,10 @@ export const infobipEndpointInputSchemas = {
 			events: z
 				.array(
 					z.strictObject({
-						definitionId: z.string().min(1),
+						definitionId: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
 						occurrenceCondition: z.record(z.string(), z.json()).optional(),
 						timelineCondition: z.record(z.string(), z.json()),
 						payloadConditions: z
@@ -1215,9 +1477,23 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'people.getSegment': z.strictObject({ segmentId: z.number().int() }),
+	'people.getSegment': z.strictObject({
+		segmentId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'people.updateSegment': z.strictObject({
-		segmentId: z.number().int(),
+		segmentId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			name: z.string().min(1),
 			description: z.string().min(1).optional(),
@@ -1225,7 +1501,10 @@ export const infobipEndpointInputSchemas = {
 			events: z
 				.array(
 					z.strictObject({
-						definitionId: z.string().min(1),
+						definitionId: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
 						occurrenceCondition: z.record(z.string(), z.json()).optional(),
 						timelineCondition: z.record(z.string(), z.json()),
 						payloadConditions: z
@@ -1236,9 +1515,23 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'people.deleteSegment': z.strictObject({ segmentId: z.number().int() }),
+	'people.deleteSegment': z.strictObject({
+		segmentId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+	}),
 	'forms.addFlowParticipants': z.strictObject({
-		campaignId: z.number().int(),
+		campaignId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			participants: z.array(
 				z.strictObject({
@@ -1253,10 +1546,18 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'forms.removePeopleFromFlow': z.strictObject({
-		campaignId: z.number().int(),
+		campaignId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		phone: z.string().min(1).optional(),
 		email: z.string().min(1).optional(),
-		externalId: z.string().min(1).optional(),
+		externalId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'forms.getForms': z.strictObject({
 		offset: z.number().int().optional(),
@@ -1266,18 +1567,26 @@ export const infobipEndpointInputSchemas = {
 			.optional(),
 		formStatus: z.enum(['ACTIVE', 'DISABLED', 'DRAFT']).optional(),
 	}),
-	'forms.getForm': z.strictObject({ id: z.string().min(1) }),
-	'forms.incrementViewCount': z.strictObject({ id: z.string().min(1) }),
+	'forms.getForm': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'forms.incrementViewCount': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'forms.submitFormData': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.record(z.string(), z.json()),
 	}),
 	'voice.getCalls': z.strictObject({
 		type: z
 			.enum(['PHONE', 'SIP', 'WEBRTC', 'VIBER', 'WHATSAPP', 'WEBSOCKET'])
 			.optional(),
-		callsConfigurationId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
+		callsConfigurationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		from: z.string().min(1).optional(),
 		to: z.string().min(1).optional(),
 		direction: z.enum(['INBOUND', 'OUTBOUND']).optional(),
@@ -1295,9 +1604,15 @@ export const infobipEndpointInputSchemas = {
 			])
 			.optional(),
 		startTimeAfter: z.string().min(1).optional(),
-		conferenceId: z.string().min(1).optional(),
-		dialogId: z.string().min(1).optional(),
-		bulkId: z.string().min(1).optional(),
+		conferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		dialogId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 	}),
@@ -1329,24 +1644,41 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 			maxDuration: z.number().int().optional(),
 			customData: z.record(z.string(), z.json()).optional(),
-			callsConfigurationId: z.string().min(1),
+			callsConfigurationId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			platform: z
 				.strictObject({
-					entityId: z.string().min(1).optional(),
-					applicationId: z.string().min(1).optional(),
+					entityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					applicationId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 				})
 				.optional(),
-			parentCallId: z.string().min(1).optional(),
-			externalId: z.string().min(1).optional(),
+			parentCallId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			externalId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
-	'voice.getCall': z.strictObject({ callId: z.string().min(1) }),
+	'voice.getCall': z.strictObject({
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.getCallsHistory': z.strictObject({
 		type: z
 			.enum(['PHONE', 'SIP', 'WEBRTC', 'VIBER', 'WHATSAPP', 'WEBSOCKET'])
 			.optional(),
-		callsConfigurationId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
+		callsConfigurationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		from: z.string().min(1).optional(),
 		to: z.string().min(1).optional(),
 		direction: z.enum(['INBOUND', 'OUTBOUND']).optional(),
@@ -1364,15 +1696,23 @@ export const infobipEndpointInputSchemas = {
 			])
 			.optional(),
 		startTimeAfter: z.string().min(1).optional(),
-		conferenceId: z.string().min(1).optional(),
-		dialogId: z.string().min(1).optional(),
-		bulkId: z.string().min(1).optional(),
+		conferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		dialogId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 	}),
-	'voice.getCallHistory': z.strictObject({ callId: z.string().min(1) }),
+	'voice.getCallHistory': z.strictObject({
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.connectWithNewCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			callRequest: z.strictObject({
 				endpoint: z.looseObject({
@@ -1423,9 +1763,11 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'voice.sendRinging': z.strictObject({ callId: z.string().min(1) }),
+	'voice.sendRinging': z.strictObject({
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.preAnswerCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				ringing: z.boolean().optional(),
@@ -1434,7 +1776,7 @@ export const infobipEndpointInputSchemas = {
 			.optional(),
 	}),
 	'voice.answerCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			customData: z.record(z.string(), z.json()).optional(),
 			recording: z
@@ -1449,7 +1791,7 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.hangupCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				errorCode: z
@@ -1473,12 +1815,15 @@ export const infobipEndpointInputSchemas = {
 			.optional(),
 	}),
 	'voice.startMediaStream': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			mediaStream: z.strictObject({
 				audioProperties: z
 					.strictObject({
-						mediaStreamConfigId: z.string().min(1),
+						mediaStreamConfigId: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
 						replaceMedia: z.boolean().optional(),
 						multiChannel: z.record(z.string(), z.json()).optional(),
 					})
@@ -1486,9 +1831,11 @@ export const infobipEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'voice.stopMediaStream': z.strictObject({ callId: z.string().min(1) }),
+	'voice.stopMediaStream': z.strictObject({
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.startTtsSession': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			language: z.enum([
 				'af-za',
@@ -3555,22 +3902,33 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.speakTtsSession': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			text: z.string().min(1).optional(),
 			flush: z.boolean().optional(),
 		}),
 	}),
-	'voice.cancelTtsSession': z.strictObject({ callId: z.string().min(1) }),
-	'voice.closeTtsSession': z.strictObject({ callId: z.string().min(1) }),
+	'voice.cancelTtsSession': z.strictObject({
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'voice.closeTtsSession': z.strictObject({
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.applicationTransfer': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
-			destinationCallsConfigurationId: z.string().min(1),
+			destinationCallsConfigurationId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			platform: z
 				.strictObject({
-					entityId: z.string().min(1).optional(),
-					applicationId: z.string().min(1).optional(),
+					entityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					applicationId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 				})
 				.optional(),
 			timeout: z.number().int().optional(),
@@ -3585,18 +3943,30 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.applicationTransferAccept': z.strictObject({
-		callId: z.string().min(1),
-		transferId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		transferId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.applicationTransferReject': z.strictObject({
-		callId: z.string().min(1),
-		transferId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		transferId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.getConferences': z.strictObject({
 		name: z.string().min(1).optional(),
-		callId: z.string().min(1).optional(),
-		callsConfigurationId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
+		callId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		callsConfigurationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		startTimeAfter: z.string().min(1).optional(),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
@@ -3616,18 +3986,33 @@ export const infobipEndpointInputSchemas = {
 				})
 				.optional(),
 			maxDuration: z.number().int().optional(),
-			callsConfigurationId: z.string().min(1),
+			callsConfigurationId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			platform: z
 				.strictObject({
-					entityId: z.string().min(1).optional(),
-					applicationId: z.string().min(1).optional(),
+					entityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					applicationId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 				})
 				.optional(),
 		}),
 	}),
-	'voice.getConference': z.strictObject({ conferenceId: z.string().min(1) }),
+	'voice.getConference': z.strictObject({
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'voice.updateConference': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			muted: z.boolean().optional(),
 			deaf: z.boolean().optional(),
@@ -3636,19 +4021,31 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'voice.getConferencesHistory': z.strictObject({
 		name: z.string().min(1).optional(),
-		callId: z.string().min(1).optional(),
-		callsConfigurationId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
+		callId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		callsConfigurationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		startTimeAfter: z.string().min(1).optional(),
 		endTimeBefore: z.string().min(1).optional(),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 	}),
 	'voice.getConferenceHistory': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.addNewConferenceCall': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			callRequest: z.strictObject({
 				endpoint: z.looseObject({
@@ -3692,8 +4089,11 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.addExistingConferenceCall': z.strictObject({
-		conferenceId: z.string().min(1),
-		callId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				connectOnEarlyMedia: z.boolean().optional(),
@@ -3712,12 +4112,18 @@ export const infobipEndpointInputSchemas = {
 			.optional(),
 	}),
 	'voice.removeConferenceCall': z.strictObject({
-		conferenceId: z.string().min(1),
-		callId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'voice.updateConferenceCall': z.strictObject({
-		conferenceId: z.string().min(1),
-		callId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			muted: z.boolean().optional(),
 			deaf: z.boolean().optional(),
@@ -3731,14 +4137,29 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'voice.hangupConference': z.strictObject({ conferenceId: z.string().min(1) }),
+	'voice.hangupConference': z.strictObject({
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'voice.getConferencesRecordings': z.strictObject({
-		conferenceId: z.string().min(1).optional(),
-		callsConfigurationId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
+		conferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		callsConfigurationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		conferenceName: z.string().min(1).optional(),
-		callId: z.string().min(1).optional(),
+		callId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		callEndpointType: z
 			.enum(['PHONE', 'SIP', 'WEBRTC', 'VIBER', 'WHATSAPP', 'WEBSOCKET'])
 			.optional(),
@@ -3768,7 +4189,10 @@ export const infobipEndpointInputSchemas = {
 		size: z.number().int().optional(),
 	}),
 	'voice.getConferenceRecordings': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		location: z
 			.enum([
 				'SAO_PAULO',
@@ -3789,7 +4213,10 @@ export const infobipEndpointInputSchemas = {
 			.optional(),
 	}),
 	'voice.deleteConferenceRecordings': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		location: z
 			.enum([
 				'SAO_PAULO',
@@ -3810,7 +4237,10 @@ export const infobipEndpointInputSchemas = {
 			.optional(),
 	}),
 	'voice.composeConferenceRecording': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		location: z
 			.enum([
 				'SAO_PAULO',
@@ -3838,10 +4268,15 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'voice.sendVoiceMessagesWithAnIvrScenario': z.strictObject({
 		body: z.strictObject({
-			bulkId: z.string().min(1).optional(),
+			bulkId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			messages: z.array(
 				z.strictObject({
-					scenarioId: z.string().min(1),
+					scenarioId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					from: z.string().min(1).optional(),
 					destinations: z.array(z.record(z.string(), z.json())),
 					notifyUrl: z.string().min(1).optional(),
@@ -3863,14 +4298,18 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'voice.sendClickToCallMessage': z.strictObject({
 		body: z.strictObject({
-			bulkId: z.string().min(1).optional(),
+			bulkId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			messages: z.array(
 				z.strictObject({
 					from: z.string().min(1),
 					fromB: z.string().min(1).optional(),
 					destinationA: z.string().min(1),
 					destinationB: z.string().min(1),
-					messageId: z.string().min(1).optional(),
+					messageId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					audioFileUrl: z.string().min(1).optional(),
 					text: z.string().min(1).optional(),
 					language: z.string().min(1).optional(),
@@ -3889,15 +4328,23 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.getVoiceDeliveryReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
 	}),
 	'voice.getSentVoiceLogs': z.strictObject({
 		from: z.string().min(1).optional(),
 		to: z.string().min(1).optional(),
-		bulkId: z.array(z.string().min(1)).optional(),
-		messageId: z.array(z.string().min(1)).optional(),
+		bulkId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		messageId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		generalStatus: z
 			.enum([
 				'ACCEPTED',
@@ -3915,7 +4362,10 @@ export const infobipEndpointInputSchemas = {
 		mnc: z.string().min(1).optional(),
 	}),
 	'voice.getBusinessPhoneNumbers': z.strictObject({
-		businessId: z.string().min(1),
+		businessId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		phoneNumbers: z.array(z.string().min(1)).optional(),
 		jobName: z.string().min(1).optional(),
 		status: z
@@ -3943,14 +4393,20 @@ export const infobipEndpointInputSchemas = {
 		size: z.number().int().optional(),
 	}),
 	'voice.registerPhoneNumbers': z.strictObject({
-		businessId: z.string().min(1),
+		businessId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			jobName: z.string().min(1),
 			phoneNumbers: z.array(z.string().min(1)),
 		}),
 	}),
 	'voice.deletePhoneNumbers': z.strictObject({
-		businessId: z.string().min(1),
+		businessId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		phoneNumbers: z.array(z.string().min(1)).optional(),
 		jobName: z.string().min(1).optional(),
 	}),
@@ -3983,7 +4439,9 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'voice.sendRinglessVoicemail': z.strictObject({
 		body: z.strictObject({
-			bulkId: z.string().min(1).optional(),
+			bulkId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			message: z.strictObject({
 				sender: z.string().min(1),
 				destinations: z.array(z.record(z.string(), z.json())),
@@ -3995,8 +4453,12 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.getRinglessVoicemailReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
 	}),
 	'voice.getCallsConfigurations': z.strictObject({
@@ -4005,23 +4467,36 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'voice.createCallsConfiguration': z.strictObject({
 		body: z.strictObject({
-			id: z.string().min(1).optional(),
+			id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			name: z.string().min(1).optional(),
 		}),
 	}),
 	'voice.getCallsConfiguration': z.strictObject({
-		callsConfigurationId: z.string().min(1),
+		callsConfigurationId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.updateCallsConfiguration': z.strictObject({
-		callsConfigurationId: z.string().min(1),
+		callsConfigurationId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({ name: z.string().min(1).optional() }),
 	}),
 	'voice.deleteCallsConfiguration': z.strictObject({
-		callsConfigurationId: z.string().min(1),
+		callsConfigurationId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.connectCalls': z.strictObject({
 		body: z.strictObject({
-			callIds: z.array(z.string().min(1)),
+			callIds: z.array(
+				z.union([z.string().min(1), z.number().int().transform(String)]),
+			),
 			conferenceRequest: z
 				.strictObject({
 					name: z.string().min(1).optional(),
@@ -4040,8 +4515,12 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.getDialogs': z.strictObject({
-		callsConfigurationId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
+		callsConfigurationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		state: z
 			.enum([
 				'CREATED',
@@ -4052,15 +4531,22 @@ export const infobipEndpointInputSchemas = {
 				'TRANSFERRING',
 			])
 			.optional(),
-		parentCallId: z.string().min(1).optional(),
-		childCallId: z.string().min(1).optional(),
+		parentCallId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		childCallId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		startTimeAfter: z.string().min(1).optional(),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 	}),
 	'voice.createDialog': z.strictObject({
 		body: z.strictObject({
-			parentCallId: z.string().min(1),
+			parentCallId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			childCallRequest: z
 				.strictObject({
 					endpoint: z
@@ -4114,8 +4600,14 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.createDialogWithExistingCalls': z.strictObject({
-		parentCallId: z.string().min(1),
-		childCallId: z.string().min(1),
+		parentCallId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		childCallId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			recording: z
 				.strictObject({
@@ -4140,10 +4632,16 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'voice.getDialog': z.strictObject({ dialogId: z.string().min(1) }),
+	'voice.getDialog': z.strictObject({
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.getDialogsHistory': z.strictObject({
-		callsConfigurationId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
+		callsConfigurationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		state: z
 			.enum([
 				'CREATED',
@@ -4154,15 +4652,23 @@ export const infobipEndpointInputSchemas = {
 				'TRANSFERRING',
 			])
 			.optional(),
-		parentCallId: z.string().min(1).optional(),
-		childCallId: z.string().min(1).optional(),
+		parentCallId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		childCallId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		startTimeAfter: z.string().min(1).optional(),
 		endTimeBefore: z.string().min(1).optional(),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 	}),
-	'voice.getDialogHistory': z.strictObject({ dialogId: z.string().min(1) }),
-	'voice.hangupDialog': z.strictObject({ dialogId: z.string().min(1) }),
+	'voice.getDialogHistory': z.strictObject({
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'voice.hangupDialog': z.strictObject({
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'numbers.listOwnedNumbers': z.strictObject({
 		limit: z.number().int().optional(),
 		number: z.string().min(1).optional(),
@@ -4172,12 +4678,19 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			numberKey: z.string().min(1).optional(),
 			number: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'numbers.getCampaignNumbers': z.strictObject({
-		campaignId: z.string().min(1),
+		campaignId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'numbers.getAvailableNumbers': z.strictObject({
 		limit: z.number().int().optional(),
@@ -4198,8 +4711,13 @@ export const infobipEndpointInputSchemas = {
 	'numbers.updateOwnedNumber': z.strictObject({
 		numberKey: z.string().min(1),
 		body: z.strictObject({
-			applicationId: z.string().min(1),
-			entityId: z.string().min(1).optional(),
+			applicationId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'numbers.cancelNumber': z.strictObject({ numberKey: z.string().min(1) }),
@@ -4211,8 +4729,12 @@ export const infobipEndpointInputSchemas = {
 		numberKey: z.string().min(1),
 		body: z.looseObject({
 			channel: z.enum(['VOICE', 'WHATSAPP']).optional(),
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			action: z
 				.looseObject({
 					type: z
@@ -4260,8 +4782,12 @@ export const infobipEndpointInputSchemas = {
 		numberKey: z.string().min(1),
 		body: z.looseObject({
 			channel: z.enum(['VOICE', 'WHATSAPP']).optional(),
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			action: z
 				.looseObject({
 					type: z
@@ -4394,20 +4920,32 @@ export const infobipEndpointInputSchemas = {
 		numberKey: z.string().min(1),
 	}),
 	'numbers.getBrands': z.strictObject({
-		id: z.array(z.string().min(1)).optional(),
+		id: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		type: z.array(z.string().min(1)).optional(),
 		nameLike: z.string().min(1).optional(),
-		referenceId: z.array(z.string().min(1)).optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
+		referenceId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 		sort: z.array(z.string().min(1)).optional(),
 	}),
 	'numbers.createBrand': z.strictObject({
 		body: z.looseObject({
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			name: z.string().min(1),
 			stage: z.enum(['DRAFT', 'SUBMITTED']).optional(),
 			website: z.string().min(1),
@@ -4419,12 +4957,18 @@ export const infobipEndpointInputSchemas = {
 			]),
 		}),
 	}),
-	'numbers.getBrand': z.strictObject({ brandId: z.string().min(1) }),
+	'numbers.getBrand': z.strictObject({
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'numbers.updateBrand': z.strictObject({
-		brandId: z.string().min(1),
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.looseObject({
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			name: z.string().min(1),
 			stage: z.enum(['DRAFT', 'SUBMITTED']).optional(),
 			website: z.string().min(1),
@@ -4436,21 +4980,28 @@ export const infobipEndpointInputSchemas = {
 			]),
 		}),
 	}),
-	'numbers.deleteBrand': z.strictObject({ brandId: z.string().min(1) }),
-	'numbers.registerBrand': z.strictObject({ brandId: z.string().min(1) }),
+	'numbers.deleteBrand': z.strictObject({
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'numbers.registerBrand': z.strictObject({
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'numbers.getBrandRegistrarStatuses': z.strictObject({
-		brandId: z.string().min(1),
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'numbers.brandAuthVerification': z.strictObject({
-		brandId: z.string().min(1),
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'numbers.submitBrandAppeal': z.strictObject({
-		brandId: z.string().min(1),
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			explanation: z.string().min(1).optional(),
 			documents: z.array(
 				z.strictObject({
-					documentId: z.string().min(1),
+					documentId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					documentType: z
 						.enum(['IRS_CP575', 'IRS_TAX_EXEMPT_STATUS_LETTER', 'OTHER'])
 						.optional(),
@@ -4458,15 +5009,17 @@ export const infobipEndpointInputSchemas = {
 			),
 		}),
 	}),
-	'numbers.getBrandAppeals': z.strictObject({ brandId: z.string().min(1) }),
+	'numbers.getBrandAppeals': z.strictObject({
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'numbers.getBrandVets': z.strictObject({
-		brandId: z.string().min(1),
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 		sort: z.array(z.string().min(1)).optional(),
 	}),
 	'numbers.vetBrand': z.strictObject({
-		brandId: z.string().min(1),
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			status: z.enum(['PENDING', 'SUCCESS', 'FAILURE']).optional(),
 			type: z.enum(['STANDARD', 'ENHANCED', 'POLITICAL']),
@@ -4476,12 +5029,12 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'numbers.getBrandVet': z.strictObject({
-		brandId: z.string().min(1),
-		vetId: z.string().min(1),
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		vetId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'numbers.updateBrandVet': z.strictObject({
-		brandId: z.string().min(1),
-		vetId: z.string().min(1),
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		vetId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			status: z.enum(['PENDING', 'SUCCESS', 'FAILURE']).optional(),
 			type: z.enum(['STANDARD', 'ENHANCED', 'POLITICAL']),
@@ -4491,19 +5044,29 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'numbers.importExistingBrandVet': z.strictObject({
-		brandId: z.string().min(1),
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.looseObject({
 			type: z.enum(['AEGIS_MOBILE', 'CAMPAIGN_VERIFY', 'WMC_GLOBAL']),
 		}),
 	}),
 	'numbers.getCampaigns': z.strictObject({
-		id: z.array(z.string().min(1)).optional(),
-		brandId: z.array(z.string().min(1)).optional(),
+		id: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		brandId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		type: z.array(z.string().min(1)).optional(),
 		nameLike: z.string().min(1).optional(),
-		referenceId: z.array(z.string().min(1)).optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
+		referenceId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		stage: z.array(z.string().min(1)).optional(),
 		number: z.array(z.string().min(1)).optional(),
 		page: z.number().int().optional(),
@@ -4512,13 +5075,21 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'numbers.createCampaign': z.strictObject({
 		body: z.looseObject({
-			referenceId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			referenceId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			name: z.string().min(1),
 			priority: z
 				.strictObject({
-					priorityId: z.string().min(1).optional(),
+					priorityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					submittedDate: z.string().min(1).optional(),
 				})
 				.optional(),
@@ -4538,13 +5109,21 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'numbers.createTollFreeCampaign': z.strictObject({
 		body: z.strictObject({
-			referenceId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			referenceId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			name: z.string().min(1),
 			priority: z
 				.strictObject({
-					priorityId: z.string().min(1).optional(),
+					priorityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					submittedDate: z.string().min(1).optional(),
 				})
 				.optional(),
@@ -4655,7 +5234,9 @@ export const infobipEndpointInputSchemas = {
 			businessName: z.string().min(1).optional(),
 			businessWebsite: z.string().min(1),
 			customerCareEmail: z.string().min(1).optional(),
-			taxId: z.string().min(1).optional(),
+			taxId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			taxIdIssuingCountry: z.string().min(1).optional(),
 			legalEntityType: z.enum([
 				'PRIVATE_COMPANY',
@@ -4687,20 +5268,38 @@ export const infobipEndpointInputSchemas = {
 				])
 				.optional(),
 			campaignVerifyToken: z.string().min(1).optional(),
-			priorityId: z.string().min(1).optional(),
+			priorityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
-	'numbers.getCampaign': z.strictObject({ campaignId: z.string().min(1) }),
+	'numbers.getCampaign': z.strictObject({
+		campaignId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'numbers.updateCampaign': z.strictObject({
-		campaignId: z.string().min(1),
+		campaignId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.looseObject({
-			referenceId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
+			referenceId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			name: z.string().min(1),
 			priority: z
 				.strictObject({
-					priorityId: z.string().min(1).optional(),
+					priorityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					submittedDate: z.string().min(1).optional(),
 				})
 				.optional(),
@@ -4718,23 +5317,44 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'numbers.deleteCampaign': z.strictObject({ campaignId: z.string().min(1) }),
+	'numbers.deleteCampaign': z.strictObject({
+		campaignId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'numbers.registerCampaign': z.strictObject({
-		campaignId: z.string().min(1),
+		campaignId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z
-			.strictObject({ priorityId: z.string().min(1).optional() })
+			.strictObject({
+				priorityId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+			})
 			.optional(),
 	}),
 	'numbers.getCampaignNetworkStatuses': z.strictObject({
-		campaignId: z.string().min(1),
+		campaignId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'subscriptions.getSubscriptions': z.strictObject({
 		channel: z.string().min(1),
 		page: z.string().min(1).optional(),
 		size: z.string().min(1).optional(),
-		applicationId: z.array(z.string().min(1)).optional(),
-		entityId: z.array(z.string().min(1)).optional(),
-		callsConfigurationId: z.array(z.string().min(1)).optional(),
+		applicationId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		entityId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		callsConfigurationId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		resource: z.array(z.string().min(1)).optional(),
 		user: z.array(z.string().min(1)).optional(),
 	}),
@@ -4767,7 +5387,10 @@ export const infobipEndpointInputSchemas = {
 		body: z.record(z.string(), z.json()),
 	}),
 	'subscriptions.getSubscription': z.strictObject({
-		subscriptionId: z.string().min(1),
+		subscriptionId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		channel: z.enum([
 			'AGENT_OS',
 			'APPLE_MESSAGES_FOR_BUSINESS',
@@ -4795,7 +5418,10 @@ export const infobipEndpointInputSchemas = {
 		]),
 	}),
 	'subscriptions.updateSubscription': z.strictObject({
-		subscriptionId: z.string().min(1),
+		subscriptionId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		channel: z.enum([
 			'AGENT_OS',
 			'APPLE_MESSAGES_FOR_BUSINESS',
@@ -4824,7 +5450,10 @@ export const infobipEndpointInputSchemas = {
 		body: z.record(z.string(), z.json()),
 	}),
 	'subscriptions.deleteSubscription': z.strictObject({
-		subscriptionId: z.string().min(1),
+		subscriptionId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		channel: z.enum([
 			'AGENT_OS',
 			'APPLE_MESSAGES_FOR_BUSINESS',
@@ -4857,7 +5486,10 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'subscriptions.createProfile': z.strictObject({
 		body: z.strictObject({
-			profileId: z.string().min(1),
+			profileId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			webhook: z
 				.strictObject({
 					contentType: z.string().min(1).optional(),
@@ -4866,12 +5498,17 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 			security: z
 				.strictObject({
-					authId: z.string().min(1),
+					authId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					type: z.enum(['BASIC', 'HMAC', 'OAUTH']).optional(),
 					credentials: z.record(z.string(), z.json()).optional(),
 				})
 				.optional(),
-			clientCertificateId: z.string().min(1).optional(),
+			clientCertificateId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			maxBucketSize: z.number().int().optional(),
 			windowSize: z.number().int().optional(),
 			connectTimeout: z.number().int().optional(),
@@ -4883,9 +5520,11 @@ export const infobipEndpointInputSchemas = {
 			rateLimit: z.number().int().optional(),
 		}),
 	}),
-	'subscriptions.getProfile': z.strictObject({ profileId: z.string().min(1) }),
+	'subscriptions.getProfile': z.strictObject({
+		profileId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'subscriptions.updateProfile': z.strictObject({
-		profileId: z.string().min(1),
+		profileId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			webhook: z
 				.strictObject({
@@ -4893,8 +5532,17 @@ export const infobipEndpointInputSchemas = {
 					notifyUrl: z.string().min(1),
 				})
 				.optional(),
-			security: z.strictObject({ authId: z.string().min(1) }).optional(),
-			clientCertificateId: z.string().min(1).optional(),
+			security: z
+				.strictObject({
+					authId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
+				.optional(),
+			clientCertificateId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			maxBucketSize: z.number().int().optional(),
 			windowSize: z.number().int().optional(),
 			connectTimeout: z.number().int().optional(),
@@ -4907,7 +5555,7 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'subscriptions.deleteProfile': z.strictObject({
-		profileId: z.string().min(1),
+		profileId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		forced: z.boolean().optional(),
 	}),
 	'subscriptions.getSecuritySettings': z.strictObject({
@@ -4916,23 +5564,23 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'subscriptions.createSecuritySettings': z.strictObject({
 		body: z.strictObject({
-			authId: z.string().min(1),
+			authId: z.union([z.string().min(1), z.number().int().transform(String)]),
 			type: z.enum(['BASIC', 'HMAC', 'OAUTH']).optional(),
 			credentials: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
 	'subscriptions.getSecuritySetting': z.strictObject({
-		authId: z.string().min(1),
+		authId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'subscriptions.updateSecuritySettings': z.strictObject({
-		authId: z.string().min(1),
+		authId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			type: z.enum(['BASIC', 'HMAC', 'OAUTH']).optional(),
 			credentials: z.record(z.string(), z.json()).optional(),
 		}),
 	}),
 	'subscriptions.deleteSecuritySettings': z.strictObject({
-		authId: z.string().min(1),
+		authId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'subscriptions.getCertificatesDetailsPage': z.strictObject({
 		search: z.string().min(1).optional(),
@@ -4943,21 +5591,31 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'subscriptions.uploadCertificate': z.strictObject({
 		body: z.strictObject({
-			certificateId: z.string().min(1),
+			certificateId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			certificateContent: z.string().min(1),
 			passphrase: z.string().min(1).optional(),
 		}),
 	}),
 	'subscriptions.getCertificateDetails': z.strictObject({
-		certificateId: z.string().min(1),
+		certificateId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'sms.listLogs': z.strictObject({
 		mcc: z.string().min(1).optional(),
 		mnc: z.string().min(1).optional(),
 		sender: z.string().min(1).optional(),
 		destination: z.string().min(1).optional(),
-		bulkId: z.array(z.string().min(1)).optional(),
-		messageId: z.array(z.string().min(1)).optional(),
+		bulkId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		messageId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		generalStatus: z
 			.enum([
 				'ACCEPTED',
@@ -4971,33 +5629,65 @@ export const infobipEndpointInputSchemas = {
 		sentSince: z.string().min(1).optional(),
 		sentUntil: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.array(z.string().min(1)).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		useCursor: z.boolean().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
 	'sms.listInbound': z.strictObject({
 		limit: z.number().int().optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'sms.listDeliveryReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'sms.listLegacyReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'sms.previewMessage': z.strictObject({
 		body: z.strictObject({
@@ -5006,16 +5696,18 @@ export const infobipEndpointInputSchemas = {
 			transliteration: z.string().min(1).optional(),
 		}),
 	}),
-	'sms.getScheduledMessages': z.strictObject({ bulkId: z.string().min(1) }),
+	'sms.getScheduledMessages': z.strictObject({
+		bulkId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'sms.rescheduleMessages': z.strictObject({
-		bulkId: z.string().min(1),
+		bulkId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({ sendAt: z.string().min(1) }),
 	}),
 	'sms.getScheduledMessagesStatus': z.strictObject({
-		bulkId: z.string().min(1),
+		bulkId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'sms.updateScheduledMessagesStatus': z.strictObject({
-		bulkId: z.string().min(1),
+		bulkId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			status: z.enum([
 				'PENDING',
@@ -5042,7 +5734,9 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					schedule: z
 						.strictObject({
-							bulkId: z.string().min(1).optional(),
+							bulkId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							sendAt: z.string().min(1).optional(),
 							sendingSpeedLimit: z.record(z.string(), z.json()).optional(),
 						})
@@ -5062,24 +5756,42 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'mms.getInboundMessages': z.strictObject({
 		limit: z.number().int().optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'mms.getOutboundMessageDeliveryReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'mms.getOutboundMessageLogs': z.strictObject({
 		mcc: z.string().min(1).optional(),
 		mnc: z.string().min(1).optional(),
 		sender: z.string().min(1).optional(),
 		destination: z.string().min(1).optional(),
-		bulkId: z.array(z.string().min(1)).optional(),
-		messageId: z.array(z.string().min(1)).optional(),
+		bulkId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		messageId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		generalStatus: z
 			.enum([
 				'ACCEPTED',
@@ -5093,27 +5805,33 @@ export const infobipEndpointInputSchemas = {
 		sentSince: z.string().min(1).optional(),
 		sentUntil: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.array(z.string().min(1)).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		useCursor: z.boolean().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
 	'whatsapp.markMessageAsRead': z.strictObject({
 		sender: z.string().min(1),
-		messageId: z.string().min(1),
+		messageId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.getUpiPayuPaymentStatus': z.strictObject({
 		sender: z.string().min(1),
-		paymentId: z.string().min(1),
+		paymentId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.getBrazilPaymentStatus': z.strictObject({
 		sender: z.string().min(1),
-		paymentId: z.string().min(1),
+		paymentId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.getUpiPaymentStatus': z.strictObject({
 		sender: z.string().min(1),
-		paymentId: z.string().min(1),
+		paymentId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.getTemplates': z.strictObject({ sender: z.string().min(1) }),
 	'whatsapp.createTemplate': z.strictObject({
@@ -5241,8 +5959,12 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 			platform: z
 				.strictObject({
-					entityId: z.string().min(1).optional(),
-					applicationId: z.string().min(1).optional(),
+					entityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					applicationId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 				})
 				.optional(),
 		}),
@@ -5253,11 +5975,11 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'whatsapp.getTemplate': z.strictObject({
 		sender: z.string().min(1),
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.editTemplate': z.strictObject({
 		sender: z.string().min(1),
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			category: z.enum(['MARKETING', 'AUTHENTICATION', 'UTILITY']).optional(),
 			structure: z.record(z.string(), z.json()).optional(),
@@ -5269,8 +5991,12 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 			platform: z
 				.strictObject({
-					entityId: z.string().min(1).optional(),
-					applicationId: z.string().min(1).optional(),
+					entityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					applicationId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 				})
 				.optional(),
 			subCategory: z.enum(['ORDER_STATUS']).optional(),
@@ -5416,8 +6142,12 @@ export const infobipEndpointInputSchemas = {
 		category: z
 			.array(z.enum(['MARKETING', 'AUTHENTICATION', 'UTILITY']))
 			.optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		page: z.number().int().optional(),
 		size: z.number().int().optional(),
 		orderBy: z.string().min(1).optional(),
@@ -5441,16 +6171,18 @@ export const infobipEndpointInputSchemas = {
 					'UNKNOWN',
 				]),
 			),
-			cloneFlowId: z.string().min(1).optional(),
+			cloneFlowId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'whatsapp.deleteFlow': z.strictObject({
 		sender: z.string().min(1),
-		flowId: z.string().min(1),
+		flowId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.updateFlow': z.strictObject({
 		sender: z.string().min(1),
-		flowId: z.string().min(1),
+		flowId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			categories: z
@@ -5473,30 +6205,32 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'whatsapp.publishFlow': z.strictObject({
 		sender: z.string().min(1),
-		flowId: z.string().min(1),
+		flowId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.getFlowJson': z.strictObject({
 		sender: z.string().min(1),
-		flowId: z.string().min(1),
+		flowId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.addFlowJson': z.strictObject({
 		sender: z.string().min(1),
-		flowId: z.string().min(1),
+		flowId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.record(z.string(), z.json()),
 	}),
 	'whatsapp.deprecateFlow': z.strictObject({
 		sender: z.string().min(1),
-		flowId: z.string().min(1),
+		flowId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.getFlowPreview': z.strictObject({
 		sender: z.string().min(1),
-		flowId: z.string().min(1),
+		flowId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'whatsapp.generateFlow': z.strictObject({
 		sender: z.string().min(1),
 		body: z.strictObject({
 			prompt: z.string().min(1),
-			responseId: z.string().min(1).optional(),
+			responseId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'whatsapp.deleteMedia': z.strictObject({
@@ -5557,7 +6291,13 @@ export const infobipEndpointInputSchemas = {
 	'whatsapp.getCallingStatus': z.strictObject({ sender: z.string().min(1) }),
 	'whatsapp.getSenderPublicKey': z.strictObject({ sender: z.string().min(1) }),
 	'whatsapp.addSender': z.strictObject({
-		businessAccountId: z.number().int(),
+		businessAccountId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		body: z.strictObject({
 			countryCode: z.string().min(1),
 			phoneNumber: z.string().min(1),
@@ -5583,25 +6323,35 @@ export const infobipEndpointInputSchemas = {
 				z.strictObject({
 					from: z.string().min(1),
 					to: z.string().min(1),
-					messageId: z.string().min(1).optional(),
+					messageId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					content: z.record(z.string(), z.json()),
 					callbackData: z.string().min(1).optional(),
 					notifyUrl: z.string().min(1).optional(),
 					urlOptions: z.record(z.string(), z.json()).optional(),
 					smsFailover: z.record(z.string(), z.json()).optional(),
-					entityId: z.string().min(1).optional(),
-					applicationId: z.string().min(1).optional(),
+					entityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					applicationId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					context: z.record(z.string(), z.json()).optional(),
 				}),
 			),
-			bulkId: z.string().min(1).optional(),
+			bulkId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'whatsapp.sendTextMessage': z.strictObject({
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				text: z.string().min(1),
 				previewUrl: z.boolean().optional(),
@@ -5617,10 +6367,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5628,7 +6387,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				mediaUrl: z.string().min(1),
 				caption: z.string().min(1).optional(),
@@ -5645,10 +6406,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5656,7 +6426,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				mediaUrl: z.string().min(1),
 				caption: z.string().min(1).optional(),
@@ -5672,10 +6444,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5683,17 +6464,28 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				mediaUrl: z.string().min(1),
 				voice: z.boolean().optional(),
 			}),
 			callbackData: z.string().min(1).optional(),
 			notifyUrl: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5701,7 +6493,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				mediaUrl: z.string().min(1),
 				caption: z.string().min(1).optional(),
@@ -5717,10 +6511,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5728,14 +6531,25 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({ mediaUrl: z.string().min(1) }),
 			callbackData: z.string().min(1).optional(),
 			notifyUrl: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5743,7 +6557,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				latitude: z.number(),
 				longitude: z.number(),
@@ -5752,10 +6568,19 @@ export const infobipEndpointInputSchemas = {
 			}),
 			callbackData: z.string().min(1).optional(),
 			notifyUrl: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5763,16 +6588,27 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				contacts: z.array(z.record(z.string(), z.json())),
 			}),
 			callbackData: z.string().min(1).optional(),
 			notifyUrl: z.string().min(1).optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5780,7 +6616,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				body: z.strictObject({ text: z.string().min(1) }),
 				action: z.strictObject({
@@ -5800,10 +6638,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5811,7 +6658,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				body: z.strictObject({ text: z.string().min(1) }),
 				action: z.strictObject({
@@ -5832,10 +6681,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5843,7 +6701,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				body: z.strictObject({ text: z.string().min(1) }),
 				action: z.looseObject({ type: z.enum(['QUICK_REPLY', 'URL']) }),
@@ -5859,10 +6719,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5870,7 +6739,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				body: z.strictObject({ text: z.string().min(1) }),
 			}),
@@ -5885,10 +6756,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5896,11 +6776,19 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				action: z.strictObject({
-					catalogId: z.string().min(1),
-					productRetailerId: z.string().min(1),
+					catalogId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+					productRetailerId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 				}),
 				body: z.strictObject({ text: z.string().min(1) }).optional(),
 				footer: z.strictObject({ text: z.string().min(1) }).optional(),
@@ -5916,10 +6804,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5927,12 +6824,17 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				header: z.looseObject({ type: z.string().min(1) }),
 				body: z.strictObject({ text: z.string().min(1) }),
 				action: z.strictObject({
-					catalogId: z.string().min(1),
+					catalogId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					sections: z.array(z.record(z.string(), z.json())),
 				}),
 				footer: z.strictObject({ text: z.string().min(1) }).optional(),
@@ -5948,10 +6850,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5959,7 +6870,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				body: z.strictObject({ text: z.string().min(1) }),
 				action: z.strictObject({
@@ -5984,10 +6897,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -5995,7 +6917,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				action: z.strictObject({
 					payment: z.record(z.string(), z.json()),
@@ -6023,10 +6947,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -6034,14 +6967,19 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				body: z.strictObject({ text: z.string().min(1) }),
 				action: z.strictObject({
 					mode: z.enum(['DRAFT', 'PUBLISHED']).optional(),
 					flowMessageVersion: z.number().int().optional(),
 					flowToken: z.string().min(1),
-					flowId: z.string().min(1),
+					flowId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					callToActionButton: z.string().min(1),
 					flowAction: z.enum(['NAVIGATE', 'DATA_EXCHANGE']).optional(),
 					flowActionPayload: z.record(z.string(), z.json()).optional(),
@@ -6060,10 +6998,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -6071,7 +7018,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				body: z.strictObject({ text: z.string().min(1) }),
 				action: z.strictObject({
@@ -6092,10 +7041,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -6103,7 +7061,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			callbackData: z.string().min(1).optional(),
 			notifyUrl: z.string().min(1).optional(),
 			urlOptions: z
@@ -6115,10 +7075,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -6126,7 +7095,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				body: z.strictObject({ text: z.string().min(1) }),
 				action: z
@@ -6148,8 +7119,12 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'whatsapp.sendInteractiveInThreadAuthenticationRequestMessage':
@@ -6157,7 +7132,9 @@ export const infobipEndpointInputSchemas = {
 			body: z.strictObject({
 				from: z.string().min(1),
 				to: z.string().min(1),
-				messageId: z.string().min(1).optional(),
+				messageId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				callbackData: z.string().min(1).optional(),
 				notifyUrl: z.string().min(1).optional(),
 				urlOptions: z
@@ -6169,10 +7146,19 @@ export const infobipEndpointInputSchemas = {
 						customDomain: z.string().min(1).optional(),
 					})
 					.optional(),
-				entityId: z.string().min(1).optional(),
-				applicationId: z.string().min(1).optional(),
+				entityId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				applicationId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				context: z
-					.strictObject({ replyToMessageId: z.string().min(1) })
+					.strictObject({
+						replyToMessageId: z.union([
+							z.string().min(1),
+							z.number().int().transform(String),
+						]),
+					})
 					.optional(),
 			}),
 		}),
@@ -6180,7 +7166,9 @@ export const infobipEndpointInputSchemas = {
 		body: z.strictObject({
 			from: z.string().min(1),
 			to: z.string().min(1),
-			messageId: z.string().min(1).optional(),
+			messageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			content: z.strictObject({
 				body: z.strictObject({ text: z.string().min(1) }),
 			}),
@@ -6195,10 +7183,19 @@ export const infobipEndpointInputSchemas = {
 					customDomain: z.string().min(1).optional(),
 				})
 				.optional(),
-			entityId: z.string().min(1).optional(),
-			applicationId: z.string().min(1).optional(),
+			entityId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			applicationId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			context: z
-				.strictObject({ replyToMessageId: z.string().min(1) })
+				.strictObject({
+					replyToMessageId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
+				})
 				.optional(),
 		}),
 	}),
@@ -6216,7 +7213,9 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					schedule: z
 						.strictObject({
-							bulkId: z.string().min(1).optional(),
+							bulkId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							sendAt: z.string().min(1).optional(),
 							sendingSpeedLimit: z.record(z.string(), z.json()).optional(),
 						})
@@ -6240,10 +7239,15 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'whatsapp.submitConversions': z.strictObject({
 		body: z.strictObject({
-			sourceId: z.string().min(1).optional(),
+			sourceId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			conversions: z.array(
 				z.strictObject({
-					ctwaClickId: z.string().min(1),
+					ctwaClickId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					type: z.enum(['PURCHASE', 'LEAD_SUBMITTED']),
 					details: z.record(z.string(), z.json()).optional(),
 					conversionTime: z.string().min(1).optional(),
@@ -6253,10 +7257,16 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'whatsapp.submitWabaConversions': z.strictObject({
 		body: z.strictObject({
-			sourceId: z.string().min(1),
+			sourceId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			conversions: z.array(
 				z.strictObject({
-					ctwaClickId: z.string().min(1),
+					ctwaClickId: z.union([
+						z.string().min(1),
+						z.number().int().transform(String),
+					]),
 					type: z.enum([
 						'PURCHASE',
 						'LEAD_SUBMITTED',
@@ -6294,7 +7304,9 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					schedule: z
 						.strictObject({
-							bulkId: z.string().min(1).optional(),
+							bulkId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							sendAt: z.string().min(1).optional(),
 							sendingSpeedLimit: z.record(z.string(), z.json()).optional(),
 						})
@@ -6313,18 +7325,32 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'viber.getOutboundMessageDeliveryReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'viber.getOutboundMessageLogs': z.strictObject({
 		sender: z.string().min(1).optional(),
 		destination: z.string().min(1).optional(),
-		bulkId: z.array(z.string().min(1)).optional(),
-		messageId: z.array(z.string().min(1)).optional(),
+		bulkId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		messageId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		generalStatus: z
 			.enum([
 				'ACCEPTED',
@@ -6338,9 +7364,15 @@ export const infobipEndpointInputSchemas = {
 		sentSince: z.string().min(1).optional(),
 		sentUntil: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.array(z.string().min(1)).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		useCursor: z.boolean().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
@@ -6374,15 +7406,24 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'viber.getTemplate': z.strictObject({
 		sender: z.string().min(1),
-		templateId: z.string().min(1),
+		templateId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'viber.deleteTemplate': z.strictObject({
 		sender: z.string().min(1),
-		templateId: z.string().min(1),
+		templateId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'viber.updateTemplateName': z.strictObject({
 		sender: z.string().min(1),
-		templateId: z.string().min(1),
+		templateId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
 	'viber.sendBotMessage': z.strictObject({
@@ -6400,7 +7441,9 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					schedule: z
 						.strictObject({
-							bulkId: z.string().min(1).optional(),
+							bulkId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							sendAt: z.string().min(1).optional(),
 							sendingSpeedLimit: z.record(z.string(), z.json()).optional(),
 						})
@@ -6412,8 +7455,12 @@ export const infobipEndpointInputSchemas = {
 	'viber.getOutboundBotMessageLogs': z.strictObject({
 		sender: z.string().min(1).optional(),
 		destination: z.string().min(1).optional(),
-		bulkId: z.array(z.string().min(1)).optional(),
-		messageId: z.array(z.string().min(1)).optional(),
+		bulkId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		messageId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		generalStatus: z
 			.enum([
 				'ACCEPTED',
@@ -6427,19 +7474,35 @@ export const infobipEndpointInputSchemas = {
 		sentSince: z.string().min(1).optional(),
 		sentUntil: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.array(z.string().min(1)).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		useCursor: z.boolean().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
 	'viber.getOutboundBotMessageDeliveryReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'rcs.sendMessages': z.strictObject({
 		body: z.strictObject({
@@ -6456,7 +7519,9 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					schedule: z
 						.strictObject({
-							bulkId: z.string().min(1).optional(),
+							bulkId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							sendAt: z.string().min(1).optional(),
 							sendingSpeedLimit: z.record(z.string(), z.json()).optional(),
 						})
@@ -6481,18 +7546,32 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'rcs.getOutboundMessageDeliveryReports': z.strictObject({
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'rcs.getOutboundMessageLogs': z.strictObject({
 		sender: z.string().min(1).optional(),
 		destination: z.string().min(1).optional(),
-		bulkId: z.array(z.string().min(1)).optional(),
-		messageId: z.array(z.string().min(1)).optional(),
+		bulkId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
+		messageId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		generalStatus: z
 			.enum([
 				'ACCEPTED',
@@ -6506,9 +7585,15 @@ export const infobipEndpointInputSchemas = {
 		sentSince: z.string().min(1).optional(),
 		sentUntil: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.array(z.string().min(1)).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.array(z.union([z.string().min(1), z.number().int().transform(String)]))
+			.optional(),
 		useCursor: z.boolean().optional(),
 		cursor: z.string().min(1).optional(),
 	}),
@@ -6560,8 +7645,12 @@ export const infobipEndpointInputSchemas = {
 			}),
 			platform: z
 				.strictObject({
-					applicationId: z.string().min(1).optional(),
-					entityId: z.string().min(1).optional(),
+					applicationId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					entityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 				})
 				.optional(),
 		}),
@@ -6608,8 +7697,12 @@ export const infobipEndpointInputSchemas = {
 			}),
 			platform: z
 				.strictObject({
-					applicationId: z.string().min(1).optional(),
-					entityId: z.string().min(1).optional(),
+					applicationId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
+					entityId: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 				})
 				.optional(),
 		}),
@@ -6618,8 +7711,12 @@ export const infobipEndpointInputSchemas = {
 		senderName: z.string().min(1),
 		body: z.strictObject({
 			platform: z.strictObject({
-				applicationId: z.string().min(1).optional(),
-				entityId: z.string().min(1).optional(),
+				applicationId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
+				entityId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 			}),
 		}),
 	}),
@@ -6729,8 +7826,12 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					platform: z
 						.strictObject({
-							entityId: z.string().min(1).optional(),
-							applicationId: z.string().min(1).optional(),
+							entityId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
+							applicationId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 						})
 						.optional(),
 				})
@@ -6749,8 +7850,12 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					platform: z
 						.strictObject({
-							entityId: z.string().min(1).optional(),
-							applicationId: z.string().min(1).optional(),
+							entityId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
+							applicationId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 						})
 						.optional(),
 				})
@@ -6777,7 +7882,9 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					schedule: z
 						.strictObject({
-							bulkId: z.string().min(1).optional(),
+							bulkId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							sendAt: z.string().min(1).optional(),
 						})
 						.optional(),
@@ -6795,9 +7902,11 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'twoFactor.getMessageTemplates': z.strictObject({ appId: z.string().min(1) }),
+	'twoFactor.getMessageTemplates': z.strictObject({
+		appId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'twoFactor.createMessageTemplate': z.strictObject({
-		appId: z.string().min(1),
+		appId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			language: z.string().min(1).optional(),
 			messageText: z.string().min(1),
@@ -6807,26 +7916,34 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					indiaDlt: z
 						.strictObject({
-							contentTemplateId: z.string().min(1).optional(),
-							principalEntityId: z.string().min(1).optional(),
-							teleMarketerId: z.string().min(1).optional(),
+							contentTemplateId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
+							principalEntityId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
+							teleMarketerId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 						})
 						.optional(),
 				})
 				.optional(),
 			repeatDTMF: z.string().min(1).optional(),
-			senderId: z.string().min(1).optional(),
+			senderId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			speechRate: z.number().optional(),
 			voiceName: z.string().min(1).optional(),
 		}),
 	}),
 	'twoFactor.getMessageTemplate': z.strictObject({
-		appId: z.string().min(1),
-		msgId: z.string().min(1),
+		appId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		msgId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'twoFactor.updateMessageTemplate': z.strictObject({
-		appId: z.string().min(1),
-		msgId: z.string().min(1),
+		appId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		msgId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				language: z.string().min(1).optional(),
@@ -6837,91 +7954,152 @@ export const infobipEndpointInputSchemas = {
 					.strictObject({
 						indiaDlt: z
 							.strictObject({
-								contentTemplateId: z.string().min(1).optional(),
-								principalEntityId: z.string().min(1).optional(),
-								teleMarketerId: z.string().min(1).optional(),
+								contentTemplateId: z
+									.union([
+										z.string().min(1),
+										z.number().int().transform(String),
+									])
+									.optional(),
+								principalEntityId: z
+									.union([
+										z.string().min(1),
+										z.number().int().transform(String),
+									])
+									.optional(),
+								teleMarketerId: z
+									.union([
+										z.string().min(1),
+										z.number().int().transform(String),
+									])
+									.optional(),
 							})
 							.optional(),
 					})
 					.optional(),
 				repeatDTMF: z.string().min(1).optional(),
-				senderId: z.string().min(1).optional(),
+				senderId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				speechRate: z.number().optional(),
 				voiceName: z.string().min(1).optional(),
 			})
 			.optional(),
 	}),
 	'twoFactor.createEmailMessageTemplate': z.strictObject({
-		appId: z.string().min(1),
+		appId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
-			emailTemplateId: z.number().int(),
+			emailTemplateId: z.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			]),
 			from: z.string().min(1).optional(),
-			landingPageId: z.string().min(1).optional(),
+			landingPageId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			pinLength: z.number().int().optional(),
 			pinType: z.enum(['NUMERIC', 'ALPHA', 'HEX', 'ALPHANUMERIC']).optional(),
 		}),
 	}),
 	'twoFactor.updateEmailMessageTemplate': z.strictObject({
-		appId: z.string().min(1),
-		msgId: z.string().min(1),
+		appId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		msgId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
-				emailTemplateId: z.number().int().optional(),
+				emailTemplateId: z
+					.union([
+						z.number().int(),
+						z
+							.string()
+							.regex(/^[0-9]+$/)
+							.transform(Number),
+					])
+					.optional(),
 				from: z.string().min(1).optional(),
-				landingPageId: z.string().min(1).optional(),
+				landingPageId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				pinLength: z.number().int().optional(),
 				pinType: z.enum(['NUMERIC', 'ALPHA', 'HEX', 'ALPHANUMERIC']).optional(),
 			})
 			.optional(),
 	}),
 	'twoFactor.getApplications': z.strictObject({}),
-	'twoFactor.createApplication': z.strictObject({
-		body: z.strictObject({
-			configuration: z
-				.strictObject({
-					allowMultiplePinVerifications: z.boolean().optional(),
-					pinAttempts: z.number().int().optional(),
-					pinTimeToLive: z.string().min(1).optional(),
-					sendPinPerApplicationLimit: z.string().min(1).optional(),
-					sendPinPerPhoneNumberLimit: z.string().min(1).optional(),
-					verifyPinLimit: z.string().min(1).optional(),
-				})
-				.optional(),
-			enabled: z.boolean().optional(),
-			name: z.string().min(1),
-		}),
+	'twoFactor.createApplication': z
+		.strictObject({
+			body: z.strictObject({
+				configuration: z
+					.strictObject({
+						allowMultiplePinVerifications: z.boolean().optional(),
+						pinAttempts: z.number().int().optional(),
+						pinTimeToLive: z.string().min(1).optional(),
+						sendPinPerApplicationLimit: z.string().min(1).optional(),
+						sendPinPerPhoneNumberLimit: z.string().min(1).optional(),
+						verifyPinLimit: z.string().min(1).optional(),
+					})
+					.optional(),
+				enabled: z.boolean().optional(),
+				name: z.string().min(1),
+			}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(enabled|replaceDomains|replaceTags|notifyUrl|sendAt|schedule|webhook|startDate|activate)$/i,
+				),
+			'Use twoFactor.createApplicationWithSettings for live settings.',
+		),
+	'twoFactor.getApplication': z.strictObject({
+		appId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
-	'twoFactor.getApplication': z.strictObject({ appId: z.string().min(1) }),
-	'twoFactor.updateApplication': z.strictObject({
-		appId: z.string().min(1),
-		body: z.strictObject({
-			configuration: z
-				.strictObject({
-					allowMultiplePinVerifications: z.boolean().optional(),
-					pinAttempts: z.number().int().optional(),
-					pinTimeToLive: z.string().min(1).optional(),
-					sendPinPerApplicationLimit: z.string().min(1).optional(),
-					sendPinPerPhoneNumberLimit: z.string().min(1).optional(),
-					verifyPinLimit: z.string().min(1).optional(),
-				})
-				.optional(),
-			enabled: z.boolean().optional(),
-			name: z.string().min(1),
-		}),
-	}),
+	'twoFactor.updateApplication': z
+		.strictObject({
+			appId: z.union([z.string().min(1), z.number().int().transform(String)]),
+			body: z.strictObject({
+				configuration: z
+					.strictObject({
+						allowMultiplePinVerifications: z.boolean().optional(),
+						pinAttempts: z.number().int().optional(),
+						pinTimeToLive: z.string().min(1).optional(),
+						sendPinPerApplicationLimit: z.string().min(1).optional(),
+						sendPinPerPhoneNumberLimit: z.string().min(1).optional(),
+						verifyPinLimit: z.string().min(1).optional(),
+					})
+					.optional(),
+				enabled: z.boolean().optional(),
+				name: z.string().min(1),
+			}),
+		})
+		.refine(
+			(v) =>
+				!hasSensitiveSetting(
+					v,
+					/^(enabled|replaceDomains|replaceTags|notifyUrl|sendAt|schedule|webhook|startDate|activate)$/i,
+				),
+			'Use twoFactor.updateApplicationWithSettings for live settings.',
+		),
 	'twoFactor.sendPinCodeOver': z.strictObject({
 		ncNeeded: z.boolean().optional(),
 		body: z.strictObject({
-			applicationId: z.string().min(1),
+			applicationId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			from: z.string().min(1).optional(),
-			messageId: z.string().min(1),
+			messageId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			placeholders: z.record(z.string(), z.json()).optional(),
 			to: z.string().min(1),
 			trackDelivery: z.boolean().optional(),
 		}),
 	}),
 	'twoFactor.resendPinCodeOver': z.strictObject({
-		pinId: z.string().min(1),
+		pinId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				placeholders: z.record(z.string(), z.json()).optional(),
@@ -6931,16 +8109,22 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'twoFactor.sendPinCodeOverVoice': z.strictObject({
 		body: z.strictObject({
-			applicationId: z.string().min(1),
+			applicationId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			from: z.string().min(1).optional(),
-			messageId: z.string().min(1),
+			messageId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			placeholders: z.record(z.string(), z.json()).optional(),
 			to: z.string().min(1),
 			trackDelivery: z.boolean().optional(),
 		}),
 	}),
 	'twoFactor.resendPinCodeOverVoice': z.strictObject({
-		pinId: z.string().min(1),
+		pinId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				placeholders: z.record(z.string(), z.json()).optional(),
@@ -6950,16 +8134,22 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'twoFactor.sendPinCodeOverEmail': z.strictObject({
 		body: z.strictObject({
-			applicationId: z.string().min(1),
+			applicationId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			from: z.string().min(1).optional(),
 			landingPagePlaceholders: z.record(z.string(), z.json()).optional(),
-			messageId: z.string().min(1),
+			messageId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			placeholders: z.record(z.string(), z.json()).optional(),
 			to: z.string().min(1),
 		}),
 	}),
 	'twoFactor.resendPinCodeOverEmail': z.strictObject({
-		pinId: z.string().min(1),
+		pinId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				landingPagePlaceholders: z.record(z.string(), z.json()).optional(),
@@ -6971,7 +8161,7 @@ export const infobipEndpointInputSchemas = {
 		msisdn: z.string().min(1),
 		verified: z.boolean().optional(),
 		sent: z.boolean().optional(),
-		appId: z.string().min(1),
+		appId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'people.list': z.strictObject({
 		identifier: z.string().min(1).optional(),
@@ -7048,7 +8238,9 @@ export const infobipEndpointInputSchemas = {
 					.optional(),
 				country: z.string().min(1).optional(),
 				customAttributes: z.record(z.string(), z.json()).optional(),
-				externalId: z.string().min(1).optional(),
+				externalId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				firstName: z.string().min(1).optional(),
 				gender: z.enum(['MALE', 'FEMALE']).optional(),
 				lastName: z.string().min(1).optional(),
@@ -7074,7 +8266,9 @@ export const infobipEndpointInputSchemas = {
 					.optional(),
 				country: z.string().min(1).optional(),
 				customAttributes: z.record(z.string(), z.json()).optional(),
-				externalId: z.string().min(1).optional(),
+				externalId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				firstName: z.string().min(1).optional(),
 				gender: z.enum(['MALE', 'FEMALE']).optional(),
 				lastName: z.string().min(1).optional(),
@@ -7156,7 +8350,9 @@ export const infobipEndpointInputSchemas = {
 					.optional(),
 				country: z.string().min(1).optional(),
 				customAttributes: z.record(z.string(), z.json()).optional(),
-				externalId: z.string().min(1).optional(),
+				externalId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				firstName: z.string().min(1).optional(),
 				gender: z.enum(['MALE', 'FEMALE']).optional(),
 				lastName: z.string().min(1).optional(),
@@ -7180,7 +8376,9 @@ export const infobipEndpointInputSchemas = {
 							contactInformation: z.record(z.string(), z.json()).optional(),
 							country: z.string().min(1).optional(),
 							customAttributes: z.record(z.string(), z.json()).optional(),
-							externalId: z.string().min(1).optional(),
+							externalId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							firstName: z.string().min(1).optional(),
 							gender: z.enum(['MALE', 'FEMALE']).optional(),
 							lastName: z.string().min(1).optional(),
@@ -7224,8 +8422,18 @@ export const infobipEndpointInputSchemas = {
 	}),
 	'people.listCompanies': z.strictObject({
 		name: z.string().min(1).optional(),
-		id: z.number().int().optional(),
-		externalId: z.string().min(1).optional(),
+		id: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
+		externalId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		domain: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 		page: z.number().int().optional(),
@@ -7278,10 +8486,23 @@ export const infobipEndpointInputSchemas = {
 		name: z.string().min(1),
 	}),
 	'forms.getParticipantReport': z.strictObject({
-		campaignId: z.number().int(),
-		operationId: z.string().min(1),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
+		campaignId: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
+		operationId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'messages.sendMessage': z.strictObject({
 		body: z.strictObject({
@@ -7290,7 +8511,9 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					schedule: z
 						.strictObject({
-							bulkId: z.string().min(1).optional(),
+							bulkId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							sendAt: z.string().min(1).optional(),
 							sendingSpeedLimit: z.record(z.string(), z.json()).optional(),
 						})
@@ -7321,7 +8544,9 @@ export const infobipEndpointInputSchemas = {
 				.strictObject({
 					schedule: z
 						.strictObject({
-							bulkId: z.string().min(1).optional(),
+							bulkId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							sendAt: z.string().min(1).optional(),
 							sendingSpeedLimit: z.record(z.string(), z.json()).optional(),
 						})
@@ -7370,12 +8595,22 @@ export const infobipEndpointInputSchemas = {
 				'KAKAO_ALIM',
 			])
 			.optional(),
-		bulkId: z.string().min(1).optional(),
-		messageId: z.string().min(1).optional(),
+		bulkId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		messageId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		limit: z.number().int().optional(),
-		entityId: z.string().min(1).optional(),
-		applicationId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'messages.getInboundMessages': z.strictObject({
 		channel: z.enum([
@@ -7387,12 +8622,18 @@ export const infobipEndpointInputSchemas = {
 			'WHATSAPP',
 		]),
 		limit: z.number().int().optional(),
-		applicationId: z.string().min(1).optional(),
-		entityId: z.string().min(1).optional(),
-		campaignReferenceId: z.string().min(1).optional(),
+		applicationId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		entityId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		campaignReferenceId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'voice.playFileOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			loopCount: z.number().int().optional(),
 			timeout: z.number().int().optional(),
@@ -7405,13 +8646,13 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.stopPlayingFileOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({ customData: z.record(z.string(), z.json()).optional() })
 			.optional(),
 	}),
 	'voice.sayTextOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			text: z.string().min(1),
 			language: z.enum([
@@ -9482,14 +10723,14 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.sendDtmfOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			customData: z.record(z.string(), z.json()).optional(),
 			dtmf: z.string().min(1),
 		}),
 	}),
 	'voice.captureDtmfOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			maxLength: z.number().int(),
 			timeout: z.number().int(),
@@ -9504,7 +10745,7 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.captureSpeechOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			language: z.enum([
 				'af-ZA',
@@ -9661,7 +10902,7 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.startTranscriptionOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			transcription: z
 				.strictObject({
@@ -9821,10 +11062,10 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.stopTranscriptionOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'voice.startRecordingOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			recording: z
 				.strictObject({
@@ -9839,13 +11080,18 @@ export const infobipEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'voice.stopRecordingOnCall': z.strictObject({ callId: z.string().min(1) }),
+	'voice.stopRecordingOnCall': z.strictObject({
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.sendMessageOnCall': z.strictObject({
-		callId: z.string().min(1),
+		callId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({ message: z.string().min(1) }),
 	}),
 	'voice.playFileOnConference': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			loopCount: z.number().int().optional(),
 			content: z.looseObject({
@@ -9854,10 +11100,16 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.stopPlayingFileOnConference': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.sayTextOnConference': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			text: z.string().min(1),
 			language: z.enum([
@@ -11926,7 +13178,10 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.startRecordingOnConference': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			recordingType: z.enum(['AUDIO', 'AUDIO_AND_VIDEO']),
 			conferenceComposition: z
@@ -11938,18 +13193,24 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.stopRecordingOnConference': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.sendMessageOnConference': z.strictObject({
-		conferenceId: z.string().min(1),
+		conferenceId: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({ message: z.string().min(1) }),
 	}),
 	'voice.sendMessageOnDialog': z.strictObject({
-		dialogId: z.string().min(1),
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({ message: z.string().min(1) }),
 	}),
 	'voice.playFileOnDialog': z.strictObject({
-		dialogId: z.string().min(1),
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			loopCount: z.number().int().optional(),
 			content: z.looseObject({
@@ -11958,7 +13219,7 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.sayTextOnDialog': z.strictObject({
-		dialogId: z.string().min(1),
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			text: z.string().min(1),
 			language: z.enum([
@@ -14027,10 +15288,10 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.stopPlayingFileOnDialog': z.strictObject({
-		dialogId: z.string().min(1),
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'voice.startRecordingOnDialog': z.strictObject({
-		dialogId: z.string().min(1),
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			recordingType: z.enum(['AUDIO', 'AUDIO_AND_VIDEO']),
 			dialogComposition: z
@@ -14042,10 +15303,10 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.stopRecordingOnDialog': z.strictObject({
-		dialogId: z.string().min(1),
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'voice.transferAcceptOnDialog': z.strictObject({
-		dialogId: z.string().min(1),
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			targetCallRequest: z.strictObject({
 				endpoint: z
@@ -14099,19 +15360,100 @@ export const infobipEndpointInputSchemas = {
 		}),
 	}),
 	'voice.transferRejectOnDialog': z.strictObject({
-		dialogId: z.string().min(1),
+		dialogId: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
-	'numbers.resendMailBrandAuth': z.strictObject({ brandId: z.string().min(1) }),
+	'numbers.resendMailBrandAuth': z.strictObject({
+		brandId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'people.updateCompanyWithSettings': z.strictObject({
+		id: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
+		externalId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		name: z.string().min(1).optional(),
+		domain: z.string().min(1).optional(),
+		replaceTags: z.boolean().optional(),
+		replaceDomains: z.boolean().optional(),
+		body: z.strictObject({
+			accountManager: z.string().min(1).optional(),
+			country: z.string().min(1).optional(),
+			customAttributes: z.record(z.string(), z.json()).optional(),
+			customerStage: z.string().min(1).optional(),
+			domains: z.array(z.string().min(1)).optional(),
+			externalId: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
+			industry: z.string().min(1).optional(),
+			name: z.string().min(1),
+			notes: z.string().min(1).optional(),
+			region: z.string().min(1).optional(),
+			segment: z.string().min(1).optional(),
+			serviceData: z.record(z.string(), z.json()).optional(),
+			tags: z.array(z.string().min(1)).optional(),
+			vatNumber: z.string().min(1).optional(),
+		}),
+	}),
+	'twoFactor.createApplicationWithSettings': z.strictObject({
+		body: z.strictObject({
+			configuration: z
+				.strictObject({
+					allowMultiplePinVerifications: z.boolean().optional(),
+					pinAttempts: z.number().int().optional(),
+					pinTimeToLive: z.string().min(1).optional(),
+					sendPinPerApplicationLimit: z.string().min(1).optional(),
+					sendPinPerPhoneNumberLimit: z.string().min(1).optional(),
+					verifyPinLimit: z.string().min(1).optional(),
+				})
+				.optional(),
+			enabled: z.boolean().optional(),
+			name: z.string().min(1),
+		}),
+	}),
+	'twoFactor.updateApplicationWithSettings': z.strictObject({
+		appId: z.union([z.string().min(1), z.number().int().transform(String)]),
+		body: z.strictObject({
+			configuration: z
+				.strictObject({
+					allowMultiplePinVerifications: z.boolean().optional(),
+					pinAttempts: z.number().int().optional(),
+					pinTimeToLive: z.string().min(1).optional(),
+					sendPinPerApplicationLimit: z.string().min(1).optional(),
+					sendPinPerPhoneNumberLimit: z.string().min(1).optional(),
+					verifyPinLimit: z.string().min(1).optional(),
+				})
+				.optional(),
+			enabled: z.boolean().optional(),
+			name: z.string().min(1),
+		}),
+	}),
+	'whatsapp.downloadMedia': z.strictObject({
+		sender: z.string().min(1),
+		mediaId: z.string().min(1),
+	}),
+	'email.uploadContent': z.strictObject({
+		contentId: z.string().min(1),
+		body: FileInputSchema,
+	}),
 };
 export const infobipEndpointOutputSchemas = {
 	'sms.send': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'sms.sendText': z.looseObject({
-		bulkId: z.string().nullish(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 		messages: z
 			.array(
 				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
@@ -14119,7 +15461,7 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'sms.sendBinary': z.looseObject({
-		bulkId: z.string().nullish(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 		messages: z
 			.array(
 				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
@@ -14183,12 +15525,14 @@ export const infobipEndpointOutputSchemas = {
 				name: z.string().nullish(),
 			}),
 		),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			totalPages: z.union([z.string(), z.number()]).nullish(),
-			totalResults: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				totalPages: z.union([z.string(), z.number()]).nullish(),
+				totalResults: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'email.getEmailTemplate': z.looseObject({
 		id: z.union([z.string(), z.number()]),
@@ -14197,69 +15541,81 @@ export const infobipEndpointOutputSchemas = {
 		replyTo: z.string().nullish(),
 		subject: z.string().nullish(),
 		preheader: z.string().nullish(),
-		html: z.string(),
-		isHtmlEditable: z.boolean(),
-		attachments: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
-		landingPageId: z.string().nullish(),
+		html: z.string().nullish(),
+		isHtmlEditable: z.boolean().nullish(),
+		attachments: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
+		landingPageId: z.union([z.string(), z.number()]).nullish(),
 		imagePreviewUrl: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 	}),
-	'email.deleteEmailTemplate': z.null(),
-	'email.getEmailTemplateAttachments': z.array(
-		z.looseObject({
-			id: z.string().nullish(),
-			contentType: z.string().nullish(),
-			fileName: z.string().nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			url: z.string().nullish(),
-		}),
-	),
-	'email.deleteEmailTemplateAttachment': z.null(),
-	'email.sendMimeEmail': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+	'email.deleteEmailTemplate': z.null().nullable(),
+	'email.getEmailTemplateAttachments': z.union([
+		z.array(
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				contentType: z.string().nullish(),
+				fileName: z.string().nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				url: z.string().nullish(),
+			}),
 		),
+		z.looseObject({
+			first: z.record(z.string(), z.json()).nullish(),
+			last: z.record(z.string(), z.json()).nullish(),
+		}),
+	]),
+	'email.deleteEmailTemplateAttachment': z.null().nullable(),
+	'email.sendMimeEmail': z.looseObject({
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'email.getScheduledEmails': z.looseObject({
-		externalBulkId: z.string(),
-		bulks: z.array(z.looseObject({})),
+		externalBulkId: z.union([z.string(), z.number()]).nullish(),
+		bulks: z.array(z.looseObject({})).nullish(),
 	}),
 	'email.rescheduleEmails': z.looseObject({
-		bulkId: z.string(),
-		sendAt: z.string(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		sendAt: z.string().nullish(),
 	}),
 	'email.getScheduledEmailStatuses': z.looseObject({
-		externalBulkId: z.string(),
-		bulks: z.array(z.looseObject({ status: z.string().nullish() })),
+		externalBulkId: z.union([z.string(), z.number()]).nullish(),
+		bulks: z.array(z.looseObject({ status: z.string().nullish() })).nullish(),
 	}),
 	'email.updateScheduledEmailStatuses': z.looseObject({
-		bulkId: z.string(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 		status: z.string(),
 	}),
 	'email.validateEmailAddresses': z.looseObject({
-		to: z.union([z.string(), z.number()]),
-		validMailbox: z.string(),
-		validSyntax: z.boolean(),
-		catchAll: z.boolean(),
+		to: z.union([z.string(), z.number()]).nullish(),
+		validMailbox: z.string().nullish(),
+		validSyntax: z.boolean().nullish(),
+		catchAll: z.boolean().nullish(),
 		didYouMean: z.string().nullish(),
-		disposable: z.boolean(),
-		roleBased: z.boolean(),
+		disposable: z.boolean().nullish(),
+		roleBased: z.boolean().nullish(),
 		reason: z.string().nullish(),
-		risk: z.string(),
+		risk: z.string().nullish(),
 		detailedReasons: z.string().nullish(),
 	}),
 	'email.getValidations': z.looseObject({
 		results: z.array(z.looseObject({})),
-		paging: z.looseObject({
-			size: z.union([z.string(), z.number()]).nullish(),
-			previousCursor: z.string().nullish(),
-			nextCursor: z.string().nullish(),
-		}),
+		paging: z
+			.looseObject({
+				size: z.union([z.string(), z.number()]).nullish(),
+				previousCursor: z.string().nullish(),
+				nextCursor: z.string().nullish(),
+			})
+			.nullish(),
 	}),
 	'email.requestValidations': z.looseObject({
-		validationRequestId: z.string(),
+		validationRequestId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'email.getAllDomains': z.looseObject({
 		paging: z
@@ -14310,7 +15666,7 @@ export const infobipEndpointOutputSchemas = {
 		blocklistConfigurationLevel: z.string().nullish(),
 		brandedDomainName: z.string().nullish(),
 	}),
-	'email.deleteDomain': z.null(),
+	'email.deleteDomain': z.null().nullable(),
 	'email.updateTrackingEvents': z.looseObject({
 		domainId: z.union([z.string(), z.number()]).nullish(),
 		domainName: z.string().nullish(),
@@ -14330,92 +15686,123 @@ export const infobipEndpointOutputSchemas = {
 		blocklistConfigurationLevel: z.string().nullish(),
 		brandedDomainName: z.string().nullish(),
 	}),
-	'email.verifyDomain': z.union([z.null(), z.looseObject({})]),
+	'email.verifyDomain': z.union([z.null(), z.looseObject({})]).nullable(),
 	'email.getSuppressions': z.looseObject({
 		results: z.array(z.looseObject({ type: z.string().nullish() })),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
-	'email.addSuppressions': z.null(),
-	'email.deleteSuppressions': z.null(),
+	'email.addSuppressions': z.null().nullable(),
+	'email.deleteSuppressions': z.null().nullable(),
 	'email.getDomains': z.looseObject({
 		results: z.array(z.looseObject({})),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'email.getAllIps': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			ip: z.string().nullish(),
 			ipAddresses: z.array(z.string()).nullish(),
 			pools: z.array(z.record(z.string(), z.json())).nullish(),
 		}),
 	),
 	'email.commissionIp': z.looseObject({
-		id: z.string(),
-		ip: z.string(),
-		ipAddresses: z.array(z.string()),
+		id: z.union([z.string(), z.number()]),
+		ip: z.string().nullish(),
+		ipAddresses: z.array(z.string()).nullish(),
 	}),
 	'email.getIpDetails': z.looseObject({
-		id: z.string(),
-		ip: z.string(),
-		ipAddresses: z.array(z.string()),
-		pools: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
-		),
+		id: z.union([z.string(), z.number()]),
+		ip: z.string().nullish(),
+		ipAddresses: z.array(z.string()).nullish(),
+		pools: z
+			.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
+			)
+			.nullish(),
 	}),
-	'email.decommissionIp': z.null(),
+	'email.decommissionIp': z.null().nullable(),
 	'email.getIpPools': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			name: z.string().nullish(),
 			ips: z.array(z.record(z.string(), z.json())).nullish(),
 		}),
 	),
-	'email.createIpPool': z.looseObject({ id: z.string(), name: z.string() }),
-	'email.getIpPool': z.looseObject({
-		id: z.string(),
-		name: z.string(),
-		ips: z.array(z.looseObject({ id: z.string().nullish() })),
+	'email.createIpPool': z.looseObject({
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
 	}),
-	'email.updateIpPool': z.looseObject({ id: z.string(), name: z.string() }),
-	'email.deleteIpPool': z.null(),
-	'email.assignIpToPool': z.null(),
-	'email.removeIpFromPool': z.null(),
+	'email.getIpPool': z.looseObject({
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
+		ips: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
+	}),
+	'email.updateIpPool': z.looseObject({
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
+	}),
+	'email.deleteIpPool': z.null().nullable(),
+	'email.assignIpToPool': z.null().nullable(),
+	'email.removeIpFromPool': z.null().nullable(),
 	'email.getAllIpsPaginated': z.looseObject({
-		results: z.array(z.looseObject({ id: z.string().nullish() })),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			totalPages: z.union([z.string(), z.number()]).nullish(),
-			totalResults: z.union([z.string(), z.number()]).nullish(),
-		}),
+		results: z.array(
+			z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }),
+		),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				totalPages: z.union([z.string(), z.number()]).nullish(),
+				totalResults: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'email.getAllIpPoolsPaginated': z.looseObject({
 		results: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+			z.looseObject({
+				id: z.union([z.string(), z.number()]).nullish(),
+				name: z.string().nullish(),
+			}),
 		),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			totalPages: z.union([z.string(), z.number()]).nullish(),
-			totalResults: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				totalPages: z.union([z.string(), z.number()]).nullish(),
+				totalResults: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'email.getIpDomain': z.looseObject({
 		id: z.union([z.string(), z.number()]),
-		name: z.string(),
-		pools: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
-		),
+		name: z.string().nullish(),
+		pools: z
+			.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
+			)
+			.nullish(),
 	}),
-	'email.assignPoolToDomain': z.null(),
-	'email.updateDomainPoolPriority': z.null(),
-	'email.removeIpPoolFromDomain': z.null(),
+	'email.assignPoolToDomain': z.null().nullable(),
+	'email.updateDomainPoolPriority': z.null().nullable(),
+	'email.removeIpPoolFromDomain': z.null().nullable(),
 	'people.setPersonContactInformation': z.looseObject({
 		address: z.string().nullish(),
 		birthDate: z.string().nullish(),
@@ -14447,7 +15834,7 @@ export const infobipEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		customAttributes: z.record(z.string(), z.json()).nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 		firstName: z.string().nullish(),
 		gender: z.string().nullish(),
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -14495,7 +15882,7 @@ export const infobipEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		customAttributes: z.record(z.string(), z.json()).nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 		firstName: z.string().nullish(),
 		gender: z.string().nullish(),
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -14543,7 +15930,7 @@ export const infobipEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		customAttributes: z.record(z.string(), z.json()).nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 		firstName: z.string().nullish(),
 		gender: z.string().nullish(),
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -14561,7 +15948,7 @@ export const infobipEndpointOutputSchemas = {
 		type: z.string().nullish(),
 	}),
 	'people.matchPeopleIds': z.looseObject({
-		matches: z.array(z.looseObject({ type: z.string().nullish() })),
+		matches: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
 	}),
 	'people.mergePersons': z.looseObject({
 		errors: z
@@ -14581,16 +15968,19 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 		results: z.array(z.json()).nullish(),
 	}),
-	'people.batchRemovePersonsFromCompany': z.union([
-		z.null(),
-		z.looseObject({}),
-	]),
-	'people.batchAddPersonsToCompany': z.union([z.null(), z.looseObject({})]),
+	'people.batchRemovePersonsFromCompany': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
+	'people.batchAddPersonsToCompany': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
 	'people.removeTagFromPeopleBatch': z.string(),
-	'people.addTagToPeopleBatch': z.union([z.null(), z.looseObject({})]),
+	'people.addTagToPeopleBatch': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
 	'people.sendCustomEvent': z.looseObject({
-		eventId: z.string().nullish(),
-		definitionId: z.string().nullish(),
+		eventId: z.union([z.string(), z.number()]).nullish(),
+		definitionId: z.union([z.string(), z.number()]).nullish(),
 		occurredTime: z.string().nullish(),
 		properties: z.record(z.string(), z.json()).nullish(),
 		metadata: z.record(z.string(), z.json()).nullish(),
@@ -14602,12 +15992,14 @@ export const infobipEndpointOutputSchemas = {
 				type: z.string().nullish(),
 			}),
 		),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			totalPages: z.union([z.string(), z.number()]).nullish(),
-			totalResults: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				totalPages: z.union([z.string(), z.number()]).nullish(),
+				totalResults: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'people.createCompany': z.looseObject({
 		accountManager: z.string().nullish(),
@@ -14616,12 +16008,12 @@ export const infobipEndpointOutputSchemas = {
 		customAttributes: z.record(z.string(), z.json()).nullish(),
 		customerStage: z.string().nullish(),
 		domains: z.array(z.string()).nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 		id: z.union([z.string(), z.number()]).nullish(),
 		industry: z.string().nullish(),
 		modifiedAt: z.string().nullish(),
 		modifiedFrom: z.string().nullish(),
-		name: z.string(),
+		name: z.string().nullish(),
 		notes: z.string().nullish(),
 		origin: z.string().nullish(),
 		region: z.string().nullish(),
@@ -14630,7 +16022,7 @@ export const infobipEndpointOutputSchemas = {
 		tags: z.array(z.string()).nullish(),
 		vatNumber: z.string().nullish(),
 	}),
-	'people.deleteCompany': z.union([z.null(), z.looseObject({})]),
+	'people.deleteCompany': z.union([z.null(), z.looseObject({})]).nullable(),
 	'people.updateCompany': z.looseObject({
 		accountManager: z.string().nullish(),
 		country: z.string().nullish(),
@@ -14638,12 +16030,12 @@ export const infobipEndpointOutputSchemas = {
 		customAttributes: z.record(z.string(), z.json()).nullish(),
 		customerStage: z.string().nullish(),
 		domains: z.array(z.string()).nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 		id: z.union([z.string(), z.number()]).nullish(),
 		industry: z.string().nullish(),
 		modifiedAt: z.string().nullish(),
 		modifiedFrom: z.string().nullish(),
-		name: z.string(),
+		name: z.string().nullish(),
 		notes: z.string().nullish(),
 		origin: z.string().nullish(),
 		region: z.string().nullish(),
@@ -14695,16 +16087,16 @@ export const infobipEndpointOutputSchemas = {
 	'people.replaceListItem': z.record(z.string(), z.json()),
 	'people.updateListItem': z.json(),
 	'people.getLists': z.record(z.string(), z.json()),
-	'people.deleteLists': z.null(),
+	'people.deleteLists': z.null().nullable(),
 	'people.replaceList': z.json(),
 	'people.updateList': z.json(),
-	'people.sendCustomEvents': z.union([z.null(), z.looseObject({})]),
+	'people.sendCustomEvents': z.union([z.null(), z.looseObject({})]).nullable(),
 	'people.listEventDefinitions': z.array(
 		z.looseObject({
 			isInternalDefinition: z.boolean().nullish(),
 			category: z.json().nullish(),
 			subcategory: z.json().nullish(),
-			definitionId: z.string().nullish(),
+			definitionId: z.union([z.string(), z.number()]).nullish(),
 			title: z.string().nullish(),
 			description: z.string().nullish(),
 			fields: z.array(z.record(z.string(), z.json())).nullish(),
@@ -14714,7 +16106,7 @@ export const infobipEndpointOutputSchemas = {
 		isInternalDefinition: z.boolean().nullish(),
 		category: z.json().nullish(),
 		subcategory: z.json().nullish(),
-		definitionId: z.string().nullish(),
+		definitionId: z.union([z.string(), z.number()]).nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
 		fields: z
@@ -14730,7 +16122,7 @@ export const infobipEndpointOutputSchemas = {
 		isInternalDefinition: z.boolean().nullish(),
 		category: z.json().nullish(),
 		subcategory: z.json().nullish(),
-		definitionId: z.string().nullish(),
+		definitionId: z.union([z.string(), z.number()]).nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
 		fields: z
@@ -14746,7 +16138,7 @@ export const infobipEndpointOutputSchemas = {
 		isInternalDefinition: z.boolean().nullish(),
 		category: z.json().nullish(),
 		subcategory: z.json().nullish(),
-		definitionId: z.string().nullish(),
+		definitionId: z.union([z.string(), z.number()]).nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
 		fields: z
@@ -14758,14 +16150,16 @@ export const infobipEndpointOutputSchemas = {
 			)
 			.nullish(),
 	}),
-	'people.createEventsExportRequest': z.looseObject({ requestId: z.string() }),
+	'people.createEventsExportRequest': z.looseObject({
+		requestId: z.union([z.string(), z.number()]),
+	}),
 	'people.getEventsExportRequestStatus': z.looseObject({
-		requestId: z.string(),
+		requestId: z.union([z.string(), z.number()]),
 		status: z.string(),
 		message: z.string().nullish(),
 	}),
 	'people.getEventsDefinitionsForExport': z.looseObject({
-		definitionIdList: z.array(z.string()),
+		definitionIdList: z.array(z.string()).nullish(),
 	}),
 	'people.getSegments': z.looseObject({
 		results: z.array(
@@ -14774,16 +16168,18 @@ export const infobipEndpointOutputSchemas = {
 				name: z.string().nullish(),
 			}),
 		),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			totalPages: z.union([z.string(), z.number()]).nullish(),
-			totalResults: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				totalPages: z.union([z.string(), z.number()]).nullish(),
+				totalResults: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'people.createSegment': z.looseObject({
 		id: z.union([z.string(), z.number()]),
-		name: z.string(),
+		name: z.string().nullish(),
 		description: z.string().nullish(),
 		query: z.record(z.string(), z.json()).nullish(),
 		events: z.array(z.looseObject({})).nullish(),
@@ -14792,7 +16188,7 @@ export const infobipEndpointOutputSchemas = {
 	}),
 	'people.getSegment': z.looseObject({
 		id: z.union([z.string(), z.number()]),
-		name: z.string(),
+		name: z.string().nullish(),
 		description: z.string().nullish(),
 		query: z.record(z.string(), z.json()).nullish(),
 		events: z.array(z.looseObject({})).nullish(),
@@ -14801,41 +16197,52 @@ export const infobipEndpointOutputSchemas = {
 	}),
 	'people.updateSegment': z.looseObject({
 		id: z.union([z.string(), z.number()]),
-		name: z.string(),
+		name: z.string().nullish(),
 		description: z.string().nullish(),
 		query: z.record(z.string(), z.json()).nullish(),
 		events: z.array(z.looseObject({})).nullish(),
 		createdAt: z.string().nullish(),
 		modifiedAt: z.string().nullish(),
 	}),
-	'people.deleteSegment': z.null(),
-	'forms.addFlowParticipants': z.looseObject({ operationId: z.string() }),
-	'forms.removePeopleFromFlow': z.union([z.null(), z.looseObject({})]),
+	'people.deleteSegment': z.null().nullable(),
+	'forms.addFlowParticipants': z.looseObject({
+		operationId: z.union([z.string(), z.number()]).nullish(),
+	}),
+	'forms.removePeopleFromFlow': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
 	'forms.getForms': z.looseObject({
-		forms: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
-		),
+		forms: z
+			.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
+			)
+			.nullish(),
 		offset: z.union([z.string(), z.number()]).nullish(),
 		limit: z.union([z.string(), z.number()]).nullish(),
 		total: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'forms.getForm': z.looseObject({
-		id: z.string(),
-		name: z.string(),
-		elements: z.array(z.looseObject({})),
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
+		elements: z.array(z.looseObject({})).nullish(),
 		createdAt: z.string().nullish(),
 		updatedAt: z.string().nullish(),
 		actionAfterSubmission: z
 			.looseObject({ type: z.string().nullish(), value: z.string().nullish() })
 			.nullish(),
-		resubmitEnabled: z.boolean(),
-		formType: z.string(),
-		formStatus: z.string(),
+		resubmitEnabled: z.boolean().nullish(),
+		formType: z.string().nullish(),
+		formStatus: z.string().nullish(),
 	}),
 	'forms.incrementViewCount': z.looseObject({ status: z.string() }),
 	'forms.submitFormData': z.looseObject({ status: z.string() }),
 	'voice.getCalls': z.looseObject({
-		results: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		results: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 		paging: z
 			.looseObject({
 				page: z.union([z.string(), z.number()]).nullish(),
@@ -14846,8 +16253,8 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.createCall': z.looseObject({
-		id: z.string().nullish(),
-		endpoint: z.looseObject({ type: z.string().nullish() }),
+		id: z.union([z.string(), z.number()]).nullish(),
+		endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 		direction: z.string().nullish(),
@@ -14861,7 +16268,7 @@ export const infobipEndpointOutputSchemas = {
 		startTime: z.string().nullish(),
 		answerTime: z.string().nullish(),
 		endTime: z.string().nullish(),
-		parentCallId: z.string().nullish(),
+		parentCallId: z.union([z.string(), z.number()]).nullish(),
 		machineDetection: z
 			.looseObject({
 				detectionResult: z.string().nullish(),
@@ -14870,21 +16277,21 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 		ringDuration: z.union([z.string(), z.number()]).nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
-		conferenceId: z.string().nullish(),
+		conferenceId: z.union([z.string(), z.number()]).nullish(),
 		customData: z.record(z.string(), z.json()).nullish(),
-		dialogId: z.string().nullish(),
-		externalId: z.string().nullish(),
+		dialogId: z.union([z.string(), z.number()]).nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'voice.getCall': z.looseObject({
-		id: z.string().nullish(),
-		endpoint: z.looseObject({ type: z.string().nullish() }),
+		id: z.union([z.string(), z.number()]).nullish(),
+		endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 		direction: z.string().nullish(),
@@ -14898,7 +16305,7 @@ export const infobipEndpointOutputSchemas = {
 		startTime: z.string().nullish(),
 		answerTime: z.string().nullish(),
 		endTime: z.string().nullish(),
-		parentCallId: z.string().nullish(),
+		parentCallId: z.union([z.string(), z.number()]).nullish(),
 		machineDetection: z
 			.looseObject({
 				detectionResult: z.string().nullish(),
@@ -14907,17 +16314,17 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 		ringDuration: z.union([z.string(), z.number()]).nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
-		conferenceId: z.string().nullish(),
+		conferenceId: z.union([z.string(), z.number()]).nullish(),
 		customData: z.record(z.string(), z.json()).nullish(),
-		dialogId: z.string().nullish(),
-		externalId: z.string().nullish(),
+		dialogId: z.union([z.string(), z.number()]).nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'voice.getCallsHistory': z.looseObject({
 		results: z.array(z.looseObject({})).nullish(),
@@ -14931,8 +16338,8 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.getCallHistory': z.looseObject({
-		callId: z.string().nullish(),
-		endpoint: z.looseObject({ type: z.string().nullish() }),
+		callId: z.union([z.string(), z.number()]).nullish(),
+		endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 		direction: z.string().nullish(),
@@ -14940,7 +16347,7 @@ export const infobipEndpointOutputSchemas = {
 		startTime: z.string().nullish(),
 		answerTime: z.string().nullish(),
 		endTime: z.string().nullish(),
-		parentCallId: z.string().nullish(),
+		parentCallId: z.union([z.string(), z.number()]).nullish(),
 		machineDetection: z
 			.looseObject({
 				detectionResult: z.string().nullish(),
@@ -14949,14 +16356,14 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 		ringDuration: z.union([z.string(), z.number()]).nullish(),
-		callsConfigurationIds: z.array(z.string()).nullish(),
+		callsConfigurationIds: z.array(z.union([z.string(), z.number()])).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
-		conferenceIds: z.array(z.string()).nullish(),
+		conferenceIds: z.array(z.union([z.string(), z.number()])).nullish(),
 		duration: z.union([z.string(), z.number()]).nullish(),
 		hasCameraVideo: z.boolean().nullish(),
 		hasScreenshareVideo: z.boolean().nullish(),
@@ -14968,24 +16375,24 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 		customData: z.record(z.string(), z.json()).nullish(),
-		dialogId: z.string().nullish(),
+		dialogId: z.union([z.string(), z.number()]).nullish(),
 		sender: z.string().nullish(),
 		hangupSource: z.string().nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'voice.connectWithNewCall': z.looseObject({
 		conference: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				participants: z.array(z.record(z.string(), z.json())).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
 			})
 			.nullish(),
 		call: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -14995,15 +16402,15 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -15011,8 +16418,8 @@ export const infobipEndpointOutputSchemas = {
 	'voice.preAnswerCall': z.looseObject({ status: z.string().nullish() }),
 	'voice.answerCall': z.looseObject({ status: z.string().nullish() }),
 	'voice.hangupCall': z.looseObject({
-		id: z.string().nullish(),
-		endpoint: z.looseObject({ type: z.string().nullish() }),
+		id: z.union([z.string(), z.number()]).nullish(),
+		endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 		direction: z.string().nullish(),
@@ -15026,7 +16433,7 @@ export const infobipEndpointOutputSchemas = {
 		startTime: z.string().nullish(),
 		answerTime: z.string().nullish(),
 		endTime: z.string().nullish(),
-		parentCallId: z.string().nullish(),
+		parentCallId: z.union([z.string(), z.number()]).nullish(),
 		machineDetection: z
 			.looseObject({
 				detectionResult: z.string().nullish(),
@@ -15035,17 +16442,17 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 		ringDuration: z.union([z.string(), z.number()]).nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
-		conferenceId: z.string().nullish(),
+		conferenceId: z.union([z.string(), z.number()]).nullish(),
 		customData: z.record(z.string(), z.json()).nullish(),
-		dialogId: z.string().nullish(),
-		externalId: z.string().nullish(),
+		dialogId: z.union([z.string(), z.number()]).nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'voice.startMediaStream': z.looseObject({ status: z.string().nullish() }),
 	'voice.stopMediaStream': z.looseObject({ status: z.string().nullish() }),
@@ -15063,7 +16470,10 @@ export const infobipEndpointOutputSchemas = {
 	'voice.getConferences': z.looseObject({
 		results: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		paging: z
@@ -15076,26 +16486,26 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.createConference': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		participants: z.array(z.looseObject({})).nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'voice.getConference': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		participants: z.array(z.looseObject({})).nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -15112,12 +16522,12 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.getConferenceHistory': z.looseObject({
-		conferenceId: z.string().nullish(),
+		conferenceId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		startTime: z.string().nullish(),
@@ -15141,16 +16551,16 @@ export const infobipEndpointOutputSchemas = {
 	'voice.addNewConferenceCall': z.looseObject({
 		conference: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				participants: z.array(z.record(z.string(), z.json())).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
 			})
 			.nullish(),
 		call: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -15160,41 +16570,41 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'voice.addExistingConferenceCall': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		participants: z.array(z.looseObject({})).nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'voice.removeConferenceCall': z.looseObject({ status: z.string().nullish() }),
 	'voice.updateConferenceCall': z.looseObject({ status: z.string().nullish() }),
 	'voice.hangupConference': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		participants: z.array(z.looseObject({})).nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -15210,18 +16620,21 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.getConferenceRecordings': z.looseObject({
-		conferenceId: z.string().nullish(),
+		conferenceId: z.union([z.string(), z.number()]).nullish(),
 		conferenceName: z.string().nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		composedFiles: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		callRecordings: z
@@ -15231,18 +16644,21 @@ export const infobipEndpointOutputSchemas = {
 		endTime: z.string().nullish(),
 	}),
 	'voice.deleteConferenceRecordings': z.looseObject({
-		conferenceId: z.string().nullish(),
+		conferenceId: z.union([z.string(), z.number()]).nullish(),
 		conferenceName: z.string().nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		composedFiles: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		callRecordings: z
@@ -15255,7 +16671,7 @@ export const infobipEndpointOutputSchemas = {
 		status: z.string().nullish(),
 	}),
 	'voice.sendVoiceMessagesWithAnIvrScenario': z.looseObject({
-		bulkId: z.string().nullish(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 		messages: z
 			.array(
 				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
@@ -15263,7 +16679,7 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.sendClickToCallMessage': z.looseObject({
-		bulkId: z.string().nullish(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 		messages: z
 			.array(
 				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
@@ -15298,8 +16714,10 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'voice.registerPhoneNumbers': z.union([z.null(), z.looseObject({})]),
-	'voice.deletePhoneNumbers': z.union([z.null(), z.looseObject({})]),
+	'voice.registerPhoneNumbers': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
+	'voice.deletePhoneNumbers': z.union([z.null(), z.looseObject({})]).nullable(),
 	'voice.getPhoneNumbers': z.looseObject({
 		results: z.array(z.looseObject({ status: z.string().nullish() })).nullish(),
 		paging: z
@@ -15312,10 +16730,12 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.sendRinglessVoicemail': z.looseObject({
-		bulkId: z.string(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'voice.getRinglessVoicemailReports': z.looseObject({
 		results: z
@@ -15327,7 +16747,10 @@ export const infobipEndpointOutputSchemas = {
 	'voice.getCallsConfigurations': z.looseObject({
 		results: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 		paging: z
@@ -15340,35 +16763,37 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.createCallsConfiguration': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 	}),
 	'voice.getCallsConfiguration': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 	}),
 	'voice.updateCallsConfiguration': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 	}),
 	'voice.deleteCallsConfiguration': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 	}),
 	'voice.connectCalls': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		participants: z.array(z.looseObject({})).nullish(),
-		callsConfigurationId: z.string().nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'voice.getDialogs': z.looseObject({
-		results: z.array(z.looseObject({ id: z.string().nullish() })).nullish(),
+		results: z
+			.array(z.looseObject({ id: z.union([z.string(), z.number()]).nullish() }))
+			.nullish(),
 		paging: z
 			.looseObject({
 				page: z.union([z.string(), z.number()]).nullish(),
@@ -15379,12 +16804,12 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.createDialog': z.looseObject({
-		id: z.string().nullish(),
-		callsConfigurationId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		state: z.string().nullish(),
@@ -15393,7 +16818,7 @@ export const infobipEndpointOutputSchemas = {
 		endTime: z.string().nullish(),
 		parentCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -15403,20 +16828,20 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		childCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -15426,25 +16851,25 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'voice.createDialogWithExistingCalls': z.looseObject({
-		id: z.string().nullish(),
-		callsConfigurationId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		state: z.string().nullish(),
@@ -15453,7 +16878,7 @@ export const infobipEndpointOutputSchemas = {
 		endTime: z.string().nullish(),
 		parentCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -15463,20 +16888,20 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		childCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -15486,25 +16911,25 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'voice.getDialog': z.looseObject({
-		id: z.string().nullish(),
-		callsConfigurationId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		state: z.string().nullish(),
@@ -15513,7 +16938,7 @@ export const infobipEndpointOutputSchemas = {
 		endTime: z.string().nullish(),
 		parentCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -15523,20 +16948,20 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		childCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -15546,15 +16971,15 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -15570,20 +16995,20 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.getDialogHistory': z.looseObject({
-		dialogId: z.string().nullish(),
-		callsConfigurationId: z.string().nullish(),
+		dialogId: z.union([z.string(), z.number()]).nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		state: z.string().nullish(),
 		startTime: z.string().nullish(),
 		establishTime: z.string().nullish(),
 		endTime: z.string().nullish(),
-		parentCallId: z.string().nullish(),
-		childCallId: z.string().nullish(),
+		parentCallId: z.union([z.string(), z.number()]).nullish(),
+		childCallId: z.union([z.string(), z.number()]).nullish(),
 		duration: z.union([z.string(), z.number()]).nullish(),
 		recording: z
 			.looseObject({
@@ -15601,12 +17026,12 @@ export const infobipEndpointOutputSchemas = {
 		hangupSource: z.string().nullish(),
 	}),
 	'voice.hangupDialog': z.looseObject({
-		id: z.string().nullish(),
-		callsConfigurationId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		state: z.string().nullish(),
@@ -15615,7 +17040,7 @@ export const infobipEndpointOutputSchemas = {
 		endTime: z.string().nullish(),
 		parentCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -15625,20 +17050,20 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		childCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -15648,15 +17073,15 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
@@ -15664,44 +17089,46 @@ export const infobipEndpointOutputSchemas = {
 		numbers: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
 		numberCount: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'numbers.purchaseNumber': z.looseObject({
-		numberKey: z.string().nullish(),
-		number: z.string().nullish(),
-		country: z.string().nullish(),
-		countryName: z.string().nullish(),
-		type: z.string().nullish(),
-		capabilities: z.array(z.string()).nullish(),
-		shared: z.boolean().nullish(),
-		price: z
-			.looseObject({
-				pricePerMonth: z.union([z.string(), z.number()]).nullish(),
-				setupPrice: z.union([z.string(), z.number()]).nullish(),
-				initialMonthPrice: z.union([z.string(), z.number()]).nullish(),
-				currency: z.string().nullish(),
-			})
-			.nullish(),
-		network: z.string().nullish(),
-		keywords: z.array(z.string()).nullish(),
-		voiceSetup: z
-			.looseObject({
-				applicationId: z.string().nullish(),
-				entityId: z.string().nullish(),
-				action: z.looseObject({ type: z.string().nullish() }).nullish(),
-				channel: z.string().nullish(),
-			})
-			.nullish(),
-		reservationStatus: z.string().nullish(),
-		additionalSetupRequired: z.boolean().nullish(),
-		editPermissions: z
-			.looseObject({
-				canEditNumber: z.boolean().nullish(),
-				canEditConfiguration: z.boolean().nullish(),
-			})
-			.nullish(),
-		note: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-	}),
+	'numbers.purchaseNumber': z
+		.looseObject({
+			numberKey: z.string().nullish(),
+			number: z.string().nullish(),
+			country: z.string().nullish(),
+			countryName: z.string().nullish(),
+			type: z.string().nullish(),
+			capabilities: z.array(z.string()).nullish(),
+			shared: z.boolean().nullish(),
+			price: z
+				.looseObject({
+					pricePerMonth: z.union([z.string(), z.number()]).nullish(),
+					setupPrice: z.union([z.string(), z.number()]).nullish(),
+					initialMonthPrice: z.union([z.string(), z.number()]).nullish(),
+					currency: z.string().nullish(),
+				})
+				.nullish(),
+			network: z.string().nullish(),
+			keywords: z.array(z.string()).nullish(),
+			voiceSetup: z
+				.looseObject({
+					applicationId: z.union([z.string(), z.number()]).nullish(),
+					entityId: z.union([z.string(), z.number()]).nullish(),
+					action: z.looseObject({ type: z.string().nullish() }).nullish(),
+					channel: z.string().nullish(),
+				})
+				.nullish(),
+			reservationStatus: z.string().nullish(),
+			additionalSetupRequired: z.boolean().nullish(),
+			editPermissions: z
+				.looseObject({
+					canEditNumber: z.boolean().nullish(),
+					canEditConfiguration: z.boolean().nullish(),
+				})
+				.nullish(),
+			note: z.string().nullish(),
+			applicationId: z.union([z.string(), z.number()]).nullish(),
+			entityId: z.union([z.string(), z.number()]).nullish(),
+		})
+		.nullable(),
 	'numbers.getCampaignNumbers': z.looseObject({
 		numberPreviews: z.array(z.looseObject({})).nullish(),
 	}),
@@ -15729,8 +17156,8 @@ export const infobipEndpointOutputSchemas = {
 		keywords: z.array(z.string()).nullish(),
 		voiceSetup: z
 			.looseObject({
-				applicationId: z.string().nullish(),
-				entityId: z.string().nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
 				action: z.looseObject({ type: z.string().nullish() }).nullish(),
 				channel: z.string().nullish(),
 			})
@@ -15744,8 +17171,8 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 		note: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'numbers.updateOwnedNumber': z.looseObject({
 		numberKey: z.string().nullish(),
@@ -15767,8 +17194,8 @@ export const infobipEndpointOutputSchemas = {
 		keywords: z.array(z.string()).nullish(),
 		voiceSetup: z
 			.looseObject({
-				applicationId: z.string().nullish(),
-				entityId: z.string().nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
 				action: z.looseObject({ type: z.string().nullish() }).nullish(),
 				channel: z.string().nullish(),
 			})
@@ -15782,38 +17209,46 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 		note: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'numbers.cancelNumber': z.null(),
+	'numbers.cancelNumber': z.null().nullable(),
 	'numbers.getVoiceSetupOnNumber': z.looseObject({
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		action: z.looseObject({
-			type: z.string().nullish(),
-			description: z.string().nullish(),
-		}),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
+		action: z
+			.looseObject({
+				type: z.string().nullish(),
+				description: z.string().nullish(),
+			})
+			.nullish(),
 		channel: z.string().nullish(),
 	}),
 	'numbers.updateVoiceSetupOnNumber': z.looseObject({
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		action: z.looseObject({
-			type: z.string().nullish(),
-			description: z.string().nullish(),
-		}),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
+		action: z
+			.looseObject({
+				type: z.string().nullish(),
+				description: z.string().nullish(),
+			})
+			.nullish(),
 		channel: z.string().nullish(),
 	}),
-	'numbers.createVoiceSetupOnNumber': z.looseObject({
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		action: z.looseObject({
-			type: z.string().nullish(),
-			description: z.string().nullish(),
-		}),
-		channel: z.string().nullish(),
-	}),
-	'numbers.deleteVoiceSetupOnNumber': z.null(),
+	'numbers.createVoiceSetupOnNumber': z
+		.looseObject({
+			applicationId: z.union([z.string(), z.number()]).nullish(),
+			entityId: z.union([z.string(), z.number()]).nullish(),
+			action: z
+				.looseObject({
+					type: z.string().nullish(),
+					description: z.string().nullish(),
+				})
+				.nullish(),
+			channel: z.string().nullish(),
+		})
+		.nullable(),
+	'numbers.deleteVoiceSetupOnNumber': z.null().nullable(),
 	'numbers.getCnam': z.looseObject({
 		storage: z
 			.looseObject({
@@ -15870,60 +17305,68 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'numbers.getEmergencyService': z.looseObject({
-		enabled: z.boolean(),
-		address: z.looseObject({
-			name: z.string().nullish(),
-			streetName: z.string().nullish(),
-			streetNumber: z.string().nullish(),
-			city: z.string().nullish(),
-			countryCode: z.string().nullish(),
-			stateCode: z.string().nullish(),
-			zipCode: z.string().nullish(),
-			direction: z.string().nullish(),
-			suite: z.string().nullish(),
-		}),
+		enabled: z.boolean().nullish(),
+		address: z
+			.looseObject({
+				name: z.string().nullish(),
+				streetName: z.string().nullish(),
+				streetNumber: z.string().nullish(),
+				city: z.string().nullish(),
+				countryCode: z.string().nullish(),
+				stateCode: z.string().nullish(),
+				zipCode: z.string().nullish(),
+				direction: z.string().nullish(),
+				suite: z.string().nullish(),
+			})
+			.nullish(),
 	}),
 	'numbers.updateEmergencyService': z.looseObject({
-		enabled: z.boolean(),
-		address: z.looseObject({
-			name: z.string().nullish(),
-			streetName: z.string().nullish(),
-			streetNumber: z.string().nullish(),
-			city: z.string().nullish(),
-			countryCode: z.string().nullish(),
-			stateCode: z.string().nullish(),
-			zipCode: z.string().nullish(),
-			direction: z.string().nullish(),
-			suite: z.string().nullish(),
-		}),
+		enabled: z.boolean().nullish(),
+		address: z
+			.looseObject({
+				name: z.string().nullish(),
+				streetName: z.string().nullish(),
+				streetNumber: z.string().nullish(),
+				city: z.string().nullish(),
+				countryCode: z.string().nullish(),
+				stateCode: z.string().nullish(),
+				zipCode: z.string().nullish(),
+				direction: z.string().nullish(),
+				suite: z.string().nullish(),
+			})
+			.nullish(),
 	}),
 	'numbers.createEmergencyService': z.looseObject({
-		enabled: z.boolean(),
-		address: z.looseObject({
-			name: z.string().nullish(),
-			streetName: z.string().nullish(),
-			streetNumber: z.string().nullish(),
-			city: z.string().nullish(),
-			countryCode: z.string().nullish(),
-			stateCode: z.string().nullish(),
-			zipCode: z.string().nullish(),
-			direction: z.string().nullish(),
-			suite: z.string().nullish(),
-		}),
+		enabled: z.boolean().nullish(),
+		address: z
+			.looseObject({
+				name: z.string().nullish(),
+				streetName: z.string().nullish(),
+				streetNumber: z.string().nullish(),
+				city: z.string().nullish(),
+				countryCode: z.string().nullish(),
+				stateCode: z.string().nullish(),
+				zipCode: z.string().nullish(),
+				direction: z.string().nullish(),
+				suite: z.string().nullish(),
+			})
+			.nullish(),
 	}),
 	'numbers.deleteEmergencyService': z.looseObject({
-		enabled: z.boolean(),
-		address: z.looseObject({
-			name: z.string().nullish(),
-			streetName: z.string().nullish(),
-			streetNumber: z.string().nullish(),
-			city: z.string().nullish(),
-			countryCode: z.string().nullish(),
-			stateCode: z.string().nullish(),
-			zipCode: z.string().nullish(),
-			direction: z.string().nullish(),
-			suite: z.string().nullish(),
-		}),
+		enabled: z.boolean().nullish(),
+		address: z
+			.looseObject({
+				name: z.string().nullish(),
+				streetName: z.string().nullish(),
+				streetNumber: z.string().nullish(),
+				city: z.string().nullish(),
+				countryCode: z.string().nullish(),
+				stateCode: z.string().nullish(),
+				zipCode: z.string().nullish(),
+				direction: z.string().nullish(),
+				suite: z.string().nullish(),
+			})
+			.nullish(),
 	}),
 	'numbers.getEmergencyServiceStatus': z.looseObject({
 		emergencyService: z
@@ -15937,7 +17380,7 @@ export const infobipEndpointOutputSchemas = {
 		results: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 				}),
@@ -15953,40 +17396,40 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'numbers.createBrand': z.looseObject({
-		id: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
 		stage: z.string().nullish(),
-		website: z.string(),
+		website: z.string().nullish(),
 		createdDate: z.string().nullish(),
 		lastModifiedDate: z.string().nullish(),
-		type: z.string(),
+		type: z.string().nullish(),
 	}),
 	'numbers.getBrand': z.looseObject({
-		id: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
 		stage: z.string().nullish(),
-		website: z.string(),
+		website: z.string().nullish(),
 		createdDate: z.string().nullish(),
 		lastModifiedDate: z.string().nullish(),
-		type: z.string(),
+		type: z.string().nullish(),
 	}),
 	'numbers.updateBrand': z.looseObject({
-		id: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
 		stage: z.string().nullish(),
-		website: z.string(),
+		website: z.string().nullish(),
 		createdDate: z.string().nullish(),
 		lastModifiedDate: z.string().nullish(),
-		type: z.string(),
+		type: z.string().nullish(),
 	}),
-	'numbers.deleteBrand': z.null(),
-	'numbers.registerBrand': z.union([z.null(), z.looseObject({})]),
+	'numbers.deleteBrand': z.null().nullable(),
+	'numbers.registerBrand': z.union([z.null(), z.looseObject({})]).nullable(),
 	'numbers.getBrandRegistrarStatuses': z.array(
 		z.looseObject({
 			registrar: z.string().nullish(),
@@ -15996,9 +17439,9 @@ export const infobipEndpointOutputSchemas = {
 			rejectionReason: z.string().nullish(),
 		}),
 	),
-	'numbers.brandAuthVerification': z.null(),
+	'numbers.brandAuthVerification': z.null().nullable(),
 	'numbers.submitBrandAppeal': z.looseObject({
-		appealId: z.string().nullish(),
+		appealId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'numbers.getBrandAppeals': z.looseObject({
 		appeals: z.array(z.looseObject({ status: z.string().nullish() })).nullish(),
@@ -16022,46 +17465,46 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'numbers.vetBrand': z.looseObject({
-		vetId: z.string().nullish(),
-		brandId: z.string().nullish(),
+		vetId: z.union([z.string(), z.number()]).nullish(),
+		brandId: z.union([z.string(), z.number()]).nullish(),
 		score: z.union([z.string(), z.number()]).nullish(),
 		vettedDate: z.string().nullish(),
 		enhancedVettedDate: z.string().nullish(),
 		status: z.string().nullish(),
-		type: z.string(),
+		type: z.string().nullish(),
 		imported: z.boolean().nullish(),
 		importedVetProvider: z.string().nullish(),
 	}),
 	'numbers.getBrandVet': z.looseObject({
-		vetId: z.string().nullish(),
-		brandId: z.string().nullish(),
+		vetId: z.union([z.string(), z.number()]).nullish(),
+		brandId: z.union([z.string(), z.number()]).nullish(),
 		score: z.union([z.string(), z.number()]).nullish(),
 		vettedDate: z.string().nullish(),
 		enhancedVettedDate: z.string().nullish(),
 		status: z.string().nullish(),
-		type: z.string(),
+		type: z.string().nullish(),
 		imported: z.boolean().nullish(),
 		importedVetProvider: z.string().nullish(),
 	}),
 	'numbers.updateBrandVet': z.looseObject({
-		vetId: z.string().nullish(),
-		brandId: z.string().nullish(),
+		vetId: z.union([z.string(), z.number()]).nullish(),
+		brandId: z.union([z.string(), z.number()]).nullish(),
 		score: z.union([z.string(), z.number()]).nullish(),
 		vettedDate: z.string().nullish(),
 		enhancedVettedDate: z.string().nullish(),
 		status: z.string().nullish(),
-		type: z.string(),
+		type: z.string().nullish(),
 		imported: z.boolean().nullish(),
 		importedVetProvider: z.string().nullish(),
 	}),
 	'numbers.importExistingBrandVet': z.looseObject({
-		vetId: z.string().nullish(),
-		brandId: z.string().nullish(),
+		vetId: z.union([z.string(), z.number()]).nullish(),
+		brandId: z.union([z.string(), z.number()]).nullish(),
 		score: z.union([z.string(), z.number()]).nullish(),
 		vettedDate: z.string().nullish(),
 		enhancedVettedDate: z.string().nullish(),
 		status: z.string().nullish(),
-		type: z.string(),
+		type: z.string().nullish(),
 		imported: z.boolean().nullish(),
 		importedVetProvider: z.string().nullish(),
 	}),
@@ -16069,7 +17512,7 @@ export const infobipEndpointOutputSchemas = {
 		results: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					type: z.string().nullish(),
 				}),
@@ -16085,17 +17528,17 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'numbers.createCampaign': z.looseObject({
-		id: z.string().nullish(),
-		referenceId: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		referenceId: z.union([z.string(), z.number()]).nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
 		createdDate: z.string().nullish(),
 		lastModifiedDate: z.string().nullish(),
 		stage: z.string().nullish(),
 		priority: z
 			.looseObject({
-				priorityId: z.string().nullish(),
+				priorityId: z.union([z.string(), z.number()]).nullish(),
 				submittedDate: z.string().nullish(),
 			})
 			.nullish(),
@@ -16109,17 +17552,17 @@ export const infobipEndpointOutputSchemas = {
 		type: z.string().nullish(),
 	}),
 	'numbers.createTollFreeCampaign': z.looseObject({
-		id: z.string().nullish(),
-		referenceId: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		referenceId: z.union([z.string(), z.number()]).nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
 		createdDate: z.string().nullish(),
 		lastModifiedDate: z.string().nullish(),
 		stage: z.string().nullish(),
 		priority: z
 			.looseObject({
-				priorityId: z.string().nullish(),
+				priorityId: z.union([z.string(), z.number()]).nullish(),
 				submittedDate: z.string().nullish(),
 			})
 			.nullish(),
@@ -16133,20 +17576,22 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 		privacyPolicyUrl: z.string().nullish(),
 		termsAndConditionsUrl: z.string().nullish(),
-		messageVolume: z.string(),
+		messageVolume: z.string().nullish(),
 		numbers: z.array(z.string()).nullish(),
 		numberKeys: z.array(z.string()).nullish(),
 		numberPreviews: z.array(z.looseObject({})).nullish(),
-		useCase: z.string(),
-		programSummary: z.string(),
-		exampleMessage: z.string(),
-		optIns: z.looseObject({
-			keyword: z.looseObject({}).nullish(),
-			web: z.looseObject({}).nullish(),
-			verbal: z.looseObject({}).nullish(),
-			interactiveVoiceResponse: z.looseObject({}).nullish(),
-		}),
-		optInImageURLs: z.array(z.string()),
+		useCase: z.string().nullish(),
+		programSummary: z.string().nullish(),
+		exampleMessage: z.string().nullish(),
+		optIns: z
+			.looseObject({
+				keyword: z.looseObject({}).nullish(),
+				web: z.looseObject({}).nullish(),
+				verbal: z.looseObject({}).nullish(),
+				interactiveVoiceResponse: z.looseObject({}).nullish(),
+			})
+			.nullish(),
+		optInImageURLs: z.array(z.string()).nullish(),
 		additionalInformation: z.string().nullish(),
 		countryCode: z.string().nullish(),
 		address: z
@@ -16157,34 +17602,34 @@ export const infobipEndpointOutputSchemas = {
 				zipCode: z.string().nullish(),
 			})
 			.nullish(),
-		supportPhone: z.string(),
-		supportEmail: z.string(),
-		businessContactFirstName: z.string(),
-		businessContactLastName: z.string(),
-		legalName: z.string(),
+		supportPhone: z.string().nullish(),
+		supportEmail: z.string().nullish(),
+		businessContactFirstName: z.string().nullish(),
+		businessContactLastName: z.string().nullish(),
+		legalName: z.string().nullish(),
 		businessDBA: z.string().nullish(),
 		businessName: z.string().nullish(),
-		businessWebsite: z.string(),
+		businessWebsite: z.string().nullish(),
 		customerCareEmail: z.string().nullish(),
-		taxId: z.string().nullish(),
+		taxId: z.union([z.string(), z.number()]).nullish(),
 		taxIdIssuingCountry: z.string().nullish(),
-		legalEntityType: z.string(),
+		legalEntityType: z.string().nullish(),
 		businessRegistrationType: z.string().nullish(),
 		campaignVerifyToken: z.string().nullish(),
-		priorityId: z.string().nullish(),
+		priorityId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'numbers.getCampaign': z.looseObject({
-		id: z.string().nullish(),
-		referenceId: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		referenceId: z.union([z.string(), z.number()]).nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
 		createdDate: z.string().nullish(),
 		lastModifiedDate: z.string().nullish(),
 		stage: z.string().nullish(),
 		priority: z
 			.looseObject({
-				priorityId: z.string().nullish(),
+				priorityId: z.union([z.string(), z.number()]).nullish(),
 				submittedDate: z.string().nullish(),
 			})
 			.nullish(),
@@ -16198,17 +17643,17 @@ export const infobipEndpointOutputSchemas = {
 		type: z.string().nullish(),
 	}),
 	'numbers.updateCampaign': z.looseObject({
-		id: z.string().nullish(),
-		referenceId: z.string().nullish(),
-		applicationId: z.string().nullish(),
-		entityId: z.string().nullish(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		referenceId: z.union([z.string(), z.number()]).nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		entityId: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
 		createdDate: z.string().nullish(),
 		lastModifiedDate: z.string().nullish(),
 		stage: z.string().nullish(),
 		priority: z
 			.looseObject({
-				priorityId: z.string().nullish(),
+				priorityId: z.union([z.string(), z.number()]).nullish(),
 				submittedDate: z.string().nullish(),
 			})
 			.nullish(),
@@ -16221,8 +17666,8 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 		type: z.string().nullish(),
 	}),
-	'numbers.deleteCampaign': z.null(),
-	'numbers.registerCampaign': z.union([z.null(), z.looseObject({})]),
+	'numbers.deleteCampaign': z.null().nullable(),
+	'numbers.registerCampaign': z.union([z.null(), z.looseObject({})]).nullable(),
 	'numbers.getCampaignNetworkStatuses': z.array(
 		z.looseObject({
 			network: z.string().nullish(),
@@ -16244,21 +17689,21 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'subscriptions.createSubscription': z.looseObject({
-		subscriptionId: z.string().nullish(),
+		subscriptionId: z.union([z.string(), z.number()]).nullish(),
 		profile: z
 			.looseObject({
-				profileId: z.string().nullish(),
+				profileId: z.union([z.string(), z.number()]).nullish(),
 				security: z.looseObject({}).nullish(),
 			})
 			.nullish(),
 	}),
 	'subscriptions.getSubscription': z.looseObject({
-		subscriptionId: z.string().nullish(),
+		subscriptionId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
-		subscriptionGroupId: z.string().nullish(),
+		subscriptionGroupId: z.union([z.string(), z.number()]).nullish(),
 		profile: z
 			.looseObject({
-				profileId: z.string().nullish(),
+				profileId: z.union([z.string(), z.number()]).nullish(),
 				security: z.looseObject({}).nullish(),
 			})
 			.nullish(),
@@ -16269,19 +17714,19 @@ export const infobipEndpointOutputSchemas = {
 		keywords: z.array(z.string()).nullish(),
 	}),
 	'subscriptions.updateSubscription': z.looseObject({
-		subscriptionId: z.string().nullish(),
+		subscriptionId: z.union([z.string(), z.number()]).nullish(),
 		profile: z
 			.looseObject({
-				profileId: z.string().nullish(),
+				profileId: z.union([z.string(), z.number()]).nullish(),
 				security: z.looseObject({}).nullish(),
 			})
 			.nullish(),
 	}),
 	'subscriptions.deleteSubscription': z.looseObject({
-		subscriptionId: z.string().nullish(),
+		subscriptionId: z.union([z.string(), z.number()]).nullish(),
 		profile: z
 			.looseObject({
-				profileId: z.string().nullish(),
+				profileId: z.union([z.string(), z.number()]).nullish(),
 				security: z.looseObject({}).nullish(),
 			})
 			.nullish(),
@@ -16298,19 +17743,23 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'subscriptions.createProfile': z.looseObject({
-		profileId: z.string().nullish(),
-		security: z.looseObject({ authId: z.string().nullish() }).nullish(),
+		profileId: z.union([z.string(), z.number()]).nullish(),
+		security: z
+			.looseObject({ authId: z.union([z.string(), z.number()]).nullish() })
+			.nullish(),
 	}),
 	'subscriptions.getProfile': z.looseObject({
-		profileId: z.string().nullish(),
+		profileId: z.union([z.string(), z.number()]).nullish(),
 		webhook: z
 			.looseObject({
 				contentType: z.string().nullish(),
 				notifyUrl: z.string().nullish(),
 			})
 			.nullish(),
-		security: z.looseObject({ authId: z.string().nullish() }).nullish(),
-		clientCertificateId: z.string().nullish(),
+		security: z
+			.looseObject({ authId: z.union([z.string(), z.number()]).nullish() })
+			.nullish(),
+		clientCertificateId: z.union([z.string(), z.number()]).nullish(),
 		maxBucketSize: z.union([z.string(), z.number()]).nullish(),
 		windowSize: z.union([z.string(), z.number()]).nullish(),
 		connectTimeout: z.union([z.string(), z.number()]).nullish(),
@@ -16321,12 +17770,16 @@ export const infobipEndpointOutputSchemas = {
 		rateLimit: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'subscriptions.updateProfile': z.looseObject({
-		profileId: z.string().nullish(),
-		security: z.looseObject({ authId: z.string().nullish() }).nullish(),
+		profileId: z.union([z.string(), z.number()]).nullish(),
+		security: z
+			.looseObject({ authId: z.union([z.string(), z.number()]).nullish() })
+			.nullish(),
 	}),
 	'subscriptions.deleteProfile': z.looseObject({
-		profileId: z.string().nullish(),
-		security: z.looseObject({ authId: z.string().nullish() }).nullish(),
+		profileId: z.union([z.string(), z.number()]).nullish(),
+		security: z
+			.looseObject({ authId: z.union([z.string(), z.number()]).nullish() })
+			.nullish(),
 	}),
 	'subscriptions.getSecuritySettings': z.looseObject({
 		results: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
@@ -16340,17 +17793,17 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'subscriptions.createSecuritySettings': z.looseObject({
-		authId: z.string().nullish(),
+		authId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'subscriptions.getSecuritySetting': z.looseObject({
-		authId: z.string().nullish(),
+		authId: z.union([z.string(), z.number()]).nullish(),
 		type: z.string().nullish(),
 	}),
 	'subscriptions.updateSecuritySettings': z.looseObject({
-		authId: z.string().nullish(),
+		authId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'subscriptions.deleteSecuritySettings': z.looseObject({
-		authId: z.string().nullish(),
+		authId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'subscriptions.getCertificatesDetailsPage': z.looseObject({
 		results: z.array(z.looseObject({})).nullish(),
@@ -16364,11 +17817,11 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'subscriptions.uploadCertificate': z.looseObject({
-		certificateId: z.string().nullish(),
+		certificateId: z.union([z.string(), z.number()]).nullish(),
 		status: z.string().nullish(),
 	}),
 	'subscriptions.getCertificateDetails': z.looseObject({
-		certificateId: z.string().nullish(),
+		certificateId: z.union([z.string(), z.number()]).nullish(),
 		issuedBy: z.string().nullish(),
 		issuedTo: z.string().nullish(),
 		validFrom: z.union([z.string(), z.number()]).nullish(),
@@ -16413,26 +17866,28 @@ export const infobipEndpointOutputSchemas = {
 		previews: z.array(z.looseObject({})).nullish(),
 	}),
 	'sms.getScheduledMessages': z.looseObject({
-		bulkId: z.string().nullish(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 		sendAt: z.string().nullish(),
 	}),
 	'sms.rescheduleMessages': z.looseObject({
-		bulkId: z.string().nullish(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 		sendAt: z.string().nullish(),
 	}),
 	'sms.getScheduledMessagesStatus': z.looseObject({
-		bulkId: z.string().nullish(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 		status: z.string().nullish(),
 	}),
 	'sms.updateScheduledMessagesStatus': z.looseObject({
-		bulkId: z.string().nullish(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 		status: z.string().nullish(),
 	}),
 	'mms.sendMessages': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'mms.getInboundMessages': z.looseObject({
 		results: z
@@ -16466,7 +17921,7 @@ export const infobipEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'whatsapp.markMessageAsRead': z.null(),
+	'whatsapp.markMessageAsRead': z.null().nullable(),
 	'whatsapp.getUpiPayuPaymentStatus': z.looseObject({
 		callbackData: z.json().nullish(),
 		status: z.json().nullish(),
@@ -16483,7 +17938,7 @@ export const infobipEndpointOutputSchemas = {
 		templates: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					status: z.string().nullish(),
 				}),
@@ -16491,25 +17946,32 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'whatsapp.createTemplate': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		businessAccountId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		language: z.string().nullish(),
 		status: z.string().nullish(),
 		category: z.string().nullish(),
-		structure: z.looseObject({
-			header: z.looseObject({}).nullish(),
-			body: z
-				.looseObject({ text: z.string().nullish(), type: z.string().nullish() })
-				.nullish(),
-			footer: z.looseObject({ text: z.string().nullish() }).nullish(),
-			buttons: z.array(z.record(z.string(), z.json())).nullish(),
-			carousel: z.looseObject({}).nullish(),
-			limitedTimeOffer: z.looseObject({ text: z.string().nullish() }).nullish(),
-			callPermissionRequest: z.record(z.string(), z.json()).nullish(),
-			shorteningOptions: z.looseObject({}).nullish(),
-			type: z.string().nullish(),
-		}),
+		structure: z
+			.looseObject({
+				header: z.looseObject({}).nullish(),
+				body: z
+					.looseObject({
+						text: z.string().nullish(),
+						type: z.string().nullish(),
+					})
+					.nullish(),
+				footer: z.looseObject({ text: z.string().nullish() }).nullish(),
+				buttons: z.array(z.record(z.string(), z.json())).nullish(),
+				carousel: z.looseObject({}).nullish(),
+				limitedTimeOffer: z
+					.looseObject({ text: z.string().nullish() })
+					.nullish(),
+				callPermissionRequest: z.record(z.string(), z.json()).nullish(),
+				shorteningOptions: z.looseObject({}).nullish(),
+				type: z.string().nullish(),
+			})
+			.nullish(),
 		quality: z.string().nullish(),
 		validityPeriod: z
 			.looseObject({
@@ -16519,35 +17981,42 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		createdAt: z.string().nullish(),
 		lastUpdatedAt: z.string().nullish(),
 		libraryTemplateName: z.string().nullish(),
 	}),
-	'whatsapp.deleteTemplate': z.null(),
+	'whatsapp.deleteTemplate': z.null().nullable(),
 	'whatsapp.getTemplate': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		businessAccountId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		language: z.string().nullish(),
 		status: z.string().nullish(),
 		category: z.string().nullish(),
-		structure: z.looseObject({
-			header: z.looseObject({}).nullish(),
-			body: z
-				.looseObject({ text: z.string().nullish(), type: z.string().nullish() })
-				.nullish(),
-			footer: z.looseObject({ text: z.string().nullish() }).nullish(),
-			buttons: z.array(z.record(z.string(), z.json())).nullish(),
-			carousel: z.looseObject({}).nullish(),
-			limitedTimeOffer: z.looseObject({ text: z.string().nullish() }).nullish(),
-			callPermissionRequest: z.record(z.string(), z.json()).nullish(),
-			shorteningOptions: z.looseObject({}).nullish(),
-			type: z.string().nullish(),
-		}),
+		structure: z
+			.looseObject({
+				header: z.looseObject({}).nullish(),
+				body: z
+					.looseObject({
+						text: z.string().nullish(),
+						type: z.string().nullish(),
+					})
+					.nullish(),
+				footer: z.looseObject({ text: z.string().nullish() }).nullish(),
+				buttons: z.array(z.record(z.string(), z.json())).nullish(),
+				carousel: z.looseObject({}).nullish(),
+				limitedTimeOffer: z
+					.looseObject({ text: z.string().nullish() })
+					.nullish(),
+				callPermissionRequest: z.record(z.string(), z.json()).nullish(),
+				shorteningOptions: z.looseObject({}).nullish(),
+				type: z.string().nullish(),
+			})
+			.nullish(),
 		quality: z.string().nullish(),
 		validityPeriod: z
 			.looseObject({
@@ -16557,8 +18026,8 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		createdAt: z.string().nullish(),
@@ -16566,25 +18035,32 @@ export const infobipEndpointOutputSchemas = {
 		libraryTemplateName: z.string().nullish(),
 	}),
 	'whatsapp.editTemplate': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		businessAccountId: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		language: z.string().nullish(),
 		status: z.string().nullish(),
 		category: z.string().nullish(),
-		structure: z.looseObject({
-			header: z.looseObject({}).nullish(),
-			body: z
-				.looseObject({ text: z.string().nullish(), type: z.string().nullish() })
-				.nullish(),
-			footer: z.looseObject({ text: z.string().nullish() }).nullish(),
-			buttons: z.array(z.record(z.string(), z.json())).nullish(),
-			carousel: z.looseObject({}).nullish(),
-			limitedTimeOffer: z.looseObject({ text: z.string().nullish() }).nullish(),
-			callPermissionRequest: z.record(z.string(), z.json()).nullish(),
-			shorteningOptions: z.looseObject({}).nullish(),
-			type: z.string().nullish(),
-		}),
+		structure: z
+			.looseObject({
+				header: z.looseObject({}).nullish(),
+				body: z
+					.looseObject({
+						text: z.string().nullish(),
+						type: z.string().nullish(),
+					})
+					.nullish(),
+				footer: z.looseObject({ text: z.string().nullish() }).nullish(),
+				buttons: z.array(z.record(z.string(), z.json())).nullish(),
+				carousel: z.looseObject({}).nullish(),
+				limitedTimeOffer: z
+					.looseObject({ text: z.string().nullish() })
+					.nullish(),
+				callPermissionRequest: z.record(z.string(), z.json()).nullish(),
+				shorteningOptions: z.looseObject({}).nullish(),
+				type: z.string().nullish(),
+			})
+			.nullish(),
 		quality: z.string().nullish(),
 		validityPeriod: z
 			.looseObject({
@@ -16594,8 +18070,8 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		createdAt: z.string().nullish(),
@@ -16605,100 +18081,112 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.getAccountTemplates': z.looseObject({
 		results: z.array(
 			z.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				name: z.string().nullish(),
 				status: z.string().nullish(),
 			}),
 		),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			totalPages: z.union([z.string(), z.number()]).nullish(),
-			totalResults: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				totalPages: z.union([z.string(), z.number()]).nullish(),
+				totalResults: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'whatsapp.getFlows': z.looseObject({
-		flows: z.array(
-			z.looseObject({
-				id: z.string().nullish(),
-				name: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
+		flows: z
+			.array(
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'whatsapp.createFlow': z.looseObject({
-		id: z.string(),
-		name: z.string(),
-		businessAccountId: z.union([z.string(), z.number()]),
-		categories: z.array(z.string()),
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
+		businessAccountId: z.union([z.string(), z.number()]).nullish(),
+		categories: z.union([z.array(z.string()), z.string()]).nullish(),
 		status: z.string(),
 		initialScreens: z.array(z.string()).nullish(),
 	}),
-	'whatsapp.deleteFlow': z.null(),
-	'whatsapp.updateFlow': z.null(),
-	'whatsapp.publishFlow': z.null(),
-	'whatsapp.getFlowJson': z.looseObject({ externalDownloadUrl: z.string() }),
-	'whatsapp.addFlowJson': z.looseObject({
-		validationErrors: z.array(z.looseObject({ message: z.string().nullish() })),
+	'whatsapp.deleteFlow': z.null().nullable(),
+	'whatsapp.updateFlow': z.null().nullable(),
+	'whatsapp.publishFlow': z.null().nullable(),
+	'whatsapp.getFlowJson': z.looseObject({
+		externalDownloadUrl: z.string().nullish(),
 	}),
-	'whatsapp.deprecateFlow': z.null(),
+	'whatsapp.addFlowJson': z.looseObject({
+		validationErrors: z
+			.array(z.looseObject({ message: z.string().nullish() }))
+			.nullish(),
+	}),
+	'whatsapp.deprecateFlow': z.null().nullable(),
 	'whatsapp.getFlowPreview': z.looseObject({
-		previewUrl: z.string(),
-		expiresAt: z.string(),
+		previewUrl: z.string().nullish(),
+		expiresAt: z.string().nullish(),
 	}),
 	'whatsapp.generateFlow': z.looseObject({
-		originalPrompt: z.string(),
-		responseId: z.string(),
-		generatedFlow: z.record(z.string(), z.json()),
+		originalPrompt: z.string().nullish(),
+		responseId: z.union([z.string(), z.number()]).nullish(),
+		generatedFlow: z.record(z.string(), z.json()).nullish(),
 	}),
-	'whatsapp.deleteMedia': z.null(),
+	'whatsapp.deleteMedia': z.null().nullable(),
 	'whatsapp.getSendersQuality': z.looseObject({
 		results: z.array(z.looseObject({ status: z.string().nullish() })),
 	}),
 	'whatsapp.getSenderBusinessInfo': z.looseObject({
-		about: z.string(),
-		address: z.string(),
-		description: z.string(),
-		email: z.string(),
-		vertical: z.string(),
-		websites: z.array(z.string()),
-		displayName: z.string(),
+		about: z.string().nullish(),
+		address: z.string().nullish(),
+		description: z.string().nullish(),
+		email: z.string().nullish(),
+		vertical: z.string().nullish(),
+		websites: z.union([z.array(z.string()), z.string()]).nullish(),
+		displayName: z.string().nullish(),
 	}),
-	'whatsapp.updateSenderBusinessInfo': z.null(),
+	'whatsapp.updateSenderBusinessInfo': z.null().nullable(),
 	'whatsapp.getCallingPermission': z.looseObject({
 		status: z.string(),
-		actions: z.array(z.looseObject({ name: z.string().nullish() })),
+		actions: z.array(z.looseObject({ name: z.string().nullish() })).nullish(),
 		expirationTime: z.string().nullish(),
 	}),
-	'whatsapp.enableVoice': z.null(),
-	'whatsapp.disableVoice': z.null(),
+	'whatsapp.enableVoice': z.null().nullable(),
+	'whatsapp.disableVoice': z.null().nullable(),
 	'whatsapp.getCallingStatus': z.looseObject({
-		callingAllowed: z.boolean(),
-		callingSettings: z.looseObject({
-			status: z.string().nullish(),
-			callIconVisibility: z.string().nullish(),
-			callbackPermissionStatus: z.string().nullish(),
-		}),
+		callingAllowed: z.boolean().nullish(),
+		callingSettings: z
+			.looseObject({
+				status: z.string().nullish(),
+				callIconVisibility: z.string().nullish(),
+				callbackPermissionStatus: z.string().nullish(),
+			})
+			.nullish(),
 	}),
 	'whatsapp.getSenderPublicKey': z.looseObject({
-		publicKey: z.string(),
-		publicKeySignatureStatus: z.string(),
+		publicKey: z.string().nullish(),
+		publicKeySignatureStatus: z.string().nullish(),
 	}),
 	'whatsapp.addSender': z.looseObject({ status: z.string() }),
-	'whatsapp.retrySenderVerification': z.union([z.null(), z.looseObject({})]),
-	'whatsapp.verifySender': z.union([z.null(), z.looseObject({})]),
+	'whatsapp.retrySenderVerification': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
+	'whatsapp.verifySender': z.union([z.null(), z.looseObject({})]).nullable(),
 	'whatsapp.sendTemplateMessage': z.looseObject({
 		messages: z
 			.array(
 				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
 			)
 			.nullish(),
-		bulkId: z.string().nullish(),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'whatsapp.sendTextMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16713,7 +18201,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendDocumentMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16728,7 +18216,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendImageMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16743,7 +18231,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendAudioMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16758,7 +18246,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendVideoMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16773,7 +18261,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendStickerMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16788,7 +18276,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendLocationMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16803,7 +18291,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendContactMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16818,7 +18306,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveButtonsMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16833,7 +18321,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveListMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16848,7 +18336,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveMediaCarouselMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16863,7 +18351,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveLocationRequestMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16878,7 +18366,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveProductMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16893,7 +18381,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveMultiProductMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16908,7 +18396,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveOrderDetailsMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16923,7 +18411,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveOrderStatusMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16938,7 +18426,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveFlowMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16953,7 +18441,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveUrlButtonMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16968,7 +18456,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveCallPermissionRequestMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16983,7 +18471,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveVoiceButtonMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -16999,7 +18487,7 @@ export const infobipEndpointOutputSchemas = {
 		{
 			to: z.union([z.string(), z.number()]).nullish(),
 			messageCount: z.union([z.string(), z.number()]).nullish(),
-			messageId: z.string().nullish(),
+			messageId: z.union([z.string(), z.number()]).nullish(),
 			status: z
 				.looseObject({
 					groupId: z.union([z.string(), z.number()]).nullish(),
@@ -17015,7 +18503,7 @@ export const infobipEndpointOutputSchemas = {
 	'whatsapp.sendInteractiveRequestContactInfoMessage': z.looseObject({
 		to: z.union([z.string(), z.number()]).nullish(),
 		messageCount: z.union([z.string(), z.number()]).nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		status: z
 			.looseObject({
 				groupId: z.union([z.string(), z.number()]).nullish(),
@@ -17028,25 +18516,29 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'whatsapp.sendEvents': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'whatsapp.getIdentity': z.looseObject({
-		acknowledged: z.boolean(),
-		hash: z.string(),
-		createdAt: z.string(),
+		acknowledged: z.boolean().nullish(),
+		hash: z.string().nullish(),
+		createdAt: z.string().nullish(),
 	}),
-	'whatsapp.confirmIdentity': z.null(),
-	'whatsapp.deleteIdentity': z.null(),
-	'whatsapp.submitConversions': z.null(),
-	'whatsapp.submitWabaConversions': z.null(),
+	'whatsapp.confirmIdentity': z.null().nullable(),
+	'whatsapp.deleteIdentity': z.null().nullable(),
+	'whatsapp.submitConversions': z.null().nullable(),
+	'whatsapp.submitWabaConversions': z.null().nullable(),
 	'viber.sendMessages': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'viber.getOutboundMessageDeliveryReports': z.looseObject({
 		results: z
@@ -17069,12 +18561,14 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'viber.getTemplates': z.looseObject({
-		templates: z.array(
-			z.looseObject({
-				name: z.string().nullish(),
-				status: z.string().nullish(),
-			}),
-		),
+		templates: z
+			.array(
+				z.looseObject({
+					name: z.string().nullish(),
+					status: z.string().nullish(),
+				}),
+			)
+			.nullish(),
 		paging: z
 			.looseObject({
 				page: z.union([z.string(), z.number()]).nullish(),
@@ -17085,7 +18579,7 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'viber.createTemplate': z.looseObject({
-		templateId: z.string().nullish(),
+		templateId: z.union([z.string(), z.number()]).nullish(),
 		version: z.string().nullish(),
 		sender: z.string().nullish(),
 		createdAt: z.union([z.string(), z.number()]).nullish(),
@@ -17104,7 +18598,7 @@ export const infobipEndpointOutputSchemas = {
 		name: z.string().nullish(),
 	}),
 	'viber.getTemplate': z.looseObject({
-		templateId: z.string().nullish(),
+		templateId: z.union([z.string(), z.number()]).nullish(),
 		version: z.string().nullish(),
 		sender: z.string().nullish(),
 		createdAt: z.union([z.string(), z.number()]).nullish(),
@@ -17122,9 +18616,9 @@ export const infobipEndpointOutputSchemas = {
 		body: z.array(z.looseObject({})).nullish(),
 		name: z.string().nullish(),
 	}),
-	'viber.deleteTemplate': z.null(),
+	'viber.deleteTemplate': z.null().nullable(),
 	'viber.updateTemplateName': z.looseObject({
-		templateId: z.string().nullish(),
+		templateId: z.union([z.string(), z.number()]).nullish(),
 		version: z.string().nullish(),
 		sender: z.string().nullish(),
 		createdAt: z.union([z.string(), z.number()]).nullish(),
@@ -17143,10 +18637,12 @@ export const infobipEndpointOutputSchemas = {
 		name: z.string().nullish(),
 	}),
 	'viber.sendBotMessage': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'viber.getOutboundBotMessageLogs': z.looseObject({
 		results: z
@@ -17169,10 +18665,12 @@ export const infobipEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'rcs.sendMessages': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'rcs.getOutboundMessageDeliveryReports': z.looseObject({
 		results: z
@@ -17196,108 +18694,112 @@ export const infobipEndpointOutputSchemas = {
 	}),
 	'rcs.getSenders': z.looseObject({
 		results: z.array(z.looseObject({})),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			totalPages: z.union([z.string(), z.number()]).nullish(),
-			totalResults: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				totalPages: z.union([z.string(), z.number()]).nullish(),
+				totalResults: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'rcs.createSender': z.looseObject({
-		senderName: z.string(),
-		senderStatus: z.string(),
+		senderName: z.string().nullish(),
+		senderStatus: z.string().nullish(),
 	}),
 	'rcs.getSender': z.looseObject({
-		senderName: z.string(),
-		senderStatus: z.string(),
-		billingCategory: z.string(),
-		useCase: z.string(),
-		hostingRegion: z.string(),
-		brand: z.looseObject({ brandName: z.string().nullish() }),
-		googleAgentId: z.string().nullish(),
-		displayName: z.string(),
-		description: z.string(),
-		color: z.string(),
+		senderName: z.string().nullish(),
+		senderStatus: z.string().nullish(),
+		billingCategory: z.string().nullish(),
+		useCase: z.string().nullish(),
+		hostingRegion: z.string().nullish(),
+		brand: z.looseObject({ brandName: z.string().nullish() }).nullish(),
+		googleAgentId: z.union([z.string(), z.number()]).nullish(),
+		displayName: z.string().nullish(),
+		description: z.string().nullish(),
+		color: z.string().nullish(),
 		phones: z.array(z.looseObject({})).nullish(),
 		emails: z.array(z.looseObject({})).nullish(),
 		websites: z.array(z.looseObject({})).nullish(),
-		bannerUrl: z.string(),
-		logoUrl: z.string(),
-		privacy: z.looseObject({
-			url: z.string().nullish(),
-			label: z.string().nullish(),
-		}),
-		termsOfService: z.looseObject({
-			url: z.string().nullish(),
-			label: z.string().nullish(),
-		}),
+		bannerUrl: z.string().nullish(),
+		logoUrl: z.string().nullish(),
+		privacy: z
+			.looseObject({ url: z.string().nullish(), label: z.string().nullish() })
+			.nullish(),
+		termsOfService: z
+			.looseObject({ url: z.string().nullish(), label: z.string().nullish() })
+			.nullish(),
 		platform: z
 			.looseObject({
-				applicationId: z.string().nullish(),
-				entityId: z.string().nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
-		updatedAt: z.string(),
+		updatedAt: z.string().nullish(),
 	}),
 	'rcs.updateSender': z.looseObject({
-		senderName: z.string(),
-		senderStatus: z.string(),
+		senderName: z.string().nullish(),
+		senderStatus: z.string().nullish(),
 	}),
 	'rcs.updateSenderPlatformParameters': z.looseObject({
-		senderName: z.string(),
-		senderStatus: z.string(),
+		senderName: z.string().nullish(),
+		senderStatus: z.string().nullish(),
 	}),
 	'rcs.getSenderLaunchStatus': z.looseObject({
-		event: z.string(),
-		senderName: z.string(),
-		senderStatus: z.string(),
-		coverage: z.array(z.looseObject({})),
-		updatedAt: z.string(),
+		event: z.string().nullish(),
+		senderName: z.string().nullish(),
+		senderStatus: z.string().nullish(),
+		coverage: z.array(z.looseObject({})).nullish(),
+		updatedAt: z.string().nullish(),
 		platform: z
 			.looseObject({
-				applicationId: z.string().nullish(),
-				entityId: z.string().nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'rcs.getAvailableProviders': z.looseObject({
 		results: z.array(z.looseObject({})),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			totalPages: z.union([z.string(), z.number()]).nullish(),
-			totalResults: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				totalPages: z.union([z.string(), z.number()]).nullish(),
+				totalResults: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'rcs.getTestNumbers': z.looseObject({
 		results: z.array(z.looseObject({ status: z.string().nullish() })),
-		paging: z.looseObject({
-			page: z.union([z.string(), z.number()]).nullish(),
-			size: z.union([z.string(), z.number()]).nullish(),
-			totalPages: z.union([z.string(), z.number()]).nullish(),
-			totalResults: z.union([z.string(), z.number()]).nullish(),
-		}),
+		paging: z
+			.looseObject({
+				page: z.union([z.string(), z.number()]).nullish(),
+				size: z.union([z.string(), z.number()]).nullish(),
+				totalPages: z.union([z.string(), z.number()]).nullish(),
+				totalResults: z.union([z.string(), z.number()]).nullish(),
+			})
+			.nullish(),
 	}),
 	'rcs.addTestNumber': z.looseObject({
-		senderName: z.string(),
-		testNumber: z.string(),
+		senderName: z.string().nullish(),
+		testNumber: z.string().nullish(),
 		status: z.string(),
 	}),
 	'rcs.getTestNumber': z.looseObject({
-		testNumber: z.string(),
+		testNumber: z.string().nullish(),
 		status: z.string(),
-		updatedAt: z.string(),
-		primary: z.boolean(),
+		updatedAt: z.string().nullish(),
+		primary: z.boolean().nullish(),
 	}),
 	'rcs.updateTestNumberPrimary': z.looseObject({
-		testNumber: z.string(),
+		testNumber: z.string().nullish(),
 		status: z.string(),
-		updatedAt: z.string(),
-		primary: z.boolean(),
+		updatedAt: z.string().nullish(),
+		primary: z.boolean().nullish(),
 	}),
 	'rcs.refreshTestNumber': z.looseObject({
-		senderName: z.string(),
-		testNumber: z.string(),
+		senderName: z.string().nullish(),
+		testNumber: z.string().nullish(),
 		status: z.string(),
 	}),
 	'rcs.listTemplates': z.array(
@@ -17309,87 +18811,91 @@ export const infobipEndpointOutputSchemas = {
 		}),
 	),
 	'rcs.createTemplate': z.looseObject({
-		name: z.string(),
-		type: z.string(),
+		name: z.string().nullish(),
+		type: z.string().nullish(),
 		status: z.string(),
-		content: z.looseObject({ type: z.string().nullish() }),
-		lastUpdate: z.string(),
+		content: z.looseObject({ type: z.string().nullish() }).nullish(),
+		lastUpdate: z.string().nullish(),
 	}),
 	'rcs.getTemplate': z.looseObject({
-		name: z.string(),
-		type: z.string(),
+		name: z.string().nullish(),
+		type: z.string().nullish(),
 		status: z.string(),
-		content: z.looseObject({ type: z.string().nullish() }),
-		lastUpdate: z.string(),
+		content: z.looseObject({ type: z.string().nullish() }).nullish(),
+		lastUpdate: z.string().nullish(),
 	}),
 	'rcs.updateTemplate': z.looseObject({
-		name: z.string(),
-		type: z.string(),
+		name: z.string().nullish(),
+		type: z.string().nullish(),
 		status: z.string(),
-		content: z.looseObject({ type: z.string().nullish() }),
-		lastUpdate: z.string(),
+		content: z.looseObject({ type: z.string().nullish() }).nullish(),
+		lastUpdate: z.string().nullish(),
 	}),
-	'rcs.deleteTemplate': z.union([z.null(), z.looseObject({})]),
+	'rcs.deleteTemplate': z.union([z.null(), z.looseObject({})]).nullable(),
 	'rcs.getTemplateStatus': z.looseObject({
 		status: z.string(),
-		name: z.string(),
-		coverage: z.array(z.looseObject({})),
+		name: z.string().nullish(),
+		coverage: z.array(z.looseObject({})).nullish(),
 	}),
 	'rcs.registerTemplate': z.looseObject({
-		name: z.string(),
-		type: z.string(),
+		name: z.string().nullish(),
+		type: z.string().nullish(),
 		status: z.string(),
-		content: z.looseObject({ type: z.string().nullish() }),
-		lastUpdate: z.string(),
+		content: z.looseObject({ type: z.string().nullish() }).nullish(),
+		lastUpdate: z.string().nullish(),
 	}),
 	'rcs.listTemplateProviders': z.looseObject({
-		providers: z.array(z.string()),
+		providers: z.array(z.string()).nullish(),
 	}),
 	'rcs.sendEvents': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'rcs.checkDestinations': z.looseObject({
-		capabilityCheckResults: z.array(z.looseObject({})),
+		capabilityCheckResults: z.array(z.looseObject({})).nullish(),
 		options: z.looseObject({ platform: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'rcs.notifyCapabilities': z.looseObject({
-		bulkId: z.string(),
-		capabilityCheckRequestStates: z.array(
-			z.looseObject({ status: z.string().nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		capabilityCheckRequestStates: z
+			.array(z.looseObject({ status: z.string().nullish() }))
+			.nullish(),
 	}),
 	'email.sendEmail': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'twoFactor.getMessageTemplates': z.array(
 		z.looseObject({
-			applicationId: z.string().nullish(),
+			applicationId: z.union([z.string(), z.number()]).nullish(),
 			emailTemplateId: z.union([z.string(), z.number()]).nullish(),
 			from: z.union([z.string(), z.number()]).nullish(),
-			landingPageId: z.string().nullish(),
+			landingPageId: z.union([z.string(), z.number()]).nullish(),
 			language: z.string().nullish(),
-			messageId: z.string().nullish(),
+			messageId: z.union([z.string(), z.number()]).nullish(),
 			messageText: z.string().nullish(),
 			pinLength: z.union([z.string(), z.number()]).nullish(),
 			pinPlaceholder: z.string().nullish(),
 			pinType: z.string().nullish(),
 			regional: z.looseObject({}).nullish(),
 			repeatDTMF: z.string().nullish(),
-			senderId: z.string().nullish(),
+			senderId: z.union([z.string(), z.number()]).nullish(),
 			speechRate: z.union([z.string(), z.number()]).nullish(),
 			voiceName: z.string().nullish(),
 		}),
 	),
 	'twoFactor.createMessageTemplate': z.looseObject({
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		language: z.string().nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		messageText: z.string().nullish(),
 		pinLength: z.union([z.string(), z.number()]).nullish(),
 		pinPlaceholder: z.string().nullish(),
@@ -17398,17 +18904,17 @@ export const infobipEndpointOutputSchemas = {
 			.looseObject({ indiaDlt: z.looseObject({}).nullish() })
 			.nullish(),
 		repeatDTMF: z.string().nullish(),
-		senderId: z.string().nullish(),
+		senderId: z.union([z.string(), z.number()]).nullish(),
 		speechRate: z.union([z.string(), z.number()]).nullish(),
 		voiceName: z.string().nullish(),
 	}),
 	'twoFactor.getMessageTemplate': z.looseObject({
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		emailTemplateId: z.union([z.string(), z.number()]).nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
-		landingPageId: z.string().nullish(),
+		landingPageId: z.union([z.string(), z.number()]).nullish(),
 		language: z.string().nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		messageText: z.string().nullish(),
 		pinLength: z.union([z.string(), z.number()]).nullish(),
 		pinPlaceholder: z.string().nullish(),
@@ -17417,14 +18923,14 @@ export const infobipEndpointOutputSchemas = {
 			.looseObject({ indiaDlt: z.looseObject({}).nullish() })
 			.nullish(),
 		repeatDTMF: z.string().nullish(),
-		senderId: z.string().nullish(),
+		senderId: z.union([z.string(), z.number()]).nullish(),
 		speechRate: z.union([z.string(), z.number()]).nullish(),
 		voiceName: z.string().nullish(),
 	}),
 	'twoFactor.updateMessageTemplate': z.looseObject({
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		language: z.string().nullish(),
-		messageId: z.string().nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		messageText: z.string().nullish(),
 		pinLength: z.union([z.string(), z.number()]).nullish(),
 		pinPlaceholder: z.string().nullish(),
@@ -17433,38 +18939,38 @@ export const infobipEndpointOutputSchemas = {
 			.looseObject({ indiaDlt: z.looseObject({}).nullish() })
 			.nullish(),
 		repeatDTMF: z.string().nullish(),
-		senderId: z.string().nullish(),
+		senderId: z.union([z.string(), z.number()]).nullish(),
 		speechRate: z.union([z.string(), z.number()]).nullish(),
 		voiceName: z.string().nullish(),
 	}),
 	'twoFactor.createEmailMessageTemplate': z.looseObject({
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		emailTemplateId: z.union([z.string(), z.number()]).nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
-		landingPageId: z.string().nullish(),
-		messageId: z.string().nullish(),
+		landingPageId: z.union([z.string(), z.number()]).nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		pinLength: z.union([z.string(), z.number()]).nullish(),
 		pinType: z.string().nullish(),
 	}),
 	'twoFactor.updateEmailMessageTemplate': z.looseObject({
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		emailTemplateId: z.union([z.string(), z.number()]).nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
-		landingPageId: z.string().nullish(),
-		messageId: z.string().nullish(),
+		landingPageId: z.union([z.string(), z.number()]).nullish(),
+		messageId: z.union([z.string(), z.number()]).nullish(),
 		pinLength: z.union([z.string(), z.number()]).nullish(),
 		pinType: z.string().nullish(),
 	}),
 	'twoFactor.getApplications': z.array(
 		z.looseObject({
-			applicationId: z.string().nullish(),
+			applicationId: z.union([z.string(), z.number()]).nullish(),
 			configuration: z.looseObject({}).nullish(),
 			enabled: z.boolean().nullish(),
 			name: z.string().nullish(),
 		}),
 	),
 	'twoFactor.createApplication': z.looseObject({
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		configuration: z
 			.looseObject({
 				allowMultiplePinVerifications: z.boolean().nullish(),
@@ -17479,7 +18985,7 @@ export const infobipEndpointOutputSchemas = {
 		name: z.string().nullish(),
 	}),
 	'twoFactor.getApplication': z.looseObject({
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		configuration: z
 			.looseObject({
 				allowMultiplePinVerifications: z.boolean().nullish(),
@@ -17494,7 +19000,7 @@ export const infobipEndpointOutputSchemas = {
 		name: z.string().nullish(),
 	}),
 	'twoFactor.updateApplication': z.looseObject({
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		configuration: z
 			.looseObject({
 				allowMultiplePinVerifications: z.boolean().nullish(),
@@ -17510,33 +19016,33 @@ export const infobipEndpointOutputSchemas = {
 	}),
 	'twoFactor.sendPinCodeOver': z.looseObject({
 		callStatus: z.string().nullish(),
-		externalMessageId: z.string().nullish(),
+		externalMessageId: z.union([z.string(), z.number()]).nullish(),
 		ncStatus: z.string().nullish(),
-		pinId: z.string().nullish(),
+		pinId: z.union([z.string(), z.number()]).nullish(),
 		smsStatus: z.string().nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'twoFactor.resendPinCodeOver': z.looseObject({
 		callStatus: z.string().nullish(),
-		externalMessageId: z.string().nullish(),
+		externalMessageId: z.union([z.string(), z.number()]).nullish(),
 		ncStatus: z.string().nullish(),
-		pinId: z.string().nullish(),
+		pinId: z.union([z.string(), z.number()]).nullish(),
 		smsStatus: z.string().nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'twoFactor.sendPinCodeOverVoice': z.looseObject({
 		callStatus: z.string().nullish(),
-		externalMessageId: z.string().nullish(),
+		externalMessageId: z.union([z.string(), z.number()]).nullish(),
 		ncStatus: z.string().nullish(),
-		pinId: z.string().nullish(),
+		pinId: z.union([z.string(), z.number()]).nullish(),
 		smsStatus: z.string().nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'twoFactor.resendPinCodeOverVoice': z.looseObject({
 		callStatus: z.string().nullish(),
-		externalMessageId: z.string().nullish(),
+		externalMessageId: z.union([z.string(), z.number()]).nullish(),
 		ncStatus: z.string().nullish(),
-		pinId: z.string().nullish(),
+		pinId: z.union([z.string(), z.number()]).nullish(),
 		smsStatus: z.string().nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 	}),
@@ -17547,7 +19053,7 @@ export const infobipEndpointOutputSchemas = {
 				name: z.string().nullish(),
 			})
 			.nullish(),
-		pinId: z.string().nullish(),
+		pinId: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'twoFactor.resendPinCodeOverEmail': z.looseObject({
@@ -17557,7 +19063,7 @@ export const infobipEndpointOutputSchemas = {
 				name: z.string().nullish(),
 			})
 			.nullish(),
-		pinId: z.string().nullish(),
+		pinId: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'twoFactor.getVerificationStatus': z.looseObject({
@@ -17594,7 +19100,7 @@ export const infobipEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		customAttributes: z.record(z.string(), z.json()).nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 		firstName: z.string().nullish(),
 		gender: z.string().nullish(),
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -17642,7 +19148,7 @@ export const infobipEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		customAttributes: z.record(z.string(), z.json()).nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 		firstName: z.string().nullish(),
 		gender: z.string().nullish(),
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -17690,7 +19196,7 @@ export const infobipEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		customAttributes: z.record(z.string(), z.json()).nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 		firstName: z.string().nullish(),
 		gender: z.string().nullish(),
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -17707,7 +19213,7 @@ export const infobipEndpointOutputSchemas = {
 		tags: z.array(z.string()).nullish(),
 		type: z.string().nullish(),
 	}),
-	'people.deletePerson': z.union([z.null(), z.looseObject({})]),
+	'people.deletePerson': z.union([z.null(), z.looseObject({})]).nullable(),
 	'people.updatePerson': z.looseObject({
 		address: z.string().nullish(),
 		birthDate: z.string().nullish(),
@@ -17739,7 +19245,7 @@ export const infobipEndpointOutputSchemas = {
 		country: z.string().nullish(),
 		createdAt: z.string().nullish(),
 		customAttributes: z.record(z.string(), z.json()).nullish(),
-		externalId: z.string().nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
 		firstName: z.string().nullish(),
 		gender: z.string().nullish(),
 		id: z.union([z.string(), z.number()]).nullish(),
@@ -17833,27 +19339,33 @@ export const infobipEndpointOutputSchemas = {
 	}),
 	'people.deleteCustomAttribute': z.string(),
 	'forms.getParticipantReport': z.looseObject({
-		operationId: z.string(),
-		campaignId: z.union([z.string(), z.number()]),
+		operationId: z.union([z.string(), z.number()]).nullish(),
+		campaignId: z.union([z.string(), z.number()]).nullish(),
 		callbackData: z.string().nullish(),
-		participants: z.array(z.looseObject({ status: z.string().nullish() })),
+		participants: z
+			.array(z.looseObject({ status: z.string().nullish() }))
+			.nullish(),
 	}),
 	'messages.sendMessage': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'messages.validateMessage': z.looseObject({
-		description: z.string(),
-		action: z.string(),
+		description: z.string().nullish(),
+		action: z.string().nullish(),
 		skippableViolations: z.array(z.looseObject({})).nullish(),
 	}),
 	'messages.sendEvents': z.looseObject({
-		bulkId: z.string().nullish(),
-		messages: z.array(
-			z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
-		),
+		bulkId: z.union([z.string(), z.number()]).nullish(),
+		messages: z
+			.array(
+				z.looseObject({ status: z.record(z.string(), z.json()).nullish() }),
+			)
+			.nullish(),
 	}),
 	'messages.getDeliveryReports': z.looseObject({
 		results: z.array(
@@ -17912,12 +19424,12 @@ export const infobipEndpointOutputSchemas = {
 		status: z.string().nullish(),
 	}),
 	'voice.transferAcceptOnDialog': z.looseObject({
-		id: z.string().nullish(),
-		callsConfigurationId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 		platform: z
 			.looseObject({
-				entityId: z.string().nullish(),
-				applicationId: z.string().nullish(),
+				entityId: z.union([z.string(), z.number()]).nullish(),
+				applicationId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		state: z.string().nullish(),
@@ -17926,7 +19438,7 @@ export const infobipEndpointOutputSchemas = {
 		endTime: z.string().nullish(),
 		parentCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -17936,20 +19448,20 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 		childCall: z
 			.looseObject({
-				id: z.string().nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
 				endpoint: z.looseObject({ type: z.string().nullish() }).nullish(),
 				from: z.union([z.string(), z.number()]).nullish(),
 				to: z.union([z.string(), z.number()]).nullish(),
@@ -17959,20 +19471,73 @@ export const infobipEndpointOutputSchemas = {
 				startTime: z.string().nullish(),
 				answerTime: z.string().nullish(),
 				endTime: z.string().nullish(),
-				parentCallId: z.string().nullish(),
+				parentCallId: z.union([z.string(), z.number()]).nullish(),
 				machineDetection: z.looseObject({}).nullish(),
 				ringDuration: z.union([z.string(), z.number()]).nullish(),
-				callsConfigurationId: z.string().nullish(),
+				callsConfigurationId: z.union([z.string(), z.number()]).nullish(),
 				platform: z.looseObject({}).nullish(),
-				conferenceId: z.string().nullish(),
+				conferenceId: z.union([z.string(), z.number()]).nullish(),
 				customData: z.record(z.string(), z.json()).nullish(),
-				dialogId: z.string().nullish(),
-				externalId: z.string().nullish(),
+				dialogId: z.union([z.string(), z.number()]).nullish(),
+				externalId: z.union([z.string(), z.number()]).nullish(),
 			})
 			.nullish(),
 	}),
 	'voice.transferRejectOnDialog': z.looseObject({
 		status: z.string().nullish(),
 	}),
-	'numbers.resendMailBrandAuth': z.null(),
+	'numbers.resendMailBrandAuth': z.null().nullable(),
+	'people.updateCompanyWithSettings': z.looseObject({
+		accountManager: z.string().nullish(),
+		country: z.string().nullish(),
+		createdAt: z.string().nullish(),
+		customAttributes: z.record(z.string(), z.json()).nullish(),
+		customerStage: z.string().nullish(),
+		domains: z.array(z.string()).nullish(),
+		externalId: z.union([z.string(), z.number()]).nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		industry: z.string().nullish(),
+		modifiedAt: z.string().nullish(),
+		modifiedFrom: z.string().nullish(),
+		name: z.string().nullish(),
+		notes: z.string().nullish(),
+		origin: z.string().nullish(),
+		region: z.string().nullish(),
+		segment: z.string().nullish(),
+		serviceData: z.record(z.string(), z.json()).nullish(),
+		tags: z.array(z.string()).nullish(),
+		vatNumber: z.string().nullish(),
+	}),
+	'twoFactor.createApplicationWithSettings': z.looseObject({
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		configuration: z
+			.looseObject({
+				allowMultiplePinVerifications: z.boolean().nullish(),
+				pinAttempts: z.union([z.string(), z.number()]).nullish(),
+				pinTimeToLive: z.string().nullish(),
+				sendPinPerApplicationLimit: z.string().nullish(),
+				sendPinPerPhoneNumberLimit: z.string().nullish(),
+				verifyPinLimit: z.string().nullish(),
+			})
+			.nullish(),
+		enabled: z.boolean().nullish(),
+		name: z.string().nullish(),
+	}),
+	'twoFactor.updateApplicationWithSettings': z.looseObject({
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		configuration: z
+			.looseObject({
+				allowMultiplePinVerifications: z.boolean().nullish(),
+				pinAttempts: z.union([z.string(), z.number()]).nullish(),
+				pinTimeToLive: z.string().nullish(),
+				sendPinPerApplicationLimit: z.string().nullish(),
+				sendPinPerPhoneNumberLimit: z.string().nullish(),
+				verifyPinLimit: z.string().nullish(),
+			})
+			.nullish(),
+		enabled: z.boolean().nullish(),
+		name: z.string().nullish(),
+	}),
+	'whatsapp.downloadMedia': FileOutputSchema,
+	'email.uploadContent': z.looseObject({ uploadedContentId: z.string() }),
 };
