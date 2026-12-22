@@ -143,31 +143,13 @@ export async function send(
 		const text = bytes.toString('utf8');
 		if (response.status === 204 && !text) return null;
 		if (!text && route.riskLevel !== 'read') return null;
-		const data: unknown = JSON.parse(text);
-		if (
-			data &&
-			typeof data === 'object' &&
-			'status' in data &&
-			data.status === 'error'
-		)
-			throw new ApiError(
-				{ method, url: id },
-				{
-					status: 400,
-					ok: false,
-					statusText: 'Rejected',
-					url: id,
-					body: undefined,
-				},
-				'Sidetracker rejected ' + id,
-			);
-		return data;
+		// Rows contain customer-defined columns, including status and message.
+		return JSON.parse(text);
 	} catch (error) {
-		if (
-			error instanceof ApiError ||
-			(error instanceof Error && error.message === 'Response too large')
-		)
-			throw error;
+		if (error instanceof Error && error.message === 'Response too large') {
+			if (route.riskLevel === 'read') throw error;
+			throw new Error('Response too large. Check the outcome before retrying.');
+		}
 		return undefined;
 	}
 }

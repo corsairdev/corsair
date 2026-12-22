@@ -422,3 +422,32 @@ it('keeps session metadata intact when changing the session name', async () => {
 		name: 'After',
 	});
 });
+
+// https://app.sidetracker.io/api/schema defines no application error envelope for rows.
+it.each(['rows.get', 'rows.add'] as const)(
+	'returns a customer status column unchanged on %s',
+	async (id) => {
+		const row = { Name: 'Import job', status: 'error' };
+		const args =
+			id === 'rows.add'
+				? { unique_id: 'jobs', body: row }
+				: { unique_id: 'jobs', row_id: 'row' };
+		mock.mockResolvedValueOnce(Response.json(row));
+		await expect(call(id, args)).resolves.toEqual(row);
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('warns before retrying a trigger after an oversized success response', async () => {
+	const chunk = new Uint8Array(1024 * 1024);
+	const body = new ReadableStream<Uint8Array>({
+		pull(controller) {
+			controller.enqueue(chunk);
+		},
+	});
+	mock.mockResolvedValueOnce(new Response(body));
+	await expect(
+		api.triggers.execute({ session_id: 'session', unique_id: 'trigger' }),
+	).rejects.toThrow('Response too large. Check the outcome before retrying.');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
