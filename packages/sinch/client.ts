@@ -238,7 +238,12 @@ export async function send(
 	if (body !== undefined) headers.set('Content-Type', 'application/json');
 	for (const [k, value] of Object.entries(fields)) {
 		if (value === undefined || value === null) continue;
-		if (k === 'update_mask' && Array.isArray(value)) {
+		if (
+			(k === 'update_mask' ||
+				(route.service === 'sms' &&
+					['from', 'to', 'status', 'code'].includes(k))) &&
+			Array.isArray(value)
+		) {
 			url.searchParams.set(k, value.join(','));
 			continue;
 		}
@@ -248,6 +253,8 @@ export async function send(
 				typeof item === 'object' ? JSON.stringify(item) : String(item),
 			);
 	}
+	if (id === 'fax.list' && args.format === 'csv')
+		headers.set('Accept', 'text/csv');
 	let response: Response;
 	try {
 		response = await authorized(
@@ -313,6 +320,13 @@ export async function send(
 			return base64 ? { base64, contentType } : undefined;
 		}
 		const text = await read(response);
+		const mime = response.headers.get('content-type');
+		if (
+			id === 'fax.list' &&
+			args.format === 'csv' &&
+			mime?.startsWith('text/csv')
+		)
+			return { contentType: mime, csv: text };
 		return scrub(JSON.parse(text));
 	} catch {
 		return undefined;

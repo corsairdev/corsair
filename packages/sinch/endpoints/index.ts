@@ -156,7 +156,7 @@ export const endpoints = {
 	},
 	fax: {
 		send: operation('fax.send'),
-		getes: operation('fax.getes'),
+		list: operation('fax.list'),
 		getInfoPerId: operation('fax.getInfoPerId'),
 		deleteContentById: operation('fax.deleteContentById'),
 		createService: operation('fax.createService'),
@@ -209,12 +209,8 @@ export const endpoints = {
 	},
 	verification: {
 		startVerification: operation('verification.startVerification'),
-		verificationStatusById: operation('verification.verificationStatusById'),
-		verificationStatusByIdentity: operation(
-			'verification.verificationStatusByIdentity',
-		),
-		verificationStatusByReference: operation(
-			'verification.verificationStatusByReference',
-		),
+		getStatusById: operation('verification.getStatusById'),
+		getStatusByIdentity: operation('verification.getStatusByIdentity'),
+		getStatusByReference: operation('verification.getStatusByReference'),
 	},
 };

@@ -539,24 +539,6 @@ export const sinchEndpointInputSchemas = {
 	'verification.startVerification': z.strictObject({
 		body: z.record(z.string(), z.json()),
 	}),
-	'verification.verificationStatusById': z.strictObject({
-		id: z.string().min(1),
-	}),
-	'verification.verificationStatusByIdentity': z.strictObject({
-		identityType: z.enum(['number', 'email']),
-		endpoint: z.string().min(1),
-		method: z.enum([
-			'sms',
-			'flashcall',
-			'callout',
-			'seamless',
-			'whatsapp',
-			'email',
-		]),
-	}),
-	'verification.verificationStatusByReference': z.strictObject({
-		reference: z.string().min(1),
-	}),
 	'fax.download': z.strictObject({ id: z.string().min(1) }),
 	'apps.list': z.strictObject({}),
 	'messages.send': z.strictObject({
@@ -1328,7 +1310,7 @@ export const sinchEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'fax.getes': z.strictObject({
+	'fax.list': z.strictObject({
 		serviceId: z.string().min(1).optional(),
 		createTime: z.string().min(1).optional(),
 		direction: z.enum(['OUTBOUND', 'INBOUND']).optional(),
@@ -1449,6 +1431,22 @@ export const sinchEndpointInputSchemas = {
 					.optional(),
 			})
 			.optional(),
+	}),
+	'verification.getStatusById': z.strictObject({ id: z.string().min(1) }),
+	'verification.getStatusByIdentity': z.strictObject({
+		identityType: z.enum(['number', 'email']),
+		endpoint: z.string().min(1),
+		method: z.enum([
+			'sms',
+			'flashcall',
+			'callout',
+			'seamless',
+			'whatsapp',
+			'email',
+		]),
+	}),
+	'verification.getStatusByReference': z.strictObject({
+		reference: z.string().min(1),
 	}),
 };
 export const sinchEndpointOutputSchemas = {
@@ -1976,9 +1974,6 @@ export const sinchEndpointOutputSchemas = {
 	}),
 	'voice.callouts': z.looseObject({ callId: z.string().nullish() }),
 	'verification.startVerification': z.record(z.string(), z.json()),
-	'verification.verificationStatusById': z.record(z.string(), z.json()),
-	'verification.verificationStatusByIdentity': z.record(z.string(), z.json()),
-	'verification.verificationStatusByReference': z.record(z.string(), z.json()),
 	'fax.download': z.looseObject({
 		base64: z.string(),
 		contentType: z.string(),
@@ -2433,20 +2428,23 @@ export const sinchEndpointOutputSchemas = {
 		projectId: z.string().nullish(),
 		serviceId: z.string().nullish(),
 	}),
-	'fax.getes': z.looseObject({
-		page: z.union([z.string(), z.number()]).nullish(),
-		totalPages: z.union([z.string(), z.number()]).nullish(),
-		pageSize: z.union([z.string(), z.number()]).nullish(),
-		totalItems: z.union([z.string(), z.number()]).nullish(),
-		faxes: z
-			.array(
-				z.looseObject({
-					id: z.string().nullish(),
-					status: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-	}),
+	'fax.list': z.union([
+		z.looseObject({
+			page: z.union([z.string(), z.number()]).nullish(),
+			totalPages: z.union([z.string(), z.number()]).nullish(),
+			pageSize: z.union([z.string(), z.number()]).nullish(),
+			totalItems: z.union([z.string(), z.number()]).nullish(),
+			faxes: z
+				.array(
+					z.looseObject({
+						id: z.string().nullish(),
+						status: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+		}),
+		z.object({ contentType: z.string(), csv: z.string() }),
+	]),
 	'fax.getInfoPerId': z.looseObject({
 		id: z.string().nullish(),
 		direction: z.string().nullish(),
@@ -2605,4 +2603,7 @@ export const sinchEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'voice.updateCallbackUrls': z.null(),
+	'verification.getStatusById': z.record(z.string(), z.json()),
+	'verification.getStatusByIdentity': z.record(z.string(), z.json()),
+	'verification.getStatusByReference': z.record(z.string(), z.json()),
 };

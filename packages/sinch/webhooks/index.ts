@@ -62,9 +62,16 @@ function parse(body: unknown, nonce?: string) {
 			messageId:
 				data.message_id ??
 				data.message?.id ??
-				(k === 'message' ? data.id : undefined),
-			conversationId: data.conversation_id ?? data.conversation?.id,
-			contactId: data.contact_id ?? data.contact?.id,
+				(['message', 'message_redaction'].includes(k) ? data.id : undefined),
+			conversationId:
+				data.conversation_id ??
+				data.message?.conversation_id ??
+				data.conversation?.id,
+			contactId:
+				data.contact_id ??
+				data.message?.contact_id ??
+				data.conversation?.contact_id ??
+				data.contact?.id,
 		}).data;
 	} catch {
 		return undefined;

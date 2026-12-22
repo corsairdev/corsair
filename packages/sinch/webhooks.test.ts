@@ -23,7 +23,14 @@ it.each(Object.entries(events))(
 		const nonce = randomBytes(12).toString('hex');
 		const rawBody = JSON.stringify({
 			app_id: 'app_01',
-			[event]: { data: 'sensitive' },
+			[event]: {
+				data: 'sensitive',
+				message: {
+					id: 'msg_1',
+					conversation_id: 'conv_1',
+					contact_id: 'contact_1',
+				},
+			},
 		});
 		const time = String(Math.floor(Date.now() / 1000));
 		const headers = {
@@ -55,6 +62,12 @@ it.each(Object.entries(events))(
 		const delivered = after.mock.calls[0]?.[1].data;
 		expect(delivered).toEqual(before.mock.calls[0]?.[1].payload);
 		expect(delivered).toMatchObject({ appId: 'app_01' });
+		if (event === 'message_observed_notification')
+			expect(delivered).toMatchObject({
+				messageId: 'msg_1',
+				contactId: 'contact_1',
+				conversationId: 'conv_1',
+			});
 		expect(JSON.stringify(delivered)).not.toContain('sensitive');
 	},
 );

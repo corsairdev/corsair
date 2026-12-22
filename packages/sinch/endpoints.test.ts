@@ -234,6 +234,23 @@ it('allows the documented empty display name', () => {
 		}).success,
 	).toBe(true);
 });
+it('encodes non-exploded SMS filters once', async () => {
+	const c = cases.find((e) => e.id === 'sms.getDeliveryReports')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { status: ['Queued', 'Delivered'] });
+	expect(
+		new URL(String(mock.mock.calls[0]?.[0])).searchParams.getAll('status'),
+	).toEqual(['Queued,Delivered']);
+});
+it('returns the requested CSV fax export without decoding JSON', async () => {
+	mock.mockResolvedValueOnce(
+		new Response('id,name', { headers: { 'Content-Type': 'text/csv' } }),
+	);
+	expect(await call('fax.list', { format: 'csv' })).toEqual({
+		contentType: 'text/csv',
+		csv: 'id,name',
+	});
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'apps.list')!;
 	const content = {
