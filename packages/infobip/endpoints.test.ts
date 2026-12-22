@@ -102,7 +102,14 @@ it.each(cases)(
 		expect(h.get('Authorization')).toBe('App ' + key);
 		if (c.id === 'email.uploadContent') {
 			expect(h.get('X-Content-Id')).toBe('inline_1');
-			expect(init?.body).toEqual(Buffer.from([1, 2, 3]));
+			expect(init?.body).toEqual(
+				Buffer.from((c.args.body as { base64: string }).base64, 'base64'),
+			);
+			expect(
+				Buffer.from(init?.body as Buffer)
+					.subarray(-8, -4)
+					.toString(),
+			).toBe('IEND');
 			expect(url.search).toBe('');
 		} else {
 			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
@@ -312,4 +319,22 @@ it('omits signed links and one-time codes in vendor text', async () => {
 	expect(JSON.stringify(await call(c.id, c.args))).not.toMatch(
 		/privatevalue|642398/,
 	);
+});
+it('preserves ordinary public links and the rest of a redacted sentence', async () => {
+	const c = cases[0]!;
+	const publicUrl = 'https://example.org/shop?key=title';
+	mock.mockResolvedValueOnce(
+		reply(
+			{
+				...(c.response as object),
+				publicUrl,
+				note: 'Your OTP is 123456, meet at 7',
+			},
+			200,
+		),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		publicUrl,
+		note: 'Your OTP is [private code omitted], meet at 7',
+	});
 });
