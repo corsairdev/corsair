@@ -1,3 +1,11 @@
+jest.mock('corsair/http', () => ({
+	...jest.requireActual('corsair/http'),
+	resolveFileInput: jest.fn(async () => ({
+		bytes: new Uint8Array([1, 2, 3]),
+		contentType: 'video/mp4',
+	})),
+}));
+
 // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 // A promise may reject with any value. Check the failure before inspecting its fields.
 import { generateKeyPairSync, randomBytes, verify } from 'node:crypto';
@@ -143,7 +151,11 @@ it.each(cases)(
 			expect(h.get('Authorization')).toBe(
 				'Basic ' + Buffer.from(apiId + ':' + key).toString('base64'),
 			);
-		if (c.service === 'primary') {
+		if (c.id === 'video.createSession') {
+			expect(String(init?.body)).toBe('archiveMode=manual');
+			expect(url.search).toBe('');
+			expect(h.get('Content-Type')).toBe('application/x-www-form-urlencoded');
+		} else if (c.service === 'primary') {
 			const expected = Object.entries(c.args).map(([k, v]) => [k, String(v)]);
 			expect([...url.searchParams]).toEqual(c.method === 'GET' ? expected : []);
 			expect([...new URLSearchParams(String(init?.body ?? ''))].sort()).toEqual(
@@ -284,6 +296,22 @@ it('reports an oversized response explicitly', async () => {
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(/too large/);
 });
+it('rejects missing response objects unless the API documents an empty success', () => {
+	const allowed = new Set<string>(['numbers.list', 'numbers.search']);
+	for (const { id } of cases)
+		if (!allowed.has(id))
+			expect({
+				id,
+				accepted: endpointSchemas[id].output.safeParse({}).success,
+			}).toEqual({ id, accepted: false });
+});
+it('warns after a write loses its connection', async () => {
+	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
+	mock.mockRejectedValueOnce(new Error('connection reset'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+});
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'account.balance')!;
 	const content = {
@@ -345,7 +373,15 @@ it('rejects a malformed credential without echoing it', async () => {
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
-
+it('reports only fixed provider error codes', async () => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(
+		reply({ code: 'bad_request', message: 'private customer' }, 400),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('bad_request');
+	expect(String(error)).not.toMatch(/private customer|Check the outcome/);
+});
 it('preserves customer text verbatim, including reset templates and codes', async () => {
 	const c = cases.find((v) => v.id === 'account.balance')!;
 	const text =
@@ -354,4 +390,66 @@ it('preserves customer text verbatim, including reset templates and codes', asyn
 		reply({ ...(c.response as object), detail: text }, 200),
 	);
 	expect(await call(c.id, c.args)).toMatchObject({ detail: text });
+});
+
+it('R8 uses an application JWT to update a message', async () => {
+	const c = cases.find((x) => x.id === 'messages.update')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, c.args);
+	expect(
+		new Headers(mock.mock.calls[0]![1]?.headers).get('Authorization'),
+	).toMatch(/^Bearer /);
+});
+it.each(['numbers.list', 'numbers.search'] as const)(
+	'R8 accepts an empty %s',
+	async (id) => {
+		mock.mockResolvedValueOnce(reply({}, 200));
+		expect(await call(id, cases.find((x) => x.id === id)!.args)).toEqual({});
+	},
+);
+it('R8 keeps subaccount identifiers and returns a new secret only once', async () => {
+	for (const id of [
+		'subaccounts.createSubAccount',
+		'subaccounts.retrieveSubaccount',
+	] as const) {
+		const c = cases.find((x) => x.id === id)!;
+		const data = {
+			...(c.response as object),
+			api_key: 'child',
+			primary_account_api_key: 'parent',
+			secret: 'once',
+		};
+		mock.mockResolvedValueOnce(reply(data, 200));
+		const answer = await call(id, c.args);
+		expect(answer).toMatchObject({
+			api_key: 'child',
+			primary_account_api_key: 'parent',
+		});
+		if (id === 'subaccounts.createSubAccount')
+			expect(answer).toHaveProperty('secret', 'once');
+		else expect(answer).not.toHaveProperty('secret');
+	}
+});
+it('R8 leaves cellular redirects to the mobile device', () =>
+	expect(Object.keys(endpointMeta)).not.toContain('verify.silentAuthCheck'));
+it('reports the first invalid input path without echoing its value', async () => {
+	const c = cases.find((x) =>
+		Object.keys(x.args).some(
+			(k) =>
+				typeof x.args[k] === 'string' &&
+				routes[x.id].path.includes('{' + k + '}'),
+		),
+	);
+	if (!c) return;
+	const field = Object.keys(c.args).find((k) =>
+		routes[c.id].path.includes('{' + k + '}'),
+	)!;
+	const error = String(
+		await call(c.id, { ...c.args, [field]: { label: 'hidden-value' } }).catch(
+			(err: unknown) => err,
+		),
+	);
+	expect(error).toContain(field);
+	expect(error).not.toContain('hidden-value');
+	expect(mock).not.toHaveBeenCalled();
 });

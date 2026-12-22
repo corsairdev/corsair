@@ -14,7 +14,7 @@ connect:
     op: account.balance
     args: {}
 overviewNote: |
-  Copy the API key and secret from the Vonage dashboard. Pass the secret as key and the key as apiId. For number lists, increment index starting at 1 and use size to set the page length. Use international numbers without a leading plus. Check each SMS status before retrying. Status 0 means accepted, not delivered. For JWT operations, supply applicationId and the matching PEM privateKey from Applications. The client signs a short-lived RS256 token per request. Configure application capabilities before using Voice, Video or Messages. Reconcile paid operations before retrying. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Enable signed POST callbacks with SHA-256 HMAC in Vonage and save the signature secret as webhook_signature. The plugin verifies form fields and a five-minute timestamp window. Handlers receive the message ID and notification type. For direct dispatch, reject duplicate form keys and pass the decoded string fields to processWebhook. See the [API reference](https://developer.vonage.com/en/api/sms).
+  Copy the API key and secret from the Vonage dashboard. Pass the secret as key and the key as apiId. For number lists, increment index starting at 1 and use size to set the page length. Use international numbers without a leading plus. Check each SMS status before retrying. Status 0 means accepted, not delivered. For JWT operations, supply applicationId and the matching PEM privateKey from Applications. The client signs a short-lived RS256 token per request. Configure application capabilities before using Voice, Video or Messages. Reconcile paid operations before retrying. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Use the Vonage SDK in your application to issue client tokens for video sessions. Download an archive after processing completes. Only subaccounts.createSubAccount returns the new secret. Ask Vonage support to enable HMAC-SHA256 signed SMS POST callbacks. Enable signed JSON webhooks for Messages, Voice and Verify. Save the Vonage signature secret as webhook_signature. The plugin verifies HS256, payload_hash and a five-minute window for JSON. Incoming events include message content and sender. Deduplicate by event or message ID. See the [API reference](https://developer.vonage.com/en/api/sms).
 examples:
   read:
     path: account.balance
@@ -95,7 +95,7 @@ apiExamples:
     args: {"conversation_uuid": "123456789", "body": {"stream_url": ["https://example.org/events"]}}
   conversations.stopStream:
     args: {"conversation_uuid": "123456789"}
-  conversations.lists:
+  conversations.list:
     args: {"page_size": 1}
   conversations.create:
     args: {"body": {}}
@@ -109,7 +109,7 @@ apiExamples:
     args: {"conversation_id": "123456789", "page_size": 1}
   conversations.createMember:
     args: {"conversation_id": "123456789", "body": {"state": "invited", "user": {}, "channel": {"type": "app"}}}
-  conversations.getMe:
+  conversations.getCurrentUser:
     args: {"conversation_id": "123456789"}
   conversations.getMember:
     args: {"conversation_id": "123456789", "member_id": "123456789"}
@@ -125,35 +125,35 @@ apiExamples:
     args: {"conversation_id": "123456789", "event_id": 1}
   conversations.getUsers:
     args: {"user_id": "123456789", "page_size": 1}
-  voice.listDomainsForSip:
+  sip.listDomains:
     args: {}
-  voice.createDomainForSip:
+  sip.createDomain:
     args: {"body": {"name": "sample", "acl": ["sample"]}}
-  voice.getDomainForSip:
+  sip.getDomain:
     args: {"domain_name": "sample"}
-  voice.updateDomainForSip:
+  sip.updateDomain:
     args: {"domain_name": "sample", "body": {"name": "sample", "acl": ["sample"]}}
-  voice.deleteDomainForSip:
+  sip.deleteDomain:
     args: {"domain_name": "sample"}
-  voice.listDomainUsersForSip:
+  sip.listDomainUsers:
     args: {"domain_name": "sample"}
-  voice.createDomainUserForSip:
+  sip.createDomainUser:
     args: {"domain_name": "sample", "body": {"key": "sample", "secret": "sample"}}
-  voice.getDomainUserForSip:
+  sip.getDomainUser:
     args: {"domain_name": "sample", "user_key": "sample"}
-  voice.updateDomainUserForSip:
+  sip.updateDomainUser:
     args: {"domain_name": "sample", "user_key": "sample", "body": {"key": "sample", "secret": "sample"}}
-  voice.deleteDomainUserForSip:
+  sip.deleteDomainUser:
     args: {"domain_name": "sample", "user_key": "sample"}
-  voice.listDomainEndpointsForSip:
+  sip.listDomainEndpoints:
     args: {"domain_name": "sample"}
-  voice.createDomainEndpointForSip:
+  sip.createDomainEndpoint:
     args: {"domain_name": "sample", "body": {"uri": "sample"}}
-  voice.getDomainEndpointForSip:
+  sip.getDomainEndpoint:
     args: {"domain_name": "sample", "endpoint_id": "123456789"}
-  voice.updateDomainEndpointForSip:
+  sip.updateDomainEndpoint:
     args: {"domain_name": "sample", "endpoint_id": "123456789", "body": {"uri": "sample"}}
-  voice.deleteDomainEndpointForSip:
+  sip.deleteDomainEndpoint:
     args: {"domain_name": "sample", "endpoint_id": "123456789"}
   media.listAndSearchMediaItems:
     args: {"page_size": 1}
@@ -174,8 +174,6 @@ apiExamples:
   verify.cancelRequest:
     args: {"request_id": "123456789"}
   verify.nextWorkflow:
-    args: {"request_id": "123456789"}
-  verify.silentAuthCheck:
     args: {"request_id": "123456789"}
   verify.listTemplates:
     args: {"page_size": 1, "page": 1}
@@ -201,7 +199,7 @@ apiExamples:
     args: {"number": "sample"}
   insight.getStandard:
     args: {"number": "sample"}
-  insight.getAsync:
+  insight.requestAdvancedLookup:
     args: {"callback": "sample", "number": "sample"}
   insight.getAdvanced:
     args: {"number": "sample"}
@@ -215,7 +213,7 @@ apiExamples:
     args: {"reportId": "123456789"}
   reports.downloadReport:
     args: {"file_id": "123456789"}
-  subaccounts.retrieveSubaccountsList:
+  subaccounts.list:
     args: {}
   subaccounts.createSubAccount:
     args: {"body": {"name": "sample"}}
@@ -307,3 +305,9 @@ apiExamples:
     args: {"id": "media-123"}
   voice.downloadRecording:
     args: {"id": "recording-123"}
+  video.createSession:
+    args: {"archiveMode": "manual"}
+  verify.checkCode:
+    args: {"request_id": "verify-1", "body": {"code": "123456"}}
+  video.downloadArchive:
+    args: {"archive_id": "123456789"}

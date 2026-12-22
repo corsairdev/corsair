@@ -18,7 +18,16 @@ function operation<K extends Id>(
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid Vonage ' + id + ' input');
+		if (!input.success) {
+			const issue = input.error.issues[0];
+			const path =
+				issue?.path.map(String).join('.') ||
+				(issue?.code === 'invalid_union'
+					? issue.errors[0]?.[0]?.path.map(String).join('.')
+					: undefined) ||
+				'request';
+			throw new Error('Invalid Vonage ' + id + ' input at ' + path);
+		}
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
@@ -87,21 +96,6 @@ export const endpoints = {
 		sendDtmf: operation('voice.sendDtmf'),
 		subscribeDtmf: operation('voice.subscribeDtmf'),
 		unsubscribeDtmf: operation('voice.unsubscribeDtmf'),
-		listDomainsForSip: operation('voice.listDomainsForSip'),
-		createDomainForSip: operation('voice.createDomainForSip'),
-		getDomainForSip: operation('voice.getDomainForSip'),
-		updateDomainForSip: operation('voice.updateDomainForSip'),
-		deleteDomainForSip: operation('voice.deleteDomainForSip'),
-		listDomainUsersForSip: operation('voice.listDomainUsersForSip'),
-		createDomainUserForSip: operation('voice.createDomainUserForSip'),
-		getDomainUserForSip: operation('voice.getDomainUserForSip'),
-		updateDomainUserForSip: operation('voice.updateDomainUserForSip'),
-		deleteDomainUserForSip: operation('voice.deleteDomainUserForSip'),
-		listDomainEndpointsForSip: operation('voice.listDomainEndpointsForSip'),
-		createDomainEndpointForSip: operation('voice.createDomainEndpointForSip'),
-		getDomainEndpointForSip: operation('voice.getDomainEndpointForSip'),
-		updateDomainEndpointForSip: operation('voice.updateDomainEndpointForSip'),
-		deleteDomainEndpointForSip: operation('voice.deleteDomainEndpointForSip'),
 		createNumberAssociation: operation('voice.createNumberAssociation'),
 		deleteNumberAssociation: operation('voice.deleteNumberAssociation'),
 		listProviders: operation('voice.listProviders'),
@@ -114,14 +108,12 @@ export const endpoints = {
 		stopTalk: operation('conversations.stopTalk'),
 		startStream: operation('conversations.startStream'),
 		stopStream: operation('conversations.stopStream'),
-		lists: operation('conversations.lists'),
 		create: operation('conversations.create'),
 		retrieve: operation('conversations.retrieve'),
 		replace: operation('conversations.replace'),
 		delete: operation('conversations.delete'),
 		getMembers: operation('conversations.getMembers'),
 		createMember: operation('conversations.createMember'),
-		getMe: operation('conversations.getMe'),
 		getMember: operation('conversations.getMember'),
 		updateMember: operation('conversations.updateMember'),
 		createEvent: operation('conversations.createEvent'),
@@ -129,6 +121,8 @@ export const endpoints = {
 		getEvent: operation('conversations.getEvent'),
 		deleteEvent: operation('conversations.deleteEvent'),
 		getUsers: operation('conversations.getUsers'),
+		list: operation('conversations.list'),
+		getCurrentUser: operation('conversations.getCurrentUser'),
 	},
 	media: {
 		listAndSearchMediaItems: operation('media.listAndSearchMediaItems'),
@@ -141,7 +135,6 @@ export const endpoints = {
 		newRequest: operation('verify.newRequest'),
 		cancelRequest: operation('verify.cancelRequest'),
 		nextWorkflow: operation('verify.nextWorkflow'),
-		silentAuthCheck: operation('verify.silentAuthCheck'),
 		listTemplates: operation('verify.listTemplates'),
 		createTemplate: operation('verify.createTemplate'),
 		getTemplate: operation('verify.getTemplate'),
@@ -154,12 +147,13 @@ export const endpoints = {
 		getTemplateFragment: operation('verify.getTemplateFragment'),
 		updateTemplateFragment: operation('verify.updateTemplateFragment'),
 		deleteTemplateFragment: operation('verify.deleteTemplateFragment'),
+		checkCode: operation('verify.checkCode'),
 	},
 	insight: {
 		getBasic: operation('insight.getBasic'),
 		getStandard: operation('insight.getStandard'),
-		getAsync: operation('insight.getAsync'),
 		getAdvanced: operation('insight.getAdvanced'),
+		requestAdvancedLookup: operation('insight.requestAdvancedLookup'),
 	},
 	reports: {
 		createSyncReport: operation('reports.createSyncReport'),
@@ -169,7 +163,6 @@ export const endpoints = {
 		downloadReport: operation('reports.downloadReport'),
 	},
 	subaccounts: {
-		retrieveSubaccountsList: operation('subaccounts.retrieveSubaccountsList'),
 		createSubAccount: operation('subaccounts.createSubAccount'),
 		retrieveSubaccount: operation('subaccounts.retrieveSubaccount'),
 		modifySubaccount: operation('subaccounts.modifySubaccount'),
@@ -184,6 +177,7 @@ export const endpoints = {
 		retrieveBalanceTransfers: operation('subaccounts.retrieveBalanceTransfers'),
 		transferBalance: operation('subaccounts.transferBalance'),
 		transferNumber: operation('subaccounts.transferNumber'),
+		list: operation('subaccounts.list'),
 	},
 	video: {
 		sendSignal: operation('video.sendSignal'),
@@ -219,5 +213,24 @@ export const endpoints = {
 		listRenders: operation('video.listRenders'),
 		getRender: operation('video.getRender'),
 		deleteRender: operation('video.deleteRender'),
+		createSession: operation('video.createSession'),
+		downloadArchive: operation('video.downloadArchive'),
+	},
+	sip: {
+		listDomains: operation('sip.listDomains'),
+		createDomain: operation('sip.createDomain'),
+		getDomain: operation('sip.getDomain'),
+		updateDomain: operation('sip.updateDomain'),
+		deleteDomain: operation('sip.deleteDomain'),
+		listDomainUsers: operation('sip.listDomainUsers'),
+		createDomainUser: operation('sip.createDomainUser'),
+		getDomainUser: operation('sip.getDomainUser'),
+		updateDomainUser: operation('sip.updateDomainUser'),
+		deleteDomainUser: operation('sip.deleteDomainUser'),
+		listDomainEndpoints: operation('sip.listDomainEndpoints'),
+		createDomainEndpoint: operation('sip.createDomainEndpoint'),
+		getDomainEndpoint: operation('sip.getDomainEndpoint'),
+		updateDomainEndpoint: operation('sip.updateDomainEndpoint'),
+		deleteDomainEndpoint: operation('sip.deleteDomainEndpoint'),
 	},
 };
