@@ -387,6 +387,34 @@ it('uploads video using the dedicated media slot', async () => {
 		type: 'video/mp4',
 	});
 });
+it('checks common generation options and required parameters for each selected model', () => {
+	const schema = endpointSchemas['generations.submit'].input;
+	const valid = {
+		model: 'flux-dev',
+		parameters: { width: 1024, height: 1024, prompt: 'Blue sky' },
+	};
+	expect(schema.safeParse({ body: valid }).success).toBe(true);
+	expect(
+		schema.safeParse({ body: { ...valid, parameters: { width: 1024 } } })
+			.success,
+	).toBe(false);
+	expect(
+		schema.safeParse({
+			body: { ...valid, parameters: { prompt: 'Blue sky', width: false } },
+		}).success,
+	).toBe(false);
+});
+it('accepts empty accounts with no result collection or count', () => {
+	for (const id of [
+		'models.listAvailable',
+		'blueprints.listVersions',
+		'blueprintExecutions.listGenerations',
+		'elements.list',
+		'models.listPlatform',
+		'blueprints.list',
+	] as const)
+		expect(endpointSchemas[id].output.safeParse({}).success).toBe(true);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'models.listAvailable')!;
 	const wire = {
@@ -447,4 +475,28 @@ it('preserves customer map keys and content but strips credential fields', async
 		details: { body: 'content', has_password: true, headers: { count: 1 } },
 	});
 	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('returns only the fixed provider code and status on a rejected request', async () => {
+	const c = cases.find((v) => v.id === 'models.listAvailable')!;
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 'invalid_request', message: 'private ' + key },
+			{ status: 400 },
+		),
+	);
+	const failure = await call(c.id, c.args).catch((error: unknown) => error);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('invalid_request');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('Check the outcome');
+});
+it('names invalid fields without echoing their contents', async () => {
+	const c = cases.find((c) => c.id === 'generations.submit')!;
+	const error = await call(c.id, {
+		...c.args,
+		['body']: [false, { private: key }],
+	}).catch((value: unknown) => value);
+	expect(String(error)).toContain('body');
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });
