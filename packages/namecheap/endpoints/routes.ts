@@ -207,7 +207,8 @@ export const routes = {
 	'ssl.editDcvMethod': {
 		method: 'GET',
 		path: '/xml.response',
-		description: 'Edit dcvmethod for ssl.',
+		description:
+			'Change the domain control validation method for an SSL certificate.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

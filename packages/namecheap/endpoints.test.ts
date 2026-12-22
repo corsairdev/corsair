@@ -305,3 +305,33 @@ it('sends every replacement email rule and accepts premium and multi-domain fiel
 		}).success,
 	).toBe(true);
 });
+
+it('distinguishes an explicit clear from an incomplete rule and skips undefined numbers', async () => {
+	const c = cases.find((x) => x.id === 'dns.setEmailForwarding')!;
+	const domain = { DomainName: 'example.org' };
+	await expect(call(c.id, domain)).rejects.toThrow();
+	mock.mockResolvedValueOnce(new Response(String(c.response)));
+	await call(c.id, { ...domain, clearAll: true });
+	const q = new URL(String(mock.mock.calls[0]![0])).searchParams;
+	expect(q.has('clearAll')).toBe(false);
+	expect(q.has('MailBox1')).toBe(false);
+	expect(q.has('ForwardTo1')).toBe(false);
+	const h = cases.find((x) => x.id === 'dns.setHosts')!;
+	mock.mockResolvedValueOnce(new Response(String(h.response)));
+	await call(h.id, {
+		SLD: 'example',
+		TLD: 'com',
+		records: [
+			{
+				HostName: 'www',
+				RecordType: 'A',
+				Address: '192.0.2.1',
+				TTL: undefined,
+				MXPref: undefined,
+			},
+		],
+	});
+	const params = new URL(String(mock.mock.calls[1]![0])).searchParams;
+	expect(params.has('TTL1')).toBe(false);
+	expect(params.has('MXPref1')).toBe(false);
+});

@@ -170,19 +170,25 @@ export const namecheapEndpointInputSchemas = {
 		AuxBillingPhone: z.string().min(1),
 		AuxBillingEmailAddress: z.string().min(1),
 	}),
-	'dns.setEmailForwarding': z.strictObject({
-		additionalRules: z
-			.array(
-				z.strictObject({
-					MailBox: z.string().min(1),
-					ForwardTo: z.string().min(1),
-				}),
-			)
-			.optional(),
-		DomainName: z.string().min(1),
-		MailBox1: z.string().min(1),
-		ForwardTo1: z.string().min(1),
-	}),
+	'dns.setEmailForwarding': z.union([
+		z.strictObject({
+			DomainName: z.string().min(1),
+			clearAll: z.literal(true),
+		}),
+		z.strictObject({
+			additionalRules: z
+				.array(
+					z.strictObject({
+						MailBox: z.string().min(1),
+						ForwardTo: z.string().min(1),
+					}),
+				)
+				.optional(),
+			DomainName: z.string().min(1),
+			MailBox1: z.string().min(1),
+			ForwardTo1: z.string().min(1),
+		}),
+	]),
 	'domains.getContacts': z.strictObject({ DomainName: z.string().min(1) }),
 	'domains.reactivate': z.strictObject({
 		DomainName: z.string().min(1),

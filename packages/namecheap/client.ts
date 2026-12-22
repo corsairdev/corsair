@@ -259,10 +259,12 @@ export async function send(
 	if (Array.isArray(fields.records)) {
 		fields.records.forEach((record, i) => {
 			for (const [name, value] of Object.entries(record))
-				url.searchParams.set(name + (i + 1), String(value));
+				if (value !== undefined)
+					url.searchParams.set(name + (i + 1), String(value));
 		});
 		fields.records = undefined;
 	}
+	if (id === 'dns.setEmailForwarding') fields.clearAll = undefined;
 	if (Array.isArray(fields.additionalRules)) {
 		fields.additionalRules.forEach((pair, i) => {
 			url.searchParams.set('MailBox' + (i + 2), pair.MailBox);
