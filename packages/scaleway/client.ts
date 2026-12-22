@@ -38,7 +38,7 @@ async function read(response: Response) {
 const privateField =
 	/^(?:api_key|private_key|root_password|password|authorization|__proto__|constructor|prototype|admin_password_encrypted_value|encrypted_password|admin_password|user_data|cloud_init)$/i;
 // Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
-function scrub(value: unknown, depth = 0): unknown {
+function scrub(value: unknown, depth = 0, map = false): unknown {
 	if (depth > 48) throw new Error('Response too deep');
 	if (Array.isArray(value)) return value.map((v) => scrub(v, depth + 1));
 	if (!value || typeof value !== 'object') return value;
@@ -46,6 +46,7 @@ function scrub(value: unknown, depth = 0): unknown {
 		Object.entries(value)
 			.filter(
 				([k, v]) =>
+					map ||
 					!privateField.test(k) ||
 					v === null ||
 					typeof v === 'number' ||
@@ -53,18 +54,13 @@ function scrub(value: unknown, depth = 0): unknown {
 			)
 			.map(([k, x]) => [
 				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'properties',
-					'attributes',
-					'preferences',
-					'fileInfo',
-					'bucketInfo',
-				].includes(k)
-					? x
-					: scrub(x, depth + 1),
+				scrub(
+					x,
+					depth + 1,
+					['labels', 'tags', 'metadata', 'properties', 'attributes'].includes(
+						k,
+					),
+				),
 			]),
 	);
 }

@@ -1,279 +1,279 @@
 // https://www.scaleway.com/en/developers/api/instance/v1/
 export const routes = {
-	'blockMigration.checkBlockMigrationOrganizationQuotas': {
+	'blockMigration.checkOrganizationQuotas': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/block-migration/check-organization-quotas',
 		description: 'Check Block Migration Organization Quotas.',
 		riskLevel: 'read',
 		empty: 204,
 	},
-	'dashboard.getDashboard': {
+	'dashboard.get': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/dashboard',
 		description: 'Get Dashboard.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'images.listImages': {
+	'images.list': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/images',
 		description: 'List Instance images.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'images.createImage': {
+	'images.create': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/images',
 		description: 'Create an Instance image.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'images.setImage': {
+	'images.set': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/images/{id}',
 		description: 'Update image.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'images.getImage': {
+	'images.get': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/images/{image_id}',
 		description: 'Get an Instance image.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'images.updateImage': {
+	'images.update': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/images/{image_id}',
 		description: 'Update image.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'images.deleteImage': {
+	'images.delete': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/images/{image_id}',
 		description: 'Delete an Instance image.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'ips.listIps': {
+	'ips.list': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/ips',
 		description: 'List all flexible IPs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ips.createIp': {
+	'ips.create': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/ips',
 		description: 'Reserve a flexible IP.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ips.releaseIpToIpam': {
+	'ips.releaseToIpam': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/ips/{ip_id}/release-to-ipam',
 		description: 'Releases the reserved IP without deleting the reservation.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'ips.getIp': {
+	'ips.get': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/ips/{ip}',
 		description: 'Get a flexible IP.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'ips.updateIp': {
+	'ips.update': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/ips/{ip}',
 		description: 'Update a flexible IP.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'ips.deleteIp': {
+	'ips.delete': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/ips/{ip}',
 		description: 'Delete a flexible IP.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'placementGroups.listPlacementGroups': {
+	'placementGroups.list': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/placement_groups',
 		description: 'List placement groups.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'placementGroups.createPlacementGroup': {
+	'placementGroups.create': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/placement_groups',
 		description: 'Create a placement group.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'placementGroups.getPlacementGroup': {
+	'placementGroups.get': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/placement_groups/{placement_group_id}',
 		description: 'Get a placement group.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'placementGroups.setPlacementGroup': {
+	'placementGroups.set': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/placement_groups/{placement_group_id}',
 		description: 'Set placement group.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'placementGroups.updatePlacementGroup': {
+	'placementGroups.update': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/placement_groups/{placement_group_id}',
 		description: 'Update a placement group.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'placementGroups.deletePlacementGroup': {
+	'placementGroups.delete': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/placement_groups/{placement_group_id}',
 		description: 'Delete the specified placement group.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'placementGroups.getPlacementGroupServers': {
+	'placementGroups.getServers': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/placement_groups/{placement_group_id}/servers',
 		description: 'Get placement group servers.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'placementGroups.setPlacementGroupServers': {
+	'placementGroups.replaceServers': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/placement_groups/{placement_group_id}/servers',
 		description: 'Set placement group servers.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'placementGroups.updatePlacementGroupServers': {
+	'placementGroups.updateServers': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/placement_groups/{placement_group_id}/servers',
 		description: 'Update placement group servers.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'products.listServersTypes': {
+	'products.listServerTypes': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/products/servers',
 		description: 'List Instance types.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'products.getServerTypesAvailability': {
+	'products.getServerTypeAvailability': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/products/servers/availability',
 		description: 'Get availability.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'products.listVolumesTypes': {
+	'products.listVolumeTypes': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/products/volumes',
 		description: 'List volume types.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'securityGroups.listSecurityGroups': {
+	'securityGroups.list': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/security_groups',
 		description: 'List security groups.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'securityGroups.createSecurityGroup': {
+	'securityGroups.create': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/security_groups',
 		description: 'Create a security group.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'securityGroups.setSecurityGroup': {
+	'securityGroups.set': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/security_groups/{id}',
 		description: 'Update a security group.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'securityGroups.getSecurityGroup': {
+	'securityGroups.get': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}',
 		description: 'Get a security group.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'securityGroups.updateSecurityGroup': {
+	'securityGroups.update': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}',
 		description: 'Update a security group.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'securityGroups.deleteSecurityGroup': {
+	'securityGroups.delete': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}',
 		description: 'Delete a security group.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'securityGroups.listSecurityGroupRules': {
+	'securityGroups.listRules': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}/rules',
 		description: 'List rules.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'securityGroups.createSecurityGroupRule': {
+	'securityGroups.createRule': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}/rules',
 		description: 'Create rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'securityGroups.setSecurityGroupRules': {
+	'securityGroups.setRules': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}/rules',
 		description: 'Update all the rules of a security group.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'securityGroups.getSecurityGroupRule': {
+	'securityGroups.getRule': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}/rules/{security_group_rule_id}',
 		description: 'Get rule.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'securityGroups.setSecurityGroupRule': {
+	'securityGroups.setRule': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}/rules/{security_group_rule_id}',
 		description: 'Set security group rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'securityGroups.updateSecurityGroupRule': {
+	'securityGroups.updateRule': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}/rules/{security_group_rule_id}',
 		description: 'Update security group rule.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'securityGroups.deleteSecurityGroupRule': {
+	'securityGroups.deleteRule': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/security_groups/{security_group_id}/rules/{security_group_rule_id}',
 		description: 'Delete rule.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'securityGroups.listDefaultSecurityGroupRules': {
+	'securityGroups.listDefaultRules': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/security_groups/default/rules',
 		description: 'Get default rules.',
@@ -287,91 +287,91 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.createServer': {
+	'servers.create': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/servers',
 		description: 'Create an Instance.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.getServer': {
+	'servers.get': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}',
 		description: 'Get an Instance.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.updateServer': {
+	'servers.update': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}',
 		description: 'Update an Instance.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.deleteServer': {
+	'servers.delete': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}',
 		description: 'Delete an Instance.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'servers.listServerActions': {
+	'servers.listActions': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/action',
 		description: 'List Instance actions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.serverAction': {
+	'servers.runAction': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/action',
 		description: 'Perform action.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.attachServerFileSystem': {
+	'servers.attachFileSystem': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/attach-filesystem',
 		description: 'Attach a filesystem volume to an Instance.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.attachServerVolume': {
+	'servers.attachVolume': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/attach-volume',
 		description: 'Attach a volume to an Instance.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.getServerCompatibleTypes': {
+	'servers.listCompatibleTypes': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/compatible-types',
 		description: 'Get Instance compatible types.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.detachServerFileSystem': {
+	'servers.detachFileSystem': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/detach-filesystem',
 		description: 'Detach a filesystem volume from an Instance.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.detachServerVolume': {
+	'servers.detachVolume': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/detach-volume',
 		description: 'Detach a volume from an Instance.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.listPrivateNICs': {
+	'servers.listPrivateNics': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/private_nics',
 		description: 'List all private NICs.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.createPrivateNIC': {
+	'servers.createPrivateNic': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/private_nics',
 		description:
@@ -379,35 +379,35 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'servers.getPrivateNIC': {
+	'servers.getPrivateNic': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/private_nics/{private_nic_id}',
 		description: 'Get a private NIC.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'servers.updatePrivateNIC': {
+	'servers.updatePrivateNic': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/private_nics/{private_nic_id}',
 		description: 'Update a private NIC.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'servers.deletePrivateNIC': {
+	'servers.deletePrivateNic': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/servers/{server_id}/private_nics/{private_nic_id}',
 		description: 'Delete a private NIC.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'snapshots.listSnapshots': {
+	'snapshots.list': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/snapshots',
 		description: 'List snapshots.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'snapshots.createSnapshot': {
+	'snapshots.create': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/snapshots',
 		description:
@@ -415,77 +415,77 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'snapshots.getSnapshot': {
+	'snapshots.get': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/snapshots/{snapshot_id}',
 		description: 'Get a snapshot.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'snapshots.setSnapshot': {
+	'snapshots.set': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/snapshots/{snapshot_id}',
 		description: 'Set snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'snapshots.updateSnapshot': {
+	'snapshots.update': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/snapshots/{snapshot_id}',
 		description: 'Update a snapshot.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
-	'snapshots.deleteSnapshot': {
+	'snapshots.delete': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/snapshots/{snapshot_id}',
 		description: 'Delete a snapshot.',
 		riskLevel: 'destructive',
 		empty: 204,
 	},
-	'snapshots.exportSnapshot': {
+	'snapshots.export': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/snapshots/{snapshot_id}/export',
 		description: 'Export a snapshot.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.listVolumes': {
+	'volumes.list': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/volumes',
 		description: 'List volumes.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.createVolume': {
+	'volumes.create': {
 		method: 'POST',
 		path: '/instance/v1/zones/{zone}/volumes',
 		description: 'Create a volume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.setVolume': {
+	'volumes.set': {
 		method: 'PUT',
 		path: '/instance/v1/zones/{zone}/volumes/{id}',
 		description: 'Update volume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.getVolume': {
+	'volumes.get': {
 		method: 'GET',
 		path: '/instance/v1/zones/{zone}/volumes/{volume_id}',
 		description: 'Get a volume.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'volumes.updateVolume': {
+	'volumes.update': {
 		method: 'PATCH',
 		path: '/instance/v1/zones/{zone}/volumes/{volume_id}',
 		description: 'Update a volume.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'volumes.deleteVolume': {
+	'volumes.delete': {
 		method: 'DELETE',
 		path: '/instance/v1/zones/{zone}/volumes/{volume_id}',
 		description: 'Delete a volume.',

@@ -15,16 +15,16 @@ const numeric = z.union([
 ]);
 
 export const scalewayEndpointInputSchemas = {
-	'blockMigration.checkBlockMigrationOrganizationQuotas': z.strictObject({
+	'blockMigration.checkOrganizationQuotas': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({ organization: z.string().optional() }),
 	}),
-	'dashboard.getDashboard': z.strictObject({
+	'dashboard.get': z.strictObject({
 		zone: pathId,
 		organization: z.string().optional(),
 		project: z.string().optional(),
 	}),
-	'images.listImages': z.strictObject({
+	'images.list': z.strictObject({
 		zone: pathId,
 		organization: z.string().optional(),
 		per_page: z.number().int().optional(),
@@ -35,7 +35,7 @@ export const scalewayEndpointInputSchemas = {
 		project: z.string().optional(),
 		tags: z.string().optional(),
 	}),
-	'images.createImage': z.strictObject({
+	'images.create': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -69,7 +69,7 @@ export const scalewayEndpointInputSchemas = {
 			public: z.boolean().optional(),
 		}),
 	}),
-	'images.setImage': z.strictObject({
+	'images.set': z.strictObject({
 		zone: pathId,
 		id: pathId,
 		body: z.strictObject({
@@ -165,8 +165,8 @@ export const scalewayEndpointInputSchemas = {
 			tags: z.array(z.json()).optional(),
 		}),
 	}),
-	'images.getImage': z.strictObject({ zone: pathId, image_id: pathId }),
-	'images.updateImage': z.strictObject({
+	'images.get': z.strictObject({ zone: pathId, image_id: pathId }),
+	'images.update': z.strictObject({
 		zone: pathId,
 		image_id: pathId,
 		body: z.strictObject({
@@ -179,8 +179,8 @@ export const scalewayEndpointInputSchemas = {
 			public: z.boolean().optional(),
 		}),
 	}),
-	'images.deleteImage': z.strictObject({ zone: pathId, image_id: pathId }),
-	'ips.listIps': z.strictObject({
+	'images.delete': z.strictObject({ zone: pathId, image_id: pathId }),
+	'ips.list': z.strictObject({
 		zone: pathId,
 		project: z.string().optional(),
 		organization: z.string().optional(),
@@ -192,7 +192,7 @@ export const scalewayEndpointInputSchemas = {
 		server: z.string().optional(),
 		detached: z.boolean().optional(),
 	}),
-	'ips.createIp': z.strictObject({
+	'ips.create': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({
 			organization: z.string().optional(),
@@ -202,13 +202,13 @@ export const scalewayEndpointInputSchemas = {
 			type: z.enum(['unknown_iptype', 'routed_ipv4', 'routed_ipv6']).optional(),
 		}),
 	}),
-	'ips.releaseIpToIpam': z.strictObject({
+	'ips.releaseToIpam': z.strictObject({
 		zone: pathId,
 		ip_id: pathId,
 		body: z.record(z.string(), z.json()),
 	}),
-	'ips.getIp': z.strictObject({ zone: pathId, ip: pathId }),
-	'ips.updateIp': z.strictObject({
+	'ips.get': z.strictObject({ zone: pathId, ip: pathId }),
+	'ips.update': z.strictObject({
 		zone: pathId,
 		ip: pathId,
 		body: z.strictObject({
@@ -218,8 +218,8 @@ export const scalewayEndpointInputSchemas = {
 			server: z.string().optional(),
 		}),
 	}),
-	'ips.deleteIp': z.strictObject({ zone: pathId, ip: pathId }),
-	'placementGroups.listPlacementGroups': z.strictObject({
+	'ips.delete': z.strictObject({ zone: pathId, ip: pathId }),
+	'placementGroups.list': z.strictObject({
 		zone: pathId,
 		per_page: z.number().int().optional(),
 		page: z.number().int().optional(),
@@ -228,7 +228,7 @@ export const scalewayEndpointInputSchemas = {
 		tags: z.string().optional(),
 		name: z.string().optional(),
 	}),
-	'placementGroups.createPlacementGroup': z.strictObject({
+	'placementGroups.create': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -239,11 +239,11 @@ export const scalewayEndpointInputSchemas = {
 			policy_type: z.enum(['max_availability', 'low_latency']).optional(),
 		}),
 	}),
-	'placementGroups.getPlacementGroup': z.strictObject({
+	'placementGroups.get': z.strictObject({
 		zone: pathId,
 		placement_group_id: pathId,
 	}),
-	'placementGroups.setPlacementGroup': z.strictObject({
+	'placementGroups.set': z.strictObject({
 		zone: pathId,
 		placement_group_id: pathId,
 		body: z.strictObject({
@@ -255,7 +255,7 @@ export const scalewayEndpointInputSchemas = {
 			tags: z.array(z.json()).optional(),
 		}),
 	}),
-	'placementGroups.updatePlacementGroup': z.strictObject({
+	'placementGroups.update': z.strictObject({
 		zone: pathId,
 		placement_group_id: pathId,
 		body: z.strictObject({
@@ -265,40 +265,40 @@ export const scalewayEndpointInputSchemas = {
 			policy_type: z.enum(['max_availability', 'low_latency']).optional(),
 		}),
 	}),
-	'placementGroups.deletePlacementGroup': z.strictObject({
+	'placementGroups.delete': z.strictObject({
 		zone: pathId,
 		placement_group_id: pathId,
 	}),
-	'placementGroups.getPlacementGroupServers': z.strictObject({
+	'placementGroups.getServers': z.strictObject({
 		zone: pathId,
 		placement_group_id: pathId,
 	}),
-	'placementGroups.setPlacementGroupServers': z.strictObject({
-		zone: pathId,
-		placement_group_id: pathId,
-		body: z.strictObject({ servers: z.array(z.string()) }),
-	}),
-	'placementGroups.updatePlacementGroupServers': z.strictObject({
+	'placementGroups.replaceServers': z.strictObject({
 		zone: pathId,
 		placement_group_id: pathId,
 		body: z.strictObject({ servers: z.array(z.string()) }),
 	}),
-	'products.listServersTypes': z.strictObject({
+	'placementGroups.updateServers': z.strictObject({
+		zone: pathId,
+		placement_group_id: pathId,
+		body: z.strictObject({ servers: z.array(z.string()) }),
+	}),
+	'products.listServerTypes': z.strictObject({
 		zone: pathId,
 		per_page: z.number().int().optional(),
 		page: z.number().int().optional(),
 	}),
-	'products.getServerTypesAvailability': z.strictObject({
+	'products.getServerTypeAvailability': z.strictObject({
 		zone: pathId,
 		per_page: z.number().int().optional(),
 		page: z.number().int().optional(),
 	}),
-	'products.listVolumesTypes': z.strictObject({
+	'products.listVolumeTypes': z.strictObject({
 		zone: pathId,
 		per_page: z.number().int().optional(),
 		page: z.number().int().optional(),
 	}),
-	'securityGroups.listSecurityGroups': z.strictObject({
+	'securityGroups.list': z.strictObject({
 		zone: pathId,
 		name: z.string().optional(),
 		organization: z.string().optional(),
@@ -308,7 +308,7 @@ export const scalewayEndpointInputSchemas = {
 		per_page: z.number().int().optional(),
 		page: z.number().int().optional(),
 	}),
-	'securityGroups.createSecurityGroup': z.strictObject({
+	'securityGroups.create': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string(),
@@ -328,7 +328,7 @@ export const scalewayEndpointInputSchemas = {
 			enable_default_security: z.boolean().optional(),
 		}),
 	}),
-	'securityGroups.setSecurityGroup': z.strictObject({
+	'securityGroups.set': z.strictObject({
 		zone: pathId,
 		id: pathId,
 		body: z.strictObject({
@@ -359,11 +359,11 @@ export const scalewayEndpointInputSchemas = {
 			stateful: z.boolean().optional(),
 		}),
 	}),
-	'securityGroups.getSecurityGroup': z.strictObject({
+	'securityGroups.get': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 	}),
-	'securityGroups.updateSecurityGroup': z.strictObject({
+	'securityGroups.update': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 		body: z.strictObject({
@@ -382,17 +382,17 @@ export const scalewayEndpointInputSchemas = {
 			stateful: z.boolean().optional(),
 		}),
 	}),
-	'securityGroups.deleteSecurityGroup': z.strictObject({
+	'securityGroups.delete': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 	}),
-	'securityGroups.listSecurityGroupRules': z.strictObject({
+	'securityGroups.listRules': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 		per_page: z.number().int().optional(),
 		page: z.number().int().optional(),
 	}),
-	'securityGroups.createSecurityGroupRule': z.strictObject({
+	'securityGroups.createRule': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 		body: z.strictObject({
@@ -406,7 +406,7 @@ export const scalewayEndpointInputSchemas = {
 			editable: z.boolean().optional(),
 		}),
 	}),
-	'securityGroups.setSecurityGroupRules': z.strictObject({
+	'securityGroups.setRules': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 		body: z.strictObject({
@@ -432,12 +432,12 @@ export const scalewayEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'securityGroups.getSecurityGroupRule': z.strictObject({
+	'securityGroups.getRule': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 		security_group_rule_id: pathId,
 	}),
-	'securityGroups.setSecurityGroupRule': z.strictObject({
+	'securityGroups.setRule': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 		security_group_rule_id: pathId,
@@ -457,7 +457,7 @@ export const scalewayEndpointInputSchemas = {
 			editable: z.boolean().optional(),
 		}),
 	}),
-	'securityGroups.updateSecurityGroupRule': z.strictObject({
+	'securityGroups.updateRule': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 		security_group_rule_id: pathId,
@@ -475,12 +475,12 @@ export const scalewayEndpointInputSchemas = {
 			position: z.number().int().optional(),
 		}),
 	}),
-	'securityGroups.deleteSecurityGroupRule': z.strictObject({
+	'securityGroups.deleteRule': z.strictObject({
 		zone: pathId,
 		security_group_id: pathId,
 		security_group_rule_id: pathId,
 	}),
-	'securityGroups.listDefaultSecurityGroupRules': z.strictObject({
+	'securityGroups.listDefaultRules': z.strictObject({
 		zone: pathId,
 	}),
 	'servers.list': z.strictObject({
@@ -518,7 +518,7 @@ export const scalewayEndpointInputSchemas = {
 		private_nic_mac_address: z.string().optional(),
 		servers: z.string().optional(),
 	}),
-	'servers.createServer': z.strictObject({
+	'servers.create': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string(),
@@ -563,8 +563,8 @@ export const scalewayEndpointInputSchemas = {
 			protected: z.boolean().optional(),
 		}),
 	}),
-	'servers.getServer': z.strictObject({ zone: pathId, server_id: pathId }),
-	'servers.updateServer': z.strictObject({
+	'servers.get': z.strictObject({ zone: pathId, server_id: pathId }),
+	'servers.update': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({
@@ -612,12 +612,12 @@ export const scalewayEndpointInputSchemas = {
 			admin_password_encryption_ssh_key_id: z.string().optional(),
 		}),
 	}),
-	'servers.deleteServer': z.strictObject({ zone: pathId, server_id: pathId }),
-	'servers.listServerActions': z.strictObject({
+	'servers.delete': z.strictObject({ zone: pathId, server_id: pathId }),
+	'servers.listActions': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 	}),
-	'servers.serverAction': z.strictObject({
+	'servers.runAction': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({
@@ -646,12 +646,12 @@ export const scalewayEndpointInputSchemas = {
 			disable_ipv6: z.boolean().optional(),
 		}),
 	}),
-	'servers.attachServerFileSystem': z.strictObject({
+	'servers.attachFileSystem': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({ filesystem_id: z.string().optional() }),
 	}),
-	'servers.attachServerVolume': z.strictObject({
+	'servers.attachVolume': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({
@@ -662,28 +662,28 @@ export const scalewayEndpointInputSchemas = {
 			boot: z.boolean().optional(),
 		}),
 	}),
-	'servers.getServerCompatibleTypes': z.strictObject({
+	'servers.listCompatibleTypes': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 	}),
-	'servers.detachServerFileSystem': z.strictObject({
+	'servers.detachFileSystem': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({ filesystem_id: z.string().optional() }),
 	}),
-	'servers.detachServerVolume': z.strictObject({
+	'servers.detachVolume': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({ volume_id: z.string().optional() }),
 	}),
-	'servers.listPrivateNICs': z.strictObject({
+	'servers.listPrivateNics': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		tags: z.string().optional(),
 		per_page: z.number().int().optional(),
 		page: z.number().int().optional(),
 	}),
-	'servers.createPrivateNIC': z.strictObject({
+	'servers.createPrivateNic': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		body: z.strictObject({
@@ -692,23 +692,23 @@ export const scalewayEndpointInputSchemas = {
 			ipam_ip_ids: z.array(z.string()).optional(),
 		}),
 	}),
-	'servers.getPrivateNIC': z.strictObject({
+	'servers.getPrivateNic': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		private_nic_id: pathId,
 	}),
-	'servers.updatePrivateNIC': z.strictObject({
+	'servers.updatePrivateNic': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		private_nic_id: pathId,
 		body: z.strictObject({ tags: z.array(z.json()).optional() }),
 	}),
-	'servers.deletePrivateNIC': z.strictObject({
+	'servers.deletePrivateNic': z.strictObject({
 		zone: pathId,
 		server_id: pathId,
 		private_nic_id: pathId,
 	}),
-	'snapshots.listSnapshots': z.strictObject({
+	'snapshots.list': z.strictObject({
 		zone: pathId,
 		organization: z.string().optional(),
 		project: z.string().optional(),
@@ -718,7 +718,7 @@ export const scalewayEndpointInputSchemas = {
 		tags: z.string().optional(),
 		base_volume_id: z.string().optional(),
 	}),
-	'snapshots.createSnapshot': z.strictObject({
+	'snapshots.create': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -734,11 +734,11 @@ export const scalewayEndpointInputSchemas = {
 			size: z.number().int().optional(),
 		}),
 	}),
-	'snapshots.getSnapshot': z.strictObject({
+	'snapshots.get': z.strictObject({
 		zone: pathId,
 		snapshot_id: pathId,
 	}),
-	'snapshots.setSnapshot': z.strictObject({
+	'snapshots.set': z.strictObject({
 		zone: pathId,
 		snapshot_id: pathId,
 		body: z.strictObject({
@@ -778,7 +778,7 @@ export const scalewayEndpointInputSchemas = {
 			tags: z.array(z.json()).optional(),
 		}),
 	}),
-	'snapshots.updateSnapshot': z.strictObject({
+	'snapshots.update': z.strictObject({
 		zone: pathId,
 		snapshot_id: pathId,
 		body: z.strictObject({
@@ -786,11 +786,11 @@ export const scalewayEndpointInputSchemas = {
 			tags: z.array(z.json()).optional(),
 		}),
 	}),
-	'snapshots.deleteSnapshot': z.strictObject({
+	'snapshots.delete': z.strictObject({
 		zone: pathId,
 		snapshot_id: pathId,
 	}),
-	'snapshots.exportSnapshot': z.strictObject({
+	'snapshots.export': z.strictObject({
 		zone: pathId,
 		snapshot_id: pathId,
 		body: z.strictObject({
@@ -798,7 +798,7 @@ export const scalewayEndpointInputSchemas = {
 			key: z.string().optional(),
 		}),
 	}),
-	'volumes.listVolumes': z.strictObject({
+	'volumes.list': z.strictObject({
 		zone: pathId,
 		volume_type: z
 			.enum([
@@ -817,7 +817,7 @@ export const scalewayEndpointInputSchemas = {
 		tags: z.string().optional(),
 		name: z.string().optional(),
 	}),
-	'volumes.createVolume': z.strictObject({
+	'volumes.create': z.strictObject({
 		zone: pathId,
 		body: z.strictObject({
 			name: z.string().optional(),
@@ -838,7 +838,7 @@ export const scalewayEndpointInputSchemas = {
 			base_snapshot: z.string().optional(),
 		}),
 	}),
-	'volumes.setVolume': z.strictObject({
+	'volumes.set': z.strictObject({
 		zone: pathId,
 		id: pathId,
 		body: z.strictObject({
@@ -880,8 +880,8 @@ export const scalewayEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'volumes.getVolume': z.strictObject({ zone: pathId, volume_id: pathId }),
-	'volumes.updateVolume': z.strictObject({
+	'volumes.get': z.strictObject({ zone: pathId, volume_id: pathId }),
+	'volumes.update': z.strictObject({
 		zone: pathId,
 		volume_id: pathId,
 		body: z.strictObject({
@@ -890,11 +890,11 @@ export const scalewayEndpointInputSchemas = {
 			size: z.number().int().optional(),
 		}),
 	}),
-	'volumes.deleteVolume': z.strictObject({ zone: pathId, volume_id: pathId }),
+	'volumes.delete': z.strictObject({ zone: pathId, volume_id: pathId }),
 };
 export const scalewayEndpointOutputSchemas = {
-	'blockMigration.checkBlockMigrationOrganizationQuotas': z.null(),
-	'dashboard.getDashboard': z.looseObject({
+	'blockMigration.checkOrganizationQuotas': z.null(),
+	'dashboard.get': z.looseObject({
 		dashboard: z.looseObject({
 			volumes_count: numeric.nullish(),
 			running_servers_count: numeric.nullish(),
@@ -912,7 +912,7 @@ export const scalewayEndpointOutputSchemas = {
 			volumes_b_ssd_total_size: numeric.nullish(),
 		}),
 	}),
-	'images.listImages': z.looseObject({
+	'images.list': z.looseObject({
 		images: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -921,7 +921,7 @@ export const scalewayEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'images.createImage': z.looseObject({
+	'images.create': z.looseObject({
 		image: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -942,7 +942,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'images.setImage': z.looseObject({
+	'images.set': z.looseObject({
 		image: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -963,7 +963,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'images.getImage': z.looseObject({
+	'images.get': z.looseObject({
 		image: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -984,7 +984,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'images.updateImage': z.looseObject({
+	'images.update': z.looseObject({
 		image: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1005,8 +1005,8 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'images.deleteImage': z.null(),
-	'ips.listIps': z.looseObject({
+	'images.delete': z.null(),
+	'ips.list': z.looseObject({
 		ips: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -1016,7 +1016,7 @@ export const scalewayEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'ips.createIp': z.looseObject({
+	'ips.create': z.looseObject({
 		ip: z.looseObject({
 			id: z.string().nullish(),
 			address: z.string().nullish(),
@@ -1034,8 +1034,8 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'ips.releaseIpToIpam': z.null(),
-	'ips.getIp': z.looseObject({
+	'ips.releaseToIpam': z.null(),
+	'ips.get': z.looseObject({
 		ip: z.looseObject({
 			id: z.string().nullish(),
 			address: z.string().nullish(),
@@ -1053,7 +1053,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'ips.updateIp': z.looseObject({
+	'ips.update': z.looseObject({
 		ip: z.looseObject({
 			id: z.string().nullish(),
 			address: z.string().nullish(),
@@ -1071,13 +1071,13 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'ips.deleteIp': z.null(),
-	'placementGroups.listPlacementGroups': z.looseObject({
+	'ips.delete': z.null(),
+	'placementGroups.list': z.looseObject({
 		placement_groups: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
 	}),
-	'placementGroups.createPlacementGroup': z.looseObject({
+	'placementGroups.create': z.looseObject({
 		placement_group: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1090,7 +1090,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'placementGroups.getPlacementGroup': z.looseObject({
+	'placementGroups.get': z.looseObject({
 		placement_group: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1103,7 +1103,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'placementGroups.setPlacementGroup': z.looseObject({
+	'placementGroups.set': z.looseObject({
 		placement_group: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1116,7 +1116,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'placementGroups.updatePlacementGroup': z.looseObject({
+	'placementGroups.update': z.looseObject({
 		placement_group: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1129,32 +1129,32 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'placementGroups.deletePlacementGroup': z.null(),
-	'placementGroups.getPlacementGroupServers': z.looseObject({
+	'placementGroups.delete': z.null(),
+	'placementGroups.getServers': z.looseObject({
 		servers: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
 	}),
-	'placementGroups.setPlacementGroupServers': z.looseObject({
+	'placementGroups.replaceServers': z.looseObject({
 		servers: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
 	}),
-	'placementGroups.updatePlacementGroupServers': z.looseObject({
+	'placementGroups.updateServers': z.looseObject({
 		servers: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
 	}),
-	'products.listServersTypes': z.looseObject({
+	'products.listServerTypes': z.looseObject({
 		servers: z.record(z.string(), z.looseObject({})),
 	}),
-	'products.getServerTypesAvailability': z.looseObject({
+	'products.getServerTypeAvailability': z.looseObject({
 		servers: z.record(z.string(), z.looseObject({})),
 	}),
-	'products.listVolumesTypes': z.looseObject({
+	'products.listVolumeTypes': z.looseObject({
 		volumes: z.record(z.string(), z.looseObject({})),
 	}),
-	'securityGroups.listSecurityGroups': z.looseObject({
+	'securityGroups.list': z.looseObject({
 		security_groups: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -1163,7 +1163,7 @@ export const scalewayEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'securityGroups.createSecurityGroup': z.looseObject({
+	'securityGroups.create': z.looseObject({
 		security_group: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1184,7 +1184,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'securityGroups.setSecurityGroup': z.looseObject({
+	'securityGroups.set': z.looseObject({
 		security_group: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1205,7 +1205,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'securityGroups.getSecurityGroup': z.looseObject({
+	'securityGroups.get': z.looseObject({
 		security_group: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1226,7 +1226,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'securityGroups.updateSecurityGroup': z.looseObject({
+	'securityGroups.update': z.looseObject({
 		security_group: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1247,11 +1247,11 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'securityGroups.deleteSecurityGroup': z.null(),
-	'securityGroups.listSecurityGroupRules': z.looseObject({
+	'securityGroups.delete': z.null(),
+	'securityGroups.listRules': z.looseObject({
 		rules: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
-	'securityGroups.createSecurityGroupRule': z.looseObject({
+	'securityGroups.createRule': z.looseObject({
 		rule: z.looseObject({
 			id: z.string().nullish(),
 			protocol: z.string().nullish(),
@@ -1265,10 +1265,10 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'securityGroups.setSecurityGroupRules': z.looseObject({
+	'securityGroups.setRules': z.looseObject({
 		rules: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
-	'securityGroups.getSecurityGroupRule': z.looseObject({
+	'securityGroups.getRule': z.looseObject({
 		rule: z.looseObject({
 			id: z.string().nullish(),
 			protocol: z.string().nullish(),
@@ -1282,7 +1282,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'securityGroups.setSecurityGroupRule': z.looseObject({
+	'securityGroups.setRule': z.looseObject({
 		rule: z.looseObject({
 			id: z.string().nullish(),
 			protocol: z.string().nullish(),
@@ -1296,7 +1296,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'securityGroups.updateSecurityGroupRule': z.looseObject({
+	'securityGroups.updateRule': z.looseObject({
 		rule: z.looseObject({
 			id: z.string().nullish(),
 			protocol: z.string().nullish(),
@@ -1310,8 +1310,8 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'securityGroups.deleteSecurityGroupRule': z.null(),
-	'securityGroups.listDefaultSecurityGroupRules': z.looseObject({
+	'securityGroups.deleteRule': z.null(),
+	'securityGroups.listDefaultRules': z.looseObject({
 		rules: z.array(z.looseObject({ id: z.string().nullish() })),
 	}),
 	'servers.list': z.looseObject({
@@ -1323,7 +1323,7 @@ export const scalewayEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'servers.createServer': z.looseObject({
+	'servers.create': z.looseObject({
 		server: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1378,7 +1378,7 @@ export const scalewayEndpointOutputSchemas = {
 			dns: z.string().nullish(),
 		}),
 	}),
-	'servers.getServer': z.looseObject({
+	'servers.get': z.looseObject({
 		server: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1433,7 +1433,7 @@ export const scalewayEndpointOutputSchemas = {
 			dns: z.string().nullish(),
 		}),
 	}),
-	'servers.updateServer': z.looseObject({
+	'servers.update': z.looseObject({
 		server: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1488,9 +1488,9 @@ export const scalewayEndpointOutputSchemas = {
 			dns: z.string().nullish(),
 		}),
 	}),
-	'servers.deleteServer': z.null(),
-	'servers.listServerActions': z.looseObject({ actions: z.array(z.string()) }),
-	'servers.serverAction': z.looseObject({
+	'servers.delete': z.null(),
+	'servers.listActions': z.looseObject({ actions: z.array(z.string()) }),
+	'servers.runAction': z.looseObject({
 		task: z.looseObject({
 			id: z.string().nullish(),
 			description: z.string().nullish(),
@@ -1503,7 +1503,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'servers.attachServerFileSystem': z.looseObject({
+	'servers.attachFileSystem': z.looseObject({
 		server: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1558,7 +1558,7 @@ export const scalewayEndpointOutputSchemas = {
 			dns: z.string().nullish(),
 		}),
 	}),
-	'servers.attachServerVolume': z.looseObject({
+	'servers.attachVolume': z.looseObject({
 		server: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1613,10 +1613,10 @@ export const scalewayEndpointOutputSchemas = {
 			dns: z.string().nullish(),
 		}),
 	}),
-	'servers.getServerCompatibleTypes': z.looseObject({
+	'servers.listCompatibleTypes': z.looseObject({
 		compatible_types: z.array(z.string()),
 	}),
-	'servers.detachServerFileSystem': z.looseObject({
+	'servers.detachFileSystem': z.looseObject({
 		server: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1671,7 +1671,7 @@ export const scalewayEndpointOutputSchemas = {
 			dns: z.string().nullish(),
 		}),
 	}),
-	'servers.detachServerVolume': z.looseObject({
+	'servers.detachVolume': z.looseObject({
 		server: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1726,13 +1726,13 @@ export const scalewayEndpointOutputSchemas = {
 			dns: z.string().nullish(),
 		}),
 	}),
-	'servers.listPrivateNICs': z.looseObject({
+	'servers.listPrivateNics': z.looseObject({
 		private_nics: z.array(
 			z.looseObject({ id: z.string().nullish(), state: z.string().nullish() }),
 		),
 		total_count: numeric.nullish(),
 	}),
-	'servers.createPrivateNIC': z.looseObject({
+	'servers.createPrivateNic': z.looseObject({
 		private_nic: z.looseObject({
 			id: z.string().nullish(),
 			server_id: z.string().nullish(),
@@ -1745,7 +1745,7 @@ export const scalewayEndpointOutputSchemas = {
 			ipam_ip_ids: z.array(z.string()).nullish(),
 		}),
 	}),
-	'servers.getPrivateNIC': z.looseObject({
+	'servers.getPrivateNic': z.looseObject({
 		private_nic: z.looseObject({
 			id: z.string().nullish(),
 			server_id: z.string().nullish(),
@@ -1758,7 +1758,7 @@ export const scalewayEndpointOutputSchemas = {
 			ipam_ip_ids: z.array(z.string()).nullish(),
 		}),
 	}),
-	'servers.updatePrivateNIC': z.looseObject({
+	'servers.updatePrivateNic': z.looseObject({
 		id: z.string(),
 		server_id: z.string().nullish(),
 		private_network_id: z.string().nullish(),
@@ -1769,8 +1769,8 @@ export const scalewayEndpointOutputSchemas = {
 		zone: z.string().nullish(),
 		ipam_ip_ids: z.array(z.string()).nullish(),
 	}),
-	'servers.deletePrivateNIC': z.null(),
-	'snapshots.listSnapshots': z.looseObject({
+	'servers.deletePrivateNic': z.null(),
+	'snapshots.list': z.looseObject({
 		snapshots: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -1779,7 +1779,7 @@ export const scalewayEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'snapshots.createSnapshot': z.looseObject({
+	'snapshots.create': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1811,7 +1811,7 @@ export const scalewayEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'snapshots.getSnapshot': z.looseObject({
+	'snapshots.get': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1830,7 +1830,7 @@ export const scalewayEndpointOutputSchemas = {
 			error_reason: z.string().nullish(),
 		}),
 	}),
-	'snapshots.setSnapshot': z.looseObject({
+	'snapshots.set': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1849,7 +1849,7 @@ export const scalewayEndpointOutputSchemas = {
 			error_reason: z.string().nullish(),
 		}),
 	}),
-	'snapshots.updateSnapshot': z.looseObject({
+	'snapshots.update': z.looseObject({
 		snapshot: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1868,8 +1868,8 @@ export const scalewayEndpointOutputSchemas = {
 			error_reason: z.string().nullish(),
 		}),
 	}),
-	'snapshots.deleteSnapshot': z.null(),
-	'snapshots.exportSnapshot': z.looseObject({
+	'snapshots.delete': z.null(),
+	'snapshots.export': z.looseObject({
 		task: z.looseObject({
 			id: z.string().nullish(),
 			description: z.string().nullish(),
@@ -1882,7 +1882,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'volumes.listVolumes': z.looseObject({
+	'volumes.list': z.looseObject({
 		volumes: z.array(
 			z.looseObject({
 				id: z.string().nullish(),
@@ -1891,7 +1891,7 @@ export const scalewayEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'volumes.createVolume': z.looseObject({
+	'volumes.create': z.looseObject({
 		volume: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1910,7 +1910,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'volumes.setVolume': z.looseObject({
+	'volumes.set': z.looseObject({
 		volume: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1929,7 +1929,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'volumes.getVolume': z.looseObject({
+	'volumes.get': z.looseObject({
 		volume: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1948,7 +1948,7 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'volumes.updateVolume': z.looseObject({
+	'volumes.update': z.looseObject({
 		volume: z.looseObject({
 			id: z.string().nullish(),
 			name: z.string().nullish(),
@@ -1967,5 +1967,5 @@ export const scalewayEndpointOutputSchemas = {
 			zone: z.string().nullish(),
 		}),
 	}),
-	'volumes.deleteVolume': z.null(),
+	'volumes.delete': z.null(),
 };

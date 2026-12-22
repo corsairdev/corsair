@@ -163,7 +163,7 @@ it('rejects empty reads and removes nested credentials', async () => {
 		expect(received).toContain('"env":"prod"');
 });
 it('accepts real disk slots in volume maps', () => {
-	const c = cases.find((x) => x.id === 'servers.createServer')!;
+	const c = cases.find((x) => x.id === 'servers.create')!;
 	expect(
 		endpointSchemas[c.id].input.safeParse({
 			...c.args,
@@ -192,23 +192,40 @@ it('rejects a malformed token without exposing its contents', async () => {
 });
 it('accepts encoded punctuation in identifiers and rejects traversal', async () => {
 	for (const c of cases) {
-		const id = routes[c.id].path.match(/\{([\w-]+)\}/)?.[1];
-		if (!id || typeof c.args[id] !== 'string') continue;
-		const args = { ...c.args, [id]: 'ref%?#' };
-		if (!endpointSchemas[c.id].input.safeParse(args).success) continue;
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
-		await call(c.id, args);
-		expect(String(mock.mock.calls[0]![0])).toContain('ref%25%3F%23');
-		for (const bad of ['.', '..', 'a\\b', 'a\nb'])
-			await expect(call(c.id, { ...args, [id]: bad })).rejects.toThrow();
-		expect(mock).toHaveBeenCalledTimes(1);
-		return;
+		for (const [, id] of routes[c.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			mock.mockClear();
+			if (!id || typeof c.args[id] !== 'string') continue;
+			const args = { ...c.args, [id]: 'ref%?#' };
+			if (!endpointSchemas[c.id].input.safeParse(args).success) continue;
+			mock.mockResolvedValueOnce(reply(c.response, c.status));
+			await call(c.id, args);
+			expect(String(mock.mock.calls[0]![0])).toContain('ref%25%3F%23');
+			for (const bad of ['.', '..', 'a\\b', 'a\nb'])
+				await expect(call(c.id, { ...args, [id]: bad })).rejects.toThrow();
+			expect(mock).toHaveBeenCalledTimes(1);
+		}
 	}
-	throw new Error('Expected an operation with a string identifier');
 });
 it('accepts any successful no-content response for documented empty routes', async () => {
 	const c = cases.find((c) => c.response === null);
 	if (!c) return;
 	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
 	await expect(call(c.id, c.args)).resolves.toBeNull();
+});
+
+it('preserves scalar map entries while removing nested credentials', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			servers: [],
+			metadata: {
+				env: 'prod',
+				token: 'label',
+				sub: { api_key: key, description: 'example' },
+			},
+		}),
+	);
+	expect(await call('servers.list', { zone: 'fr-par-1' })).toEqual({
+		servers: [],
+		metadata: { env: 'prod', token: 'label', sub: { description: 'example' } },
+	});
 });
