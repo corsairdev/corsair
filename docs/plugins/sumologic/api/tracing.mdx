@@ -1,0 +1,1092 @@
+---
+title: "Sumo Logic API: Tracing"
+sidebarTitle: "Tracing"
+description: "Sumo Logic API reference for Tracing: 26 `sumologic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelSpanQuery
+
+`tracing.cancelSpanQuery`
+
+Cancel a currently processed span search query with the given id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.tracing.cancelSpanQuery({ queryId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## cancelTraceQuery
+
+`tracing.cancelTraceQuery`
+
+Cancel a currently processed trace search query with the given id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.tracing.cancelTraceQuery({ queryId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## createSpanQuery
+
+`tracing.createSpanQuery`
+
+Execute a span analytics query and get the id to fetch its status and results.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.createSpanQuery({
+	body: {
+		queryRows: [{}],
+		timeRange: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  queryRows: Record<string, JsonValue>[],
+  timeRange: Record<string, JsonValue>,
+  timeZone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number \| null` | No | — |
+| `queryRows` | `Record<string, JsonValue>[] \| null` | No | — |
+| `hasErrors` | `boolean \| null` | No | — |
+| `timeRange` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createTraceQuery
+
+`tracing.createTraceQuery`
+
+Execute a trace search query and get the id to fetch its status and results.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.createTraceQuery({
+	body: {
+		queryRows: [{}],
+		timeRange: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  queryRows: Record<string, JsonValue>[],
+  timeRange: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getCriticalPath
+
+`tracing.getCriticalPath`
+
+Get a list of span segments composing the critical path of the trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getCriticalPath({ traceId: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segments` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  spanId?: string | number | null,
+  service?: string | null,
+  serviceColor?: string | null,
+  startOffset?: number | string | null,
+  duration?: number | string | null,
+  fraction?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCriticalPathServiceBreakdown
+
+`tracing.getCriticalPathServiceBreakdown`
+
+Get a critical path breakdown by services of the spans contributing to the critical path of a trace with the given identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getCriticalPathServiceBreakdown({ traceId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+| `idleTime` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  service?: string | null,
+  serviceColor?: string | null,
+  duration?: number | string | null,
+  numSpans?: number | string | null,
+  longestSegmentDuration?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`tracing.getMetrics`
+
+Get a list of available trace metrics that can be used in trace search queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getMetrics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  metric?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceMap
+
+`tracing.getServiceMap`
+
+Run a search request to get a map of services and connections between them.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getServiceMap({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `edges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  serviceName?: string | null,
+  serviceColor?: string | null,
+  lastSeenAt?: string | null,
+  isRemote?: boolean | null,
+  serviceType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  source?: string | null,
+  target?: string | null,
+  lastSeenAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpan
+
+`tracing.getSpan`
+
+Get details of a span with the given identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getSpan({ traceId: 'sample', spanId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceId` | `string \| number` | Yes | — |
+| `spanId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `operationName` | `string \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+| `service` | `string \| null` | No | — |
+| `serviceColor` | `string \| null` | No | — |
+| `serviceType` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `remoteService` | `string \| null` | No | — |
+| `remoteServiceColor` | `string \| null` | No | — |
+| `remoteServiceType` | `string \| null` | No | — |
+| `info` | `object \| null` | No | — |
+| `numberOfLinks` | `number \| string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `criticalPathContribution` | `object \| null` | No | — |
+| `logs` | `string[] \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="criticalPathContribution full type">
+
+```text
+{
+  duration?: number | string | null,
+  fraction?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  timestamp?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpanBillingInfo
+
+`tracing.getSpanBillingInfo`
+
+Get the billing information of the span.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getSpanBillingInfo({ traceId: 'sample', spanId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceId` | `string \| number` | Yes | — |
+| `spanId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billedBytes` | `number \| string \| null` | No | — |
+| `billedFormat` | `string \| null` | No | — |
+
+
+
+---
+
+## getSpanQueryAggregates
+
+`tracing.getSpanQueryAggregates`
+
+Get span aggregation results for an aggregated span analytics query with the specified id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getSpanQueryAggregates({ queryId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  status?: string | null,
+  statusMessage?: string | null,
+  series?: {
+    queryId?: string | number | null,
+    name?: string | null,
+    seriesType?: string | null,
+    xAxisKeys?: string[] | null,
+    valueType?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpanQueryFacets
+
+`tracing.getSpanQueryFacets`
+
+Get a list of facets of a span analytics query with the specified id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getSpanQueryFacets({ queryId: 'sample', rowId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+| `rowId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `facets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="facets full type">
+
+```text
+{
+  name?: string | null,
+  cardinality?: number | string | null,
+  dataType?: string | null,
+  inSchema?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpanQueryFields
+
+`tracing.getSpanQueryFields`
+
+Get a list of available fields which can be used in span analytics queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getSpanQueryFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getSpanQueryFieldValues
+
+`tracing.getSpanQueryFieldValues`
+
+Get a list of available values for the given span analytics query filter field.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getSpanQueryFieldValues({ field: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+## getSpanQueryResult
+
+`tracing.getSpanQueryResult`
+
+Get a list of spans matching a query with the specified id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getSpanQueryResult({ queryId: 'sample', rowId: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+| `rowId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spanPage` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spanPage full type">
+
+```text
+{
+  spanId?: string | number | null,
+  traceId?: string | number | null,
+  parentSpanId?: string | number | null,
+  operationName?: string | null,
+  service?: string | null,
+  remoteService?: string | null,
+  duration?: number | string | null,
+  startedAt?: string | null,
+  kind?: string | null,
+  tagsJSON?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpanQueryStatus
+
+`tracing.getSpanQueryStatus`
+
+Get a status of a span analytics query with the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getSpanQueryStatus({ queryId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryRows` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="queryRows full type">
+
+```text
+{
+  rowId?: string | number | null,
+  status?: string | null,
+  statusMessage?: string | null,
+  count?: number | string | null,
+  approximatedFieldCounts?: boolean | null,
+  facetsCompleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpans
+
+`tracing.getSpans`
+
+Get a list of spans for the given trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getSpans({ traceId: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spanPage` | `object[] \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spanPage full type">
+
+```text
+{
+  id?: string | number | null,
+  parentId?: string | number | null,
+  operationName?: string | null,
+  resource?: string | null,
+  service?: string | null,
+  serviceColor?: string | null,
+  serviceType?: string | null,
+  duration?: number | string | null,
+  startedAt?: string | null,
+  kind?: string | null,
+  remoteService?: string | null,
+  remoteServiceColor?: string | null,
+  remoteServiceType?: string | null,
+  info?: {
+    type?: string | null
+  } | null,
+  numberOfLinks?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrace
+
+`tracing.getTrace`
+
+Get details of a trace with the given identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getTrace({ traceId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `rootService` | `string \| null` | No | — |
+| `rootResource` | `string \| null` | No | — |
+| `rootOperationName` | `string \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `criticalPathServiceBreakdownSummary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="criticalPathServiceBreakdownSummary full type">
+
+```text
+{
+  elements?: {
+    service?: string | null,
+    serviceColor?: string | null,
+    duration?: number | string | null
+  }[] | null,
+  otherServicesDuration?: number | string | null,
+  idleTime?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTraceLightEvents
+
+`tracing.getTraceLightEvents`
+
+Gets a list of the events (without their attributes) attached to each span in a given trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getTraceLightEvents({ traceId: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+## getTraceQueryFields
+
+`tracing.getTraceQueryFields`
+
+Get a list of available fields which can be used in trace search queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getTraceQueryFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getTraceQueryFieldValues
+
+`tracing.getTraceQueryFieldValues`
+
+Get a list of available values for the given trace search query filter field.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getTraceQueryFieldValues({ field: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+| `fieldType` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+
+
+---
+
+## getTraceQueryResult
+
+`tracing.getTraceQueryResult`
+
+Get a list of traces matching a query with the specified id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getTraceQueryResult({ queryId: 'sample', rowId: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+| `rowId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  rootService?: string | null,
+  rootResource?: string | null,
+  rootOperationName?: string | null,
+  startedAt?: string | null,
+  criticalPathServiceBreakdownSummary?: {
+    otherServicesDuration?: number | string | null,
+    idleTime?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTraceQueryStatus
+
+`tracing.getTraceQueryStatus`
+
+Get a status of a trace query with the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.getTraceQueryStatus({ queryId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryRows` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="queryRows full type">
+
+```text
+{
+  rowId?: string | number | null,
+  status?: string | null,
+  statusMessage?: string | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseSpanQuery
+
+`tracing.pauseSpanQuery`
+
+Pause a currently processed span search query with the given id.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumologic.api.tracing.pauseSpanQuery({ queryId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## resumeSpanQuery
+
+`tracing.resumeSpanQuery`
+
+Resume a previously paused span search query with the given id.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumologic.api.tracing.resumeSpanQuery({ queryId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## traceExists
+
+`tracing.traceExists`
+
+Check if the trace with the given identifier exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.tracing.traceExists({ traceId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| null` | No | — |
+
+
+
+---
+

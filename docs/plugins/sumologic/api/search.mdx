@@ -1,0 +1,334 @@
+---
+title: "Sumo Logic API: Search"
+sidebarTitle: "Search"
+description: "Sumo Logic API reference for Search: 8 `sumologic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createJob
+
+`search.createJob`
+
+Create a new search job.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.search.createJob({
+	body: {
+		query: 'sample',
+		from: 'sample',
+		to: 'sample',
+		timezone: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: string,
+  from: string,
+  to: string,
+  timezone: string,
+  autoParsingMode?: string,
+  requiresRawMessages?: string,
+  maxRawRecords?: string,
+  intervalTimeType?: string,
+  childOrgIds?: string[],
+  includeAllChildOrgs?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warning` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `link` | `Record<string, JsonValue> \| null` | No | — |
+| `isAggregation` | `boolean \| null` | No | — |
+| `isSummary` | `boolean \| null` | No | — |
+| `isSortable` | `boolean \| null` | No | — |
+| `runnableQuery` | `string \| null` | No | — |
+| `userReferencedFieldsSortable` | `boolean \| null` | No | — |
+| `operators` | `string[] \| null` | No | — |
+| `tiersInQuery` | `string[] \| null` | No | — |
+
+
+
+---
+
+## deleteJob
+
+`search.deleteJob`
+
+Use the search job identifier to delete the search job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.search.deleteJob({ jobId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warning` | `string \| null` | No | — |
+| `jobId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getJobPaginatedMessages
+
+`search.getJobPaginatedMessages`
+
+Use the search job identifier to obtain the paginated messages from an offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.search.getJobPaginatedMessages({ jobId: 'sample', offset: 0, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warning` | `string \| null` | No | — |
+| `fields` | `Record<string, JsonValue>[] \| null` | No | — |
+| `messages` | `Record<string, JsonValue>[] \| null` | No | — |
+| `autoPauseLimitReached` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getJobPaginatedRecords
+
+`search.getJobPaginatedRecords`
+
+Use the search job identifier to obtain the aggregated records from an offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.search.getJobPaginatedRecords({ jobId: 'sample', offset: 0, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warning` | `string \| null` | No | — |
+| `fields` | `Record<string, JsonValue>[] \| null` | No | — |
+| `records` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getJobSchemaFields
+
+`search.getJobSchemaFields`
+
+Parse a search query and return the fields it produces, without running the search.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.search.getJobSchemaFields({
+	body: { query: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: string,
+  autoParsingMode?: string,
+  messagesSchemaFields?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getJobStatus
+
+`search.getJobStatus`
+
+Use the search job identifier to obtain the current status of a search job.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.search.getJobStatus({ jobId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warning` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `histogramBuckets` | `Record<string, JsonValue>[] \| null` | No | — |
+| `messageCount` | `number \| string \| null` | No | — |
+| `recordCount` | `number \| string \| null` | No | — |
+| `pendingWarnings` | `string[] \| null` | No | — |
+| `pendingErrors` | `string[] \| null` | No | — |
+| `usageDetails` | `Record<string, JsonValue> \| null` | No | — |
+| `usageDetailsByMeteringType` | `Record<string, JsonValue>[] \| null` | No | — |
+| `usageDetailsByTier` | `Record<string, JsonValue>[] \| null` | No | — |
+| `timeElapsed` | `number \| string \| null` | No | — |
+| `searchedTimeRange` | `Record<string, JsonValue> \| null` | No | — |
+| `showLogLevels` | `boolean \| null` | No | — |
+| `pendingMessageLocatorsAndOffsets` | `Record<string, JsonValue>[] \| null` | No | — |
+| `jobId` | `string \| number \| null` | No | — |
+| `userMessages` | `Record<string, JsonValue>[] \| null` | No | — |
+| `performance` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## putJobInBackground
+
+`search.putJobInBackground`
+
+Use the search job identifier to put the search job in the background (pin it), optionally naming it.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumologic.api.search.putJobInBackground({ jobId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## renameJob
+
+`search.renameJob`
+
+Use the search job identifier to rename the search job.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumologic.api.search.renameJob({
+	jobId: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

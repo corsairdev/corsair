@@ -1,0 +1,234 @@
+---
+title: "Sumo Logic API: Scim"
+sidebarTitle: "Scim"
+description: "Sumo Logic API reference for Scim: 5 `sumologic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sumo Logic API reference](/plugins/sumologic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createScimUser
+
+`scim.createScimUser`
+
+Creates a new user in the SCIM system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.scim.createScimUser({
+	body: {
+		schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+		userName: 'river@example.org',
+		name: { givenName: 'River', familyName: 'Ng' },
+		emails: [{ value: 'river@example.org', primary: true }],
+		roles: [{ value: 'Analyst' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schemas: string[],
+  userName: string,
+  name: Record<string, JsonValue>,
+  emails: Record<string, JsonValue>[],
+  roles: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  schemas?: string[] | null,
+  userName?: string | null,
+  name?: Record<string, JsonValue> | null,
+  emails?: Record<string, JsonValue>[] | null,
+  roles?: JsonValue[] | null,
+  id?: string | number | null,
+  active?: boolean | null,
+  meta?: Record<string, JsonValue> | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteScimUser
+
+`scim.deleteScimUser`
+
+Deletes a SCIM user by their unique identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.scim.deleteScimUser({ id: '0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getScimUser
+
+`scim.getScimUser`
+
+Fetches the details of a SCIM user by their unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.scim.getScimUser({ id: '0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `userName` | `string \| null` | No | — |
+| `name` | `Record<string, JsonValue> \| null` | No | — |
+| `emails` | `Record<string, JsonValue>[] \| null` | No | — |
+| `roles` | `JsonValue[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listScimUsers
+
+`scim.listScimUsers`
+
+Retrieves a list of users in the SCIM system, with optional pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumologic.api.scim.listScimUsers({ count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startIndex` | `number` | No | — |
+| `count` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `sortOrder` | `ascending \| descending` | No | — |
+| `sortBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalResults` | `number \| string \| null` | No | — |
+| `startIndex` | `number \| string \| null` | No | — |
+| `itemsPerPage` | `number \| string \| null` | No | — |
+| `Resources` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## patchScimUser
+
+`scim.patchScimUser`
+
+Updates specific attributes of an existing user in the SCIM system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumologic.api.scim.patchScimUser({
+	id: '0000000000000001',
+	body: {
+		schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'],
+		Operations: [{ op: 'replace', path: 'active', value: false }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schemas: string[],
+  Operations: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `string[] \| null` | No | — |
+| `userName` | `string \| null` | No | — |
+| `name` | `Record<string, JsonValue> \| null` | No | — |
+| `emails` | `Record<string, JsonValue>[] \| null` | No | — |
+| `roles` | `JsonValue[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

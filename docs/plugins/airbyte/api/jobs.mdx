@@ -1,0 +1,204 @@
+---
+title: "Airbyte API: Jobs"
+sidebarTitle: "Jobs"
+description: "Airbyte API reference for Jobs: 4 `airbyte.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airbyte API reference](/plugins/airbyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`jobs.cancel`
+
+Cancel a running Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.jobs.cancel({ jobId: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `jobType` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `connectionId` | `string \| number \| null` | No | — |
+| `lastUpdatedAt` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `bytesSynced` | `number \| string \| null` | No | — |
+| `rowsSynced` | `number \| string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`jobs.create`
+
+Start a sync, reset, refresh or clear job. Reset and clear can remove destination data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airbyte.api.jobs.create({
+	body: { connectionId: '18dccc91-0ab1-4f72-9ed7-0b8fc27c5826', jobType: 'sync' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  connectionId: string | number,
+  jobType: sync | reset | refresh | clear
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `jobType` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `connectionId` | `string \| number \| null` | No | — |
+| `lastUpdatedAt` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `bytesSynced` | `number \| string \| null` | No | — |
+| `rowsSynced` | `number \| string \| null` | No | — |
+| `id` | `number \| string` | No | — |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Get Job status and details.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.jobs.get({ jobId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `jobType` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `connectionId` | `string \| number \| null` | No | — |
+| `lastUpdatedAt` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `bytesSynced` | `number \| string \| null` | No | — |
+| `rowsSynced` | `number \| string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List Jobs by sync type.
+
+**Risk:** `read`
+
+```ts
+await corsair.airbyte.api.jobs.list({ limit: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string \| number` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `jobType` | `sync \| reset \| refresh \| clear` | No | — |
+| `workspaceIds` | `string \| string[]` | No | — |
+| `status` | `pending \| queued \| running \| incomplete \| failed \| succeeded \| cancelled` | No | — |
+| `createdAtStart` | `string` | No | — |
+| `createdAtEnd` | `string` | No | — |
+| `updatedAtStart` | `string` | No | — |
+| `updatedAtEnd` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `previous` | `string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: number | string | null,
+  status?: string | null,
+  jobType?: string | null,
+  startTime?: string | null,
+  connectionId?: string | number | null,
+  lastUpdatedAt?: string | null,
+  duration?: string | null,
+  bytesSynced?: number | string | null,
+  rowsSynced?: number | string | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
