@@ -278,3 +278,22 @@ it('returns only the fixed provider code and status on a rejected request', asyn
 	expect(String(failure)).not.toContain(key);
 	expect(String(failure)).not.toContain('Check the outcome');
 });
+
+it('rejects an echoed key inside a longer provider code', async () => {
+	const c = cases.find((c) => c.risk === 'read')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'error_' + key + '_invalid' }, { status: 400 }),
+	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(String(error)).not.toContain(key);
+});
+
+it('does not retry a GET after quota exhaustion even without a retry header', async () => {
+	const c = cases.find((c) => c.risk === 'read')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'daily_quota_exceeded' }, { status: 429 }),
+	);
+	await expect(call(c.id, c.args)).rejects.toMatchObject({ status: 429 });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
