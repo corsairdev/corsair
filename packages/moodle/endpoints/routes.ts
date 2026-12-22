@@ -789,15 +789,6 @@ export const routes = {
 		empty: false,
 		fn: 'core_message_data_for_messagearea_search_messages',
 	},
-	'message.messageSearchUsers': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Retrieve the data for searching for people. Calls core_message_message_search_users.',
-		empty: false,
-		fn: 'core_message_message_search_users',
-	},
 	'message.getUserContacts': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
@@ -932,15 +923,6 @@ export const routes = {
 			'Mark a single notification as read, trigger notification_viewed event. Calls core_message_mark_notification_read.',
 		empty: false,
 		fn: 'core_message_mark_notification_read',
-	},
-	'message.messageProcessorConfigForm': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Process the message processor config form. Calls core_message_message_processor_config_form.',
-		empty: true,
-		fn: 'core_message_message_processor_config_form',
 	},
 	'message.searchContacts': {
 		method: 'POST',
@@ -1202,150 +1184,6 @@ export const routes = {
 		empty: false,
 		fn: 'core_user_get_private_files_info',
 	},
-	'competency.createCompetencyFramework': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
-		description:
-			'Creates new competency frameworks. Calls core_competency_create_competency_framework.',
-		empty: false,
-		fn: 'core_competency_create_competency_framework',
-	},
-	'competency.readCompetencyFramework': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Load a summary of a competency framework. Calls core_competency_read_competency_framework.',
-		empty: false,
-		fn: 'core_competency_read_competency_framework',
-	},
-	'competency.duplicateCompetencyFramework': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
-		description:
-			'Duplicate a competency framework. Calls core_competency_duplicate_competency_framework.',
-		empty: false,
-		fn: 'core_competency_duplicate_competency_framework',
-	},
-	'competency.deleteCompetencyFramework': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Delete a competency framework. Calls core_competency_delete_competency_framework.',
-		empty: false,
-		fn: 'core_competency_delete_competency_framework',
-	},
-	'competency.updateCompetencyFramework': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
-		description:
-			'Update a competency framework. Calls core_competency_update_competency_framework.',
-		empty: false,
-		fn: 'core_competency_update_competency_framework',
-	},
-	'competency.listCompetencyFrameworks': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Load a list of a competency frameworks. Calls core_competency_list_competency_frameworks.',
-		empty: false,
-		fn: 'core_competency_list_competency_frameworks',
-	},
-	'competency.countCompetencyFrameworks': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Count a list of a competency frameworks. Calls core_competency_count_competency_frameworks.',
-		empty: false,
-		fn: 'core_competency_count_competency_frameworks',
-	},
-	'competency.competencyFrameworkViewed': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Log event competency framework viewed. Calls core_competency_competency_framework_viewed.',
-		empty: false,
-		fn: 'core_competency_competency_framework_viewed',
-	},
-	'competency.createCompetency': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
-		description:
-			'Creates new competencies. Calls core_competency_create_competency.',
-		empty: false,
-		fn: 'core_competency_create_competency',
-	},
-	'competency.readCompetency': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Load a summary of a competency. Calls core_competency_read_competency.',
-		empty: false,
-		fn: 'core_competency_read_competency',
-	},
-	'competency.competencyViewed': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Log event competency viewed. Calls core_competency_competency_viewed.',
-		empty: false,
-		fn: 'core_competency_competency_viewed',
-	},
-	'competency.deleteCompetency': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Delete a competency. Calls core_competency_delete_competency.',
-		empty: false,
-		fn: 'core_competency_delete_competency',
-	},
-	'competency.updateCompetency': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'write',
-		description:
-			'Update a competency. Calls core_competency_update_competency.',
-		empty: false,
-		fn: 'core_competency_update_competency',
-	},
-	'competency.listCompetencies': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Load a list of a competencies. Calls core_competency_list_competencies.',
-		empty: false,
-		fn: 'core_competency_list_competencies',
-	},
-	'competency.countCompetencies': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Count a list of a competencies. Calls core_competency_count_competencies.',
-		empty: false,
-		fn: 'core_competency_count_competencies',
-	},
-	'competency.searchCompetencies': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Search a list of a competencies. Calls core_competency_search_competencies.',
-		empty: false,
-		fn: 'core_competency_search_competencies',
-	},
 	'competency.setParentCompetency': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
@@ -1591,42 +1429,6 @@ export const routes = {
 		empty: false,
 		fn: 'core_competency_reorder_plan_competency',
 	},
-	'competency.planRequestReview': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Request for a plan to be reviewed. Calls core_competency_plan_request_review.',
-		empty: false,
-		fn: 'core_competency_plan_request_review',
-	},
-	'competency.planStartReview': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Start the review of a plan. Calls core_competency_plan_start_review.',
-		empty: false,
-		fn: 'core_competency_plan_start_review',
-	},
-	'competency.planStopReview': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Stop the review of a plan. Calls core_competency_plan_stop_review.',
-		empty: false,
-		fn: 'core_competency_plan_stop_review',
-	},
-	'competency.planCancelReviewRequest': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Cancel the review of a plan. Calls core_competency_plan_cancel_review_request.',
-		empty: false,
-		fn: 'core_competency_plan_cancel_review_request',
-	},
 	'competency.approvePlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
@@ -1698,86 +1500,6 @@ export const routes = {
 		empty: false,
 		fn: 'core_competency_delete_user_evidence_competency',
 	},
-	'competency.userCompetencyCancelReviewRequest': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Cancel a review request. Calls core_competency_user_competency_cancel_review_request.',
-		empty: false,
-		fn: 'core_competency_user_competency_cancel_review_request',
-	},
-	'competency.userCompetencyRequestReview': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Request a review. Calls core_competency_user_competency_request_review.',
-		empty: false,
-		fn: 'core_competency_user_competency_request_review',
-	},
-	'competency.userCompetencyStartReview': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Start a review. Calls core_competency_user_competency_start_review.',
-		empty: false,
-		fn: 'core_competency_user_competency_start_review',
-	},
-	'competency.userCompetencyStopReview': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description:
-			'Stop a review. Calls core_competency_user_competency_stop_review.',
-		empty: false,
-		fn: 'core_competency_user_competency_stop_review',
-	},
-	'competency.userCompetencyViewed': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Log the user competency viewed event. Calls core_competency_user_competency_viewed.',
-		empty: false,
-		fn: 'core_competency_user_competency_viewed',
-	},
-	'competency.userCompetencyViewedInPlan': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Log the user competency viewed in plan event. Calls core_competency_user_competency_viewed_in_plan.',
-		empty: false,
-		fn: 'core_competency_user_competency_viewed_in_plan',
-	},
-	'competency.userCompetencyViewedInCourse': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Log the user competency viewed in course event. Calls core_competency_user_competency_viewed_in_course.',
-		empty: false,
-		fn: 'core_competency_user_competency_viewed_in_course',
-	},
-	'competency.userCompetencyPlanViewed': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Log the user competency plan viewed event. Calls core_competency_user_competency_plan_viewed.',
-		empty: false,
-		fn: 'core_competency_user_competency_plan_viewed',
-	},
-	'competency.gradeCompetency': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'destructive',
-		description: 'Grade a competency. Calls core_competency_grade_competency.',
-		empty: false,
-		fn: 'core_competency_grade_competency',
-	},
 	'competency.gradeCompetencyInPlan': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
@@ -1804,15 +1526,6 @@ export const routes = {
 			'Unlink a plan form it template. Calls core_competency_unlink_plan_from_template.',
 		empty: false,
 		fn: 'core_competency_unlink_plan_from_template',
-	},
-	'competency.templateViewed': {
-		method: 'POST',
-		path: '/webservice/rest/server.php',
-		riskLevel: 'read',
-		description:
-			'Log event template viewed. Calls core_competency_template_viewed.',
-		empty: false,
-		fn: 'core_competency_template_viewed',
 	},
 	'competency.requestReviewOfUserEvidenceLinkedCompetencies': {
 		method: 'POST',
@@ -1893,6 +1606,24 @@ export const routes = {
 		empty: false,
 		fn: 'core_get_user_dates',
 	},
+	'message.searchUsers': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Retrieve the data for searching for people. Calls core_message_message_search_users.',
+		empty: false,
+		fn: 'core_message_message_search_users',
+	},
+	'message.configureProcessor': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Process the message processor config form. Calls core_message_message_processor_config_form.',
+		empty: true,
+		fn: 'core_message_message_processor_config_form',
+	},
 	'site.updateInplaceEditable': {
 		method: 'POST',
 		path: '/webservice/rest/server.php',
@@ -1901,5 +1632,274 @@ export const routes = {
 			'Generic service to update title. Calls core_update_inplace_editable.',
 		empty: false,
 		fn: 'core_update_inplace_editable',
+	},
+	'competency.createFramework': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'write',
+		description:
+			'Creates new competency frameworks. Calls core_competency_create_competency_framework.',
+		empty: false,
+		fn: 'core_competency_create_competency_framework',
+	},
+	'competency.readFramework': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Load a summary of a competency framework. Calls core_competency_read_competency_framework.',
+		empty: false,
+		fn: 'core_competency_read_competency_framework',
+	},
+	'competency.duplicateFramework': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'write',
+		description:
+			'Duplicate a competency framework. Calls core_competency_duplicate_competency_framework.',
+		empty: false,
+		fn: 'core_competency_duplicate_competency_framework',
+	},
+	'competency.deleteFramework': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Delete a competency framework. Calls core_competency_delete_competency_framework.',
+		empty: false,
+		fn: 'core_competency_delete_competency_framework',
+	},
+	'competency.updateFramework': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'write',
+		description:
+			'Update a competency framework. Calls core_competency_update_competency_framework.',
+		empty: false,
+		fn: 'core_competency_update_competency_framework',
+	},
+	'competency.listFrameworks': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Load a list of a competency frameworks. Calls core_competency_list_competency_frameworks.',
+		empty: false,
+		fn: 'core_competency_list_competency_frameworks',
+	},
+	'competency.countFrameworks': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Count a list of a competency frameworks. Calls core_competency_count_competency_frameworks.',
+		empty: false,
+		fn: 'core_competency_count_competency_frameworks',
+	},
+	'competency.viewFramework': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Log event competency framework viewed. Calls core_competency_competency_framework_viewed.',
+		empty: false,
+		fn: 'core_competency_competency_framework_viewed',
+	},
+	'competency.create': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'write',
+		description:
+			'Creates new competencies. Calls core_competency_create_competency.',
+		empty: false,
+		fn: 'core_competency_create_competency',
+	},
+	'competency.read': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Load a summary of a competency. Calls core_competency_read_competency.',
+		empty: false,
+		fn: 'core_competency_read_competency',
+	},
+	'competency.view': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Log event competency viewed. Calls core_competency_competency_viewed.',
+		empty: false,
+		fn: 'core_competency_competency_viewed',
+	},
+	'competency.delete': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Delete a competency. Calls core_competency_delete_competency.',
+		empty: false,
+		fn: 'core_competency_delete_competency',
+	},
+	'competency.update': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'write',
+		description:
+			'Update a competency. Calls core_competency_update_competency.',
+		empty: false,
+		fn: 'core_competency_update_competency',
+	},
+	'competency.list': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Load a list of a competencies. Calls core_competency_list_competencies.',
+		empty: false,
+		fn: 'core_competency_list_competencies',
+	},
+	'competency.count': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Count a list of a competencies. Calls core_competency_count_competencies.',
+		empty: false,
+		fn: 'core_competency_count_competencies',
+	},
+	'competency.search': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Search a list of a competencies. Calls core_competency_search_competencies.',
+		empty: false,
+		fn: 'core_competency_search_competencies',
+	},
+	'competency.requestReviewForPlan': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Request for a plan to be reviewed. Calls core_competency_plan_request_review.',
+		empty: false,
+		fn: 'core_competency_plan_request_review',
+	},
+	'competency.startReviewForPlan': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Start the review of a plan. Calls core_competency_plan_start_review.',
+		empty: false,
+		fn: 'core_competency_plan_start_review',
+	},
+	'competency.stopReviewForPlan': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Stop the review of a plan. Calls core_competency_plan_stop_review.',
+		empty: false,
+		fn: 'core_competency_plan_stop_review',
+	},
+	'competency.cancelReviewRequestForPlan': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Cancel the review of a plan. Calls core_competency_plan_cancel_review_request.',
+		empty: false,
+		fn: 'core_competency_plan_cancel_review_request',
+	},
+	'competency.cancelReviewRequestForUser': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Cancel a review request. Calls core_competency_user_competency_cancel_review_request.',
+		empty: false,
+		fn: 'core_competency_user_competency_cancel_review_request',
+	},
+	'competency.requestReviewForUser': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Request a review. Calls core_competency_user_competency_request_review.',
+		empty: false,
+		fn: 'core_competency_user_competency_request_review',
+	},
+	'competency.startReviewForUser': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Start a review. Calls core_competency_user_competency_start_review.',
+		empty: false,
+		fn: 'core_competency_user_competency_start_review',
+	},
+	'competency.stopReviewForUser': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description:
+			'Stop a review. Calls core_competency_user_competency_stop_review.',
+		empty: false,
+		fn: 'core_competency_user_competency_stop_review',
+	},
+	'competency.viewUserCompetency': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Log the user competency viewed event. Calls core_competency_user_competency_viewed.',
+		empty: false,
+		fn: 'core_competency_user_competency_viewed',
+	},
+	'competency.viewUserCompetencyInPlan': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Log the user competency viewed in plan event. Calls core_competency_user_competency_viewed_in_plan.',
+		empty: false,
+		fn: 'core_competency_user_competency_viewed_in_plan',
+	},
+	'competency.viewUserCompetencyInCourse': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Log the user competency viewed in course event. Calls core_competency_user_competency_viewed_in_course.',
+		empty: false,
+		fn: 'core_competency_user_competency_viewed_in_course',
+	},
+	'competency.viewUserPlan': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Log the user competency plan viewed event. Calls core_competency_user_competency_plan_viewed.',
+		empty: false,
+		fn: 'core_competency_user_competency_plan_viewed',
+	},
+	'competency.grade': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'destructive',
+		description: 'Grade a competency. Calls core_competency_grade_competency.',
+		empty: false,
+		fn: 'core_competency_grade_competency',
+	},
+	'competency.viewTemplate': {
+		method: 'POST',
+		path: '/webservice/rest/server.php',
+		riskLevel: 'read',
+		description:
+			'Log event template viewed. Calls core_competency_template_viewed.',
+		empty: false,
+		fn: 'core_competency_template_viewed',
 	},
 } as const;

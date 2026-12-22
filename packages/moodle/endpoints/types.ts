@@ -453,12 +453,6 @@ export const moodleEndpointInputSchemas = {
 		limitfrom: z.number().int().optional(),
 		limitnum: z.number().int().optional(),
 	}),
-	'message.messageSearchUsers': z.strictObject({
-		userid: z.number().int(),
-		search: z.string(),
-		limitfrom: z.number().int().optional(),
-		limitnum: z.number().int().optional(),
-	}),
 	'message.getUserContacts': z.strictObject({
 		userid: z.number().int(),
 		limitfrom: z.number().int().optional(),
@@ -546,11 +540,6 @@ export const moodleEndpointInputSchemas = {
 	'message.markNotificationRead': z.strictObject({
 		notificationid: z.number().int(),
 		timeread: z.number().int(),
-	}),
-	'message.messageProcessorConfigForm': z.strictObject({
-		userid: z.number().int(),
-		name: z.string(),
-		formvalues: z.array(z.record(z.string(), z.unknown())).min(1),
 	}),
 	'message.searchContacts': z.strictObject({
 		searchtext: z.string(),
@@ -702,115 +691,6 @@ export const moodleEndpointInputSchemas = {
 	'user.agreeSitePolicy': z.strictObject({}),
 	'user.getPrivateFilesInfo': z.strictObject({
 		userid: z.number().int().optional(),
-	}),
-	'competency.createCompetencyFramework': z.strictObject({
-		competencyframework: z.record(z.string(), z.unknown()),
-	}),
-	'competency.readCompetencyFramework': z.strictObject({
-		id: z.number().int(),
-	}),
-	'competency.duplicateCompetencyFramework': z.strictObject({
-		id: z.number().int(),
-	}),
-	'competency.deleteCompetencyFramework': z.strictObject({
-		id: z.number().int(),
-	}),
-	'competency.updateCompetencyFramework': z.strictObject({
-		competencyframework: z.record(z.string(), z.unknown()),
-	}),
-	'competency.listCompetencyFrameworks': z.strictObject({
-		sort: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-		order: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-		skip: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-		limit: z.number().int(),
-		context: z.record(z.string(), z.unknown()),
-		includes: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-		onlyvisible: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-		query: z
-			.union([
-				z.string(),
-				z.number(),
-				z.boolean(),
-				z.record(z.string(), z.json()),
-				z.array(z.json()),
-			])
-			.optional(),
-	}),
-	'competency.countCompetencyFrameworks': z.strictObject({
-		context: z.record(z.string(), z.unknown()),
-		includes: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-	}),
-	'competency.competencyFrameworkViewed': z.strictObject({
-		id: z.number().int(),
-	}),
-	'competency.createCompetency': z.strictObject({
-		competency: z.record(z.string(), z.unknown()),
-	}),
-	'competency.readCompetency': z.strictObject({ id: z.number().int() }),
-	'competency.competencyViewed': z.strictObject({ id: z.number().int() }),
-	'competency.deleteCompetency': z.strictObject({ id: z.number().int() }),
-	'competency.updateCompetency': z.strictObject({
-		competency: z.record(z.string(), z.unknown()),
-	}),
-	'competency.listCompetencies': z.strictObject({
-		filters: z
-			.array(z.object({ column: z.string(), value: z.string() }))
-			.optional(),
-		sort: z.string().optional(),
-		order: z.string().optional(),
-		skip: z.number().int().optional(),
-		limit: z.number().int().optional(),
-	}),
-	'competency.countCompetencies': z.strictObject({
-		filters: z
-			.array(z.object({ column: z.string(), value: z.string() }))
-			.optional(),
-	}),
-	'competency.searchCompetencies': z.strictObject({
-		searchtext: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-		competencyframeworkid: z.number().int(),
 	}),
 	'competency.setParentCompetency': z.strictObject({
 		competencyid: z.number().int(),
@@ -970,12 +850,6 @@ export const moodleEndpointInputSchemas = {
 			z.array(z.json()),
 		]),
 	}),
-	'competency.planRequestReview': z.strictObject({ id: z.number().int() }),
-	'competency.planStartReview': z.strictObject({ id: z.number().int() }),
-	'competency.planStopReview': z.strictObject({ id: z.number().int() }),
-	'competency.planCancelReviewRequest': z.strictObject({
-		id: z.number().int(),
-	}),
 	'competency.approvePlan': z.strictObject({ id: z.number().int() }),
 	'competency.getScaleValues': z.strictObject({ scaleid: z.number().int() }),
 	'competency.addRelatedCompetency': z.strictObject({
@@ -995,60 +869,6 @@ export const moodleEndpointInputSchemas = {
 	'competency.deleteUserEvidenceCompetency': z.strictObject({
 		userevidenceid: z.number().int(),
 		competencyid: z.number().int(),
-	}),
-	'competency.userCompetencyCancelReviewRequest': z.strictObject({
-		userid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.userCompetencyRequestReview': z.strictObject({
-		userid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.userCompetencyStartReview': z.strictObject({
-		userid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.userCompetencyStopReview': z.strictObject({
-		userid: z.number().int(),
-		competencyid: z.number().int(),
-	}),
-	'competency.userCompetencyViewed': z.strictObject({
-		usercompetencyid: z.number().int(),
-	}),
-	'competency.userCompetencyViewedInPlan': z.strictObject({
-		competencyid: z.number().int(),
-		userid: z.number().int(),
-		planid: z.number().int(),
-	}),
-	'competency.userCompetencyViewedInCourse': z.strictObject({
-		competencyid: z.number().int(),
-		userid: z.number().int(),
-		courseid: z.number().int(),
-	}),
-	'competency.userCompetencyPlanViewed': z.strictObject({
-		competencyid: z.number().int(),
-		userid: z.number().int(),
-		planid: z.number().int(),
-	}),
-	'competency.gradeCompetency': z.strictObject({
-		userid: z.number().int(),
-		competencyid: z.number().int(),
-		grade: z.union([
-			z.string(),
-			z.number(),
-			z.boolean(),
-			z.record(z.string(), z.json()),
-			z.array(z.json()),
-		]),
-		note: z
-			.union([
-				z.string(),
-				z.number(),
-				z.boolean(),
-				z.record(z.string(), z.json()),
-				z.array(z.json()),
-			])
-			.optional(),
 	}),
 	'competency.gradeCompetencyInPlan': z.strictObject({
 		planid: z.number().int(),
@@ -1094,7 +914,6 @@ export const moodleEndpointInputSchemas = {
 	'competency.unlinkPlanFromTemplate': z.strictObject({
 		planid: z.number().int(),
 	}),
-	'competency.templateViewed': z.strictObject({ id: z.number().int() }),
 	'competency.requestReviewOfUserEvidenceLinkedCompetencies': z.strictObject({
 		id: z.number().int(),
 	}),
@@ -1135,12 +954,185 @@ export const moodleEndpointInputSchemas = {
 		instanceid: z.number().int(),
 		timestamps: z.array(z.record(z.string(), z.unknown())).min(1),
 	}),
+	'message.searchUsers': z.strictObject({
+		userid: z.number().int(),
+		search: z.string(),
+		limitfrom: z.number().int().optional(),
+		limitnum: z.number().int().optional(),
+	}),
+	'message.configureProcessor': z.strictObject({
+		userid: z.number().int(),
+		name: z.string(),
+		formvalues: z.array(z.record(z.string(), z.unknown())).min(1),
+	}),
 	'site.updateInplaceEditable': z.strictObject({
 		component: z.string().min(1),
 		itemtype: z.string().min(1),
 		itemid: z.string().min(1),
 		value: z.string(),
 	}),
+	'competency.createFramework': z.strictObject({
+		competencyframework: z.record(z.string(), z.unknown()),
+	}),
+	'competency.readFramework': z.strictObject({ id: z.number().int() }),
+	'competency.duplicateFramework': z.strictObject({ id: z.number().int() }),
+	'competency.deleteFramework': z.strictObject({ id: z.number().int() }),
+	'competency.updateFramework': z.strictObject({
+		competencyframework: z.record(z.string(), z.unknown()),
+	}),
+	'competency.listFrameworks': z.strictObject({
+		sort: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+		order: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+		skip: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+		limit: z.number().int(),
+		context: z.record(z.string(), z.unknown()),
+		includes: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+		onlyvisible: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+		query: z
+			.union([
+				z.string(),
+				z.number(),
+				z.boolean(),
+				z.record(z.string(), z.json()),
+				z.array(z.json()),
+			])
+			.optional(),
+	}),
+	'competency.countFrameworks': z.strictObject({
+		context: z.record(z.string(), z.unknown()),
+		includes: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+	}),
+	'competency.viewFramework': z.strictObject({ id: z.number().int() }),
+	'competency.create': z.strictObject({
+		competency: z.record(z.string(), z.unknown()),
+	}),
+	'competency.read': z.strictObject({ id: z.number().int() }),
+	'competency.view': z.strictObject({ id: z.number().int() }),
+	'competency.delete': z.strictObject({ id: z.number().int() }),
+	'competency.update': z.strictObject({
+		competency: z.record(z.string(), z.unknown()),
+	}),
+	'competency.list': z.strictObject({
+		filters: z
+			.array(z.object({ column: z.string(), value: z.string() }))
+			.optional(),
+		sort: z.string().optional(),
+		order: z.string().optional(),
+		skip: z.number().int().optional(),
+		limit: z.number().int().optional(),
+	}),
+	'competency.count': z.strictObject({
+		filters: z
+			.array(z.object({ column: z.string(), value: z.string() }))
+			.optional(),
+	}),
+	'competency.search': z.strictObject({
+		searchtext: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+		competencyframeworkid: z.number().int(),
+	}),
+	'competency.requestReviewForPlan': z.strictObject({ id: z.number().int() }),
+	'competency.startReviewForPlan': z.strictObject({ id: z.number().int() }),
+	'competency.stopReviewForPlan': z.strictObject({ id: z.number().int() }),
+	'competency.cancelReviewRequestForPlan': z.strictObject({
+		id: z.number().int(),
+	}),
+	'competency.cancelReviewRequestForUser': z.strictObject({
+		userid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.requestReviewForUser': z.strictObject({
+		userid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.startReviewForUser': z.strictObject({
+		userid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.stopReviewForUser': z.strictObject({
+		userid: z.number().int(),
+		competencyid: z.number().int(),
+	}),
+	'competency.viewUserCompetency': z.strictObject({
+		usercompetencyid: z.number().int(),
+	}),
+	'competency.viewUserCompetencyInPlan': z.strictObject({
+		competencyid: z.number().int(),
+		userid: z.number().int(),
+		planid: z.number().int(),
+	}),
+	'competency.viewUserCompetencyInCourse': z.strictObject({
+		competencyid: z.number().int(),
+		userid: z.number().int(),
+		courseid: z.number().int(),
+	}),
+	'competency.viewUserPlan': z.strictObject({
+		competencyid: z.number().int(),
+		userid: z.number().int(),
+		planid: z.number().int(),
+	}),
+	'competency.grade': z.strictObject({
+		userid: z.number().int(),
+		competencyid: z.number().int(),
+		grade: z.union([
+			z.string(),
+			z.number(),
+			z.boolean(),
+			z.record(z.string(), z.json()),
+			z.array(z.json()),
+		]),
+		note: z
+			.union([
+				z.string(),
+				z.number(),
+				z.boolean(),
+				z.record(z.string(), z.json()),
+				z.array(z.json()),
+			])
+			.optional(),
+	}),
+	'competency.viewTemplate': z.strictObject({ id: z.number().int() }),
 };
 export const moodleEndpointOutputSchemas = {
 	'site.info': z.looseObject({
@@ -1509,10 +1501,6 @@ export const moodleEndpointOutputSchemas = {
 	'message.dataForMessageareaSearchMessages': z.looseObject({
 		contacts: z.json().nullish(),
 	}),
-	'message.messageSearchUsers': z.looseObject({
-		contacts: z.json().nullish(),
-		noncontacts: z.json().nullish(),
-	}),
 	'message.getUserContacts': z.array(z.json()),
 	'message.getConversations': z.looseObject({
 		conversations: z.array(z.json()).nullish(),
@@ -1555,7 +1543,6 @@ export const moodleEndpointOutputSchemas = {
 		notificationid: z.union([z.number(), z.string()]).nullish(),
 		warnings: z.array(z.json()).nullish(),
 	}),
-	'message.messageProcessorConfigForm': z.null(),
 	'message.searchContacts': z.array(z.json()),
 	'message.sendInstantMessages': z.array(z.json()),
 	'message.sendMessagesToConversation': z.array(z.json()),
@@ -1690,22 +1677,6 @@ export const moodleEndpointOutputSchemas = {
 		filesizewithoutreferences: z.json().nullish(),
 		warnings: z.array(z.json()).nullish(),
 	}),
-	'competency.createCompetencyFramework': z.record(z.string(), z.unknown()),
-	'competency.readCompetencyFramework': z.record(z.string(), z.unknown()),
-	'competency.duplicateCompetencyFramework': z.record(z.string(), z.unknown()),
-	'competency.deleteCompetencyFramework': z.boolean(),
-	'competency.updateCompetencyFramework': z.boolean(),
-	'competency.listCompetencyFrameworks': z.array(z.json()),
-	'competency.countCompetencyFrameworks': z.union([z.number(), z.string()]),
-	'competency.competencyFrameworkViewed': z.boolean(),
-	'competency.createCompetency': z.record(z.string(), z.unknown()),
-	'competency.readCompetency': z.record(z.string(), z.unknown()),
-	'competency.competencyViewed': z.boolean(),
-	'competency.deleteCompetency': z.boolean(),
-	'competency.updateCompetency': z.boolean(),
-	'competency.listCompetencies': z.array(z.json()),
-	'competency.countCompetencies': z.union([z.number(), z.string()]),
-	'competency.searchCompetencies': z.array(z.json()),
 	'competency.setParentCompetency': z.boolean(),
 	'competency.listCourseModuleCompetencies': z.array(z.json()),
 	'competency.countCourseModuleCompetencies': z.union([z.number(), z.string()]),
@@ -1734,10 +1705,6 @@ export const moodleEndpointOutputSchemas = {
 	'competency.addCompetencyToPlan': z.boolean(),
 	'competency.removeCompetencyFromPlan': z.boolean(),
 	'competency.reorderPlanCompetency': z.boolean(),
-	'competency.planRequestReview': z.boolean(),
-	'competency.planStartReview': z.boolean(),
-	'competency.planStopReview': z.boolean(),
-	'competency.planCancelReviewRequest': z.boolean(),
 	'competency.approvePlan': z.boolean(),
 	'competency.getScaleValues': z.array(z.json()),
 	'competency.addRelatedCompetency': z.boolean(),
@@ -1746,19 +1713,9 @@ export const moodleEndpointOutputSchemas = {
 	'competency.deleteUserEvidence': z.boolean(),
 	'competency.createUserEvidenceCompetency': z.record(z.string(), z.unknown()),
 	'competency.deleteUserEvidenceCompetency': z.boolean(),
-	'competency.userCompetencyCancelReviewRequest': z.boolean(),
-	'competency.userCompetencyRequestReview': z.boolean(),
-	'competency.userCompetencyStartReview': z.boolean(),
-	'competency.userCompetencyStopReview': z.boolean(),
-	'competency.userCompetencyViewed': z.boolean(),
-	'competency.userCompetencyViewedInPlan': z.boolean(),
-	'competency.userCompetencyViewedInCourse': z.boolean(),
-	'competency.userCompetencyPlanViewed': z.boolean(),
-	'competency.gradeCompetency': z.record(z.string(), z.unknown()),
 	'competency.gradeCompetencyInPlan': z.record(z.string(), z.unknown()),
 	'competency.gradeCompetencyInCourse': z.record(z.string(), z.unknown()),
 	'competency.unlinkPlanFromTemplate': z.boolean(),
-	'competency.templateViewed': z.boolean(),
 	'competency.requestReviewOfUserEvidenceLinkedCompetencies': z.boolean(),
 	'competency.updateCourseCompetencySettings': z.boolean(),
 	'competency.deleteEvidence': z.boolean(),
@@ -1771,8 +1728,43 @@ export const moodleEndpointOutputSchemas = {
 	'site.getString': z.string(),
 	'site.getStrings': z.array(z.json()),
 	'site.getUserDates': z.looseObject({ dates: z.array(z.json()).nullish() }),
+	'message.searchUsers': z.looseObject({
+		contacts: z.json().nullish(),
+		noncontacts: z.json().nullish(),
+	}),
+	'message.configureProcessor': z.null(),
 	'site.updateInplaceEditable': z.looseObject({
 		displayvalue: z.string(),
 		value: z.string().nullish(),
 	}),
+	'competency.createFramework': z.record(z.string(), z.unknown()),
+	'competency.readFramework': z.record(z.string(), z.unknown()),
+	'competency.duplicateFramework': z.record(z.string(), z.unknown()),
+	'competency.deleteFramework': z.boolean(),
+	'competency.updateFramework': z.boolean(),
+	'competency.listFrameworks': z.array(z.json()),
+	'competency.countFrameworks': z.union([z.number(), z.string()]),
+	'competency.viewFramework': z.boolean(),
+	'competency.create': z.record(z.string(), z.unknown()),
+	'competency.read': z.record(z.string(), z.unknown()),
+	'competency.view': z.boolean(),
+	'competency.delete': z.boolean(),
+	'competency.update': z.boolean(),
+	'competency.list': z.array(z.json()),
+	'competency.count': z.union([z.number(), z.string()]),
+	'competency.search': z.array(z.json()),
+	'competency.requestReviewForPlan': z.boolean(),
+	'competency.startReviewForPlan': z.boolean(),
+	'competency.stopReviewForPlan': z.boolean(),
+	'competency.cancelReviewRequestForPlan': z.boolean(),
+	'competency.cancelReviewRequestForUser': z.boolean(),
+	'competency.requestReviewForUser': z.boolean(),
+	'competency.startReviewForUser': z.boolean(),
+	'competency.stopReviewForUser': z.boolean(),
+	'competency.viewUserCompetency': z.boolean(),
+	'competency.viewUserCompetencyInPlan': z.boolean(),
+	'competency.viewUserCompetencyInCourse': z.boolean(),
+	'competency.viewUserPlan': z.boolean(),
+	'competency.grade': z.record(z.string(), z.unknown()),
+	'competency.viewTemplate': z.boolean(),
 };
