@@ -100,6 +100,9 @@ it.each(cases)(
 			c.args.body,
 		);
 		const h = new Headers(init?.headers);
+		expect(h.get('Content-Type')).toBe(
+			c.args.body === undefined ? null : 'application/json',
+		);
 		expect(h.get('Authorization')).toBe('Bearer ' + key);
 		expect(h.get('Accept')).toBe('application/vnd.heroku+json; version=3');
 		expect(h.get('Range')).toBe(c.args.range ?? null);
