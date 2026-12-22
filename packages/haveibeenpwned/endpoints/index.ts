@@ -56,6 +56,8 @@ export const endpoints = {
 		verifyMeta: operation('domains.verifyMeta'),
 		sendEmail: operation('domains.sendEmail'),
 		remove: operation('domains.remove'),
+		generateDnsToken: operation('domains.generateDnsToken'),
+		generateMetaTag: operation('domains.generateMetaTag'),
 	},
 	breaches: {
 		list: operation('breaches.list'),
@@ -70,5 +72,10 @@ export const endpoints = {
 		listBreaches: operation('accounts.listBreaches'),
 		listPastes: operation('accounts.listPastes'),
 		searchRange: operation('accounts.searchRange'),
+	},
+	exposures: {
+		byEmail: operation('exposures.byEmail'),
+		byEmailDomain: operation('exposures.byEmailDomain'),
+		byWebsiteDomain: operation('exposures.byWebsiteDomain'),
 	},
 };

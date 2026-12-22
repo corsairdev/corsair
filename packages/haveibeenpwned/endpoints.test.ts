@@ -231,6 +231,28 @@ it('preserves mailbox aliases in a verified domain response', async () => {
 		aliases,
 	);
 });
+it.each(['accounts.listBreaches', 'accounts.listPastes'] as const)(
+	'treats 404 as no hits for %s',
+	async (id) => {
+		mock.mockResolvedValueOnce(new Response(null, { status: 404 }));
+		await expect(call(id, { account: 'user@example.org' })).resolves.toEqual(
+			[],
+		);
+	},
+);
+it('retains the public TXT value and rejects unverified domains', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ txtRecordValue: 'public-record' }),
+	);
+	expect(
+		await api.domains.generateDnsToken({ body: { DomainName: 'example.org' } }),
+	).toEqual({ txtRecordValue: 'public-record' });
+	mock.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	await expect(
+		api.exposures.byEmailDomain({ domain: 'example.org' }),
+	).rejects.toMatchObject({ status: 403 });
+});
+
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'subscription.getStatus')!;
 	const wire = {

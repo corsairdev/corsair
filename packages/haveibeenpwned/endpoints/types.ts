@@ -69,6 +69,15 @@ export const haveibeenpwnedEndpointInputSchemas = {
 		}),
 	}),
 	'domains.remove': z.strictObject({ domain: domainName }),
+	'domains.generateDnsToken': z.strictObject({
+		body: z.strictObject({ DomainName: z.string().min(1) }),
+	}),
+	'domains.generateMetaTag': z.strictObject({
+		body: z.strictObject({ DomainName: z.string().min(1) }),
+	}),
+	'exposures.byEmail': z.strictObject({ email: account }),
+	'exposures.byEmailDomain': z.strictObject({ domain: domainName }),
+	'exposures.byWebsiteDomain': z.strictObject({ domain: domainName }),
 };
 export const haveibeenpwnedEndpointOutputSchemas = {
 	'subscription.getStatus': z.looseObject({
@@ -214,4 +223,9 @@ export const haveibeenpwnedEndpointOutputSchemas = {
 	'domains.verifyMeta': z.null(),
 	'domains.sendEmail': z.null(),
 	'domains.remove': z.null(),
+	'domains.generateDnsToken': z.looseObject({ txtRecordValue: z.string() }),
+	'domains.generateMetaTag': z.looseObject({ metaTag: z.string() }),
+	'exposures.byEmail': z.array(z.string()),
+	'exposures.byEmailDomain': z.record(z.string(), z.array(z.string())),
+	'exposures.byWebsiteDomain': z.array(z.string()),
 };

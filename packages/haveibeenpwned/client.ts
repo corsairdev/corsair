@@ -48,6 +48,7 @@ const ownedMaps = new Set([
 	'preferences',
 	'custom_fields',
 	'custom_attributes',
+	'answerPartsValues',
 	'customFields',
 	'attributes',
 ]);
@@ -82,7 +83,7 @@ export async function send(
 	const fields = { ...args };
 	const target = path.replace(/\{(\w+)\}/g, (_, name: string) => {
 		const value = fields[name];
-		if (name === 'account' && typeof value === 'string') {
+		if ((name === 'account' || name === 'email') && typeof value === 'string') {
 			delete fields[name];
 			return encodeURIComponent(value);
 		}
@@ -132,6 +133,13 @@ export async function send(
 					: ' Check the outcome before retrying.'),
 		);
 	}
+	if (
+		response.status === 404 &&
+		(id === 'accounts.listBreaches' || id === 'accounts.listPastes')
+	) {
+		await response.body?.cancel();
+		return [];
+	}
 	if (!response.ok) {
 		await response.body?.cancel().catch(() => undefined);
 		throw new ApiError(
@@ -156,10 +164,18 @@ export async function send(
 	}
 	try {
 		const text = await read(response);
-		if (id === 'domains.listBreaches') return JSON.parse(text);
+		if (
+			id === 'domains.listBreaches' ||
+			id === 'exposures.byEmailDomain' ||
+			id === 'domains.generateDnsToken' ||
+			id === 'domains.generateMetaTag'
+		)
+			return JSON.parse(text);
 		if (method !== 'GET') return text === '' ? null : undefined;
 		return scrub(JSON.parse(text));
-	} catch {
+	} catch (error) {
+		if (error instanceof Error && error.message === 'Response too large')
+			throw error;
 		return undefined;
 	}
 }

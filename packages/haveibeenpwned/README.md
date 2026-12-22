@@ -12,21 +12,26 @@ pnpm add @corsair-dev/haveibeenpwned
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `accounts.listBreaches` | `haveibeenpwned.api.accounts.listBreaches` | `read` | Get all breaches for an account |
-| `accounts.listPastes` | `haveibeenpwned.api.accounts.listPastes` | `read` | Get all pastes for an account |
-| `accounts.searchRange` | `haveibeenpwned.api.accounts.searchRange` | `read` | Get all breached account hashes for a range |
-| `breaches.get` | `haveibeenpwned.api.breaches.get` | `read` | Get a single breach by name |
-| `breaches.getLatest` | `haveibeenpwned.api.breaches.getLatest` | `read` | Get the most recently added breach |
-| `breaches.list` | `haveibeenpwned.api.breaches.list` | `read` | Get all breaches in the system |
-| `dataClasses.list` | `haveibeenpwned.api.dataClasses.list` | `read` | Get all data classes in the system |
-| `dataClasses.listDescriptions` | `haveibeenpwned.api.dataClasses.listDescriptions` | `read` | Get all data classes with descriptions |
-| `domains.list` | `haveibeenpwned.api.domains.list` | `read` | Get all subscribed domains for API key |
-| `domains.listBreaches` | `haveibeenpwned.api.domains.listBreaches` | `read` | List breaches for addresses in a verified domain |
-| `domains.remove` | `haveibeenpwned.api.domains.remove` | `destructive` | Stop monitoring a domain |
-| `domains.sendEmail` | `haveibeenpwned.api.domains.sendEmail` | `destructive` | Send a domain verification approval email |
-| `domains.verifyDns` | `haveibeenpwned.api.domains.verifyDns` | `destructive` | Verify a DNS token for a domain |
-| `domains.verifyMeta` | `haveibeenpwned.api.domains.verifyMeta` | `destructive` | Verify a home page meta tag |
-| `subscription.getStatus` | `haveibeenpwned.api.subscription.getStatus` | `read` | Get current subscription status |
+| `accounts.listBreaches` | `haveibeenpwned.api.accounts.listBreaches` | `read` | Available on Core, Pro and High RPM subscriptions. |
+| `accounts.listPastes` | `haveibeenpwned.api.accounts.listPastes` | `read` | Available on Core, Pro, and High RPM subscriptions. |
+| `accounts.searchRange` | `haveibeenpwned.api.accounts.searchRange` | `read` | Available on Pro and High RPM subscriptions. |
+| `breaches.get` | `haveibeenpwned.api.breaches.get` | `read` | Returns the full breach model for a single breach identified by its stable Name value. |
+| `breaches.getLatest` | `haveibeenpwned.api.breaches.getLatest` | `read` | Returns the most recently added breach based on AddedDate. |
+| `breaches.list` | `haveibeenpwned.api.breaches.list` | `read` | Returns the full breach catalogue. |
+| `dataClasses.list` | `haveibeenpwned.api.dataClasses.list` | `read` | Returns the names of data classes seen across breaches in the system. |
+| `dataClasses.listDescriptions` | `haveibeenpwned.api.dataClasses.listDescriptions` | `read` | Returns the data classes seen across breaches in the system, including a description and two Iconify identifiers for each class. |
+| `domains.generateDnsToken` | `haveibeenpwned.api.domains.generateDnsToken` | `read` | Generate a DNS verification token for a domain |
+| `domains.generateMetaTag` | `haveibeenpwned.api.domains.generateMetaTag` | `read` | Generate a home page verification meta tag |
+| `domains.list` | `haveibeenpwned.api.domains.list` | `read` | Available on Core and Pro subscriptions. |
+| `domains.listBreaches` | `haveibeenpwned.api.domains.listBreaches` | `read` | Available on Core and Pro subscriptions. |
+| `domains.remove` | `haveibeenpwned.api.domains.remove` | `destructive` | Stop monitoring a domain. |
+| `domains.sendEmail` | `haveibeenpwned.api.domains.sendEmail` | `destructive` | Available on Pro subscriptions. |
+| `domains.verifyDns` | `haveibeenpwned.api.domains.verifyDns` | `write` | Available on Pro subscriptions. |
+| `domains.verifyMeta` | `haveibeenpwned.api.domains.verifyMeta` | `write` | Checks the public HTTPS home page for a matching tag in its HTML head. |
+| `exposures.byEmail` | `haveibeenpwned.api.exposures.byEmail` | `read` | Get all stealer log domains for an email address on a verified domain with an eligible subscription. |
+| `exposures.byEmailDomain` | `haveibeenpwned.api.exposures.byEmailDomain` | `read` | Get all stealer log email aliases for an email domain on a verified domain with an eligible subscription. |
+| `exposures.byWebsiteDomain` | `haveibeenpwned.api.exposures.byWebsiteDomain` | `read` | Get all stealer log email addresses for a website domain on a verified domain with an eligible subscription. |
+| `subscription.getStatus` | `haveibeenpwned.api.subscription.getStatus` | `read` | Available on Core, Pro, and High RPM subscriptions. |
 
 ## Auth
 

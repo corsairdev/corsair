@@ -14,7 +14,7 @@ description: "API reference for Have I Been Pwned: every `haveibeenpwned.api.*` 
 
 `accounts.listBreaches`
 
-Get all breaches for an account
+Available on Core, Pro and High RPM subscriptions.
 
 **Risk:** `read`
 
@@ -75,7 +75,7 @@ await corsair.haveibeenpwned.api.accounts.listBreaches({ account: 'person@exampl
 
 `accounts.listPastes`
 
-Get all pastes for an account
+Available on Core, Pro, and High RPM subscriptions.
 
 **Risk:** `read`
 
@@ -115,7 +115,7 @@ await corsair.haveibeenpwned.api.accounts.listPastes({ account: 'person@example.
 
 `accounts.searchRange`
 
-Get all breached account hashes for a range
+Available on Pro and High RPM subscriptions.
 
 **Risk:** `read`
 
@@ -154,7 +154,7 @@ await corsair.haveibeenpwned.api.accounts.searchRange({ prefix: '6B5917' });
 
 `breaches.get`
 
-Get a single breach by name
+Returns the full breach model for a single breach identified by its stable Name value.
 
 **Risk:** `read`
 
@@ -203,7 +203,7 @@ await corsair.haveibeenpwned.api.breaches.get({ name: 'Adobe' });
 
 `breaches.getLatest`
 
-Get the most recently added breach
+Returns the most recently added breach based on AddedDate.
 
 **Risk:** `read`
 
@@ -247,7 +247,7 @@ await corsair.haveibeenpwned.api.breaches.getLatest({});
 
 `breaches.list`
 
-Get all breaches in the system
+Returns the full breach catalogue.
 
 **Risk:** `read`
 
@@ -306,7 +306,7 @@ await corsair.haveibeenpwned.api.breaches.list({});
 
 `dataClasses.list`
 
-Get all data classes in the system
+Returns the names of data classes seen across breaches in the system.
 
 **Risk:** `read`
 
@@ -326,7 +326,7 @@ await corsair.haveibeenpwned.api.dataClasses.list({});
 
 `dataClasses.listDescriptions`
 
-Get all data classes with descriptions
+Returns the data classes seen across breaches in the system, including a description and two Iconify identifiers for each class.
 
 **Risk:** `read`
 
@@ -360,11 +360,97 @@ await corsair.haveibeenpwned.api.dataClasses.listDescriptions({});
 
 ## Domains
 
+### generateDnsToken
+
+`domains.generateDnsToken`
+
+Generate a DNS verification token for a domain
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.domains.generateDnsToken({
+	body: { DomainName: 'example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DomainName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `txtRecordValue` | `string` | Yes | — |
+
+
+
+---
+
+### generateMetaTag
+
+`domains.generateMetaTag`
+
+Generate a home page verification meta tag
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.domains.generateMetaTag({
+	body: { DomainName: 'example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DomainName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metaTag` | `string` | Yes | — |
+
+
+
+---
+
 ### list
 
 `domains.list`
 
-Get all subscribed domains for API key
+Available on Core and Pro subscriptions.
 
 **Risk:** `read`
 
@@ -399,7 +485,7 @@ await corsair.haveibeenpwned.api.domains.list({});
 
 `domains.listBreaches`
 
-List breaches for addresses in a verified domain
+Available on Core and Pro subscriptions.
 
 **Risk:** `read`
 
@@ -424,7 +510,7 @@ await corsair.haveibeenpwned.api.domains.listBreaches({ domain: 'example.org' })
 
 `domains.remove`
 
-Stop monitoring a domain
+Stop monitoring a domain.
 
 **Risk:** `destructive`
 
@@ -449,7 +535,7 @@ await corsair.haveibeenpwned.api.domains.remove({ domain: 'example.org' });
 
 `domains.sendEmail`
 
-Send a domain verification approval email
+Available on Pro subscriptions.
 
 **Risk:** `destructive`
 
@@ -488,9 +574,9 @@ await corsair.haveibeenpwned.api.domains.sendEmail({
 
 `domains.verifyDns`
 
-Verify a DNS token for a domain
+Available on Pro subscriptions.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.haveibeenpwned.api.domains.verifyDns({
@@ -526,9 +612,9 @@ await corsair.haveibeenpwned.api.domains.verifyDns({
 
 `domains.verifyMeta`
 
-Verify a home page meta tag
+Checks the public HTTPS home page for a matching tag in its HTML head.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.haveibeenpwned.api.domains.verifyMeta({
@@ -560,13 +646,90 @@ await corsair.haveibeenpwned.api.domains.verifyMeta({
 
 ---
 
+## Exposures
+
+### byEmail
+
+`exposures.byEmail`
+
+Get all stealer log domains for an email address on a verified domain with an eligible subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.exposures.byEmail({ email: 'person@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### byEmailDomain
+
+`exposures.byEmailDomain`
+
+Get all stealer log email aliases for an email domain on a verified domain with an eligible subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.exposures.byEmailDomain({ domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string[]>`
+
+
+---
+
+### byWebsiteDomain
+
+`exposures.byWebsiteDomain`
+
+Get all stealer log email addresses for a website domain on a verified domain with an eligible subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.exposures.byWebsiteDomain({ domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
 ## Subscription
 
 ### getStatus
 
 `subscription.getStatus`
 
-Get current subscription status
+Available on Core, Pro, and High RPM subscriptions.
 
 **Risk:** `read`
 
