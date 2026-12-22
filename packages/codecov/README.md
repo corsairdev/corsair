@@ -18,7 +18,7 @@ const app = createCorsair({
 const result = await app.codecov.api.owners.list({"page": 1, "page_size": 1, "service": "github"});
 ```
 
-Set service to the Git provider, such as github or gitlab. The connection checks the list of owners for GitHub. Use page and page_size on paginated reads. Supply owner_username and repo_name separately, and use a commit SHA for a specific revision. Files use the Corsair file format. Download results are returned as Corsair files. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
+Set service to the Git provider, such as github or gitlab. The connection checks the list of owners for GitHub. Use page and page_size on paginated reads. Supply owner_username and repo_name separately, and use a commit SHA for a specific revision.  The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
 
 [API reference](https://docs.codecov.com/reference/overview)
 
