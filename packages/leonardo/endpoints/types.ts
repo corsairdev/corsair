@@ -32,7 +32,7 @@ const file = z.strictObject({
 });
 
 export const leonardoEndpointInputSchemas = {
-	'models.available': z.strictObject({}),
+	'models.listAvailable': z.strictObject({}),
 	'generations.submit': z.strictObject({
 		body: z.strictObject({
 			model: z.string().min(1),
@@ -90,11 +90,9 @@ export const leonardoEndpointInputSchemas = {
 			base64: z.boolean().optional(),
 		}),
 	}),
-	'blueprints.getBlueprintById': z.strictObject({ id: pathId }),
-	'blueprints.getBlueprintVersionsByBlueprintId': z.strictObject({
-		id: pathId,
-	}),
-	'blueprintExecutions.executeBlueprint': z.strictObject({
+	'blueprints.get': z.strictObject({ id: pathId }),
+	'blueprints.listVersions': z.strictObject({ id: pathId }),
+	'blueprintExecutions.run': z.strictObject({
 		body: z.strictObject({
 			blueprintVersionId: z.string().min(1),
 			input: z.strictObject({
@@ -115,26 +113,26 @@ export const leonardoEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'blueprintExecutions.getBlueprintExecution': z.strictObject({ id: pathId }),
-	'blueprintExecutions.getBlueprintExecutionGenerations': z.strictObject({
+	'blueprintExecutions.get': z.strictObject({ id: pathId }),
+	'blueprintExecutions.listGenerations': z.strictObject({
 		id: pathId,
 		first: z.number().int().min(1).max(100).optional(),
 		after: z.string().min(1).optional(),
 		last: z.number().int().min(1).max(100).optional(),
 		before: z.string().min(1).optional(),
 	}),
-	'datasets.createDataset': z.strictObject({
+	'datasets.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
 			description: z.string().min(1).optional().nullable(),
 		}),
 	}),
-	'datasets.getDatasetById': z.strictObject({ id: pathId }),
-	'datasets.deleteDatasetById': z.strictObject({ id: pathId }),
-	'elements.getElementById': z.strictObject({ id: z.number().int() }),
-	'elements.deleteElementById': z.strictObject({ id: z.number().int() }),
+	'datasets.get': z.strictObject({ id: pathId }),
+	'datasets.delete': z.strictObject({ id: pathId }),
+	'elements.get': z.strictObject({ id: z.number().int() }),
+	'elements.delete': z.strictObject({ id: z.number().int() }),
 	'elements.getCustomElementsByUserId': z.strictObject({ userId: pathId }),
-	'elements.createElement': z.strictObject({
+	'elements.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
 			description: z.string().min(1).optional().nullable(),
@@ -157,7 +155,7 @@ export const leonardoEndpointInputSchemas = {
 			learning_rate: z.number(),
 		}),
 	}),
-	'elements.listElements': z.strictObject({}),
+	'elements.list': z.strictObject({}),
 	'generations.create': z.strictObject({
 		body: z.strictObject({
 			alchemy: z.boolean().optional().nullable(),
@@ -308,17 +306,17 @@ export const leonardoEndpointInputSchemas = {
 		id: pathId,
 		downloadIndex: z.number().int().nonnegative().optional(),
 	}),
-	'generations.deleteGenerationById': z.strictObject({ id: pathId }),
-	'generations.getGenerationsByUserId': z.strictObject({
+	'generations.delete': z.strictObject({ id: pathId }),
+	'generations.getByUserId': z.strictObject({
 		offset: z.number().int().optional(),
 		limit: z.number().int().optional(),
 		userId: pathId,
 	}),
-	'initImage.getInitImageById': z.strictObject({ id: pathId }),
-	'initImage.deleteInitImageById': z.strictObject({ id: pathId }),
-	'media.getUploadedMediaById': z.strictObject({ id: pathId }),
-	'media.deleteUploadedMediaById': z.strictObject({ id: pathId }),
-	'generationsImageToVideo.createImageToVideoGeneration': z.strictObject({
+	'initImage.get': z.strictObject({ id: pathId }),
+	'initImage.delete': z.strictObject({ id: pathId }),
+	'media.get': z.strictObject({ id: pathId }),
+	'media.delete': z.strictObject({ id: pathId }),
+	'generationsImageToVideo.create': z.strictObject({
 		body: z.strictObject({
 			prompt: z.string().min(1),
 			imageId: z.string().min(1),
@@ -366,7 +364,7 @@ export const leonardoEndpointInputSchemas = {
 			width: z.number().int().optional().nullable(),
 		}),
 	}),
-	'generationsTextToVideo.createTextToVideoGeneration': z.strictObject({
+	'generationsTextToVideo.create': z.strictObject({
 		body: z.strictObject({
 			prompt: z.string().min(1),
 			resolution: z
@@ -405,7 +403,7 @@ export const leonardoEndpointInputSchemas = {
 				.nullable(),
 		}),
 	}),
-	'models.createModel': z.strictObject({
+	'models.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
 			description: z.string().min(1).optional().nullable(),
@@ -435,49 +433,49 @@ export const leonardoEndpointInputSchemas = {
 			strength: z.enum(['VERY_LOW', 'LOW', 'MEDIUM', 'HIGH']).optional(),
 		}),
 	}),
-	'models.getModelById': z.strictObject({ id: pathId }),
-	'models.deleteModelById': z.strictObject({ id: pathId }),
+	'models.get': z.strictObject({ id: pathId }),
+	'models.delete': z.strictObject({ id: pathId }),
 	'models.getCustomModelsByUserId': z.strictObject({ userId: pathId }),
-	'models.platform': z.strictObject({}),
-	'prompt.promptRandom': z.strictObject({}),
-	'prompt.promptImprove': z.strictObject({
+	'models.listPlatform': z.strictObject({}),
+	'prompt.randomize': z.strictObject({}),
+	'prompt.improve': z.strictObject({
 		body: z.strictObject({
 			prompt: z.string().min(1),
 			promptInstructions: z.string().min(1).optional().nullable(),
 			isVideo: z.boolean().optional().nullable(),
 		}),
 	}),
-	'variations.createVariationUpscale': z.strictObject({
+	'variations.upscale': z.strictObject({
 		body: z.strictObject({ id: z.string().min(1) }),
 	}),
-	'variations.createVariationNoBG': z.strictObject({
+	'variations.removeBackground': z.strictObject({
 		body: z.strictObject({
 			id: z.string().min(1),
 			isVariation: z.boolean().optional(),
 		}),
 	}),
-	'variations.getVariationById': z.strictObject({ id: pathId }),
-	'motionVariations.getMotionVariationById': z.strictObject({ id: pathId }),
-	'uploads.uploadDatasetImage': z.strictObject({
+	'variations.get': z.strictObject({ id: pathId }),
+	'motionVariations.get': z.strictObject({ id: pathId }),
+	'uploads.prepareDatasetImage': z.strictObject({
 		datasetId: pathId,
 		body: z.strictObject({ extension: z.string().min(1) }),
 		file: file.optional(),
 	}),
-	'uploads.uploadDatasetImageFromGen': z.strictObject({
+	'uploads.addGeneratedImageToDataset': z.strictObject({
 		datasetId: pathId,
 		body: z.strictObject({ generatedImageId: z.string().min(1) }),
 	}),
-	'uploads.uploadInitImage': z.strictObject({
+	'uploads.prepareInitImage': z.strictObject({
 		body: z.strictObject({ extension: z.string().min(1) }),
 		file: file.optional(),
 	}),
-	'uploads.uploadCanvasInitImage': z.strictObject({
+	'uploads.prepareCanvasInitImage': z.strictObject({
 		body: z.strictObject({
 			initExtension: z.string().min(1),
 			maskExtension: z.string().min(1),
 		}),
 	}),
-	'uploads.uploadMedia': z.strictObject({
+	'uploads.prepareMedia': z.strictObject({
 		body: z.strictObject({
 			extension: z.string().min(1),
 			originalFilename: z.string().min(1).optional().nullable(),
@@ -485,7 +483,7 @@ export const leonardoEndpointInputSchemas = {
 		}),
 		file: file.optional(),
 	}),
-	'variations.performInstantRefine': z.strictObject({
+	'variations.refine': z.strictObject({
 		body: z.strictObject({
 			imageDataUrl: z.string().min(1),
 			prompt: z.string().min(1),
@@ -516,7 +514,7 @@ export const leonardoEndpointInputSchemas = {
 			seed: z.number().int().optional(),
 		}),
 	}),
-	'variations.performAlchemyUpscaleLCM': z.strictObject({
+	'variations.upscaleAlchemy': z.strictObject({
 		body: z.strictObject({
 			imageDataUrl: z.string().min(1),
 			prompt: z.string().min(1),
@@ -549,7 +547,7 @@ export const leonardoEndpointInputSchemas = {
 			refineStrength: z.number().optional().nullable(),
 		}),
 	}),
-	'variations.createLCMGeneration': z.strictObject({
+	'variations.generateLcm': z.strictObject({
 		body: z.strictObject({
 			imageDataUrl: z.string().min(1),
 			prompt: z.string().min(1),
@@ -580,13 +578,13 @@ export const leonardoEndpointInputSchemas = {
 			seed: z.number().int().optional(),
 		}),
 	}),
-	'variations.createVariationUnzoom': z.strictObject({
+	'variations.unzoom': z.strictObject({
 		body: z.strictObject({
 			id: z.string().min(1).optional(),
 			isVariation: z.boolean().optional().nullable(),
 		}),
 	}),
-	'variations.createUniversalUpscalerJob': z.strictObject({
+	'variations.upscaleUniversal': z.strictObject({
 		body: z.strictObject({
 			creativityStrength: z.number().int().optional().nullable(),
 			detailContrast: z.number().int().optional().nullable(),
@@ -609,7 +607,7 @@ export const leonardoEndpointInputSchemas = {
 	}),
 };
 export const leonardoEndpointOutputSchemas = {
-	'models.available': z.looseObject({
+	'models.listAvailable': z.looseObject({
 		productionApiAvailableModels: z.array(
 			z.looseObject({
 				id: z.string(),
@@ -628,13 +626,13 @@ export const leonardoEndpointOutputSchemas = {
 		results: z.array(z.looseObject({ contentType: z.string() })),
 		blockedCount: numeric,
 	}),
-	'blueprints.getBlueprintById': z.union([
+	'blueprints.get': z.union([
 		z.looseObject({
 			blueprint: z.record(z.string(), z.unknown()).optional().nullable(),
 		}),
 		z.array(z.looseObject({ message: z.string() })),
 	]),
-	'blueprints.getBlueprintVersionsByBlueprintId': z.union([
+	'blueprints.listVersions': z.union([
 		z.looseObject({
 			blueprintVersions: z
 				.record(z.string(), z.unknown())
@@ -643,11 +641,11 @@ export const leonardoEndpointOutputSchemas = {
 		}),
 		z.array(z.looseObject({ message: z.string() })),
 	]),
-	'blueprintExecutions.executeBlueprint': z.union([
+	'blueprintExecutions.run': z.union([
 		z.looseObject({ executeBlueprint: z.looseObject({ akUUID: z.string() }) }),
 		z.array(z.looseObject({ message: z.string() })),
 	]),
-	'blueprintExecutions.getBlueprintExecution': z.union([
+	'blueprintExecutions.get': z.union([
 		z.looseObject({
 			blueprintExecution: z
 				.looseObject({
@@ -668,7 +666,7 @@ export const leonardoEndpointOutputSchemas = {
 		}),
 		z.array(z.looseObject({ message: z.string() })),
 	]),
-	'blueprintExecutions.getBlueprintExecutionGenerations': z.looseObject({
+	'blueprintExecutions.listGenerations': z.looseObject({
 		blueprintExecutionGenerations: z.looseObject({
 			pageInfo: z.looseObject({
 				hasNextPage: z.boolean().optional().nullable(),
@@ -688,12 +686,12 @@ export const leonardoEndpointOutputSchemas = {
 			),
 		}),
 	}),
-	'datasets.createDataset': z.looseObject({
+	'datasets.create': z.looseObject({
 		insert_datasets_one: z
 			.looseObject({ id: z.string().optional().nullable() })
 			.nullable(),
 	}),
-	'datasets.getDatasetById': z.looseObject({
+	'datasets.get': z.looseObject({
 		datasets_by_pk: z
 			.looseObject({
 				createdAt: z.string().optional().nullable(),
@@ -708,12 +706,12 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'datasets.deleteDatasetById': z.looseObject({
+	'datasets.delete': z.looseObject({
 		delete_datasets_by_pk: z
 			.looseObject({ id: z.string().optional().nullable() })
 			.nullable(),
 	}),
-	'elements.getElementById': z.looseObject({
+	'elements.get': z.looseObject({
 		user_loras_by_pk: z
 			.looseObject({
 				createdAt: z.string().optional().nullable(),
@@ -732,7 +730,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'elements.deleteElementById': z.looseObject({
+	'elements.delete': z.looseObject({
 		delete_user_loras_by_pk: z
 			.looseObject({ id: numeric.optional().nullable() })
 			.nullable(),
@@ -758,7 +756,7 @@ export const leonardoEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'elements.createElement': z.looseObject({
+	'elements.create': z.looseObject({
 		sdTrainingJob: z
 			.looseObject({
 				userLoraId: numeric.optional().nullable(),
@@ -773,7 +771,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'elements.listElements': z.looseObject({
+	'elements.list': z.looseObject({
 		loras: z.array(
 			z.looseObject({
 				akUUID: z.string().optional().nullable(),
@@ -845,12 +843,12 @@ export const leonardoEndpointOutputSchemas = {
 				.object({ contentType: z.string(), contentBase64: z.string() })
 				.optional(),
 		}),
-	'generations.deleteGenerationById': z.looseObject({
+	'generations.delete': z.looseObject({
 		delete_generations_by_pk: z
 			.looseObject({ id: z.string().optional().nullable() })
 			.nullable(),
 	}),
-	'generations.getGenerationsByUserId': z.looseObject({
+	'generations.getByUserId': z.looseObject({
 		generations: z.array(
 			z.looseObject({
 				createdAt: z.string().optional().nullable(),
@@ -886,7 +884,7 @@ export const leonardoEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'initImage.getInitImageById': z.looseObject({
+	'initImage.get': z.looseObject({
 		init_images_by_pk: z
 			.looseObject({
 				createdAt: z.string().optional().nullable(),
@@ -895,12 +893,12 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'initImage.deleteInitImageById': z.looseObject({
+	'initImage.delete': z.looseObject({
 		delete_init_images_by_pk: z
 			.looseObject({ id: z.string().optional().nullable() })
 			.nullable(),
 	}),
-	'media.getUploadedMediaById': z.looseObject({
+	'media.get': z.looseObject({
 		uploaded_media_by_pk: z
 			.looseObject({
 				id: z.string().optional().nullable(),
@@ -917,12 +915,12 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'media.deleteUploadedMediaById': z.looseObject({
+	'media.delete': z.looseObject({
 		delete_uploaded_media_by_pk: z
 			.looseObject({ id: z.string().optional().nullable() })
 			.nullable(),
 	}),
-	'generationsImageToVideo.createImageToVideoGeneration': z.looseObject({
+	'generationsImageToVideo.create': z.looseObject({
 		motionVideoGenerationJob: z
 			.looseObject({
 				generationId: z.string().optional().nullable(),
@@ -937,7 +935,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'generationsTextToVideo.createTextToVideoGeneration': z.looseObject({
+	'generationsTextToVideo.create': z.looseObject({
 		motionVideoGenerationJob: z
 			.looseObject({
 				generationId: z.string().optional().nullable(),
@@ -952,7 +950,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'models.createModel': z.looseObject({
+	'models.create': z.looseObject({
 		sdTrainingJob: z
 			.looseObject({
 				customModelId: z.string().optional().nullable(),
@@ -967,7 +965,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'models.getModelById': z.looseObject({
+	'models.get': z.looseObject({
 		custom_models_by_pk: z
 			.looseObject({
 				createdAt: z.string().optional().nullable(),
@@ -985,7 +983,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'models.deleteModelById': z.looseObject({
+	'models.delete': z.looseObject({
 		delete_custom_models_by_pk: z
 			.looseObject({ id: z.string().optional().nullable() })
 			.nullable(),
@@ -1010,7 +1008,7 @@ export const leonardoEndpointOutputSchemas = {
 			)
 			.nullable(),
 	}),
-	'models.platform': z.looseObject({
+	'models.listPlatform': z.looseObject({
 		custom_models: z.array(
 			z.looseObject({
 				description: z.string().optional().nullable(),
@@ -1025,7 +1023,7 @@ export const leonardoEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'prompt.promptRandom': z.looseObject({
+	'prompt.randomize': z.looseObject({
 		promptGeneration: z.looseObject({
 			prompt: z.string().optional().nullable(),
 			apiCreditCost: numeric.optional().nullable(),
@@ -1038,7 +1036,7 @@ export const leonardoEndpointOutputSchemas = {
 				.nullable(),
 		}),
 	}),
-	'prompt.promptImprove': z.looseObject({
+	'prompt.improve': z.looseObject({
 		promptGeneration: z.looseObject({
 			prompt: z.string().optional().nullable(),
 			apiCreditCost: numeric.optional().nullable(),
@@ -1051,7 +1049,7 @@ export const leonardoEndpointOutputSchemas = {
 				.nullable(),
 		}),
 	}),
-	'variations.createVariationUpscale': z.union([
+	'variations.upscale': z.union([
 		z.looseObject({
 			sdUpscaleJob: z
 				.looseObject({
@@ -1083,7 +1081,7 @@ export const leonardoEndpointOutputSchemas = {
 				.nullable(),
 		}),
 	]),
-	'variations.createVariationNoBG': z.looseObject({
+	'variations.removeBackground': z.looseObject({
 		sdNobgJob: z.looseObject({
 			id: z.string().optional().nullable(),
 			apiCreditCost: numeric.optional().nullable(),
@@ -1096,7 +1094,7 @@ export const leonardoEndpointOutputSchemas = {
 				.nullable(),
 		}),
 	}),
-	'variations.getVariationById': z.looseObject({
+	'variations.get': z.looseObject({
 		generated_image_variation_generic: z.array(
 			z.looseObject({
 				createdAt: z.string().optional().nullable(),
@@ -1107,7 +1105,7 @@ export const leonardoEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'motionVariations.getMotionVariationById': z.looseObject({
+	'motionVariations.get': z.looseObject({
 		generated_image_variation_motion: z.array(
 			z.looseObject({
 				createdAt: z.string().optional().nullable(),
@@ -1119,7 +1117,7 @@ export const leonardoEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'uploads.uploadDatasetImage': z.looseObject({
+	'uploads.prepareDatasetImage': z.looseObject({
 		uploadDatasetImage: z
 			.looseObject({
 				fields: z.string().optional().nullable(),
@@ -1129,12 +1127,12 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'uploads.uploadDatasetImageFromGen': z.looseObject({
+	'uploads.addGeneratedImageToDataset': z.looseObject({
 		uploadDatasetImageFromGen: z
 			.looseObject({ id: z.string().optional().nullable() })
 			.nullable(),
 	}),
-	'uploads.uploadInitImage': z.looseObject({
+	'uploads.prepareInitImage': z.looseObject({
 		uploadInitImage: z
 			.looseObject({
 				fields: z.string().optional().nullable(),
@@ -1144,7 +1142,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'uploads.uploadCanvasInitImage': z.looseObject({
+	'uploads.prepareCanvasInitImage': z.looseObject({
 		uploadCanvasInitImage: z
 			.looseObject({
 				initImageId: z.string().optional().nullable(),
@@ -1158,7 +1156,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'uploads.uploadMedia': z.looseObject({
+	'uploads.prepareMedia': z.looseObject({
 		uploadMedia: z
 			.looseObject({
 				uploadId: z.string().optional().nullable(),
@@ -1167,7 +1165,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'variations.performInstantRefine': z.looseObject({
+	'variations.refine': z.looseObject({
 		lcmGenerationJob: z
 			.looseObject({
 				imageDataUrl: z.array(z.string()).optional().nullable(),
@@ -1183,7 +1181,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'variations.performAlchemyUpscaleLCM': z.looseObject({
+	'variations.upscaleAlchemy': z.looseObject({
 		lcmGenerationJob: z
 			.looseObject({
 				imageDataUrl: z.array(z.string()).optional().nullable(),
@@ -1202,7 +1200,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'variations.createLCMGeneration': z.looseObject({
+	'variations.generateLcm': z.looseObject({
 		lcmGenerationJob: z
 			.looseObject({
 				imageDataUrl: z.array(z.string()).optional().nullable(),
@@ -1218,7 +1216,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'variations.createVariationUnzoom': z.looseObject({
+	'variations.unzoom': z.looseObject({
 		sdUnzoomJob: z
 			.looseObject({
 				id: z.string().optional().nullable(),
@@ -1233,7 +1231,7 @@ export const leonardoEndpointOutputSchemas = {
 			})
 			.nullable(),
 	}),
-	'variations.createUniversalUpscalerJob': z.looseObject({
+	'variations.upscaleUniversal': z.looseObject({
 		universalUpscaler: z.looseObject({
 			id: z.string().optional().nullable(),
 			apiCreditCost: numeric.optional().nullable(),

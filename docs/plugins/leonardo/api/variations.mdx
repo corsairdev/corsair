@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Leonardo.Ai API reference](/plugins/leonardo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createLCMGeneration
+## generateLcm
 
-`variations.createLCMGeneration`
+`variations.generateLcm`
 
 Create LCM Generation
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.leonardo.api.variations.createLCMGeneration({
+await corsair.leonardo.api.variations.generateLcm({
 	body: { imageDataUrl: 'data:image/png;base64,dGVzdA==', prompt: 'example' },
 });
 ```
@@ -78,17 +78,62 @@ await corsair.leonardo.api.variations.createLCMGeneration({
 
 ---
 
-## createUniversalUpscalerJob
+## get
 
-`variations.createUniversalUpscalerJob`
+`variations.get`
 
-Create using Universal Upscaler
+Get variation by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.leonardo.api.variations.get({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generated_image_variation_generic` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="generated_image_variation_generic full type">
+
+```text
+{
+  createdAt?: string | null,
+  id?: string | null,
+  status?: string | null,
+  transformType?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refine
+
+`variations.refine`
+
+Perform instant refine on a LCM image
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.leonardo.api.variations.createUniversalUpscalerJob({
-	body: {},
+await corsair.leonardo.api.variations.refine({
+	body: { imageDataUrl: 'data:image/png;base64,dGVzdA==', prompt: 'example' },
 });
 ```
 
@@ -103,16 +148,16 @@ await corsair.leonardo.api.variations.createUniversalUpscalerJob({
 
 ```text
 {
-  creativityStrength?: number | null,
-  detailContrast?: number | null,
-  generatedImageId?: string | null,
-  initImageId?: string | null,
-  prompt?: string | null,
-  similarity?: number | null,
-  ultraUpscaleStyle?: ARTISTIC | REALISTIC,
-  upscaleMultiplier?: number | null,
-  upscalerStyle?: GENERAL | CINEMATIC | 2D ART & ILLUSTRATION | CG ART & GAME ASSETS,
-  variationId?: string | null
+  imageDataUrl: string,
+  prompt: string,
+  guidance?: number | null,
+  strength?: number | null,
+  requestTimestamp?: string,
+  style?: ANIME | CINEMATIC | DIGITAL_ART | DYNAMIC | ENVIRONMENT | FANTASY_ART | ILLUSTRATION | PHOTOGRAPHY | RENDER_3D | RAYTRACED | SKETCH_BW | SKETCH_COLOR | VIBRANT | NONE,
+  steps?: number | null,
+  width?: number | null,
+  height?: number | null,
+  seed?: number
 }
 ```
 </Accordion>
@@ -124,20 +169,21 @@ await corsair.leonardo.api.variations.createUniversalUpscalerJob({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `universalUpscaler` | `object` | Yes | — |
+| `lcmGenerationJob` | `object \| null` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="universalUpscaler full type">
+<Accordion title="lcmGenerationJob full type">
 
 ```text
 {
-  id?: string | null,
+  imageDataUrl?: string[] | null,
+  requestTimestamp?: string | null,
   apiCreditCost?: number | string | null,
   cost?: {
     amount?: string | null,
     unit?: string | null
   } | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -146,16 +192,16 @@ await corsair.leonardo.api.variations.createUniversalUpscalerJob({
 
 ---
 
-## createVariationNoBG
+## removeBackground
 
-`variations.createVariationNoBG`
+`variations.removeBackground`
 
 Create no background
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.leonardo.api.variations.createVariationNoBG({
+await corsair.leonardo.api.variations.removeBackground({
 	body: { id: 'example' },
 });
 ```
@@ -206,16 +252,16 @@ await corsair.leonardo.api.variations.createVariationNoBG({
 
 ---
 
-## createVariationUnzoom
+## unzoom
 
-`variations.createVariationUnzoom`
+`variations.unzoom`
 
 Create unzoom
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.leonardo.api.variations.createVariationUnzoom({
+await corsair.leonardo.api.variations.unzoom({
 	body: {},
 });
 ```
@@ -266,16 +312,16 @@ await corsair.leonardo.api.variations.createVariationUnzoom({
 
 ---
 
-## createVariationUpscale
+## upscale
 
-`variations.createVariationUpscale`
+`variations.upscale`
 
 Create upscale
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.leonardo.api.variations.createVariationUpscale({
+await corsair.leonardo.api.variations.upscale({
 	body: { id: 'example' },
 });
 ```
@@ -331,61 +377,16 @@ await corsair.leonardo.api.variations.createVariationUpscale({
 
 ---
 
-## getVariationById
+## upscaleAlchemy
 
-`variations.getVariationById`
-
-Get variation by ID
-
-**Risk:** `read`
-
-```ts
-await corsair.leonardo.api.variations.getVariationById({ id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `generated_image_variation_generic` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="generated_image_variation_generic full type">
-
-```text
-{
-  createdAt?: string | null,
-  id?: string | null,
-  status?: string | null,
-  transformType?: string | null,
-  url?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## performAlchemyUpscaleLCM
-
-`variations.performAlchemyUpscaleLCM`
+`variations.upscaleAlchemy`
 
 Perform Alchemy Upscale on a LCM image
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.leonardo.api.variations.performAlchemyUpscaleLCM({
+await corsair.leonardo.api.variations.upscaleAlchemy({
 	body: { imageDataUrl: 'data:image/png;base64,dGVzdA==', prompt: 'example' },
 });
 ```
@@ -450,17 +451,17 @@ await corsair.leonardo.api.variations.performAlchemyUpscaleLCM({
 
 ---
 
-## performInstantRefine
+## upscaleUniversal
 
-`variations.performInstantRefine`
+`variations.upscaleUniversal`
 
-Perform instant refine on a LCM image
+Create using Universal Upscaler
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.leonardo.api.variations.performInstantRefine({
-	body: { imageDataUrl: 'data:image/png;base64,dGVzdA==', prompt: 'example' },
+await corsair.leonardo.api.variations.upscaleUniversal({
+	body: {},
 });
 ```
 
@@ -475,16 +476,16 @@ await corsair.leonardo.api.variations.performInstantRefine({
 
 ```text
 {
-  imageDataUrl: string,
-  prompt: string,
-  guidance?: number | null,
-  strength?: number | null,
-  requestTimestamp?: string,
-  style?: ANIME | CINEMATIC | DIGITAL_ART | DYNAMIC | ENVIRONMENT | FANTASY_ART | ILLUSTRATION | PHOTOGRAPHY | RENDER_3D | RAYTRACED | SKETCH_BW | SKETCH_COLOR | VIBRANT | NONE,
-  steps?: number | null,
-  width?: number | null,
-  height?: number | null,
-  seed?: number
+  creativityStrength?: number | null,
+  detailContrast?: number | null,
+  generatedImageId?: string | null,
+  initImageId?: string | null,
+  prompt?: string | null,
+  similarity?: number | null,
+  ultraUpscaleStyle?: ARTISTIC | REALISTIC,
+  upscaleMultiplier?: number | null,
+  upscalerStyle?: GENERAL | CINEMATIC | 2D ART & ILLUSTRATION | CG ART & GAME ASSETS,
+  variationId?: string | null
 }
 ```
 </Accordion>
@@ -496,21 +497,20 @@ await corsair.leonardo.api.variations.performInstantRefine({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `lcmGenerationJob` | `object \| null` | Yes | — |
+| `universalUpscaler` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="lcmGenerationJob full type">
+<Accordion title="universalUpscaler full type">
 
 ```text
 {
-  imageDataUrl?: string[] | null,
-  requestTimestamp?: string | null,
+  id?: string | null,
   apiCreditCost?: number | string | null,
   cost?: {
     amount?: string | null,
     unit?: string | null
   } | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>

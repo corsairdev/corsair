@@ -1,5 +1,5 @@
 export const routes = {
-	'models.available': {
+	'models.listAvailable': {
 		method: 'GET',
 		path: '/v2/models',
 		description: 'Get Available Models',
@@ -20,70 +20,70 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'blueprints.getBlueprintById': {
+	'blueprints.get': {
 		method: 'GET',
 		path: '/v1/blueprints/{id}',
 		description: 'Get Blueprint by ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'blueprints.getBlueprintVersionsByBlueprintId': {
+	'blueprints.listVersions': {
 		method: 'GET',
 		path: '/v1/blueprints/{id}/versions',
 		description: 'Get Blueprint Versions by Blueprint ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'blueprintExecutions.executeBlueprint': {
+	'blueprintExecutions.run': {
 		method: 'POST',
 		path: '/v1/blueprint-executions',
 		description: 'Execute a Blueprint',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'blueprintExecutions.getBlueprintExecution': {
+	'blueprintExecutions.get': {
 		method: 'GET',
 		path: '/v1/blueprint-executions/{id}',
 		description: 'Get Blueprint Execution by ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'blueprintExecutions.getBlueprintExecutionGenerations': {
+	'blueprintExecutions.listGenerations': {
 		method: 'GET',
 		path: '/v1/blueprint-executions/{id}/generations',
 		description: 'Get Blueprint Execution Generations by Execution ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'datasets.createDataset': {
+	'datasets.create': {
 		method: 'POST',
 		path: '/v1/datasets',
 		description: 'Create a Dataset',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'datasets.getDatasetById': {
+	'datasets.get': {
 		method: 'GET',
 		path: '/v1/datasets/{id}',
 		description: 'Get a Single Dataset by ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'datasets.deleteDatasetById': {
+	'datasets.delete': {
 		method: 'DELETE',
 		path: '/v1/datasets/{id}',
 		description: 'Delete a Single Dataset by ID',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'elements.getElementById': {
+	'elements.get': {
 		method: 'GET',
 		path: '/v1/elements/{id}',
 		description: 'Get a Single Custom Element by ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'elements.deleteElementById': {
+	'elements.delete': {
 		method: 'DELETE',
 		path: '/v1/elements/{id}',
 		description: 'Delete a Single Custom Element by ID',
@@ -97,14 +97,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'elements.createElement': {
+	'elements.create': {
 		method: 'POST',
 		path: '/v1/elements',
 		description: 'Train a Custom Element',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'elements.listElements': {
+	'elements.list': {
 		method: 'GET',
 		path: '/v1/elements',
 		description: 'List Elements',
@@ -125,77 +125,77 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'generations.deleteGenerationById': {
+	'generations.delete': {
 		method: 'DELETE',
 		path: '/v1/generations/{id}',
 		description: 'Delete a Single Generation',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'generations.getGenerationsByUserId': {
+	'generations.getByUserId': {
 		method: 'GET',
 		path: '/v1/generations/user/{userId}',
 		description: 'Get generations by user ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'initImage.getInitImageById': {
+	'initImage.get': {
 		method: 'GET',
 		path: '/v1/init-image/{id}',
 		description: 'Get single init image',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'initImage.deleteInitImageById': {
+	'initImage.delete': {
 		method: 'DELETE',
 		path: '/v1/init-image/{id}',
 		description: 'Delete init image',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'media.getUploadedMediaById': {
+	'media.get': {
 		method: 'GET',
 		path: '/v1/media/{id}',
 		description: 'Get uploaded media',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'media.deleteUploadedMediaById': {
+	'media.delete': {
 		method: 'DELETE',
 		path: '/v1/media/{id}',
 		description: 'Delete uploaded media',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'generationsImageToVideo.createImageToVideoGeneration': {
+	'generationsImageToVideo.create': {
 		method: 'POST',
 		path: '/v1/generations-image-to-video',
 		description: 'Create a video generation from an image',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'generationsTextToVideo.createTextToVideoGeneration': {
+	'generationsTextToVideo.create': {
 		method: 'POST',
 		path: '/v1/generations-text-to-video',
 		description: 'Create a video generation from a text prompt',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'models.createModel': {
+	'models.create': {
 		method: 'POST',
 		path: '/v1/models',
 		description: 'Train a Custom Model',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'models.getModelById': {
+	'models.get': {
 		method: 'GET',
 		path: '/v1/models/{id}',
 		description: 'Get a Single Custom Model by ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'models.deleteModelById': {
+	'models.delete': {
 		method: 'DELETE',
 		path: '/v1/models/{id}',
 		description: 'Delete a Single Custom Model by ID',
@@ -209,119 +209,119 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'models.platform': {
+	'models.listPlatform': {
 		method: 'GET',
 		path: '/v1/platformModels',
 		description: 'List Platform Models',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'prompt.promptRandom': {
+	'prompt.randomize': {
 		method: 'POST',
 		path: '/v1/prompt/random',
 		description: 'Generate a Random prompt',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'prompt.promptImprove': {
+	'prompt.improve': {
 		method: 'POST',
 		path: '/v1/prompt/improve',
 		description: 'Improve a Prompt',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'variations.createVariationUpscale': {
+	'variations.upscale': {
 		method: 'POST',
 		path: '/v1/variations/upscale',
 		description: 'Create upscale',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'variations.createVariationNoBG': {
+	'variations.removeBackground': {
 		method: 'POST',
 		path: '/v1/variations/nobg',
 		description: 'Create no background',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'variations.getVariationById': {
+	'variations.get': {
 		method: 'GET',
 		path: '/v1/variations/{id}',
 		description: 'Get variation by ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'motionVariations.getMotionVariationById': {
+	'motionVariations.get': {
 		method: 'GET',
 		path: '/v1/motion-variations/{id}',
 		description: 'Get motion variation by ID',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'uploads.uploadDatasetImage': {
+	'uploads.prepareDatasetImage': {
 		method: 'POST',
 		path: '/v1/datasets/{datasetId}/upload',
 		description: 'Upload dataset image',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'uploads.uploadDatasetImageFromGen': {
+	'uploads.addGeneratedImageToDataset': {
 		method: 'POST',
 		path: '/v1/datasets/{datasetId}/upload/gen',
 		description: 'Upload a Single Generated Image to a Dataset',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'uploads.uploadInitImage': {
+	'uploads.prepareInitImage': {
 		method: 'POST',
 		path: '/v1/init-image',
 		description: 'Upload init image',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'uploads.uploadCanvasInitImage': {
+	'uploads.prepareCanvasInitImage': {
 		method: 'POST',
 		path: '/v1/canvas-init-image',
 		description: 'Upload Canvas Editor init and mask image',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'uploads.uploadMedia': {
+	'uploads.prepareMedia': {
 		method: 'POST',
 		path: '/v1/media',
 		description: 'Upload media',
 		riskLevel: 'write',
 		empty: false,
 	},
-	'variations.performInstantRefine': {
+	'variations.refine': {
 		method: 'POST',
 		path: '/v1/lcm-instant-refine',
 		description: 'Perform instant refine on a LCM image',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'variations.performAlchemyUpscaleLCM': {
+	'variations.upscaleAlchemy': {
 		method: 'POST',
 		path: '/v1/lcm-upscale',
 		description: 'Perform Alchemy Upscale on a LCM image',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'variations.createLCMGeneration': {
+	'variations.generateLcm': {
 		method: 'POST',
 		path: '/v1/generations-lcm',
 		description: 'Create LCM Generation',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'variations.createVariationUnzoom': {
+	'variations.unzoom': {
 		method: 'POST',
 		path: '/v1/variations/unzoom',
 		description: 'Create unzoom',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'variations.createUniversalUpscalerJob': {
+	'variations.upscaleUniversal': {
 		method: 'POST',
 		path: '/v1/variations/universal-upscaler',
 		description: 'Create using Universal Upscaler',

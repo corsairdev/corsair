@@ -9,16 +9,122 @@ robots: "noindex"
 Part of the [Leonardo.Ai API reference](/plugins/leonardo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## executeBlueprint
+## get
 
-`blueprintExecutions.executeBlueprint`
+`blueprintExecutions.get`
+
+Get Blueprint Execution by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.leonardo.api.blueprintExecutions.get({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprintExecution?: {
+    akUUID: string | any,
+    status: string,
+    inputs: {
+      nodeId: string,
+      settingName: string,
+      value: string | any[]
+    }[],
+    public: boolean | any,
+    createdAt: string
+  } | null
+} | {
+  message: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGenerations
+
+`blueprintExecutions.listGenerations`
+
+Get Blueprint Execution Generations by Execution ID
+
+**Risk:** `read`
+
+```ts
+await corsair.leonardo.api.blueprintExecutions.listGenerations({ id: 'example', first: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+| `last` | `number` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintExecutionGenerations` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="blueprintExecutionGenerations full type">
+
+```text
+{
+  pageInfo: {
+    hasNextPage?: boolean | null,
+    hasPreviousPage?: boolean | null,
+    startCursor?: string | null,
+    endCursor?: string | null
+  },
+  edges: {
+    cursor: string,
+    node: {
+      akUUID: string | any,
+      status: string,
+      generationId: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`blueprintExecutions.run`
 
 Execute a Blueprint
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.leonardo.api.blueprintExecutions.executeBlueprint({
+await corsair.leonardo.api.blueprintExecutions.run({
 	body: {
 		blueprintVersionId: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5',
 		input: {
@@ -76,112 +182,6 @@ await corsair.leonardo.api.blueprintExecutions.executeBlueprint({
 ```
 </Accordion>
 </AccordionGroup>
-
-
----
-
-## getBlueprintExecution
-
-`blueprintExecutions.getBlueprintExecution`
-
-Get Blueprint Execution by ID
-
-**Risk:** `read`
-
-```ts
-await corsair.leonardo.api.blueprintExecutions.getBlueprintExecution({ id: 'example' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output:** `object \| object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  blueprintExecution?: {
-    akUUID: string | any,
-    status: string,
-    inputs: {
-      nodeId: string,
-      settingName: string,
-      value: string | any[]
-    }[],
-    public: boolean | any,
-    createdAt: string
-  } | null
-} | {
-  message: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## getBlueprintExecutionGenerations
-
-`blueprintExecutions.getBlueprintExecutionGenerations`
-
-Get Blueprint Execution Generations by Execution ID
-
-**Risk:** `read`
-
-```ts
-await corsair.leonardo.api.blueprintExecutions.getBlueprintExecutionGenerations({ id: 'example', first: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `first` | `number` | No | — |
-| `after` | `string` | No | — |
-| `last` | `number` | No | — |
-| `before` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `blueprintExecutionGenerations` | `object` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="blueprintExecutionGenerations full type">
-
-```text
-{
-  pageInfo: {
-    hasNextPage?: boolean | null,
-    hasPreviousPage?: boolean | null,
-    startCursor?: string | null,
-    endCursor?: string | null
-  },
-  edges: {
-    cursor: string,
-    node: {
-      akUUID: string | any,
-      status: string,
-      generationId: string
-    }
-  }[]
-}
-```
-</Accordion>
-</AccordionGroup>
-
 
 
 ---

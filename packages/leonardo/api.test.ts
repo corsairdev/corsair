@@ -23,7 +23,7 @@ if (!key)
 			});
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
-			const result = await account.api.models.available({});
+			const result = await account.api.models.listAvailable({});
 			expect(result).toBeDefined();
 		} finally {
 			cleanup();

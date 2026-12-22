@@ -127,7 +127,7 @@ for (const [id, samples] of Object.entries(examples)) {
 
 it('limits each credential fallback to an implicit default account', async () => {
 	const scope = { tenantId: 'default', hasExplicitAccount: false };
-	const resolve = (s: object, keys?: object, op = 'models.available') =>
+	const resolve = (s: object, keys?: object, op = 'models.listAvailable') =>
 		plugin.keyBuilder!(
 			{ ...s, keys, meteredOperationId: op } as never,
 			'endpoint',
@@ -193,7 +193,7 @@ it('checks the saved connection with the same read as the live suite', async () 
 		});
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
-		const result = await account.api.models.available({});
+		const result = await account.api.models.listAvailable({});
 		expect(result).toBeDefined();
 	} finally {
 		cleanup();
@@ -203,9 +203,7 @@ it('checks the saved connection with the same read as the live suite', async () 
 it('rejects a blueprint error returned with HTTP 200', async () => {
 	mock.mockResolvedValueOnce(Response.json([{ message: key }]));
 	await expect(
-		api.blueprints.getBlueprintById({
-			id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5',
-		}),
+		api.blueprints.get({ id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' }),
 	).rejects.toThrow('Invalid or empty');
 });
 it('unwraps a synchronous receipt and checks both image guidance arrays', async () => {
@@ -233,7 +231,7 @@ it('never sends the API key or follows redirects during storage transfers', asyn
 			}),
 		)
 		.mockResolvedValueOnce(new Response(null, { status: 204 }));
-	await api.uploads.uploadInitImage({
+	await api.uploads.prepareInitImage({
 		body: { extension: 'png' },
 		file: {
 			fileName: 'image.png',
@@ -262,7 +260,7 @@ it('never sends the API key or follows redirects during storage transfers', asyn
 });
 
 it('drops nested access credentials without changing numeric values', async () => {
-	const c = cases.find((c) => c.id === 'models.available')!;
+	const c = cases.find((c) => c.id === 'models.listAvailable')!;
 	const wire = {
 		...(c.response as object),
 		more: { count: 123, api_key: key },
@@ -281,7 +279,7 @@ it.each(['123', '!!!'])(
 		}).leonardo;
 		mock.mockResolvedValueOnce(new Response(secret, { status: 403 }));
 		const e = await client.api.models
-			.available({})
+			.listAvailable({})
 			.catch((failure: unknown) => failure);
 		expect(e).toBeInstanceOf(ApiError);
 		expect(String(e)).not.toContain(secret);
@@ -289,7 +287,7 @@ it.each(['123', '!!!'])(
 );
 
 it('encodes reserved characters exactly once in a path identifier', async () => {
-	const c = cases.find((x) => x.id === 'blueprints.getBlueprintById')!;
+	const c = cases.find((x) => x.id === 'blueprints.get')!;
 	mock.mockResolvedValueOnce(reply(c.response, c.status));
 	await call(c.id, { ...c.args, id: 'x#?%' });
 	expect(String(mock.mock.calls[0]![0])).toContain('x%23%3F%25');
@@ -299,14 +297,16 @@ it('refuses non-printable keys without echoing the value', async () => {
 	const client = createCorsair({
 		plugins: [leonardo({ key: invalid })],
 	}).leonardo;
-	const error = await client.api.models.available({}).catch((e: unknown) => e);
+	const error = await client.api.models
+		.listAvailable({})
+		.catch((e: unknown) => e);
 	expect(error).toBeInstanceOf(Error);
 	expect(String(error)).not.toContain(key);
 	expect(mock).not.toHaveBeenCalled();
 });
 
 it('preserves customer map keys and content but strips credential fields', async () => {
-	const c = cases.find((x) => x.id === 'models.available')!;
+	const c = cases.find((x) => x.id === 'models.listAvailable')!;
 	const metadata = { password: 'label', api_key: 'column', token: 'name' };
 	const payload = {
 		...(c.response as object),
