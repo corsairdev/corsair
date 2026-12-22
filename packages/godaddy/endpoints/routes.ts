@@ -511,8 +511,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/v2/customers/{customerId}/domains/notifications/optIn',
 		description:
-			'Opts the account in to receiving the specified notification types.',
-		riskLevel: 'write',
+			'Opt in to the listed notification types. GoDaddy does not document whether this replaces existing choices. Check the current preferences before changing them.',
+		riskLevel: 'destructive',
 		empty: 204,
 	},
 	'domainsV2.getNotificationSchema': {
@@ -758,9 +758,9 @@ export const routes = {
 	},
 	'shoppers.getCustomerId': {
 		method: 'GET',
-		path: '/v1/shoppers/MY',
+		path: '/v1/shoppers/{shopperId}',
 		description:
-			'Look up your own customer UUID using a classic key pair. Pass it as customerId to domainsV2 operations.',
+			'Look up your customer UUID for domainsV2 with a personal access token or classic key pair. GoDaddy shows the default MY only for classic keys. Token users may need to pass their account number as shopperId.',
 		riskLevel: 'read',
 		empty: false,
 	},

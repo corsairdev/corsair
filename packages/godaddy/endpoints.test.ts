@@ -12,7 +12,9 @@ import { godaddy } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
+	// Each route has its own fields, validated by the corresponding input schema.
 	args: Record<string, unknown>;
+	// Fixtures span multiple response shapes and are validated by operation ID.
 	response: unknown;
 	path: string;
 	method: string;
@@ -35,13 +37,11 @@ const primary = createCorsair({ plugins: [plugin] }).godaddy.api;
 // Fixtures include deliberately malformed inputs. Resolve the public operation
 // at runtime and let its own schema validate the values and response.
 function call(id: Id, args: object): Promise<unknown> {
-	const api =
-		id.startsWith('certificates.') || id === 'shoppers.getCustomerId'
-			? certApi
-			: primary;
+	const api = id.startsWith('certificates.') ? certApi : primary;
 	const [group, action] = id.split('.');
 	if (!group || !action || !Object.hasOwn(api, group))
 		throw new Error('Missing fixture group');
+	// The fixture chooses the group at runtime, so check it before looking up a method.
 	const resource: unknown = Reflect.get(api, group);
 	if (
 		!resource ||
@@ -49,6 +49,7 @@ function call(id: Id, args: object): Promise<unknown> {
 		!Object.hasOwn(resource, action)
 	)
 		throw new Error('Missing fixture operation');
+	// The method name comes from a fixture and must resolve to a callable.
 	const method: unknown = Reflect.get(resource, action);
 	if (typeof method !== 'function') throw new Error('Expected an endpoint');
 	return method(args);
@@ -58,6 +59,7 @@ const mock = jest
 	.mockRejectedValue(new Error('Offline'));
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
+// Fixtures include JSON, empty responses and provider error bodies.
 function reply(data: unknown, status: number) {
 	return new Response(status === 204 ? null : JSON.stringify(data), { status });
 }
@@ -131,7 +133,7 @@ it.each(cases)(
 			c.args.body === undefined ? null : 'application/json',
 		);
 		expect(h.get('Authorization')).toBe(
-			c.id.startsWith('certificates.') || c.id === 'shoppers.getCustomerId'
+			c.id.startsWith('certificates.')
 				? 'sso-key ' + key + ':' + key
 				: 'Bearer ' + key,
 		);
@@ -176,6 +178,7 @@ it.each([301, 401, 403, 429, 500])(
 		mock.mockResolvedValueOnce(
 			new Response(key, { status, headers: { 'Retry-After': '120' } }),
 		);
+		// A promise can reject with a non-Error value.
 		const error = await call(c.id, c.args).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status, retryAfter: 120000 });
@@ -183,6 +186,7 @@ it.each([301, 401, 403, 429, 500])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
+// Fixtures span multiple response shapes and are validated by operation ID.
 const examples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'reference-examples.json'), 'utf8'),
 );
@@ -230,6 +234,7 @@ it('rejects a malformed token without exposing its contents', async () => {
 			} as never,
 			'endpoint',
 		),
+		// A promise can reject with a non-Error value.
 	).catch((error: unknown) => error);
 	expect(e).toBeInstanceOf(Error);
 	expect(String(e)).not.toContain(key);
@@ -339,6 +344,7 @@ it('keeps failed domain codes alongside successful availability results', async 
 	await expect(call(c.id, c.args)).rejects.toThrow();
 });
 
+// Fixtures span multiple response shapes and are validated by operation ID.
 const providerSamples: { id: Id; response: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'provider-samples.json'), 'utf8'),
 );
@@ -368,6 +374,7 @@ it('passes through the machine code without echoing the error message', async ()
 		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
 	);
 	const failure = await call(change.id, change.args).catch(
+		// A promise can reject with a non-Error value.
 		(error: unknown) => error,
 	);
 	expect(failure).toBeInstanceOf(ApiError);
@@ -503,6 +510,7 @@ it.each([
 	},
 );
 
+// Each request example uses its own operation schema.
 const requestExamples: { id: Id; body: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'request-examples.json'), 'utf8'),
 );
@@ -559,4 +567,45 @@ it('saves an edited DNS record without sending its server-generated ID in the bo
 		data: '192.0.2.2',
 		ttl: 600,
 	});
+});
+
+it('uses the token with a shopper number and the classic key with the default MY', async () => {
+	for (const [api, args, shopper, auth] of [
+		[primary, { shopperId: 123 }, '123', 'Bearer ' + key],
+		[certApi, {}, 'MY', 'sso-key ' + key + ':' + key],
+	] as const) {
+		mock.mockResolvedValueOnce(Response.json({ customerId: 'customer' }));
+		expect(await api.shoppers.getCustomerId(args)).toEqual({
+			customerId: 'customer',
+		});
+		const [url, init] = mock.mock.calls.at(-1)!;
+		expect(String(url)).toBe(
+			'https://api.godaddy.com/v1/shoppers/' + shopper + '?includes=customerId',
+		);
+		expect(new Headers(init?.headers).get('Authorization')).toBe(auth);
+	}
+});
+it('masks callback passwords inside payment lists without changing payment data', async () => {
+	const c = cases.find((x) => x.id === 'payments.list')!;
+	const url = 'https://user:password@example.org/hook';
+	mock.mockResolvedValueOnce(
+		Response.json({
+			items: [
+				{
+					status: 'PAID',
+					callbackConfig: { url, authentication: { value: key } },
+				},
+			],
+		}),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject({
+		items: [
+			{
+				status: 'PAID',
+				callbackConfig: { url: 'https://user:***@example.org/hook' },
+			},
+		],
+	});
+	expect(JSON.stringify(result)).not.toContain(key);
 });

@@ -6,12 +6,10 @@ import { routes } from './endpoints/routes';
 function errorCode(text: string, credential: string) {
 	try {
 		const data: {
+			// The error code comes from unvalidated JSON and must be checked before display.
 			code?: unknown;
-			id?: unknown;
-			status?: unknown;
-			type?: unknown;
+			// Older error envelopes may put the code in name. Only scalar codes are safe to show.
 			name?: unknown;
-			error?: { code?: unknown };
 		} = JSON.parse(text);
 		const code = data.code ?? data.name;
 		if (typeof code !== 'string' && typeof code !== 'number') return '';
@@ -72,8 +70,10 @@ const credentialPaths: Partial<Record<keyof typeof routes, readonly string[]>> =
 		'renewals.create': ['quoteToken'],
 		'renewals.get': ['quoteToken'],
 	};
+// Remove credentials before parsing the different response shapes with the selected schema.
 function omitCredentials(id: keyof typeof routes, value: unknown): unknown {
 	function omit(
+		// A response path can traverse an array, an object or a scalar.
 		node: unknown,
 		parts: string[],
 		index: number,
@@ -103,6 +103,7 @@ export async function send(
 	id: keyof typeof routes,
 	// Endpoint schemas determine the field types. The shared serializer handles several request shapes.
 	args: Record<string, unknown>,
+	// The caller selects the response schema using the operation ID.
 ): Promise<unknown> {
 	const route = routes[id];
 	const { method, path } = route;
@@ -123,10 +124,7 @@ export async function send(
 	if (!key || /[^\x21-\x7e]/.test(key))
 		throw new AuthMissingError('godaddy', 'api_key');
 	const classic = key.includes(':');
-	if (
-		(id.startsWith('certificates.') || id === 'shoppers.getCustomerId') &&
-		!classic
-	)
+	if (id.startsWith('certificates.') && !classic)
 		throw new Error(
 			'Use a classic GoDaddy developer key and secret pair for ' + id,
 		);

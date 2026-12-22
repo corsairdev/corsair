@@ -24,6 +24,7 @@ function hasCollection(value: unknown, key: string) {
 			Array.isArray(Reflect.get(value, key)),
 	);
 }
+// A successful response may have different fields depending on the operation.
 function hasResult(value: unknown) {
 	return (
 		value === null ||
@@ -32,6 +33,24 @@ function hasResult(value: unknown) {
 		Object.keys(value).length > 0
 	);
 }
+// EVSSL, OVSSL, CS and DS purchases require organization details.
+const certificateOrganization = z.strictObject({
+	name: z.string().min(1),
+	phone: z.string().min(1),
+	assumedName: z.string().optional(),
+	registrationAgent: z.string().optional(),
+	registrationNumber: z.string().optional(),
+	address: z
+		.strictObject({
+			address1: z.string(),
+			address2: z.string().optional(),
+			city: z.string().optional(),
+			country: z.string().length(2),
+			postalCode: z.string().optional(),
+			state: z.string().optional(),
+		})
+		.optional(),
+});
 export const godaddyEndpointInputSchemas = {
 	'domains.suggest': z.strictObject({
 		query: z.string().optional(),
@@ -10511,6 +10530,7 @@ export const godaddyEndpointInputSchemas = {
 	}),
 	'certificates.create': z.strictObject({
 		body: z.looseObject({
+			organization: certificateOrganization.optional(),
 			csr: z.string().min(1),
 			commonName: z.string().optional(),
 			subjectAlternativeNames: z.array(z.string()).optional(),
@@ -10529,6 +10549,7 @@ export const godaddyEndpointInputSchemas = {
 	}),
 	'certificates.validate': z.strictObject({
 		body: z.looseObject({
+			organization: certificateOrganization.optional(),
 			csr: z.string().min(1),
 			commonName: z.string().optional(),
 			subjectAlternativeNames: z.array(z.string()).optional(),
@@ -10593,6 +10614,7 @@ export const godaddyEndpointInputSchemas = {
 	'certificates.getSiteSeal': z.strictObject({ certificateId: pathId }),
 	'certificates.verifyDomainControl': z.strictObject({ certificateId: pathId }),
 	'shoppers.getCustomerId': z.strictObject({
+		shopperId: pathId.default('MY'),
 		includes: z.literal('customerId').default('customerId'),
 	}),
 };
