@@ -1,3 +1,4 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 export const vonageEndpointInputSchemas = {
@@ -99,7 +100,7 @@ export const vonageEndpointInputSchemas = {
 	}),
 	'applications.getUser': z.strictObject({ id: z.string().min(1) }),
 	'applications.updateUser': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z
 			.strictObject({
 				name: z.string().min(1).optional(),
@@ -121,7 +122,9 @@ export const vonageEndpointInputSchemas = {
 			})
 			.optional(),
 	}),
-	'applications.deleteUser': z.strictObject({ id: z.string().min(1) }),
+	'applications.deleteUser': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.listCalls': z.strictObject({
 		status: z
 			.enum([
@@ -187,7 +190,11 @@ export const vonageEndpointInputSchemas = {
 					url: z.array(z.string().min(1)).optional(),
 					url_method: z.enum(['GET', 'POST']).optional(),
 					conversation: z
-						.strictObject({ id: z.string().min(1).optional() })
+						.strictObject({
+							id: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
+						})
 						.optional(),
 				})
 				.optional(),
@@ -384,18 +391,27 @@ export const vonageEndpointInputSchemas = {
 	}),
 	'voice.unsubscribeDtmf': z.strictObject({ call_uuid: z.string().min(1) }),
 	'conversations.getMembers': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		page_size: z.number().int().optional(),
 		order: z.enum(['asc', 'desc', 'ASC', 'DESC']).optional(),
 		cursor: z.string().min(1).optional(),
 	}),
 	'conversations.createMember': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			state: z.enum(['invited', 'joined']),
 			user: z.strictObject({
-				id: z.string().min(1).optional(),
-				name: z.string().min(1).optional(),
+				id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.nullable()
+					.optional(),
+				name: z.string().min(1).nullable().optional(),
 			}),
 			channel: z.strictObject({
 				type: z.enum([
@@ -412,7 +428,9 @@ export const vonageEndpointInputSchemas = {
 				]),
 				to: z.record(z.string(), z.json()).optional(),
 				from: z.record(z.string(), z.json()).optional(),
-				id: z.string().min(1).optional(),
+				id: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				headers: z.record(z.string(), z.json()).optional(),
 				'content-type': z.string().min(1).optional(),
 			}),
@@ -428,19 +446,33 @@ export const vonageEndpointInputSchemas = {
 					audio: z.boolean().optional(),
 				})
 				.optional(),
-			knocking_id: z.string().min(1).optional(),
+			knocking_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.nullable()
+				.optional(),
 			member_id_inviting: z.string().min(1).optional(),
 			from: z.string().min(1).optional(),
 		}),
 	}),
-	'conversations.getMe': z.strictObject({ conversation_id: z.string().min(1) }),
+	'conversations.getMe': z.strictObject({
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'conversations.getMember': z.strictObject({
-		conversation_id: z.string().min(1),
-		member_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		member_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'conversations.updateMember': z.strictObject({
-		conversation_id: z.string().min(1),
-		member_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		member_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			state: z.enum(['joined', 'left']),
 			from: z.string().min(1).optional(),
@@ -453,13 +485,35 @@ export const vonageEndpointInputSchemas = {
 		}),
 	}),
 	'conversations.createEvent': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.record(z.string(), z.json()),
 	}),
 	'conversations.getEvents': z.strictObject({
-		conversation_id: z.string().min(1),
-		start_id: z.number().int().optional(),
-		end_id: z.number().int().optional(),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		start_id: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
+		end_id: z
+			.union([
+				z.number().int(),
+				z
+					.string()
+					.regex(/^[0-9]+$/)
+					.transform(Number),
+			])
+			.optional(),
 		event_type: z.string().min(1).optional(),
 		page_size: z.number().int().optional(),
 		order: z.enum(['asc', 'desc', 'ASC', 'DESC']).optional(),
@@ -469,12 +523,30 @@ export const vonageEndpointInputSchemas = {
 		filter_group_version: z.number().optional(),
 	}),
 	'conversations.getEvent': z.strictObject({
-		conversation_id: z.string().min(1),
-		event_id: z.number().int(),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		event_id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 	}),
 	'conversations.deleteEvent': z.strictObject({
-		conversation_id: z.string().min(1),
-		event_id: z.number().int(),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		event_id: z.union([
+			z.number().int(),
+			z
+				.string()
+				.regex(/^[0-9]+$/)
+				.transform(Number),
+		]),
 		from: z.string().min(1).optional(),
 	}),
 	'media.listAndSearchMediaItems': z.strictObject({
@@ -483,8 +555,12 @@ export const vonageEndpointInputSchemas = {
 		order: z.enum(['ascending', 'descending']).optional(),
 		page_size: z.number().int().optional(),
 		page_index: z.number().int().optional(),
-		application_id: z.string().min(1).optional(),
-		account_id: z.string().min(1).optional(),
+		application_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		account_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		metadata_primary: z.string().min(1).optional(),
 		metadata_secondary: z.string().min(1).optional(),
 	}),
@@ -496,14 +572,31 @@ export const vonageEndpointInputSchemas = {
 			code_length: z.number().int().optional(),
 			code: z.string().min(1).optional(),
 			brand: z.string().min(1),
-			template_id: z.string().min(1).optional(),
+			template_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			fraud_check: z.boolean().optional(),
 			workflow: z.array(z.record(z.string(), z.json())).min(1),
 		}),
 	}),
-	'verify.cancelRequest': z.strictObject({ request_id: z.string().min(1) }),
-	'verify.nextWorkflow': z.strictObject({ request_id: z.string().min(1) }),
-	'verify.silentAuthCheck': z.strictObject({ request_id: z.string().min(1) }),
+	'verify.cancelRequest': z.strictObject({
+		request_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
+	'verify.nextWorkflow': z.strictObject({
+		request_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
+	'verify.silentAuthCheck': z.strictObject({
+		request_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'verify.listTemplates': z.strictObject({
 		page_size: z.number().int().optional(),
 		page: z.number().int().optional(),
@@ -511,22 +604,41 @@ export const vonageEndpointInputSchemas = {
 	'verify.createTemplate': z.strictObject({
 		body: z.strictObject({ name: z.string().min(1) }),
 	}),
-	'verify.getTemplate': z.strictObject({ template_id: z.string().min(1) }),
-	'verify.deleteTemplate': z.strictObject({ template_id: z.string().min(1) }),
+	'verify.getTemplate': z.strictObject({
+		template_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
+	'verify.deleteTemplate': z.strictObject({
+		template_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'verify.updateTemplate': z.strictObject({
-		template_id: z.string().min(1),
+		template_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
 			is_default: z.boolean().optional(),
 		}),
 	}),
 	'verify.listTemplateFragments': z.strictObject({
-		template_id: z.string().min(1),
+		template_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		page_size: z.number().int().optional(),
 		page: z.number().int().optional(),
 	}),
 	'verify.addTemplateFragmentToTemplate': z.strictObject({
-		template_id: z.string().min(1),
+		template_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			channel: z.enum(['sms', 'voice']),
 			locale: z.string().min(1),
@@ -534,19 +646,39 @@ export const vonageEndpointInputSchemas = {
 		}),
 	}),
 	'verify.getTemplateFragment': z.strictObject({
-		template_id: z.string().min(1),
-		template_fragment_id: z.string().min(1),
+		template_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		template_fragment_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'verify.updateTemplateFragment': z.strictObject({
-		template_id: z.string().min(1),
-		template_fragment_id: z.string().min(1),
+		template_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		template_fragment_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({ text: z.string().min(1) }),
 	}),
 	'verify.deleteTemplateFragment': z.strictObject({
-		template_id: z.string().min(1),
-		template_fragment_id: z.string().min(1),
+		template_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		template_fragment_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
-	'reports.downloadReport': z.strictObject({ file_id: z.string().min(1) }),
+	'reports.downloadReport': z.strictObject({
+		file_id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'subaccounts.retrieveSubaccountsList': z.strictObject({}),
 	'subaccounts.createSubAccount': z.strictObject({
 		body: z.strictObject({
@@ -608,14 +740,30 @@ export const vonageEndpointInputSchemas = {
 		}),
 	}),
 	'video.sendSignal': z.strictObject({
-		session_id: z.string().min(1),
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({ type: z.string().min(1), data: z.string().min(1) }),
 	}),
-	'video.migrateSession': z.strictObject({ session_id: z.string().min(1) }),
-	'video.stopArchive': z.strictObject({ archive_id: z.string().min(1) }),
+	'video.migrateSession': z.strictObject({
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
+	'video.stopArchive': z.strictObject({
+		archive_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'video.startBroadcast': z.strictObject({
 		body: z.strictObject({
-			sessionId: z.string().min(1),
+			sessionId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			layout: z
 				.strictObject({
 					type: z.enum([
@@ -662,7 +810,12 @@ export const vonageEndpointInputSchemas = {
 			maxBitrate: z.number().optional(),
 		}),
 	}),
-	'video.stopBroadcast': z.strictObject({ broadcast_id: z.string().min(1) }),
+	'video.stopBroadcast': z.strictObject({
+		broadcast_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'media.download': z.strictObject({ id: z.string().min(1) }),
 	'applications.list': z.strictObject({
 		page_size: z.number().int().optional(),
@@ -709,7 +862,9 @@ export const vonageEndpointInputSchemas = {
 					vbc: z.record(z.string(), z.json()).optional(),
 					network_apis: z
 						.strictObject({
-							network_application_id: z.string().min(1).optional(),
+							network_application_id: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							redirect_uri: z.string().min(1).optional(),
 						})
 						.optional(),
@@ -736,9 +891,11 @@ export const vonageEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'applications.get': z.strictObject({ id: z.string().min(1) }),
+	'applications.get': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'applications.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			name: z.string().min(1),
 			keys: z
@@ -778,7 +935,9 @@ export const vonageEndpointInputSchemas = {
 					vbc: z.record(z.string(), z.json()).optional(),
 					network_apis: z
 						.strictObject({
-							network_application_id: z.string().min(1).optional(),
+							network_application_id: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							redirect_uri: z.string().min(1).optional(),
 						})
 						.optional(),
@@ -800,7 +959,9 @@ export const vonageEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
-	'applications.delete': z.strictObject({ id: z.string().min(1) }),
+	'applications.delete': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'messages.send': z.strictObject({ body: z.json() }),
 	'messages.update': z.strictObject({
 		message_uuid: z.string().min(1),
@@ -1154,7 +1315,7 @@ export const vonageEndpointInputSchemas = {
 	'conversations.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1).optional(),
-			display_name: z.string().min(1).optional(),
+			display_name: z.string().min(1).nullable().optional(),
 			image_url: z.string().min(1).optional(),
 			properties: z
 				.strictObject({
@@ -1190,7 +1351,9 @@ export const vonageEndpointInputSchemas = {
 					event_mask: z.string().min(1).optional(),
 					params: z
 						.strictObject({
-							applicationId: z.string().min(1).optional(),
+							applicationId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							ncco_url: z.string().min(1).optional(),
 						})
 						.optional(),
@@ -1200,14 +1363,20 @@ export const vonageEndpointInputSchemas = {
 		}),
 	}),
 	'conversations.retrieve': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'conversations.replace': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			state: z.enum(['INACTIVE']).optional(),
 			name: z.string().min(1).optional(),
-			display_name: z.string().min(1).optional(),
+			display_name: z.string().min(1).nullable().optional(),
 			image_url: z.string().min(1).optional(),
 			properties: z
 				.strictObject({
@@ -1243,7 +1412,9 @@ export const vonageEndpointInputSchemas = {
 					event_mask: z.string().min(1).optional(),
 					params: z
 						.strictObject({
-							applicationId: z.string().min(1).optional(),
+							applicationId: z
+								.union([z.string().min(1), z.number().int().transform(String)])
+								.optional(),
 							ncco_url: z.string().min(1).optional(),
 						})
 						.optional(),
@@ -1253,10 +1424,13 @@ export const vonageEndpointInputSchemas = {
 		}),
 	}),
 	'conversations.delete': z.strictObject({
-		conversation_id: z.string().min(1),
+		conversation_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'conversations.getUsers': z.strictObject({
-		user_id: z.string().min(1),
+		user_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		state: z.enum(['INVITED', 'JOINED', 'LEFT']).optional(),
 		date_start: z.string().min(1).optional(),
 		page_size: z.number().int().optional(),
@@ -1272,7 +1446,9 @@ export const vonageEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string().min(1),
 			domain_type: z.enum(['app', 'trunk']).optional(),
-			application_id: z.string().min(1).optional(),
+			application_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			acl: z.array(z.string().min(1)),
 			digest_auth: z.boolean().optional(),
 			trunk_name: z.string().min(1).optional(),
@@ -1295,7 +1471,9 @@ export const vonageEndpointInputSchemas = {
 		body: z.strictObject({
 			name: z.string().min(1),
 			domain_type: z.enum(['app', 'trunk']).optional(),
-			application_id: z.string().min(1).optional(),
+			application_id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 			acl: z.array(z.string().min(1)),
 			digest_auth: z.boolean().optional(),
 			trunk_name: z.string().min(1).optional(),
@@ -1344,29 +1522,44 @@ export const vonageEndpointInputSchemas = {
 		body: z.strictObject({
 			uri: z.string().min(1),
 			priority: z.number().int().optional(),
-			id: z.string().min(1).optional(),
+			id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'voice.getDomainEndpointForSip': z.strictObject({
 		domain_name: z.string().min(1),
-		endpoint_id: z.string().min(1),
+		endpoint_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'voice.updateDomainEndpointForSip': z.strictObject({
 		domain_name: z.string().min(1),
-		endpoint_id: z.string().min(1),
+		endpoint_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			uri: z.string().min(1),
 			priority: z.number().int().optional(),
-			id: z.string().min(1).optional(),
+			id: z
+				.union([z.string().min(1), z.number().int().transform(String)])
+				.optional(),
 		}),
 	}),
 	'voice.deleteDomainEndpointForSip': z.strictObject({
 		domain_name: z.string().min(1),
-		endpoint_id: z.string().min(1),
+		endpoint_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
-	'media.retrieve': z.strictObject({ id: z.string().min(1) }),
+	'media.retrieve': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'media.update': z.strictObject({
-		id: z.string().min(1),
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
 		body: z.strictObject({
 			title: z.string().min(1).optional(),
 			description: z.string().min(1).optional(),
@@ -1379,14 +1572,18 @@ export const vonageEndpointInputSchemas = {
 			max_downloads_allowed: z.number().int().optional(),
 		}),
 	}),
-	'media.delete': z.strictObject({ id: z.string().min(1) }),
+	'media.delete': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.createNumberAssociation': z.strictObject({
 		body: z.strictObject({
 			lvn: z.string().min(1),
 			credential_name: z.string().min(1),
 		}),
 	}),
-	'voice.deleteNumberAssociation': z.strictObject({ id: z.string().min(1) }),
+	'voice.deleteNumberAssociation': z.strictObject({
+		id: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'voice.listProviders': z.strictObject({}),
 	'insight.getBasic': z.strictObject({
 		number: z.string().min(1),
@@ -1433,12 +1630,17 @@ export const vonageEndpointInputSchemas = {
 			'IDENTITY-INSIGHTS',
 			'REPORTS-USAGE',
 		]),
-		account_id: z.string().min(1),
+		account_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		date_start: z.string().min(1).optional(),
 		date_end: z.string().min(1).optional(),
 		cursor: z.string().min(1).optional(),
 		iv: z.string().min(1).optional(),
-		id: z.string().min(1).optional(),
+		id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		direction: z.enum(['inbound', 'outbound']).optional(),
 		status: z.string().min(1).optional(),
 		from: z.string().min(1).optional(),
@@ -1450,8 +1652,12 @@ export const vonageEndpointInputSchemas = {
 		include_message: z.boolean().optional(),
 		show_concatenated: z.boolean().optional(),
 		account_ref: z.string().min(1).optional(),
-		call_id: z.string().min(1).optional(),
-		leg_id: z.string().min(1).optional(),
+		call_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		leg_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		provider: z
 			.enum([
 				'whatsapp',
@@ -1466,69 +1672,130 @@ export const vonageEndpointInputSchemas = {
 			.optional(),
 		number_type: z.string().min(1).optional(),
 		channel: z.enum(['v2', 'email', 'silent_auth']).optional(),
-		parent_request_id: z.string().min(1).optional(),
+		parent_request_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		request_type: z.string().min(1).optional(),
 		risk: z.string().min(1).optional(),
 		swapped: z.boolean().optional(),
-		conversation_id: z.string().min(1).optional(),
-		session_id: z.string().min(1).optional(),
-		meeting_id: z.string().min(1).optional(),
+		conversation_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		session_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		meeting_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		product_name: z.string().min(1).optional(),
-		request_session_id: z.string().min(1).optional(),
+		request_session_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		product_path: z.string().min(1).optional(),
-		correlation_id: z.string().min(1).optional(),
-		request_id: z.string().min(1).optional(),
+		correlation_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
+		request_id: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 		insight_name: z.string().min(1).optional(),
 		status_code: z.string().min(1).optional(),
 	}),
 	'reports.createJob': z.strictObject({ body: z.record(z.string(), z.json()) }),
-	'reports.getJob': z.strictObject({ reportId: z.string().min(1) }),
-	'reports.abortJob': z.strictObject({ reportId: z.string().min(1) }),
+	'reports.getJob': z.strictObject({
+		reportId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
+	'reports.abortJob': z.strictObject({
+		reportId: z.union([z.string().min(1), z.number().int().transform(String)]),
+	}),
 	'video.sendConnectionSignal': z.strictObject({
-		session_id: z.string().min(1),
-		connection_id: z.string().min(1),
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		connection_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({ type: z.string().min(1), data: z.string().min(1) }),
 	}),
 	'video.disconnect': z.strictObject({
-		session_id: z.string().min(1),
-		connection_id: z.string().min(1),
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		connection_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'video.getStream': z.strictObject({
-		session_id: z.string().min(1),
-		stream_id: z.string().min(1),
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		stream_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
-	'video.listStreams': z.strictObject({ session_id: z.string().min(1) }),
+	'video.listStreams': z.strictObject({
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'video.updateStreams': z.strictObject({
-		session_id: z.string().min(1),
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			items: z.array(
 				z.strictObject({
-					id: z.string().min(1).optional(),
+					id: z
+						.union([z.string().min(1), z.number().int().transform(String)])
+						.optional(),
 					layoutClassList: z.array(z.json()).optional(),
 				}),
 			),
 		}),
 	}),
 	'video.muteStream': z.strictObject({
-		session_id: z.string().min(1),
-		stream_id: z.string().min(1),
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		stream_id: z.union([z.string().min(1), z.number().int().transform(String)]),
 	}),
 	'video.muteParticipants': z.strictObject({
-		session_id: z.string().min(1),
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({
 			active: z.boolean(),
-			excludedStreamIds: z.array(z.string().min(1)),
+			excludedStreamIds: z.array(
+				z.union([z.string().min(1), z.number().int().transform(String)]),
+			),
 		}),
 	}),
-	'video.listConnections': z.strictObject({ session_id: z.string().min(1) }),
+	'video.listConnections': z.strictObject({
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'video.listArchives': z.strictObject({
 		offset: z.number().int().optional(),
 		count: z.number().int().optional(),
-		sessionId: z.string().min(1).optional(),
+		sessionId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
 	'video.startArchive': z.strictObject({
 		body: z.strictObject({
-			sessionId: z.string().min(1),
+			sessionId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			hasAudio: z.boolean().optional(),
 			hasVideo: z.boolean().optional(),
 			hasTranscription: z.boolean().optional(),
@@ -1721,14 +1988,30 @@ export const vonageEndpointInputSchemas = {
 			quantizationParameter: z.number().optional(),
 		}),
 	}),
-	'video.getArchive': z.strictObject({ archive_id: z.string().min(1) }),
-	'video.deleteArchive': z.strictObject({ archive_id: z.string().min(1) }),
+	'video.getArchive': z.strictObject({
+		archive_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
+	'video.deleteArchive': z.strictObject({
+		archive_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'video.updateArchiveStreams': z.strictObject({
-		archive_id: z.string().min(1),
+		archive_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.record(z.string(), z.json()).optional(),
 	}),
 	'video.updateArchiveLayout': z.strictObject({
-		archive_id: z.string().min(1),
+		archive_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z
 			.strictObject({
 				type: z
@@ -1755,7 +2038,10 @@ export const vonageEndpointInputSchemas = {
 	}),
 	'video.dial': z.strictObject({
 		body: z.strictObject({
-			sessionId: z.string().min(1),
+			sessionId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			token: z.string().min(1),
 			sip: z.strictObject({
 				uri: z.string().min(1),
@@ -1776,22 +2062,41 @@ export const vonageEndpointInputSchemas = {
 		}),
 	}),
 	'video.playDtmf': z.strictObject({
-		session_id: z.string().min(1),
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({ digits: z.string().min(1) }),
 	}),
 	'video.playConnectionDtmf': z.strictObject({
-		session_id: z.string().min(1),
-		connection_id: z.string().min(1),
+		session_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+		connection_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.strictObject({ digits: z.string().min(1) }),
 	}),
 	'video.listBroadcasts': z.strictObject({
 		offset: z.number().int().optional(),
 		count: z.number().int().optional(),
-		sessionId: z.string().min(1).optional(),
+		sessionId: z
+			.union([z.string().min(1), z.number().int().transform(String)])
+			.optional(),
 	}),
-	'video.getBroadcast': z.strictObject({ broadcast_id: z.string().min(1) }),
+	'video.getBroadcast': z.strictObject({
+		broadcast_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'video.updateBroadcastLayout': z.strictObject({
-		broadcast_id: z.string().min(1),
+		broadcast_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z
 			.strictObject({
 				type: z
@@ -1817,12 +2122,18 @@ export const vonageEndpointInputSchemas = {
 			.optional(),
 	}),
 	'video.updateBroadcastStreams': z.strictObject({
-		broadcast_id: z.string().min(1),
+		broadcast_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 		body: z.record(z.string(), z.json()).optional(),
 	}),
 	'video.startCaptions': z.strictObject({
 		body: z.strictObject({
-			sessionId: z.string().min(1),
+			sessionId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			token: z.string().min(1),
 			languageCode: z
 				.enum([
@@ -1887,10 +2198,18 @@ export const vonageEndpointInputSchemas = {
 			statusCallbackUrl: z.string().min(1).optional(),
 		}),
 	}),
-	'video.stopCaptions': z.strictObject({ captions_id: z.string().min(1) }),
+	'video.stopCaptions': z.strictObject({
+		captions_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
+	}),
 	'video.connect': z.strictObject({
 		body: z.strictObject({
-			sessionId: z.string().min(1),
+			sessionId: z.union([
+				z.string().min(1),
+				z.number().int().transform(String),
+			]),
 			token: z.string().min(1),
 			websocket: z.strictObject({
 				uri: z.string().min(1),
@@ -1914,7 +2233,9 @@ export const vonageEndpointInputSchemas = {
 	'video.startRender': z.strictObject({
 		body: z
 			.strictObject({
-				sessionId: z.string().min(1).optional(),
+				sessionId: z
+					.union([z.string().min(1), z.number().int().transform(String)])
+					.optional(),
 				token: z.string().min(1).optional(),
 				url: z.string().min(1).optional(),
 				maxDuration: z.number().optional(),
@@ -1937,11 +2258,18 @@ export const vonageEndpointInputSchemas = {
 		count: z.number().int().optional(),
 	}),
 	'video.getRender': z.strictObject({
-		experience_composer_id: z.string().min(1),
+		experience_composer_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
 	'video.deleteRender': z.strictObject({
-		experience_composer_id: z.string().min(1),
+		experience_composer_id: z.union([
+			z.string().min(1),
+			z.number().int().transform(String),
+		]),
 	}),
+	'voice.downloadRecording': z.strictObject({ id: z.string().min(1) }),
 };
 export const vonageEndpointOutputSchemas = {
 	'account.balance': z.looseObject({
@@ -2003,19 +2331,21 @@ export const vonageEndpointOutputSchemas = {
 		),
 	}),
 	'applications.getUsers': z.looseObject({
-		page_size: z.union([z.string(), z.number()]),
-		_embedded: z.looseObject({
-			users: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-		_links: z.looseObject({
-			first: z.looseObject({}).nullish(),
-			self: z.looseObject({}).nullish(),
-			next: z.looseObject({}).nullish(),
-			prev: z.looseObject({}).nullish(),
-		}),
+		page_size: z.union([z.string(), z.number()]).nullish(),
+		_embedded: z
+			.looseObject({ users: z.array(z.record(z.string(), z.json())).nullish() })
+			.nullish(),
+		_links: z
+			.looseObject({
+				first: z.looseObject({}).nullish(),
+				self: z.looseObject({}).nullish(),
+				next: z.looseObject({}).nullish(),
+				prev: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'applications.createUser': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		display_name: z.string().nullish(),
 		image_url: z.string().nullish(),
@@ -2041,7 +2371,7 @@ export const vonageEndpointOutputSchemas = {
 		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'applications.getUser': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		display_name: z.string().nullish(),
 		image_url: z.string().nullish(),
@@ -2067,7 +2397,7 @@ export const vonageEndpointOutputSchemas = {
 		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'applications.updateUser': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		display_name: z.string().nullish(),
 		image_url: z.string().nullish(),
@@ -2092,7 +2422,7 @@ export const vonageEndpointOutputSchemas = {
 			.nullish(),
 		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'applications.deleteUser': z.null(),
+	'applications.deleteUser': z.null().nullable(),
 	'voice.listCalls': z.looseObject({
 		page_size: z.union([z.string(), z.number()]).nullish(),
 		record_index: z.union([z.string(), z.number()]).nullish(),
@@ -2112,9 +2442,9 @@ export const vonageEndpointOutputSchemas = {
 	}),
 	'voice.createCall': z.looseObject({
 		uuid: z.string(),
-		conversation_uuid: z.string(),
+		conversation_uuid: z.string().nullish(),
 		status: z.string(),
-		direction: z.string(),
+		direction: z.string().nullish(),
 	}),
 	'voice.getCall': z.looseObject({
 		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
@@ -2147,30 +2477,49 @@ export const vonageEndpointOutputSchemas = {
 		end_time: z.string().nullish(),
 		network: z.string().nullish(),
 	}),
-	'voice.updateCall': z.null(),
-	'voice.startTalk': z.looseObject({ message: z.string(), uuid: z.string() }),
-	'voice.stopTalk': z.looseObject({ message: z.string(), uuid: z.string() }),
-	'voice.startStream': z.looseObject({ message: z.string(), uuid: z.string() }),
-	'voice.stopStream': z.looseObject({ message: z.string(), uuid: z.string() }),
-	'voice.sendDtmf': z.looseObject({ message: z.string(), uuid: z.string() }),
-	'voice.subscribeDtmf': z.union([z.null(), z.looseObject({})]),
-	'voice.unsubscribeDtmf': z.union([z.null(), z.looseObject({})]),
+	'voice.updateCall': z.null().nullable(),
+	'voice.startTalk': z.looseObject({
+		message: z.string().nullish(),
+		uuid: z.string(),
+	}),
+	'voice.stopTalk': z.looseObject({
+		message: z.string().nullish(),
+		uuid: z.string(),
+	}),
+	'voice.startStream': z.looseObject({
+		message: z.string().nullish(),
+		uuid: z.string(),
+	}),
+	'voice.stopStream': z.looseObject({
+		message: z.string().nullish(),
+		uuid: z.string(),
+	}),
+	'voice.sendDtmf': z.looseObject({
+		message: z.string().nullish(),
+		uuid: z.string(),
+	}),
+	'voice.subscribeDtmf': z.union([z.null(), z.looseObject({})]).nullable(),
+	'voice.unsubscribeDtmf': z.union([z.null(), z.looseObject({})]).nullable(),
 	'conversations.getMembers': z.looseObject({
-		page_size: z.union([z.string(), z.number()]),
-		_embedded: z.looseObject({
-			members: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-		_links: z.looseObject({
-			first: z.looseObject({}).nullish(),
-			self: z.looseObject({}).nullish(),
-			next: z.looseObject({}).nullish(),
-			prev: z.looseObject({}).nullish(),
-		}),
+		page_size: z.union([z.string(), z.number()]).nullish(),
+		_embedded: z
+			.looseObject({
+				members: z.array(z.record(z.string(), z.json())).nullish(),
+			})
+			.nullish(),
+		_links: z
+			.looseObject({
+				first: z.looseObject({}).nullish(),
+				self: z.looseObject({}).nullish(),
+				next: z.looseObject({}).nullish(),
+				prev: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'conversations.createMember': z.looseObject({
-		id: z.string(),
-		conversation_id: z.string(),
-		state: z.string(),
+		id: z.union([z.string(), z.number()]),
+		conversation_id: z.union([z.string(), z.number()]).nullish(),
+		state: z.string().nullish(),
 		timestamp: z
 			.looseObject({
 				invited: z.string().nullish(),
@@ -2185,30 +2534,37 @@ export const vonageEndpointOutputSchemas = {
 				left: z.looseObject({}).nullish(),
 			})
 			.nullish(),
-		channel: z.looseObject({
-			type: z.string().nullish(),
-			to: z.record(z.string(), z.json()).nullish(),
-			from: z.record(z.string(), z.json()).nullish(),
-			id: z.string().nullish(),
-			'content-type': z.string().nullish(),
-		}),
+		channel: z
+			.looseObject({
+				type: z.string().nullish(),
+				to: z.record(z.string(), z.json()).nullish(),
+				from: z.record(z.string(), z.json()).nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				'content-type': z.string().nullish(),
+			})
+			.nullish(),
 		media: z
 			.looseObject({
 				audio_settings: z.looseObject({}).nullish(),
 				audio: z.boolean().nullish(),
 			})
 			.nullish(),
-		_embedded: z.looseObject({
-			user: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-				.nullish(),
-		}),
-		_links: z.looseObject({ self: z.looseObject({}).nullish() }),
+		_embedded: z
+			.looseObject({
+				user: z
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'conversations.getMe': z.looseObject({
-		id: z.string(),
-		conversation_id: z.string(),
-		state: z.string(),
+		id: z.union([z.string(), z.number()]),
+		conversation_id: z.union([z.string(), z.number()]).nullish(),
+		state: z.string().nullish(),
 		timestamp: z
 			.looseObject({
 				invited: z.string().nullish(),
@@ -2223,30 +2579,37 @@ export const vonageEndpointOutputSchemas = {
 				left: z.looseObject({}).nullish(),
 			})
 			.nullish(),
-		channel: z.looseObject({
-			type: z.string().nullish(),
-			to: z.record(z.string(), z.json()).nullish(),
-			from: z.record(z.string(), z.json()).nullish(),
-			id: z.string().nullish(),
-			'content-type': z.string().nullish(),
-		}),
+		channel: z
+			.looseObject({
+				type: z.string().nullish(),
+				to: z.record(z.string(), z.json()).nullish(),
+				from: z.record(z.string(), z.json()).nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				'content-type': z.string().nullish(),
+			})
+			.nullish(),
 		media: z
 			.looseObject({
 				audio_settings: z.looseObject({}).nullish(),
 				audio: z.boolean().nullish(),
 			})
 			.nullish(),
-		_embedded: z.looseObject({
-			user: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-				.nullish(),
-		}),
-		_links: z.looseObject({ self: z.looseObject({}).nullish() }),
+		_embedded: z
+			.looseObject({
+				user: z
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'conversations.getMember': z.looseObject({
-		id: z.string(),
-		conversation_id: z.string(),
-		state: z.string(),
+		id: z.union([z.string(), z.number()]),
+		conversation_id: z.union([z.string(), z.number()]).nullish(),
+		state: z.string().nullish(),
 		timestamp: z
 			.looseObject({
 				invited: z.string().nullish(),
@@ -2261,30 +2624,37 @@ export const vonageEndpointOutputSchemas = {
 				left: z.looseObject({}).nullish(),
 			})
 			.nullish(),
-		channel: z.looseObject({
-			type: z.string().nullish(),
-			to: z.record(z.string(), z.json()).nullish(),
-			from: z.record(z.string(), z.json()).nullish(),
-			id: z.string().nullish(),
-			'content-type': z.string().nullish(),
-		}),
+		channel: z
+			.looseObject({
+				type: z.string().nullish(),
+				to: z.record(z.string(), z.json()).nullish(),
+				from: z.record(z.string(), z.json()).nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				'content-type': z.string().nullish(),
+			})
+			.nullish(),
 		media: z
 			.looseObject({
 				audio_settings: z.looseObject({}).nullish(),
 				audio: z.boolean().nullish(),
 			})
 			.nullish(),
-		_embedded: z.looseObject({
-			user: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-				.nullish(),
-		}),
-		_links: z.looseObject({ self: z.looseObject({}).nullish() }),
+		_embedded: z
+			.looseObject({
+				user: z
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'conversations.updateMember': z.looseObject({
-		id: z.string(),
-		conversation_id: z.string(),
-		state: z.string(),
+		id: z.union([z.string(), z.number()]),
+		conversation_id: z.union([z.string(), z.number()]).nullish(),
+		state: z.string().nullish(),
 		timestamp: z
 			.looseObject({
 				invited: z.string().nullish(),
@@ -2299,162 +2669,199 @@ export const vonageEndpointOutputSchemas = {
 				left: z.looseObject({}).nullish(),
 			})
 			.nullish(),
-		channel: z.looseObject({
-			type: z.string().nullish(),
-			to: z.record(z.string(), z.json()).nullish(),
-			from: z.record(z.string(), z.json()).nullish(),
-			id: z.string().nullish(),
-			'content-type': z.string().nullish(),
-		}),
+		channel: z
+			.looseObject({
+				type: z.string().nullish(),
+				to: z.record(z.string(), z.json()).nullish(),
+				from: z.record(z.string(), z.json()).nullish(),
+				id: z.union([z.string(), z.number()]).nullish(),
+				'content-type': z.string().nullish(),
+			})
+			.nullish(),
 		media: z
 			.looseObject({
 				audio_settings: z.looseObject({}).nullish(),
 				audio: z.boolean().nullish(),
 			})
 			.nullish(),
-		_embedded: z.looseObject({
-			user: z
-				.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
-				.nullish(),
-		}),
-		_links: z.looseObject({ self: z.looseObject({}).nullish() }),
+		_embedded: z
+			.looseObject({
+				user: z
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
+					.nullish(),
+			})
+			.nullish(),
+		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'conversations.createEvent': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		type: z.string(),
+		type: z.string().nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
-		body: z.json(),
-		timestamp: z.string(),
+		body: z.json().nullish(),
+		timestamp: z.string().nullish(),
 		state: z.json().nullish(),
 		_embedded: z
 			.looseObject({
 				from_user: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
-				from_member: z.looseObject({ id: z.string().nullish() }).nullish(),
+				from_member: z
+					.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+					.nullish(),
 			})
 			.nullish(),
-		_links: z.looseObject({ self: z.looseObject({}).nullish() }),
+		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'conversations.getEvents': z.looseObject({
-		page_size: z.union([z.string(), z.number()]),
-		_embedded: z.looseObject({
-			events: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-		_links: z.looseObject({
-			first: z.looseObject({}).nullish(),
-			self: z.looseObject({}).nullish(),
-			next: z.looseObject({}).nullish(),
-			prev: z.looseObject({}).nullish(),
-		}),
+		page_size: z.union([z.string(), z.number()]).nullish(),
+		_embedded: z
+			.looseObject({
+				events: z.array(z.record(z.string(), z.json())).nullish(),
+			})
+			.nullish(),
+		_links: z
+			.looseObject({
+				first: z.looseObject({}).nullish(),
+				self: z.looseObject({}).nullish(),
+				next: z.looseObject({}).nullish(),
+				prev: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'conversations.getEvent': z.looseObject({
 		id: z.union([z.string(), z.number()]).nullish(),
-		type: z.string(),
+		type: z.string().nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
-		body: z.json(),
-		timestamp: z.string(),
+		body: z.json().nullish(),
+		timestamp: z.string().nullish(),
 		state: z.json().nullish(),
 		_embedded: z
 			.looseObject({
 				from_user: z
-					.looseObject({ id: z.string().nullish(), name: z.string().nullish() })
+					.looseObject({
+						id: z.union([z.string(), z.number()]).nullish(),
+						name: z.string().nullish(),
+					})
 					.nullish(),
-				from_member: z.looseObject({ id: z.string().nullish() }).nullish(),
+				from_member: z
+					.looseObject({ id: z.union([z.string(), z.number()]).nullish() })
+					.nullish(),
 			})
 			.nullish(),
-		_links: z.looseObject({ self: z.looseObject({}).nullish() }),
+		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'conversations.deleteEvent': z.null(),
+	'conversations.deleteEvent': z.null().nullable(),
 	'media.listAndSearchMediaItems': z.looseObject({
-		page_size: z.union([z.string(), z.number()]),
-		page_index: z.union([z.string(), z.number()]),
+		page_size: z.union([z.string(), z.number()]).nullish(),
+		page_index: z.union([z.string(), z.number()]).nullish(),
 		count: z.union([z.string(), z.number()]).nullish(),
-		_embedded: z.looseObject({
-			media: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-		_links: z.looseObject({
-			self: z.looseObject({}).nullish(),
-			first: z.looseObject({}).nullish(),
-			last: z.looseObject({}).nullish(),
-			next: z.looseObject({}).nullish(),
-			prev: z.looseObject({}).nullish(),
-		}),
+		_embedded: z
+			.looseObject({ media: z.array(z.record(z.string(), z.json())).nullish() })
+			.nullish(),
+		_links: z
+			.looseObject({
+				self: z.looseObject({}).nullish(),
+				first: z.looseObject({}).nullish(),
+				last: z.looseObject({}).nullish(),
+				next: z.looseObject({}).nullish(),
+				prev: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'verify.newRequest': z.looseObject({
-		request_id: z.string(),
+		request_id: z.union([z.string(), z.number()]),
 		check_url: z.string().nullish(),
 	}),
-	'verify.cancelRequest': z.null(),
-	'verify.nextWorkflow': z.union([z.null(), z.looseObject({})]),
+	'verify.cancelRequest': z.null().nullable(),
+	'verify.nextWorkflow': z.union([z.null(), z.looseObject({})]).nullable(),
 	'verify.silentAuthCheck': z.looseObject({
-		request_id: z.string().nullish(),
+		request_id: z.union([z.string(), z.number()]).nullish(),
 		code: z.string().nullish(),
 	}),
 	'verify.listTemplates': z.looseObject({
-		page_size: z.union([z.string(), z.number()]),
-		page: z.union([z.string(), z.number()]),
-		total_pages: z.union([z.string(), z.number()]),
-		total_items: z.union([z.string(), z.number()]),
-		_embedded: z.looseObject({
-			templates: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-		_links: z.looseObject({
-			self: z.looseObject({}).nullish(),
-			next: z.looseObject({}).nullish(),
-			prev: z.looseObject({}).nullish(),
-			first: z.looseObject({}).nullish(),
-			last: z.looseObject({}).nullish(),
-		}),
+		page_size: z.union([z.string(), z.number()]).nullish(),
+		page: z.union([z.string(), z.number()]).nullish(),
+		total_pages: z.union([z.string(), z.number()]).nullish(),
+		total_items: z.union([z.string(), z.number()]).nullish(),
+		_embedded: z
+			.looseObject({
+				templates: z.array(z.record(z.string(), z.json())).nullish(),
+			})
+			.nullish(),
+		_links: z
+			.looseObject({
+				self: z.looseObject({}).nullish(),
+				next: z.looseObject({}).nullish(),
+				prev: z.looseObject({}).nullish(),
+				first: z.looseObject({}).nullish(),
+				last: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'verify.createTemplate': z.looseObject({
-		template_id: z.string(),
-		name: z.string(),
-		is_default: z.boolean(),
-		_links: z.looseObject({
-			self: z.looseObject({}).nullish(),
-			fragments: z.looseObject({}).nullish(),
-		}),
+		template_id: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
+		is_default: z.boolean().nullish(),
+		_links: z
+			.looseObject({
+				self: z.looseObject({}).nullish(),
+				fragments: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'verify.getTemplate': z.looseObject({
-		template_id: z.string(),
-		name: z.string(),
-		is_default: z.boolean(),
-		_links: z.looseObject({
-			self: z.looseObject({}).nullish(),
-			fragments: z.looseObject({}).nullish(),
-		}),
+		template_id: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
+		is_default: z.boolean().nullish(),
+		_links: z
+			.looseObject({
+				self: z.looseObject({}).nullish(),
+				fragments: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
-	'verify.deleteTemplate': z.null(),
+	'verify.deleteTemplate': z.null().nullable(),
 	'verify.updateTemplate': z.looseObject({
-		template_id: z.string(),
-		name: z.string(),
-		is_default: z.boolean(),
-		_links: z.looseObject({
-			self: z.looseObject({}).nullish(),
-			fragments: z.looseObject({}).nullish(),
-		}),
+		template_id: z.union([z.string(), z.number()]).nullish(),
+		name: z.string().nullish(),
+		is_default: z.boolean().nullish(),
+		_links: z
+			.looseObject({
+				self: z.looseObject({}).nullish(),
+				fragments: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'verify.listTemplateFragments': z.looseObject({
-		page_size: z.union([z.string(), z.number()]),
-		page: z.union([z.string(), z.number()]),
-		total_pages: z.union([z.string(), z.number()]),
-		total_items: z.union([z.string(), z.number()]),
-		_embedded: z.looseObject({
-			template_fragments: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-		_links: z.looseObject({
-			self: z.looseObject({}).nullish(),
-			next: z.looseObject({}).nullish(),
-			prev: z.looseObject({}).nullish(),
-			first: z.looseObject({}).nullish(),
-			last: z.looseObject({}).nullish(),
-		}),
+		page_size: z.union([z.string(), z.number()]).nullish(),
+		page: z.union([z.string(), z.number()]).nullish(),
+		total_pages: z.union([z.string(), z.number()]).nullish(),
+		total_items: z.union([z.string(), z.number()]).nullish(),
+		_embedded: z
+			.looseObject({
+				template_fragments: z.array(z.record(z.string(), z.json())).nullish(),
+			})
+			.nullish(),
+		_links: z
+			.looseObject({
+				self: z.looseObject({}).nullish(),
+				next: z.looseObject({}).nullish(),
+				prev: z.looseObject({}).nullish(),
+				first: z.looseObject({}).nullish(),
+				last: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'verify.addTemplateFragmentToTemplate': z.looseObject({
-		template_fragment_id: z.string().nullish(),
+		template_fragment_id: z.union([z.string(), z.number()]).nullish(),
 		channel: z.string().nullish(),
 		locale: z.string().nullish(),
 		text: z.string().nullish(),
@@ -2468,7 +2875,7 @@ export const vonageEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'verify.getTemplateFragment': z.looseObject({
-		template_fragment_id: z.string().nullish(),
+		template_fragment_id: z.union([z.string(), z.number()]).nullish(),
 		channel: z.string().nullish(),
 		locale: z.string().nullish(),
 		text: z.string().nullish(),
@@ -2482,7 +2889,7 @@ export const vonageEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'verify.updateTemplateFragment': z.looseObject({
-		template_fragment_id: z.string().nullish(),
+		template_fragment_id: z.union([z.string(), z.number()]).nullish(),
 		channel: z.string().nullish(),
 		locale: z.string().nullish(),
 		text: z.string().nullish(),
@@ -2495,11 +2902,8 @@ export const vonageEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'verify.deleteTemplateFragment': z.null(),
-	'reports.downloadReport': z.looseObject({
-		base64: z.string(),
-		contentType: z.string(),
-	}),
+	'verify.deleteTemplateFragment': z.null().nullable(),
+	'reports.downloadReport': FileOutputSchema,
 	'subaccounts.retrieveSubaccountsList': z.looseObject({
 		_embedded: z
 			.looseObject({
@@ -2538,16 +2942,16 @@ export const vonageEndpointOutputSchemas = {
 		credit_limit: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'subaccounts.retrieveSubaccountVoiceCpsLimit': z.looseObject({
-		cps_limit: z.union([z.string(), z.number()]),
-		primary_account: z.looseObject({
-			cps_limit: z.union([z.string(), z.number()]).nullish(),
-		}),
+		cps_limit: z.union([z.string(), z.number()]).nullish(),
+		primary_account: z
+			.looseObject({ cps_limit: z.union([z.string(), z.number()]).nullish() })
+			.nullish(),
 	}),
 	'subaccounts.modifySubaccountVoiceCpsLimit': z.looseObject({
-		cps_limit: z.union([z.string(), z.number()]),
-		primary_account: z.looseObject({
-			cps_limit: z.union([z.string(), z.number()]).nullish(),
-		}),
+		cps_limit: z.union([z.string(), z.number()]).nullish(),
+		primary_account: z
+			.looseObject({ cps_limit: z.union([z.string(), z.number()]).nullish() })
+			.nullish(),
 	}),
 	'subaccounts.retrieveCreditTransfers': z.looseObject({
 		_embedded: z
@@ -2557,7 +2961,7 @@ export const vonageEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'subaccounts.transferCredit': z.looseObject({
-		credit_transfer_id: z.string().nullish(),
+		credit_transfer_id: z.union([z.string(), z.number()]).nullish(),
 		amount: z.union([z.string(), z.number()]).nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
@@ -2572,7 +2976,7 @@ export const vonageEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'subaccounts.transferBalance': z.looseObject({
-		balance_transfer_id: z.string().nullish(),
+		balance_transfer_id: z.union([z.string(), z.number()]).nullish(),
 		amount: z.union([z.string(), z.number()]).nullish(),
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
@@ -2585,7 +2989,7 @@ export const vonageEndpointOutputSchemas = {
 		from: z.union([z.string(), z.number()]).nullish(),
 		to: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'video.sendSignal': z.null(),
+	'video.sendSignal': z.null().nullable(),
 	'video.migrateSession': z.looseObject({ message: z.string().nullish() }),
 	'video.stopArchive': z.looseObject({
 		createdAt: z.union([z.string(), z.number()]).nullish(),
@@ -2602,13 +3006,13 @@ export const vonageEndpointOutputSchemas = {
 				hasSummary: z.boolean().nullish(),
 			})
 			.nullish(),
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		multiArchiveTag: z.string().nullish(),
 		name: z.string().nullish(),
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		reason: z.string().nullish(),
 		resolution: z.string().nullish(),
-		sessionId: z.string().nullish(),
+		sessionId: z.union([z.string(), z.number()]).nullish(),
 		size: z.union([z.string(), z.number()]).nullish(),
 		status: z.string().nullish(),
 		streamMode: z.string().nullish(),
@@ -2618,10 +3022,10 @@ export const vonageEndpointOutputSchemas = {
 		quantizationParameter: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'video.startBroadcast': z.looseObject({
-		id: z.string().nullish(),
-		sessionId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		sessionId: z.union([z.string(), z.number()]).nullish(),
 		multiBroadcastTag: z.string().nullish(),
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		createdAt: z.union([z.string(), z.number()]).nullish(),
 		updatedAt: z.union([z.string(), z.number()]).nullish(),
 		maxDuration: z.union([z.string(), z.number()]).nullish(),
@@ -2641,10 +3045,10 @@ export const vonageEndpointOutputSchemas = {
 		streams: z.array(z.looseObject({})).nullish(),
 	}),
 	'video.stopBroadcast': z.looseObject({
-		id: z.string().nullish(),
-		sessionId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		sessionId: z.union([z.string(), z.number()]).nullish(),
 		multiBroadcastTag: z.string().nullish(),
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		createdAt: z.union([z.string(), z.number()]).nullish(),
 		updatedAt: z.union([z.string(), z.number()]).nullish(),
 		maxDuration: z.union([z.string(), z.number()]).nullish(),
@@ -2663,10 +3067,7 @@ export const vonageEndpointOutputSchemas = {
 		status: z.string().nullish(),
 		streams: z.array(z.looseObject({})).nullish(),
 	}),
-	'media.download': z.looseObject({
-		base64: z.string(),
-		contentType: z.string(),
-	}),
+	'media.download': FileOutputSchema,
 	'applications.list': z.looseObject({
 		page_size: z.union([z.string(), z.number()]).nullish(),
 		page: z.union([z.string(), z.number()]).nullish(),
@@ -2680,7 +3081,7 @@ export const vonageEndpointOutputSchemas = {
 	}),
 	'applications.create': z.looseObject({
 		keys: z.looseObject({ public_key: z.string().nullish() }).nullish(),
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		capabilities: z
 			.looseObject({
@@ -2697,7 +3098,7 @@ export const vonageEndpointOutputSchemas = {
 		privacy: z.looseObject({ improve_ai: z.boolean().nullish() }).nullish(),
 	}),
 	'applications.get': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		capabilities: z
 			.looseObject({
@@ -2715,7 +3116,7 @@ export const vonageEndpointOutputSchemas = {
 	}),
 	'applications.update': z.looseObject({
 		keys: z.looseObject({ public_key: z.string().nullish() }).nullish(),
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		name: z.string().nullish(),
 		capabilities: z
 			.looseObject({
@@ -2731,57 +3132,63 @@ export const vonageEndpointOutputSchemas = {
 			.nullish(),
 		privacy: z.looseObject({ improve_ai: z.boolean().nullish() }).nullish(),
 	}),
-	'applications.delete': z.null(),
+	'applications.delete': z.null().nullable(),
 	'messages.send': z.looseObject({
-		message_uuid: z.string(),
-		workflow_id: z.string().nullish(),
+		message_uuid: z.string().nullish(),
+		workflow_id: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'messages.update': z.union([z.null(), z.looseObject({})]),
+	'messages.update': z.union([z.null(), z.looseObject({})]).nullable(),
 	'conversations.pushNcco': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 		uuid: z.string(),
 	}),
-	'conversations.record': z.null(),
+	'conversations.record': z.null().nullable(),
 	'conversations.startTalk': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 		uuid: z.string().nullish(),
 	}),
 	'conversations.stopTalk': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 		uuid: z.string().nullish(),
 	}),
 	'conversations.startStream': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 		uuid: z.string().nullish(),
 	}),
 	'conversations.stopStream': z.looseObject({
-		message: z.string(),
+		message: z.string().nullish(),
 		uuid: z.string().nullish(),
 	}),
 	'conversations.lists': z.looseObject({
-		page_size: z.union([z.string(), z.number()]),
-		_embedded: z.looseObject({
-			conversations: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-		_links: z.looseObject({
-			first: z.looseObject({}).nullish(),
-			self: z.looseObject({}).nullish(),
-			next: z.looseObject({}).nullish(),
-			prev: z.looseObject({}).nullish(),
-		}),
+		page_size: z.union([z.string(), z.number()]).nullish(),
+		_embedded: z
+			.looseObject({
+				conversations: z.array(z.record(z.string(), z.json())).nullish(),
+			})
+			.nullish(),
+		_links: z
+			.looseObject({
+				first: z.looseObject({}).nullish(),
+				self: z.looseObject({}).nullish(),
+				next: z.looseObject({}).nullish(),
+				prev: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'conversations.create': z.looseObject({
-		id: z.string(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
 		display_name: z.string().nullish(),
 		image_url: z.string().nullish(),
-		state: z.string(),
-		sequence_number: z.union([z.string(), z.number()]),
-		timestamp: z.looseObject({
-			created: z.string().nullish(),
-			updated: z.string().nullish(),
-			destroyed: z.string().nullish(),
-		}),
+		state: z.string().nullish(),
+		sequence_number: z.union([z.string(), z.number()]).nullish(),
+		timestamp: z
+			.looseObject({
+				created: z.string().nullish(),
+				updated: z.string().nullish(),
+				destroyed: z.string().nullish(),
+			})
+			.nullish(),
 		properties: z
 			.looseObject({
 				ttl: z.union([z.string(), z.number()]).nullish(),
@@ -2799,20 +3206,22 @@ export const vonageEndpointOutputSchemas = {
 				tts: z.boolean().nullish(),
 			})
 			.nullish(),
-		_links: z.looseObject({ self: z.looseObject({}).nullish() }),
+		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'conversations.retrieve': z.looseObject({
-		id: z.string(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
 		display_name: z.string().nullish(),
 		image_url: z.string().nullish(),
-		state: z.string(),
-		sequence_number: z.union([z.string(), z.number()]),
-		timestamp: z.looseObject({
-			created: z.string().nullish(),
-			updated: z.string().nullish(),
-			destroyed: z.string().nullish(),
-		}),
+		state: z.string().nullish(),
+		sequence_number: z.union([z.string(), z.number()]).nullish(),
+		timestamp: z
+			.looseObject({
+				created: z.string().nullish(),
+				updated: z.string().nullish(),
+				destroyed: z.string().nullish(),
+			})
+			.nullish(),
 		properties: z
 			.looseObject({
 				ttl: z.union([z.string(), z.number()]).nullish(),
@@ -2830,20 +3239,22 @@ export const vonageEndpointOutputSchemas = {
 				tts: z.boolean().nullish(),
 			})
 			.nullish(),
-		_links: z.looseObject({ self: z.looseObject({}).nullish() }),
+		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
 	'conversations.replace': z.looseObject({
-		id: z.string(),
-		name: z.string(),
+		id: z.union([z.string(), z.number()]),
+		name: z.string().nullish(),
 		display_name: z.string().nullish(),
 		image_url: z.string().nullish(),
-		state: z.string(),
-		sequence_number: z.union([z.string(), z.number()]),
-		timestamp: z.looseObject({
-			created: z.string().nullish(),
-			updated: z.string().nullish(),
-			destroyed: z.string().nullish(),
-		}),
+		state: z.string().nullish(),
+		sequence_number: z.union([z.string(), z.number()]).nullish(),
+		timestamp: z
+			.looseObject({
+				created: z.string().nullish(),
+				updated: z.string().nullish(),
+				destroyed: z.string().nullish(),
+			})
+			.nullish(),
 		properties: z
 			.looseObject({
 				ttl: z.union([z.string(), z.number()]).nullish(),
@@ -2861,26 +3272,30 @@ export const vonageEndpointOutputSchemas = {
 				tts: z.boolean().nullish(),
 			})
 			.nullish(),
-		_links: z.looseObject({ self: z.looseObject({}).nullish() }),
+		_links: z.looseObject({ self: z.looseObject({}).nullish() }).nullish(),
 	}),
-	'conversations.delete': z.null(),
+	'conversations.delete': z.null().nullable(),
 	'conversations.getUsers': z.looseObject({
-		page_size: z.union([z.string(), z.number()]),
-		_embedded: z.looseObject({
-			conversations: z.array(z.record(z.string(), z.json())).nullish(),
-		}),
-		_links: z.looseObject({
-			first: z.looseObject({}).nullish(),
-			self: z.looseObject({}).nullish(),
-			next: z.looseObject({}).nullish(),
-			prev: z.looseObject({}).nullish(),
-		}),
+		page_size: z.union([z.string(), z.number()]).nullish(),
+		_embedded: z
+			.looseObject({
+				conversations: z.array(z.record(z.string(), z.json())).nullish(),
+			})
+			.nullish(),
+		_links: z
+			.looseObject({
+				first: z.looseObject({}).nullish(),
+				self: z.looseObject({}).nullish(),
+				next: z.looseObject({}).nullish(),
+				prev: z.looseObject({}).nullish(),
+			})
+			.nullish(),
 	}),
 	'voice.listDomainsForSip': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
 			domain_type: z.string().nullish(),
-			application_id: z.string().nullish(),
+			application_id: z.union([z.string(), z.number()]).nullish(),
 			acl: z.array(z.string()).nullish(),
 			owner: z.string().nullish(),
 			digest_auth: z.boolean().nullish(),
@@ -2890,45 +3305,45 @@ export const vonageEndpointOutputSchemas = {
 		}),
 	),
 	'voice.createDomainForSip': z.looseObject({
-		name: z.string(),
-		domain_type: z.string(),
-		application_id: z.string().nullish(),
-		acl: z.array(z.string()),
-		owner: z.string(),
-		digest_auth: z.boolean(),
+		name: z.string().nullish(),
+		domain_type: z.string().nullish(),
+		application_id: z.union([z.string(), z.number()]).nullish(),
+		acl: z.array(z.string()).nullish(),
+		owner: z.string().nullish(),
+		digest_auth: z.boolean().nullish(),
 		trunk_name: z.string().nullish(),
 		siptrunk_region: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
 	'voice.getDomainForSip': z.looseObject({
-		name: z.string(),
-		domain_type: z.string(),
-		application_id: z.string().nullish(),
-		acl: z.array(z.string()),
-		owner: z.string(),
-		digest_auth: z.boolean(),
+		name: z.string().nullish(),
+		domain_type: z.string().nullish(),
+		application_id: z.union([z.string(), z.number()]).nullish(),
+		acl: z.array(z.string()).nullish(),
+		owner: z.string().nullish(),
+		digest_auth: z.boolean().nullish(),
 		trunk_name: z.string().nullish(),
 		siptrunk_region: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
 	'voice.updateDomainForSip': z.looseObject({
-		name: z.string(),
-		domain_type: z.string(),
-		application_id: z.string().nullish(),
-		acl: z.array(z.string()),
-		owner: z.string(),
-		digest_auth: z.boolean(),
+		name: z.string().nullish(),
+		domain_type: z.string().nullish(),
+		application_id: z.union([z.string(), z.number()]).nullish(),
+		acl: z.array(z.string()).nullish(),
+		owner: z.string().nullish(),
+		digest_auth: z.boolean().nullish(),
 		trunk_name: z.string().nullish(),
 		siptrunk_region: z.string().nullish(),
 		description: z.string().nullish(),
 	}),
 	'voice.deleteDomainForSip': z.looseObject({
-		name: z.string(),
-		domain_type: z.string(),
-		application_id: z.string().nullish(),
-		acl: z.array(z.string()),
-		owner: z.string(),
-		digest_auth: z.boolean(),
+		name: z.string().nullish(),
+		domain_type: z.string().nullish(),
+		application_id: z.union([z.string(), z.number()]).nullish(),
+		acl: z.array(z.string()).nullish(),
+		owner: z.string().nullish(),
+		digest_auth: z.boolean().nullish(),
 		trunk_name: z.string().nullish(),
 		siptrunk_region: z.string().nullish(),
 		description: z.string().nullish(),
@@ -2937,58 +3352,58 @@ export const vonageEndpointOutputSchemas = {
 		z.looseObject({ key: z.string().nullish(), domain: z.string().nullish() }),
 	),
 	'voice.createDomainUserForSip': z.looseObject({
-		key: z.string(),
-		domain: z.string(),
+		key: z.string().nullish(),
+		domain: z.string().nullish(),
 	}),
 	'voice.getDomainUserForSip': z.looseObject({
-		key: z.string(),
-		domain: z.string(),
+		key: z.string().nullish(),
+		domain: z.string().nullish(),
 	}),
 	'voice.updateDomainUserForSip': z.looseObject({
-		key: z.string(),
-		domain: z.string(),
+		key: z.string().nullish(),
+		domain: z.string().nullish(),
 	}),
 	'voice.deleteDomainUserForSip': z.looseObject({
-		key: z.string(),
-		domain: z.string(),
+		key: z.string().nullish(),
+		domain: z.string().nullish(),
 	}),
 	'voice.listDomainEndpointsForSip': z.array(
 		z.looseObject({
-			id: z.string().nullish(),
+			id: z.union([z.string(), z.number()]).nullish(),
 			priority: z.union([z.string(), z.number()]).nullish(),
 			uri: z.string().nullish(),
 		}),
 	),
 	'voice.createDomainEndpointForSip': z.looseObject({
-		id: z.string(),
-		priority: z.union([z.string(), z.number()]),
-		uri: z.string(),
+		id: z.union([z.string(), z.number()]),
+		priority: z.union([z.string(), z.number()]).nullish(),
+		uri: z.string().nullish(),
 	}),
 	'voice.getDomainEndpointForSip': z.looseObject({
-		id: z.string(),
-		priority: z.union([z.string(), z.number()]),
-		uri: z.string(),
+		id: z.union([z.string(), z.number()]),
+		priority: z.union([z.string(), z.number()]).nullish(),
+		uri: z.string().nullish(),
 	}),
 	'voice.updateDomainEndpointForSip': z.looseObject({
-		id: z.string(),
-		priority: z.union([z.string(), z.number()]),
-		uri: z.string(),
+		id: z.union([z.string(), z.number()]),
+		priority: z.union([z.string(), z.number()]).nullish(),
+		uri: z.string().nullish(),
 	}),
 	'voice.deleteDomainEndpointForSip': z.looseObject({
-		id: z.string(),
-		priority: z.union([z.string(), z.number()]),
-		uri: z.string(),
+		id: z.union([z.string(), z.number()]),
+		priority: z.union([z.string(), z.number()]).nullish(),
+		uri: z.string().nullish(),
 	}),
 	'media.retrieve': z.looseObject({
-		id: z.string(),
+		id: z.union([z.string(), z.number()]),
 		owner_type: z.string().nullish(),
-		owner_id: z.string().nullish(),
-		account_id: z.string().nullish(),
-		application_id: z.string().nullish(),
-		auth_mode: z.string(),
-		public: z.boolean(),
+		owner_id: z.union([z.string(), z.number()]).nullish(),
+		account_id: z.union([z.string(), z.number()]).nullish(),
+		application_id: z.union([z.string(), z.number()]).nullish(),
+		auth_mode: z.string().nullish(),
+		public: z.boolean().nullish(),
 		mime_type: z.string().nullish(),
-		media_size: z.union([z.string(), z.number()]),
+		media_size: z.union([z.string(), z.number()]).nullish(),
 		title: z.string().nullish(),
 		description: z.string().nullish(),
 		original_file_name: z.string().nullish(),
@@ -2997,24 +3412,24 @@ export const vonageEndpointOutputSchemas = {
 		metadata_secondary: z.string().nullish(),
 		requires_pin_code: z.string().nullish(),
 		etag: z.string().nullish(),
-		max_downloads_allowed: z.union([z.string(), z.number()]),
-		times_downloaded: z.union([z.string(), z.number()]),
-		time_created: z.string(),
-		time_last_updated: z.string(),
+		max_downloads_allowed: z.union([z.string(), z.number()]).nullish(),
+		times_downloaded: z.union([z.string(), z.number()]).nullish(),
+		time_created: z.string().nullish(),
+		time_last_updated: z.string().nullish(),
 		end_of_life: z.string().nullish(),
 		last_downloaded: z.string().nullish(),
-		malware_scan_enabled: z.boolean(),
+		malware_scan_enabled: z.boolean().nullish(),
 		malware_scan_status: z.string().nullish(),
 	}),
-	'media.update': z.null(),
-	'media.delete': z.null(),
+	'media.update': z.null().nullable(),
+	'media.delete': z.null().nullable(),
 	'voice.createNumberAssociation': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		lvn: z.string().nullish(),
 		provider_name: z.string().nullish(),
 		credential_name: z.string().nullish(),
 	}),
-	'voice.deleteNumberAssociation': z.null(),
+	'voice.deleteNumberAssociation': z.null().nullable(),
 	'voice.listProviders': z.array(
 		z.looseObject({
 			name: z.string().nullish(),
@@ -3026,7 +3441,7 @@ export const vonageEndpointOutputSchemas = {
 	'insight.getBasic': z.looseObject({
 		status: z.union([z.string(), z.number()]).nullish(),
 		status_message: z.string().nullish(),
-		request_id: z.string().nullish(),
+		request_id: z.union([z.string(), z.number()]).nullish(),
 		international_format_number: z.string().nullish(),
 		national_format_number: z.string().nullish(),
 		country_code: z.string().nullish(),
@@ -3041,10 +3456,10 @@ export const vonageEndpointOutputSchemas = {
 	'reports.createJob': z.record(z.string(), z.json()),
 	'reports.getJob': z.record(z.string(), z.json()),
 	'reports.abortJob': z.record(z.string(), z.json()),
-	'video.sendConnectionSignal': z.null(),
-	'video.disconnect': z.null(),
+	'video.sendConnectionSignal': z.null().nullable(),
+	'video.disconnect': z.null().nullable(),
 	'video.getStream': z.looseObject({
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		videoType: z.string().nullish(),
 		name: z.string().nullish(),
 		layoutClassList: z.array(z.string()).nullish(),
@@ -3053,14 +3468,17 @@ export const vonageEndpointOutputSchemas = {
 		count: z.union([z.string(), z.number()]).nullish(),
 		items: z
 			.array(
-				z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+				z.looseObject({
+					id: z.union([z.string(), z.number()]).nullish(),
+					name: z.string().nullish(),
+				}),
 			)
 			.nullish(),
 	}),
-	'video.updateStreams': z.union([z.null(), z.looseObject({})]),
-	'video.muteStream': z.union([z.null(), z.looseObject({})]),
+	'video.updateStreams': z.union([z.null(), z.looseObject({})]).nullable(),
+	'video.muteStream': z.union([z.null(), z.looseObject({})]).nullable(),
 	'video.muteParticipants': z.looseObject({
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		status: z.string().nullish(),
 		name: z.string().nullish(),
 		environment: z.string().nullish(),
@@ -3068,8 +3486,8 @@ export const vonageEndpointOutputSchemas = {
 	}),
 	'video.listConnections': z.looseObject({
 		count: z.union([z.string(), z.number()]).nullish(),
-		applicationId: z.string().nullish(),
-		sessionId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
+		sessionId: z.union([z.string(), z.number()]).nullish(),
 		items: z.array(z.looseObject({})).nullish(),
 	}),
 	'video.listArchives': z.looseObject({
@@ -3077,7 +3495,7 @@ export const vonageEndpointOutputSchemas = {
 		items: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					status: z.string().nullish(),
 				}),
@@ -3099,13 +3517,13 @@ export const vonageEndpointOutputSchemas = {
 				hasSummary: z.boolean().nullish(),
 			})
 			.nullish(),
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		multiArchiveTag: z.string().nullish(),
 		name: z.string().nullish(),
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		reason: z.string().nullish(),
 		resolution: z.string().nullish(),
-		sessionId: z.string().nullish(),
+		sessionId: z.union([z.string(), z.number()]).nullish(),
 		size: z.union([z.string(), z.number()]).nullish(),
 		status: z.string().nullish(),
 		streamMode: z.string().nullish(),
@@ -3129,13 +3547,13 @@ export const vonageEndpointOutputSchemas = {
 				hasSummary: z.boolean().nullish(),
 			})
 			.nullish(),
-		id: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
 		multiArchiveTag: z.string().nullish(),
 		name: z.string().nullish(),
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		reason: z.string().nullish(),
 		resolution: z.string().nullish(),
-		sessionId: z.string().nullish(),
+		sessionId: z.union([z.string(), z.number()]).nullish(),
 		size: z.union([z.string(), z.number()]).nullish(),
 		status: z.string().nullish(),
 		streamMode: z.string().nullish(),
@@ -3144,32 +3562,34 @@ export const vonageEndpointOutputSchemas = {
 		maxBitrate: z.union([z.string(), z.number()]).nullish(),
 		quantizationParameter: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'video.deleteArchive': z.null(),
-	'video.updateArchiveStreams': z.null(),
-	'video.updateArchiveLayout': z.union([z.null(), z.looseObject({})]),
+	'video.deleteArchive': z.null().nullable(),
+	'video.updateArchiveStreams': z.null().nullable(),
+	'video.updateArchiveLayout': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
 	'video.dial': z.looseObject({
-		id: z.string().nullish(),
-		connectionId: z.string().nullish(),
-		streamId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		connectionId: z.union([z.string(), z.number()]).nullish(),
+		streamId: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'video.playDtmf': z.union([z.null(), z.looseObject({})]),
-	'video.playConnectionDtmf': z.union([z.null(), z.looseObject({})]),
+	'video.playDtmf': z.union([z.null(), z.looseObject({})]).nullable(),
+	'video.playConnectionDtmf': z.union([z.null(), z.looseObject({})]).nullable(),
 	'video.listBroadcasts': z.looseObject({
 		count: z.union([z.string(), z.number()]).nullish(),
 		items: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					status: z.string().nullish(),
 				}),
 			)
 			.nullish(),
 	}),
 	'video.getBroadcast': z.looseObject({
-		id: z.string().nullish(),
-		sessionId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		sessionId: z.union([z.string(), z.number()]).nullish(),
 		multiBroadcastTag: z.string().nullish(),
-		applicationId: z.string().nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		createdAt: z.union([z.string(), z.number()]).nullish(),
 		updatedAt: z.union([z.string(), z.number()]).nullish(),
 		maxDuration: z.union([z.string(), z.number()]).nullish(),
@@ -3188,15 +3608,19 @@ export const vonageEndpointOutputSchemas = {
 		status: z.string().nullish(),
 		streams: z.array(z.looseObject({})).nullish(),
 	}),
-	'video.updateBroadcastLayout': z.union([z.null(), z.looseObject({})]),
-	'video.updateBroadcastStreams': z.null(),
-	'video.startCaptions': z.looseObject({ captionsId: z.string() }),
-	'video.stopCaptions': z.union([z.null(), z.looseObject({})]),
+	'video.updateBroadcastLayout': z
+		.union([z.null(), z.looseObject({})])
+		.nullable(),
+	'video.updateBroadcastStreams': z.null().nullable(),
+	'video.startCaptions': z.looseObject({
+		captionsId: z.union([z.string(), z.number()]).nullish(),
+	}),
+	'video.stopCaptions': z.union([z.null(), z.looseObject({})]).nullable(),
 	'video.connect': z.looseObject({ id: z.string(), connectionId: z.string() }),
 	'video.startRender': z.looseObject({
-		id: z.string().nullish(),
-		sessionId: z.string().nullish(),
-		applicationId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		sessionId: z.union([z.string(), z.number()]).nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		createdAt: z.union([z.string(), z.number()]).nullish(),
 		callbackUrl: z.string().nullish(),
 		updatedAt: z.union([z.string(), z.number()]).nullish(),
@@ -3204,14 +3628,14 @@ export const vonageEndpointOutputSchemas = {
 		url: z.string().nullish(),
 		resolution: z.string().nullish(),
 		status: z.string().nullish(),
-		streamId: z.string().nullish(),
+		streamId: z.union([z.string(), z.number()]).nullish(),
 	}),
 	'video.listRenders': z.looseObject({
 		count: z.union([z.string(), z.number()]).nullish(),
 		items: z
 			.array(
 				z.looseObject({
-					id: z.string().nullish(),
+					id: z.union([z.string(), z.number()]).nullish(),
 					name: z.string().nullish(),
 					status: z.string().nullish(),
 				}),
@@ -3220,9 +3644,9 @@ export const vonageEndpointOutputSchemas = {
 	}),
 	'video.getRender': z.looseObject({
 		reason: z.string().nullish(),
-		id: z.string().nullish(),
-		sessionId: z.string().nullish(),
-		applicationId: z.string().nullish(),
+		id: z.union([z.string(), z.number()]).nullish(),
+		sessionId: z.union([z.string(), z.number()]).nullish(),
+		applicationId: z.union([z.string(), z.number()]).nullish(),
 		createdAt: z.union([z.string(), z.number()]).nullish(),
 		callbackUrl: z.string().nullish(),
 		updatedAt: z.union([z.string(), z.number()]).nullish(),
@@ -3230,7 +3654,8 @@ export const vonageEndpointOutputSchemas = {
 		url: z.string().nullish(),
 		resolution: z.string().nullish(),
 		status: z.string().nullish(),
-		streamId: z.string().nullish(),
+		streamId: z.union([z.string(), z.number()]).nullish(),
 	}),
-	'video.deleteRender': z.null(),
+	'video.deleteRender': z.null().nullable(),
+	'voice.downloadRecording': FileOutputSchema,
 };

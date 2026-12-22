@@ -589,7 +589,7 @@ export const routes = {
 		method: 'GET',
 		path: '/v3/media/{id}',
 		riskLevel: 'read',
-		description: 'Download a media resource up to 25 MiB as base64.',
+		description: 'Download a media resource up to 128 MiB as a file.',
 		empty: false,
 		service: 'voice',
 		scheme: 'basic',
@@ -912,7 +912,7 @@ export const routes = {
 	'media.update': {
 		method: 'PUT',
 		path: '/v3/media/{id}/info',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: "Update a media item's metadata.",
 		empty: true,
 		service: 'voice',
@@ -1146,7 +1146,7 @@ export const routes = {
 	'video.updateArchiveLayout': {
 		method: 'PUT',
 		path: '/v2/project/~app~/archive/{archive_id}/layout',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Change the layout of an archive.',
 		empty: true,
 		service: 'video',
@@ -1200,7 +1200,7 @@ export const routes = {
 	'video.updateBroadcastLayout': {
 		method: 'PUT',
 		path: '/v2/project/~app~/broadcast/{broadcast_id}/layout',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Dynamically change layout of a broadcast.',
 		empty: true,
 		service: 'video',
@@ -1277,6 +1277,15 @@ export const routes = {
 		description: 'Stop an Experience Composer.',
 		empty: true,
 		service: 'video',
+		scheme: 'jwt',
+	},
+	'voice.downloadRecording': {
+		method: 'GET',
+		path: '/v1/files/{id}',
+		riskLevel: 'read',
+		description: 'Download an audio recording using an application JWT.',
+		empty: false,
+		service: 'voice',
 		scheme: 'jwt',
 	},
 } as const;

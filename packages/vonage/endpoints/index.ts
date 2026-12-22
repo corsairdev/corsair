@@ -105,6 +105,7 @@ export const endpoints = {
 		createNumberAssociation: operation('voice.createNumberAssociation'),
 		deleteNumberAssociation: operation('voice.deleteNumberAssociation'),
 		listProviders: operation('voice.listProviders'),
+		downloadRecording: operation('voice.downloadRecording'),
 	},
 	conversations: {
 		pushNcco: operation('conversations.pushNcco'),
