@@ -43,10 +43,43 @@ await corsair.argocd.api.applications.create({
 
 ```text
 {
-  metadata?: Record<string, JsonValue>,
-  operation?: Record<string, JsonValue>,
-  spec?: Record<string, JsonValue>,
-  status?: Record<string, JsonValue>
+  metadata: {
+    name: string,
+    namespace?: string,
+    labels?: Record<string, string>,
+    annotations?: Record<string, string>
+  },
+  spec: {
+    project: string,
+    source?: {
+      repoURL: string,
+      path?: string,
+      targetRevision?: string,
+      chart?: string,
+      helm?: Record<string, JsonValue>,
+      kustomize?: Record<string, JsonValue>
+    },
+    sources?: {
+      repoURL: string,
+      path?: string,
+      targetRevision?: string,
+      chart?: string,
+      helm?: Record<string, JsonValue>,
+      kustomize?: Record<string, JsonValue>
+    }[],
+    destination: {
+      server?: string,
+      name?: string,
+      namespace?: string
+    },
+    syncPolicy?: {
+      automated?: {
+        prune?: boolean,
+        selfHeal?: boolean
+      },
+      syncOptions?: string[]
+    }
+  }
 }
 ```
 </Accordion>
@@ -54,15 +87,23 @@ await corsair.argocd.api.applications.create({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `metadata` | `Record<string, JsonValue> \| null` | No | — |
-| `operation` | `Record<string, JsonValue> \| null` | No | — |
-| `spec` | `Record<string, JsonValue> \| null` | No | — |
-| `status` | `Record<string, JsonValue> \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  metadata?: Record<string, JsonValue> | null,
+  operation?: Record<string, JsonValue> | null,
+  spec?: Record<string, JsonValue> | null,
+  status?: Record<string, JsonValue> | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -595,66 +636,64 @@ await corsair.argocd.api.applications.list({ appNamespace: 'argocd' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="items full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  metadata: {
-    name: string,
-    namespace?: string | null,
-    uid?: string | null,
-    creationTimestamp?: string | null
-  },
-  spec?: {
-    project?: string | null,
-    destination?: {
-      name?: string | null,
+  items?: {
+    metadata: {
+      name: string,
       namespace?: string | null,
-      server?: string | null
-    } | null
-  } | null,
-  status?: {
-    health?: {
-      status?: string | null
+      uid?: string | null,
+      creationTimestamp?: string | null
+    },
+    spec?: {
+      project?: string | null,
+      destination?: {
+        name?: string | null,
+        namespace?: string | null,
+        server?: string | null
+      } | null
     } | null,
-    sync?: {
-      status?: string | null,
-      revision?: string | null
-    } | null,
-    resources?: {
-      name?: string | null,
-      kind?: string | null,
-      namespace?: string | null,
-      group?: string | null,
-      version?: string | null,
+    status?: {
       health?: {
         status?: string | null
       } | null,
-      status?: string | null
-    }[] | null,
-    history?: {
-      id?: string | number | null,
-      revision?: string | null,
-      deployedAt?: string | null
-    }[] | null,
-    operationState?: {
-      phase?: string | null,
-      startedAt?: string | null,
-      finishedAt?: string | null
+      sync?: {
+        status?: string | null,
+        revision?: string | null
+      } | null,
+      resources?: {
+        name?: string | null,
+        kind?: string | null,
+        namespace?: string | null,
+        group?: string | null,
+        version?: string | null,
+        health?: {
+          status?: string | null
+        } | null,
+        status?: string | null
+      }[] | null,
+      history?: {
+        id?: string | number | null,
+        revision?: string | null,
+        deployedAt?: string | null
+      }[] | null,
+      operationState?: {
+        phase?: string | null,
+        startedAt?: string | null,
+        finishedAt?: string | null
+      } | null
     } | null
-  } | null
-}[] | null
+  }[] | null
+} | {
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -681,12 +720,19 @@ await corsair.argocd.api.applications.listLinks({ name: 'frontend' });
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `Record<string, JsonValue>[] \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  items?: Record<string, JsonValue>[] | null
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -718,12 +764,19 @@ await corsair.argocd.api.applications.listResourceActions({ name: 'frontend' });
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `actions` | `Record<string, JsonValue>[] \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  actions?: Record<string, JsonValue>[] | null
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -755,12 +808,19 @@ await corsair.argocd.api.applications.listResourceLinks({ name: 'frontend' });
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `Record<string, JsonValue>[] \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  items?: Record<string, JsonValue>[] | null
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -846,12 +906,20 @@ await corsair.argocd.api.applications.patchResource({ name: 'frontend', body: 's
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `manifest` | `string \| null` | No | — |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  manifest?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1050,9 +1118,9 @@ await corsair.argocd.api.applications.rollback({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `metadata` | `object` | Yes | — |
-| `spec` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
 | `status` | `object \| null` | No | — |
+| `operation` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="metadata full type">
@@ -1063,20 +1131,6 @@ await corsair.argocd.api.applications.rollback({
   namespace?: string | null,
   uid?: string | null,
   creationTimestamp?: string | null
-}
-```
-</Accordion>
-
-<Accordion title="spec full type">
-
-```text
-{
-  project?: string | null,
-  destination?: {
-    name?: string | null,
-    namespace?: string | null,
-    server?: string | null
-  } | null
 } | null
 ```
 </Accordion>
@@ -1113,6 +1167,14 @@ await corsair.argocd.api.applications.rollback({
     startedAt?: string | null,
     finishedAt?: string | null
   } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="operation full type">
+
+```text
+{
 } | null
 ```
 </Accordion>
@@ -1166,7 +1228,18 @@ await corsair.argocd.api.applications.runResourceAction({
 
 
 
-**Output:** `Record<string, JsonValue>`
+**Output:** `Record<string, JsonValue> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1199,6 +1272,40 @@ await corsair.argocd.api.applications.sync({
 ```text
 {
   appNamespace?: string,
+  project?: string,
+  resources?: {
+    group: string,
+    kind: string,
+    name: string,
+    namespace?: string
+  }[],
+  revisions?: string[],
+  sourcePositions?: number[],
+  syncOptions?: {
+    items: string[]
+  },
+  strategy?: {
+    apply?: {
+      force?: boolean
+    },
+    hook?: {
+      force?: boolean
+    }
+  },
+  manifests?: string[],
+  infos?: {
+    name: string,
+    value: string
+  }[],
+  retryStrategy?: {
+    limit?: number,
+    refresh?: boolean,
+    backoff?: {
+      duration?: string,
+      factor?: number,
+      maxDuration?: string
+    }
+  },
   revision?: string,
   prune?: boolean,
   dryRun?: boolean
@@ -1213,9 +1320,9 @@ await corsair.argocd.api.applications.sync({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `metadata` | `object` | Yes | — |
-| `spec` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
 | `status` | `object \| null` | No | — |
+| `operation` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="metadata full type">
@@ -1226,20 +1333,6 @@ await corsair.argocd.api.applications.sync({
   namespace?: string | null,
   uid?: string | null,
   creationTimestamp?: string | null
-}
-```
-</Accordion>
-
-<Accordion title="spec full type">
-
-```text
-{
-  project?: string | null,
-  destination?: {
-    name?: string | null,
-    namespace?: string | null,
-    server?: string | null
-  } | null
 } | null
 ```
 </Accordion>
@@ -1276,6 +1369,14 @@ await corsair.argocd.api.applications.sync({
     startedAt?: string | null,
     finishedAt?: string | null
   } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="operation full type">
+
+```text
+{
 } | null
 ```
 </Accordion>

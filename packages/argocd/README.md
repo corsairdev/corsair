@@ -19,7 +19,7 @@ const app = createCorsair({
 const result = await app.argocd.api.session.current({});
 ```
 
-Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start with `applications.list` and check the target project and namespace before a sync. Check the current operation after a timeout. A rollback requires a deployment history ID. Files use the Corsair file format. Supply a public URL or a small base64 file with an optional filename. The transfer limit is 256 MiB. Larger downloads require the provider’s direct download tools.
+Use HTTPS or loopback HTTP. Limit RBAC to the applications you manage. Start with `applications.list` and check the target project and namespace before a sync. Check the current operation after a timeout. A rollback requires a deployment history ID.  File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise.
 
 [API reference](https://argo-cd.readthedocs.io/en/stable/developer-guide/api-docs/)
 

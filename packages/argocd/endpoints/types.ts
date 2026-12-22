@@ -461,6 +461,14 @@ const responseversionVersionMessage = z.looseObject({
 	Version: z.string().nullish(),
 });
 
+const appSource = z.looseObject({
+	repoURL: z.string().min(1),
+	path: z.string().optional(),
+	targetRevision: z.string().optional(),
+	chart: z.string().optional(),
+	helm: z.record(z.string(), z.json()).optional(),
+	kustomize: z.record(z.string(), z.json()).optional(),
+});
 export const argocdEndpointInputSchemas = {
 	'session.current': z.strictObject({}),
 	'applications.list': z.strictObject({
@@ -534,6 +542,41 @@ export const argocdEndpointInputSchemas = {
 		name: id,
 		body: z.strictObject({
 			appNamespace: id.optional(),
+			project: text.optional(),
+			resources: z
+				.array(
+					z.strictObject({
+						group: text,
+						kind: id,
+						name: id,
+						namespace: text.optional(),
+					}),
+				)
+				.optional(),
+			revisions: z.array(text).optional(),
+			sourcePositions: z.array(z.number().int()).optional(),
+			syncOptions: z.strictObject({ items: z.array(text) }).optional(),
+			strategy: z
+				.strictObject({
+					apply: z.strictObject({ force: flag.optional() }).optional(),
+					hook: z.strictObject({ force: flag.optional() }).optional(),
+				})
+				.optional(),
+			manifests: z.array(text).optional(),
+			infos: z.array(z.strictObject({ name: text, value: text })).optional(),
+			retryStrategy: z
+				.strictObject({
+					limit: z.number().int().optional(),
+					refresh: flag.optional(),
+					backoff: z
+						.strictObject({
+							duration: text.optional(),
+							factor: z.number().int().optional(),
+							maxDuration: text.optional(),
+						})
+						.optional(),
+				})
+				.optional(),
 			revision: text.optional(),
 			prune: flag.optional(),
 			dryRun: flag.optional(),
@@ -551,7 +594,35 @@ export const argocdEndpointInputSchemas = {
 	'applications.create': z.strictObject({
 		upsert: z.boolean().optional(),
 		validate: z.boolean().optional(),
-		body: requestv1alpha1Application,
+		body: z.looseObject({
+			metadata: z.looseObject({
+				name: z.string().min(1),
+				namespace: z.string().optional(),
+				labels: z.record(z.string(), z.string()).optional(),
+				annotations: z.record(z.string(), z.string()).optional(),
+			}),
+			spec: z.looseObject({
+				project: z.string().min(1),
+				source: appSource.optional(),
+				sources: z.array(appSource).optional(),
+				destination: z.looseObject({
+					server: z.string().optional(),
+					name: z.string().optional(),
+					namespace: z.string().optional(),
+				}),
+				syncPolicy: z
+					.looseObject({
+						automated: z
+							.looseObject({
+								prune: z.boolean().optional(),
+								selfHeal: z.boolean().optional(),
+							})
+							.optional(),
+						syncOptions: z.array(z.string()).optional(),
+					})
+					.optional(),
+			}),
+		}),
 	}),
 	'applications.getManifestsWithFiles': z.strictObject({
 		body: z.strictObject({ query: jsonObject, archive: FileInputSchema }),
@@ -873,92 +944,183 @@ export const argocdEndpointOutputSchemas = {
 		username: text.nullish(),
 		groups: z.array(text).nullish(),
 	}),
-	'applications.list': items(app),
+	'applications.list': z.union([items(app), z.strictObject({})]),
 	'applications.get': app,
 	'applications.events': events,
 	'applications.resources': tree,
-	'projects.list': items(project),
+	'projects.list': z.union([items(project), z.strictObject({})]),
 	'projects.get': project,
 	'projects.events': events,
-	'applicationSets.list': items(z.looseObject({ metadata })),
+	'applicationSets.list': z.union([
+		items(z.looseObject({ metadata })),
+		z.strictObject({}),
+	]),
 	'applicationSets.get': z.looseObject({ metadata }),
 	'applicationSets.events': events,
 	'applicationSets.resources': tree,
-	'accounts.list': items(account),
+	'accounts.list': z.union([items(account), z.strictObject({})]),
 	'accounts.get': account,
-	'clusters.list': items(
-		z.looseObject({
-			name: text.nullish(),
-			server: text.nullish(),
-			serverVersion: text.nullish(),
-		}),
-	),
+	'clusters.list': z.union([
+		items(
+			z.looseObject({
+				name: text.nullish(),
+				server: text.nullish(),
+				serverVersion: text.nullish(),
+			}),
+		),
+		z.strictObject({}),
+	]),
 	'accounts.canI': z.looseObject({ value: text }),
-	'applications.sync': app,
-	'applications.rollback': app,
-	'applications.create': responsev1alpha1Application,
+	'applications.sync': z.looseObject({
+		metadata: metadata.nullish(),
+		status: app.shape.status.nullish(),
+		operation: z.looseObject({}).nullish(),
+	}),
+	'applications.rollback': z.looseObject({
+		metadata: metadata.nullish(),
+		status: app.shape.status.nullish(),
+		operation: z.looseObject({}).nullish(),
+	}),
+	'applications.create': z.union([
+		responsev1alpha1Application,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'applications.getManifestsWithFiles': responserepositoryManifestResponse,
 	'applications.update': responsev1alpha1Application,
 	'applications.delete': jsonObject,
 	'applications.patch': responsev1alpha1Application,
-	'applications.listLinks': responseapplicationLinksResponse,
+	'applications.listLinks': z.union([
+		responseapplicationLinksResponse,
+		z.strictObject({}),
+	]),
 	'applications.getLogs': FileOutputSchema,
 	'applications.getManifests': responserepositoryManifestResponse,
 	'applications.terminateOperation': jsonObject,
 	'applications.getPodLogs': FileOutputSchema,
-	'applications.patchResource': responseapplicationApplicationResourceResponse,
+	'applications.patchResource': z.union([
+		responseapplicationApplicationResourceResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'applications.deleteResource': jsonObject,
-	'applications.listResourceActions':
+	'applications.listResourceActions': z.union([
 		responseapplicationResourceActionsListResponse,
-	'applications.runResourceAction': jsonObject,
-	'applications.listResourceLinks': responseapplicationLinksResponse,
+		z.strictObject({}),
+	]),
+	'applications.runResourceAction': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'applications.listResourceLinks': z.union([
+		responseapplicationLinksResponse,
+		z.strictObject({}),
+	]),
 	'applications.revisionChartDetails': responsev1alpha1ChartDetails,
 	'applications.revisionMetadata': responsev1alpha1RevisionMetadata,
 	'applications.getOciMetadata': responsev1alpha1OCIMetadata,
 	'applications.updateSpec': responsev1alpha1ApplicationSpec,
 	'applications.getSyncWindows':
 		responseapplicationApplicationSyncWindowsResponse,
-	'applicationSets.create': responsev1alpha1ApplicationSet,
+	'applicationSets.create': z.union([
+		responsev1alpha1ApplicationSet,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'applicationSets.generate':
 		responseapplicationsetApplicationSetGenerateResponse,
 	'applicationSets.delete': responseapplicationsetApplicationSetResponse,
-	'certificates.list': responsev1alpha1RepositoryCertificateList,
-	'certificates.create': responsev1alpha1RepositoryCertificateList,
+	'certificates.list': z.union([
+		responsev1alpha1RepositoryCertificateList,
+		z.strictObject({}),
+	]),
+	'certificates.create': z.union([
+		responsev1alpha1RepositoryCertificateList,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'certificates.delete': responsev1alpha1RepositoryCertificateList,
-	'clusters.create': responsev1alpha1Cluster,
+	'clusters.create': z.union([
+		responsev1alpha1Cluster,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'clusters.get': responsev1alpha1Cluster,
 	'clusters.update': responsev1alpha1Cluster,
 	'clusters.delete': jsonObject,
-	'clusters.invalidateCache': responsev1alpha1Cluster,
-	'clusters.rotateAuth': jsonObject,
-	'gpgkeys.list': responsev1alpha1GnuPGPublicKeyList,
-	'gpgkeys.create': responsegpgkeyGnuPGPublicKeyCreateResponse,
+	'clusters.invalidateCache': z.union([
+		responsev1alpha1Cluster,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'clusters.rotateAuth': z.union([
+		jsonObject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
+	'gpgkeys.list': z.union([
+		responsev1alpha1GnuPGPublicKeyList,
+		z.strictObject({}),
+	]),
+	'gpgkeys.create': z.union([
+		responsegpgkeyGnuPGPublicKeyCreateResponse,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'gpgkeys.delete': jsonObject,
 	'gpgkeys.get': responsev1alpha1GnuPGPublicKey,
-	'notifications.listServices': responsenotificationServiceList,
-	'notifications.listTemplates': responsenotificationTemplateList,
-	'notifications.listTriggers': responsenotificationTriggerList,
-	'projects.create': responsev1alpha1AppProject,
+	'notifications.listServices': z.union([
+		responsenotificationServiceList,
+		z.strictObject({}),
+	]),
+	'notifications.listTemplates': z.union([
+		responsenotificationTemplateList,
+		z.strictObject({}),
+	]),
+	'notifications.listTriggers': z.union([
+		responsenotificationTriggerList,
+		z.strictObject({}),
+	]),
+	'projects.create': z.union([
+		responsev1alpha1AppProject,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'projects.delete': jsonObject,
 	'projects.getDetailedProject': responseprojectDetailedProjectsResponse,
 	'projects.getGlobalProjects': responseprojectGlobalProjectsResponse,
-	'projects.listLinks': responseapplicationLinksResponse,
+	'projects.listLinks': z.union([
+		responseapplicationLinksResponse,
+		z.strictObject({}),
+	]),
 	'projects.getSyncWindowsState': responseprojectSyncWindowsResponse,
 	'projects.update': responsev1alpha1AppProject,
-	'repositories.list': responsev1alpha1RepositoryList,
-	'repositories.create': responsev1alpha1Repository,
+	'repositories.list': z.union([
+		responsev1alpha1RepositoryList,
+		z.strictObject({}),
+	]),
+	'repositories.create': z.union([
+		responsev1alpha1Repository,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'repositories.update': responsev1alpha1Repository,
 	'repositories.get': responsev1alpha1Repository,
 	'repositories.delete': jsonObject,
-	'repositories.listApps': responserepositoryRepoAppsResponse,
+	'repositories.listApps': z.union([
+		responserepositoryRepoAppsResponse,
+		z.strictObject({}),
+	]),
 	'repositories.getHelmCharts': responserepositoryHelmChartsResponse,
-	'repositories.listOciTags': responserepositoryRefs,
-	'repositories.listRefs': responserepositoryRefs,
+	'repositories.listOciTags': z.union([
+		responserepositoryRefs,
+		z.strictObject({}),
+	]),
+	'repositories.listRefs': z.union([
+		responserepositoryRefs,
+		z.strictObject({}),
+	]),
 	'repositories.getAppDetails': responserepositoryRepoAppDetailsResponse,
 	'settings.get': responseclusterSettings,
 	'settings.getPlugins': responseclusterSettingsPluginsResponse,
-	'writeRepositories.list': responsev1alpha1RepositoryList,
-	'writeRepositories.create': responsev1alpha1Repository,
+	'writeRepositories.list': z.union([
+		responsev1alpha1RepositoryList,
+		z.strictObject({}),
+	]),
+	'writeRepositories.create': z.union([
+		responsev1alpha1Repository,
+		z.looseObject({ status: z.literal('accepted') }),
+	]),
 	'writeRepositories.update': responsev1alpha1Repository,
 	'writeRepositories.getWrite': responsev1alpha1Repository,
 	'writeRepositories.delete': jsonObject,
