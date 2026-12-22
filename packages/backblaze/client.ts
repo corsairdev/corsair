@@ -83,7 +83,12 @@ async function once(
 	const fields = { ...args };
 	if (id === 'files.downloadByName') {
 		const value = String(fields.fileName);
-		if (value.split('/').some((p) => !p || p === '.' || p === '..'))
+		if (
+			!value ||
+			value === '.' ||
+			value === '..' ||
+			/[\\\u0000-\u001f\u007f]/.test(value)
+		)
 			throw new Error('Invalid B2 file path');
 		fields.fileName = 'file';
 	}

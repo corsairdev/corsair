@@ -11,7 +11,7 @@ export const routes = {
 		method: 'POST',
 		path: '/b2api/v4/b2_create_bucket',
 		description: 'Create bucket.',
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		empty: false,
 	},
 	'buckets.update': {
@@ -35,14 +35,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'files.versions': {
+	'files.listVersions': {
 		method: 'GET',
 		path: '/b2api/v4/b2_list_file_versions',
 		description: 'List file versions.',
 		riskLevel: 'read',
 		empty: false,
 	},
-	'files.unfinished': {
+	'files.listUnfinished': {
 		method: 'GET',
 		path: '/b2api/v4/b2_list_unfinished_large_files',
 		description: 'List unfinished large files.',
@@ -56,7 +56,7 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'files.parts': {
+	'files.listParts': {
 		method: 'GET',
 		path: '/b2api/v4/b2_list_parts',
 		description: 'List parts.',
@@ -91,21 +91,21 @@ export const routes = {
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'files.legalHold': {
+	'files.setLegalHold': {
 		method: 'POST',
 		path: '/b2api/v4/b2_update_file_legal_hold',
 		description: 'Update file legal hold.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'files.retention': {
+	'files.setRetention': {
 		method: 'POST',
 		path: '/b2api/v4/b2_update_file_retention',
 		description: 'Update file retention.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'buckets.notificationRules': {
+	'buckets.getNotificationRules': {
 		method: 'GET',
 		path: '/b2api/v4/b2_get_bucket_notification_rules',
 		description: 'Get bucket notification rules.',
@@ -133,14 +133,14 @@ export const routes = {
 		riskLevel: 'read',
 		empty: false,
 	},
-	'files.start': {
+	'files.startLargeFile': {
 		method: 'POST',
 		path: '/b2api/v4/b2_start_large_file',
 		description: 'Start large file.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
-	'files.finish': {
+	'files.finishLargeFile': {
 		method: 'POST',
 		path: '/b2api/v4/b2_finish_large_file',
 		description: 'Finish large file.',

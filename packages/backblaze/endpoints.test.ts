@@ -338,3 +338,16 @@ it.each(examples)(
 		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
 	},
 );
+
+it('keeps literal dot components in B2 object names', async () => {
+	mock.mockResolvedValueOnce(
+		new Response('Hi', { headers: { 'Content-Type': 'text/plain' } }),
+	);
+	await call('files.downloadByName', {
+		bucketName: 'example-bucket',
+		fileName: 'reports/./daily.txt',
+	});
+	expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
+		'/file/example-bucket/reports%2F.%2Fdaily.txt',
+	);
+});

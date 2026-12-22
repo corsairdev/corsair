@@ -70,7 +70,7 @@ export const backblazeEndpointInputSchemas = {
 		startFileName: z.string().min(1).optional(),
 		delimiter: z.string().min(1).optional(),
 	}),
-	'files.versions': z.strictObject({
+	'files.listVersions': z.strictObject({
 		bucketId: z.string().min(1),
 		maxFileCount: z.number().int().positive().optional(),
 		prefix: z.string().min(1).optional(),
@@ -78,14 +78,14 @@ export const backblazeEndpointInputSchemas = {
 		delimiter: z.string().min(1).optional(),
 		startFileId: z.string().min(1).optional(),
 	}),
-	'files.unfinished': z.strictObject({
+	'files.listUnfinished': z.strictObject({
 		bucketId: z.string().min(1),
 		maxFileCount: z.number().int().positive().optional(),
 		namePrefix: z.string().min(1).optional(),
 		startFileId: z.string().min(1).optional(),
 	}),
 	'files.get': z.strictObject({ fileId: z.string().min(1) }),
-	'files.parts': z.strictObject({
+	'files.listParts': z.strictObject({
 		fileId: z.string().min(1),
 		startPartNumber: z.number().int().positive().optional(),
 		maxPartCount: z.number().int().positive().optional(),
@@ -112,14 +112,14 @@ export const backblazeEndpointInputSchemas = {
 	'files.cancelUpload': z.strictObject({
 		body: z.strictObject({ fileId: z.string().min(1) }),
 	}),
-	'files.legalHold': z.strictObject({
+	'files.setLegalHold': z.strictObject({
 		body: z.strictObject({
 			fileName: z.string().min(1),
 			fileId: z.string().min(1),
 			legalHold: z.enum(['on', 'off']),
 		}),
 	}),
-	'files.retention': z.strictObject({
+	'files.setRetention': z.strictObject({
 		body: z.strictObject({
 			fileName: z.string().min(1),
 			fileId: z.string().min(1),
@@ -129,7 +129,9 @@ export const backblazeEndpointInputSchemas = {
 			}),
 		}),
 	}),
-	'buckets.notificationRules': z.strictObject({ bucketId: z.string().min(1) }),
+	'buckets.getNotificationRules': z.strictObject({
+		bucketId: z.string().min(1),
+	}),
 	'keys.create': z.strictObject({
 		body: z.strictObject({
 			keyName: z.string().min(1),
@@ -146,7 +148,7 @@ export const backblazeEndpointInputSchemas = {
 		maxKeyCount: z.number().int().positive().optional(),
 		startApplicationKeyId: z.string().optional(),
 	}),
-	'files.start': z.strictObject({
+	'files.startLargeFile': z.strictObject({
 		body: z.strictObject({
 			bucketId: z.string(),
 			fileName: z.string(),
@@ -154,7 +156,7 @@ export const backblazeEndpointInputSchemas = {
 			fileInfo: z.record(z.string(), z.string()).optional(),
 		}),
 	}),
-	'files.finish': z.strictObject({
+	'files.finishLargeFile': z.strictObject({
 		body: z.strictObject({
 			fileId: z.string(),
 			partSha1Array: z.array(z.string().regex(/^[a-f0-9]{40}$/i)).min(1),
@@ -215,18 +217,18 @@ export const backblazeEndpointOutputSchemas = {
 		nextFileName: z.string().nullish(),
 		nextFileId: z.string().nullish(),
 	}),
-	'files.versions': z.looseObject({
+	'files.listVersions': z.looseObject({
 		files: z.array(file),
 		nextFileName: z.string().nullish(),
 		nextFileId: z.string().nullish(),
 	}),
-	'files.unfinished': z.looseObject({
+	'files.listUnfinished': z.looseObject({
 		files: z.array(file),
 		nextFileName: z.string().nullish(),
 		nextFileId: z.string().nullish(),
 	}),
 	'files.get': file,
-	'files.parts': z.looseObject({
+	'files.listParts': z.looseObject({
 		parts: z.array(z.looseObject({ partNumber: numeric })),
 		nextPartNumber: numeric.nullish(),
 	}),
@@ -234,9 +236,9 @@ export const backblazeEndpointOutputSchemas = {
 	'files.hide': file,
 	'files.copy': file,
 	'files.cancelUpload': file,
-	'files.legalHold': file,
-	'files.retention': file,
-	'buckets.notificationRules': z.union([
+	'files.setLegalHold': file,
+	'files.setRetention': file,
+	'buckets.getNotificationRules': z.union([
 		z.array(
 			z.looseObject({
 				bucketId: z.string(),
@@ -251,8 +253,8 @@ export const backblazeEndpointOutputSchemas = {
 		keys: z.array(keyMeta),
 		nextApplicationKeyId: z.string().nullish(),
 	}),
-	'files.start': file,
-	'files.finish': file,
+	'files.startLargeFile': file,
+	'files.finishLargeFile': file,
 	'files.copyPart': part,
 	'buckets.setNotificationRules': z.union([
 		z.array(

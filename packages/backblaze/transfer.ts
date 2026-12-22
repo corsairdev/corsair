@@ -69,7 +69,7 @@ export async function transfer(
 				: '/file/' +
 					encodeURIComponent(String(args.bucketName)) +
 					'/' +
-					String(args.fileName).split('/').map(encodeURIComponent).join('/');
+					encodeURIComponent(String(args.fileName));
 		const response = await send(session.downloadUrl + target, session.token);
 		const reader = response.body?.getReader();
 		if (!reader) throw new Error('Missing B2 file');
