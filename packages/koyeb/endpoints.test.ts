@@ -764,3 +764,47 @@ it('checks app envelopes and accepts null log cursors and secret dates', () => {
 		}).success,
 	).toBe(true);
 });
+
+it('requires a full replacement even when the live route no longer has keys', async () => {
+	const body = (keys: string[]) => ({
+		definition: {
+			routes: [{ port: 80, path: '/', security_policies: { api_keys: keys } }],
+		},
+	});
+	mock.mockResolvedValueOnce(Response.json({ service_pool: body([]) }));
+	await expect(
+		call('servicePools.update', { id: 'pool', body: body([marker]) }),
+	).rejects.toThrow('full new list');
+	expect(mock).toHaveBeenCalledTimes(1);
+	expect(mock.mock.calls[0]![1]?.method).toBe('GET');
+});
+it('can restore a single identified route key or replace a complete key list', async () => {
+	const body = (keys: string[]) => ({
+		definition: {
+			routes: [{ port: 80, path: '/', security_policies: { api_keys: keys } }],
+		},
+	});
+	const result = { service: { id: 'svc' } };
+	mock
+		.mockResolvedValueOnce(Response.json({ service: body([key]) }))
+		.mockResolvedValueOnce(Response.json(result))
+		.mockResolvedValueOnce(Response.json(result));
+	await call('services.update', { id: 'svc', body: body([marker]) });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual(body([key]));
+	await call('services.update', { id: 'svc', body: body(['new', 'other']) });
+	expect(JSON.parse(String(mock.mock.calls[2]![1]?.body))).toEqual(
+		body(['new', 'other']),
+	);
+});
+it('rejects hidden values on partial edits before looking up the service', async () => {
+	await expect(
+		call('services.setImage', { id: 'svc', body: { image: marker } }),
+	).rejects.toThrow('value or a secret name');
+	await expect(
+		call('services.setEnv', {
+			id: 'svc',
+			body: { env: [{ key: 'A', secret: marker }] },
+		}),
+	).rejects.toThrow('value or a secret name');
+	expect(mock).not.toHaveBeenCalled();
+});

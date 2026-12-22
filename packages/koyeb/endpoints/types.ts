@@ -3612,24 +3612,29 @@ export const koyebEndpointOutputSchemas = {
 				.nullish(),
 		})
 		.refine(hasResult, 'Missing response fields'),
-	'logs.query': z.looseObject({
-		data: z
-			.array(
-				z.looseObject({
-					msg: z.string().nullish(),
-					created_at: z.string().nullish(),
-					labels: z.record(z.string(), z.string()).nullish(),
-				}),
-			)
-			.nullable(),
-		pagination: z
-			.looseObject({
-				has_more: z.boolean().nullish(),
-				next_start: z.string().nullish(),
-				next_end: z.string().nullish(),
-			})
-			.nullish(),
-	}),
+	'logs.query': z
+		.looseObject({
+			data: z
+				.array(
+					z.looseObject({
+						msg: z.string().nullish(),
+						created_at: z.string().nullish(),
+						labels: z.record(z.string(), z.string()).nullish(),
+					}),
+				)
+				.nullish(),
+			pagination: z
+				.looseObject({
+					has_more: z.boolean().nullish(),
+					next_start: z.string().nullish(),
+					next_end: z.string().nullish(),
+				})
+				.nullish(),
+		})
+		.refine(
+			(v) => Object.hasOwn(v, 'data') || Object.hasOwn(v, 'pagination'),
+			'Expected a Koyeb log response',
+		),
 	'metrics.get': z.looseObject({
 		metrics: z.array(
 			z.looseObject({
@@ -3640,12 +3645,17 @@ export const koyebEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'secrets.list': z.object({
-		secrets: z.array(secretInfo).nullable(),
-		limit: numeric.nullish(),
-		offset: numeric.nullish(),
-		count: numeric.nullish(),
-	}),
+	'secrets.list': z
+		.object({
+			secrets: z.array(secretInfo).nullish(),
+			limit: numeric.nullish(),
+			offset: numeric.nullish(),
+			count: numeric.nullish(),
+		})
+		.refine(
+			(v) => Object.keys(v).length > 0,
+			'Expected a secret list or paging information',
+		),
 	'secrets.create': z.object({ secret: secretInfo }),
 	'secrets.update': z.object({ secret: secretInfo }),
 	'services.setImage': z.looseObject({

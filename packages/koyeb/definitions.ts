@@ -26,7 +26,7 @@ type Slot = {
 	identity: string;
 	value: string;
 	set: (value: string) => void;
-	multipleKeys: boolean;
+	apiKeyCount?: number;
 };
 function slots(def: Data) {
 	const result: Slot[] = [];
@@ -43,7 +43,6 @@ function slots(def: Data) {
 				set: (v) => {
 					item[field] = v;
 				},
-				multipleKeys: false,
 			});
 	}
 	for (const entry of records(def.env))
@@ -83,7 +82,7 @@ function slots(def: Data) {
 						set: (v) => {
 							keys[index] = v;
 						},
-						multipleKeys: keys.length !== 1,
+						apiKeyCount: keys.length,
 					});
 			});
 	}
@@ -205,7 +204,12 @@ export async function mergeDefinition(
 	for (const entry of marked) {
 		const matches = current.filter((x) => x.identity === entry.identity);
 		const previous = matches[0];
-		if (entry.multipleKeys || previous?.multipleKeys)
+		if (
+			entry.apiKeyCount !== undefined &&
+			(entry.apiKeyCount !== 1 ||
+				matches.length !== 1 ||
+				previous?.apiKeyCount !== 1)
+		)
 			throw new Error(
 				'Cannot identify a hidden API key. Supply the full new list of API keys.',
 			);
