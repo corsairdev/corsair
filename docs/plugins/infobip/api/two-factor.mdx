@@ -1,7 +1,7 @@
 ---
 title: "Infobip API: Two Factor"
 sidebarTitle: "Two Factor"
-description: "Infobip API reference for Two Factor: 17 `infobip.api.*` operations with input and output types."
+description: "Infobip API reference for Two Factor: 19 `infobip.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Infobip API reference](/plugins/infobip/api), which lists every ope
 
 `twoFactor.createApplication`
 
-Create 2FA application.
+Create 2FA application. Use twoFactor.createApplicationWithSettings to change live settings.
 
 **Risk:** `write`
 
@@ -55,7 +55,78 @@ await corsair.infobip.api.twoFactor.createApplication({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applicationId` | `string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  allowMultiplePinVerifications?: boolean | null,
+  pinAttempts?: string | number | null,
+  pinTimeToLive?: string | null,
+  sendPinPerApplicationLimit?: string | null,
+  sendPinPerPhoneNumberLimit?: string | null,
+  verifyPinLimit?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createApplicationWithSettings
+
+`twoFactor.createApplicationWithSettings`
+
+Create 2FA application. Allows changes to enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.twoFactor.createApplicationWithSettings({
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  configuration?: {
+    allowMultiplePinVerifications?: boolean,
+    pinAttempts?: number,
+    pinTimeToLive?: string,
+    sendPinPerApplicationLimit?: string,
+    sendPinPerPhoneNumberLimit?: string,
+    verifyPinLimit?: string
+  },
+  enabled?: boolean,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string \| number \| null` | No | — |
 | `configuration` | `object \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
 | `name` | `string \| null` | No | — |
@@ -99,7 +170,7 @@ await corsair.infobip.api.twoFactor.createEmailMessageTemplate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `appId` | `string` | Yes | — |
+| `appId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -107,9 +178,9 @@ await corsair.infobip.api.twoFactor.createEmailMessageTemplate({
 
 ```text
 {
-  emailTemplateId: number,
+  emailTemplateId: number | string,
   from?: string,
-  landingPageId?: string,
+  landingPageId?: string | number,
   pinLength?: number,
   pinType?: NUMERIC | ALPHA | HEX | ALPHANUMERIC
 }
@@ -123,11 +194,11 @@ await corsair.infobip.api.twoFactor.createEmailMessageTemplate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applicationId` | `string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
 | `emailTemplateId` | `string \| number \| null` | No | — |
 | `from` | `string \| number \| null` | No | — |
-| `landingPageId` | `string \| null` | No | — |
-| `messageId` | `string \| null` | No | — |
+| `landingPageId` | `string \| number \| null` | No | — |
+| `messageId` | `string \| number \| null` | No | — |
 | `pinLength` | `string \| number \| null` | No | — |
 | `pinType` | `string \| null` | No | — |
 
@@ -154,7 +225,7 @@ await corsair.infobip.api.twoFactor.createMessageTemplate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `appId` | `string` | Yes | — |
+| `appId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -168,13 +239,13 @@ await corsair.infobip.api.twoFactor.createMessageTemplate({
   pinType: NUMERIC | ALPHA | HEX | ALPHANUMERIC,
   regional?: {
     indiaDlt?: {
-      contentTemplateId?: string,
-      principalEntityId?: string,
-      teleMarketerId?: string
+      contentTemplateId?: string | number,
+      principalEntityId?: string | number,
+      teleMarketerId?: string | number
     }
   },
   repeatDTMF?: string,
-  senderId?: string,
+  senderId?: string | number,
   speechRate?: number,
   voiceName?: string
 }
@@ -188,16 +259,16 @@ await corsair.infobip.api.twoFactor.createMessageTemplate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applicationId` | `string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
 | `language` | `string \| null` | No | — |
-| `messageId` | `string \| null` | No | — |
+| `messageId` | `string \| number \| null` | No | — |
 | `messageText` | `string \| null` | No | — |
 | `pinLength` | `string \| number \| null` | No | — |
 | `pinPlaceholder` | `string \| null` | No | — |
 | `pinType` | `string \| null` | No | — |
 | `regional` | `object \| null` | No | — |
 | `repeatDTMF` | `string \| null` | No | — |
-| `senderId` | `string \| null` | No | — |
+| `senderId` | `string \| number \| null` | No | — |
 | `speechRate` | `string \| number \| null` | No | — |
 | `voiceName` | `string \| null` | No | — |
 
@@ -233,7 +304,7 @@ await corsair.infobip.api.twoFactor.getApplication({ appId: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `appId` | `string` | Yes | — |
+| `appId` | `string \| number` | Yes | — |
 
 
 
@@ -241,7 +312,7 @@ await corsair.infobip.api.twoFactor.getApplication({ appId: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applicationId` | `string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
 | `configuration` | `object \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
 | `name` | `string \| null` | No | — |
@@ -288,7 +359,7 @@ await corsair.infobip.api.twoFactor.getApplications({});
 
 ```text
 {
-  applicationId?: string | null,
+  applicationId?: string | number | null,
   configuration?: {
   } | null,
   enabled?: boolean | null,
@@ -317,8 +388,8 @@ await corsair.infobip.api.twoFactor.getMessageTemplate({ appId: '123456789', msg
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `appId` | `string` | Yes | — |
-| `msgId` | `string` | Yes | — |
+| `appId` | `string \| number` | Yes | — |
+| `msgId` | `string \| number` | Yes | — |
 
 
 
@@ -326,19 +397,19 @@ await corsair.infobip.api.twoFactor.getMessageTemplate({ appId: '123456789', msg
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applicationId` | `string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
 | `emailTemplateId` | `string \| number \| null` | No | — |
 | `from` | `string \| number \| null` | No | — |
-| `landingPageId` | `string \| null` | No | — |
+| `landingPageId` | `string \| number \| null` | No | — |
 | `language` | `string \| null` | No | — |
-| `messageId` | `string \| null` | No | — |
+| `messageId` | `string \| number \| null` | No | — |
 | `messageText` | `string \| null` | No | — |
 | `pinLength` | `string \| number \| null` | No | — |
 | `pinPlaceholder` | `string \| null` | No | — |
 | `pinType` | `string \| null` | No | — |
 | `regional` | `object \| null` | No | — |
 | `repeatDTMF` | `string \| null` | No | — |
-| `senderId` | `string \| null` | No | — |
+| `senderId` | `string \| number \| null` | No | — |
 | `speechRate` | `string \| number \| null` | No | — |
 | `voiceName` | `string \| null` | No | — |
 
@@ -374,7 +445,7 @@ await corsair.infobip.api.twoFactor.getMessageTemplates({ appId: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `appId` | `string` | Yes | — |
+| `appId` | `string \| number` | Yes | — |
 
 
 
@@ -385,12 +456,12 @@ await corsair.infobip.api.twoFactor.getMessageTemplates({ appId: '123456789' });
 
 ```text
 {
-  applicationId?: string | null,
+  applicationId?: string | number | null,
   emailTemplateId?: string | number | null,
   from?: string | number | null,
-  landingPageId?: string | null,
+  landingPageId?: string | number | null,
   language?: string | null,
-  messageId?: string | null,
+  messageId?: string | number | null,
   messageText?: string | null,
   pinLength?: string | number | null,
   pinPlaceholder?: string | null,
@@ -398,7 +469,7 @@ await corsair.infobip.api.twoFactor.getMessageTemplates({ appId: '123456789' });
   regional?: {
   } | null,
   repeatDTMF?: string | null,
-  senderId?: string | null,
+  senderId?: string | number | null,
   speechRate?: string | number | null,
   voiceName?: string | null
 }[]
@@ -428,7 +499,7 @@ await corsair.infobip.api.twoFactor.getVerificationStatus({ msisdn: 'sample', ap
 | `msisdn` | `string` | Yes | — |
 | `verified` | `boolean` | No | — |
 | `sent` | `boolean` | No | — |
-| `appId` | `string` | Yes | — |
+| `appId` | `string \| number` | Yes | — |
 
 
 
@@ -471,7 +542,7 @@ await corsair.infobip.api.twoFactor.resendPinCodeOver({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pinId` | `string` | Yes | — |
+| `pinId` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -493,9 +564,9 @@ await corsair.infobip.api.twoFactor.resendPinCodeOver({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `callStatus` | `string \| null` | No | — |
-| `externalMessageId` | `string \| null` | No | — |
+| `externalMessageId` | `string \| number \| null` | No | — |
 | `ncStatus` | `string \| null` | No | — |
-| `pinId` | `string \| null` | No | — |
+| `pinId` | `string \| number \| null` | No | — |
 | `smsStatus` | `string \| null` | No | — |
 | `to` | `string \| number \| null` | No | — |
 
@@ -522,7 +593,7 @@ await corsair.infobip.api.twoFactor.resendPinCodeOverEmail({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pinId` | `string` | Yes | — |
+| `pinId` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -544,7 +615,7 @@ await corsair.infobip.api.twoFactor.resendPinCodeOverEmail({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `emailStatus` | `object \| null` | No | — |
-| `pinId` | `string \| null` | No | — |
+| `pinId` | `string \| number \| null` | No | — |
 | `to` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
@@ -582,7 +653,7 @@ await corsair.infobip.api.twoFactor.resendPinCodeOverVoice({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pinId` | `string` | Yes | — |
+| `pinId` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -604,9 +675,9 @@ await corsair.infobip.api.twoFactor.resendPinCodeOverVoice({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `callStatus` | `string \| null` | No | — |
-| `externalMessageId` | `string \| null` | No | — |
+| `externalMessageId` | `string \| number \| null` | No | — |
 | `ncStatus` | `string \| null` | No | — |
-| `pinId` | `string \| null` | No | — |
+| `pinId` | `string \| number \| null` | No | — |
 | `smsStatus` | `string \| null` | No | — |
 | `to` | `string \| number \| null` | No | — |
 
@@ -640,9 +711,9 @@ await corsair.infobip.api.twoFactor.sendPinCodeOver({
 
 ```text
 {
-  applicationId: string,
+  applicationId: string | number,
   from?: string,
-  messageId: string,
+  messageId: string | number,
   placeholders?: Record<string, JsonValue>,
   to: string,
   trackDelivery?: boolean
@@ -658,9 +729,9 @@ await corsair.infobip.api.twoFactor.sendPinCodeOver({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `callStatus` | `string \| null` | No | — |
-| `externalMessageId` | `string \| null` | No | — |
+| `externalMessageId` | `string \| number \| null` | No | — |
 | `ncStatus` | `string \| null` | No | — |
-| `pinId` | `string \| null` | No | — |
+| `pinId` | `string \| number \| null` | No | — |
 | `smsStatus` | `string \| null` | No | — |
 | `to` | `string \| number \| null` | No | — |
 
@@ -693,10 +764,10 @@ await corsair.infobip.api.twoFactor.sendPinCodeOverEmail({
 
 ```text
 {
-  applicationId: string,
+  applicationId: string | number,
   from?: string,
   landingPagePlaceholders?: Record<string, JsonValue>,
-  messageId: string,
+  messageId: string | number,
   placeholders?: Record<string, JsonValue>,
   to: string
 }
@@ -711,7 +782,7 @@ await corsair.infobip.api.twoFactor.sendPinCodeOverEmail({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `emailStatus` | `object \| null` | No | — |
-| `pinId` | `string \| null` | No | — |
+| `pinId` | `string \| number \| null` | No | — |
 | `to` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
@@ -755,9 +826,9 @@ await corsair.infobip.api.twoFactor.sendPinCodeOverVoice({
 
 ```text
 {
-  applicationId: string,
+  applicationId: string | number,
   from?: string,
-  messageId: string,
+  messageId: string | number,
   placeholders?: Record<string, JsonValue>,
   to: string,
   trackDelivery?: boolean
@@ -773,9 +844,9 @@ await corsair.infobip.api.twoFactor.sendPinCodeOverVoice({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `callStatus` | `string \| null` | No | — |
-| `externalMessageId` | `string \| null` | No | — |
+| `externalMessageId` | `string \| number \| null` | No | — |
 | `ncStatus` | `string \| null` | No | — |
-| `pinId` | `string \| null` | No | — |
+| `pinId` | `string \| number \| null` | No | — |
 | `smsStatus` | `string \| null` | No | — |
 | `to` | `string \| number \| null` | No | — |
 
@@ -787,7 +858,7 @@ await corsair.infobip.api.twoFactor.sendPinCodeOverVoice({
 
 `twoFactor.updateApplication`
 
-Update 2FA application.
+Update 2FA application. Use twoFactor.updateApplicationWithSettings to change live settings.
 
 **Risk:** `write`
 
@@ -802,7 +873,7 @@ await corsair.infobip.api.twoFactor.updateApplication({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `appId` | `string` | Yes | — |
+| `appId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -831,7 +902,80 @@ await corsair.infobip.api.twoFactor.updateApplication({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applicationId` | `string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  allowMultiplePinVerifications?: boolean | null,
+  pinAttempts?: string | number | null,
+  pinTimeToLive?: string | null,
+  sendPinPerApplicationLimit?: string | null,
+  sendPinPerPhoneNumberLimit?: string | null,
+  verifyPinLimit?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateApplicationWithSettings
+
+`twoFactor.updateApplicationWithSettings`
+
+Update 2FA application. Allows changes to enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infobip.api.twoFactor.updateApplicationWithSettings({
+	appId: '123456789',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  configuration?: {
+    allowMultiplePinVerifications?: boolean,
+    pinAttempts?: number,
+    pinTimeToLive?: string,
+    sendPinPerApplicationLimit?: string,
+    sendPinPerPhoneNumberLimit?: string,
+    verifyPinLimit?: string
+  },
+  enabled?: boolean,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string \| number \| null` | No | — |
 | `configuration` | `object \| null` | No | — |
 | `enabled` | `boolean \| null` | No | — |
 | `name` | `string \| null` | No | — |
@@ -876,8 +1020,8 @@ await corsair.infobip.api.twoFactor.updateEmailMessageTemplate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `appId` | `string` | Yes | — |
-| `msgId` | `string` | Yes | — |
+| `appId` | `string \| number` | Yes | — |
+| `msgId` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -885,9 +1029,9 @@ await corsair.infobip.api.twoFactor.updateEmailMessageTemplate({
 
 ```text
 {
-  emailTemplateId?: number,
+  emailTemplateId?: number | string,
   from?: string,
-  landingPageId?: string,
+  landingPageId?: string | number,
   pinLength?: number,
   pinType?: NUMERIC | ALPHA | HEX | ALPHANUMERIC
 }
@@ -901,11 +1045,11 @@ await corsair.infobip.api.twoFactor.updateEmailMessageTemplate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applicationId` | `string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
 | `emailTemplateId` | `string \| number \| null` | No | — |
 | `from` | `string \| number \| null` | No | — |
-| `landingPageId` | `string \| null` | No | — |
-| `messageId` | `string \| null` | No | — |
+| `landingPageId` | `string \| number \| null` | No | — |
+| `messageId` | `string \| number \| null` | No | — |
 | `pinLength` | `string \| number \| null` | No | — |
 | `pinType` | `string \| null` | No | — |
 
@@ -933,8 +1077,8 @@ await corsair.infobip.api.twoFactor.updateMessageTemplate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `appId` | `string` | Yes | — |
-| `msgId` | `string` | Yes | — |
+| `appId` | `string \| number` | Yes | — |
+| `msgId` | `string \| number` | Yes | — |
 | `body` | `object` | No | — |
 
 <AccordionGroup>
@@ -948,13 +1092,13 @@ await corsair.infobip.api.twoFactor.updateMessageTemplate({
   pinType?: NUMERIC | ALPHA | HEX | ALPHANUMERIC,
   regional?: {
     indiaDlt?: {
-      contentTemplateId?: string,
-      principalEntityId?: string,
-      teleMarketerId?: string
+      contentTemplateId?: string | number,
+      principalEntityId?: string | number,
+      teleMarketerId?: string | number
     }
   },
   repeatDTMF?: string,
-  senderId?: string,
+  senderId?: string | number,
   speechRate?: number,
   voiceName?: string
 }
@@ -968,16 +1112,16 @@ await corsair.infobip.api.twoFactor.updateMessageTemplate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applicationId` | `string \| null` | No | — |
+| `applicationId` | `string \| number \| null` | No | — |
 | `language` | `string \| null` | No | — |
-| `messageId` | `string \| null` | No | — |
+| `messageId` | `string \| number \| null` | No | — |
 | `messageText` | `string \| null` | No | — |
 | `pinLength` | `string \| number \| null` | No | — |
 | `pinPlaceholder` | `string \| null` | No | — |
 | `pinType` | `string \| null` | No | — |
 | `regional` | `object \| null` | No | — |
 | `repeatDTMF` | `string \| null` | No | — |
-| `senderId` | `string \| null` | No | — |
+| `senderId` | `string \| number \| null` | No | — |
 | `speechRate` | `string \| number \| null` | No | — |
 | `voiceName` | `string \| null` | No | — |
 
