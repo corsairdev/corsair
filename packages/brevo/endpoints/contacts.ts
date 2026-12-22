@@ -1,34 +1,30 @@
 import { logEventFromContext } from 'corsair/core';
+import type { BrevoQuery } from '../client';
 import { makeBrevoRequest } from '../client';
 import type { BrevoEndpoints } from '../index';
-import type { Contact } from './types';
+import { cacheContacts, contactCacheFields } from './contact-cache';
+import { callBrevo, runBrevo } from './request';
 import { BrevoEndpointInputSchemas, BrevoEndpointOutputSchemas } from './types';
 
 function isNumericIdentifier(identifier: string | number): boolean {
 	return typeof identifier === 'number' || /^\d+$/.test(identifier);
 }
 
-function contactCacheFields(contact: Contact) {
-	return {
-		id: contact.id,
-		email: contact.email ?? undefined,
-		emailBlacklisted: contact.emailBlacklisted,
-		smsBlacklisted: contact.smsBlacklisted,
-		createdAt: contact.createdAt,
-		modifiedAt: contact.modifiedAt,
-		attributes: contact.attributes,
-	};
-}
-
 export const list: BrevoEndpoints['contactsList'] = async (ctx, input) => {
 	const parsed = BrevoEndpointInputSchemas.contactsList.parse(input);
-	const query: Record<string, string | number | undefined> = {};
+	const query: BrevoQuery = {};
 	if (parsed?.limit !== undefined) query.limit = parsed.limit;
 	if (parsed?.offset !== undefined) query.offset = parsed.offset;
 	if (parsed?.modifiedSince) query.modifiedSince = parsed.modifiedSince;
+	if (parsed?.createdSince) query.createdSince = parsed.createdSince;
 	if (parsed?.sort) query.sort = parsed.sort;
 	if (parsed?.segmentId !== undefined) query.segmentId = parsed.segmentId;
-	if (parsed?.listId !== undefined) query.listId = parsed.listId;
+	// Brevo filters on listIds only and ignores a listId parameter.
+	const listIds = [
+		...(parsed?.listIds ?? []),
+		...(parsed?.listId !== undefined ? [parsed.listId] : []),
+	];
+	if (listIds.length > 0) query.listIds = [...new Set(listIds)];
 
 	const raw = await makeBrevoRequest<unknown>('contacts', ctx.key, {
 		method: 'GET',
@@ -36,18 +32,7 @@ export const list: BrevoEndpoints['contactsList'] = async (ctx, input) => {
 	});
 	const response = BrevoEndpointOutputSchemas.contactsList.parse(raw);
 
-	if (response.contacts && ctx.db?.contacts) {
-		try {
-			for (const contact of response.contacts) {
-				await ctx.db.contacts.upsertByEntityId(
-					String(contact.id),
-					contactCacheFields(contact),
-				);
-			}
-		} catch (error) {
-			console.warn('Failed to save contacts to database:', error);
-		}
-	}
+	await cacheContacts(ctx, response.contacts);
 
 	await logEventFromContext(
 		ctx,
@@ -111,8 +96,13 @@ export const create: BrevoEndpoints['contactsCreate'] = async (ctx, input) => {
 	const raw = await makeBrevoRequest<unknown>('contacts', ctx.key, {
 		method: 'POST',
 		body,
+		requireJson: true,
 	});
-	const response = BrevoEndpointOutputSchemas.contactsCreate.parse(raw);
+	// 201 carries the new id. With requireJson only a 204, which Brevo sends for
+	// an existing contact it updated, comes back undefined.
+	const response = BrevoEndpointOutputSchemas.contactsCreate.parse(
+		raw === undefined && parsed.updateEnabled ? { updated: true } : raw,
+	);
 
 	if (response.id && ctx.db?.contacts) {
 		try {
@@ -226,4 +216,31 @@ export const deleteContact: BrevoEndpoints['contactsDelete'] = async (
 	);
 
 	return BrevoEndpointOutputSchemas.contactsDelete.parse({ success: true });
+};
+
+export const createDoubleOptIn: BrevoEndpoints['contactsCreateDoubleOptIn'] =
+	async (ctx, input) => {
+		const body =
+			BrevoEndpointInputSchemas.contactsCreateDoubleOptIn.parse(input);
+		return runBrevo(ctx, BrevoEndpointOutputSchemas.contactsCreateDoubleOptIn, {
+			name: 'contacts.createDoubleOptIn',
+			path: 'contacts/doubleOptinConfirmation',
+			method: 'POST',
+			body,
+			log: { templateId: body.templateId, listIds: body.includeListIds },
+		});
+	};
+
+export const importContacts: BrevoEndpoints['contactsImport'] = async (
+	ctx,
+	input,
+) => {
+	const body = BrevoEndpointInputSchemas.contactsImport.parse(input);
+	return callBrevo(ctx, BrevoEndpointOutputSchemas.contactsImport, {
+		name: 'contacts.import',
+		path: 'contacts/import',
+		method: 'POST',
+		body,
+		log: { listIds: body.listIds },
+	});
 };

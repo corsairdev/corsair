@@ -30,23 +30,23 @@ await corsair.brevo.api.account.get({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `email` | `string` | Yes | — |
-| `firstName` | `string` | No | — |
-| `lastName` | `string` | No | — |
-| `companyName` | `string` | No | — |
-| `address` | `object` | No | — |
-| `plan` | `object[]` | No | — |
-| `relay` | `object` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `plan` | `object[] \| null` | No | — |
+| `relay` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="address full type">
 
 ```text
 {
-  street?: string,
-  city?: string,
-  zipCode?: string,
-  country?: string
-}
+  street?: string | null,
+  city?: string | null,
+  zipCode?: string | null,
+  country?: string | null
+} | null
 ```
 </Accordion>
 
@@ -55,11 +55,11 @@ await corsair.brevo.api.account.get({});
 ```text
 {
   type: string,
-  credits: number,
-  creditsType?: string,
-  startDate?: string,
-  endDate?: string
-}[]
+  credits?: number | null,
+  creditsType?: string | null,
+  startDate?: string | null,
+  endDate?: string | null
+}[] | null
 ```
 </Accordion>
 
@@ -69,11 +69,881 @@ await corsair.brevo.api.account.get({});
 {
   enabled: boolean,
   data?: {
-    userName?: string,
-    relay?: string,
-    port?: number
-  }
+    userName?: string | null,
+    relay?: string | null,
+    port?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Attributes
+
+### create
+
+`attributes.create`
+
+Create a contact attribute (custom field)
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.attributes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `normal \| transactional \| category \| calculated \| global` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `text \| date \| float \| boolean \| id \| category \| multiple-choice \| user` | No | Needed for normal, transactional and category attributes. For the category one it is 'category'. |
+| `isRecurring` | `boolean` | No | calculated and global attributes. |
+| `value` | `string` | No | calculated and global attributes: the formula. |
+| `enumeration` | `object[]` | No | category attributes: every value with its label. |
+| `multiCategoryOptions` | `string[]` | No | normal attributes of type multiple-choice: the options. |
+
+<AccordionGroup>
+<Accordion title="enumeration full type">
+
+```text
+{
+  value: number,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### delete
+
+`attributes.delete`
+
+Delete a contact attribute [DESTRUCTIVE · IRREVERSIBLE]
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.brevo.api.attributes.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `normal \| transactional \| category \| calculated \| global` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### list
+
+`attributes.list`
+
+List the contact attributes (custom fields) of the account
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.attributes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  category: string,
+  type?: string | null,
+  calculatedValue?: string | null,
+  enumeration?: {
+    value?: number | null,
+    valueStr?: string | null,
+    label?: string | null
+  }[] | null,
+  multiCategoryOptions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`attributes.update`
+
+Change the values, options or formula of a contact attribute
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.attributes.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `normal \| category \| calculated \| global` | Yes | — |
+| `name` | `string` | Yes | — |
+| `value` | `string` | No | calculated and global attributes: the formula. |
+| `enumeration` | `object[]` | No | category attributes: every value with its label. |
+| `multiCategoryOptions` | `string[]` | No | normal attributes of type multiple-choice: the options. |
+
+<AccordionGroup>
+<Accordion title="enumeration full type">
+
+```text
+{
+  value: number,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## Automations
+
+### create
+
+`automations.create`
+
+Create a marketing automation as a draft. Start it with automations.updateStatus
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.automations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `reentry` | `object` | No | Left out, a contact goes through the automation once, ever. |
+| `triggers` | `object[]` | Yes | What starts the automation, each type at most once. |
+| `steps` | `object[]` | Yes | Each step carries its settings under its own type, e.g. &#123; id: "mail", type: "send_email", send_email: &#123; template_id: 12 &#125;, next: null &#125;. automations.getStepSchema gives the fields of a type. |
+
+<AccordionGroup>
+<Accordion title="reentry full type">
+
+```text
+{
+  allowed?: boolean,
+  delay?: string
 }
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  type: string,
+  lists?: {
+    id: number,
+    name: string
+  }[],
+  forms?: {
+    id: string,
+    name: string
+  }[],
+  event_name?: string,
+  segment?: {
+    id: number,
+    name: string
+  },
+  schedule?: Record<string, any>,
+  attribute?: string,
+  when?: same_day | before_the_date | after_the_date,
+  offset?: {
+    duration: number,
+    unit: day | week | month
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  id: string,
+  next: string | null,
+  type: string,
+  send_email?: Record<string, any>,
+  time_delay?: Record<string, any>,
+  add_to_list?: Record<string, any>,
+  remove_from_list?: Record<string, any>,
+  update_contact_attribute?: Record<string, any>,
+  call_webhook?: Record<string, any>,
+  send_sms?: Record<string, any>,
+  delete_contact?: Record<string, any>,
+  blocklist_contact?: Record<string, any>,
+  start_another_workflow?: Record<string, any>,
+  go_to_step?: Record<string, any>,
+  percentage_split?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string \| null` | No | active, pause, or inactive (a draft or a stopped automation). |
+| `warnings` | `object[] \| null` | No | — |
+| `definition` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  path?: string | null,
+  code?: string | null,
+  message?: string | null,
+  template_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  version?: string | null,
+  status?: string | null,
+  editor?: string | null,
+  editor_url?: string | null,
+  triggers?: Record<string, any>[] | null,
+  steps?: Record<string, any>[] | null,
+  request?: Record<string, any> | null,
+  templates?: Record<string, any> | null,
+  unsupported?: Record<string, any>[] | null,
+  preserved?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`automations.get`
+
+Get a marketing automation with its triggers and steps
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.automations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `number` | Yes | — |
+| `format` | `request` | No | Return a body to edit and pass to automations.update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `version` | `string \| null` | No | Needed by automations.update. |
+| `status` | `string \| null` | No | active, pause, or inactive (a draft or a stopped automation). |
+| `editor` | `string \| null` | No | — |
+| `editor_url` | `string \| null` | No | Opens the automation in Brevo. |
+| `triggers` | `Record<string, any>[] \| null` | No | — |
+| `steps` | `Record<string, any>[] \| null` | No | — |
+| `request` | `Record<string, any> \| null` | No | With format: request, the body to edit and send back. |
+| `templates` | `Record<string, any> \| null` | No | — |
+| `unsupported` | `Record<string, any>[] \| null` | No | With format: request. When not empty, edit it in Brevo. |
+| `preserved` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+### getCatalog
+
+`automations.getCatalog`
+
+List the trigger and step types this account can use in an automation
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.automations.getCatalog({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | Only one category, e.g. contacts, email or ecommerce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggers` | `object[] \| null` | No | — |
+| `unavailable_triggers` | `object[] \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  type: string,
+  category?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unavailable_triggers full type">
+
+```text
+{
+  type: string,
+  category?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  type: string,
+  category?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getMetrics
+
+`automations.getMetrics`
+
+Get contacts, conversions and message results of a marketing automation
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.automations.getMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `number` | Yes | — |
+| `date_range` | `last_7_days \| last_30_days \| last_90_days` | No | Not together with from_date and to_date. |
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+| `include` | `steps` | No | Adds the numbers of every step. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | active, pause, or inactive (a draft or a stopped automation). |
+| `date_range` | `Record<string, any> \| null` | No | — |
+| `throughput` | `Record<string, any> \| null` | No | — |
+| `conversions` | `Record<string, any> \| null` | No | — |
+| `channels` | `Record<string, any> \| null` | No | — |
+| `steps` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### getStepSchema
+
+`automations.getStepSchema`
+
+Get the fields of one automation trigger or step type
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.automations.getStepSchema({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | A trigger or step type from automations.getCatalog. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `properties` | `Record<string, any> \| null` | No | — |
+| `required` | `string[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`automations.list`
+
+List marketing automations with their status
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.automations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Part of the name. |
+| `status` | `active \| pause \| inactive` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflows` | `object[] \| null` | No | — |
+| `total_workflows_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflows full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`automations.update`
+
+Replace the triggers and steps of a marketing automation, running ones included
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.brevo.api.automations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `number` | Yes | — |
+| `version` | `string` | Yes | From automations.get. An edit of an older version is refused. |
+| `confirm_contact_exit` | `boolean` | No | true accepts that contacts waiting on removed steps leave. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `reentry` | `object` | No | Left out, a contact goes through the automation once, ever. |
+| `triggers` | `object[]` | Yes | The whole new list. Keep the numeric id of a trigger to keep it. |
+| `steps` | `object[]` | Yes | The whole new list. A stored step left out is removed. |
+
+<AccordionGroup>
+<Accordion title="reentry full type">
+
+```text
+{
+  allowed?: boolean,
+  delay?: string
+}
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: number | string,
+  type: string,
+  lists?: {
+    id: number,
+    name: string
+  }[],
+  forms?: {
+    id: string,
+    name: string
+  }[],
+  event_name?: string,
+  segment?: {
+    id: number,
+    name: string
+  },
+  schedule?: Record<string, any>,
+  attribute?: string,
+  when?: same_day | before_the_date | after_the_date,
+  offset?: {
+    duration: number,
+    unit: day | week | month
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  id: number | string,
+  next: number | string | null,
+  type: string,
+  send_email?: Record<string, any>,
+  time_delay?: Record<string, any>,
+  add_to_list?: Record<string, any>,
+  remove_from_list?: Record<string, any>,
+  update_contact_attribute?: Record<string, any>,
+  call_webhook?: Record<string, any>,
+  send_sms?: Record<string, any>,
+  delete_contact?: Record<string, any>,
+  blocklist_contact?: Record<string, any>,
+  start_another_workflow?: Record<string, any>,
+  go_to_step?: Record<string, any>,
+  percentage_split?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string \| null` | No | active, pause, or inactive (a draft or a stopped automation). |
+| `version` | `string \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+| `changes` | `Record<string, any> \| null` | No | — |
+| `impact` | `Record<string, any> \| null` | No | — |
+| `definition` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  path?: string | null,
+  code?: string | null,
+  message?: string | null,
+  template_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  version?: string | null,
+  status?: string | null,
+  editor?: string | null,
+  editor_url?: string | null,
+  triggers?: Record<string, any>[] | null,
+  steps?: Record<string, any>[] | null,
+  request?: Record<string, any> | null,
+  templates?: Record<string, any> | null,
+  unsupported?: Record<string, any>[] | null,
+  preserved?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateStatus
+
+`automations.updateStatus`
+
+Activate, pause or stop a marketing automation. Active ones message real contacts
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.brevo.api.automations.updateStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `number` | Yes | — |
+| `status` | `active \| pause \| inactive` | Yes | active starts it for real contacts. pause lets no new contact in. inactive stops it, and every contact in it leaves for good. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean` | Yes | true when the status changed. |
+| `reason` | `string \| null` | No | Why it did not change. |
+
+
+
+---
+
+### validate
+
+`automations.validate`
+
+Check an automation without creating or changing anything
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.automations.validate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `reentry` | `object` | No | Left out, a contact goes through the automation once, ever. |
+| `triggers` | `object[]` | Yes | The whole new list. Keep the numeric id of a trigger to keep it. |
+| `steps` | `object[]` | Yes | The whole new list. A stored step left out is removed. |
+| `workflow_id` | `number` | No | Check the body as an edit of this automation instead. |
+| `version` | `string` | No | Only with workflow_id. |
+| `confirm_contact_exit` | `boolean` | No | Only with workflow_id. |
+
+<AccordionGroup>
+<Accordion title="reentry full type">
+
+```text
+{
+  allowed?: boolean,
+  delay?: string
+}
+```
+</Accordion>
+
+<Accordion title="triggers full type">
+
+```text
+{
+  id?: number | string,
+  type: string,
+  lists?: {
+    id: number,
+    name: string
+  }[],
+  forms?: {
+    id: string,
+    name: string
+  }[],
+  event_name?: string,
+  segment?: {
+    id: number,
+    name: string
+  },
+  schedule?: Record<string, any>,
+  attribute?: string,
+  when?: same_day | before_the_date | after_the_date,
+  offset?: {
+    duration: number,
+    unit: day | week | month
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  id: number | string,
+  next: number | string | null,
+  type: string,
+  send_email?: Record<string, any>,
+  time_delay?: Record<string, any>,
+  add_to_list?: Record<string, any>,
+  remove_from_list?: Record<string, any>,
+  update_contact_attribute?: Record<string, any>,
+  call_webhook?: Record<string, any>,
+  send_sms?: Record<string, any>,
+  delete_contact?: Record<string, any>,
+  blocklist_contact?: Record<string, any>,
+  start_another_workflow?: Record<string, any>,
+  go_to_step?: Record<string, any>,
+  percentage_split?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean` | Yes | false means automations.create refuses it. |
+| `errors` | `object[] \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+| `definition` | `object \| null` | No | — |
+| `changes` | `Record<string, any> \| null` | No | — |
+| `impact` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  path?: string | null,
+  code?: string | null,
+  message?: string | null,
+  template_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  path?: string | null,
+  code?: string | null,
+  message?: string | null,
+  template_id?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  version?: string | null,
+  status?: string | null,
+  editor?: string | null,
+  editor_url?: string | null,
+  triggers?: Record<string, any>[] | null,
+  steps?: Record<string, any>[] | null,
+  request?: Record<string, any> | null,
+  templates?: Record<string, any> | null,
+  unsupported?: Record<string, any>[] | null,
+  preserved?: Record<string, any> | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -115,7 +985,43 @@ await corsair.brevo.api.contacts.create({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | — |
+| `id` | `number` | No | The new contact. Absent when updateEnabled changed an existing contact: Brevo returns no body then. |
+| `updated` | `boolean` | No | true when an existing contact was updated instead. |
+
+
+
+---
+
+### createDoubleOptIn
+
+`contacts.createDoubleOptIn`
+
+Email someone a double opt-in confirmation. They join the lists once they confirm. Use it behind your own sign-up form: Brevo has no API that creates forms
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.brevo.api.contacts.createDoubleOptIn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Where the confirmation email is sent. |
+| `templateId` | `number` | Yes | An active double opt-in template (emailTemplates.get shows doiTemplate: true). |
+| `includeListIds` | `number[]` | Yes | Lists the contact joins once they confirm. |
+| `excludeListIds` | `number[]` | No | — |
+| `redirectionUrl` | `string` | Yes | Page the contact lands on after confirming. |
+| `attributes` | `Record<string, string \| number \| boolean \| string[]>` | No | Attributes must already exist in the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
 
 
 
@@ -177,13 +1083,76 @@ await corsair.brevo.api.contacts.get({});
 |------|------|----------|-------------|
 | `id` | `number` | Yes | — |
 | `email` | `string \| null` | No | — |
-| `emailBlacklisted` | `boolean` | No | — |
-| `smsBlacklisted` | `boolean` | No | — |
-| `createdAt` | `string` | No | — |
-| `modifiedAt` | `string` | No | — |
-| `listIds` | `number[]` | No | — |
-| `listUnsubscribed` | `number[]` | No | — |
-| `attributes` | `Record<string, any>` | No | — |
+| `emailBlacklisted` | `boolean \| null` | No | — |
+| `smsBlacklisted` | `boolean \| null` | No | — |
+| `whatsappBlacklisted` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `listIds` | `number[] \| null` | No | — |
+| `listUnsubscribed` | `number[] \| null` | No | — |
+| `attributes` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+### import
+
+`contacts.import`
+
+Import contacts in bulk into lists from a file URL, CSV text or JSON. Updates existing contacts by default. Runs in the background
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.brevo.api.contacts.import({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileUrl` | `string` | No | Public URL of a .csv, .txt or .json file. |
+| `fileBody` | `string` | No | CSV text, columns separated by semicolons. 10 MB at most. |
+| `jsonBody` | `object[]` | No | Contacts as JSON. 10 MB at most. |
+| `listIds` | `number[]` | No | Lists to import into. Needed without newList. |
+| `newList` | `object` | No | Create this list first and import into it. |
+| `notifyUrl` | `string` | No | Called when the import has finished. |
+| `disableNotification` | `boolean` | No | — |
+| `emailBlacklist` | `boolean` | No | true blocklists every imported contact for email. |
+| `smsBlacklist` | `boolean` | No | — |
+| `updateExistingContacts` | `boolean` | No | true by default. |
+| `emptyContactsAttributes` | `boolean` | No | true lets empty fields erase what a contact already has. |
+
+<AccordionGroup>
+<Accordion title="jsonBody full type">
+
+```text
+{
+  email?: string,
+  attributes?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="newList full type">
+
+```text
+{
+  listName: string,
+  folderId: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `number` | Yes | — |
 
 
 
@@ -208,9 +1177,11 @@ await corsair.brevo.api.contacts.list({});
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `modifiedSince` | `string` | No | — |
+| `createdSince` | `string` | No | — |
 | `sort` | `asc \| desc` | No | — |
-| `segmentId` | `number` | No | — |
-| `listId` | `number` | No | — |
+| `segmentId` | `number` | No | Only contacts in this segment. Not together with listIds. |
+| `listIds` | `number[]` | No | Only contacts in these lists. Not together with segmentId. |
+| `listId` | `number` | No | One list; same as listIds: [id]. |
 
 
 
@@ -228,13 +1199,14 @@ await corsair.brevo.api.contacts.list({});
 {
   id: number,
   email?: string | null,
-  emailBlacklisted?: boolean,
-  smsBlacklisted?: boolean,
-  createdAt?: string,
-  modifiedAt?: string,
-  listIds?: number[],
-  listUnsubscribed?: number[],
-  attributes?: Record<string, any>
+  emailBlacklisted?: boolean | null,
+  smsBlacklisted?: boolean | null,
+  whatsappBlacklisted?: boolean | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  listIds?: number[] | null,
+  listUnsubscribed?: number[] | null,
+  attributes?: Record<string, any> | null
 }[]
 ```
 </Accordion>
@@ -311,6 +1283,9 @@ await corsair.brevo.api.emailCampaigns.create({});
 | `tag` | `string` | No | — |
 | `header` | `string` | No | — |
 | `footer` | `string` | No | — |
+| `previewText` | `string` | No | — |
+| `unsubscriptionPageId` | `string` | No | — |
+| `updateFormId` | `string` | No | Needed when the template contains &#123;&#123; update_profile &#125;&#125;: the id in the form's URL in Brevo. |
 | `utmCampaign` | `string` | No | — |
 | `params` | `Record<string, any>` | No | — |
 
@@ -330,6 +1305,10 @@ await corsair.brevo.api.emailCampaigns.create({});
 
 ```text
 {
+  listIds?: number[],
+  exclusionListIds?: number[],
+  segmentIds?: number[],
+  exclusionSegmentIds?: number[],
   lists?: number[],
   exclusionLists?: number[]
 }
@@ -405,31 +1384,31 @@ await corsair.brevo.api.emailCampaigns.get({});
 |------|------|----------|-------------|
 | `id` | `number` | Yes | — |
 | `name` | `string` | Yes | — |
-| `subject` | `string` | No | — |
-| `type` | `string` | No | — |
-| `status` | `string` | No | — |
-| `htmlContent` | `string` | No | — |
-| `scheduledAt` | `string` | No | — |
-| `sentDate` | `string` | No | — |
-| `createdAt` | `string` | No | — |
-| `modifiedAt` | `string` | No | — |
-| `sender` | `object` | No | — |
-| `replyTo` | `string` | No | — |
-| `toField` | `string` | No | — |
-| `htmlUrl` | `string` | No | — |
-| `tag` | `string` | No | — |
-| `recipients` | `object` | No | — |
-| `statistics` | `Record<string, any>` | No | — |
+| `subject` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `htmlContent` | `string \| null` | No | — |
+| `scheduledAt` | `string \| null` | No | — |
+| `sentDate` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `sender` | `object \| null` | No | — |
+| `replyTo` | `string \| null` | No | — |
+| `toField` | `string \| null` | No | — |
+| `htmlUrl` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `recipients` | `object \| null` | No | — |
+| `statistics` | `Record<string, any> \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="sender full type">
 
 ```text
 {
-  name?: string,
-  email?: string,
-  id?: number
-}
+  name?: string | null,
+  email?: string | null,
+  id?: number | string | null
+} | null
 ```
 </Accordion>
 
@@ -437,9 +1416,11 @@ await corsair.brevo.api.emailCampaigns.get({});
 
 ```text
 {
-  lists?: number[],
-  exclusionLists?: number[]
-}
+  lists?: number[] | null,
+  exclusionLists?: number[] | null,
+  segments?: number[] | null,
+  excludedSegments?: number[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -465,7 +1446,7 @@ await corsair.brevo.api.emailCampaigns.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `type` | `classic \| trigger` | No | — |
-| `status` | `suspended \| archive \| sent \| queued \| draft \| in_process` | No | — |
+| `status` | `suspended \| archive \| sent \| queued \| draft \| inProcess \| inReview \| cancelling \| cancelled \| in_process` | No | in_process is sent as inProcess, the name Brevo filters on. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `sort` | `asc \| desc` | No | — |
@@ -486,17 +1467,19 @@ await corsair.brevo.api.emailCampaigns.list({});
 {
   id: number,
   name: string,
-  subject?: string,
-  type?: string,
-  status?: string,
-  scheduledAt?: string,
-  sentDate?: string,
-  createdAt?: string,
-  modifiedAt?: string,
+  subject?: string | null,
+  type?: string | null,
+  status?: string | null,
+  scheduledAt?: string | null,
+  sentDate?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
   recipients?: {
-    lists?: number[],
-    exclusionLists?: number[]
-  }
+    lists?: number[] | null,
+    exclusionLists?: number[] | null,
+    segments?: number[] | null,
+    excludedSegments?: number[] | null
+  } | null
 }[]
 ```
 </Accordion>
@@ -597,6 +1580,9 @@ await corsair.brevo.api.emailCampaigns.update({});
 | `tag` | `string` | No | — |
 | `header` | `string` | No | — |
 | `footer` | `string` | No | — |
+| `previewText` | `string` | No | — |
+| `unsubscriptionPageId` | `string` | No | — |
+| `updateFormId` | `string` | No | — |
 | `utmCampaign` | `string` | No | — |
 | `params` | `Record<string, any>` | No | — |
 
@@ -616,6 +1602,10 @@ await corsair.brevo.api.emailCampaigns.update({});
 
 ```text
 {
+  listIds?: number[],
+  exclusionListIds?: number[],
+  segmentIds?: number[],
+  exclusionSegmentIds?: number[],
   lists?: number[],
   exclusionLists?: number[]
 }
@@ -630,6 +1620,958 @@ await corsair.brevo.api.emailCampaigns.update({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `boolean` | No | — |
+
+
+
+---
+
+## Email Templates
+
+### create
+
+`emailTemplates.create`
+
+Create an email template. It is inactive unless isActive is true
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.emailTemplates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateName` | `string` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `sender` | `object` | Yes | — |
+| `htmlContent` | `string` | No | The email as HTML. Pass this or htmlUrl. |
+| `htmlUrl` | `string` | No | — |
+| `replyTo` | `string` | No | — |
+| `toField` | `string` | No | Personalised To name, e.g. &#123;FNAME&#125; &#123;LNAME&#125;. |
+| `tag` | `string` | No | — |
+| `attachmentUrl` | `string` | No | — |
+| `isActive` | `boolean` | No | Campaigns and automations need an active template. |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  id?: number,
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`emailTemplates.delete`
+
+Delete an inactive email template [DESTRUCTIVE · IRREVERSIBLE]
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.brevo.api.emailTemplates.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`emailTemplates.get`
+
+Get an email template with its HTML
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.emailTemplates.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `subject` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `testSent` | `boolean \| null` | No | — |
+| `sender` | `object \| null` | No | — |
+| `replyTo` | `string \| null` | No | — |
+| `toField` | `string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `htmlContent` | `string \| null` | No | — |
+| `doiTemplate` | `boolean \| null` | No | true for a double opt-in template. Only on emailTemplates.get. |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`emailTemplates.list`
+
+List email templates, automation templates included
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.emailTemplates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateStatus` | `boolean` | No | true for active templates, false for inactive ones. |
+| `limit` | `number` | No | Items per page, 50 by default, 1000 at most. |
+| `offset` | `number` | No | — |
+| `sort` | `asc \| desc` | No | By creation date. Newest first (desc) by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id: number,
+  name: string,
+  subject?: string | null,
+  isActive?: boolean | null,
+  testSent?: boolean | null,
+  sender?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  replyTo?: string | null,
+  toField?: string | null,
+  tag?: string | null,
+  htmlContent?: string | null,
+  doiTemplate?: boolean | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`emailTemplates.update`
+
+Update or activate an email template
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.emailTemplates.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+| `templateName` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `sender` | `object` | No | — |
+| `htmlContent` | `string` | No | The email as HTML. Pass this or htmlUrl. |
+| `htmlUrl` | `string` | No | — |
+| `replyTo` | `string` | No | — |
+| `toField` | `string` | No | Personalised To name, e.g. &#123;FNAME&#125; &#123;LNAME&#125;. |
+| `tag` | `string` | No | — |
+| `attachmentUrl` | `string` | No | — |
+| `isActive` | `boolean` | No | Campaigns and automations need an active template. |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  id?: number,
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## Folders
+
+### create
+
+`folders.create`
+
+Create a folder for contact lists
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.folders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`folders.delete`
+
+Delete a folder and every contact list in it [DESTRUCTIVE · IRREVERSIBLE]
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.brevo.api.folders.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`folders.get`
+
+Get a contact list folder
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.folders.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `totalSubscribers` | `number \| null` | No | — |
+| `totalBlacklisted` | `number \| null` | No | — |
+| `uniqueSubscribers` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`folders.list`
+
+List the folders that hold contact lists
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.folders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 10 by default, 50 at most. |
+| `offset` | `number` | No | — |
+| `sort` | `asc \| desc` | No | By creation date. Newest first (desc) by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id: number,
+  name: string,
+  totalSubscribers?: number | null,
+  totalBlacklisted?: number | null,
+  uniqueSubscribers?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listLists
+
+`folders.listLists`
+
+List the contact lists in a folder
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.folders.listLists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number` | Yes | — |
+| `limit` | `number` | No | Items per page, 10 by default, 50 at most. |
+| `offset` | `number` | No | — |
+| `sort` | `asc \| desc` | No | By creation date. Newest first (desc) by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id: number,
+  name: string,
+  folderId?: number | null,
+  totalSubscribers?: number | null,
+  totalBlacklisted?: number | null,
+  uniqueSubscribers?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`folders.update`
+
+Rename a contact list folder
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.folders.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderId` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## Lists
+
+### addContacts
+
+`lists.addContacts`
+
+Add up to 150 existing contacts to a contact list. Brevo needs a few seconds before they show in it or can be removed
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.lists.addContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+| `emails` | `string[]` | No | — |
+| `ids` | `number[]` | No | Contact ids. |
+| `extIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object \| null` | No | — |
+| `success` | `(string \| number)[] \| null` | No | — |
+| `failure` | `(string \| number)[] \| null` | No | Already in (or not in) the list, or no such contact. |
+| `total` | `number \| null` | No | — |
+| `processId` | `number \| null` | No | With all: true. Follow it with processes.get. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  success?: (string | number)[] | null,
+  failure?: (string | number)[] | null,
+  total?: number | null,
+  processId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`lists.create`
+
+Create a contact list in a folder
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.lists.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `folderId` | `number` | Yes | From folders.list. Every list lives in a folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Delete a contact list. Its contacts stay in the account [DESTRUCTIVE · IRREVERSIBLE]
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.brevo.api.lists.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`lists.get`
+
+Get a contact list with its size and campaign statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.lists.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+| `startDate` | `string` | No | Campaign statistics from here. Needs endDate. |
+| `endDate` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `folderId` | `number \| null` | No | — |
+| `totalSubscribers` | `number \| null` | No | — |
+| `totalBlacklisted` | `number \| null` | No | — |
+| `uniqueSubscribers` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `dynamicList` | `boolean \| null` | No | — |
+| `campaignStats` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`lists.list`
+
+List contact lists with their folder and size
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 10 by default, 50 at most. |
+| `offset` | `number` | No | — |
+| `sort` | `asc \| desc` | No | By creation date. Newest first (desc) by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id: number,
+  name: string,
+  folderId?: number | null,
+  totalSubscribers?: number | null,
+  totalBlacklisted?: number | null,
+  uniqueSubscribers?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listContacts
+
+`lists.listContacts`
+
+List the contacts in a contact list
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.lists.listContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+| `modifiedSince` | `string` | No | — |
+| `limit` | `number` | No | Items per page, 50 by default, 500 at most. |
+| `offset` | `number` | No | — |
+| `sort` | `asc \| desc` | No | By creation date. Newest first (desc) by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: number,
+  email?: string | null,
+  emailBlacklisted?: boolean | null,
+  smsBlacklisted?: boolean | null,
+  whatsappBlacklisted?: boolean | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  listIds?: number[] | null,
+  listUnsubscribed?: number[] | null,
+  attributes?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeContacts
+
+`lists.removeContacts`
+
+Remove up to 150 contacts, or all of them, from a contact list
+
+**Risk:** `destructive`
+
+```ts
+await corsair.brevo.api.lists.removeContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+| `emails` | `string[]` | No | — |
+| `ids` | `number[]` | No | Contact ids. |
+| `extIds` | `string[]` | No | — |
+| `all` | `true` | No | Empty the whole list. Runs in the background. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object \| null` | No | — |
+| `success` | `(string \| number)[] \| null` | No | — |
+| `failure` | `(string \| number)[] \| null` | No | Already in (or not in) the list, or no such contact. |
+| `total` | `number \| null` | No | — |
+| `processId` | `number \| null` | No | With all: true. Follow it with processes.get. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  success?: (string | number)[] | null,
+  failure?: (string | number)[] | null,
+  total?: number | null,
+  processId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`lists.update`
+
+Rename a contact list or move it to another folder
+
+**Risk:** `write`
+
+```ts
+await corsair.brevo.api.lists.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | — |
+| `name` | `string` | No | — |
+| `folderId` | `number` | No | Move the list to this folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## Processes
+
+### get
+
+`processes.get`
+
+Get the status of a background process, such as a contact import
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.processes.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string \| null` | No | queued, in_process, completed, failed or cancelled. |
+| `name` | `string \| null` | No | — |
+| `export_url` | `string \| null` | No | — |
+
+
+
+---
+
+## Segments
+
+### list
+
+`segments.list`
+
+List contact segments with their ids
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 10 by default, 50 at most. |
+| `offset` | `number` | No | — |
+| `sort` | `asc \| desc` | No | By creation date. Newest first (desc) by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id: number,
+  segmentName?: string | null,
+  categoryName?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Senders
+
+### list
+
+`senders.list`
+
+List the senders that campaigns and templates can send from
+
+**Risk:** `read`
+
+```ts
+await corsair.brevo.api.senders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | No | — |
+| `domain` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `senders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="senders full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  email?: string | null,
+  active?: boolean | null,
+  ips?: Record<string, any>[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
