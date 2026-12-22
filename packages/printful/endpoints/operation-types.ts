@@ -962,7 +962,9 @@ export type PrintfulV1ApprovalSheet = {
 	/** URL to the original artwork submitted by the customer. */
 	original_artwork_url?: string | null;
 	/** Thread colors recommended for the design, grouped by placement-specific thread color option. */
-	thread_colors?: Array<{ [key: string]: Array<string> }> | null;
+	thread_colors?: Array<
+		{ [key: string]: Array<string> } | Array<Array<string>>
+	> | null;
 	/** Recommended rotation, in degrees, to apply to the design. */
 	recommended_design_rotation?: string | null;
 	/** Additional details for advanced embroidery placements. Null if not applicable. */
@@ -2208,7 +2210,9 @@ export type PrintfulV2ApprovalSheet = {
 	/** URL to the original artwork submitted by the customer. */
 	original_artwork_url?: string | null;
 	/** Thread colors recommended for the design, grouped by placement-specific thread color option. */
-	thread_colors?: Array<{ [key: string]: Array<string> }> | null;
+	thread_colors?: Array<
+		{ [key: string]: Array<string> } | Array<Array<string>>
+	> | null;
 	/** Recommended rotation, in degrees, to apply to the design. */
 	recommended_design_rotation?: string | null;
 	/** Additional details for advanced embroidery placements. Null if not applicable. */
@@ -2564,7 +2568,7 @@ export type PrintfulV2FileOptionPrices = {
 	/** Option description */
 	description?: string | null;
 	/** Additional price expressed in the region currency */
-	price?: { [key: string]: string } | null;
+	price?: { [key: string]: string } | Array<string> | null;
 };
 
 /** The list of the filters that were used in the request */
@@ -2719,7 +2723,7 @@ export type PrintfulV2LayerOptionPrices = {
 	/** Option description */
 	description?: string | null;
 	/** Additional price expressed in the region currency */
-	price?: { [key: string]: string } | null;
+	price?: { [key: string]: string } | Array<string> | null;
 };
 
 /** List of layer options */

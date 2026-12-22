@@ -1,4 +1,6 @@
 import { createCorsair } from 'corsair/core';
+import { printfulEndpointMeta } from './endpoints/catalog';
+import { printfulOperations } from './endpoints/manifest';
 import { printful } from './index';
 
 // Replies Printful sent on 2026-12-22, cut down to the parts its reference
@@ -173,6 +175,13 @@ it('reads a deleted product, shipping dates and one new order item', async () =>
 	).resolves.toEqual(item);
 });
 
+it('refuses a deleted product answer that is not empty', async () => {
+	answer({ code: 200, result: [123] });
+	await expect(api.products.delete({ id: '5' })).rejects.toThrow(
+		'did not match its documented schema',
+	);
+});
+
 it('sends the documented default region, which Printful requires', async () => {
 	const fetch = answer({ data: [] });
 	const region = () =>
@@ -201,4 +210,25 @@ it('says a write landed when its reply is unreadable', async () => {
 	await expect(api.legacyOrders.get({ id: '12' })).rejects.toThrow(
 		/^Printful legacyOrders\.get response did not match/,
 	);
+	// A quote saves nothing, so it can be asked for again.
+	await expect(
+		api.legacyShipping.calculateRates({
+			recipient: { country_code: 'US' },
+			items: [{ variant_id: '4011', quantity: 1 }],
+		}),
+	).rejects.toThrow(/^Printful legacyShipping\.calculateRates response/);
+});
+
+it('marks every read that is not a GET as safe to send again', () => {
+	const get = new Set(
+		printfulOperations.filter((o) => o.method === 'GET').map((o) => o.id),
+	);
+	const reads = Object.entries(printfulEndpointMeta)
+		.filter(([id, meta]) => meta.riskLevel === 'read' && !get.has(id))
+		.map(([id]) => id);
+	const marked = printfulOperations
+		.filter(({ readOnly }) => readOnly)
+		.map(({ id }) => id);
+	expect(marked.sort()).toEqual(reads.sort());
+	expect(marked).toHaveLength(5);
 });

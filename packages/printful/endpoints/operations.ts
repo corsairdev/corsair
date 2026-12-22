@@ -527,7 +527,7 @@ export function createPrintfulOperation<Id extends PrintfulOperationId>(
 			// The write already ran, so an error that reads as a failure would get it
 			// sent twice (a second order).
 			const landed =
-				operation.method === 'GET'
+				operation.method === 'GET' || operation.readOnly
 					? ''
 					: 'Printful accepted this call, so do not send it again: read the record to check it. ';
 			throw new Error(

@@ -369,7 +369,12 @@ function schemaFromOpenApi(
 		if (strict && typeof value.minItems === 'number') {
 			arraySchema = arraySchema.min(value.minItems);
 		}
-		if (strict && typeof value.maxItems === 'number') {
+		// A list the spec says is always empty is a shape, not a limit, so
+		// responses keep it too.
+		if (
+			typeof value.maxItems === 'number' &&
+			(strict || value.maxItems === 0)
+		) {
 			arraySchema = arraySchema.max(value.maxItems);
 		}
 		schema = arraySchema;
