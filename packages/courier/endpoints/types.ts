@@ -242,24 +242,13 @@ export const courierEndpointInputSchemas = {
 		job_id: z.string().min(1),
 		cursor: z.string().min(1).optional(),
 	}),
-	'workspacePreferences.topicsDigestDelete': z.strictObject({
-		section_id: z.string().min(1),
-		topic_id: z.string().min(1),
-	}),
+	'bulk.runJob': z.strictObject({ job_id: z.string().min(1) }),
 	'digests.listInstances': z.strictObject({
 		schedule_id: z.string().min(1),
 		cursor: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 	}),
 	'digests.release': z.strictObject({ schedule_id: z.string().min(1) }),
-	'workspacePreferences.topicsDigestRelease': z.strictObject({
-		section_id: z.string().min(1),
-		topic_id: z.string().min(1),
-		body: z.strictObject({
-			user_id: z.string().min(1),
-			tenant_id: z.string().min(1).optional(),
-		}),
-	}),
 	'journeys.archiveTemplate': z.strictObject({
 		templateId: z.string().min(1),
 		notificationId: z.string().min(1),
@@ -276,8 +265,10 @@ export const courierEndpointInputSchemas = {
 			notification: z.strictObject({
 				name: z.string().min(1),
 				tags: z.array(z.string().min(1)),
-				brand: z.strictObject({ id: z.string().min(1) }),
-				subscription: z.strictObject({ topic_id: z.string().min(1) }),
+				brand: z.strictObject({ id: z.string().min(1) }).nullable(),
+				subscription: z
+					.strictObject({ topic_id: z.string().min(1) })
+					.nullable(),
 				content: z.strictObject({
 					elements: z.array(z.json()),
 					version: z.enum(['2022-01-01']),
@@ -323,8 +314,10 @@ export const courierEndpointInputSchemas = {
 			notification: z.strictObject({
 				name: z.string().min(1),
 				tags: z.array(z.string().min(1)),
-				brand: z.strictObject({ id: z.string().min(1) }),
-				subscription: z.strictObject({ topic_id: z.string().min(1) }),
+				brand: z.strictObject({ id: z.string().min(1) }).nullable(),
+				subscription: z
+					.strictObject({ topic_id: z.string().min(1) })
+					.nullable(),
 				content: z.strictObject({
 					elements: z.array(z.json()),
 					version: z.enum(['2022-01-01']),
@@ -389,9 +382,31 @@ export const courierEndpointInputSchemas = {
 			state: z.enum(['DRAFT', 'PUBLISHED']).optional(),
 		}),
 	}),
+	'lists.addSubscribers': z.strictObject({
+		list_id: z.string().min(1),
+		body: z.strictObject({
+			recipients: z.array(
+				z.strictObject({
+					recipientId: z.string().min(1),
+					preferences: z.record(z.string(), z.json()).optional(),
+				}),
+			),
+		}),
+	}),
 	'lists.getSubscribers': z.strictObject({
 		list_id: z.string().min(1),
 		cursor: z.string().min(1).optional(),
+	}),
+	'lists.updateSubscribers': z.strictObject({
+		list_id: z.string().min(1),
+		body: z.strictObject({
+			recipients: z.array(
+				z.strictObject({
+					recipientId: z.string().min(1),
+					preferences: z.record(z.string(), z.json()).optional(),
+				}),
+			),
+		}),
 	}),
 	'lists.delete': z.strictObject({ list_id: z.string().min(1) }),
 	'lists.get': z.strictObject({ list_id: z.string().min(1) }),
@@ -431,6 +446,7 @@ export const courierEndpointInputSchemas = {
 		list_id: z.string().min(1),
 		user_id: z.string().min(1),
 	}),
+	'messages.archive': z.strictObject({ request_id: z.string().min(1) }),
 	'messages.cancel': z.strictObject({ message_id: z.string().min(1) }),
 	'messages.get': z.strictObject({ message_id: z.string().min(1) }),
 	'messages.resend': z.strictObject({ message_id: z.string().min(1) }),
@@ -460,49 +476,6 @@ export const courierEndpointInputSchemas = {
 			has_custom_routing: z.boolean().optional(),
 		}),
 	}),
-	'workspacePreferences.topicsArchive': z.strictObject({
-		section_id: z.string().min(1),
-		topic_id: z.string().min(1),
-	}),
-	'workspacePreferences.topicsRetrieve': z.strictObject({
-		section_id: z.string().min(1),
-		topic_id: z.string().min(1),
-	}),
-	'workspacePreferences.topicsReplace': z.strictObject({
-		section_id: z.string().min(1),
-		topic_id: z.string().min(1),
-		body: z.strictObject({
-			name: z.string().min(1),
-			description: z.string().min(1).optional(),
-			default_status: z.enum(['OPTED_OUT', 'OPTED_IN', 'REQUIRED']),
-			routing_options: z
-				.array(
-					z.enum([
-						'direct_message',
-						'email',
-						'push',
-						'sms',
-						'webhook',
-						'inbox',
-					]),
-				)
-				.optional(),
-			allowed_preferences: z
-				.array(z.enum(['snooze', 'channel_preferences']))
-				.optional(),
-			include_unsubscribe_header: z.boolean().optional(),
-			topic_data: z.record(z.string(), z.json()).optional(),
-			digest: z
-				.strictObject({
-					template_id: z.string().min(1),
-					schedules: z.array(z.record(z.string(), z.json())).optional(),
-					categories: z.array(z.record(z.string(), z.json())).optional(),
-					trigger_empty: z.boolean().optional(),
-					audience_id: z.string().min(1).optional(),
-				})
-				.optional(),
-		}),
-	}),
 	'workspacePreferences.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().min(1),
@@ -523,43 +496,6 @@ export const courierEndpointInputSchemas = {
 		}),
 	}),
 	'workspacePreferences.list': z.strictObject({}),
-	'workspacePreferences.topicsCreate': z.strictObject({
-		section_id: z.string().min(1),
-		body: z.strictObject({
-			name: z.string().min(1),
-			description: z.string().min(1).optional(),
-			default_status: z.enum(['OPTED_OUT', 'OPTED_IN', 'REQUIRED']),
-			routing_options: z
-				.array(
-					z.enum([
-						'direct_message',
-						'email',
-						'push',
-						'sms',
-						'webhook',
-						'inbox',
-					]),
-				)
-				.optional(),
-			allowed_preferences: z
-				.array(z.enum(['snooze', 'channel_preferences']))
-				.optional(),
-			include_unsubscribe_header: z.boolean().optional(),
-			topic_data: z.record(z.string(), z.json()).optional(),
-			digest: z
-				.strictObject({
-					template_id: z.string().min(1),
-					schedules: z.array(z.record(z.string(), z.json())),
-					categories: z.array(z.record(z.string(), z.json())).optional(),
-					trigger_empty: z.boolean().optional(),
-					audience_id: z.string().min(1).optional(),
-				})
-				.optional(),
-		}),
-	}),
-	'workspacePreferences.topicsList': z.strictObject({
-		section_id: z.string().min(1),
-	}),
 	'workspacePreferences.listLogs': z.strictObject({
 		user_id: z.string().min(1).optional(),
 		tenant_id: z.string().min(1).optional(),
@@ -596,25 +532,6 @@ export const courierEndpointInputSchemas = {
 		}),
 	}),
 	'previews.listDeviceSets': z.strictObject({}),
-	'notifications.previewsRunsCreate': z.strictObject({
-		id: z.string().min(1),
-		body: z.strictObject({
-			device_set_id: z.string().min(1).optional(),
-			device_ids: z.array(z.string().min(1)).optional(),
-			template_version: z.string().min(1).optional(),
-			locale: z.string().min(1).optional(),
-			data: z.record(z.string(), z.json()).optional(),
-		}),
-	}),
-	'notifications.previewsRunsList': z.strictObject({
-		id: z.string().min(1),
-		cursor: z.string().min(1).optional(),
-		limit: z.number().int().optional(),
-	}),
-	'notifications.previewsRunsRetrieve': z.strictObject({
-		id: z.string().min(1),
-		previewRunId: z.string().min(1),
-	}),
 	'previews.listDevices': z.strictObject({}),
 	'routingStrategies.archive': z.strictObject({ id: z.string().min(1) }),
 	'routingStrategies.retrieve': z.strictObject({ id: z.string().min(1) }),
@@ -654,9 +571,6 @@ export const courierEndpointInputSchemas = {
 		cursor: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
 	}),
-	'send.send': z.strictObject({
-		body: z.strictObject({ message: z.record(z.string(), z.json()) }),
-	}),
 	'notifications.archive': z.strictObject({ id: z.string().min(1) }),
 	'notifications.retrieve': z.strictObject({
 		id: z.string().min(1),
@@ -666,12 +580,14 @@ export const courierEndpointInputSchemas = {
 		id: z.string().min(1),
 		body: z.strictObject({
 			notification: z.strictObject({
-				alias: z.string().min(1).optional(),
+				alias: z.string().nullish(),
 				name: z.string().min(1),
 				tags: z.array(z.string().min(1)),
-				brand: z.strictObject({ id: z.string().min(1) }),
-				subscription: z.strictObject({ topic_id: z.string().min(1) }),
-				routing: z.strictObject({ strategy_id: z.string().min(1) }),
+				brand: z.strictObject({ id: z.string().min(1) }).nullable(),
+				subscription: z
+					.strictObject({ topic_id: z.string().min(1) })
+					.nullable(),
+				routing: z.strictObject({ strategy_id: z.string().min(1) }).nullable(),
 				content: z.strictObject({
 					version: z.string().min(1),
 					elements: z.array(z.json()),
@@ -712,12 +628,14 @@ export const courierEndpointInputSchemas = {
 	'notifications.create': z.strictObject({
 		body: z.strictObject({
 			notification: z.strictObject({
-				alias: z.string().min(1).optional(),
+				alias: z.string().nullish(),
 				name: z.string().min(1),
 				tags: z.array(z.string().min(1)),
-				brand: z.strictObject({ id: z.string().min(1) }),
-				subscription: z.strictObject({ topic_id: z.string().min(1) }),
-				routing: z.strictObject({ strategy_id: z.string().min(1) }),
+				brand: z.strictObject({ id: z.string().min(1) }).nullable(),
+				subscription: z
+					.strictObject({ topic_id: z.string().min(1) })
+					.nullable(),
+				routing: z.strictObject({ strategy_id: z.string().min(1) }).nullable(),
 				content: z.strictObject({
 					version: z.string().min(1),
 					elements: z.array(z.json()),
@@ -788,36 +706,6 @@ export const courierEndpointInputSchemas = {
 			state: z.enum(['DRAFT', 'PUBLISHED']).optional(),
 		}),
 	}),
-	'users.tenantsAdd': z.strictObject({
-		user_id: z.string().min(1),
-		tenant_id: z.string().min(1),
-		body: z.strictObject({
-			profile: z.record(z.string(), z.json()).optional(),
-		}),
-	}),
-	'users.tenantsRemove': z.strictObject({
-		user_id: z.string().min(1),
-		tenant_id: z.string().min(1),
-	}),
-	'users.tenantsAddMultiple': z.strictObject({
-		user_id: z.string().min(1),
-		body: z.strictObject({
-			tenants: z.array(
-				z.strictObject({
-					user_id: z.string().min(1).optional(),
-					type: z.enum(['user']).optional(),
-					tenant_id: z.string().min(1),
-					profile: z.record(z.string(), z.json()).optional(),
-				}),
-			),
-		}),
-	}),
-	'users.tenantsList': z.strictObject({
-		user_id: z.string().min(1),
-		limit: z.number().int().optional(),
-		cursor: z.string().min(1).optional(),
-	}),
-	'users.tenantsRemoveAll': z.strictObject({ user_id: z.string().min(1) }),
 	'tenants.replaceTemplate': z.strictObject({
 		tenant_id: z.string().min(1),
 		template_id: z.string().min(1),
@@ -844,19 +732,10 @@ export const courierEndpointInputSchemas = {
 		tenant_id: z.string().min(1),
 		template_id: z.string().min(1),
 	}),
-	'tenants.getTemplateByTenant': z.strictObject({
-		tenant_id: z.string().min(1),
-		template_id: z.string().min(1),
-	}),
 	'tenants.getTemplateVersion': z.strictObject({
 		tenant_id: z.string().min(1),
 		template_id: z.string().min(1),
 		version: z.string().min(1),
-	}),
-	'tenants.getTemplateListByTenant': z.strictObject({
-		tenant_id: z.string().min(1),
-		limit: z.number().int().optional(),
-		cursor: z.string().min(1).optional(),
 	}),
 	'tenants.publishTemplate': z.strictObject({
 		tenant_id: z.string().min(1),
@@ -904,11 +783,6 @@ export const courierEndpointInputSchemas = {
 		tenant_id: z.string().min(1),
 		topic_id: z.string().min(1),
 	}),
-	'tenants.getUsersByTenant': z.strictObject({
-		tenant_id: z.string().min(1),
-		limit: z.number().int().optional(),
-		cursor: z.string().min(1).optional(),
-	}),
 	'tenants.list': z.strictObject({
 		parent_tenant_id: z.string().min(1).optional(),
 		limit: z.number().int().optional(),
@@ -921,72 +795,6 @@ export const courierEndpointInputSchemas = {
 			properties: z.record(z.string(), z.json()),
 			type: z.enum(['track']),
 			userId: z.string().min(1).optional(),
-		}),
-	}),
-	'users.preferencesDelete': z.strictObject({
-		user_id: z.string().min(1),
-		topic_id: z.string().min(1),
-		tenant_id: z.string().min(1).optional(),
-	}),
-	'users.preferencesGet': z.strictObject({
-		user_id: z.string().min(1),
-		topic_id: z.string().min(1),
-		tenant_id: z.string().min(1).optional(),
-	}),
-	'users.preferencesUpdate': z.strictObject({
-		user_id: z.string().min(1),
-		topic_id: z.string().min(1),
-		tenant_id: z.string().min(1).optional(),
-		body: z.strictObject({
-			topic: z.strictObject({
-				digest_schedule_id: z.string().min(1).optional(),
-				status: z.enum(['OPTED_IN', 'OPTED_OUT', 'REQUIRED']),
-				custom_routing: z
-					.array(
-						z.enum([
-							'direct_message',
-							'email',
-							'push',
-							'sms',
-							'webhook',
-							'inbox',
-						]),
-					)
-					.optional(),
-				has_custom_routing: z.boolean().optional(),
-			}),
-		}),
-	}),
-	'users.preferencesList': z.strictObject({
-		user_id: z.string().min(1),
-		tenant_id: z.string().min(1).optional(),
-	}),
-	'users.preferencesBulkReplace': z.strictObject({
-		user_id: z.string().min(1),
-		tenant_id: z.string().min(1).optional(),
-		body: z.strictObject({
-			topics: z.array(
-				z.strictObject({
-					topic_id: z.string().min(1),
-					status: z.enum(['OPTED_IN', 'OPTED_OUT']),
-					has_custom_routing: z.boolean().optional(),
-					custom_routing: z.array(z.json()).optional(),
-				}),
-			),
-		}),
-	}),
-	'users.preferencesBulkUpdate': z.strictObject({
-		user_id: z.string().min(1),
-		tenant_id: z.string().min(1).optional(),
-		body: z.strictObject({
-			topics: z.array(
-				z.strictObject({
-					topic_id: z.string().min(1),
-					status: z.enum(['OPTED_IN', 'OPTED_OUT']),
-					has_custom_routing: z.boolean().optional(),
-					custom_routing: z.array(z.json()).optional(),
-				}),
-			),
 		}),
 	}),
 	'profiles.create': z.strictObject({
@@ -1026,6 +834,230 @@ export const courierEndpointInputSchemas = {
 				z.strictObject({
 					listId: z.string().min(1),
 					preferences: z.record(z.string(), z.json()).optional(),
+				}),
+			),
+		}),
+	}),
+	'workspacePreferences.deleteTopicDigest': z.strictObject({
+		section_id: z.string().min(1),
+		topic_id: z.string().min(1),
+	}),
+	'workspacePreferences.releaseTopicDigest': z.strictObject({
+		section_id: z.string().min(1),
+		topic_id: z.string().min(1),
+		body: z.strictObject({
+			user_id: z.string().min(1),
+			tenant_id: z.string().min(1).optional(),
+		}),
+	}),
+	'workspacePreferences.archiveTopic': z.strictObject({
+		section_id: z.string().min(1),
+		topic_id: z.string().min(1),
+	}),
+	'workspacePreferences.getTopic': z.strictObject({
+		section_id: z.string().min(1),
+		topic_id: z.string().min(1),
+	}),
+	'workspacePreferences.replaceTopic': z.strictObject({
+		section_id: z.string().min(1),
+		topic_id: z.string().min(1),
+		body: z.strictObject({
+			name: z.string().min(1),
+			description: z.string().min(1).optional(),
+			default_status: z.enum(['OPTED_OUT', 'OPTED_IN', 'REQUIRED']),
+			routing_options: z
+				.array(
+					z.enum([
+						'direct_message',
+						'email',
+						'push',
+						'sms',
+						'webhook',
+						'inbox',
+					]),
+				)
+				.optional(),
+			allowed_preferences: z
+				.array(z.enum(['snooze', 'channel_preferences']))
+				.optional(),
+			include_unsubscribe_header: z.boolean().optional(),
+			topic_data: z.record(z.string(), z.json()).optional(),
+			digest: z
+				.strictObject({
+					template_id: z.string().min(1),
+					schedules: z.array(z.record(z.string(), z.json())).optional(),
+					categories: z.array(z.record(z.string(), z.json())).optional(),
+					trigger_empty: z.boolean().optional(),
+					audience_id: z.string().min(1).optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'workspacePreferences.createTopic': z.strictObject({
+		section_id: z.string().min(1),
+		body: z.strictObject({
+			name: z.string().min(1),
+			description: z.string().min(1).optional(),
+			default_status: z.enum(['OPTED_OUT', 'OPTED_IN', 'REQUIRED']),
+			routing_options: z
+				.array(
+					z.enum([
+						'direct_message',
+						'email',
+						'push',
+						'sms',
+						'webhook',
+						'inbox',
+					]),
+				)
+				.optional(),
+			allowed_preferences: z
+				.array(z.enum(['snooze', 'channel_preferences']))
+				.optional(),
+			include_unsubscribe_header: z.boolean().optional(),
+			topic_data: z.record(z.string(), z.json()).optional(),
+			digest: z
+				.strictObject({
+					template_id: z.string().min(1),
+					schedules: z.array(z.record(z.string(), z.json())),
+					categories: z.array(z.record(z.string(), z.json())).optional(),
+					trigger_empty: z.boolean().optional(),
+					audience_id: z.string().min(1).optional(),
+				})
+				.optional(),
+		}),
+	}),
+	'workspacePreferences.listTopics': z.strictObject({
+		section_id: z.string().min(1),
+	}),
+	'notifications.createPreview': z.strictObject({
+		id: z.string().min(1),
+		body: z.strictObject({
+			device_set_id: z.string().min(1).optional(),
+			device_ids: z.array(z.string().min(1)).optional(),
+			template_version: z.string().min(1).optional(),
+			locale: z.string().min(1).optional(),
+			data: z.record(z.string(), z.json()).optional(),
+		}),
+	}),
+	'notifications.listPreviews': z.strictObject({
+		id: z.string().min(1),
+		cursor: z.string().min(1).optional(),
+		limit: z.number().int().optional(),
+	}),
+	'notifications.getPreview': z.strictObject({
+		id: z.string().min(1),
+		previewRunId: z.string().min(1),
+	}),
+	'messages.send': z.strictObject({
+		body: z.strictObject({ message: z.record(z.string(), z.json()) }),
+	}),
+	'users.addTenant': z.strictObject({
+		user_id: z.string().min(1),
+		tenant_id: z.string().min(1),
+		body: z.strictObject({
+			profile: z.record(z.string(), z.json()).optional(),
+		}),
+	}),
+	'users.removeTenant': z.strictObject({
+		user_id: z.string().min(1),
+		tenant_id: z.string().min(1),
+	}),
+	'users.addTenants': z.strictObject({
+		user_id: z.string().min(1),
+		body: z.strictObject({
+			tenants: z.array(
+				z.strictObject({
+					user_id: z.string().min(1).optional(),
+					type: z.enum(['user']).optional(),
+					tenant_id: z.string().min(1),
+					profile: z.record(z.string(), z.json()).optional(),
+				}),
+			),
+		}),
+	}),
+	'users.listTenants': z.strictObject({
+		user_id: z.string().min(1),
+		limit: z.number().int().optional(),
+		cursor: z.string().min(1).optional(),
+	}),
+	'users.removeAllTenants': z.strictObject({ user_id: z.string().min(1) }),
+	'tenants.getTemplate': z.strictObject({
+		tenant_id: z.string().min(1),
+		template_id: z.string().min(1),
+	}),
+	'tenants.listTemplates': z.strictObject({
+		tenant_id: z.string().min(1),
+		limit: z.number().int().optional(),
+		cursor: z.string().min(1).optional(),
+	}),
+	'tenants.listUsers': z.strictObject({
+		tenant_id: z.string().min(1),
+		limit: z.number().int().optional(),
+		cursor: z.string().min(1).optional(),
+	}),
+	'users.deletePreference': z.strictObject({
+		user_id: z.string().min(1),
+		topic_id: z.string().min(1),
+		tenant_id: z.string().min(1).optional(),
+	}),
+	'users.getPreference': z.strictObject({
+		user_id: z.string().min(1),
+		topic_id: z.string().min(1),
+		tenant_id: z.string().min(1).optional(),
+	}),
+	'users.updatePreference': z.strictObject({
+		user_id: z.string().min(1),
+		topic_id: z.string().min(1),
+		tenant_id: z.string().min(1).optional(),
+		body: z.strictObject({
+			topic: z.strictObject({
+				digest_schedule_id: z.string().min(1).optional(),
+				status: z.enum(['OPTED_IN', 'OPTED_OUT', 'REQUIRED']),
+				custom_routing: z
+					.array(
+						z.enum([
+							'direct_message',
+							'email',
+							'push',
+							'sms',
+							'webhook',
+							'inbox',
+						]),
+					)
+					.optional(),
+				has_custom_routing: z.boolean().optional(),
+			}),
+		}),
+	}),
+	'users.listPreferences': z.strictObject({
+		user_id: z.string().min(1),
+		tenant_id: z.string().min(1).optional(),
+	}),
+	'users.replacePreferences': z.strictObject({
+		user_id: z.string().min(1),
+		tenant_id: z.string().min(1).optional(),
+		body: z.strictObject({
+			topics: z.array(
+				z.strictObject({
+					topic_id: z.string().min(1),
+					status: z.enum(['OPTED_IN', 'OPTED_OUT']),
+					has_custom_routing: z.boolean().optional(),
+					custom_routing: z.array(z.json()).optional(),
+				}),
+			),
+		}),
+	}),
+	'users.updatePreferences': z.strictObject({
+		user_id: z.string().min(1),
+		tenant_id: z.string().min(1).optional(),
+		body: z.strictObject({
+			topics: z.array(
+				z.strictObject({
+					topic_id: z.string().min(1),
+					status: z.enum(['OPTED_IN', 'OPTED_OUT']),
+					has_custom_routing: z.boolean().optional(),
+					custom_routing: z.array(z.json()).optional(),
 				}),
 			),
 		}),
@@ -1393,7 +1425,7 @@ export const courierEndpointOutputSchemas = {
 			more: z.boolean().nullish(),
 		}),
 	}),
-	'workspacePreferences.topicsDigestDelete': z.null(),
+	'bulk.runJob': z.union([z.null(), z.looseObject({})]),
 	'digests.listInstances': z.looseObject({
 		type: z.string(),
 		items: z.array(
@@ -1408,7 +1440,6 @@ export const courierEndpointOutputSchemas = {
 		next_url: z.string().nullish(),
 	}),
 	'digests.release': z.null(),
-	'workspacePreferences.topicsDigestRelease': z.null(),
 	'journeys.archiveTemplate': z.null(),
 	'journeys.getTemplate': z.looseObject({
 		name: z.string(),
@@ -1575,6 +1606,7 @@ export const courierEndpointOutputSchemas = {
 		elements: z.array(z.looseObject({ id: z.string().nullish() })),
 		state: z.string(),
 	}),
+	'lists.addSubscribers': z.union([z.null(), z.looseObject({})]),
 	'lists.getSubscribers': z.looseObject({
 		paging: z.looseObject({
 			cursor: z.string().nullish(),
@@ -1582,6 +1614,7 @@ export const courierEndpointOutputSchemas = {
 		}),
 		items: z.array(z.looseObject({})),
 	}),
+	'lists.updateSubscribers': z.union([z.null(), z.looseObject({})]),
 	'lists.delete': z.null(),
 	'lists.get': z.looseObject({
 		id: z.string(),
@@ -1602,6 +1635,7 @@ export const courierEndpointOutputSchemas = {
 	'lists.restore': z.null(),
 	'lists.subscribe': z.null(),
 	'lists.unsubscribe': z.null(),
+	'messages.archive': z.union([z.null(), z.looseObject({})]),
 	'messages.cancel': z.looseObject({
 		id: z.string(),
 		status: z.string(),
@@ -1661,57 +1695,6 @@ export const courierEndpointOutputSchemas = {
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
 	}),
-	'workspacePreferences.topicsArchive': z.null(),
-	'workspacePreferences.topicsRetrieve': z.looseObject({
-		id: z.string(),
-		name: z.string(),
-		description: z.string().nullish(),
-		default_status: z.string(),
-		routing_options: z.array(z.string()),
-		allowed_preferences: z.array(z.string()),
-		include_unsubscribe_header: z.boolean(),
-		topic_data: z.record(z.string(), z.json()),
-		digest: z
-			.looseObject({
-				template_id: z.string().nullish(),
-				schedules: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.record(z.string(), z.json())).nullish(),
-				trigger_empty: z.boolean().nullish(),
-				audience_id: z.string().nullish(),
-				created: z.string().nullish(),
-				updated: z.string().nullish(),
-			})
-			.nullish(),
-		created: z.string(),
-		creator: z.string().nullish(),
-		updated: z.string(),
-		updater: z.string().nullish(),
-	}),
-	'workspacePreferences.topicsReplace': z.looseObject({
-		id: z.string(),
-		name: z.string(),
-		description: z.string().nullish(),
-		default_status: z.string(),
-		routing_options: z.array(z.string()),
-		allowed_preferences: z.array(z.string()),
-		include_unsubscribe_header: z.boolean(),
-		topic_data: z.record(z.string(), z.json()),
-		digest: z
-			.looseObject({
-				template_id: z.string().nullish(),
-				schedules: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.record(z.string(), z.json())).nullish(),
-				trigger_empty: z.boolean().nullish(),
-				audience_id: z.string().nullish(),
-				created: z.string().nullish(),
-				updated: z.string().nullish(),
-			})
-			.nullish(),
-		created: z.string(),
-		creator: z.string().nullish(),
-		updated: z.string(),
-		updater: z.string().nullish(),
-	}),
 	'workspacePreferences.create': z.looseObject({
 		id: z.string(),
 		name: z.string(),
@@ -1727,36 +1710,6 @@ export const courierEndpointOutputSchemas = {
 		),
 	}),
 	'workspacePreferences.list': z.looseObject({
-		results: z.array(
-			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
-		),
-	}),
-	'workspacePreferences.topicsCreate': z.looseObject({
-		id: z.string(),
-		name: z.string(),
-		description: z.string().nullish(),
-		default_status: z.string(),
-		routing_options: z.array(z.string()),
-		allowed_preferences: z.array(z.string()),
-		include_unsubscribe_header: z.boolean(),
-		topic_data: z.record(z.string(), z.json()),
-		digest: z
-			.looseObject({
-				template_id: z.string().nullish(),
-				schedules: z.array(z.record(z.string(), z.json())).nullish(),
-				categories: z.array(z.record(z.string(), z.json())).nullish(),
-				trigger_empty: z.boolean().nullish(),
-				audience_id: z.string().nullish(),
-				created: z.string().nullish(),
-				updated: z.string().nullish(),
-			})
-			.nullish(),
-		created: z.string(),
-		creator: z.string().nullish(),
-		updated: z.string(),
-		updater: z.string().nullish(),
-	}),
-	'workspacePreferences.topicsList': z.looseObject({
 		results: z.array(
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
@@ -1817,38 +1770,6 @@ export const courierEndpointOutputSchemas = {
 				created_at: z.string().nullish(),
 			}),
 		),
-	}),
-	'notifications.previewsRunsCreate': z.looseObject({
-		id: z.string(),
-		template_id: z.string(),
-		template_version: z.string().nullish(),
-		status: z.string(),
-		device_ids: z.array(z.string()),
-		failure_reason: z.string().nullish(),
-		created_at: z.string(),
-	}),
-	'notifications.previewsRunsList': z.looseObject({
-		paging: z.looseObject({
-			cursor: z.string().nullish(),
-			more: z.boolean().nullish(),
-		}),
-		results: z.array(
-			z.looseObject({
-				id: z.string().nullish(),
-				status: z.string().nullish(),
-				created_at: z.string().nullish(),
-			}),
-		),
-	}),
-	'notifications.previewsRunsRetrieve': z.looseObject({
-		id: z.string(),
-		template_id: z.string(),
-		template_version: z.string().nullish(),
-		status: z.string(),
-		device_ids: z.array(z.string()),
-		failure_reason: z.string().nullish(),
-		created_at: z.string(),
-		results: z.array(z.looseObject({ status: z.string().nullish() })),
 	}),
 	'previews.listDevices': z.looseObject({
 		results: z.array(
@@ -1922,7 +1843,6 @@ export const courierEndpointOutputSchemas = {
 			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
 		),
 	}),
-	'send.send': z.looseObject({ requestId: z.string() }),
 	'notifications.archive': z.null(),
 	'notifications.retrieve': z.looseObject({
 		alias: z.json().nullish(),
@@ -1943,7 +1863,7 @@ export const courierEndpointOutputSchemas = {
 		}),
 		email: z
 			.looseObject({
-				from: z.string().nullish(),
+				from: z.union([z.string(), z.number()]).nullish(),
 				reply_to: z.string().nullish(),
 				cc: z.array(z.string()).nullish(),
 				bcc: z.array(z.string()).nullish(),
@@ -1969,7 +1889,7 @@ export const courierEndpointOutputSchemas = {
 		}),
 		email: z
 			.looseObject({
-				from: z.string().nullish(),
+				from: z.union([z.string(), z.number()]).nullish(),
 				reply_to: z.string().nullish(),
 				cc: z.array(z.string()).nullish(),
 				bcc: z.array(z.string()).nullish(),
@@ -2014,7 +1934,7 @@ export const courierEndpointOutputSchemas = {
 		}),
 		email: z
 			.looseObject({
-				from: z.string().nullish(),
+				from: z.union([z.string(), z.number()]).nullish(),
 				reply_to: z.string().nullish(),
 				cc: z.array(z.string()).nullish(),
 				bcc: z.array(z.string()).nullish(),
@@ -2055,35 +1975,12 @@ export const courierEndpointOutputSchemas = {
 		elements: z.array(z.looseObject({ id: z.string().nullish() })),
 		state: z.string(),
 	}),
-	'users.tenantsAdd': z.null(),
-	'users.tenantsRemove': z.null(),
-	'users.tenantsAddMultiple': z.null(),
-	'users.tenantsList': z.looseObject({
-		items: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
-		has_more: z.boolean(),
-		url: z.string(),
-		next_url: z.string().nullish(),
-		cursor: z.string().nullish(),
-		type: z.string(),
-	}),
-	'users.tenantsRemoveAll': z.null(),
 	'tenants.replaceTemplate': z.looseObject({
 		id: z.string(),
 		version: z.string(),
 		published_at: z.string().nullish(),
 	}),
 	'tenants.deleteTemplate': z.null(),
-	'tenants.getTemplateByTenant': z.looseObject({
-		id: z.string(),
-		created_at: z.string(),
-		updated_at: z.string(),
-		published_at: z.string().nullable(),
-		version: z.string(),
-		data: z.looseObject({
-			routing: z.looseObject({}).nullish(),
-			content: z.looseObject({}).nullish(),
-		}),
-	}),
 	'tenants.getTemplateVersion': z.looseObject({
 		id: z.string(),
 		created_at: z.string(),
@@ -2094,21 +1991,6 @@ export const courierEndpointOutputSchemas = {
 			routing: z.looseObject({}).nullish(),
 			content: z.looseObject({}).nullish(),
 		}),
-	}),
-	'tenants.getTemplateListByTenant': z.looseObject({
-		items: z
-			.array(
-				z.looseObject({
-					id: z.string().nullish(),
-					created_at: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		has_more: z.boolean(),
-		url: z.string(),
-		next_url: z.string().nullish(),
-		cursor: z.string().nullish(),
-		type: z.string(),
 	}),
 	'tenants.publishTemplate': z.looseObject({
 		id: z.string(),
@@ -2140,14 +2022,6 @@ export const courierEndpointOutputSchemas = {
 	}),
 	'tenants.createOrReplaceDefaultPreferencesForTopic': z.null(),
 	'tenants.removeDefaultPreferencesForTopic': z.null(),
-	'tenants.getUsersByTenant': z.looseObject({
-		items: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
-		has_more: z.boolean(),
-		url: z.string(),
-		next_url: z.string().nullish(),
-		cursor: z.string().nullish(),
-		type: z.string(),
-	}),
 	'tenants.list': z.looseObject({
 		cursor: z.string().nullish(),
 		has_more: z.boolean(),
@@ -2159,36 +2033,6 @@ export const courierEndpointOutputSchemas = {
 		type: z.string(),
 	}),
 	'inbound.track': z.looseObject({ messageId: z.string() }),
-	'users.preferencesDelete': z.null(),
-	'users.preferencesGet': z.looseObject({
-		topic: z.looseObject({
-			custom_routing: z.array(z.string()).nullish(),
-			default_status: z.string().nullish(),
-			has_custom_routing: z.boolean().nullish(),
-			section_id: z.string().nullish(),
-			section_name: z.string().nullish(),
-			status: z.string().nullish(),
-			topic_id: z.string().nullish(),
-			topic_name: z.string().nullish(),
-			digest_schedule_id: z.string().nullish(),
-		}),
-	}),
-	'users.preferencesUpdate': z.looseObject({ message: z.string() }),
-	'users.preferencesList': z.looseObject({
-		paging: z.looseObject({
-			cursor: z.string().nullish(),
-			more: z.boolean().nullish(),
-		}),
-		items: z.array(z.looseObject({ status: z.string().nullish() })),
-	}),
-	'users.preferencesBulkReplace': z.looseObject({
-		items: z.array(z.looseObject({ status: z.string().nullish() })),
-		deleted: z.array(z.string()),
-	}),
-	'users.preferencesBulkUpdate': z.looseObject({
-		items: z.array(z.looseObject({ status: z.string().nullish() })),
-		errors: z.array(z.looseObject({})),
-	}),
 	'profiles.create': z.looseObject({ status: z.string() }),
 	'profiles.delete': z.null(),
 	'profiles.get': z.looseObject({
@@ -2213,4 +2057,196 @@ export const courierEndpointOutputSchemas = {
 		),
 	}),
 	'profiles.subscribeToList': z.looseObject({ status: z.string() }),
+	'workspacePreferences.deleteTopicDigest': z.null(),
+	'workspacePreferences.releaseTopicDigest': z.null(),
+	'workspacePreferences.archiveTopic': z.null(),
+	'workspacePreferences.getTopic': z.looseObject({
+		id: z.string(),
+		name: z.string(),
+		description: z.string().nullish(),
+		default_status: z.string(),
+		routing_options: z.array(z.string()),
+		allowed_preferences: z.array(z.string()),
+		include_unsubscribe_header: z.boolean(),
+		topic_data: z.record(z.string(), z.json()),
+		digest: z
+			.looseObject({
+				template_id: z.string().nullish(),
+				schedules: z.array(z.record(z.string(), z.json())).nullish(),
+				categories: z.array(z.record(z.string(), z.json())).nullish(),
+				trigger_empty: z.boolean().nullish(),
+				audience_id: z.string().nullish(),
+				created: z.string().nullish(),
+				updated: z.string().nullish(),
+			})
+			.nullish(),
+		created: z.string(),
+		creator: z.string().nullish(),
+		updated: z.string(),
+		updater: z.string().nullish(),
+	}),
+	'workspacePreferences.replaceTopic': z.looseObject({
+		id: z.string(),
+		name: z.string(),
+		description: z.string().nullish(),
+		default_status: z.string(),
+		routing_options: z.array(z.string()),
+		allowed_preferences: z.array(z.string()),
+		include_unsubscribe_header: z.boolean(),
+		topic_data: z.record(z.string(), z.json()),
+		digest: z
+			.looseObject({
+				template_id: z.string().nullish(),
+				schedules: z.array(z.record(z.string(), z.json())).nullish(),
+				categories: z.array(z.record(z.string(), z.json())).nullish(),
+				trigger_empty: z.boolean().nullish(),
+				audience_id: z.string().nullish(),
+				created: z.string().nullish(),
+				updated: z.string().nullish(),
+			})
+			.nullish(),
+		created: z.string(),
+		creator: z.string().nullish(),
+		updated: z.string(),
+		updater: z.string().nullish(),
+	}),
+	'workspacePreferences.createTopic': z.looseObject({
+		id: z.string(),
+		name: z.string(),
+		description: z.string().nullish(),
+		default_status: z.string(),
+		routing_options: z.array(z.string()),
+		allowed_preferences: z.array(z.string()),
+		include_unsubscribe_header: z.boolean(),
+		topic_data: z.record(z.string(), z.json()),
+		digest: z
+			.looseObject({
+				template_id: z.string().nullish(),
+				schedules: z.array(z.record(z.string(), z.json())).nullish(),
+				categories: z.array(z.record(z.string(), z.json())).nullish(),
+				trigger_empty: z.boolean().nullish(),
+				audience_id: z.string().nullish(),
+				created: z.string().nullish(),
+				updated: z.string().nullish(),
+			})
+			.nullish(),
+		created: z.string(),
+		creator: z.string().nullish(),
+		updated: z.string(),
+		updater: z.string().nullish(),
+	}),
+	'workspacePreferences.listTopics': z.looseObject({
+		results: z.array(
+			z.looseObject({ id: z.string().nullish(), name: z.string().nullish() }),
+		),
+	}),
+	'notifications.createPreview': z.looseObject({
+		id: z.string(),
+		template_id: z.string(),
+		template_version: z.string().nullish(),
+		status: z.string(),
+		device_ids: z.array(z.string()),
+		failure_reason: z.string().nullish(),
+		created_at: z.string(),
+	}),
+	'notifications.listPreviews': z.looseObject({
+		paging: z.looseObject({
+			cursor: z.string().nullish(),
+			more: z.boolean().nullish(),
+		}),
+		results: z.array(
+			z.looseObject({
+				id: z.string().nullish(),
+				status: z.string().nullish(),
+				created_at: z.string().nullish(),
+			}),
+		),
+	}),
+	'notifications.getPreview': z.looseObject({
+		id: z.string(),
+		template_id: z.string(),
+		template_version: z.string().nullish(),
+		status: z.string(),
+		device_ids: z.array(z.string()),
+		failure_reason: z.string().nullish(),
+		created_at: z.string(),
+		results: z.array(z.looseObject({ status: z.string().nullish() })),
+	}),
+	'messages.send': z.looseObject({ requestId: z.string() }),
+	'users.addTenant': z.null(),
+	'users.removeTenant': z.null(),
+	'users.addTenants': z.null(),
+	'users.listTenants': z.looseObject({
+		items: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
+		has_more: z.boolean(),
+		url: z.string(),
+		next_url: z.string().nullish(),
+		cursor: z.string().nullish(),
+		type: z.string(),
+	}),
+	'users.removeAllTenants': z.null(),
+	'tenants.getTemplate': z.looseObject({
+		id: z.string(),
+		created_at: z.string(),
+		updated_at: z.string(),
+		published_at: z.string().nullable(),
+		version: z.string(),
+		data: z.looseObject({
+			routing: z.looseObject({}).nullish(),
+			content: z.looseObject({}).nullish(),
+		}),
+	}),
+	'tenants.listTemplates': z.looseObject({
+		items: z
+			.array(
+				z.looseObject({
+					id: z.string().nullish(),
+					created_at: z.string().nullish(),
+				}),
+			)
+			.nullish(),
+		has_more: z.boolean(),
+		url: z.string(),
+		next_url: z.string().nullish(),
+		cursor: z.string().nullish(),
+		type: z.string(),
+	}),
+	'tenants.listUsers': z.looseObject({
+		items: z.array(z.looseObject({ type: z.string().nullish() })).nullish(),
+		has_more: z.boolean(),
+		url: z.string(),
+		next_url: z.string().nullish(),
+		cursor: z.string().nullish(),
+		type: z.string(),
+	}),
+	'users.deletePreference': z.null(),
+	'users.getPreference': z.looseObject({
+		topic: z.looseObject({
+			custom_routing: z.array(z.string()).nullish(),
+			default_status: z.string().nullish(),
+			has_custom_routing: z.boolean().nullish(),
+			section_id: z.string().nullish(),
+			section_name: z.string().nullish(),
+			status: z.string().nullish(),
+			topic_id: z.string().nullish(),
+			topic_name: z.string().nullish(),
+			digest_schedule_id: z.string().nullish(),
+		}),
+	}),
+	'users.updatePreference': z.looseObject({ message: z.string() }),
+	'users.listPreferences': z.looseObject({
+		paging: z.looseObject({
+			cursor: z.string().nullish(),
+			more: z.boolean().nullish(),
+		}),
+		items: z.array(z.looseObject({ status: z.string().nullish() })),
+	}),
+	'users.replacePreferences': z.looseObject({
+		items: z.array(z.looseObject({ status: z.string().nullish() })),
+		deleted: z.array(z.string()),
+	}),
+	'users.updatePreferences': z.looseObject({
+		items: z.array(z.looseObject({ status: z.string().nullish() })),
+		errors: z.array(z.looseObject({})),
+	}),
 };

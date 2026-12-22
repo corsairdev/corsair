@@ -11,7 +11,7 @@ connect:
     op: messages.list
     args: {}
 overviewNote: |
-  Copy an API key from the intended workspace and environment. Use a test key while configuring workflows. Connect lists messages. On paged responses, pass paging.cursor to the next request. Check message status by request ID before retrying a send. Create an outbound destination under Platform, Webhooks. Save its secret as webhook_signature for that account. The receiver checks the raw body HMAC and rejects timestamps outside five minutes. Handlers receive the event type without message content. See the [API reference](https://www.courier.com/docs/reference/api-overview).
+  Copy an API key from the intended workspace and environment. Use a test key while configuring workflows. Connect lists messages. On paged responses, pass paging.cursor to the next request. Check message status by request ID before retrying a send. Create an outbound destination under Platform, Webhooks. Save its secret as webhook_signature for that account. The receiver checks the raw body HMAC and rejects timestamps outside five minutes. Handlers receive the event type and resource ID without message content. See the [API reference](https://www.courier.com/docs/reference/api-overview).
 examples:
   read:
     path: messages.list
@@ -35,7 +35,7 @@ apiExamples:
   auditEvents.list:
     args: {}
   automations.invokeAdHocAutomation:
-    args: {"body": {"automation": {"steps": [{"action": {}}]}}}
+    args: {"body": {"automation": {"steps": [{"action": "delay", "until": "20270408T080910.123"}]}}}
   automations.invokeAutomationTemplate:
     args: {"templateId": "123456789", "body": {"recipient": "sample"}}
   automations.listRuns:
@@ -69,7 +69,7 @@ apiExamples:
   broadcasts.duplicate:
     args: {"broadcastId": "123456789"}
   broadcasts.schedule:
-    args: {"broadcastId": "123456789", "body": {"recipient_type": "list", "recipient_id": "123456789", "scheduled_to": "sample"}}
+    args: {"broadcastId": "123456789", "body": {"recipient_type": "list", "recipient_id": "123456789", "scheduled_to": "2027-04-08T08:09:10"}}
   broadcasts.send:
     args: {"broadcastId": "123456789", "body": {"recipient_type": "list", "recipient_id": "123456789"}}
   bulk.ingestUsers:
@@ -80,20 +80,22 @@ apiExamples:
     args: {"body": {"message": {"event": "sample"}}}
   bulk.getUsers:
     args: {"job_id": "123456789"}
-  workspacePreferences.topicsDigestDelete:
+  bulk.runJob:
+    args: {"job_id": "123456789"}
+  workspacePreferences.deleteTopicDigest:
     args: {"section_id": "123456789", "topic_id": "123456789"}
   digests.listInstances:
     args: {"schedule_id": "123456789", "limit": 1}
   digests.release:
     args: {"schedule_id": "123456789"}
-  workspacePreferences.topicsDigestRelease:
+  workspacePreferences.releaseTopicDigest:
     args: {"section_id": "123456789", "topic_id": "123456789", "body": {"user_id": "123456789"}}
   journeys.archiveTemplate:
     args: {"templateId": "123456789", "notificationId": "123456789"}
   journeys.getTemplate:
     args: {"templateId": "123456789", "notificationId": "123456789"}
   journeys.replaceTemplate:
-    args: {"templateId": "123456789", "notificationId": "123456789", "body": {"notification": {"name": "sample", "tags": ["sample"], "brand": {"id": "123456789"}, "subscription": {"topic_id": "123456789"}, "content": {"elements": [{}], "version": "2022-01-01"}}}}
+    args: {"templateId": "123456789", "notificationId": "123456789", "body": {"notification": {"name": "Order confirmation", "tags": ["sample"], "brand": null, "subscription": null, "content": {"elements": [{}], "version": "2022-01-01"}}}}
   journeys.archive:
     args: {"templateId": "123456789"}
   journeys.get:
@@ -107,7 +109,7 @@ apiExamples:
   journeys.list:
     args: {}
   journeys.createTemplate:
-    args: {"templateId": "123456789", "body": {"channel": "sample", "notification": {"name": "sample", "tags": ["sample"], "brand": {"id": "123456789"}, "subscription": {"topic_id": "123456789"}, "content": {"elements": [{}], "version": "2022-01-01"}}}}
+    args: {"templateId": "123456789", "body": {"channel": "email", "notification": {"name": "Order confirmation", "tags": ["sample"], "brand": null, "subscription": null, "content": {"elements": [{}], "version": "2022-01-01"}}}}
   journeys.listTemplates:
     args: {"templateId": "123456789", "limit": 1}
   journeys.getRun:
@@ -128,8 +130,12 @@ apiExamples:
     args: {"templateId": "123456789", "body": {}}
   journeys.replaceTemplateLocale:
     args: {"templateId": "123456789", "notificationId": "123456789", "localeId": "123456789", "body": {"elements": [{"id": "123456789"}]}}
+  lists.addSubscribers:
+    args: {"list_id": "123456789", "body": {"recipients": [{"recipientId": "123456789"}]}}
   lists.getSubscribers:
     args: {"list_id": "123456789"}
+  lists.updateSubscribers:
+    args: {"list_id": "123456789", "body": {"recipients": [{"recipientId": "123456789"}]}}
   lists.delete:
     args: {"list_id": "123456789"}
   lists.get:
@@ -144,6 +150,8 @@ apiExamples:
     args: {"list_id": "123456789", "user_id": "123456789", "body": {}}
   lists.unsubscribe:
     args: {"list_id": "123456789", "user_id": "123456789"}
+  messages.archive:
+    args: {"request_id": "123456789"}
   messages.cancel:
     args: {"message_id": "123456789"}
   messages.get:
@@ -156,19 +164,19 @@ apiExamples:
     args: {"section_id": "123456789"}
   workspacePreferences.replace:
     args: {"section_id": "123456789", "body": {"name": "sample"}}
-  workspacePreferences.topicsArchive:
+  workspacePreferences.archiveTopic:
     args: {"section_id": "123456789", "topic_id": "123456789"}
-  workspacePreferences.topicsRetrieve:
+  workspacePreferences.getTopic:
     args: {"section_id": "123456789", "topic_id": "123456789"}
-  workspacePreferences.topicsReplace:
+  workspacePreferences.replaceTopic:
     args: {"section_id": "123456789", "topic_id": "123456789", "body": {"name": "sample", "default_status": "OPTED_OUT"}}
   workspacePreferences.create:
     args: {"body": {"name": "sample"}}
   workspacePreferences.list:
     args: {}
-  workspacePreferences.topicsCreate:
+  workspacePreferences.createTopic:
     args: {"section_id": "123456789", "body": {"name": "sample", "default_status": "OPTED_OUT"}}
-  workspacePreferences.topicsList:
+  workspacePreferences.listTopics:
     args: {"section_id": "123456789"}
   workspacePreferences.listLogs:
     args: {"limit": 1}
@@ -184,11 +192,11 @@ apiExamples:
     args: {"body": {"name": "sample", "device_ids": ["123456789"]}}
   previews.listDeviceSets:
     args: {}
-  notifications.previewsRunsCreate:
+  notifications.createPreview:
     args: {"id": "123456789", "body": {}}
-  notifications.previewsRunsList:
+  notifications.listPreviews:
     args: {"id": "123456789", "limit": 1}
-  notifications.previewsRunsRetrieve:
+  notifications.getPreview:
     args: {"id": "123456789", "previewRunId": "123456789"}
   previews.listDevices:
     args: {}
@@ -204,14 +212,14 @@ apiExamples:
     args: {"limit": 1}
   routingStrategies.listNotifications:
     args: {"id": "123456789", "limit": 1}
-  send.send:
+  messages.send:
     args: {"body": {"message": {"to": {"user_id": "customer-123"}, "template": "order-confirmed"}}}
   notifications.archive:
     args: {"id": "123456789"}
   notifications.retrieve:
     args: {"id": "123456789"}
   notifications.replace:
-    args: {"id": "123456789", "body": {"notification": {"name": "sample", "tags": ["sample"], "brand": {"id": "123456789"}, "subscription": {"topic_id": "123456789"}, "routing": {"strategy_id": "123456789"}, "content": {"version": "sample", "elements": [{}]}}}}
+    args: {"id": "123456789", "body": {"notification": {"name": "Order confirmation", "tags": ["sample"], "brand": null, "subscription": null, "routing": null, "content": {"version": "sample", "elements": [{}]}, "alias": null}}}
   notifications.cancelSubmission:
     args: {"id": "123456789", "submissionId": "123456789"}
   notifications.getSubmissionChecks:
@@ -219,7 +227,7 @@ apiExamples:
   notifications.replaceSubmissionChecks:
     args: {"id": "123456789", "submissionId": "123456789", "body": {"checks": [{"id": "123456789", "status": "RESOLVED", "type": "custom"}]}}
   notifications.create:
-    args: {"body": {"notification": {"name": "sample", "tags": ["sample"], "brand": {"id": "123456789"}, "subscription": {"topic_id": "123456789"}, "routing": {"strategy_id": "123456789"}, "content": {"version": "sample", "elements": [{}]}}}}
+    args: {"body": {"notification": {"name": "Order confirmation", "tags": ["sample"], "brand": null, "subscription": null, "routing": null, "content": {"version": "sample", "elements": [{}]}, "alias": null}}}
   notifications.list:
     args: {"limit": 1}
   notifications.getMetrics:
@@ -232,25 +240,25 @@ apiExamples:
     args: {"id": "123456789", "elementId": "123456789", "body": {"type": "sample"}}
   notifications.putLocale:
     args: {"id": "123456789", "localeId": "123456789", "body": {"elements": [{"id": "123456789"}]}}
-  users.tenantsAdd:
+  users.addTenant:
     args: {"user_id": "123456789", "tenant_id": "123456789", "body": {}}
-  users.tenantsRemove:
+  users.removeTenant:
     args: {"user_id": "123456789", "tenant_id": "123456789"}
-  users.tenantsAddMultiple:
+  users.addTenants:
     args: {"user_id": "123456789", "body": {"tenants": [{"tenant_id": "123456789"}]}}
-  users.tenantsList:
+  users.listTenants:
     args: {"user_id": "123456789", "limit": 1}
-  users.tenantsRemoveAll:
+  users.removeAllTenants:
     args: {"user_id": "123456789"}
   tenants.replaceTemplate:
     args: {"tenant_id": "123456789", "template_id": "123456789", "body": {"template": {"content": {"version": "sample", "elements": [{}]}}}}
   tenants.deleteTemplate:
     args: {"tenant_id": "123456789", "template_id": "123456789"}
-  tenants.getTemplateByTenant:
+  tenants.getTemplate:
     args: {"tenant_id": "123456789", "template_id": "123456789"}
   tenants.getTemplateVersion:
     args: {"tenant_id": "123456789", "template_id": "123456789", "version": "sample"}
-  tenants.getTemplateListByTenant:
+  tenants.listTemplates:
     args: {"tenant_id": "123456789", "limit": 1}
   tenants.publishTemplate:
     args: {"tenant_id": "123456789", "template_id": "123456789", "body": {}}
@@ -264,23 +272,23 @@ apiExamples:
     args: {"tenant_id": "123456789", "topic_id": "123456789", "body": {"status": "OPTED_OUT"}}
   tenants.removeDefaultPreferencesForTopic:
     args: {"tenant_id": "123456789", "topic_id": "123456789"}
-  tenants.getUsersByTenant:
+  tenants.listUsers:
     args: {"tenant_id": "123456789", "limit": 1}
   tenants.list:
     args: {"limit": 1}
   inbound.track:
     args: {"body": {"event": "sample", "messageId": "123456789", "properties": {}, "type": "track"}}
-  users.preferencesDelete:
+  users.deletePreference:
     args: {"user_id": "123456789", "topic_id": "123456789"}
-  users.preferencesGet:
+  users.getPreference:
     args: {"user_id": "123456789", "topic_id": "123456789"}
-  users.preferencesUpdate:
+  users.updatePreference:
     args: {"user_id": "123456789", "topic_id": "123456789", "body": {"topic": {"status": "OPTED_IN"}}}
-  users.preferencesList:
+  users.listPreferences:
     args: {"user_id": "123456789"}
-  users.preferencesBulkReplace:
+  users.replacePreferences:
     args: {"user_id": "123456789", "body": {"topics": [{"topic_id": "123456789", "status": "OPTED_IN"}]}}
-  users.preferencesBulkUpdate:
+  users.updatePreferences:
     args: {"user_id": "123456789", "body": {"topics": [{"topic_id": "123456789", "status": "OPTED_IN"}]}}
   profiles.create:
     args: {"user_id": "123456789", "body": {"profile": {}}}
@@ -291,7 +299,7 @@ apiExamples:
   profiles.replace:
     args: {"user_id": "123456789", "body": {"profile": {}}}
   profiles.mergeProfile:
-    args: {"user_id": "123456789", "body": {"patch": [{"op": "sample", "path": "sample"}]}}
+    args: {"user_id": "123456789", "body": {"patch": [{"op": "add", "path": "/timezone", "value": "America/New_York"}]}}
   profiles.deleteListSubscription:
     args: {"user_id": "123456789"}
   profiles.getListSubscriptions:
