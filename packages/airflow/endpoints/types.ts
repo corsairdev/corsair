@@ -388,6 +388,7 @@ const modelDAGResponse = z.looseObject({
 	is_backfillable: z.boolean().nullish(),
 });
 const modelExtraLinkCollectionResponse = z.looseObject({
+	extra_links: z.record(z.string(), z.string().nullable()),
 	total_entries: numeric.nullish(),
 });
 const modelJobResponse1 = z.looseObject({
@@ -2376,53 +2377,98 @@ export const airflowEndpointInputSchemas = {
 	}),
 };
 export const airflowEndpointOutputSchemas = {
-	'dags.list': z.union([modelDAGCollectionResponse, z.strictObject({})]),
-	'assets.list': z.union([modelAssetCollectionResponse, z.strictObject({})]),
+	'dags.list': modelDAGCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'dags') != null,
+		'Missing dags list',
+	),
+	'assets.list': modelAssetCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'assets.getAliases': modelAssetAliasCollectionResponse,
 	'assets.getEvents': modelAssetEventCollectionResponse,
 	'assets.getQueuedEvents': modelQueuedEventCollectionResponse,
 	'assets.get': modelAssetResponse,
 	'dags.getAssetQueuedEvents': modelQueuedEventCollectionResponse,
 	'dags.getAssetQueuedEvent': modelQueuedEventResponse,
-	'backfills.list': z.union([
-		modelBackfillCollectionResponse,
-		z.strictObject({}),
-	]),
+	'backfills.list': modelBackfillCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'backfills.get': modelBackfillResponse,
-	'backfills.listDagRuns': z.union([
-		modelBackfillDagRunCollectionResponse,
-		z.strictObject({}),
-	]),
+	'backfills.listDagRuns': modelBackfillDagRunCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'dags.getRun': modelDAGRunResponse,
 	'dags.getRuns': modelDAGRunCollectionResponse,
 	'dags.getUpstreamAssetEvents': modelAssetEventCollectionResponse,
-	'dagBundles.list': z.union([
-		modelDagBundleCollectionResponse,
-		z.strictObject({}),
-	]),
+	'dagBundles.list': modelDagBundleCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'dagBundles.get': modelDagBundleDetailResponse,
-	'dagStats.list': z.union([
-		modelDagStatsCollectionResponse,
-		z.strictObject({}),
-	]),
-	'dagWarnings.list': z.union([
-		modelDAGWarningCollectionResponse,
-		z.strictObject({}),
-	]),
+	'dagStats.list': modelDagStatsCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'dags') != null,
+		'Missing dags list',
+	),
+	'dagWarnings.list': modelDAGWarningCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'dags.get': modelDAGResponse,
 	'dags.getExtraLinks': modelExtraLinkCollectionResponse,
-	'jobs.list': z.union([modelJobCollectionResponse, z.strictObject({})]),
+	'jobs.list': modelJobCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			Reflect.get(value, 'jobs') != null,
+		'Missing jobs list',
+	),
 	'pools.get': modelPoolResponse,
-	'pools.list': z.union([modelPoolCollectionResponse, z.strictObject({})]),
-	'assets.listStateStore': z.union([
-		modelAssetStateStoreCollectionResponse,
-		z.strictObject({}),
-	]),
+	'pools.list': modelPoolCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'assets.listStateStore': modelAssetStateStoreCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'assets.getStateStore': modelAssetStateStoreResponse,
-	'dags.listTaskStateStore': z.union([
-		modelTaskStateStoreCollectionResponse,
-		z.strictObject({}),
-	]),
+	'dags.listTaskStateStore': modelTaskStateStoreCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'dags.getTaskStateStore': modelTaskStateStoreResponse,
 	'dags.getTaskInstance': modelTaskInstanceResponse,
 	'dags.getMappedTaskInstances': modelTaskInstanceCollectionResponse,
@@ -2437,7 +2483,13 @@ export const airflowEndpointOutputSchemas = {
 	'dags.getMappedTaskInstanceTryDetails': modelTaskInstanceHistoryResponse,
 	'dags.getTasks': modelTaskCollectionResponse,
 	'dags.getTask': modelTaskResponse,
-	'dagTags.list': z.union([modelDAGTagCollectionResponse, z.strictObject({})]),
+	'dagTags.list': modelDAGTagCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'dags.getVersionDiff': modelDagVersionDiffResponse,
 	'dags.getVersion': modelDagVersionResponse,
 	'dags.getVersions': modelDAGVersionCollectionResponse,
@@ -2498,19 +2550,28 @@ export const airflowEndpointOutputSchemas = {
 	'dags.favoriteDag': z.null(),
 	'dags.unfavoriteDag': z.null(),
 	'eventLogs.get': responseEventLogResponse,
-	'eventLogs.list': z.union([
-		responseEventLogCollectionResponse,
-		z.strictObject({}),
-	]),
+	'eventLogs.list': responseEventLogCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'importErrors.get': responseImportErrorResponse,
-	'importErrors.list': z.union([
-		responseImportErrorCollectionResponse,
-		z.strictObject({}),
-	]),
-	'plugins.list': z.union([
-		responsePluginCollectionResponse,
-		z.strictObject({}),
-	]),
+	'importErrors.list': responseImportErrorCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
+	'plugins.list': responsePluginCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'plugins.importErrors': responsePluginImportErrorCollectionResponse,
 	'pools.delete': z.null(),
 	'pools.update': responsePoolResponse,
@@ -2519,10 +2580,13 @@ export const airflowEndpointOutputSchemas = {
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
 	'pools.bulk': responseBulkResponse,
-	'providers.list': z.union([
-		responseProviderCollectionResponse,
-		z.strictObject({}),
-	]),
+	'providers.list': responseProviderCollectionResponse.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'assets.clearAssetStateStore': z.null(),
 	'assets.setStateStore': z.null(),
 	'assets.deleteStateStore': z.null(),
@@ -2555,6 +2619,12 @@ export const airflowEndpointOutputSchemas = {
 	'dags.reparse': z.null(),
 	'dags.updateHitlDetail': responseHITLDetailResponse,
 	'monitor.getHealth': responseHealthInfoResponse,
-	'version.list': z.union([responseVersionInfo, z.strictObject({})]),
+	'version.list': responseVersionInfo.refine(
+		(value) =>
+			value !== null &&
+			typeof value === 'object' &&
+			(Array.isArray(value) || Object.keys(value).length > 0),
+		'Missing collection response',
+	),
 	'tasks.downloadLog': FileOutputSchema,
 };

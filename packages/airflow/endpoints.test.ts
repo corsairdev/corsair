@@ -353,7 +353,11 @@ it('filters structured log credentials while preserving later records', async ()
 	const c = cases.find((x) => x.id === 'tasks.downloadLog')!;
 	const payload = {
 		content: [
-			{ event: 'configured', password: 'private' },
+			{
+				event: 'configured',
+				password: 'private',
+				metadata: { password: 'private', task_id: 'run' },
+			},
 			{ event: 'token=hidden' },
 			{ event: 'Finished' },
 			'token=hidden',
@@ -410,9 +414,16 @@ it('preserves customer text and only masks the password in named callback URLs',
 		link: 'https://example.org/?code=abc',
 		callback_url: 'https://name:pass@example.org/hook',
 	};
+	const secured = {
+		...fields,
+		kube_config: key,
+		kubeconfig: key,
+		connectionString: key,
+		connection_uri: key,
+	};
 	const data = Array.isArray(c.response)
-		? [fields]
-		: { ...(c.response as object), ...fields };
+		? [secured]
+		: { ...(c.response as object), ...secured };
 
 	mock.mockResolvedValueOnce(reply({ ...c, response: data }));
 	const result = await call(c.id, c.args);
@@ -420,6 +431,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
+	expect(JSON.stringify(item)).not.toContain(key);
 	expect(item).toMatchObject({
 		...fields,
 		callback_url: 'https://name:***@example.org/hook',
@@ -436,13 +448,6 @@ it('preserves customer text and only masks the password in named callback URLs',
 	).toContain(message);
 });
 
-it('accepts an empty account without count or items', async () => {
-	const c = cases.find((x) => x.id === 'dags.list')!;
-
-	mock.mockResolvedValueOnce(Response.json({}));
-	expect(await call(c.id, c.args)).toEqual({});
-});
-
 it('names an invalid input without echoing its contents', async () => {
 	const c = cases.find((x) => x.id === 'assets.getQueuedEvents')!;
 	const error = await call(c.id, {
@@ -451,4 +456,35 @@ it('names an invalid input without echoing its contents', async () => {
 	}).catch((e: unknown) => e);
 	expect(String(error)).toContain('asset_id');
 	expect(String(error)).not.toContain(key);
+});
+
+it('rejects a missing collection envelope', async () => {
+	const c = cases.find((v) => v.id === 'dags.list')!;
+
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(c.id, c.args)).rejects.toThrow();
+});
+it('warns before retrying a disconnected write', async () => {
+	const c = cases.find((v) => v.risk === 'destructive')!;
+
+	mock.mockRejectedValueOnce(new Error('Socket disconnected'));
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		/check the outcome before retrying/i,
+	);
+});
+
+it('preserves plain log text and does not assume NDJSON', async () => {
+	const c = cases.find((x) => x.id === 'tasks.downloadLog')!;
+	const text = 'token=customer-text\nFinished\n';
+	mock.mockResolvedValueOnce(new Response(text));
+	expect(await call(c.id, c.args)).toMatchObject({ text });
+});
+it('validates nullable extra link targets', () => {
+	const schema = endpointSchemas['dags.getExtraLinks'].output;
+	expect(
+		schema.safeParse({ extra_links: { Run: null }, total_entries: 1 }).success,
+	).toBe(true);
+	expect(
+		schema.safeParse({ extra_links: { Run: 42 }, total_entries: 1 }).success,
+	).toBe(false);
 });

@@ -380,14 +380,24 @@ export async function send(
 			if (format === 'logs' && !raw.trim()) return;
 			function frame(value: string) {
 				const parsed = JSON.parse(value);
-				return JSON.stringify(sanitize(parsed));
+				return JSON.stringify(sanitize(parsed, 0, id));
 			}
 			let cleaned = raw;
 			if (format === 'logs') {
 				try {
 					cleaned = frame(raw);
 				} catch {
-					cleaned = raw.trim().split(/\r?\n/).map(frame).join('\n');
+					cleaned = raw
+						.split(/(\r?\n)/)
+						.map((line) => {
+							if (!/^\s*[\[{]/.test(line)) return line;
+							try {
+								return frame(line);
+							} catch {
+								return line;
+							}
+						})
+						.join('');
 				}
 			}
 			if (typeof cleaned !== 'string') return;
@@ -438,6 +448,17 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 		fields
 			.filter(([k, v]) => {
 				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
+				if (
+					/^(?:kube_?config|connection_?string|connection_?uri|database_?url|client_?key_?data|private_?key_?data)$/i.test(
+						k,
+					)
+				)
+					return false;
+				if (
+					op.startsWith('connections.') &&
+					['extra', 'extra_dejson', 'uri'].includes(k)
+				)
+					return false;
 				if (v === null || typeof v === 'boolean' || typeof v === 'number')
 					return true;
 				if (
@@ -452,6 +473,7 @@ function sanitize(value: unknown, depth = 0, op = ''): unknown {
 			})
 			.map(([k, v]) => [
 				k,
+				op !== 'tasks.downloadLog' &&
 				[
 					'labels',
 					'tags',
