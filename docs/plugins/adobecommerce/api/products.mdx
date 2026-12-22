@@ -1,7 +1,7 @@
 ---
 title: "Adobe Commerce API: Products"
 sidebarTitle: "Products"
-description: "Adobe Commerce API reference for Products: 61 `adobecommerce.api.*` operations with input and output types."
+description: "Adobe Commerce API reference for Products: 65 `adobecommerce.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -143,7 +143,7 @@ await corsair.adobecommerce.api.products.addWebsite({
 {
   productWebsiteLink: {
     sku: string,
-    website_id: number
+    website_id: number | string
   }
 }
 ```
@@ -187,8 +187,8 @@ await corsair.adobecommerce.api.products.assignAttribute({
 
 ```text
 {
-  attributeSetId: number,
-  attributeGroupId: number,
+  attributeSetId: number | string,
+  attributeGroupId: number | string,
   attributeCode: string,
   sortOrder: number
 }
@@ -207,7 +207,7 @@ await corsair.adobecommerce.api.products.assignAttribute({
 
 `products.create`
 
-Create product.
+Create product. Use products.createWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -231,14 +231,14 @@ await corsair.adobecommerce.api.products.create({
 ```text
 {
   product: {
-    id?: number,
+    id?: number | string,
     sku: string,
     name?: string,
-    attribute_set_id?: number,
+    attribute_set_id?: number | string,
     price?: number,
     status?: number,
     visibility?: number,
-    type_id?: string,
+    type_id?: string | number,
     created_at?: string,
     updated_at?: string,
     weight?: number,
@@ -273,13 +273,13 @@ await corsair.adobecommerce.api.products.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `sku` | `string` | Yes | — |
+| `sku` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `attribute_set_id` | `string \| number \| null` | No | — |
 | `price` | `string \| number \| null` | No | — |
 | `status` | `string \| number \| null` | No | — |
 | `visibility` | `string \| number \| null` | No | — |
-| `type_id` | `string \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
 | `updated_at` | `string \| null` | No | — |
 | `weight` | `string \| number \| null` | No | — |
@@ -365,7 +365,7 @@ await corsair.adobecommerce.api.products.create({
 
 `products.createAttribute`
 
-Save attribute data.
+Save attribute data. Use products.createAttributeWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -416,10 +416,10 @@ await corsair.adobecommerce.api.products.createAttribute({
     used_in_product_listing?: string,
     is_visible?: boolean,
     scope?: string,
-    attribute_id?: number,
+    attribute_id?: number | string,
     attribute_code: string,
     frontend_input: string,
-    entity_type_id: string,
+    entity_type_id: string | number,
     is_required: boolean,
     options?: Record<string, JsonValue>[],
     is_user_defined?: boolean,
@@ -466,14 +466,14 @@ await corsair.adobecommerce.api.products.createAttribute({
 | `is_visible` | `boolean \| null` | No | — |
 | `scope` | `string \| null` | No | — |
 | `attribute_id` | `string \| number \| null` | No | — |
-| `attribute_code` | `string` | Yes | — |
-| `frontend_input` | `string` | Yes | — |
-| `entity_type_id` | `string` | Yes | — |
-| `is_required` | `boolean` | Yes | — |
+| `attribute_code` | `string \| null` | No | — |
+| `frontend_input` | `string \| null` | No | — |
+| `entity_type_id` | `string \| number \| null` | No | — |
+| `is_required` | `boolean \| null` | No | — |
 | `options` | `object[] \| null` | No | — |
 | `is_user_defined` | `boolean \| null` | No | — |
 | `default_frontend_label` | `string \| null` | No | — |
-| `frontend_labels` | `object[]` | Yes | — |
+| `frontend_labels` | `object[] \| null` | No | — |
 | `note` | `string \| null` | No | — |
 | `backend_type` | `string \| null` | No | — |
 | `backend_model` | `string \| null` | No | — |
@@ -507,7 +507,7 @@ await corsair.adobecommerce.api.products.createAttribute({
 
 ```text
 {
-}[]
+}[] | null
 ```
 </Accordion>
 
@@ -563,9 +563,9 @@ await corsair.adobecommerce.api.products.createAttributeGroup({
 ```text
 {
   group: {
-    attribute_group_id?: string,
+    attribute_group_id?: string | number,
     attribute_group_name?: string,
-    attribute_set_id?: number,
+    attribute_set_id?: number | string,
     extension_attributes?: {
       attribute_group_code?: string,
       sort_order?: string
@@ -582,7 +582,7 @@ await corsair.adobecommerce.api.products.createAttributeGroup({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `attribute_group_id` | `string \| null` | No | — |
+| `attribute_group_id` | `string \| number \| null` | No | — |
 | `attribute_group_name` | `string \| null` | No | — |
 | `attribute_set_id` | `string \| number \| null` | No | — |
 | `extension_attributes` | `object \| null` | No | — |
@@ -632,13 +632,13 @@ await corsair.adobecommerce.api.products.createAttributeSet({
 ```text
 {
   attributeSet: {
-    attribute_set_id?: number,
+    attribute_set_id?: number | string,
     attribute_set_name: string,
     sort_order: number,
-    entity_type_id?: number,
+    entity_type_id?: number | string,
     extension_attributes?: Record<string, JsonValue>
   },
-  skeletonId: number
+  skeletonId: number | string
 }
 ```
 </Accordion>
@@ -651,10 +651,184 @@ await corsair.adobecommerce.api.products.createAttributeSet({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `attribute_set_id` | `string \| number \| null` | No | — |
-| `attribute_set_name` | `string` | Yes | — |
-| `sort_order` | `string \| number` | Yes | — |
+| `attribute_set_name` | `string \| null` | No | — |
+| `sort_order` | `string \| number \| null` | No | — |
 | `entity_type_id` | `string \| number \| null` | No | — |
 | `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## createAttributeWithVisibility
+
+`products.createAttributeWithVisibility`
+
+Save attribute data. Allows changes to is_pagebuilder_enabled, is_visible, is_visible_in_advanced_search, is_visible_in_grid, is_visible_on_front, is_wysiwyg_enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.products.createAttributeWithVisibility({
+	body: {
+		attribute: {
+			attribute_code: 'sample',
+			frontend_input: 'sample',
+			entity_type_id: '123456789',
+			is_required: true,
+			frontend_labels: [{}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attribute: {
+    extension_attributes?: {
+      is_pagebuilder_enabled?: boolean
+    },
+    is_wysiwyg_enabled?: boolean,
+    is_html_allowed_on_front?: boolean,
+    used_for_sort_by?: boolean,
+    is_filterable?: boolean,
+    is_filterable_in_search?: boolean,
+    is_used_in_grid?: boolean,
+    is_visible_in_grid?: boolean,
+    is_filterable_in_grid?: boolean,
+    position?: number,
+    apply_to?: string[],
+    is_searchable?: string,
+    is_visible_in_advanced_search?: string,
+    is_comparable?: string,
+    is_used_for_promo_rules?: string,
+    is_visible_on_front?: string,
+    used_in_product_listing?: string,
+    is_visible?: boolean,
+    scope?: string,
+    attribute_id?: number | string,
+    attribute_code: string,
+    frontend_input: string,
+    entity_type_id: string | number,
+    is_required: boolean,
+    options?: Record<string, JsonValue>[],
+    is_user_defined?: boolean,
+    default_frontend_label?: string,
+    frontend_labels: Record<string, JsonValue>[],
+    note?: string,
+    backend_type?: string,
+    backend_model?: string,
+    source_model?: string,
+    default_value?: string,
+    is_unique?: string,
+    frontend_class?: string,
+    validation_rules?: Record<string, JsonValue>[],
+    custom_attributes?: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension_attributes` | `object \| null` | No | — |
+| `is_wysiwyg_enabled` | `boolean \| null` | No | — |
+| `is_html_allowed_on_front` | `boolean \| null` | No | — |
+| `used_for_sort_by` | `boolean \| null` | No | — |
+| `is_filterable` | `boolean \| null` | No | — |
+| `is_filterable_in_search` | `boolean \| null` | No | — |
+| `is_used_in_grid` | `boolean \| null` | No | — |
+| `is_visible_in_grid` | `boolean \| null` | No | — |
+| `is_filterable_in_grid` | `boolean \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `apply_to` | `string[] \| null` | No | — |
+| `is_searchable` | `string \| null` | No | — |
+| `is_visible_in_advanced_search` | `string \| null` | No | — |
+| `is_comparable` | `string \| null` | No | — |
+| `is_used_for_promo_rules` | `string \| null` | No | — |
+| `is_visible_on_front` | `string \| null` | No | — |
+| `used_in_product_listing` | `string \| null` | No | — |
+| `is_visible` | `boolean \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `attribute_id` | `string \| number \| null` | No | — |
+| `attribute_code` | `string \| null` | No | — |
+| `frontend_input` | `string \| null` | No | — |
+| `entity_type_id` | `string \| number \| null` | No | — |
+| `is_required` | `boolean \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `is_user_defined` | `boolean \| null` | No | — |
+| `default_frontend_label` | `string \| null` | No | — |
+| `frontend_labels` | `object[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `backend_type` | `string \| null` | No | — |
+| `backend_model` | `string \| null` | No | — |
+| `source_model` | `string \| null` | No | — |
+| `default_value` | `string \| null` | No | — |
+| `is_unique` | `string \| null` | No | — |
+| `frontend_class` | `string \| null` | No | — |
+| `validation_rules` | `object[] \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  is_pagebuilder_enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="frontend_labels full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="validation_rules full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  attribute_code?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -695,7 +869,7 @@ await corsair.adobecommerce.api.products.createOption({
 {
   option: {
     product_sku: string,
-    option_id?: number,
+    option_id?: number | string,
     title: string,
     type: string,
     sort_order: number,
@@ -721,12 +895,12 @@ await corsair.adobecommerce.api.products.createOption({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `product_sku` | `string` | Yes | — |
+| `product_sku` | `string \| null` | No | — |
 | `option_id` | `string \| number \| null` | No | — |
-| `title` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `sort_order` | `string \| number` | Yes | — |
-| `is_require` | `boolean` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `sort_order` | `string \| number \| null` | No | — |
+| `is_require` | `boolean \| null` | No | — |
 | `price` | `string \| number \| null` | No | — |
 | `price_type` | `string \| null` | No | — |
 | `sku` | `string \| null` | No | — |
@@ -743,6 +917,164 @@ await corsair.adobecommerce.api.products.createOption({
 ```text
 {
   title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithVisibility
+
+`products.createWithVisibility`
+
+Create product. Allows changes to status, visibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.products.createWithVisibility({
+	body: {
+		product: { sku: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product: {
+    id?: number | string,
+    sku: string,
+    name?: string,
+    attribute_set_id?: number | string,
+    price?: number,
+    status?: number,
+    visibility?: number,
+    type_id?: string | number,
+    created_at?: string,
+    updated_at?: string,
+    weight?: number,
+    extension_attributes?: {
+      website_ids?: JsonValue[],
+      category_links?: Record<string, JsonValue>[],
+      stock_item?: Record<string, JsonValue>,
+      discounts?: Record<string, JsonValue>[],
+      bundle_product_options?: Record<string, JsonValue>[],
+      downloadable_product_links?: Record<string, JsonValue>[],
+      downloadable_product_samples?: Record<string, JsonValue>[],
+      giftcard_amounts?: Record<string, JsonValue>[],
+      configurable_product_options?: Record<string, JsonValue>[],
+      configurable_product_links?: JsonValue[]
+    },
+    product_links?: Record<string, JsonValue>[],
+    options?: Record<string, JsonValue>[],
+    media_gallery_entries?: Record<string, JsonValue>[],
+    tier_prices?: Record<string, JsonValue>[],
+    custom_attributes?: Record<string, JsonValue>[]
+  },
+  saveOptions?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `attribute_set_id` | `string \| number \| null` | No | — |
+| `price` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `weight` | `string \| number \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+| `product_links` | `object[] \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `media_gallery_entries` | `object[] \| null` | No | — |
+| `tier_prices` | `object[] \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  website_ids?: (string | number)[] | null,
+  category_links?: Record<string, JsonValue>[] | null,
+  stock_item?: {
+  } | null,
+  discounts?: Record<string, JsonValue>[] | null,
+  bundle_product_options?: Record<string, JsonValue>[] | null,
+  downloadable_product_links?: Record<string, JsonValue>[] | null,
+  downloadable_product_samples?: Record<string, JsonValue>[] | null,
+  giftcard_amounts?: Record<string, JsonValue>[] | null,
+  configurable_product_options?: Record<string, JsonValue>[] | null,
+  configurable_product_links?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product_links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  title?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media_gallery_entries full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tier_prices full type">
+
+```text
+{
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  attribute_code?: string | null,
+  value?: JsonValue | null
 }[] | null
 ```
 </Accordion>
@@ -818,7 +1150,7 @@ await corsair.adobecommerce.api.products.deleteAttributeGroup({ groupId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupId` | `number` | Yes | — |
+| `groupId` | `number \| string` | Yes | — |
 
 
 
@@ -844,7 +1176,7 @@ await corsair.adobecommerce.api.products.deleteAttributeOption({ attributeCode: 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `attributeCode` | `string` | Yes | — |
-| `optionId` | `string` | Yes | — |
+| `optionId` | `string \| number` | Yes | — |
 
 
 
@@ -869,7 +1201,7 @@ await corsair.adobecommerce.api.products.deleteAttributeSet({ attributeSetId: 1 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `attributeSetId` | `number` | Yes | — |
+| `attributeSetId` | `number \| string` | Yes | — |
 
 
 
@@ -962,7 +1294,7 @@ await corsair.adobecommerce.api.products.deleteOption({ sku: 'sample', optionId:
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sku` | `string` | Yes | — |
-| `optionId` | `number` | Yes | — |
+| `optionId` | `number \| string` | Yes | — |
 
 
 
@@ -1006,7 +1338,7 @@ await corsair.adobecommerce.api.products.deleteSpecialPrices({
 {
   prices: {
     price: number,
-    store_id: number,
+    store_id: number | string,
     sku: string,
     price_from: string,
     price_to: string,
@@ -1054,7 +1386,7 @@ await corsair.adobecommerce.api.products.deleteTierPrice({ sku: 'sample', custom
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sku` | `string` | Yes | — |
-| `customerGroupId` | `string` | Yes | — |
+| `customerGroupId` | `string \| number` | Yes | — |
 | `qty` | `number` | Yes | — |
 
 
@@ -1101,7 +1433,7 @@ await corsair.adobecommerce.api.products.deleteTierPrices({
   prices: {
     price: number,
     price_type: string,
-    website_id: number,
+    website_id: number | string,
     sku: string,
     customer_group: string,
     quantity: number,
@@ -1150,7 +1482,7 @@ await corsair.adobecommerce.api.products.get({ sku: 'sample' });
 |------|------|----------|-------------|
 | `sku` | `string` | Yes | — |
 | `editMode` | `boolean` | No | — |
-| `storeId` | `number` | No | — |
+| `storeId` | `number \| string` | No | — |
 | `forceReload` | `boolean` | No | — |
 
 
@@ -1160,13 +1492,13 @@ await corsair.adobecommerce.api.products.get({ sku: 'sample' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `sku` | `string` | Yes | — |
+| `sku` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `attribute_set_id` | `string \| number \| null` | No | — |
 | `price` | `string \| number \| null` | No | — |
 | `status` | `string \| number \| null` | No | — |
 | `visibility` | `string \| number \| null` | No | — |
-| `type_id` | `string \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
 | `updated_at` | `string \| null` | No | — |
 | `weight` | `string \| number \| null` | No | — |
@@ -1292,14 +1624,14 @@ await corsair.adobecommerce.api.products.getAttribute({ attributeCode: 'sample' 
 | `is_visible` | `boolean \| null` | No | — |
 | `scope` | `string \| null` | No | — |
 | `attribute_id` | `string \| number \| null` | No | — |
-| `attribute_code` | `string` | Yes | — |
-| `frontend_input` | `string` | Yes | — |
-| `entity_type_id` | `string` | Yes | — |
-| `is_required` | `boolean` | Yes | — |
+| `attribute_code` | `string \| null` | No | — |
+| `frontend_input` | `string \| null` | No | — |
+| `entity_type_id` | `string \| number \| null` | No | — |
+| `is_required` | `boolean \| null` | No | — |
 | `options` | `object[] \| null` | No | — |
 | `is_user_defined` | `boolean \| null` | No | — |
 | `default_frontend_label` | `string \| null` | No | — |
-| `frontend_labels` | `object[]` | Yes | — |
+| `frontend_labels` | `object[] \| null` | No | — |
 | `note` | `string \| null` | No | — |
 | `backend_type` | `string \| null` | No | — |
 | `backend_model` | `string \| null` | No | — |
@@ -1333,7 +1665,7 @@ await corsair.adobecommerce.api.products.getAttribute({ attributeCode: 'sample' 
 
 ```text
 {
-}[]
+}[] | null
 ```
 </Accordion>
 
@@ -1377,7 +1709,7 @@ await corsair.adobecommerce.api.products.getAttributeSet({ attributeSetId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `attributeSetId` | `number` | Yes | — |
+| `attributeSetId` | `number \| string` | Yes | — |
 
 
 
@@ -1386,8 +1718,8 @@ await corsair.adobecommerce.api.products.getAttributeSet({ attributeSetId: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `attribute_set_id` | `string \| number \| null` | No | — |
-| `attribute_set_name` | `string` | Yes | — |
-| `sort_order` | `string \| number` | Yes | — |
+| `attribute_set_name` | `string \| null` | No | — |
+| `sort_order` | `string \| number \| null` | No | — |
 | `entity_type_id` | `string \| number \| null` | No | — |
 | `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
 
@@ -1545,7 +1877,7 @@ await corsair.adobecommerce.api.products.getOption({ sku: 'sample', optionId: 1 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sku` | `string` | Yes | — |
-| `optionId` | `number` | Yes | — |
+| `optionId` | `number \| string` | Yes | — |
 
 
 
@@ -1553,12 +1885,12 @@ await corsair.adobecommerce.api.products.getOption({ sku: 'sample', optionId: 1 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `product_sku` | `string` | Yes | — |
+| `product_sku` | `string \| null` | No | — |
 | `option_id` | `string \| number \| null` | No | — |
-| `title` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `sort_order` | `string \| number` | Yes | — |
-| `is_require` | `boolean` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `sort_order` | `string \| number \| null` | No | — |
+| `is_require` | `boolean \| null` | No | — |
 | `price` | `string \| number \| null` | No | — |
 | `price_type` | `string \| null` | No | — |
 | `sku` | `string \| null` | No | — |
@@ -1728,8 +2060,8 @@ await corsair.adobecommerce.api.products.list({ 'searchCriteria[pageSize]': 1 })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -1752,7 +2084,7 @@ await corsair.adobecommerce.api.products.list({ 'searchCriteria[pageSize]': 1 })
   sort_orders?: Record<string, JsonValue>[] | null,
   page_size?: string | number | null,
   current_page?: string | number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1792,8 +2124,8 @@ await corsair.adobecommerce.api.products.listAttributeGroups({ 'searchCriteria[p
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -1812,7 +2144,7 @@ await corsair.adobecommerce.api.products.listAttributeGroups({ 'searchCriteria[p
   sort_orders?: Record<string, JsonValue>[] | null,
   page_size?: string | number | null,
   current_page?: string | number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1892,8 +2224,8 @@ await corsair.adobecommerce.api.products.listAttributes({ 'searchCriteria[pageSi
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -1912,7 +2244,7 @@ await corsair.adobecommerce.api.products.listAttributes({ 'searchCriteria[pageSi
   sort_orders?: Record<string, JsonValue>[] | null,
   page_size?: string | number | null,
   current_page?: string | number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -1952,8 +2284,8 @@ await corsair.adobecommerce.api.products.listAttributeSets({ 'searchCriteria[pag
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -1972,7 +2304,7 @@ await corsair.adobecommerce.api.products.listAttributeSets({ 'searchCriteria[pag
   sort_orders?: Record<string, JsonValue>[] | null,
   page_size?: string | number | null,
   current_page?: string | number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -2228,7 +2560,7 @@ await corsair.adobecommerce.api.products.listSetAttributes({ attributeSetId: '12
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `attributeSetId` | `string` | Yes | — |
+| `attributeSetId` | `string \| number` | Yes | — |
 
 
 
@@ -2262,7 +2594,7 @@ await corsair.adobecommerce.api.products.listSetAttributes({ attributeSetId: '12
   attribute_id?: string | number | null,
   attribute_code?: string | null,
   frontend_input?: string | null,
-  entity_type_id?: string | null,
+  entity_type_id?: string | number | null,
   is_required?: boolean | null,
   options?: Record<string, JsonValue>[] | null,
   is_user_defined?: boolean | null,
@@ -2302,7 +2634,7 @@ await corsair.adobecommerce.api.products.listTierPrices({ sku: 'sample', custome
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sku` | `string` | Yes | — |
-| `customerGroupId` | `string` | Yes | — |
+| `customerGroupId` | `string \| number` | Yes | — |
 
 
 
@@ -2375,7 +2707,7 @@ await corsair.adobecommerce.api.products.removeAttributeFromSet({ attributeSetId
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `attributeSetId` | `string` | Yes | — |
+| `attributeSetId` | `string \| number` | Yes | — |
 | `attributeCode` | `string` | Yes | — |
 
 
@@ -2402,7 +2734,7 @@ await corsair.adobecommerce.api.products.removeWebsite({ sku: 'sample', websiteI
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sku` | `string` | Yes | — |
-| `websiteId` | `number` | Yes | — |
+| `websiteId` | `number \| string` | Yes | — |
 
 
 
@@ -2505,7 +2837,7 @@ await corsair.adobecommerce.api.products.replaceTierPrices({
   prices: {
     price: number,
     price_type: string,
-    website_id: number,
+    website_id: number | string,
     sku: string,
     customer_group: string,
     quantity: number,
@@ -2567,7 +2899,7 @@ await corsair.adobecommerce.api.products.replaceWebsites({
 {
   productWebsiteLink: {
     sku: string,
-    website_id: number
+    website_id: number | string
   }
 }
 ```
@@ -2610,7 +2942,7 @@ await corsair.adobecommerce.api.products.setBasePrices({
 {
   prices: {
     price: number,
-    store_id: number,
+    store_id: number | string,
     sku: string,
     extension_attributes?: Record<string, JsonValue>
   }[]
@@ -2668,7 +3000,7 @@ await corsair.adobecommerce.api.products.setCosts({
 {
   prices: {
     cost: number,
-    store_id: number,
+    store_id: number | string,
     sku: string,
     extension_attributes?: Record<string, JsonValue>
   }[]
@@ -2758,7 +3090,7 @@ await corsair.adobecommerce.api.products.setSpecialPrices({
 {
   prices: {
     price: number,
-    store_id: number,
+    store_id: number | string,
     sku: string,
     price_from: string,
     price_to: string,
@@ -2811,7 +3143,7 @@ await corsair.adobecommerce.api.products.setTierPrice({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sku` | `string` | Yes | — |
-| `customerGroupId` | `string` | Yes | — |
+| `customerGroupId` | `string \| number` | Yes | — |
 | `price` | `number` | Yes | — |
 | `qty` | `number` | Yes | — |
 
@@ -2859,7 +3191,7 @@ await corsair.adobecommerce.api.products.setTierPrices({
   prices: {
     price: number,
     price_type: string,
-    website_id: number,
+    website_id: number | string,
     sku: string,
     customer_group: string,
     quantity: number,
@@ -2894,7 +3226,7 @@ await corsair.adobecommerce.api.products.setTierPrices({
 
 `products.update`
 
-Create product.
+Create product. Use products.updateWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -2920,14 +3252,14 @@ await corsair.adobecommerce.api.products.update({
 ```text
 {
   product: {
-    id?: number,
+    id?: number | string,
     sku: string,
     name?: string,
-    attribute_set_id?: number,
+    attribute_set_id?: number | string,
     price?: number,
     status?: number,
     visibility?: number,
-    type_id?: string,
+    type_id?: string | number,
     created_at?: string,
     updated_at?: string,
     weight?: number,
@@ -2962,13 +3294,13 @@ await corsair.adobecommerce.api.products.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `sku` | `string` | Yes | — |
+| `sku` | `string \| null` | No | — |
 | `name` | `string \| null` | No | — |
 | `attribute_set_id` | `string \| number \| null` | No | — |
 | `price` | `string \| number \| null` | No | — |
 | `status` | `string \| number \| null` | No | — |
 | `visibility` | `string \| number \| null` | No | — |
-| `type_id` | `string \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
 | `updated_at` | `string \| null` | No | — |
 | `weight` | `string \| number \| null` | No | — |
@@ -3054,7 +3386,7 @@ await corsair.adobecommerce.api.products.update({
 
 `products.updateAttribute`
 
-Save attribute data.
+Save attribute data. Use products.updateAttributeWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -3107,10 +3439,10 @@ await corsair.adobecommerce.api.products.updateAttribute({
     used_in_product_listing?: string,
     is_visible?: boolean,
     scope?: string,
-    attribute_id?: number,
+    attribute_id?: number | string,
     attribute_code: string,
     frontend_input: string,
-    entity_type_id: string,
+    entity_type_id: string | number,
     is_required: boolean,
     options?: Record<string, JsonValue>[],
     is_user_defined?: boolean,
@@ -3157,14 +3489,14 @@ await corsair.adobecommerce.api.products.updateAttribute({
 | `is_visible` | `boolean \| null` | No | — |
 | `scope` | `string \| null` | No | — |
 | `attribute_id` | `string \| number \| null` | No | — |
-| `attribute_code` | `string` | Yes | — |
-| `frontend_input` | `string` | Yes | — |
-| `entity_type_id` | `string` | Yes | — |
-| `is_required` | `boolean` | Yes | — |
+| `attribute_code` | `string \| null` | No | — |
+| `frontend_input` | `string \| null` | No | — |
+| `entity_type_id` | `string \| number \| null` | No | — |
+| `is_required` | `boolean \| null` | No | — |
 | `options` | `object[] \| null` | No | — |
 | `is_user_defined` | `boolean \| null` | No | — |
 | `default_frontend_label` | `string \| null` | No | — |
-| `frontend_labels` | `object[]` | Yes | — |
+| `frontend_labels` | `object[] \| null` | No | — |
 | `note` | `string \| null` | No | — |
 | `backend_type` | `string \| null` | No | — |
 | `backend_model` | `string \| null` | No | — |
@@ -3198,7 +3530,7 @@ await corsair.adobecommerce.api.products.updateAttribute({
 
 ```text
 {
-}[]
+}[] | null
 ```
 </Accordion>
 
@@ -3247,7 +3579,7 @@ await corsair.adobecommerce.api.products.updateAttributeGroup({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `attributeSetId` | `string` | Yes | — |
+| `attributeSetId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3256,9 +3588,9 @@ await corsair.adobecommerce.api.products.updateAttributeGroup({
 ```text
 {
   group: {
-    attribute_group_id?: string,
+    attribute_group_id?: string | number,
     attribute_group_name?: string,
-    attribute_set_id?: number,
+    attribute_set_id?: number | string,
     extension_attributes?: {
       attribute_group_code?: string,
       sort_order?: string
@@ -3275,7 +3607,7 @@ await corsair.adobecommerce.api.products.updateAttributeGroup({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `attribute_group_id` | `string \| null` | No | — |
+| `attribute_group_id` | `string \| number \| null` | No | — |
 | `attribute_group_name` | `string \| null` | No | — |
 | `attribute_set_id` | `string \| number \| null` | No | — |
 | `extension_attributes` | `object \| null` | No | — |
@@ -3319,7 +3651,7 @@ await corsair.adobecommerce.api.products.updateAttributeOption({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `attributeCode` | `string` | Yes | — |
-| `optionId` | `number` | Yes | — |
+| `optionId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3367,7 +3699,7 @@ await corsair.adobecommerce.api.products.updateAttributeSet({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `attributeSetId` | `string` | Yes | — |
+| `attributeSetId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3376,10 +3708,10 @@ await corsair.adobecommerce.api.products.updateAttributeSet({
 ```text
 {
   attributeSet: {
-    attribute_set_id?: number,
+    attribute_set_id?: number | string,
     attribute_set_name: string,
     sort_order: number,
-    entity_type_id?: number,
+    entity_type_id?: number | string,
     extension_attributes?: Record<string, JsonValue>
   }
 }
@@ -3394,10 +3726,186 @@ await corsair.adobecommerce.api.products.updateAttributeSet({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `attribute_set_id` | `string \| number \| null` | No | — |
-| `attribute_set_name` | `string` | Yes | — |
-| `sort_order` | `string \| number` | Yes | — |
+| `attribute_set_name` | `string \| null` | No | — |
+| `sort_order` | `string \| number \| null` | No | — |
 | `entity_type_id` | `string \| number \| null` | No | — |
 | `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateAttributeWithVisibility
+
+`products.updateAttributeWithVisibility`
+
+Save attribute data. Allows changes to is_pagebuilder_enabled, is_visible, is_visible_in_advanced_search, is_visible_in_grid, is_visible_on_front, is_wysiwyg_enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.products.updateAttributeWithVisibility({
+	attributeCode: 'sample',
+	body: {
+		attribute: {
+			attribute_code: 'sample',
+			frontend_input: 'sample',
+			entity_type_id: '123456789',
+			is_required: true,
+			frontend_labels: [{}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeCode` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attribute: {
+    extension_attributes?: {
+      is_pagebuilder_enabled?: boolean
+    },
+    is_wysiwyg_enabled?: boolean,
+    is_html_allowed_on_front?: boolean,
+    used_for_sort_by?: boolean,
+    is_filterable?: boolean,
+    is_filterable_in_search?: boolean,
+    is_used_in_grid?: boolean,
+    is_visible_in_grid?: boolean,
+    is_filterable_in_grid?: boolean,
+    position?: number,
+    apply_to?: string[],
+    is_searchable?: string,
+    is_visible_in_advanced_search?: string,
+    is_comparable?: string,
+    is_used_for_promo_rules?: string,
+    is_visible_on_front?: string,
+    used_in_product_listing?: string,
+    is_visible?: boolean,
+    scope?: string,
+    attribute_id?: number | string,
+    attribute_code: string,
+    frontend_input: string,
+    entity_type_id: string | number,
+    is_required: boolean,
+    options?: Record<string, JsonValue>[],
+    is_user_defined?: boolean,
+    default_frontend_label?: string,
+    frontend_labels: Record<string, JsonValue>[],
+    note?: string,
+    backend_type?: string,
+    backend_model?: string,
+    source_model?: string,
+    default_value?: string,
+    is_unique?: string,
+    frontend_class?: string,
+    validation_rules?: Record<string, JsonValue>[],
+    custom_attributes?: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension_attributes` | `object \| null` | No | — |
+| `is_wysiwyg_enabled` | `boolean \| null` | No | — |
+| `is_html_allowed_on_front` | `boolean \| null` | No | — |
+| `used_for_sort_by` | `boolean \| null` | No | — |
+| `is_filterable` | `boolean \| null` | No | — |
+| `is_filterable_in_search` | `boolean \| null` | No | — |
+| `is_used_in_grid` | `boolean \| null` | No | — |
+| `is_visible_in_grid` | `boolean \| null` | No | — |
+| `is_filterable_in_grid` | `boolean \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `apply_to` | `string[] \| null` | No | — |
+| `is_searchable` | `string \| null` | No | — |
+| `is_visible_in_advanced_search` | `string \| null` | No | — |
+| `is_comparable` | `string \| null` | No | — |
+| `is_used_for_promo_rules` | `string \| null` | No | — |
+| `is_visible_on_front` | `string \| null` | No | — |
+| `used_in_product_listing` | `string \| null` | No | — |
+| `is_visible` | `boolean \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `attribute_id` | `string \| number \| null` | No | — |
+| `attribute_code` | `string \| null` | No | — |
+| `frontend_input` | `string \| null` | No | — |
+| `entity_type_id` | `string \| number \| null` | No | — |
+| `is_required` | `boolean \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `is_user_defined` | `boolean \| null` | No | — |
+| `default_frontend_label` | `string \| null` | No | — |
+| `frontend_labels` | `object[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `backend_type` | `string \| null` | No | — |
+| `backend_model` | `string \| null` | No | — |
+| `source_model` | `string \| null` | No | — |
+| `default_value` | `string \| null` | No | — |
+| `is_unique` | `string \| null` | No | — |
+| `frontend_class` | `string \| null` | No | — |
+| `validation_rules` | `object[] \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  is_pagebuilder_enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="frontend_labels full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="validation_rules full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  attribute_code?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -3430,7 +3938,7 @@ await corsair.adobecommerce.api.products.updateOption({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `optionId` | `string` | Yes | — |
+| `optionId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3440,7 +3948,7 @@ await corsair.adobecommerce.api.products.updateOption({
 {
   option: {
     product_sku: string,
-    option_id?: number,
+    option_id?: number | string,
     title: string,
     type: string,
     sort_order: number,
@@ -3466,12 +3974,12 @@ await corsair.adobecommerce.api.products.updateOption({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `product_sku` | `string` | Yes | — |
+| `product_sku` | `string \| null` | No | — |
 | `option_id` | `string \| number \| null` | No | — |
-| `title` | `string` | Yes | — |
-| `type` | `string` | Yes | — |
-| `sort_order` | `string \| number` | Yes | — |
-| `is_require` | `boolean` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `sort_order` | `string \| number \| null` | No | — |
+| `is_require` | `boolean \| null` | No | — |
 | `price` | `string \| number \| null` | No | — |
 | `price_type` | `string \| null` | No | — |
 | `sku` | `string \| null` | No | — |
@@ -3544,7 +4052,7 @@ await corsair.adobecommerce.api.products.updateStockItem({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `productSku` | `string` | Yes | — |
-| `itemId` | `string` | Yes | — |
+| `itemId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -3553,9 +4061,9 @@ await corsair.adobecommerce.api.products.updateStockItem({
 ```text
 {
   stockItem: {
-    item_id?: number,
-    product_id?: number,
-    stock_id?: number,
+    item_id?: number | string,
+    product_id?: number | string,
+    stock_id?: number | string,
     qty: number,
     is_in_stock: boolean,
     is_qty_decimal: boolean,
@@ -3589,6 +4097,166 @@ await corsair.adobecommerce.api.products.updateStockItem({
 
 
 **Output:** `string \| number`
+
+
+---
+
+## updateWithVisibility
+
+`products.updateWithVisibility`
+
+Create product. Allows changes to status, visibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.products.updateWithVisibility({
+	sku: 'sample',
+	body: {
+		product: { sku: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product: {
+    id?: number | string,
+    sku: string,
+    name?: string,
+    attribute_set_id?: number | string,
+    price?: number,
+    status?: number,
+    visibility?: number,
+    type_id?: string | number,
+    created_at?: string,
+    updated_at?: string,
+    weight?: number,
+    extension_attributes?: {
+      website_ids?: JsonValue[],
+      category_links?: Record<string, JsonValue>[],
+      stock_item?: Record<string, JsonValue>,
+      discounts?: Record<string, JsonValue>[],
+      bundle_product_options?: Record<string, JsonValue>[],
+      downloadable_product_links?: Record<string, JsonValue>[],
+      downloadable_product_samples?: Record<string, JsonValue>[],
+      giftcard_amounts?: Record<string, JsonValue>[],
+      configurable_product_options?: Record<string, JsonValue>[],
+      configurable_product_links?: JsonValue[]
+    },
+    product_links?: Record<string, JsonValue>[],
+    options?: Record<string, JsonValue>[],
+    media_gallery_entries?: Record<string, JsonValue>[],
+    tier_prices?: Record<string, JsonValue>[],
+    custom_attributes?: Record<string, JsonValue>[]
+  },
+  saveOptions?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `attribute_set_id` | `string \| number \| null` | No | — |
+| `price` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `type_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `weight` | `string \| number \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+| `product_links` | `object[] \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `media_gallery_entries` | `object[] \| null` | No | — |
+| `tier_prices` | `object[] \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  website_ids?: (string | number)[] | null,
+  category_links?: Record<string, JsonValue>[] | null,
+  stock_item?: {
+  } | null,
+  discounts?: Record<string, JsonValue>[] | null,
+  bundle_product_options?: Record<string, JsonValue>[] | null,
+  downloadable_product_links?: Record<string, JsonValue>[] | null,
+  downloadable_product_samples?: Record<string, JsonValue>[] | null,
+  giftcard_amounts?: Record<string, JsonValue>[] | null,
+  configurable_product_options?: Record<string, JsonValue>[] | null,
+  configurable_product_links?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product_links full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  title?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media_gallery_entries full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tier_prices full type">
+
+```text
+{
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  attribute_code?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

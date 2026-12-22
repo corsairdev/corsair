@@ -1,7 +1,7 @@
 ---
 title: "Adobe Commerce API: Cms Pages"
 sidebarTitle: "Cms Pages"
-description: "Adobe Commerce API reference for Cms Pages: 5 `adobecommerce.api.*` operations with input and output types."
+description: "Adobe Commerce API reference for Cms Pages: 7 `adobecommerce.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which li
 
 `cmsPages.create`
 
-Save page.
+Save page. Use cmsPages.createWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -37,7 +37,7 @@ await corsair.adobecommerce.api.cmsPages.create({
 ```text
 {
   page: {
-    id?: number,
+    id?: number | string,
     identifier: string,
     title?: string,
     page_layout?: string,
@@ -69,7 +69,90 @@ await corsair.adobecommerce.api.cmsPages.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `identifier` | `string` | Yes | — |
+| `identifier` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `page_layout` | `string \| null` | No | — |
+| `meta_title` | `string \| null` | No | — |
+| `meta_keywords` | `string \| null` | No | — |
+| `meta_description` | `string \| null` | No | — |
+| `content_heading` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `creation_time` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+| `sort_order` | `string \| null` | No | — |
+| `layout_update_xml` | `string \| null` | No | — |
+| `custom_theme` | `string \| null` | No | — |
+| `custom_root_template` | `string \| null` | No | — |
+| `custom_layout_update_xml` | `string \| null` | No | — |
+| `custom_theme_from` | `string \| null` | No | — |
+| `custom_theme_to` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## createWithVisibility
+
+`cmsPages.createWithVisibility`
+
+Save page. Allows changes to active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.cmsPages.createWithVisibility({
+	body: {
+		page: { identifier: '123456789' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  page: {
+    id?: number | string,
+    identifier: string,
+    title?: string,
+    page_layout?: string,
+    meta_title?: string,
+    meta_keywords?: string,
+    meta_description?: string,
+    content_heading?: string,
+    content?: string,
+    creation_time?: string,
+    update_time?: string,
+    sort_order?: string,
+    layout_update_xml?: string,
+    custom_theme?: string,
+    custom_root_template?: string,
+    custom_layout_update_xml?: string,
+    custom_theme_from?: string,
+    custom_theme_to?: string,
+    active?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `identifier` | `string \| null` | No | — |
 | `title` | `string \| null` | No | — |
 | `page_layout` | `string \| null` | No | — |
 | `meta_title` | `string \| null` | No | — |
@@ -108,7 +191,7 @@ await corsair.adobecommerce.api.cmsPages.delete({ pageId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pageId` | `number` | Yes | — |
+| `pageId` | `number \| string` | Yes | — |
 
 
 
@@ -133,7 +216,7 @@ await corsair.adobecommerce.api.cmsPages.get({ pageId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pageId` | `number` | Yes | — |
+| `pageId` | `number \| string` | Yes | — |
 
 
 
@@ -142,7 +225,7 @@ await corsair.adobecommerce.api.cmsPages.get({ pageId: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `identifier` | `string` | Yes | — |
+| `identifier` | `string \| null` | No | — |
 | `title` | `string \| null` | No | — |
 | `page_layout` | `string \| null` | No | — |
 | `meta_title` | `string \| null` | No | — |
@@ -196,8 +279,8 @@ await corsair.adobecommerce.api.cmsPages.search({ 'searchCriteria[pageSize]': 20
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -218,7 +301,7 @@ await corsair.adobecommerce.api.cmsPages.search({ 'searchCriteria[pageSize]': 20
   sort_orders?: Record<string, JsonValue>[] | null,
   page_size?: string | number | null,
   current_page?: string | number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -231,7 +314,7 @@ await corsair.adobecommerce.api.cmsPages.search({ 'searchCriteria[pageSize]': 20
 
 `cmsPages.update`
 
-Save page.
+Save page. Use cmsPages.updateWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -248,7 +331,7 @@ await corsair.adobecommerce.api.cmsPages.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -257,7 +340,7 @@ await corsair.adobecommerce.api.cmsPages.update({
 ```text
 {
   page: {
-    id?: number,
+    id?: number | string,
     identifier: string,
     title?: string,
     page_layout?: string,
@@ -289,7 +372,92 @@ await corsair.adobecommerce.api.cmsPages.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `identifier` | `string` | Yes | — |
+| `identifier` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `page_layout` | `string \| null` | No | — |
+| `meta_title` | `string \| null` | No | — |
+| `meta_keywords` | `string \| null` | No | — |
+| `meta_description` | `string \| null` | No | — |
+| `content_heading` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `creation_time` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+| `sort_order` | `string \| null` | No | — |
+| `layout_update_xml` | `string \| null` | No | — |
+| `custom_theme` | `string \| null` | No | — |
+| `custom_root_template` | `string \| null` | No | — |
+| `custom_layout_update_xml` | `string \| null` | No | — |
+| `custom_theme_from` | `string \| null` | No | — |
+| `custom_theme_to` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateWithVisibility
+
+`cmsPages.updateWithVisibility`
+
+Save page. Allows changes to active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.cmsPages.updateWithVisibility({
+	id: '123456789',
+	body: {
+		page: { identifier: '123456789' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  page: {
+    id?: number | string,
+    identifier: string,
+    title?: string,
+    page_layout?: string,
+    meta_title?: string,
+    meta_keywords?: string,
+    meta_description?: string,
+    content_heading?: string,
+    content?: string,
+    creation_time?: string,
+    update_time?: string,
+    sort_order?: string,
+    layout_update_xml?: string,
+    custom_theme?: string,
+    custom_root_template?: string,
+    custom_layout_update_xml?: string,
+    custom_theme_from?: string,
+    custom_theme_to?: string,
+    active?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `identifier` | `string \| null` | No | — |
 | `title` | `string \| null` | No | — |
 | `page_layout` | `string \| null` | No | — |
 | `meta_title` | `string \| null` | No | — |

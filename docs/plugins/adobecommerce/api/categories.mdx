@@ -1,7 +1,7 @@
 ---
 title: "Adobe Commerce API: Categories"
 sidebarTitle: "Categories"
-description: "Adobe Commerce API reference for Categories: 14 `adobecommerce.api.*` operations with input and output types."
+description: "Adobe Commerce API reference for Categories: 16 `adobecommerce.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -30,7 +30,7 @@ await corsair.adobecommerce.api.categories.addProduct({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categoryId` | `string` | Yes | — |
+| `categoryId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -41,7 +41,7 @@ await corsair.adobecommerce.api.categories.addProduct({
   productLink: {
     sku?: string,
     position?: number,
-    category_id: string,
+    category_id: string | number,
     extension_attributes?: Record<string, JsonValue>
   }
 }
@@ -60,7 +60,7 @@ await corsair.adobecommerce.api.categories.addProduct({
 
 `categories.create`
 
-Create category service.
+Create category service. Use categories.createWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -84,8 +84,93 @@ await corsair.adobecommerce.api.categories.create({
 ```text
 {
   category: {
-    id?: number,
-    parent_id?: number,
+    id?: number | string,
+    parent_id?: number | string,
+    name?: string,
+    is_active?: boolean,
+    position?: number,
+    level?: number,
+    children?: string,
+    created_at?: string,
+    updated_at?: string,
+    path?: string,
+    available_sort_by?: string[],
+    include_in_menu?: boolean,
+    extension_attributes?: Record<string, JsonValue>,
+    custom_attributes?: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `level` | `string \| number \| null` | No | — |
+| `children` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `available_sort_by` | `string[] \| null` | No | — |
+| `include_in_menu` | `boolean \| null` | No | — |
+| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  attribute_code?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithVisibility
+
+`categories.createWithVisibility`
+
+Create category service. Allows changes to include_in_menu, is_active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.categories.createWithVisibility({
+	body: {
+		category: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category: {
+    id?: number | string,
+    parent_id?: number | string,
     name?: string,
     is_active?: boolean,
     position?: number,
@@ -157,7 +242,7 @@ await corsair.adobecommerce.api.categories.delete({ categoryId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categoryId` | `number` | Yes | — |
+| `categoryId` | `number \| string` | Yes | — |
 
 
 
@@ -182,8 +267,8 @@ await corsair.adobecommerce.api.categories.get({ categoryId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categoryId` | `number` | Yes | — |
-| `storeId` | `number` | No | — |
+| `categoryId` | `number \| string` | Yes | — |
+| `storeId` | `number \| string` | No | — |
 
 
 
@@ -266,14 +351,14 @@ await corsair.adobecommerce.api.categories.getAttribute({ attributeCode: 'sample
 | `scope` | `string \| null` | No | — |
 | `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
 | `attribute_id` | `string \| number \| null` | No | — |
-| `attribute_code` | `string` | Yes | — |
-| `frontend_input` | `string` | Yes | — |
-| `entity_type_id` | `string` | Yes | — |
-| `is_required` | `boolean` | Yes | — |
+| `attribute_code` | `string \| null` | No | — |
+| `frontend_input` | `string \| null` | No | — |
+| `entity_type_id` | `string \| number \| null` | No | — |
+| `is_required` | `boolean \| null` | No | — |
 | `options` | `object[] \| null` | No | — |
 | `is_user_defined` | `boolean \| null` | No | — |
 | `default_frontend_label` | `string \| null` | No | — |
-| `frontend_labels` | `object[]` | Yes | — |
+| `frontend_labels` | `object[] \| null` | No | — |
 | `note` | `string \| null` | No | — |
 | `backend_type` | `string \| null` | No | — |
 | `backend_model` | `string \| null` | No | — |
@@ -298,7 +383,7 @@ await corsair.adobecommerce.api.categories.getAttribute({ attributeCode: 'sample
 
 ```text
 {
-}[]
+}[] | null
 ```
 </Accordion>
 
@@ -342,7 +427,7 @@ await corsair.adobecommerce.api.categories.getTree({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `rootCategoryId` | `number` | No | — |
+| `rootCategoryId` | `number \| string` | No | — |
 | `depth` | `number` | No | — |
 
 
@@ -352,13 +437,13 @@ await corsair.adobecommerce.api.categories.getTree({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `parent_id` | `string \| number` | Yes | — |
-| `name` | `string` | Yes | — |
-| `is_active` | `boolean` | Yes | — |
-| `position` | `string \| number` | Yes | — |
-| `level` | `string \| number` | Yes | — |
-| `product_count` | `string \| number` | Yes | — |
-| `children_data` | `object[]` | Yes | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `level` | `string \| number \| null` | No | — |
+| `product_count` | `string \| number \| null` | No | — |
+| `children_data` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="children_data full type">
@@ -367,7 +452,7 @@ await corsair.adobecommerce.api.categories.getTree({});
 {
   id?: string | number | null,
   name?: string | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -407,8 +492,8 @@ await corsair.adobecommerce.api.categories.list({ 'searchCriteria[pageSize]': 20
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -430,7 +515,7 @@ await corsair.adobecommerce.api.categories.list({ 'searchCriteria[pageSize]': 20
   sort_orders?: Record<string, JsonValue>[] | null,
   page_size?: string | number | null,
   current_page?: string | number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -510,8 +595,8 @@ await corsair.adobecommerce.api.categories.listAttributes({ 'searchCriteria[page
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -530,7 +615,7 @@ await corsair.adobecommerce.api.categories.listAttributes({ 'searchCriteria[page
   sort_orders?: Record<string, JsonValue>[] | null,
   page_size?: string | number | null,
   current_page?: string | number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -555,7 +640,7 @@ await corsair.adobecommerce.api.categories.listProducts({ categoryId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categoryId` | `number` | Yes | — |
+| `categoryId` | `number \| string` | Yes | — |
 
 
 
@@ -568,7 +653,7 @@ await corsair.adobecommerce.api.categories.listProducts({ categoryId: 1 });
 {
   sku?: string | null,
   position?: string | number | null,
-  category_id?: string | null,
+  category_id?: string | number | null,
   extension_attributes?: Record<string, JsonValue> | null
 }[]
 ```
@@ -597,7 +682,7 @@ await corsair.adobecommerce.api.categories.move({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categoryId` | `number` | Yes | — |
+| `categoryId` | `number \| string` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -605,8 +690,8 @@ await corsair.adobecommerce.api.categories.move({
 
 ```text
 {
-  parentId: number,
-  afterId?: number
+  parentId: number | string,
+  afterId?: number | string
 }
 ```
 </Accordion>
@@ -635,7 +720,7 @@ await corsair.adobecommerce.api.categories.removeProduct({ categoryId: 1, sku: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categoryId` | `number` | Yes | — |
+| `categoryId` | `number \| string` | Yes | — |
 | `sku` | `string` | Yes | — |
 
 
@@ -649,7 +734,7 @@ await corsair.adobecommerce.api.categories.removeProduct({ categoryId: 1, sku: '
 
 `categories.update`
 
-Create category service.
+Create category service. Use categories.updateWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -666,7 +751,7 @@ await corsair.adobecommerce.api.categories.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -675,8 +760,8 @@ await corsair.adobecommerce.api.categories.update({
 ```text
 {
   category: {
-    id?: number,
-    parent_id?: number,
+    id?: number | string,
+    parent_id?: number | string,
     name?: string,
     is_active?: boolean,
     position?: number,
@@ -753,7 +838,7 @@ await corsair.adobecommerce.api.categories.updateProduct({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `categoryId` | `string` | Yes | — |
+| `categoryId` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -764,7 +849,7 @@ await corsair.adobecommerce.api.categories.updateProduct({
   productLink: {
     sku?: string,
     position?: number,
-    category_id: string,
+    category_id: string | number,
     extension_attributes?: Record<string, JsonValue>
   }
 }
@@ -775,6 +860,93 @@ await corsair.adobecommerce.api.categories.updateProduct({
 
 
 **Output:** `boolean`
+
+
+---
+
+## updateWithVisibility
+
+`categories.updateWithVisibility`
+
+Create category service. Allows changes to include_in_menu, is_active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.categories.updateWithVisibility({
+	id: '123456789',
+	body: {
+		category: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category: {
+    id?: number | string,
+    parent_id?: number | string,
+    name?: string,
+    is_active?: boolean,
+    position?: number,
+    level?: number,
+    children?: string,
+    created_at?: string,
+    updated_at?: string,
+    path?: string,
+    available_sort_by?: string[],
+    include_in_menu?: boolean,
+    extension_attributes?: Record<string, JsonValue>,
+    custom_attributes?: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `level` | `string \| number \| null` | No | — |
+| `children` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `available_sort_by` | `string[] \| null` | No | — |
+| `include_in_menu` | `boolean \| null` | No | — |
+| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  attribute_code?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

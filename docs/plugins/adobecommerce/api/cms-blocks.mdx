@@ -1,7 +1,7 @@
 ---
 title: "Adobe Commerce API: Cms Blocks"
 sidebarTitle: "Cms Blocks"
-description: "Adobe Commerce API reference for Cms Blocks: 5 `adobecommerce.api.*` operations with input and output types."
+description: "Adobe Commerce API reference for Cms Blocks: 7 `adobecommerce.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which li
 
 `cmsBlocks.create`
 
-Save block.
+Save block. Use cmsBlocks.createWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -37,7 +37,7 @@ await corsair.adobecommerce.api.cmsBlocks.create({
 ```text
 {
   block: {
-    id?: number,
+    id?: number | string,
     identifier: string,
     title?: string,
     content?: string,
@@ -57,7 +57,66 @@ await corsair.adobecommerce.api.cmsBlocks.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `identifier` | `string` | Yes | — |
+| `identifier` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `creation_time` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## createWithVisibility
+
+`cmsBlocks.createWithVisibility`
+
+Save block. Allows changes to active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.cmsBlocks.createWithVisibility({
+	body: {
+		block: { identifier: '123456789' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block: {
+    id?: number | string,
+    identifier: string,
+    title?: string,
+    content?: string,
+    creation_time?: string,
+    update_time?: string,
+    active?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `identifier` | `string \| null` | No | — |
 | `title` | `string \| null` | No | — |
 | `content` | `string \| null` | No | — |
 | `creation_time` | `string \| null` | No | — |
@@ -84,7 +143,7 @@ await corsair.adobecommerce.api.cmsBlocks.delete({ blockId: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `blockId` | `string` | Yes | — |
+| `blockId` | `string \| number` | Yes | — |
 
 
 
@@ -109,7 +168,7 @@ await corsair.adobecommerce.api.cmsBlocks.get({ blockId: '123456789' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `blockId` | `string` | Yes | — |
+| `blockId` | `string \| number` | Yes | — |
 
 
 
@@ -118,7 +177,7 @@ await corsair.adobecommerce.api.cmsBlocks.get({ blockId: '123456789' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `identifier` | `string` | Yes | — |
+| `identifier` | `string \| null` | No | — |
 | `title` | `string \| null` | No | — |
 | `content` | `string \| null` | No | — |
 | `creation_time` | `string \| null` | No | — |
@@ -160,8 +219,8 @@ await corsair.adobecommerce.api.cmsBlocks.search({ 'searchCriteria[pageSize]': 2
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `items` | `object[]` | Yes | — |
-| `search_criteria` | `object` | Yes | — |
-| `total_count` | `string \| number` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="items full type">
@@ -182,7 +241,7 @@ await corsair.adobecommerce.api.cmsBlocks.search({ 'searchCriteria[pageSize]': 2
   sort_orders?: Record<string, JsonValue>[] | null,
   page_size?: string | number | null,
   current_page?: string | number | null
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -195,7 +254,7 @@ await corsair.adobecommerce.api.cmsBlocks.search({ 'searchCriteria[pageSize]': 2
 
 `cmsBlocks.update`
 
-Save block.
+Save block. Use cmsBlocks.updateWithVisibility to change live settings.
 
 **Risk:** `write`
 
@@ -212,7 +271,7 @@ await corsair.adobecommerce.api.cmsBlocks.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>
@@ -221,7 +280,7 @@ await corsair.adobecommerce.api.cmsBlocks.update({
 ```text
 {
   block: {
-    id?: number,
+    id?: number | string,
     identifier: string,
     title?: string,
     content?: string,
@@ -241,7 +300,68 @@ await corsair.adobecommerce.api.cmsBlocks.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number \| null` | No | — |
-| `identifier` | `string` | Yes | — |
+| `identifier` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `creation_time` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateWithVisibility
+
+`cmsBlocks.updateWithVisibility`
+
+Save block. Allows changes to active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.cmsBlocks.updateWithVisibility({
+	id: '123456789',
+	body: {
+		block: { identifier: '123456789' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  block: {
+    id?: number | string,
+    identifier: string,
+    title?: string,
+    content?: string,
+    creation_time?: string,
+    update_time?: string,
+    active?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `identifier` | `string \| null` | No | — |
 | `title` | `string \| null` | No | — |
 | `content` | `string \| null` | No | — |
 | `creation_time` | `string \| null` | No | — |

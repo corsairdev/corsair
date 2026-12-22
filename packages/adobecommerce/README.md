@@ -59,7 +59,8 @@ pnpm add @corsair-dev/adobecommerce
 | `carts.update` | `adobecommerce.api.carts.update` | `write` | Assigns a specified customer to a specified shopping cart. |
 | `carts.updateItem` | `adobecommerce.api.carts.updateItem` | `write` | Add/update the specified cart item. |
 | `categories.addProduct` | `adobecommerce.api.categories.addProduct` | `write` | Assign a product to the required category. |
-| `categories.create` | `adobecommerce.api.categories.create` | `write` | Create category service. |
+| `categories.create` | `adobecommerce.api.categories.create` | `write` | Create category service. Use categories.createWithVisibility to change live settings. |
+| `categories.createWithVisibility` | `adobecommerce.api.categories.createWithVisibility` | `destructive` | Create category service. Allows changes to include_in_menu, is_active. |
 | `categories.delete` | `adobecommerce.api.categories.delete` | `destructive` | Delete category by identifier. |
 | `categories.get` | `adobecommerce.api.categories.get` | `read` | Get info about category by category id. |
 | `categories.getAttribute` | `adobecommerce.api.categories.getAttribute` | `read` | Retrieve specific attribute. |
@@ -70,18 +71,23 @@ pnpm add @corsair-dev/adobecommerce
 | `categories.listProducts` | `adobecommerce.api.categories.listProducts` | `read` | Get products assigned to category. |
 | `categories.move` | `adobecommerce.api.categories.move` | `write` | Move category. |
 | `categories.removeProduct` | `adobecommerce.api.categories.removeProduct` | `destructive` | Remove the product assignment from the category by category id and sku. |
-| `categories.update` | `adobecommerce.api.categories.update` | `write` | Create category service. |
+| `categories.update` | `adobecommerce.api.categories.update` | `write` | Create category service. Use categories.updateWithVisibility to change live settings. |
 | `categories.updateProduct` | `adobecommerce.api.categories.updateProduct` | `write` | Assign a product to the required category. |
-| `cmsBlocks.create` | `adobecommerce.api.cmsBlocks.create` | `write` | Save block. |
+| `categories.updateWithVisibility` | `adobecommerce.api.categories.updateWithVisibility` | `destructive` | Create category service. Allows changes to include_in_menu, is_active. |
+| `cmsBlocks.create` | `adobecommerce.api.cmsBlocks.create` | `write` | Save block. Use cmsBlocks.createWithVisibility to change live settings. |
+| `cmsBlocks.createWithVisibility` | `adobecommerce.api.cmsBlocks.createWithVisibility` | `destructive` | Save block. Allows changes to active. |
 | `cmsBlocks.delete` | `adobecommerce.api.cmsBlocks.delete` | `destructive` | Delete block by ID. |
 | `cmsBlocks.get` | `adobecommerce.api.cmsBlocks.get` | `read` | Retrieve block. |
 | `cmsBlocks.search` | `adobecommerce.api.cmsBlocks.search` | `read` | Retrieve blocks matching the specified criteria. |
-| `cmsBlocks.update` | `adobecommerce.api.cmsBlocks.update` | `write` | Save block. |
-| `cmsPages.create` | `adobecommerce.api.cmsPages.create` | `write` | Save page. |
+| `cmsBlocks.update` | `adobecommerce.api.cmsBlocks.update` | `write` | Save block. Use cmsBlocks.updateWithVisibility to change live settings. |
+| `cmsBlocks.updateWithVisibility` | `adobecommerce.api.cmsBlocks.updateWithVisibility` | `destructive` | Save block. Allows changes to active. |
+| `cmsPages.create` | `adobecommerce.api.cmsPages.create` | `write` | Save page. Use cmsPages.createWithVisibility to change live settings. |
+| `cmsPages.createWithVisibility` | `adobecommerce.api.cmsPages.createWithVisibility` | `destructive` | Save page. Allows changes to active. |
 | `cmsPages.delete` | `adobecommerce.api.cmsPages.delete` | `destructive` | Delete page by ID. |
 | `cmsPages.get` | `adobecommerce.api.cmsPages.get` | `read` | Retrieve page. |
 | `cmsPages.search` | `adobecommerce.api.cmsPages.search` | `read` | Retrieve pages matching the specified criteria. |
-| `cmsPages.update` | `adobecommerce.api.cmsPages.update` | `write` | Save page. |
+| `cmsPages.update` | `adobecommerce.api.cmsPages.update` | `write` | Save page. Use cmsPages.updateWithVisibility to change live settings. |
+| `cmsPages.updateWithVisibility` | `adobecommerce.api.cmsPages.updateWithVisibility` | `destructive` | Save page. Allows changes to active. |
 | `companies.assignRoles` | `adobecommerce.api.companies.assignRoles` | `destructive` | Change a role for a company user. |
 | `companies.create` | `adobecommerce.api.companies.create` | `destructive` | Create or update a company account. |
 | `companies.createRole` | `adobecommerce.api.companies.createRole` | `destructive` | Create or update a role for a selected company. |
@@ -168,7 +174,9 @@ pnpm add @corsair-dev/adobecommerce
 | `giftWrappings.list` | `adobecommerce.api.giftWrappings.list` | `read` | Return list of gift wrapping data objects based on search criteria. |
 | `giftWrappings.update` | `adobecommerce.api.giftWrappings.update` | `write` | Create/Update new gift wrapping with data object values. |
 | `hierarchy.get` | `adobecommerce.api.hierarchy.get` | `read` | Returns the list of teams and company users in the company structure. |
-| `inventory.assignSources` | `adobecommerce.api.inventory.assignSources` | `write` | Run mass product to source assignment. |
+| `images.download` | `adobecommerce.api.images.download` | `read` | Download a public catalog image by its storage path on this store. No bearer token is sent. |
+| `images.upload` | `adobecommerce.api.images.upload` | `destructive` | Add an image to the product gallery. A visible image can appear immediately. |
+| `inventory.assignSources` | `adobecommerce.api.inventory.assignSources` | `destructive` | Run mass product to source assignment. |
 | `inventory.checkProduct` | `adobecommerce.api.inventory.checkProduct` | `read` | Get is product in salable for given SKU in a given Stock. |
 | `inventory.checkRequestedQuantities` | `adobecommerce.api.inventory.checkRequestedQuantities` | `read` | Get whether products are salable in requested Qty for given set of SKUs in specified stock. |
 | `inventory.checkRequestedQuantity` | `adobecommerce.api.inventory.checkRequestedQuantity` | `read` | Get is product salable for given SKU in a given Stock for a certain Qty. |
@@ -195,7 +203,7 @@ pnpm add @corsair-dev/adobecommerce
 | `inventory.searchPickupLocations` | `adobecommerce.api.inventory.searchPickupLocations` | `read` | Get Pickup Locations according to the results of filtration by Search Request. |
 | `inventory.selectSources` | `adobecommerce.api.inventory.selectSources` | `read` | Executes the source selection service using the provided inventory request and algorithm code. |
 | `inventory.transferSources` | `adobecommerce.api.inventory.transferSources` | `destructive` | Run bulk inventory transfer. |
-| `inventory.unassignSources` | `adobecommerce.api.inventory.unassignSources` | `write` | Run mass product to source un-assignment. |
+| `inventory.unassignSources` | `adobecommerce.api.inventory.unassignSources` | `destructive` | Run mass product to source un-assignment. |
 | `inventory.updateStock` | `adobecommerce.api.inventory.updateStock` | `write` | Save Stock data. |
 | `invoices.addComment` | `adobecommerce.api.invoices.addComment` | `destructive` | Performs persist operations for a specified invoice comment. |
 | `invoices.capture` | `adobecommerce.api.invoices.capture` | `destructive` | Sets invoice capture. |
@@ -250,11 +258,13 @@ pnpm add @corsair-dev/adobecommerce
 | `products.addLinks` | `adobecommerce.api.products.addLinks` | `write` | Assign a product link to another product. |
 | `products.addWebsite` | `adobecommerce.api.products.addWebsite` | `write` | Assign a product to the website. |
 | `products.assignAttribute` | `adobecommerce.api.products.assignAttribute` | `write` | Assign attribute to attribute set. |
-| `products.create` | `adobecommerce.api.products.create` | `write` | Create product. |
-| `products.createAttribute` | `adobecommerce.api.products.createAttribute` | `write` | Save attribute data. |
+| `products.create` | `adobecommerce.api.products.create` | `write` | Create product. Use products.createWithVisibility to change live settings. |
+| `products.createAttribute` | `adobecommerce.api.products.createAttribute` | `write` | Save attribute data. Use products.createAttributeWithVisibility to change live settings. |
 | `products.createAttributeGroup` | `adobecommerce.api.products.createAttributeGroup` | `write` | Save attribute group. |
 | `products.createAttributeSet` | `adobecommerce.api.products.createAttributeSet` | `write` | Create attribute set from data. |
+| `products.createAttributeWithVisibility` | `adobecommerce.api.products.createAttributeWithVisibility` | `destructive` | Save attribute data. Allows changes to is_pagebuilder_enabled, is_visible, is_visible_in_advanced_search, is_visible_in_grid, is_visible_on_front, is_wysiwyg_enabled. |
 | `products.createOption` | `adobecommerce.api.products.createOption` | `write` | Save Custom Option. |
+| `products.createWithVisibility` | `adobecommerce.api.products.createWithVisibility` | `destructive` | Create product. Allows changes to status, visibility. |
 | `products.delete` | `adobecommerce.api.products.delete` | `destructive` | Products/{sku}. |
 | `products.deleteAttribute` | `adobecommerce.api.products.deleteAttribute` | `destructive` | Delete Attribute by id. |
 | `products.deleteAttributeGroup` | `adobecommerce.api.products.deleteAttributeGroup` | `destructive` | Remove attribute group by id. |
@@ -300,13 +310,15 @@ pnpm add @corsair-dev/adobecommerce
 | `products.setSpecialPrices` | `adobecommerce.api.products.setSpecialPrices` | `destructive` | Post specialprice. |
 | `products.setTierPrice` | `adobecommerce.api.products.setTierPrice` | `destructive` | Create tier price for product. |
 | `products.setTierPrices` | `adobecommerce.api.products.setTierPrices` | `destructive` | Post tierprices. |
-| `products.update` | `adobecommerce.api.products.update` | `write` | Create product. |
-| `products.updateAttribute` | `adobecommerce.api.products.updateAttribute` | `write` | Save attribute data. |
+| `products.update` | `adobecommerce.api.products.update` | `write` | Create product. Use products.updateWithVisibility to change live settings. |
+| `products.updateAttribute` | `adobecommerce.api.products.updateAttribute` | `write` | Save attribute data. Use products.updateAttributeWithVisibility to change live settings. |
 | `products.updateAttributeGroup` | `adobecommerce.api.products.updateAttributeGroup` | `write` | Save attribute group. |
 | `products.updateAttributeOption` | `adobecommerce.api.products.updateAttributeOption` | `write` | Update attribute option. |
 | `products.updateAttributeSet` | `adobecommerce.api.products.updateAttributeSet` | `write` | Save attribute set data. |
+| `products.updateAttributeWithVisibility` | `adobecommerce.api.products.updateAttributeWithVisibility` | `destructive` | Save attribute data. Allows changes to is_pagebuilder_enabled, is_visible, is_visible_in_advanced_search, is_visible_in_grid, is_visible_on_front, is_wysiwyg_enabled. |
 | `products.updateOption` | `adobecommerce.api.products.updateOption` | `write` | Save Custom Option. |
 | `products.updateStockItem` | `adobecommerce.api.products.updateStockItem` | `destructive` | Products/{productSku}/stockItems/{itemId}. |
+| `products.updateWithVisibility` | `adobecommerce.api.products.updateWithVisibility` | `destructive` | Create product. Allows changes to status, visibility. |
 | `productsRenderInfo.list` | `adobecommerce.api.productsRenderInfo.list` | `read` | Collect and retrieve the list of product render info. This info contains raw prices and formatted prices, product name, stock status, store_id, etc. |
 | `purchaseOrderCarts.estimateShippingMethods` | `adobecommerce.api.purchaseOrderCarts.estimateShippingMethods` | `read` | Estimate shipping by address and return list of available shipping methods. |
 | `purchaseOrderCarts.estimateShippingMethodsByAddress` | `adobecommerce.api.purchaseOrderCarts.estimateShippingMethodsByAddress` | `read` | Estimate shipping. |
@@ -336,7 +348,7 @@ pnpm add @corsair-dev/adobecommerce
 | `search.query` | `adobecommerce.api.search.query` | `read` | Make Full Text Search and return found Documents. |
 | `sharedCatalog.assignCategories` | `adobecommerce.api.sharedCatalog.assignCategories` | `write` | Add categories into the shared catalog. |
 | `sharedCatalog.assignCompanies` | `adobecommerce.api.sharedCatalog.assignCompanies` | `destructive` | Assign companies to a shared catalog. |
-| `sharedCatalog.assignProducts` | `adobecommerce.api.sharedCatalog.assignProducts` | `write` | Add products into the shared catalog. |
+| `sharedCatalog.assignProducts` | `adobecommerce.api.sharedCatalog.assignProducts` | `destructive` | Add products into the shared catalog. |
 | `sharedCatalog.create` | `adobecommerce.api.sharedCatalog.create` | `write` | Create or update Shared Catalog service. |
 | `sharedCatalog.delete` | `adobecommerce.api.sharedCatalog.delete` | `destructive` | Delete a shared catalog by ID. |
 | `sharedCatalog.get` | `adobecommerce.api.sharedCatalog.get` | `read` | Return the following properties for the selected shared catalog: ID, Store Group ID, Name, Type, Description, Customer Group, Tax Class. |
@@ -344,9 +356,9 @@ pnpm add @corsair-dev/adobecommerce
 | `sharedCatalog.listCategories` | `adobecommerce.api.sharedCatalog.listCategories` | `read` | Return the list of categories in the selected shared catalog. |
 | `sharedCatalog.listCompanies` | `adobecommerce.api.sharedCatalog.listCompanies` | `read` | Return the list of company IDs for the companies assigned to the selected catalog. |
 | `sharedCatalog.listProducts` | `adobecommerce.api.sharedCatalog.listProducts` | `read` | Return the list of product SKUs in the selected shared catalog. |
-| `sharedCatalog.unassignCategories` | `adobecommerce.api.sharedCatalog.unassignCategories` | `write` | Remove the specified categories from the shared catalog. |
+| `sharedCatalog.unassignCategories` | `adobecommerce.api.sharedCatalog.unassignCategories` | `destructive` | Remove the specified categories from the shared catalog. |
 | `sharedCatalog.unassignCompanies` | `adobecommerce.api.sharedCatalog.unassignCompanies` | `destructive` | Unassign companies from a shared catalog. |
-| `sharedCatalog.unassignProducts` | `adobecommerce.api.sharedCatalog.unassignProducts` | `write` | Remove the specified products from the shared catalog. |
+| `sharedCatalog.unassignProducts` | `adobecommerce.api.sharedCatalog.unassignProducts` | `destructive` | Remove the specified products from the shared catalog. |
 | `sharedCatalog.update` | `adobecommerce.api.sharedCatalog.update` | `write` | Create or update Shared Catalog service. |
 | `shipments.addComment` | `adobecommerce.api.shipments.addComment` | `destructive` | Performs persist operations for a specified shipment comment. |
 | `shipments.addTracking` | `adobecommerce.api.shipments.addTracking` | `destructive` | Performs persist operations for a specified shipment track. |
