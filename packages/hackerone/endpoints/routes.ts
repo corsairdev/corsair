@@ -654,7 +654,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/reports/{id}/assignee',
 		description: 'Update assignee',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'reports.uploadAttachments': {
@@ -871,7 +871,7 @@ export const routes = {
 		method: 'POST',
 		path: '/reports/{id}/issue_tracker_reference_id',
 		description: 'Update reference',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'users.getByUsername': {

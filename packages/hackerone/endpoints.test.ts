@@ -290,6 +290,13 @@ it.each(['programs.awardBounty', 'reports.awardBounty'] as const)(
 		expect(endpointSchemas[id].input.safeParse(args).success).toBe(true);
 	},
 );
+it('gates targeted messages while retaining internal suggestions as writes', () => {
+	expect(endpointMeta['reports.updateAssignee'].riskLevel).toBe('destructive');
+	expect(endpointMeta['reports.updateReference'].riskLevel).toBe('destructive');
+	expect(endpointMeta['reports.createBountySuggestion'].riskLevel).toBe(
+		'write',
+	);
+});
 it('drops nested access credentials without changing numeric values', async () => {
 	const c = cases.find((c) => c.id === 'organizations.list')!;
 	const wire = {

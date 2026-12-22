@@ -126,11 +126,11 @@ pnpm add @corsair-dev/hackerone
 | `reports.removeEscalation` | `hackerone.api.reports.removeEscalation` | `destructive` | Remove escalation |
 | `reports.requestRetest` | `hackerone.api.reports.requestRetest` | `destructive` | Request retest |
 | `reports.transferReport` | `hackerone.api.reports.transferReport` | `destructive` | Transfer report |
-| `reports.updateAssignee` | `hackerone.api.reports.updateAssignee` | `write` | Update assignee |
+| `reports.updateAssignee` | `hackerone.api.reports.updateAssignee` | `destructive` | Update assignee |
 | `reports.updateCves` | `hackerone.api.reports.updateCves` | `destructive` | Update cves |
 | `reports.updateDisclosureRequest` | `hackerone.api.reports.updateDisclosureRequest` | `destructive` | Update disclosure request |
 | `reports.updateInboxes` | `hackerone.api.reports.updateInboxes` | `write` | Update inboxes |
-| `reports.updateReference` | `hackerone.api.reports.updateReference` | `write` | Update reference |
+| `reports.updateReference` | `hackerone.api.reports.updateReference` | `destructive` | Update reference |
 | `reports.updateSeverity` | `hackerone.api.reports.updateSeverity` | `destructive` | Update severity |
 | `reports.updateStructuredScope` | `hackerone.api.reports.updateStructuredScope` | `destructive` | Update structured scope |
 | `reports.updateTags` | `hackerone.api.reports.updateTags` | `write` | Update report tags |
