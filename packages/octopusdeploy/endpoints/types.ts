@@ -1,3 +1,4 @@
+// Octopus returns different fields for each account, step and deployment target type.
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
@@ -277,15 +278,15 @@ const responseAccountResource = z.looseObject({
 });
 const requestModifyAccountCommand = z.looseObject({
 	AccountId: z.union([z.string().min(1), z.number().int()]),
-	Description: z.string().optional(),
+	Description: z.string().nullish(),
 	Details: jsonObject,
-	EnvironmentIds: z.array(z.string()).optional(),
+	EnvironmentIds: z.array(z.string()).nullish(),
 	Name: z.string(),
-	Slug: z.string().optional(),
+	Slug: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	TenantedDeploymentParticipation: z.string().optional(),
-	TenantIds: z.array(z.string()).optional(),
-	TenantTags: z.array(z.string()).optional(),
+	TenantedDeploymentParticipation: z.string().nullish(),
+	TenantIds: z.array(z.string()).nullish(),
+	TenantTags: z.array(z.string()).nullish(),
 });
 const responseAccountUsageResource = z.looseObject({
 	CommonTenantVariables: z.array(jsonObject).nullish(),
@@ -335,13 +336,13 @@ const responseActionTemplateResource = z.looseObject({
 	Version: numeric.nullish(),
 });
 const requestModifyActionTemplateCommand = z.looseObject({
-	Description: z.string().optional(),
-	GitDependencies: z.array(jsonObject).optional(),
+	Description: z.string().nullish(),
+	GitDependencies: z.array(jsonObject).nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
 	Name: z.string(),
-	Packages: z.array(jsonObject).optional(),
-	Parameters: z.array(jsonObject).optional(),
-	Properties: jsonObject.optional(),
+	Packages: z.array(jsonObject).nullish(),
+	Parameters: z.array(jsonObject).nullish(),
+	Properties: jsonObject.nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 });
 const requestUpdateActionTemplateActionsCommand = z.looseObject({
@@ -396,20 +397,20 @@ const responseApprovalRuleResource = z.looseObject({
 	TenantApprovalStrategy: z.string().nullish(),
 });
 const requestModifyApprovalRuleCommand = z.looseObject({
-	AllowSelfApproval: z.boolean().optional(),
-	ApprovingTeamIds: z.array(z.string()).optional(),
-	ApprovingUserIds: z.array(z.string()).optional(),
-	DeploymentApprovalStrategy: z.string().optional(),
-	Description: z.string().optional(),
+	AllowSelfApproval: z.boolean().nullish(),
+	ApprovingTeamIds: z.array(z.string()).nullish(),
+	ApprovingUserIds: z.array(z.string()).nullish(),
+	DeploymentApprovalStrategy: z.string().nullish(),
+	Description: z.string().nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
-	IdScopes: z.array(jsonObject).optional(),
-	IsDisabled: z.boolean().optional(),
-	MinimumApproversRequired: z.number().int().min(1).max(100).optional(),
+	IdScopes: z.array(jsonObject).nullish(),
+	IsDisabled: z.boolean().nullish(),
+	MinimumApproversRequired: z.number().int().min(1).max(100).nullish(),
 	Name: z.string(),
-	ScopingStrategy: z.string().optional(),
+	ScopingStrategy: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	TagScopes: z.array(jsonObject).optional(),
-	TenantApprovalStrategy: z.string().optional(),
+	TagScopes: z.array(jsonObject).nullish(),
+	TenantApprovalStrategy: z.string().nullish(),
 });
 const requestCreateApprovalCommand = z.looseObject({
 	ApprovalGroupId: z.union([z.string().min(1), z.number().int()]).optional(),
@@ -572,16 +573,16 @@ const responseCertificateResourcePaginatedCollection = z.looseObject({
 	TotalResults: numeric.nullish(),
 });
 const requestModifyCertificateCommand = z.looseObject({
-	EnvironmentIds: z.array(z.string()).optional(),
+	EnvironmentIds: z.array(z.string()).nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
 	Name: z.string(),
-	Notes: z.string().optional(),
+	Notes: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 	TenantedDeploymentParticipation: z
 		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
-		.optional(),
-	TenantIds: z.array(z.string()).optional(),
-	TenantTags: z.array(z.string()).optional(),
+		.nullish(),
+	TenantIds: z.array(z.string()).nullish(),
+	TenantTags: z.array(z.string()).nullish(),
 });
 const requestReplaceCertificateCommand = z.looseObject({
 	CertificateData: z.string(),
@@ -714,15 +715,15 @@ const responseDashboardConfigurationResource = z.looseObject({
 	SpaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestModifyDashboardConfigurationCommand = z.looseObject({
-	HideInactiveProjects: z.boolean().optional(),
-	IncludedEnvironmentIds: z.array(z.string()).optional(),
-	IncludedEnvironmentTags: z.array(z.string()).optional(),
-	IncludedProjectGroupIds: z.array(z.string()).optional(),
-	IncludedProjectIds: z.array(z.string()).optional(),
-	IncludedProjectTags: z.array(z.string()).optional(),
-	IncludedTenantIds: z.array(z.string()).optional(),
-	IncludedTenantTags: z.array(z.string()).optional(),
-	ProjectLimit: z.number().int().optional(),
+	HideInactiveProjects: z.boolean().nullish(),
+	IncludedEnvironmentIds: z.array(z.string()).nullish(),
+	IncludedEnvironmentTags: z.array(z.string()).nullish(),
+	IncludedProjectGroupIds: z.array(z.string()).nullish(),
+	IncludedProjectIds: z.array(z.string()).nullish(),
+	IncludedProjectTags: z.array(z.string()).nullish(),
+	IncludedTenantIds: z.array(z.string()).nullish(),
+	IncludedTenantTags: z.array(z.string()).nullish(),
+	ProjectLimit: z.number().int().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 });
 const requestCreateDeploymentFreezeOverrideCommand = z.looseObject({
@@ -759,8 +760,8 @@ const responseDeploymentProcessResource = z.looseObject({
 	Version: numeric.nullish(),
 });
 const requestModifyDeploymentProcessInDatabaseCommand = z.looseObject({
-	ChangeDescription: z.string().optional(),
-	LastSnapshotId: z.union([z.string().min(1), z.number().int()]).optional(),
+	ChangeDescription: z.string().nullish(),
+	LastSnapshotId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	ProjectId: z.union([z.string().min(1), z.number().int()]),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 	Steps: z.array(jsonObject),
@@ -836,21 +837,21 @@ const responseDeploymentSettingsResource = z.looseObject({
 	VersioningStrategy: jsonObject.nullish(),
 });
 const requestModifyDeploymentSettingsInDatabaseCommand = z.looseObject({
-	CancelQueuedTasks: z.boolean().optional(),
-	CancelRunningTasks: z.boolean().optional(),
-	ChangeDescription: z.string().optional(),
-	ConnectivityPolicy: jsonObject.optional(),
+	CancelQueuedTasks: z.boolean().nullish(),
+	CancelRunningTasks: z.boolean().nullish(),
+	ChangeDescription: z.string().nullish(),
+	ConnectivityPolicy: jsonObject.nullish(),
 	DefaultGuidedFailureMode: z
 		.enum(['EnvironmentDefault', 'Off', 'On'])
-		.optional(),
-	DefaultToSkipIfAlreadyInstalled: z.boolean().optional(),
-	DeploymentChangesTemplate: z.string().optional(),
-	FailTargetDiscovery: z.boolean().optional(),
-	ForcePackageDownload: z.boolean().optional(),
+		.nullish(),
+	DefaultToSkipIfAlreadyInstalled: z.boolean().nullish(),
+	DeploymentChangesTemplate: z.string().nullish(),
+	FailTargetDiscovery: z.boolean().nullish(),
+	ForcePackageDownload: z.boolean().nullish(),
 	ProjectId: z.union([z.string().min(1), z.number().int()]),
-	ReleaseNotesTemplate: z.string().optional(),
+	ReleaseNotesTemplate: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	VersioningStrategy: jsonObject.optional(),
+	VersioningStrategy: jsonObject.nullish(),
 });
 const requestCreateDeploymentTargetCommand = z.looseObject({
 	Endpoint: jsonObject.optional(),
@@ -933,22 +934,22 @@ const responseTaskResourceCollection = z.looseObject({
 	TotalResults: numeric.nullish(),
 });
 const requestModifyDeploymentTargetCommand = z.looseObject({
-	Endpoint: jsonObject.optional(),
+	Endpoint: jsonObject.nullish(),
 	EnvironmentIds: z.array(z.string()),
-	IsDisabled: z.boolean().optional(),
+	IsDisabled: z.boolean().nullish(),
 	MachineId: z.union([z.string().min(1), z.number().int()]),
-	MachinePolicyId: z.union([z.string().min(1), z.number().int()]).optional(),
+	MachinePolicyId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	Name: z.string(),
 	Roles: z.array(z.string()),
-	Slug: z.string().optional(),
+	Slug: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 	TenantedDeploymentParticipation: z
 		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
-		.optional(),
-	TenantIds: z.array(z.string()).optional(),
-	TenantTags: z.array(z.string()).optional(),
-	Thumbprint: z.string().optional(),
-	Uri: z.string().optional(),
+		.nullish(),
+	TenantIds: z.array(z.string()).nullish(),
+	TenantTags: z.array(z.string()).nullish(),
+	Thumbprint: z.string().nullish(),
+	Uri: z.string().nullish(),
 });
 const responseGetVariablesScopedToSingleDeploymentTargetResponse =
 	z.looseObject({ Resource: jsonObject.nullish() });
@@ -1034,16 +1035,16 @@ const responseBaseEnvironmentV2ResourcePaginatedCollection = z.looseObject({
 	TotalResults: numeric.nullish(),
 });
 const requestModifyEnvironmentCommand = z.looseObject({
-	AllowDynamicInfrastructure: z.boolean().optional(),
-	Description: z.string().optional(),
+	AllowDynamicInfrastructure: z.boolean().nullish(),
+	Description: z.string().nullish(),
 	EnvironmentId: z.union([z.string().min(1), z.number().int()]),
-	EnvironmentTags: z.array(z.string()).optional(),
-	ExtensionSettings: z.array(jsonObject).optional(),
+	EnvironmentTags: z.array(z.string()).nullish(),
+	ExtensionSettings: z.array(jsonObject).nullish(),
 	Name: z.string(),
-	Slug: z.string().optional(),
-	SortOrder: z.number().int().optional(),
+	Slug: z.string().nullish(),
+	SortOrder: z.number().int().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	UseGuidedFailure: z.boolean().optional(),
+	UseGuidedFailure: z.boolean().nullish(),
 });
 const responseVariablesScopedToDocumentResource = z.looseObject({
 	HasUnauthorizedLibraryVariableSetVariables: z.boolean().nullish(),
@@ -1157,7 +1158,7 @@ const responseBuiltInFeedStatsResource = z.looseObject({
 	TotalPackages: numeric.nullish(),
 });
 const requestModifyFeedCommand = z.looseObject({
-	ClientVersion: jsonObject.optional(),
+	ClientVersion: jsonObject.nullish(),
 	FeedType: z.enum([
 		'None',
 		'NuGet',
@@ -1181,8 +1182,8 @@ const requestModifyFeedCommand = z.looseObject({
 	Name: z.string(),
 	PackageAcquisitionLocationOptions: z
 		.array(z.enum(['Server', 'ExecutionTarget', 'NotAcquired']))
-		.optional(),
-	Slug: z.string().optional(),
+		.nullish(),
+	Slug: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 });
 const responseGetGitHubAppConnectionsResponse = z.looseObject({
@@ -1267,7 +1268,7 @@ const responseCreateInsightsReportResponse = z.looseObject({
 const requestModifyInsightsReportCommand = z.looseObject({
 	AllTenants: z.boolean(),
 	ChannelIds: z.array(z.string()),
-	Description: z.string().optional(),
+	Description: z.string().nullish(),
 	EnvironmentGroups: z.array(jsonObject),
 	Id: z.union([z.string().min(1), z.number().int()]),
 	Name: z.string(),
@@ -1364,12 +1365,12 @@ const responseGetAllLibraryVariableSetsResponse = z.looseObject({
 	LibraryVariableSets: z.array(jsonObject).nullish(),
 });
 const requestModifyLibraryVariableSetCommand = z.looseObject({
-	Description: z.string().optional(),
+	Description: z.string().nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
 	Name: z.string(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	Templates: z.array(jsonObject).optional(),
-	Version: z.number().int().optional(),
+	Templates: z.array(jsonObject).nullish(),
+	Version: z.number().int().nullish(),
 });
 const responseGetLibraryVariableSetUsageResponse = z.looseObject({
 	CountOfProjectsUserCannotSee: numeric.nullish(),
@@ -1400,14 +1401,14 @@ const responseLifecycleResource = z.looseObject({
 	TentacleRetentionPolicy: jsonObject.nullish(),
 });
 const requestModifyLifecycleCommand = z.looseObject({
-	Description: z.string().optional(),
+	Description: z.string().nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
 	Name: z.string(),
-	Phases: z.array(jsonObject).optional(),
-	ReleaseRetentionPolicy: jsonObject.optional(),
-	Slug: z.string().optional(),
+	Phases: z.array(jsonObject).nullish(),
+	ReleaseRetentionPolicy: jsonObject.nullish(),
+	Slug: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	TentacleRetentionPolicy: jsonObject.optional(),
+	TentacleRetentionPolicy: jsonObject.nullish(),
 });
 const requestCreateMachinePolicyCommand = z.looseObject({
 	ConnectionConnectTimeout: z.string().optional(),
@@ -1448,21 +1449,21 @@ const responseMachinePolicyResource = z.looseObject({
 	SpaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestModifyMachinePolicyCommand = z.looseObject({
-	ConnectionConnectTimeout: z.string().optional(),
-	ConnectionRetryCountLimit: z.number().int().optional(),
-	ConnectionRetrySleepInterval: z.string().optional(),
-	ConnectionRetryTimeLimit: z.string().optional(),
-	Description: z.string().optional(),
+	ConnectionConnectTimeout: z.string().nullish(),
+	ConnectionRetryCountLimit: z.number().int().nullish(),
+	ConnectionRetrySleepInterval: z.string().nullish(),
+	ConnectionRetryTimeLimit: z.string().nullish(),
+	Description: z.string().nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
-	IsDefault: z.boolean().optional(),
-	MachineCleanupPolicy: jsonObject.optional(),
-	MachineConnectivityPolicy: jsonObject.optional(),
-	MachineHealthCheckPolicy: jsonObject.optional(),
-	MachinePackageCacheRetentionPolicy: jsonObject.optional(),
-	MachineRpcCallRetryPolicy: jsonObject.optional(),
-	MachineUpdatePolicy: jsonObject.optional(),
+	IsDefault: z.boolean().nullish(),
+	MachineCleanupPolicy: jsonObject.nullish(),
+	MachineConnectivityPolicy: jsonObject.nullish(),
+	MachineHealthCheckPolicy: jsonObject.nullish(),
+	MachinePackageCacheRetentionPolicy: jsonObject.nullish(),
+	MachineRpcCallRetryPolicy: jsonObject.nullish(),
+	MachineUpdatePolicy: jsonObject.nullish(),
 	Name: z.string(),
-	PollingRequestQueueTimeout: z.string().optional(),
+	PollingRequestQueueTimeout: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 });
 const responseWorkerResourceCollection = z.looseObject({
@@ -1547,14 +1548,14 @@ const responseCreateParentEnvironmentResponse = z.looseObject({
 	Id: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestModifyParentEnvironmentCommand = z.looseObject({
-	AutomaticDeprovisioningRule: jsonObject.optional(),
-	Description: z.string().optional(),
+	AutomaticDeprovisioningRule: jsonObject.nullish(),
+	Description: z.string().nullish(),
 	EnvironmentId: z.union([z.string().min(1), z.number().int()]),
 	Name: z.string(),
-	Slug: z.string().optional(),
-	SortOrder: z.number().int().optional(),
+	Slug: z.string().nullish(),
+	SortOrder: z.number().int().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	UseGuidedFailure: z.boolean().optional(),
+	UseGuidedFailure: z.boolean().nullish(),
 });
 const responseModifyParentEnvironmentResponse = z.looseObject({
 	AutomaticDeprovisioningRule: jsonObject.nullish(),
@@ -1629,10 +1630,10 @@ const responseProjectGroupResource = z.looseObject({
 	SpaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestModifyProjectGroupCommand = z.looseObject({
-	Description: z.string().optional(),
+	Description: z.string().nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
 	Name: z.string(),
-	Slug: z.string().optional(),
+	Slug: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 });
 const responseProjectResourceCollection = z.looseObject({
@@ -1730,49 +1731,47 @@ const responseProjectResource = z.looseObject({
 	VersioningStrategy: jsonObject.nullish(),
 });
 const requestModifyProjectCommand = z.looseObject({
-	AllowIgnoreChannelRules: z.boolean().optional(),
-	AutoCreateRelease: z.boolean().optional(),
-	AutoDeployReleaseOverrides: z.array(jsonObject).optional(),
-	ChangeDescription: z.string().optional(),
-	ClonedFromProjectId: z
-		.union([z.string().min(1), z.number().int()])
-		.optional(),
-	CombineHealthAndSyncStatusInDashboardLiveStatus: z.boolean().optional(),
+	AllowIgnoreChannelRules: z.boolean().nullish(),
+	AutoCreateRelease: z.boolean().nullish(),
+	AutoDeployReleaseOverrides: z.array(jsonObject).nullish(),
+	ChangeDescription: z.string().nullish(),
+	ClonedFromProjectId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	CombineHealthAndSyncStatusInDashboardLiveStatus: z.boolean().nullish(),
 	DefaultGuidedFailureMode: z
 		.enum(['EnvironmentDefault', 'Off', 'On'])
-		.optional(),
-	DefaultPowerShellEdition: z.string().optional(),
-	DefaultToSkipIfAlreadyInstalled: z.boolean().optional(),
-	DeploymentChangesTemplate: z.string().optional(),
+		.nullish(),
+	DefaultPowerShellEdition: z.string().nullish(),
+	DefaultToSkipIfAlreadyInstalled: z.boolean().nullish(),
+	DeploymentChangesTemplate: z.string().nullish(),
 	DeprovisioningRunbookId: z
 		.union([z.string().min(1), z.number().int()])
-		.optional(),
-	Description: z.string().optional(),
-	DiscreteChannelRelease: z.boolean().optional(),
-	ExtensionSettings: z.array(jsonObject).optional(),
-	ForcePackageDownload: z.boolean().optional(),
-	IncludedLibraryVariableSetIds: z.array(z.string()).optional(),
-	IsBadgesEnabled: z.boolean().optional(),
-	IsDisabled: z.boolean().optional(),
-	LifecycleId: z.union([z.string().min(1), z.number().int()]).optional(),
+		.nullish(),
+	Description: z.string().nullish(),
+	DiscreteChannelRelease: z.boolean().nullish(),
+	ExtensionSettings: z.array(jsonObject).nullish(),
+	ForcePackageDownload: z.boolean().nullish(),
+	IncludedLibraryVariableSetIds: z.array(z.string()).nullish(),
+	IsBadgesEnabled: z.boolean().nullish(),
+	IsDisabled: z.boolean().nullish(),
+	LifecycleId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	Name: z.string(),
-	PersistenceSettings: jsonObject.optional(),
-	ProjectConnectivityPolicy: jsonObject.optional(),
+	PersistenceSettings: jsonObject.nullish(),
+	ProjectConnectivityPolicy: jsonObject.nullish(),
 	ProjectGroupId: z.union([z.string().min(1), z.number().int()]),
 	ProjectId: z.union([z.string().min(1), z.number().int()]),
-	ProjectTags: z.array(z.string()).optional(),
+	ProjectTags: z.array(z.string()).nullish(),
 	ProvisioningRunbookId: z
 		.union([z.string().min(1), z.number().int()])
-		.optional(),
-	ReleaseCreationStrategy: jsonObject.optional(),
-	ReleaseNotesTemplate: z.string().optional(),
-	Slug: z.string().optional(),
+		.nullish(),
+	ReleaseCreationStrategy: jsonObject.nullish(),
+	ReleaseNotesTemplate: z.string().nullish(),
+	Slug: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	Templates: z.array(jsonObject).optional(),
+	Templates: z.array(jsonObject).nullish(),
 	TenantedDeploymentMode: z
 		.enum(['Untenanted', 'TenantedOrUntenanted', 'Tenanted'])
-		.optional(),
-	VersioningStrategy: jsonObject.optional(),
+		.nullish(),
+	VersioningStrategy: jsonObject.nullish(),
 });
 const responseGetProjectSummaryInDatabaseResponse = z.looseObject({
 	HasBeenSuccessfullyDeployed: z.boolean().nullish(),
@@ -1860,11 +1859,11 @@ const requestModifyProxyCommand = z.looseObject({
 	Host: z.string(),
 	Id: z.union([z.string().min(1), z.number().int()]),
 	Name: z.string(),
-	Password: jsonObject.optional(),
+	Password: jsonObject.nullish(),
 	Port: z.number().int().min(0).max(65535),
-	ProxyType: z.string().optional(),
+	ProxyType: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	Username: z.string().optional(),
+	Username: z.string().nullish(),
 });
 const responseReleaseResourceCollection = z.looseObject({
 	Id: z.union([z.string().min(1), z.number().int()]).nullish(),
@@ -1901,13 +1900,13 @@ const responseCreateReleaseResponseV1 = z.looseObject({
 });
 const requestModifyReleaseCommand = z.looseObject({
 	ChannelId: z.union([z.string().min(1), z.number().int()]),
-	CustomFields: jsonObject.optional(),
+	CustomFields: jsonObject.nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
-	IgnoreChannelRules: z.boolean().optional(),
+	IgnoreChannelRules: z.boolean().nullish(),
 	ProjectId: z.union([z.string().min(1), z.number().int()]),
-	ReleaseNotes: z.string().optional(),
-	SelectedGitResources: z.array(jsonObject).optional(),
-	SelectedPackages: z.array(jsonObject).optional(),
+	ReleaseNotes: z.string().nullish(),
+	SelectedGitResources: z.array(jsonObject).nullish(),
+	SelectedPackages: z.array(jsonObject).nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 	Version: z.string(),
 });
@@ -2393,13 +2392,13 @@ const responseScopedUserRoleResource = z.looseObject({
 	UserRoleId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestModifyScopedUserRoleCommand = z.looseObject({
-	EnvironmentIds: z.array(z.string()).optional(),
+	EnvironmentIds: z.array(z.string()).nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
-	ProjectGroupIds: z.array(z.string()).optional(),
-	ProjectIds: z.array(z.string()).optional(),
-	SpaceId: z.union([z.string().min(1), z.number().int()]).optional(),
+	ProjectGroupIds: z.array(z.string()).nullish(),
+	ProjectIds: z.array(z.string()).nullish(),
+	SpaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	TeamId: z.union([z.string().min(1), z.number().int()]),
-	TenantIds: z.array(z.string()).optional(),
+	TenantIds: z.array(z.string()).nullish(),
 	UserRoleId: z.union([z.string().min(1), z.number().int()]),
 });
 const responseSubscriptionResourceCollection = z.looseObject({
@@ -2434,10 +2433,10 @@ const responseSubscriptionResource = z.looseObject({
 const requestModifySubscriptionCommand = z.looseObject({
 	EventNotificationSubscription: jsonObject,
 	Id: z.union([z.string().min(1), z.number().int()]),
-	IsDisabled: z.boolean().optional(),
+	IsDisabled: z.boolean().nullish(),
 	Name: z.string(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	Type: z.enum(['Event']).optional(),
+	Type: z.enum(['Event']).nullish(),
 });
 const requestCreateTagSetCommand = z.looseObject({
 	Description: z.string().optional(),
@@ -2463,14 +2462,14 @@ const responseTagSetResource = z.looseObject({
 	Type: z.string().nullish(),
 });
 const requestModifyTagSetCommand = z.looseObject({
-	Description: z.string().optional(),
+	Description: z.string().nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
 	Name: z.string(),
-	Scopes: z.array(z.string()).optional(),
-	SortOrder: z.number().int().optional(),
+	Scopes: z.array(z.string()).nullish(),
+	SortOrder: z.number().int().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	Tags: z.array(jsonObject).optional(),
-	Type: z.string().optional(),
+	Tags: z.array(jsonObject).nullish(),
+	Type: z.string().nullish(),
 });
 const requestCreateServerTaskCommand = z.looseObject({
 	Arguments: jsonObject.optional(),
@@ -2569,13 +2568,13 @@ const responseTeamResource = z.looseObject({
 	SpaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestModifyTeamCommand = z.looseObject({
-	Description: z.string().optional(),
-	ExternalSecurityGroups: z.array(jsonObject).optional(),
+	Description: z.string().nullish(),
+	ExternalSecurityGroups: z.array(jsonObject).nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
-	MemberUserIds: z.array(z.string()).optional(),
+	MemberUserIds: z.array(z.string()).nullish(),
 	Name: z.string(),
-	Slug: z.string().optional(),
-	SpaceId: z.union([z.string().min(1), z.number().int()]).optional(),
+	Slug: z.string().nullish(),
+	SpaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
 });
 const requestCreateTenantCommand = z.looseObject({
 	Clone: z.string().optional(),
@@ -2611,14 +2610,14 @@ const responseMultiTenancyStatusResource = z.looseObject({
 	Links: jsonObject.nullish(),
 });
 const requestModifyTenantCommand = z.looseObject({
-	Description: z.string().optional(),
+	Description: z.string().nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
-	IsDisabled: z.boolean().optional(),
+	IsDisabled: z.boolean().nullish(),
 	Name: z.string(),
-	ProjectEnvironments: jsonObject.optional(),
-	Slug: z.string().optional(),
+	ProjectEnvironments: jsonObject.nullish(),
+	Slug: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	TenantTags: z.array(z.string()).optional(),
+	TenantTags: z.array(z.string()).nullish(),
 });
 const responseTenantVariableResource = z.looseObject({
 	Id: z.union([z.string().min(1), z.number().int()]).nullish(),
@@ -2632,12 +2631,12 @@ const responseTenantVariableResource = z.looseObject({
 	TenantName: z.string().nullish(),
 });
 const requestModifyVariablesByTenantIdCommand = z.looseObject({
-	ConcurrencyToken: z.string().optional(),
+	ConcurrencyToken: z.string().nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
-	LibraryVariables: jsonObject.optional(),
-	ProjectVariables: jsonObject.optional(),
+	LibraryVariables: jsonObject.nullish(),
+	ProjectVariables: jsonObject.nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	TenantName: z.string().optional(),
+	TenantName: z.string().nullish(),
 });
 const responseGetCommonVariablesByTenantIdResponse = z.looseObject({
 	MissingVariables: z.array(jsonObject).nullish(),
@@ -2645,7 +2644,7 @@ const responseGetCommonVariablesByTenantIdResponse = z.looseObject({
 	Variables: z.array(jsonObject).nullish(),
 });
 const requestModifyCommonVariablesByTenantIdCommand = z.looseObject({
-	ConcurrencyToken: z.string().optional(),
+	ConcurrencyToken: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 	TenantId: z.union([z.string().min(1), z.number().int()]),
 	Variables: z.array(jsonObject),
@@ -2660,7 +2659,7 @@ const responseGetProjectVariablesByTenantIdResponse = z.looseObject({
 	Variables: z.array(jsonObject).nullish(),
 });
 const requestModifyProjectVariablesByTenantIdCommand = z.looseObject({
-	ConcurrencyToken: z.string().optional(),
+	ConcurrencyToken: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 	TenantId: z.union([z.string().min(1), z.number().int()]),
 	Variables: z.array(jsonObject),
@@ -2692,12 +2691,12 @@ const responseProjectVariablesResource = z.looseObject({
 	Version: numeric.nullish(),
 });
 const requestModifyProjectVariableSetInDatabaseCommand = z.looseObject({
-	ChangeDescription: z.string().optional(),
+	ChangeDescription: z.string().nullish(),
 	ProjectId: z.union([z.string().min(1), z.number().int()]),
 	ScopeValues: jsonObject,
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 	Variables: z.array(jsonObject),
-	Version: z.number().int().optional(),
+	Version: z.number().int().nullish(),
 });
 const responseVariableSetResource = z.looseObject({
 	Id: z.union([z.string().min(1), z.number().int()]).nullish(),
@@ -2711,15 +2710,15 @@ const responseVariableSetResource = z.looseObject({
 	Version: numeric.nullish(),
 });
 const requestModifyVariableSetCommand = z.looseObject({
-	Id: z.union([z.string().min(1), z.number().int()]).optional(),
-	LastModifiedBy: z.string().optional(),
-	LastModifiedOn: z.string().optional(),
-	Links: jsonObject.optional(),
-	OwnerId: z.union([z.string().min(1), z.number().int()]).optional(),
-	ScopeValues: jsonObject.optional(),
-	SpaceId: z.union([z.string().min(1), z.number().int()]).optional(),
-	Variables: z.array(jsonObject).optional(),
-	Version: z.number().int().optional(),
+	Id: z.union([z.string().min(1), z.number().int()]).nullish(),
+	LastModifiedBy: z.string().nullish(),
+	LastModifiedOn: z.string().nullish(),
+	Links: jsonObject.nullish(),
+	OwnerId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	ScopeValues: jsonObject.nullish(),
+	SpaceId: z.union([z.string().min(1), z.number().int()]).nullish(),
+	Variables: z.array(jsonObject).nullish(),
+	Version: z.number().int().nullish(),
 });
 const requestCreateWorkerPoolCommand = z.looseObject({
 	Description: z.string().optional(),
@@ -2766,13 +2765,13 @@ const responseWorkerPoolSupportedTypesResource = z.looseObject({
 	SupportedPoolTypes: z.array(z.string()).nullish(),
 });
 const requestModifyWorkerPoolCommand = z.looseObject({
-	Description: z.string().optional(),
+	Description: z.string().nullish(),
 	Id: z.union([z.string().min(1), z.number().int()]),
 	IsDefault: z.boolean(),
 	Name: z.string(),
-	Slug: z.string().optional(),
+	Slug: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
-	WorkerType: z.string().optional(),
+	WorkerType: z.string().nullish(),
 });
 const requestCreateWorkerCommand = z.looseObject({
 	Endpoint: jsonObject,
@@ -2817,9 +2816,9 @@ const requestModifyWorkerCommand = z.looseObject({
 	Endpoint: jsonObject,
 	Id: z.union([z.string().min(1), z.number().int()]),
 	IsDisabled: z.boolean(),
-	MachinePolicyId: z.union([z.string().min(1), z.number().int()]).optional(),
+	MachinePolicyId: z.union([z.string().min(1), z.number().int()]).nullish(),
 	Name: z.string(),
-	Slug: z.string().optional(),
+	Slug: z.string().nullish(),
 	SpaceId: z.union([z.string().min(1), z.number().int()]),
 	WorkerPoolIds: z.array(z.string()),
 });

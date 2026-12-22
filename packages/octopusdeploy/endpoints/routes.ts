@@ -835,7 +835,8 @@ export const routes = {
 		path: '/api/{spaceId}/accounts/{accountId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
-		description: 'Modify the account identified by the accoutId.',
+		description:
+			'Replace the account. Copy Id from the read response into AccountId in the request body. Supply the account settings in Details.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1754,7 +1755,8 @@ export const routes = {
 		path: '/api/{spaceId}/machines/{machineid}',
 		method: 'PUT',
 		riskLevel: 'destructive',
-		description: 'Modify an existing Deployment Target (identified by ID).',
+		description:
+			'Replace the deployment target. Copy Id from the read response into MachineId in the request body.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -1916,7 +1918,8 @@ export const routes = {
 		path: '/api/{spaceId}/environments/{environmentId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
-		description: 'Modify an existing environment.',
+		description:
+			'Replace the environment. Copy Id from the read response into EnvironmentId in the request body.',
 		fixed: {},
 		status: 200,
 		form: false,
@@ -2971,7 +2974,8 @@ export const routes = {
 		path: '/api/{spaceId}/projects/{projectId}',
 		method: 'PUT',
 		riskLevel: 'destructive',
-		description: 'Modify an existing Project.',
+		description:
+			'Replace the project. Copy Id from the read response into ProjectId in the request body.',
 		fixed: {},
 		status: 200,
 		form: false,

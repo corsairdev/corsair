@@ -87,7 +87,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `accounts.get` | read | Lists accounts in the supplied Octopus Deploy Space in pages. |
 | `accounts.create` | destructive | Create a new account - of the type defined by body content. |
 | `accounts.getAllAccounts` | read | Lists all of the accounts in the supplied Octopus Deploy Space. |
-| `accounts.update` | destructive | Modify the account identified by the accoutId. |
+| `accounts.update` | destructive | Replace the account. Copy Id from the read response into AccountId in the request body. Supply the account settings in Details. |
 | `accounts.getById` | read | Get an Account by ID. |
 | `accounts.delete` | destructive | Delete an existing Account. |
 | `accounts.getCertificate` | read | Download the certificate as a file. |
@@ -156,7 +156,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `machines.deleteDeploymentTarget` | destructive | Delete an existing Deployment Target. |
 | `machines.getLatestDeploymentPerProjectForDeploymentTarget` | read | Get a list of the latest deployments by project for the given Deployment Target. |
 | `machines.getTasksForDeploymentTarget` | read | Get a history of related Tasks (ie. |
-| `machines.updateDeploymentTarget` | destructive | Modify an existing Deployment Target (identified by ID). |
+| `machines.updateDeploymentTarget` | destructive | Replace the deployment target. Copy Id from the read response into MachineId in the request body. |
 | `machines.getVariablesScopedToSingleDeploymentTarget` | read | List all the variable set names (projects and library variable sets) that have variables that are scoped to only the given machine. |
 | `deploymenttargettags.getDeploymentTargetTags` | read | Gets a paginated list of DeploymentTargetTag. |
 | `deploymenttargettags.createDeploymentTargetTag` | write | Create a new DeploymentTargetTag. |
@@ -168,7 +168,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `environments.getSummary` | read | List all environments, including a summary of machine information. |
 | `environments.getSummaryV` | read | List all environments, including a summary of machine information. |
 | `environments.getV` | read | List Static, Parent and Ephemeral Environments in the supplied Octopus Deploy Space. |
-| `environments.update` | destructive | Modify an existing environment. |
+| `environments.update` | destructive | Replace the environment. Copy Id from the read response into EnvironmentId in the request body. |
 | `environments.getMetadata` | read | Get the environment custom settings metadata from the extensions. |
 | `environments.getVariablesScopedToSingleEnvironment` | read | List all the variable set names (projects and library variable sets) that have variables that are scoped to only the given environment. |
 | `environments.deleteDeploymentEnvironment` | destructive | Delete an existing Environment. |
@@ -247,7 +247,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `projects.create` | write | Create a new project. Use projects.createWithDeploymentSettings for AllowIgnoreChannelRules, AutoCreateRelease, AutoDeployReleaseOverrides, Clone, IsDisabled, ReleaseCreationStrategy, ProjectConnectivityPolicy, Templates, ExtensionSettings, TenantedDeploymentMode, PersistenceSettings. |
 | `projects.getAllProjects` | read | List all of the projects in the supplied Octopus Deploy Space. |
 | `projects.getLogo` | read | Download the logo as a file. |
-| `projects.update` | destructive | Modify an existing Project. |
+| `projects.update` | destructive | Replace the project. Copy Id from the read response into ProjectId in the request body. |
 | `projects.delete` | destructive | Delete an existing Project. |
 | `projects.updateLogo` | write | Update the logo associated with the project. |
 | `projects.getSettingsMetadata` | read | Get the custom settings metadata from the extensions. |
