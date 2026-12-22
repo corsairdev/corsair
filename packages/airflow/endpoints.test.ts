@@ -595,3 +595,16 @@ it.each([
 		endpointSchemas[id].input.safeParse({ ...fixture(id).args, body }).success,
 	).toBe(false);
 });
+
+it.each(['assets.getStateStore', 'dags.getTaskStateStore'] as const)(
+	'requires the state key and keeps JSON values on %s',
+	(id) => {
+		const schema = endpointSchemas[id].output;
+		expect(schema.safeParse({ key: 'result' }).success).toBe(false);
+		expect(schema.safeParse({ key: 1, value: null }).success).toBe(false);
+		expect(schema.parse({ key: 'result', value: null })).toEqual({
+			key: 'result',
+			value: null,
+		});
+	},
+);

@@ -439,6 +439,8 @@ const modelPoolCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelAssetStateStoreResponse1 = z.looseObject({
+	key: z.string(),
+	value: z.json(),
 	updated_at: z.string().nullish(),
 	last_updated_by: z
 		.looseObject({
@@ -461,6 +463,8 @@ const modelAssetStateStoreCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelAssetStateStoreResponse = z.looseObject({
+	key: z.string(),
+	value: z.json(),
 	updated_at: z.string().nullish(),
 	last_updated_by: z
 		.looseObject({
@@ -479,6 +483,8 @@ const modelAssetStateStoreResponse = z.looseObject({
 		.nullish(),
 });
 const modelTaskStateStoreResponse1 = z.looseObject({
+	key: z.string(),
+	value: z.json(),
 	updated_at: z.string().nullish(),
 	expires_at: z.string().nullish(),
 });
@@ -487,6 +493,8 @@ const modelTaskStateStoreCollectionResponse = z.looseObject({
 	total_entries: numeric.nullish(),
 });
 const modelTaskStateStoreResponse = z.looseObject({
+	key: z.string(),
+	value: z.json(),
 	updated_at: z.string().nullish(),
 	expires_at: z.string().nullish(),
 });
