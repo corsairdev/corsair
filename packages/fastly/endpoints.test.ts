@@ -236,12 +236,16 @@ it('keeps ordinary messages and removes signed URLs and one-time codes', async (
 	const data = {
 		...(c.response as object),
 		extraNote: 'normal notice',
+		guide: 'See https://example.org/docs/auth/guide',
+		repeated: 'https://'.repeat(12000),
 		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
 		notice: 'Your transfer code is ' + key,
 	};
 	mock.mockResolvedValueOnce(reply(data, c.status));
 	const result = JSON.stringify(await call(c.id, c.args));
 	expect(result).toContain('normal notice');
+	expect(result).toContain('/docs/auth/guide');
+	expect(result).toContain('https://'.repeat(12000));
 	expect(result).not.toContain(key);
 });
 
