@@ -463,7 +463,6 @@ it.each([
 	'sources.list',
 	'destinations.list',
 	'connections.list',
-	'connections.get',
 	'permissions.list',
 	'organizations.listForUser',
 	'users.listWithinAnOrganization',
@@ -631,4 +630,15 @@ it('masks a notification password and refuses to replay it', async () => {
 	await expect(
 		call(c.id, { ...c.args, body: { notifications: result.notifications } }),
 	).rejects.toThrow(/real webhook password/i);
+});
+
+it('accepts the unmodified connection example without tags but rejects an empty record', () => {
+	const sample = fixture('connections.get').response;
+	expect(sample).not.toHaveProperty('tags');
+	expect(endpointSchemas['connections.get'].output.parse(sample)).toEqual(
+		sample,
+	);
+	expect(endpointSchemas['connections.get'].output.safeParse({}).success).toBe(
+		false,
+	);
 });

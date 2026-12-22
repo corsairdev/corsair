@@ -1107,7 +1107,10 @@ export const airbyteEndpointOutputSchemas = {
 					['data'].every((name) => Array.isArray(Reflect.get(v, name)))),
 			'Missing required collection',
 		),
-	'connections.get': modelConnectionResponse,
+	'connections.get': modelConnectionResponse.refine(
+		(v) => Object.keys(v).length > 0,
+		'Missing connection record',
+	),
 	'workspaces.get': modelWorkspaceResponse,
 	'permissions.get': modelPermissionResponse,
 	'permissions.list': modelPermissionsResponse
