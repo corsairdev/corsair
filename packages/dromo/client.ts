@@ -3,7 +3,7 @@ import { ApiError, FileInputSchema, resolveFileInput } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
 // The documented headless upload bucket is separate from Dromo's authenticated API.
-// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
+// File inputs can be a URL or inline bytes. Validate the selected variant before upload.
 async function sendFile(args: Record<string, unknown>) {
 	const target = new URL(String(args.upload_url));
 	if (
@@ -109,6 +109,12 @@ function maskCallbacks(schema: unknown) {
 		}
 	}
 }
+// An upload URL grants a PUT to storage. Only the creation operations may issue it.
+function withoutUploadGrant(value: unknown) {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+	const { upload, ...job } = value as Record<string, unknown>;
+	return job;
+}
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	key: string,
@@ -204,6 +210,15 @@ export async function send(
 		if (!text && (id === 'uploads.delete' || id === 'sessions.delete'))
 			return null;
 		const value: unknown = JSON.parse(text);
+		if (id === 'imports.get') return withoutUploadGrant(value);
+		if (
+			id === 'imports.list' &&
+			value &&
+			typeof value === 'object' &&
+			'results' in value &&
+			Array.isArray(value.results)
+		)
+			return { ...value, results: value.results.map(withoutUploadGrant) };
 		if (id === 'schemas.list' && Array.isArray(value)) {
 			value.forEach(maskCallbacks);
 			return { schemas: value };

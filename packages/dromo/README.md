@@ -15,7 +15,7 @@ pnpm add @corsair-dev/dromo
 | `imports.create` | `dromo.api.imports.create` | `destructive` | Start a headless import using a saved or inline schema. This can consume credits. |
 | `imports.createBatch` | `dromo.api.imports.createBatch` | `destructive` | Create up to ten imports in request order. Each import can consume credits. |
 | `imports.delete` | `dromo.api.imports.delete` | `destructive` | Delete a headless import permanently. |
-| `imports.get` | `dromo.api.imports.get` | `read` | Check a job and retrieve any review or upload URL. |
+| `imports.get` | `dromo.api.imports.get` | `read` | Check the import status and review URL. Only creation returns the storage upload link. |
 | `imports.getDownloadUrl` | `dromo.api.imports.getDownloadUrl` | `read` | Get a short-lived link to the import data. |
 | `imports.list` | `dromo.api.imports.list` | `read` | Page through headless import jobs. |
 | `imports.upload` | `dromo.api.imports.upload` | `destructive` | Upload bytes to a Dromo-issued S3 slot. The license key stays on the API host. |

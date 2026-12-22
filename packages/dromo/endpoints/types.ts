@@ -18,7 +18,6 @@ import { FileInputSchema } from 'corsair/http';
 
 const identifier = z.string().uuid();
 // Dromo accepts field-specific parameters and application-defined metadata.
-// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
 const openMap = z.record(z.string(), z.unknown());
 const field = z.looseObject({
 	key: z.string().min(1),
@@ -88,11 +87,11 @@ const headless = z
 const job = z.looseObject({
 	id: z.string().min(1),
 	status: z.string().nullish(),
-	upload: z.string().nullish(),
 	review_url: z.string().nullish(),
 	result_metadata: openMap.nullish(),
 	import_errors: z.array(openMap).nullish(),
 });
+const createdJob = job.extend({ upload: z.string().nullish() });
 const paging = {
 	count: numeric.nullish(),
 	previous: z.string().nullish(),
@@ -233,8 +232,8 @@ export const dromoEndpointOutputSchemas = {
 	'imports.getDownloadUrl': z.looseObject({ presigned_url: z.string() }),
 	'imports.list': z.looseObject({ ...paging, results: z.array(job) }),
 	'imports.get': job,
-	'imports.create': job,
-	'imports.createBatch': z.looseObject({ imports: z.array(job) }),
+	'imports.create': createdJob,
+	'imports.createBatch': z.looseObject({ imports: z.array(createdJob) }),
 	'imports.delete': z.null(),
 	'imports.upload': z.object({ ok: z.literal(true) }),
 	'sftpCredentials.list': z.looseObject({

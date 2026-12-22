@@ -25,8 +25,7 @@ function operation<K extends Id>(
 					' input at ' +
 					(input.error.issues[0]?.path.join('.') || 'request'),
 			);
-		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
-		// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
+		// Input fields vary by operation. The transport enumerates the validated arguments.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)

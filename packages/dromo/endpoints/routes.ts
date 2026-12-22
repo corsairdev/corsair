@@ -81,7 +81,8 @@ export const routes = {
 	'imports.get': {
 		method: 'GET',
 		path: '/api/v1/headless/imports/{id}/',
-		description: 'Check a job and retrieve any review or upload URL.',
+		description:
+			'Check the import status and review URL. Only creation returns the storage upload link.',
 		riskLevel: 'read',
 		empty: false,
 	},

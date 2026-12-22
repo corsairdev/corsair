@@ -1,5 +1,3 @@
-// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
-// A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +10,7 @@ import { dromo } from './index';
 type Id = keyof typeof endpointMeta;
 type Case = {
 	id: Id;
-	// Vendor-defined values are validated at the endpoint boundary. Open maps keep customer-defined fields.
+	// Fixtures span multiple endpoint shapes, including malformed inputs and responses.
 	args: Record<string, unknown>;
 	response: unknown;
 	path: string;
@@ -508,4 +506,36 @@ it('masks only the configured callback passwords on list results', async () => {
 		webhookUrl: 'https://name:***@example.org/webhook',
 		needsReviewWebhookUrl: 'https://name:***@example.org/review',
 	});
+});
+
+// https://developer.dromo.io/api-reference/headless/retrieve-headless-import
+it('keeps storage write grants exclusive to new imports', async () => {
+	const job = {
+		id: '94187d21-9820-420f-b08c-a80cbbf52604',
+		status: 'AWAITING_UPLOAD',
+		result_metadata: { upload: 'customer column' },
+	};
+	const created = { ...job, upload: 'https://example.org/temporary-slot' };
+	for (const id of [
+		'imports.get',
+		'imports.list',
+		'imports.create',
+		'imports.createBatch',
+	] as const) {
+		const c = cases.find((v) => v.id === id)!;
+		const raw =
+			id === 'imports.list'
+				? { results: [created] }
+				: id === 'imports.createBatch'
+					? { imports: [created] }
+					: created;
+		mock.mockResolvedValueOnce(Response.json(raw, { status: c.status }));
+		const expected =
+			id === 'imports.list'
+				? { results: [job] }
+				: id === 'imports.get'
+					? job
+					: raw;
+		expect(await call(id, c.args)).toEqual(expected);
+	}
 });
