@@ -19,7 +19,7 @@ const app = createCorsair({
 const result = await app.octopusdeploy.api.users.current({});
 ```
 
-Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginated resources, advance skip by take. Supply IDs from the same space when deploying. A deployment can run production scripts. Inspect tasks before retrying a timed-out deployment.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. Paste the deployment root or the dashboard link with its #/ path. Bare /app and /api paths are preserved as virtual directories.
+Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginated resources, advance skip by take. Supply IDs from the same space when deploying. A deployment can run production scripts. Inspect tasks before retrying a timed-out deployment.  Operations with a separate approval path reject the sensitive settings in the basic call. See each operation description for the matching action. File inputs accept public URLs or base64 content with an optional filename up to 256 MiB. The response limit is 256 MiB. File content is inline up to 680,000 bytes. Larger files use a file ID when the host provides storage, or contentOmitted otherwise. Paste the deployment root or the dashboard link with its #/ path. On Octopus Cloud the /app suffix is removed automatically.
 
 [API reference](https://octopus.com/docs/api-and-integration/api/how-to-create-an-api-key)
 
@@ -82,15 +82,15 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `workerPools.get` | read | Get a Worker Pool by ID. |
 | `workers.list` | read | List all of the registered worker machines in the supplied Octopus Deploy Space. |
 | `workers.get` | read | Get a Worker by ID. |
-| `deployments.create` | destructive | Create a Deployment. |
-| `releases.create` | destructive | Create a Release. |
+| `deployments.create` | destructive | Deploy a release. Pass prompted variable values in FormValues and select machines or actions as needed. |
+| `releases.create` | destructive | Create a release. Supply VersionControlReference for projects that store their configuration in Git. |
 | `accounts.get` | read | Lists accounts in the supplied Octopus Deploy Space in pages. |
 | `accounts.create` | destructive | Create a new account - of the type defined by body content. |
 | `accounts.getAllAccounts` | read | Lists all of the accounts in the supplied Octopus Deploy Space. |
 | `accounts.update` | destructive | Modify the account identified by the accoutId. |
 | `accounts.getById` | read | Get an Account by ID. |
 | `accounts.delete` | destructive | Delete an existing Account. |
-| `accounts.getCertificate` | read | Retrieve the public key portion of the account's associated certificate, if present. |
+| `accounts.getCertificate` | read | Download the certificate as a file. |
 | `accounts.getAzureResourceGroupsList` | read | List the Resource Groups associated with an Azure account. |
 | `accounts.getAzureStorageAccountsList` | read | List the storage accounts associated with an Azure account. |
 | `accounts.getUsage` | read | List projects and deployments which are using an account. |
@@ -102,7 +102,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `actionTemplates.update` | destructive | Modify an existing action template. |
 | `actionTemplates.delete` | destructive | Delete an existing Action Template and all its versions. |
 | `actionTemplates.updateActions` | destructive | Update deployment and runbook actions to a specific version of the action template. |
-| `actionTemplates.getLogo` | read | Get the logo associated with the latest version of action template. |
+| `actionTemplates.getLogo` | read | Download the logo as a file. |
 | `actionTemplates.updateLogo` | write | Updates the logo associated with the latest version of the action template. |
 | `actionTemplates.getUsages` | read | Gets a list of all steps/deployment processes that use a given action template. |
 | `actionTemplates.getAllActionTemplateVersions` | read | Get all versions of an Action Template. |
@@ -130,9 +130,9 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `certificates.update` | destructive | Modifies an existing certificate. |
 | `certificates.delete` | destructive | Delete an existing Certificate. |
 | `certificates.archiveCertificate` | destructive | Archive an existing Certificate. |
-| `certificates.export` | read | Export the certificate. Returns a file. |
+| `certificates.export` | read | Export the public certificate only. Private key export is disabled. |
 | `certificates.replace` | destructive | Replace an existing Certificate with another. |
-| `certificates.unarchiveCertificate` | destructive | Unarchive an existing archived Certificate. |
+| `certificates.unarchiveCertificate` | write | Unarchive an existing archived Certificate. |
 | `certificates.getUsages` | read | Get the usages of a certificate. |
 | `channels.getAllChannels` | read | Lists all of the channels in the supplied Octopus Deploy Space. |
 | `channels.testChannelVersionRules` | read | Perform Channel version rule test against provided Package version. |
@@ -141,7 +141,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `dashboard.get` | read | Return information required to render the Octopus dashboard. |
 | `dashboard.getDynamicDashboard` | read | Return the information required to render the dynamic dashboard. |
 | `dashboardConfiguration.get` | read | Gets the dashboard configuration of the authenticated user for the current space. |
-| `dashboardConfiguration.update` | destructive | Modifies the dashboard configuration for the current user per space. |
+| `dashboardConfiguration.update` | write | Modifies the dashboard configuration for the current user per space. |
 | `deployments.createFreezeOverride` | destructive | Override a deployment freeze to create a deployment. |
 | `deploymentprocesses.getReleaseSnapshotTemplate` | read | Get a Release Snapshot Template. |
 | `projects.getDeploymentProcess` | read | Get the deployment process for a project. |
@@ -162,9 +162,9 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `deploymenttargettags.createDeploymentTargetTag` | write | Create a new DeploymentTargetTag. |
 | `deploymentTargetTags.getByTag` | read | Get a DeploymentTargetTag by ID or Slug. |
 | `deploymenttargettags.deleteDeploymentTargetTag` | destructive | Delete a DeploymentTargetTag. |
-| `environments.create` | destructive | Create a new environment. |
+| `environments.create` | write | Create a new environment. |
 | `environments.getAllEnvironments` | read | Lists the name and ID of all of the environments in the supplied Space. |
-| `environments.sortEnvironments` | destructive | Takes an array of environment IDs as the request body, uses the order of items in the array to sort the environments on the server. |
+| `environments.sortEnvironments` | write | Takes an array of environment IDs as the request body, uses the order of items in the array to sort the environments on the server. |
 | `environments.getSummary` | read | List all environments, including a summary of machine information. |
 | `environments.getSummaryV` | read | List all environments, including a summary of machine information. |
 | `environments.getV` | read | List Static, Parent and Ephemeral Environments in the supplied Octopus Deploy Space. |
@@ -195,14 +195,14 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `insights.getReports` | read | Returns a paginated list of the Insights Reports in the supplied Octopus Deploy Space. |
 | `insights.createReport` | write | Creates a new Insights Report. |
 | `insights.getReport` | read | Get an Insights Report by ID. |
-| `insights.updateReport` | destructive | Updates an existing Insights Report. |
+| `insights.updateReport` | write | Updates an existing Insights Report. |
 | `insights.deleteReport` | destructive | Deletes an existing Insights Report. |
 | `interruptions.getResponsibleUser` | read | Get the User that is currently responsible for this Interruption (if any). |
 | `interruptions.takeResponsibility` | write | Only users in one of the responsible teams on this interruption can take responsibility for it. |
 | `interruptions.submitInterruption` | destructive | Only the user with responsibility for this interruption can submit this form. |
 | `users.createInvitation` | destructive | Create an invitation to allow a new person to join this Octopus instance. |
 | `users.getInvitation` | read | Get an Invitation by ID. |
-| `libraryVariableSets.create` | destructive | Create a new library variable set. |
+| `libraryVariableSets.create` | write | Create a new library variable set. |
 | `libraryVariableSets.getAllLibraryVariableSets` | read | Lists all the Library Variable Sets in the supplied Space. |
 | `libraryVariableSets.update` | destructive | Modify an existing library variable set. |
 | `libraryVariableSets.delete` | destructive | Delete an existing Library Variable Set. |
@@ -231,7 +231,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `packages.bulkDeletePackages` | destructive | Bulk delete Packages. |
 | `packages.listNotes` | read | Request a list of Release Notes for the specified Packages. |
 | `packages.delete` | destructive | Delete the specified Package. |
-| `parentEnvironments.create` | destructive | Create a new parent environment. |
+| `parentEnvironments.create` | write | Create a new parent environment. |
 | `parentEnvironments.update` | destructive | Modify an existing parent environment. |
 | `parentEnvironments.get` | read | Get a specific Parent Environment. |
 | `parentEnvironments.delete` | destructive | Delete an existing Parent Environment. |
@@ -246,7 +246,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `projectGroups.getProjects` | read | Get a paginated list of the Projects that belong to the given Project Group. |
 | `projects.create` | write | Create a new project. Use projects.createWithDeploymentSettings for AllowIgnoreChannelRules, AutoCreateRelease, AutoDeployReleaseOverrides, Clone, IsDisabled, ReleaseCreationStrategy, ProjectConnectivityPolicy, Templates, ExtensionSettings, TenantedDeploymentMode, PersistenceSettings. |
 | `projects.getAllProjects` | read | List all of the projects in the supplied Octopus Deploy Space. |
-| `projects.getLogo` | read | Get the logo associated with the project. |
+| `projects.getLogo` | read | Download the logo as a file. |
 | `projects.update` | destructive | Modify an existing Project. |
 | `projects.delete` | destructive | Delete an existing Project. |
 | `projects.updateLogo` | write | Update the logo associated with the project. |
@@ -300,7 +300,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `subscriptions.delete` | destructive | Delete an existing Subscription. |
 | `tagSets.create` | write | Create a new Tag Set. |
 | `tagSets.getAllTagSets` | read | Lists the details of all of the Tag Sets in the supplied Octopus Deploy Space. |
-| `tagSets.sortTagSets` | destructive | Takes an array of tag set IDs as the request body, uses the order of items in the array to sort the tag sets on the server. |
+| `tagSets.sortTagSets` | write | Takes an array of tag set IDs as the request body, uses the order of items in the array to sort the tag sets on the server. |
 | `tagSets.update` | destructive | Modify an existing Tag Set. |
 | `tagSets.delete` | destructive | Delete an existing Tag Set. |
 | `tasks.createServerTask` | destructive | Create a new Task. |
@@ -326,7 +326,7 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `tenants.getMissingVariables` | read | Return a list of tenants who are missing required variables. |
 | `tenants.update` | destructive | Modify an existing Tenant. |
 | `tenants.delete` | destructive | Delete an existing Tenant. |
-| `tenants.getLogo` | read | Get the logo associated with the Tenant. |
+| `tenants.getLogo` | read | Download the logo as a file. |
 | `tenants.updateLogo` | write | Modify the logo associated with the tenant. |
 | `tenants.getVariables` | read | Get variables associated with the provided tenant ID. |
 | `tenants.updateVariables` | destructive | Create or Update the variables associated with the tenant. |
@@ -343,10 +343,10 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `variables.getSetPreview` | read | Lists the evaluated Variables for a deployment. |
 | `variables.getSet` | read | Get a Variable Set by Id. |
 | `variables.updateSet` | destructive | Update a Variable Set. |
-| `workerPools.create` | destructive | Create a new Worker Pool. |
+| `workerPools.create` | write | Create a new Worker Pool. |
 | `workerPools.getAllWorkerPools` | read | Lists the name and ID of of the Worker Pools in the supplied Octopus Deploy Space. |
 | `workerPools.getDynamicWorkerTypes` | read | Returns a list of the available Worker Types for the Dynamic Worker Pool. |
-| `workerPools.sortWorkerPools` | destructive | Takes an array of work pool IDs as the request body, uses the order of items in the array to sort the worker pools on the server. |
+| `workerPools.sortWorkerPools` | write | Takes an array of work pool IDs as the request body, uses the order of items in the array to sort the worker pools on the server. |
 | `workerPools.getSummary` | read | Lists all worker pools, including a summary of machine information. |
 | `workerPools.getSupportedTypes` | read | Lists the available Worker Pool types. |
 | `workerPools.update` | destructive | Updates an existing worker pool. |
@@ -362,9 +362,10 @@ Use HTTPS or loopback HTTP. Call `spaces.list` to find the space ID. For paginat
 | `spaces.updateIcon` | write | Modify the logo of a Space to be a specified icon. |
 | `serverStatus.get` | read | Shows information about the status of the Octopus Server. |
 | `serverStatus.getServerDocumentCounts` | read | List counts of various document types to assist in diagnosing issues with the server. |
-| `serverStatus.triggerGarbageCollection` | destructive | Triggers a garbage collection pass for all heap generations, including the large object heap. |
+| `serverStatus.triggerGarbageCollection` | write | Triggers a garbage collection pass for all heap generations, including the large object heap. |
 | `serverStatus.getHealth` | read | Provides a super simple interface perfect for checking the general health of your entire Octopus Server cluster. |
 | `buildInformation.overwrite` | destructive | Create or update a specific build information record describing the vcs information for a given package. Can change Replace, OverwriteMode. |
 | `projects.createDeploymentChannel` | destructive | Create a Channel. Can change AutomaticEphemeralEnvironmentDeployments, IsDefault, EphemeralEnvironmentNameTemplate, Rules. |
 | `projects.createWithDeploymentSettings` | destructive | Create a new project. Can change AllowIgnoreChannelRules, AutoCreateRelease, AutoDeployReleaseOverrides, Clone, IsDisabled, ReleaseCreationStrategy, ProjectConnectivityPolicy, Templates, ExtensionSettings, TenantedDeploymentMode, PersistenceSettings. |
 | `projects.publishRunbookSnapshot` | destructive | Create a Runbook Snapshot. Can change Publish. |
+| `releases.resolveDefect` | destructive | Resolve a release defect so the release can advance again. |

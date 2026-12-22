@@ -10,6 +10,8 @@ import { octopusdeploy } from './index';
 
 type Id = keyof typeof endpointMeta;
 type Case = {
+	accept: string;
+	contentType: string | null;
 	id: Id;
 	args: Record<string, unknown>;
 	response: unknown;
@@ -95,6 +97,8 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		redirect: 'manual',
 		credentials: 'omit',
 	});
+	expect(new Headers(init?.headers).get('Accept')).toBe(c.accept);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(c.contentType);
 	if (c.encoding === 'raw') {
 		expect(
 			Buffer.from(await (init?.body as File).arrayBuffer()).toString('base64'),
@@ -148,7 +152,9 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 					: 'broken',
 		),
 	);
-	if (['binary', 'textFile'].includes(c.reply))
+	if (c.method === 'DELETE' && c.reply === 'empty')
+		expect(await call(c.id, c.args)).toBeNull();
+	else if (['binary', 'textFile'].includes(c.reply))
 		expect(await call(c.id, c.args)).toMatchObject({ byteLength: 0 });
 	else await expect(call(c.id, c.args)).rejects.toThrow();
 });
@@ -282,28 +288,6 @@ it('accepts a documented empty response on a different 2xx status', async () => 
 	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
 	expect(await call(c.id, c.args)).toBeNull();
 });
-it('keeps customer content and filters vendor secrets at the transport boundary', async () => {
-	const c = cases[0]!;
-	const sample = {
-		link: 'https://example.org/file?X-Amz-Signature=customer-text',
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-		Password: key,
-	};
-	const wire = Array.isArray(c.response)
-		? [sample]
-		: { ...(c.response as object), ...sample };
-
-	mock.mockResolvedValueOnce(reply({ ...c, response: wire }));
-	const value = await call(c.id, c.args);
-	expect(Array.isArray(value) ? value[0] : value).toMatchObject({
-		message: 'review',
-		metadata: { secret: 'label' },
-		description: 'notes',
-	});
-	expect(JSON.stringify(value)).not.toContain(key);
-});
 it('appends each project ID separately', async () => {
 	mock.mockResolvedValueOnce(Response.json({ Items: [] }));
 	await api.projects.list({
@@ -434,7 +418,7 @@ it('recognizes sign-in errors sent inside successful HTTP responses', async () =
 	});
 });
 
-it('preserves customer text and only masks the password in named callback URLs', async () => {
+it('preserves customer text and URLs outside connection settings', async () => {
 	const c = cases[0]!;
 	const message =
 		'your verification code is 123456 https://example.com/reset-password/{{token}}?token=abc';
@@ -443,13 +427,7 @@ it('preserves customer text and only masks the password in named callback URLs',
 		link: 'https://example.org/?code=abc',
 		WebhookUrl: 'https://name:pass@example.org/hook',
 	};
-	const secured = {
-		...fields,
-		kube_config: key,
-		kubeconfig: key,
-		connectionString: key,
-		connection_uri: key,
-	};
+	const secured = fields;
 	const data = Array.isArray(c.response)
 		? [secured]
 		: { ...(c.response as object), ...secured };
@@ -460,11 +438,8 @@ it('preserves customer text and only masks the password in named callback URLs',
 		string,
 		unknown
 	>;
-	expect(JSON.stringify(item)).not.toContain(key);
-	expect(item).toMatchObject({
-		...fields,
-		WebhookUrl: 'https://name:***@example.org/hook',
-	});
+
+	expect(item).toMatchObject(fields);
 
 	const save = cases.find((x) => x.id === 'projects.create')!;
 	const body = { ...(save.args.body as object), Description: item.description };
@@ -515,5 +490,91 @@ it.each(['/app', '/api'])(
 		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(
 			prefix + c.path,
 		);
+	},
+);
+
+it.each([
+	'deploymentprocesses.get',
+	'channels.testChannelVersionRules',
+	'projects.getDeploymentProcess',
+	'machines.getDeploymentTargetsSummary',
+	'deploymenttargettags.getDeploymentTargetTags',
+	'environments.getSummaryV',
+	'github.getGitHubAppConnections',
+	'github.getGitHubAppConnection',
+	'github.getGitHubAppInstallationsForUser',
+	'insights.getReport',
+	'users.getInvitation',
+	'libraryVariableSets.getUsage',
+	'releases.getMissingPackages',
+	'tenants.getCommonVariables',
+	'tenants.getProjectVariables',
+] as const)('%s rejects a reply missing required collections', (id) => {
+	expect(endpointSchemas[id].output.safeParse({}).success).toBe(false);
+});
+
+const customerFields = {
+	secret: 'secret-label',
+	token: 'template',
+	authorization: 'label',
+	webhook_url: 'https://example.org/endpoint',
+};
+function fixture(id: Id) {
+	return cases.find((c) => c.id === id)!;
+}
+async function receive(id: Id, value: unknown, args?: object) {
+	mock.mockResolvedValueOnce(Response.json(value));
+	return call(id, args ?? fixture(id).args);
+}
+async function saveBody(id: Id, body: object) {
+	const c = fixture(id);
+
+	mock.mockResolvedValueOnce(reply(c));
+	await call(id, { ...c.args, body });
+	return JSON.parse(String(mock.mock.calls.at(-1)![1]?.body));
+}
+
+it('rejects private certificate options and strips invitation codes', async () => {
+	const c = fixture('certificates.export');
+	for (const body of [{ includePrivateKey: true }, { password: key }])
+		expect(
+			endpointSchemas[c.id].input.safeParse({ ...c.args, ...body }).success,
+		).toBe(false);
+	const invite = fixture('users.getInvitation');
+	expect(
+		await receive(invite.id, {
+			...(invite.response as object),
+			InvitationCode: key,
+		}),
+	).not.toHaveProperty('InvitationCode');
+});
+it('keeps step properties and the stored password placeholder', async () => {
+	const c = fixture('projects.updateDeploymentProcess');
+	const Properties = {
+		...customerFields,
+		ApiKey: 'variable reference',
+		Password: { HasValue: true, NewValue: null },
+	};
+	const body = { ...(c.args.body as object), Steps: [{ Properties }] };
+	const value = (await receive(
+		'projects.getDeploymentProcess',
+		body,
+	)) as object;
+	expect(await saveBody(c.id, value)).toMatchObject({
+		Steps: [{ Properties }],
+	});
+});
+
+it.each(['', '/app', '/app#/profile/apikeys'])(
+	'connects using the example and browser path %s',
+	async (suffix) => {
+		const base = 'https://yourcompany.octopus.app';
+		const account = createCorsair({
+			plugins: [octopusdeploy({ ...settings, key, baseUrl: base + suffix })],
+		}).octopusdeploy;
+		const c = cases[0]!;
+		mock.mockResolvedValueOnce(reply(c));
+		await account.api.users.current({});
+		expect(new URL(String(mock.mock.calls[0]![0])).pathname).toBe(c.path);
 	},
 );

@@ -2883,9 +2883,15 @@ export const octopusdeployEndpointInputSchemas = {
 	'artifacts.get': z.strictObject({ spaceId: id, id: id }),
 	'certificates.list': z.strictObject({
 		spaceId: id,
-		partialName: id.optional(),
-		skip: z.number().int().nonnegative().optional(),
-		take: z.number().int().nonnegative().optional(),
+		archived: z.boolean().optional(),
+		firstResult: z.string().optional(),
+		ids: z.string().optional(),
+		orderBy: z.string().optional(),
+		partialName: z.string().optional(),
+		search: z.string().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		tenant: z.string().optional(),
 	}),
 	'certificates.get': z.strictObject({ spaceId: id, id: id }),
 	'deploymentprocesses.list': z.strictObject({
@@ -2910,21 +2916,22 @@ export const octopusdeployEndpointInputSchemas = {
 	'deployments.get': z.strictObject({ spaceId: id, id: id }),
 	'machines.list': z.strictObject({
 		spaceId: id,
-		commStyles: z.array(id).optional(),
-		deploymentTargetTypes: z.array(id).optional(),
-		environmentIds: z.array(id).optional(),
-		healthStatuses: z.array(id).optional(),
-		ids: z.array(id).optional(),
-		name: id.optional(),
-		operatingSystemNames: z.array(id).optional(),
-		partialName: id.optional(),
-		roles: z.array(id).optional(),
-		shellNames: z.array(id).optional(),
-		skip: z.number().int().nonnegative().optional(),
-		take: z.number().int().nonnegative().optional(),
-		targetTags: z.array(id).optional(),
-		tenantIds: z.array(id).optional(),
-		tenantTags: z.array(id).optional(),
+		commStyles: z.array(z.string()).optional(),
+		deploymentTargetTypes: z.array(z.string()).optional(),
+		environmentIds: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		name: z.string().optional(),
+		operatingSystemNames: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		roles: z.array(z.string()).optional(),
+		shellNames: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		targetTags: z.array(z.string()).optional(),
+		tenantIds: z.array(z.string()).optional(),
+		tenantTags: z.array(z.string()).optional(),
 	}),
 	'machines.get': z.strictObject({ spaceId: id, id: id }),
 	'environments.list': z.strictObject({
@@ -2981,8 +2988,13 @@ export const octopusdeployEndpointInputSchemas = {
 	'machinePolicies.get': z.strictObject({ spaceId: id, id: id }),
 	'packages.list': z.strictObject({
 		spaceId: id,
-		skip: z.number().int().nonnegative().optional(),
-		take: z.number().int().nonnegative().optional(),
+		filter: z.string().optional(),
+		includeNotes: z.boolean().optional(),
+		includeWorkItems: z.boolean().optional(),
+		latest: z.boolean().optional(),
+		nuGetPackageId: z.union([z.string().min(1), z.number().int()]).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
 	}),
 	'packages.get': z.strictObject({ spaceId: id, id: id }),
 	'projectGroups.list': z.strictObject({
@@ -3064,12 +3076,31 @@ export const octopusdeployEndpointInputSchemas = {
 	'tagSets.get': z.strictObject({ spaceId: id, id: id }),
 	'tasks.list': z.strictObject({
 		spaceId: id,
-		ids: z.array(id).optional(),
-		name: z.array(id).optional(),
-		partialName: id.optional(),
-		skip: z.number().int().nonnegative().optional(),
-		states: z.array(id).optional(),
-		take: z.number().int().nonnegative().optional(),
+		active: z.boolean().optional(),
+		batch: z.string().optional(),
+		description: z.string().optional(),
+		environment: z.string().optional(),
+		fromCompletedDate: z.string().optional(),
+		fromQueueDate: z.string().optional(),
+		fromStartDate: z.string().optional(),
+		hasPendingInterruptions: z.boolean().optional(),
+		hasPendingPreconditions: z.boolean().optional(),
+		hasWarningsOrErrors: z.boolean().optional(),
+		ids: z.array(z.string()).optional(),
+		name: z.array(z.string()).optional(),
+		node: z.string().optional(),
+		partialName: z.string().optional(),
+		project: z.string().optional(),
+		runbook: z.string().optional(),
+		running: z.boolean().optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		states: z.array(z.string()).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		tenant: z.string().optional(),
+		tenantTag: z.string().optional(),
+		toCompletedDate: z.string().optional(),
+		toQueueDate: z.string().optional(),
+		toStartDate: z.string().optional(),
 	}),
 	'tasks.get': z.strictObject({ spaceId: id, id: id }),
 	'teams.list': z.strictObject({
@@ -3083,12 +3114,17 @@ export const octopusdeployEndpointInputSchemas = {
 	'teams.get': z.strictObject({ spaceId: id, id: id }),
 	'tenants.list': z.strictObject({
 		spaceId: id,
-		ids: z.array(id).optional(),
-		name: id.optional(),
-		partialName: id.optional(),
-		skip: z.number().int().nonnegative().optional(),
-		tags: z.array(id).optional(),
-		take: z.number().int().nonnegative().optional(),
+		clonedFromTenantId: z
+			.union([z.string().min(1), z.number().int()])
+			.optional(),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		name: z.string().optional(),
+		partialName: z.string().optional(),
+		projectId: z.union([z.string().min(1), z.number().int()]).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		tags: z.array(z.string()).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
 	}),
 	'tenants.get': z.strictObject({ spaceId: id, id: id }),
 	'users.list': z.strictObject({
@@ -3107,41 +3143,88 @@ export const octopusdeployEndpointInputSchemas = {
 	'workerPools.get': z.strictObject({ spaceId: id, id: id }),
 	'workers.list': z.strictObject({
 		spaceId: id,
-		commStyles: z.array(id).optional(),
-		healthStatuses: z.array(id).optional(),
-		ids: z.array(id).optional(),
-		name: id.optional(),
-		operatingSystemNames: z.array(id).optional(),
-		partialName: id.optional(),
-		shellNames: z.array(id).optional(),
-		skip: z.number().int().nonnegative().optional(),
-		take: z.number().int().nonnegative().optional(),
-		workerPoolIds: z.array(id).optional(),
+		commStyles: z.array(z.string()).optional(),
+		healthStatuses: z.array(z.string()).optional(),
+		ids: z.array(z.string()).optional(),
+		isDisabled: z.boolean().optional(),
+		name: z.string().optional(),
+		operatingSystemNames: z.array(z.string()).optional(),
+		partialName: z.string().optional(),
+		shellNames: z.array(z.string()).optional(),
+		skip: z.number().int().min(0).max(2147483647).optional(),
+		take: z.number().int().min(0).max(2147483647).optional(),
+		workerPoolIds: z.array(z.string()).optional(),
 	}),
 	'workers.get': z.strictObject({ spaceId: id, id: id }),
 	'deployments.create': z.strictObject({
 		spaceId: id,
 		body: z.strictObject({
-			EnvironmentId: id,
-			ReleaseId: id,
-			TenantId: id.optional(),
-			QueueTime: text.optional(),
+			ChangeRequestSettings: z.array(jsonObject).optional(),
+			Changes: z.array(jsonObject).optional(),
+			ChangesMarkdown: z.string().optional(),
+			ChannelId: z.union([z.string().min(1), z.number().int()]).optional(),
+			Comments: z.string().optional(),
+			Created: z.string().optional(),
+			DebugMode: z.string().optional(),
+			DeployedBy: z.string().optional(),
+			DeployedByActorType: z
+				.enum(['Unknown', 'System', 'User', 'Agent', 'ServiceAccount'])
+				.optional(),
+			DeployedById: z.union([z.string().min(1), z.number().int()]).optional(),
+			DeployedToMachineIds: z.array(z.string()).optional(),
+			DeploymentProcessId: z
+				.union([z.string().min(1), z.number().int()])
+				.optional(),
+			EnvironmentId: z.union([z.string().min(1), z.number().int()]),
+			ExcludedMachineIds: z.array(z.string()).optional(),
+			ExcludedTargetTagIds: z.array(z.string()).optional(),
+			ExecutionPlanLogContext: jsonObject.optional(),
+			FailTargetDiscovery: z.boolean().optional(),
+			FailureEncountered: z.boolean().optional(),
+			ForcePackageDownload: z.boolean().optional(),
+			ForcePackageRedeployment: z.boolean().optional(),
+			FormValues: jsonObject.optional(),
+			Id: z.union([z.string().min(1), z.number().int()]).optional(),
+			LastModifiedBy: z.string().optional(),
+			LastModifiedOn: z.string().optional(),
+			Links: jsonObject.optional(),
+			ManifestVariableSetId: z
+				.union([z.string().min(1), z.number().int()])
+				.optional(),
+			Name: z.string().optional(),
+			Priority: z.string().optional(),
+			ProjectId: z.union([z.string().min(1), z.number().int()]).optional(),
+			QueueTime: z.string().optional(),
+			QueueTimeExpiry: z.string().optional(),
+			ReleaseId: z.union([z.string().min(1), z.number().int()]),
+			SkipActions: z.array(z.string()).optional(),
+			SpaceId: z.union([z.string().min(1), z.number().int()]).optional(),
+			SpecificMachineIds: z.array(z.string()).optional(),
+			SpecificTargetTagIds: z.array(z.string()).optional(),
+			TaskId: z.union([z.string().min(1), z.number().int()]).optional(),
+			TenantId: z.union([z.string().min(1), z.number().int()]).optional(),
+			TentacleRetentionPeriod: jsonObject.optional(),
+			UseGuidedFailure: z.boolean().optional(),
 		}),
 	}),
 	'releases.create': z.strictObject({
 		spaceId: id,
 		body: z.strictObject({
-			ProjectId: id,
-			Version: id,
-			ChannelId: id.optional(),
-			SelectedPackages: z
-				.array(
-					z.strictObject({
-						ActionName: id,
-						PackageReferenceName: text,
-						Version: id,
-					}),
-				)
+			Assembled: z.string().optional(),
+			ChannelId: z.union([z.string().min(1), z.number().int()]).optional(),
+			CustomFields: jsonObject.optional(),
+			IgnoreChannelRules: z.boolean().optional(),
+			ProjectId: z.union([z.string().min(1), z.number().int()]),
+			ReleaseNotes: z.string().optional(),
+			SelectedGitResources: z.array(jsonObject).optional(),
+			SelectedPackages: z.array(jsonObject).optional(),
+			SpaceId: z.union([z.string().min(1), z.number().int()]).optional(),
+			Version: z.string(),
+			VersionControlReference: z
+				.looseObject({
+					GitRef: z.string().optional(),
+					GitCommit: z.string().optional(),
+				})
 				.optional(),
 		}),
 	}),
@@ -3370,14 +3453,9 @@ export const octopusdeployEndpointInputSchemas = {
 		id: z.union([z.string().min(1), z.number().int()]),
 	}),
 	'certificates.export': z.strictObject({
-		spaceId: z.union([z.string().min(1), z.number().int()]),
-		id: z.union([z.string().min(1), z.number().int()]),
+		spaceId: id,
+		id,
 		format: z.enum(['Pkcs12', 'Der', 'Pem', 'Unknown']).optional(),
-		includePrivateKey: z.boolean().optional(),
-		password: z.string().optional(),
-		pemOptions: z
-			.enum(['PrimaryOnly', 'PrimaryAndChain', 'ChainOnly'])
-			.optional(),
 	}),
 	'certificates.replace': z.strictObject({
 		spaceId: z.union([z.string().min(1), z.number().int()]),
@@ -4692,6 +4770,10 @@ export const octopusdeployEndpointInputSchemas = {
 		projectId: z.union([z.string().min(1), z.number().int()]),
 		body: requestCreateRunbookSnapshotCommand,
 	}),
+	'releases.resolveDefect': z.strictObject({
+		spaceId: z.union([z.string().min(1), z.number().int()]),
+		releaseId: z.union([z.string().min(1), z.number().int()]),
+	}),
 };
 export const octopusdeployEndpointOutputSchemas = {
 	'users.current': z.looseObject({
@@ -4730,7 +4812,13 @@ export const octopusdeployEndpointOutputSchemas = {
 			Reflect.get(value, 'Items') != null,
 		'Missing Items list',
 	),
-	'deploymentprocesses.get': deploymentProcessResource,
+	'deploymentprocesses.get': deploymentProcessResource.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['Steps'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'deployments.list': page(deploymentResource).refine(
 		(value) =>
 			value !== null &&
@@ -4934,7 +5022,7 @@ export const octopusdeployEndpointOutputSchemas = {
 	'accounts.update': responseAccountResource,
 	'accounts.getById': responseAccountResource,
 	'accounts.delete': z.null(),
-	'accounts.getCertificate': z.string(),
+	'accounts.getCertificate': FileOutputSchema,
 	'accounts.getAzureResourceGroupsList': z.union([
 		jsonObject,
 		z.array(jsonValue),
@@ -4955,7 +5043,7 @@ export const octopusdeployEndpointOutputSchemas = {
 		z.array(jsonObject),
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'actionTemplates.getLogo': z.string(),
+	'actionTemplates.getLogo': FileOutputSchema,
 	'actionTemplates.updateLogo': jsonObject,
 	'actionTemplates.getUsages': z.array(jsonObject),
 	'actionTemplates.getAllActionTemplateVersions': z.array(jsonObject),
@@ -5018,7 +5106,14 @@ export const octopusdeployEndpointOutputSchemas = {
 	'certificates.unarchiveCertificate': z.null(),
 	'certificates.getUsages': responseCertificateUsageResource,
 	'channels.getAllChannels': z.array(jsonObject),
-	'channels.testChannelVersionRules': responseTestChannelVersionRulesResponse,
+	'channels.testChannelVersionRules':
+		responseTestChannelVersionRulesResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['Errors'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'projects.getChannels': responseChannelResourceCollection,
 	'projects.createChannel': responseChannelResource,
 	'dashboard.get': responseDashboardResource,
@@ -5031,7 +5126,13 @@ export const octopusdeployEndpointOutputSchemas = {
 	]),
 	'deploymentprocesses.getReleaseSnapshotTemplate':
 		responseReleaseTemplateResource,
-	'projects.getDeploymentProcess': responseDeploymentProcessResource,
+	'projects.getDeploymentProcess': responseDeploymentProcessResource.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['Steps'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'projects.updateDeploymentProcess': responseDeploymentProcessResource,
 	'deployments.delete': z.null(),
 	'projects.getDeploymentSettings': responseDeploymentSettingsResource,
@@ -5042,7 +5143,15 @@ export const octopusdeployEndpointOutputSchemas = {
 	]),
 	'machines.getAllDeploymentTargets': z.array(jsonObject),
 	'machines.getDeploymentTargetsSummary':
-		responseGetDeploymentTargetsSummaryResponse,
+		responseGetDeploymentTargetsSummaryResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['DeploymentTargetTypeSummaries'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'machines.getDeploymentTargetsV': responseGetDeploymentTargetsResponseV2,
 	'machines.deleteDeploymentTarget': z.null(),
 	'machines.getLatestDeploymentPerProjectForDeploymentTarget':
@@ -5052,7 +5161,15 @@ export const octopusdeployEndpointOutputSchemas = {
 	'machines.getVariablesScopedToSingleDeploymentTarget':
 		responseGetVariablesScopedToSingleDeploymentTargetResponse,
 	'deploymenttargettags.getDeploymentTargetTags':
-		responseGetDeploymentTargetTagsResponse,
+		responseGetDeploymentTargetTagsResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['DeploymentTargetTags'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'deploymenttargettags.createDeploymentTargetTag':
 		responseCreateDeploymentTargetTagResponse,
 	'deploymentTargetTags.getByTag': responseGetDeploymentTargetTagByTagResponse,
@@ -5064,7 +5181,15 @@ export const octopusdeployEndpointOutputSchemas = {
 	'environments.getAllEnvironments': z.array(jsonObject),
 	'environments.sortEnvironments': z.null(),
 	'environments.getSummary': responseEnvironmentsSummaryResource,
-	'environments.getSummaryV': responseGetEnvironmentsSummaryResponseV2,
+	'environments.getSummaryV': responseGetEnvironmentsSummaryResponseV2.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['EnvironmentSummaries', 'MachineIdsForCalamariUpgrade'].every((name) =>
+					Array.isArray(Reflect.get(v, name)),
+				)),
+		'Missing required collection',
+	),
 	'environments.getV': responseBaseEnvironmentV2ResourcePaginatedCollection,
 	'environments.update': responseEnvironmentResource,
 	'environments.getMetadata': z.array(jsonObject),
@@ -5092,19 +5217,56 @@ export const octopusdeployEndpointOutputSchemas = {
 	'feeds.getStats': responseBuiltInFeedStatsResource,
 	'feeds.update': responseFeedResource,
 	'feeds.delete': z.null(),
-	'github.getGitHubAppConnections': responseGetGitHubAppConnectionsResponse,
+	'github.getGitHubAppConnections':
+		responseGetGitHubAppConnectionsResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['Connections'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'github.createGitHubAppConnection': z.union([
 		z.string(),
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'github.getGitHubAppConnection': responseGetGitHubAppConnectionByIdResponse,
+	'github.getGitHubAppConnection':
+		responseGetGitHubAppConnectionByIdResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['Repositories', 'UnknownRepositories'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'github.updateGitHubAppConnection': jsonObject,
 	'github.deleteGitHubAppConnection': jsonObject,
 	'github.getGitHubAppInstallationsForUser':
-		responseGetGitHubAppInstallationsForUserResponse,
+		responseGetGitHubAppInstallationsForUserResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['Installations'].every((name) =>
+						Array.isArray(Reflect.get(v, name)),
+					)),
+			'Missing required collection',
+		),
 	'insights.getReports': responseInsightsReportResourceCollection,
 	'insights.createReport': responseInsightsReportResource,
-	'insights.getReport': responseInsightsReportResource,
+	'insights.getReport': responseInsightsReportResource.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				[
+					'ChannelIds',
+					'EnvironmentGroups',
+					'ProjectGroupIds',
+					'ProjectIds',
+					'TenantIds',
+					'TenantTags',
+				].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'insights.updateReport': responseInsightsReportResource,
 	'insights.deleteReport': z.null(),
 	'interruptions.getResponsibleUser': z.union([jsonObject, z.array(jsonValue)]),
@@ -5117,7 +5279,13 @@ export const octopusdeployEndpointOutputSchemas = {
 		responseInvitationResource,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
-	'users.getInvitation': responseInvitationResource,
+	'users.getInvitation': responseInvitationResource.refine(
+		(v) =>
+			v === null ||
+			(typeof v === 'object' &&
+				['AddToTeamIds'].every((name) => Array.isArray(Reflect.get(v, name)))),
+		'Missing required collection',
+	),
 	'libraryVariableSets.create': z.union([
 		responseLibraryVariableSetResource,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -5125,7 +5293,14 @@ export const octopusdeployEndpointOutputSchemas = {
 	'libraryVariableSets.getAllLibraryVariableSets': z.array(jsonObject),
 	'libraryVariableSets.update': responseLibraryVariableSetResource,
 	'libraryVariableSets.delete': z.null(),
-	'libraryVariableSets.getUsage': responseGetLibraryVariableSetUsageResponse,
+	'libraryVariableSets.getUsage':
+		responseGetLibraryVariableSetUsageResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['Projects'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'lifecycles.create': z.union([
 		responseLifecycleResource,
 		z.looseObject({ status: z.literal('accepted') }),
@@ -5186,7 +5361,7 @@ export const octopusdeployEndpointOutputSchemas = {
 	'projectGroups.getProjects': responseProjectResourceCollection,
 	'projects.create': responseProjectResource,
 	'projects.getAllProjects': z.array(jsonObject),
-	'projects.getLogo': z.string(),
+	'projects.getLogo': FileOutputSchema,
 	'projects.update': responseProjectResource,
 	'projects.delete': z.null(),
 	'projects.updateLogo': z.null(),
@@ -5213,7 +5388,14 @@ export const octopusdeployEndpointOutputSchemas = {
 	'releases.getDefects': responseDefectResourceCollection,
 	'releases.createDefect': responseDefectResource,
 	'releases.getDeployments': responseDeploymentResourceCollection,
-	'releases.getMissingPackages': responseGetMissingPackagesForReleaseResponse,
+	'releases.getMissingPackages':
+		responseGetMissingPackagesForReleaseResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['Packages'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'releases.getProgression': responseLifecycleProgressionResource,
 	'releases.updateNotes': responseReleaseResource,
 	'releases.updateVariablesSnapshot': z.union([
@@ -5308,14 +5490,28 @@ export const octopusdeployEndpointOutputSchemas = {
 	'tenants.getMissingVariables': z.array(jsonObject),
 	'tenants.update': responseTenantResource,
 	'tenants.delete': z.null(),
-	'tenants.getLogo': z.string(),
+	'tenants.getLogo': FileOutputSchema,
 	'tenants.updateLogo': z.null(),
 	'tenants.getVariables': responseTenantVariableResource,
 	'tenants.updateVariables': responseTenantVariableResource,
-	'tenants.getCommonVariables': responseGetCommonVariablesByTenantIdResponse,
+	'tenants.getCommonVariables':
+		responseGetCommonVariablesByTenantIdResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['Variables'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'tenants.updateCommonVariables':
 		responseModifyCommonVariablesByTenantIdResponse,
-	'tenants.getProjectVariables': responseGetProjectVariablesByTenantIdResponse,
+	'tenants.getProjectVariables':
+		responseGetProjectVariablesByTenantIdResponse.refine(
+			(v) =>
+				v === null ||
+				(typeof v === 'object' &&
+					['Variables'].every((name) => Array.isArray(Reflect.get(v, name)))),
+			'Missing required collection',
+		),
 	'tenants.updateProjectVariables':
 		responseModifyProjectVariablesByTenantIdResponse,
 	'tenantvariables.getAllTenantVariables': z.array(jsonObject),
@@ -5371,4 +5567,5 @@ export const octopusdeployEndpointOutputSchemas = {
 		responseRunbookSnapshotResource,
 		z.looseObject({ status: z.literal('accepted') }),
 	]),
+	'releases.resolveDefect': responseDefectResource,
 };

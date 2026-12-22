@@ -75,9 +75,10 @@ function server(raw: string) {
 	)
 		throw new Error('Invalid server URL');
 	const prefix = url.pathname.replace(/\/+$/, '');
-	const path = url.hash.startsWith('#/')
-		? prefix.replace(/\/app$/, '')
-		: prefix;
+	const path =
+		url.hash.startsWith('#/') || url.hostname.endsWith('.octopus.app')
+			? prefix.replace(/\/app$/, '')
+			: prefix;
 	return url.origin + path;
 }
 
@@ -90,7 +91,12 @@ export async function send(
 		JSON.parse(resolved);
 
 	const route = routes[id];
-	checkDestinations(args, id);
+	if (
+		/^(connections|webhooks|repositories|writeRepositories|subscriptions)\./.test(
+			id,
+		)
+	)
+		checkDestinations(args, id);
 	const { method, path } = route;
 	const fields: Record<string, unknown> = { ...args, ...route.fixed };
 	const target = path.replace(/\{([\w.-]+)\}/g, (_, name: string) => {
@@ -135,17 +141,7 @@ export async function send(
 		upload = new FormData();
 		upload.append('file', file.file, file.filename);
 	}
-	if (!upload && body !== undefined && String(route.encoding) !== 'raw')
-		headers.set(
-			'Content-Type',
-			String(route.encoding) === 'form'
-				? 'application/x-www-form-urlencoded'
-				: String(route.encoding) === 'xml'
-					? 'application/xml'
-					: String(route.encoding) === 'text'
-						? 'text/plain'
-						: 'application/json',
-		);
+
 	for (const [k, v] of Object.entries(fields))
 		if (v != null)
 			for (const item of Array.isArray(v) ? v : [v]) {
@@ -158,13 +154,7 @@ export async function send(
 					maxBytes: 256 * 1024 * 1024,
 				})
 			: undefined;
-	if (
-		String(route.reply) === 'binary' &&
-		headers.get('Accept') === 'application/json'
-	)
-		headers.set('Accept', '*/*');
-	if (String(route.reply) === 'textFile')
-		headers.set('Accept', 'text/plain, application/xml');
+
 	function codeOf(data: unknown): string | undefined {
 		if (!data || typeof data !== 'object') return;
 		const info =
@@ -191,11 +181,13 @@ export async function send(
 			/^(?:invalid_?(?:token|api_?key|grant)|bad_?token|unauthenticated|unauthorized|token_expired|invalidcredentials)$/i.test(
 				code,
 			);
-		const effective = bad ? 401 : status;
+		const effective = response.ok && bad ? 401 : status;
 		const hint =
-			effective >= 500 && route.riskLevel !== 'read'
-				? '. Check the outcome before retrying.'
-				: '';
+			effective === 404 && id === 'users.current'
+				? '. Paste only the server address.'
+				: effective >= 500 && route.riskLevel !== 'read'
+					? '. Check the outcome before retrying.'
+					: '';
 		const error = new ApiError(
 			{ method, url: id },
 			{
@@ -238,6 +230,9 @@ export async function send(
 		}
 		return data;
 	}
+	headers.set('Accept', route.accept);
+	if (route.contentType) headers.set('Content-Type', route.contentType);
+	else headers.delete('Content-Type');
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -298,6 +293,10 @@ export async function send(
 			const raw = await read(response);
 			return raw.trim() ? sanitize(decode(raw), 0, id, key) : null;
 		}
+		if (method === 'DELETE' && String(route.reply) === 'empty') {
+			await response.body?.cancel();
+			return null;
+		}
 		const format = String(route.reply);
 		if (
 			format === 'binary' ||
@@ -342,54 +341,40 @@ export async function send(
 	}
 }
 
-// Drop credential-bearing fields even in nested vendor extensions.
 function sanitize(
 	value: unknown,
 	depth = 0,
 	op = '',
 	credential?: string,
 ): unknown {
-	if (depth > 40) throw new Error('Response nesting limit exceeded');
+	if (depth > 48) throw new Error('Response nesting limit exceeded');
 	if (Array.isArray(value))
 		return value.map((v) => sanitize(v, depth + 1, op, credential));
-	if (value === null || typeof value !== 'object') return value;
-	const fields = Object.entries(value);
-
+	if (!value || typeof value !== 'object') return value;
+	const placeholder =
+		Object.hasOwn(value, 'HasValue') && Object.hasOwn(value, 'NewValue');
+	if (placeholder)
+		return { HasValue: Reflect.get(value, 'HasValue'), NewValue: null };
 	return Object.fromEntries(
-		fields
+		Object.entries(value)
 			.filter(([k, v]) => {
-				if (['constructor', '__proto__', 'prototype'].includes(k)) return false;
-				if (
-					/^(?:kube_?config|connection_?string|connection_?uri|database_?url|client_?key_?data|private_?key_?data)$/i.test(
-						k,
-					)
-				)
+				if (k === 'InvitationCode' && op !== 'users.createInvitation')
 					return false;
 				if (
 					k === 'Value' &&
-					(Reflect.get(value, 'IsSensitive') === true || v === credential)
+					(v === credential || Reflect.get(value, 'IsSensitive') === true) &&
+					!(v && typeof v === 'object' && Object.hasOwn(v, 'HasValue'))
 				)
 					return false;
-				if (v === null || typeof v === 'boolean' || typeof v === 'number')
+				if (v && typeof v === 'object' && Object.hasOwn(v, 'HasValue'))
 					return true;
-
-				return !/^(?:Password|ApiKey|Secret|AccessToken|PrivateKey|Passphrase|CertificateData|SecretKey|SharedSecret|AccessKey|ClientSecret|AuthenticationKey|SubscriptionPassword|SigningKey|SensitiveValue)$/i.test(
+				return !/^(Password|ApiKey|Secret|AccessToken|PrivateKey|Passphrase|CertificateData|SecretKey|SharedSecret|AccessKey|ClientSecret|AuthenticationKey|SubscriptionPassword|SigningKey|SensitiveValue|kube_?config|connection_?string|connection_?uri|database_?url|client_?key_?data|private_?key_?data)$/i.test(
 					k,
 				);
 			})
 			.map(([k, v]) => [
 				k,
-				[
-					'labels',
-					'tags',
-					'metadata',
-					'preferences',
-					'attributes',
-					'properties',
-				].includes(k) &&
-				v &&
-				typeof v === 'object' &&
-				!Array.isArray(v)
+				['Properties', 'FormValues', 'CustomFields', 'Metadata'].includes(k)
 					? v
 					: sanitize(protectDestination(k, v, op), depth + 1, op, credential),
 			]),
@@ -430,6 +415,13 @@ function checkDestinations(value: unknown, op: string, depth = 0) {
 				'metadata',
 				'attributes',
 				'preferences',
+				'manifest',
+				'params',
+				'configuration',
+				'spec',
+				'status',
+				'Properties',
+				'conf',
 			].includes(field)
 		)
 			checkDestinations(item, op, depth + 1);
