@@ -91,8 +91,8 @@ pnpm add @corsair-dev/duffel
 | `orders.update` | `duffel.api.orders.update` | `write` | Edit order metadata. Use orders.updateUsers to change access. |
 | `orders.updateUsers` | `duffel.api.orders.updateUsers` | `destructive` | Replace the list of users who may manage this order. |
 | `partialOfferRequests.create` | `duffel.api.partialOfferRequests.create` | `read` | Search flights. Duffel charges $0.005 per excess search above the 1,500 searches per booking allowance. |
-| `partialOfferRequests.get` | `duffel.api.partialOfferRequests.get` | `read` | Get a single partial offer request. |
-| `partialOfferRequests.getPartialOfferRequestFaresById` | `duffel.api.partialOfferRequests.getPartialOfferRequestFaresById` | `read` | Get full offer fares for selected partial offers. |
+| `partialOfferRequests.get` | `duffel.api.partialOfferRequests.get` | `read` | Get a single partial offer request. Supply selected_partial_offer[] as a list of offer IDs in slice order. |
+| `partialOfferRequests.getPartialOfferRequestFaresById` | `duffel.api.partialOfferRequests.getPartialOfferRequestFaresById` | `read` | Get full offer fares for selected partial offers. Supply selected_partial_offer[] as a list of offer IDs in slice order. |
 | `payments.create` | `duffel.api.payments.create` | `destructive` | Create a payment. |
 | `payments.get` | `duffel.api.payments.get` | `read` | Get a single payment. |
 | `payments.list` | `duffel.api.payments.list` | `read` | List payments. |
