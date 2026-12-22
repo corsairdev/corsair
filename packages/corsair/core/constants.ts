@@ -1645,6 +1645,7 @@ export const BaseProviders = [
 	'writer',
 	'wufoo',
 	'xai',
+	'xata',
 	'xendit',
 	'xero',
 	'xquik',
@@ -3332,6 +3333,7 @@ export const ProviderDisplayNames = {
 	writer: 'Writer',
 	wufoo: 'Wufoo',
 	xai: 'xAI',
+	xata: 'Xata',
 	xendit: 'Xendit',
 	xero: 'Xero',
 	xquik: 'XQuik',
@@ -5026,6 +5028,7 @@ export type AllProviders =
 	| 'writer'
 	| 'wufoo'
 	| 'xai'
+	| 'xata'
 	| 'xendit'
 	| 'xero'
 	| 'xquik'

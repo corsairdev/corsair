@@ -1,0 +1,362 @@
+---
+title: "Xata API: Billing"
+sidebarTitle: "Billing"
+description: "Xata API reference for Billing: 6 `xata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xata API reference](/plugins/xata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCheckoutSession
+
+`billing.createCheckoutSession`
+
+Create a billing checkout session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.billing.createCheckoutSession({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## createPaymentMethodSession
+
+`billing.createPaymentMethodSession`
+
+Create a billing payment method session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.billing.createPaymentMethodSession({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## getCustomer
+
+`billing.getCustomer`
+
+Get billing customer details.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.billing.getCustomer({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_email` | `string` | Yes | — |
+| `marketplace` | `string \| null` | Yes | — |
+| `collection_method` | `string` | Yes | — |
+| `can_collect_payment` | `boolean` | Yes | — |
+| `has_payment_method` | `boolean` | Yes | — |
+| `default_payment_method` | `object \| null` | Yes | — |
+| `credits` | `object[]` | Yes | — |
+| `credit_details` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="default_payment_method full type">
+
+```text
+{
+  card: {
+    brand: string,
+    last4: string,
+    expiry_month: number | string,
+    expiry_year: number | string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  id: string,
+  balance: number | string,
+  effective_date: string,
+  expiry_date: string | null,
+  maximum_initial_balance: number | string,
+  status: string
+}[]
+```
+</Accordion>
+
+<Accordion title="credit_details full type">
+
+```text
+{
+  total_lifetime_credits: number | string,
+  last_expiry: string | null,
+  last_expiry_with_balance: string | null,
+  active_credits: {
+    id: string,
+    balance: number | string,
+    effective_date: string,
+    expiry_date: string | null,
+    maximum_initial_balance: number | string,
+    status: string
+  }[],
+  last_active_credit_expiry: string | null,
+  total_active_credits: number | string,
+  days_until_last_active_credit_expiry: number | string | null,
+  days_until_last_expiry_with_balance: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoices
+
+`billing.listInvoices`
+
+List billing invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.billing.listInvoices({ organization_id: 'org_123', cursor: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  invoice_number: string,
+  amount_due: number | string,
+  currency: string,
+  invoice_date: string,
+  status: string,
+  invoice_pdf: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upcomingInvoice
+
+`billing.upcomingInvoice`
+
+Get upcoming billing invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.billing.upcomingInvoice({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string` | Yes | — |
+| `amount_due` | `number \| string` | Yes | — |
+| `currency` | `string` | Yes | — |
+| `target_date` | `string` | Yes | — |
+| `subtotal` | `number \| string` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+| `hosted_invoice_url` | `string \| null` | Yes | — |
+
+
+
+---
+
+## updateCustomer
+
+`billing.updateCustomer`
+
+Update billing customer details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.billing.updateCustomer({
+	organization_id: 'org_123',
+	body: { billing_email: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_email` | `string` | Yes | — |
+| `marketplace` | `string \| null` | Yes | — |
+| `collection_method` | `string` | Yes | — |
+| `can_collect_payment` | `boolean` | Yes | — |
+| `has_payment_method` | `boolean` | Yes | — |
+| `default_payment_method` | `object \| null` | Yes | — |
+| `credits` | `object[]` | Yes | — |
+| `credit_details` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="default_payment_method full type">
+
+```text
+{
+  card: {
+    brand: string,
+    last4: string,
+    expiry_month: number | string,
+    expiry_year: number | string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  id: string,
+  balance: number | string,
+  effective_date: string,
+  expiry_date: string | null,
+  maximum_initial_balance: number | string,
+  status: string
+}[]
+```
+</Accordion>
+
+<Accordion title="credit_details full type">
+
+```text
+{
+  total_lifetime_credits: number | string,
+  last_expiry: string | null,
+  last_expiry_with_balance: string | null,
+  active_credits: {
+    id: string,
+    balance: number | string,
+    effective_date: string,
+    expiry_date: string | null,
+    maximum_initial_balance: number | string,
+    status: string
+  }[],
+  last_active_credit_expiry: string | null,
+  total_active_credits: number | string,
+  days_until_last_active_credit_expiry: number | string | null,
+  days_until_last_expiry_with_balance: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
