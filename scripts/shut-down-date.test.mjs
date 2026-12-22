@@ -9,7 +9,7 @@ test('no date when plugin-docs.yaml sets none', () => {
 });
 
 test('a real date comes back as written', () => {
-	for (const shutDownOn of ['2026-12-19', '2028-02-29']) {
+	for (const shutDownOn of ['2026-12-19', '2024-02-29']) {
 		assert.equal(readShutDownOn({ deprecated: true, shutDownOn }), shutDownOn);
 	}
 });
@@ -30,6 +30,17 @@ test('anything else is an error, never read as "not set"', () => {
 			/real YYYY-MM-DD date/,
 		);
 	}
+});
+
+test('a date in the future is an error, today is not', () => {
+	const day = (offset) =>
+		new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+	const today = day(0);
+	assert.equal(readShutDownOn({ deprecated: true, shutDownOn: today }), today);
+	assert.throws(
+		() => readShutDownOn({ deprecated: true, shutDownOn: day(2) }),
+		/can't be in the future/,
+	);
 });
 
 test('a shutdown date needs deprecated: true', () => {

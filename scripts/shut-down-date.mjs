@@ -5,7 +5,7 @@
  * disagree about whether calls still work.
  *
  * Returns undefined when it isn't set. Throws when it is set to anything but a
- * real YYYY-MM-DD date, or on a plugin that isn't deprecated.
+ * real YYYY-MM-DD date that has passed, or on a plugin that isn't deprecated.
  *
  * The fields are `unknown` because they come straight from a YAML file a person
  * wrote: a stricter type would claim a check that only happens here.
@@ -33,6 +33,10 @@ export function readShutDownOn(docs) {
 	}
 	if (docs?.deprecated !== true) {
 		throw new Error('shutDownOn needs `deprecated: true`');
+	}
+	// Both notices say the service has already shut down.
+	if (date > new Date()) {
+		throw new Error(`shutDownOn can't be in the future, got "${value}"`);
 	}
 	return value;
 }
