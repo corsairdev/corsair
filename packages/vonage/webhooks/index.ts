@@ -12,7 +12,10 @@ export const events = {
 	delivery: 'events.delivery',
 } as const;
 type Event = keyof typeof events;
-const eventSchema = z.object({ event_type: z.enum(['delivery', 'inbound']) });
+const eventSchema = z.object({
+	event_type: z.enum(['delivery', 'inbound']),
+	messageId: z.string().regex(/^[A-Za-z0-9_-]{1,150}$/),
+});
 function form(data: unknown) {
 	if (typeof data === 'string') {
 		if (data.startsWith('{')) {
@@ -39,6 +42,7 @@ function parse(data: unknown) {
 	const x = form(data);
 	if (!x?.sig || !x.messageId) return;
 	return eventSchema.safeParse({
+		messageId: x.messageId,
 		event_type: x.status ? 'delivery' : x.type ? 'inbound' : null,
 	}).data;
 }
@@ -148,14 +152,20 @@ export function protectHooks(hooks: Hooks): Hooks {
 						action,
 						{
 							...hook,
-							before(ctx: VonageContext, request: WebhookRequest) {
+							async before(ctx: VonageContext, request: WebhookRequest) {
 								if (request.hubVerified === true || verify(request, ctx.key)) {
 									const payload = parse(request.rawBody ?? request.payload);
 									if (
 										payload &&
 										events[payload.event_type] === group + '.' + action
-									)
-										return before(ctx, { ...request, payload });
+									) {
+										const next = await before(ctx, {
+											headers: request.headers,
+											query: request.query,
+											payload,
+										});
+										return { ...next, args: request };
+									}
 								}
 								return { ctx, args: request, continue: true };
 							},

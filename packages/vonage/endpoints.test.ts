@@ -1,11 +1,13 @@
+// Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
 // A promise may reject with any value. Check the failure before inspecting its fields.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests'; // Fixtures span different operations and include invalid payloads. Each case checks its own schema or expected result.
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { endpointMeta, endpointSchemas } from './endpoints';
+import { routes } from './endpoints/routes';
 
 import { vonage } from './index';
 
@@ -18,16 +20,38 @@ type Case = {
 	method: string;
 	status: number;
 	risk: string;
+	service: string;
+	scheme: string;
 };
 const cases: Case[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire-cases.json'), 'utf8'),
 );
 const key = randomBytes(24).toString('hex');
 
+const expectedOrigins = {
+	applications: 'https://api.nexmo.com',
+	messages: 'https://api.nexmo.com/v1',
+	voice: 'https://api.nexmo.com',
+	verify: 'https://api.nexmo.com/v2/verify',
+	insight: 'https://api.nexmo.com/ni',
+	reports: 'https://api.nexmo.com',
+	subaccounts: 'https://api.nexmo.com/accounts',
+	video: 'https://video.api.vonage.com',
+} as const;
+
+import { generateKeyPairSync, verify } from 'node:crypto';
+const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const apiId = randomBytes(12).toString('hex');
+const applicationId = 'aaaabbbb-1111-2222-3333-444455556666';
+const privateKey = pair.privateKey
+	.export({ type: 'pkcs8', format: 'pem' })
+	.toString()
+	.trim();
 const plugin = vonage({
 	key,
 	apiId,
+	applicationId,
+	privateKey,
 	permissions: { mode: 'open' },
 });
 const api = createCorsair({ plugins: [plugin] }).vonage.api;
@@ -54,7 +78,10 @@ const mock = jest
 afterEach(() => mock.mockReset().mockRejectedValue(new Error('Offline')));
 afterAll(() => mock.mockRestore());
 function reply(data: unknown, status: number) {
-	return new Response(status === 204 ? null : JSON.stringify(data), { status });
+	return new Response(
+		status === 204 || data === null ? null : JSON.stringify(data),
+		{ status },
+	);
 }
 it('has an independent transport case for every operation', () => {
 	expect(cases.map((c) => c.id).sort()).toEqual(
@@ -64,26 +91,67 @@ it('has an independent transport case for every operation', () => {
 it.each(cases)(
 	'$id validates the response, parameters, authorization and risk level',
 	async (c) => {
-		mock.mockResolvedValueOnce(reply(c.response, c.status));
+		mock.mockResolvedValueOnce(
+			c.id === 'media.download'
+				? new Response(new Uint8Array([1, 2, 3]), {
+						headers: { 'Content-Type': 'application/octet-stream' },
+					})
+				: reply(c.response, c.status),
+		);
 		const result = await call(c.id, c.args);
 		expect(endpointSchemas[c.id].output.safeParse(result).success).toBe(true);
 		const [target, init] = mock.mock.calls[0]!;
 		const url = new URL(String(target));
-		expect(url.origin + url.pathname).toBe('https://rest.nexmo.com' + c.path);
+		expect(url.origin + url.pathname).toBe(
+			(c.service === 'primary'
+				? 'https://rest.nexmo.com'
+				: expectedOrigins[c.service as keyof typeof expectedOrigins]) +
+				c.path.replace('~account~', apiId).replace('~app~', applicationId),
+		);
 		expect(init).toMatchObject({
 			method: c.method,
 			redirect: 'manual',
 			credentials: 'omit',
 		});
 		const h = new Headers(init?.headers);
-		expect(h.get('Authorization')).toBe(
-			'Basic ' + Buffer.from(apiId + ':' + key).toString('base64'),
-		);
-		const expected = Object.entries(c.args).map(([k, v]) => [k, String(v)]);
-		expect([...url.searchParams]).toEqual(c.method === 'GET' ? expected : []);
-		expect([...new URLSearchParams(String(init?.body ?? ''))].sort()).toEqual(
-			c.method === 'POST' ? expected.sort() : [],
-		);
+		if (c.scheme === 'jwt') {
+			const token = h.get('Authorization')!;
+			const [a, b, s] = token.slice(7).split('.');
+			expect(token.startsWith('Bearer ')).toBe(true);
+			expect(
+				JSON.parse(Buffer.from(b!, 'base64url').toString()).application_id,
+			).toBe(applicationId);
+			expect(
+				verify(
+					'RSA-SHA256',
+					Buffer.from(a + '.' + b),
+					pair.publicKey,
+					Buffer.from(s!, 'base64url'),
+				),
+			).toBe(true);
+		} else
+			expect(h.get('Authorization')).toBe(
+				'Basic ' + Buffer.from(apiId + ':' + key).toString('base64'),
+			);
+		if (c.service === 'primary') {
+			const expected = Object.entries(c.args).map(([k, v]) => [k, String(v)]);
+			expect([...url.searchParams]).toEqual(c.method === 'GET' ? expected : []);
+			expect([...new URLSearchParams(String(init?.body ?? ''))].sort()).toEqual(
+				c.method === 'POST' ? expected.sort() : [],
+			);
+		} else {
+			expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
+				c.args.body,
+			);
+			const query = Object.entries(c.args)
+				.filter(
+					([k]) => k !== 'body' && !routes[c.id].path.includes('{' + k + '}'),
+				)
+				.flatMap(([k, v]) =>
+					(Array.isArray(v) ? v : [v]).map((x) => [k, String(x)]),
+				);
+			expect([...url.searchParams]).toEqual(query);
+		}
 		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 		mock.mockResolvedValueOnce(new Response('invalid JSON'));
 		await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
@@ -102,8 +170,15 @@ it('limits each credential fallback to an implicit default account', async () =>
 	const stored = await resolve(scope, {
 		get_api_key: async () => saved,
 		get_api_id: async () => null,
+		get_application_id: async () => null,
+		get_private_key: async () => null,
 	});
-	expect(JSON.parse(stored)).toEqual({ key: saved, apiId });
+	expect(JSON.parse(stored)).toEqual({
+		key: saved,
+		apiId,
+		applicationId,
+		privateKey,
+	});
 	for (const s of [
 		{},
 		{ tenantId: 'default' },
@@ -137,6 +212,69 @@ it('rejects empty success bodies', async () => {
 	mock.mockResolvedValueOnce(new Response(''));
 	await expect(call(c.id, c.args)).rejects.toThrow('Invalid or empty');
 });
+const published: [Id, unknown][] = JSON.parse(
+	readFileSync(join(__dirname, 'response-examples.json'), 'utf8'),
+);
+it.each(published)(
+	'accepts the published %s response',
+	async (id, response) => {
+		expect(endpointSchemas[id].output.parse(response)).toBeDefined();
+		const c = cases.find((c) => c.id === id)!;
+		mock.mockResolvedValueOnce(reply(response, c.status));
+		expect(await call(id, c.args)).toBeDefined();
+	},
+);
+it('updates one callback without sending undefined fields', async () => {
+	const c = cases.find((x) => x.id === 'account.update')!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	await call(c.id, {
+		moCallBackUrl: 'https://example.org/inbox',
+		drCallBackUrl: undefined,
+	});
+	expect(
+		Object.fromEntries(
+			new URLSearchParams(String(mock.mock.calls[0]![1]?.body)),
+		),
+	).toEqual({ moCallBackUrl: 'https://example.org/inbox' });
+	expect(
+		endpointSchemas['numbers.update'].input.safeParse({
+			country: 'GB',
+			msisdn: '447700900000',
+			app_id: 'app-1',
+		}).success,
+	).toBe(true);
+});
+it('keeps vendor content and customer map keys while removing credential fields', async () => {
+	const c = cases.find((x) => x.id === 'account.balance')!;
+	const content = {
+		description: 'sample',
+		request_body: 'request',
+		headers: { title: 'test' },
+		metadata: {
+			token: 'label',
+			'reset-password': 'notify',
+			secret: 'preference',
+		},
+		flags: { private_key: true },
+	};
+	mock.mockResolvedValueOnce(
+		reply({ ...(c.response as object), ...content, private_key: key }, 200),
+	);
+	const result = await call(c.id, c.args);
+	expect(result).toMatchObject(content);
+	expect(JSON.stringify(result)).not.toContain(key);
+});
+it('encodes punctuation in a single resource ID', async () => {
+	const c = cases.find((x) => x.id === 'applications.get')!;
+	mock.mockResolvedValueOnce(reply(c.response, c.status));
+	await call(c.id, { ...c.args, id: 'part%?#' });
+	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');
+});
+it('accepts an empty 200 on a no-content operation', async () => {
+	const c = cases.find((x) => x.status === 204)!;
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	expect(await call(c.id, c.args)).toBeNull();
+});
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
@@ -149,9 +287,21 @@ it('runs the Connect read with a temporary stored account', async () => {
 		await account.keys.issue_new_dek();
 		await account.keys.set_api_key(key);
 		await account.keys.set_api_id(apiId);
+		await account.keys.set_application_id(applicationId);
+		await account.keys.set_private_key(privateKey);
 		mock.mockResolvedValueOnce(reply(cases[0]!.response, 200));
 		expect(await account.api.account.balance({})).toBeDefined();
 	} finally {
 		cleanup();
 	}
+});
+it('rejects a malformed credential without echoing it', async () => {
+	const bad = key + '\ninvalid';
+	const account = createCorsair({
+		plugins: [vonage({ key: bad, apiId, applicationId, privateKey })],
+	}).vonage;
+	const error = await account.api.account.balance({}).catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(Error);
+	expect(String(error)).not.toContain(key);
+	expect(mock).not.toHaveBeenCalled();
 });

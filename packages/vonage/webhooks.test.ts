@@ -5,7 +5,16 @@ import { vonage } from './index';
 import { events } from './webhooks';
 
 const secret = randomBytes(32).toString('hex');
-const plugin = vonage({ webhookSecret: secret });
+const before = jest.fn((ctx, args) => ({ ctx, args }));
+const after = jest.fn();
+const plugin = vonage({
+	webhookSecret: secret,
+	webhookHooks: {
+		events: Object.fromEntries(
+			Object.values(events).map((v) => [v.split('.')[1]!, { before, after }]),
+		),
+	},
+});
 const contract = plugin.webhookContract!;
 const client = createCorsair({ plugins: [plugin] });
 it.each(Object.entries(events))(
@@ -13,7 +22,7 @@ it.each(Object.entries(events))(
 	async (event, action) => {
 		const timestamp = String(Math.floor(Date.now() / 1000));
 		const message =
-			'messageId=sensitive' +
+			'messageId=msg_1' +
 			(event === 'delivery'
 				? '&status=delivered&timestamp=' + timestamp
 				: '&timestamp=' + timestamp + '&type=text');
@@ -36,12 +45,19 @@ it.each(Object.entries(events))(
 		).toBe(false);
 		expect(await contract.verify(req, secret + 'x')).toBe(false);
 		expect(contract.eventName(req)).toBe(action);
+		before.mockClear();
+		after.mockClear();
 		const result = await processWebhook(
 			client,
 			headers,
 			Object.fromEntries(new URLSearchParams(rawBody)),
 		);
 		expect(result).toMatchObject({ action, response: { success: true } });
-		expect(JSON.stringify(result.response)).not.toContain('sensitive');
+		expect(after).toHaveBeenCalledTimes(1);
+		expect(before.mock.calls[0]?.[1].rawBody).toBeUndefined();
+		const delivered = after.mock.calls[0]?.[1].data;
+		expect(delivered).toEqual(before.mock.calls[0]?.[1].payload);
+		expect(delivered).toMatchObject({ messageId: 'msg_1' });
+		expect(JSON.stringify(delivered)).not.toContain('sensitive');
 	},
 );

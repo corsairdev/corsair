@@ -23,13 +23,15 @@ import {
 } from './webhooks';
 
 export const vonageAuthConfig = {
-	api_key: { account: ['api_id'] },
+	api_key: { account: ['api_id', 'application_id', 'private_key'] },
 } as const satisfies PluginAuthConfig;
 
 export type VonagePluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	apiId?: string;
+	applicationId?: string;
+	privateKey?: string;
 	webhookSecret?: string;
 	hooks?: VonagePlugin<VonagePluginOptions>['hooks'];
 	webhookHooks?: VonagePlugin<VonagePluginOptions>['webhookHooks'];
@@ -125,7 +127,13 @@ export function vonage<const T extends VonagePluginOptions>(
 				(await storedValue(() => ctx.keys?.get_api_id?.())) ??
 				(fallback ? options.apiId?.trim() : undefined);
 			if (!apiId) throw new AuthMissingError('vonage', 'api_id');
-			return JSON.stringify({ key, apiId });
+			const applicationId =
+				(await storedValue(() => ctx.keys?.get_application_id?.())) ??
+				(fallback ? options.applicationId?.trim() : undefined);
+			const privateKey =
+				(await storedValue(() => ctx.keys?.get_private_key?.())) ??
+				(fallback ? options.privateKey?.trim() : undefined);
+			return JSON.stringify({ key, apiId, applicationId, privateKey });
 		},
 	};
 }

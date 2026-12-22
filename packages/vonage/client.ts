@@ -1,3 +1,40 @@
+const serviceOrigins = {
+	applications: 'https://api.nexmo.com',
+	messages: 'https://api.nexmo.com/v1',
+	voice: 'https://api.nexmo.com',
+	verify: 'https://api.nexmo.com/v2/verify',
+	insight: 'https://api.nexmo.com/ni',
+	reports: 'https://api.nexmo.com',
+	subaccounts: 'https://api.nexmo.com/accounts',
+	video: 'https://video.api.vonage.com',
+} as const;
+
+import { createPrivateKey, randomUUID, sign } from 'node:crypto';
+
+function bearer(id: string, pem: string) {
+	try {
+		const privateKey = createPrivateKey(pem);
+		if (privateKey.asymmetricKeyType !== 'rsa') throw new Error();
+		const now = Math.floor(Date.now() / 1000);
+		const unsigned = [
+			{ alg: 'RS256', typ: 'JWT' },
+			{ application_id: id, iat: now, exp: now + 180, jti: randomUUID() },
+		]
+			.map((x) => Buffer.from(JSON.stringify(x)).toString('base64url'))
+			.join('.');
+		return (
+			'Bearer ' +
+			unsigned +
+			'.' +
+			sign('RSA-SHA256', Buffer.from(unsigned), privateKey).toString(
+				'base64url',
+			)
+		);
+	} catch {
+		throw new Error('Invalid Vonage application key');
+	}
+}
+
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
@@ -10,7 +47,7 @@ function retryAfter(response: Response) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
-async function read(response: Response) {
+async function read(response: Response, binary = false) {
 	if (!response.body) return '';
 	const reader = response.body.getReader();
 	const parts: Uint8Array[] = [];
@@ -26,22 +63,28 @@ async function read(response: Response) {
 			}
 			parts.push(chunk.value);
 		}
-		return Buffer.concat(parts).toString('utf8');
+		return Buffer.concat(parts).toString(binary ? 'base64' : 'utf8');
 	} finally {
 		reader.releaseLock();
 	}
 }
 
 const privateField =
-	/^(?:.*(?:secret|password|passphrase|authorization|private[_-]?key|api[_-]?key|access[_-]?token|auth[_-]?token|signing[_-]?key|stream[_-]?key|recovery[_-]?code)|passwd|secure_key|ws_key|wstoken|auth_pass|credentials|streamKey|api[_-]?key|access[_-]?token|auth[_-]?token|authorization|client[_-]?secret|secret|token|signing[_-]?(?:key|secret)|password|private[_-]?key|authorization_header|headers|webhook_secret|webhook_url|secret_key|api_secret|request_body|response_body|shareId|accessCode|shareToken|auth_secret|api_token|personal_access_token|__proto__|constructor|prototype|webhook_url|secret_key|environment_api_key|server_key|token_key)$/i;
-// Sanitization visits scalars, arrays and objects before the endpoint schema validates the response.
+	/^(?:api[-_]?secret|private[-_]?key|password|auth[-_]?token|secret|authorization|signature[-_]?secret|pin|otp|credentials|api[-_]?key|__proto__|constructor|prototype)$/i;
+const userMap =
+	/^(?:metadata|tags|labels|attributes|properties|workflows|categories|preferences|custom_fields|customFields|variables|vars)$/;
 function scrub(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(scrub);
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([k]) => !privateField.test(k))
-			.map(([k, x]) => [k, scrub(x)]),
+			.filter(
+				([k, v]) =>
+					!privateField.test(k) ||
+					v === null ||
+					(typeof v !== 'object' && typeof v !== 'string'),
+			)
+			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
 	);
 }
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
@@ -54,34 +97,72 @@ export async function send(
 	const route = routes[id];
 	const { method, path } = route;
 	const fields = { ...args };
-	const target = path.replace(/\{(\w+)\}/g, (_, name: string) => {
+	const target = path.replace(/\{([\w-]+)\}/g, (_, name: string) => {
 		const value = fields[name];
 		if (
 			(typeof value !== 'string' && typeof value !== 'number') ||
 			!String(value) ||
-			/^(?:\.|\.\.)$|[\\/?#%\u0000-\u001f]/.test(String(value))
+			/^(?:\.|\.\.)$|[\\/\u0000-\u001f\u007f]/.test(String(value))
 		)
 			throw new Error('Invalid Vonage path');
 		delete fields[name];
 		return encodeURIComponent(String(value));
 	});
-	const { key, apiId } = JSON.parse(resolved) as { key: string; apiId: string };
+	const { key, apiId, applicationId, privateKey } = JSON.parse(resolved) as {
+		key: string;
+		apiId: string;
+		applicationId: string;
+		privateKey: string;
+	};
+	if (!key || /[^\x21-\x7e]/.test(key))
+		throw new Error('Invalid credential characters');
 	const headers = new Headers({ Accept: 'application/json' });
-
-	const url = new URL('https://rest.nexmo.com' + target);
-	headers.set(
-		'Authorization',
-		'Basic ' + Buffer.from(apiId + ':' + key).toString('base64'),
+	if (!/^[a-zA-Z0-9_-]+$/.test(apiId)) throw new Error('Invalid Vonage API ID');
+	if (
+		route.scheme === 'jwt' &&
+		(!applicationId || !privateKey || !/^[a-zA-Z0-9_-]+$/.test(applicationId))
+	)
+		throw new Error('Set the Vonage application ID and private key');
+	const url = new URL(
+		(route.service === 'primary'
+			? 'https://rest.nexmo.com'
+			: serviceOrigins[route.service]) +
+			target.replace('~account~', apiId).replace('~app~', applicationId),
 	);
+	if (route.scheme === 'jwt')
+		headers.set('Authorization', bearer(applicationId, privateKey));
+	else
+		headers.set(
+			'Authorization',
+			'Basic ' + Buffer.from(apiId + ':' + key).toString('base64'),
+		);
+	const data = fields.body;
+	fields.body = undefined;
 	const body =
-		method === 'POST'
-			? new URLSearchParams(fields as Record<string, string>).toString()
-			: undefined;
+		route.service === 'primary'
+			? method === 'POST'
+				? new URLSearchParams(
+						Object.entries(fields)
+							.filter(([, v]) => v !== undefined)
+							.map(([k, v]) => [k, String(v)] as [string, string]),
+					).toString()
+				: undefined
+			: JSON.stringify(data);
 	if (body !== undefined)
-		headers.set('Content-Type', 'application/x-www-form-urlencoded');
-	if (method === 'GET')
+		headers.set(
+			'Content-Type',
+			route.service === 'primary'
+				? 'application/x-www-form-urlencoded'
+				: 'application/json',
+		);
+	if (route.service !== 'primary' || method === 'GET')
 		for (const [k, v] of Object.entries(fields))
-			if (v !== undefined) url.searchParams.set(k, String(v));
+			if (v !== undefined)
+				for (const item of Array.isArray(v) ? v : [v])
+					url.searchParams.append(
+						k,
+						typeof item === 'object' ? JSON.stringify(item) : String(item),
+					);
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -123,9 +204,26 @@ export async function send(
 		);
 	}
 	try {
-		if (route.empty) return response.status === 204 ? null : undefined;
+		if (route.empty) {
+			const data = await read(response);
+			if (!data.trim()) return null;
+			return scrub(JSON.parse(data));
+		}
+		if (id === 'media.download') {
+			const contentType = response.headers.get('content-type');
+			if (
+				!contentType ||
+				contentType.startsWith('text/plain') ||
+				contentType.includes('application/json')
+			)
+				return undefined;
+			const base64 = await read(response, true);
+			return base64 ? { base64, contentType } : undefined;
+		}
 		const text = await read(response);
-		return scrub(JSON.parse(text));
+		const value = JSON.parse(text);
+		if (id === 'applications.create') return value;
+		return scrub(value);
 	} catch {
 		return undefined;
 	}

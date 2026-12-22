@@ -5,6 +5,8 @@ import { vonage } from './index';
 
 const key = process.env.VONAGE_API_KEY?.trim();
 const apiId = process.env.VONAGE_API_ID?.trim();
+const applicationId = process.env.VONAGE_APPLICATION_ID?.trim();
+const privateKey = process.env.VONAGE_PRIVATE_KEY?.trim();
 const enabled = key && apiId;
 if (!enabled)
 	process.stderr.write(
@@ -25,6 +27,7 @@ if (!enabled)
 			await account.keys.issue_new_dek();
 			await account.keys.set_api_key(key);
 			await account.keys.set_api_id(apiId);
+
 			expect(await account.api.account.balance({})).toBeDefined();
 		} finally {
 			cleanup();
