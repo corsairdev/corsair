@@ -9,16 +9,16 @@ robots: "noindex"
 Part of the [Keycloak API reference](/plugins/keycloak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## createUsers
+## create
 
-`users.createUsers`
+`users.create`
 
 Create a new user Username must be unique.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.createUsers({
+await corsair.keycloak.api.users.create({
 	realm: 'acme',
 	body: { id: 'sample' },
 });
@@ -82,16 +82,16 @@ await corsair.keycloak.api.users.createUsers({
 
 ---
 
-## createUsersFederatedIdentity
+## createFederatedIdentity
 
-`users.createUsersFederatedIdentity`
+`users.createFederatedIdentity`
 
 Add a social login provider to the user.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.createUsersFederatedIdentity({
+await corsair.keycloak.api.users.createFederatedIdentity({
 	realm: 'acme',
 	'user-id': 'sample',
 	provider: 'sample',
@@ -128,16 +128,16 @@ await corsair.keycloak.api.users.createUsersFederatedIdentity({
 
 ---
 
-## createUsersRoleMappingsClients
+## createRoleMappingsClients
 
-`users.createUsersRoleMappingsClients`
+`users.createRoleMappingsClients`
 
 Add client-level roles to the user or group role mapping.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.createUsersRoleMappingsClients({
+await corsair.keycloak.api.users.createRoleMappingsClients({
 	realm: 'acme',
 	'user-id': 'sample',
 	'client-id': 'sample',
@@ -161,16 +161,16 @@ await corsair.keycloak.api.users.createUsersRoleMappingsClients({
 
 ---
 
-## createUsersRoleMappingsRealm
+## createRoleMappingsRealm
 
-`users.createUsersRoleMappingsRealm`
+`users.createRoleMappingsRealm`
 
 Add realm-level role mappings to the user.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.createUsersRoleMappingsRealm({
+await corsair.keycloak.api.users.createRoleMappingsRealm({
 	realm: 'acme',
 	'user-id': 'sample',
 	body: [{}],
@@ -230,6 +230,201 @@ await corsair.keycloak.api.users.get({ realm: 'acme', 'user-id': 'sample' });
 
 ---
 
+## getConfiguredUserStorageCredentialTypes
+
+`users.getConfiguredUserStorageCredentialTypes`
+
+Return credential types, which are provided by the user storage where user is stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.users.getConfiguredUserStorageCredentialTypes({ realm: 'acme', 'user-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `user-id` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## getConsents
+
+`users.getConsents`
+
+Get consents granted by the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.users.getConsents({ realm: 'acme', 'user-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `user-id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getFederatedIdentity
+
+`users.getFederatedIdentity`
+
+Get social logins associated with the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.users.getFederatedIdentity({ realm: 'acme', 'user-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `user-id` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getGroupsCount
+
+`users.getGroupsCount`
+
+Get users groups count.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.users.getGroupsCount({ realm: 'acme', 'user-id': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `user-id` | `string` | Yes | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getOfflineSessions
+
+`users.getOfflineSessions`
+
+Get offline sessions associated with the user and client.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.users.getOfflineSessions({ realm: 'acme', 'user-id': 'sample', clientUuid: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `user-id` | `string` | Yes | — |
+| `clientUuid` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## getProfile
+
+`users.getProfile`
+
+Get the configuration for the user profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.users.getProfile({ realm: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, JsonValue>[] \| null` | No | — |
+| `groups` | `Record<string, JsonValue>[] \| null` | No | — |
+| `unmanagedAttributePolicy` | `string \| null` | No | — |
+
+
+
+---
+
+## getProfileMetadata
+
+`users.getProfileMetadata`
+
+Get the UserProfileMetadata from the configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.users.getProfileMetadata({ realm: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, JsonValue>[] \| null` | No | — |
+| `groups` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
 ## getRoleMappingsClients
 
 `users.getRoleMappingsClients`
@@ -273,211 +468,16 @@ await corsair.keycloak.api.users.getRoleMappingsClients({ realm: 'acme', 'user-i
 
 ---
 
-## getUsersConfiguredUserStorageCredentialTypes
+## getUnmanagedAttributes
 
-`users.getUsersConfiguredUserStorageCredentialTypes`
-
-Return credential types, which are provided by the user storage where user is stored.
-
-**Risk:** `read`
-
-```ts
-await corsair.keycloak.api.users.getUsersConfiguredUserStorageCredentialTypes({ realm: 'acme', 'user-id': 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `realm` | `string` | Yes | — |
-| `user-id` | `string` | Yes | — |
-
-
-
-**Output:** `string[]`
-
-
----
-
-## getUsersConsents
-
-`users.getUsersConsents`
-
-Get consents granted by the user.
-
-**Risk:** `read`
-
-```ts
-await corsair.keycloak.api.users.getUsersConsents({ realm: 'acme', 'user-id': 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `realm` | `string` | Yes | — |
-| `user-id` | `string` | Yes | — |
-
-
-
-**Output:** `Record<string, JsonValue>[]`
-
-
----
-
-## getUsersFederatedIdentity
-
-`users.getUsersFederatedIdentity`
-
-Get social logins associated with the user.
-
-**Risk:** `read`
-
-```ts
-await corsair.keycloak.api.users.getUsersFederatedIdentity({ realm: 'acme', 'user-id': 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `realm` | `string` | Yes | — |
-| `user-id` | `string` | Yes | — |
-
-
-
-**Output:** `Record<string, JsonValue>[]`
-
-
----
-
-## getUsersGroupsCount
-
-`users.getUsersGroupsCount`
-
-Get users groups count.
-
-**Risk:** `read`
-
-```ts
-await corsair.keycloak.api.users.getUsersGroupsCount({ realm: 'acme', 'user-id': 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `realm` | `string` | Yes | — |
-| `user-id` | `string` | Yes | — |
-| `search` | `string` | No | — |
-
-
-
-**Output:** `Record<string, JsonValue>`
-
-
----
-
-## getUsersOfflineSessions
-
-`users.getUsersOfflineSessions`
-
-Get offline sessions associated with the user and client.
-
-**Risk:** `read`
-
-```ts
-await corsair.keycloak.api.users.getUsersOfflineSessions({ realm: 'acme', 'user-id': 'sample', clientUuid: 'sample' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `realm` | `string` | Yes | — |
-| `user-id` | `string` | Yes | — |
-| `clientUuid` | `string` | Yes | — |
-
-
-
-**Output:** `Record<string, JsonValue>[]`
-
-
----
-
-## getUsersProfile
-
-`users.getUsersProfile`
-
-Get the configuration for the user profile.
-
-**Risk:** `read`
-
-```ts
-await corsair.keycloak.api.users.getUsersProfile({ realm: 'acme' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `realm` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `attributes` | `Record<string, JsonValue>[] \| null` | No | — |
-| `groups` | `Record<string, JsonValue>[] \| null` | No | — |
-| `unmanagedAttributePolicy` | `string \| null` | No | — |
-
-
-
----
-
-## getUsersProfileMetadata
-
-`users.getUsersProfileMetadata`
-
-Get the UserProfileMetadata from the configuration.
-
-**Risk:** `read`
-
-```ts
-await corsair.keycloak.api.users.getUsersProfileMetadata({ realm: 'acme' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `realm` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `attributes` | `Record<string, JsonValue>[] \| null` | No | — |
-| `groups` | `Record<string, JsonValue>[] \| null` | No | — |
-
-
-
----
-
-## getUsersUnmanagedAttributes
-
-`users.getUsersUnmanagedAttributes`
+`users.getUnmanagedAttributes`
 
 Get users unmanaged attributes.
 
 **Risk:** `read`
 
 ```ts
-await corsair.keycloak.api.users.getUsersUnmanagedAttributes({ realm: 'acme', 'user-id': 'sample' });
+await corsair.keycloak.api.users.getUnmanagedAttributes({ realm: 'acme', 'user-id': 'sample' });
 ```
 
 **Input**
@@ -972,16 +972,16 @@ await corsair.keycloak.api.users.logout({ realm: 'acme', 'user-id': 'user-id' })
 
 ---
 
-## removeUsers
+## remove
 
-`users.removeUsers`
+`users.remove`
 
 Delete the user.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.removeUsers({ realm: 'acme', 'user-id': 'sample' });
+await corsair.keycloak.api.users.remove({ realm: 'acme', 'user-id': 'sample' });
 ```
 
 **Input**
@@ -998,16 +998,16 @@ await corsair.keycloak.api.users.removeUsers({ realm: 'acme', 'user-id': 'sample
 
 ---
 
-## removeUsersConsents
+## removeConsents
 
-`users.removeUsersConsents`
+`users.removeConsents`
 
 Revoke consent and offline tokens for particular client from user.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.removeUsersConsents({ realm: 'acme', 'user-id': 'sample', client: 'sample' });
+await corsair.keycloak.api.users.removeConsents({ realm: 'acme', 'user-id': 'sample', client: 'sample' });
 ```
 
 **Input**
@@ -1025,16 +1025,16 @@ await corsair.keycloak.api.users.removeUsersConsents({ realm: 'acme', 'user-id':
 
 ---
 
-## removeUsersFederatedIdentity
+## removeFederatedIdentity
 
-`users.removeUsersFederatedIdentity`
+`users.removeFederatedIdentity`
 
 Remove a social login provider from user.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.removeUsersFederatedIdentity({ realm: 'acme', 'user-id': 'sample', provider: 'sample' });
+await corsair.keycloak.api.users.removeFederatedIdentity({ realm: 'acme', 'user-id': 'sample', provider: 'sample' });
 ```
 
 **Input**
@@ -1052,16 +1052,16 @@ await corsair.keycloak.api.users.removeUsersFederatedIdentity({ realm: 'acme', '
 
 ---
 
-## removeUsersGroups
+## removeGroups
 
-`users.removeUsersGroups`
+`users.removeGroups`
 
 Remove users groups.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.removeUsersGroups({ realm: 'acme', 'user-id': 'sample', groupId: 'sample' });
+await corsair.keycloak.api.users.removeGroups({ realm: 'acme', 'user-id': 'sample', groupId: 'sample' });
 ```
 
 **Input**
@@ -1079,16 +1079,16 @@ await corsair.keycloak.api.users.removeUsersGroups({ realm: 'acme', 'user-id': '
 
 ---
 
-## removeUsersRoleMappingsClients
+## removeRoleMappingsClients
 
-`users.removeUsersRoleMappingsClients`
+`users.removeRoleMappingsClients`
 
 Delete client-level roles from user or group role mapping.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.removeUsersRoleMappingsClients({
+await corsair.keycloak.api.users.removeRoleMappingsClients({
 	realm: 'acme',
 	'user-id': 'sample',
 	'client-id': 'sample',
@@ -1112,16 +1112,16 @@ await corsair.keycloak.api.users.removeUsersRoleMappingsClients({
 
 ---
 
-## removeUsersRoleMappingsRealm
+## removeRoleMappingsRealm
 
-`users.removeUsersRoleMappingsRealm`
+`users.removeRoleMappingsRealm`
 
 Delete realm-level role mappings.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.removeUsersRoleMappingsRealm({
+await corsair.keycloak.api.users.removeRoleMappingsRealm({
 	realm: 'acme',
 	'user-id': 'sample',
 	body: [{}],
@@ -1143,16 +1143,16 @@ await corsair.keycloak.api.users.removeUsersRoleMappingsRealm({
 
 ---
 
-## updateUsers
+## update
 
-`users.updateUsers`
+`users.update`
 
 Update the user.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.updateUsers({
+await corsair.keycloak.api.users.update({
 	realm: 'acme',
 	'user-id': 'sample',
 	body: { id: 'sample' },
@@ -1213,16 +1213,16 @@ await corsair.keycloak.api.users.updateUsers({
 
 ---
 
-## updateUsersDisableCredentialTypes
+## updateDisableCredentialTypes
 
-`users.updateUsersDisableCredentialTypes`
+`users.updateDisableCredentialTypes`
 
 Disable all credentials for a user of a specific type.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.updateUsersDisableCredentialTypes({
+await corsair.keycloak.api.users.updateDisableCredentialTypes({
 	realm: 'acme',
 	'user-id': 'sample',
 	body: ['sample'],
@@ -1244,16 +1244,16 @@ await corsair.keycloak.api.users.updateUsersDisableCredentialTypes({
 
 ---
 
-## updateUsersExecuteActionsEmail
+## updateExecuteActionsEmail
 
-`users.updateUsersExecuteActionsEmail`
+`users.updateExecuteActionsEmail`
 
 Send an email to the user with a link they can click to execute particular actions.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.updateUsersExecuteActionsEmail({
+await corsair.keycloak.api.users.updateExecuteActionsEmail({
 	realm: 'acme',
 	'user-id': 'sample',
 	body: ['sample'],
@@ -1278,16 +1278,16 @@ await corsair.keycloak.api.users.updateUsersExecuteActionsEmail({
 
 ---
 
-## updateUsersGroups
+## updateGroups
 
-`users.updateUsersGroups`
+`users.updateGroups`
 
 Update users groups.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.updateUsersGroups({ realm: 'acme', 'user-id': 'sample', groupId: 'sample' });
+await corsair.keycloak.api.users.updateGroups({ realm: 'acme', 'user-id': 'sample', groupId: 'sample' });
 ```
 
 **Input**
@@ -1305,16 +1305,16 @@ await corsair.keycloak.api.users.updateUsersGroups({ realm: 'acme', 'user-id': '
 
 ---
 
-## updateUsersProfile
+## updateProfile
 
-`users.updateUsersProfile`
+`users.updateProfile`
 
 Set the configuration for the user profile.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.updateUsersProfile({
+await corsair.keycloak.api.users.updateProfile({
 	realm: 'acme',
 	body: {
 		attributes: [{}],
@@ -1356,16 +1356,16 @@ await corsair.keycloak.api.users.updateUsersProfile({
 
 ---
 
-## updateUsersSendVerifyEmail
+## updateSendVerifyEmail
 
-`users.updateUsersSendVerifyEmail`
+`users.updateSendVerifyEmail`
 
 Send an email-verification email to the user An email contains a link the user can click to verify their email address.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.keycloak.api.users.updateUsersSendVerifyEmail({ realm: 'acme', 'user-id': 'sample' });
+await corsair.keycloak.api.users.updateSendVerifyEmail({ realm: 'acme', 'user-id': 'sample' });
 ```
 
 **Input**

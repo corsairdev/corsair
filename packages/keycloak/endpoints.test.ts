@@ -101,6 +101,7 @@ it.each(cases)('$id checks wire format, risk and response', async (c) => {
 		const file = (init?.body as FormData).get('file') as File;
 		expect({
 			filename: file.name,
+			keystoreFormat: (init?.body as FormData).get('keystoreFormat'),
 			base64: Buffer.from(await file.arrayBuffer()).toString('base64'),
 		}).toEqual(
 			c.form
