@@ -378,7 +378,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/domains/v1/portfolio/{domain}/renewal',
 		description:
-			'Retrieve renewal information for a specified domain, including its status, current.',
+			'Retrieve renewal information for a specified domain, including its status, current expiration date, whether it can be renewed, whether it is in its grace or redemption period, and when each of those periods ends.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -502,7 +502,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/invoices/exports',
 		description:
-			'Email the store owner a link to a ZIP of the invoices the store issued from `from` to `to`.',
+			"Email the store owner a link to a ZIP of the invoices the store issued from `from` to `to` (inclusive days): the stored PDFs, cancellation documents included, and a CSV register with each invoice's buyer and net, tax and gross per tax rate.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -510,7 +510,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/miscellaneous/custom-storefront-instructions',
 		description:
-			'Retrieve step-by-step setup instructions, formatted as Markdown, for connecting a custom sales.',
+			'Retrieve step-by-step setup instructions, formatted as Markdown, for connecting a custom sales channel to your store and keeping your catalog, orders, shipping and payments in sync through the Ecommerce API.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -533,7 +533,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/invoices',
 		description:
-			"List the invoices issued for an order, oldest first, with each one's number, type, issue date and.",
+			"List the invoices issued for an order, oldest first, with each one's number, type, issue date and cancellation date.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -556,7 +556,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}/digital-email/resend',
 		description:
-			'Email the customer of one paid order the download links of its digital products again, with fresh.',
+			'Email the customer of one paid order the download links of its digital products again, with fresh links, to the address on the order and in the language they checked out in.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -564,7 +564,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/orders/{order_id}',
 		description:
-			'Retrieve one order in full: line items (each with the id the fulfil endpoint needs),.',
+			'Retrieve one order in full: line items (each with the id the fulfil endpoint needs), addresses, the totals breakdown and fulfilments with tracking.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -595,7 +595,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/payment-providers',
 		description:
-			"List a store's payment providers, split into providers already connected to the store and.",
+			"List a store's payment providers, split into providers already connected to the store and gateways available to install.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -603,7 +603,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/integrations/printful/connection',
 		description:
-			'Report whether the store is connected to Printful (print on demand) and the product sync status of.',
+			'Report whether the store is connected to Printful (print on demand) and the product sync status of each connection.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -611,7 +611,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/integrations/printful/connection',
 		description:
-			"Disconnect Printful from the store and permanently delete the store's Printful products, so shoppers.",
+			"Disconnect Printful from the store and permanently delete the store's Printful products, so shoppers can no longer buy them.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -619,7 +619,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/integrations/printful/product-suggestions',
 		description:
-			"List up to three of Printful's bestselling catalog products, one per category, with their image,.",
+			"List up to three of Printful's bestselling catalog products, one per category, with their image, colors and sizes.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -635,7 +635,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/change-type',
 		description:
-			'Change existing products between physical, service and digital, keeping their ID, name, description,.',
+			'Change existing products between physical, service and digital, keeping their ID, name, description, media, prices and links.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -666,7 +666,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/products',
 		description:
-			"List a store's products newest first as lean summaries (name, status, thumbnail, variant.",
+			"List a store's products newest first as lean summaries (name, status, thumbnail, variant count and price range).",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -682,7 +682,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/change-type/preview',
 		description:
-			'Show, without changing anything, what changing products between physical, service and digital would.',
+			'Show, without changing anything, what changing products between physical, service and digital would do: which are blocked and why, which become Inactive, which sales channels they leave and which data stays stored but unused.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -690,7 +690,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/orders/batch',
 		description:
-			"Set how the store's All products list (the whole catalogue, not one category) is ordered: `sort`.",
+			"Set how the store's All products list (the whole catalogue, not one category) is ordered: `sort` picks a sort (title, price, inventory, date added or bestsellers) or `custom` for the hand-arranged order, and `moves` place products right after another one.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -698,7 +698,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/products/{product_id}/images',
 		description:
-			'Fetch a raster image (JPEG, PNG, GIF or WebP, max 15MB) from a URL and attach it to a product in a.',
+			'Fetch a raster image (JPEG, PNG, GIF or WebP, max 15MB) from a URL and attach it to a product in a single call.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -728,7 +728,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/providers',
 		description:
-			"List who can deliver a shipping rate of this store: `manual` (the store's own rate) and the carriers.",
+			"List who can deliver a shipping rate of this store: `manual` (the store's own rate) and the carriers available for the store's country, e.g.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -736,7 +736,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones/{zone_id}/rates/{rate_id}',
 		description:
-			'Remove a rate from a shipping zone so shoppers can no longer pick it at checkout; placed orders keep.',
+			'Remove a rate from a shipping zone so shoppers can no longer pick it at checkout; placed orders keep their shipping.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -782,7 +782,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones',
 		description:
-			"List the store's shipping zones, oldest first: the countries each ships to and its rates with price,.",
+			"List the store's shipping zones, oldest first: the countries each ships to and its rates with price, subtotal and weight conditions and default selection.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -790,7 +790,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/shipping/zones',
 		description:
-			'Create a shipping zone for countries or provinces no zone of the store covers yet, with one flat.',
+			"Create a shipping zone for countries or provinces no zone of the store covers yet, with one flat rate at `price` charged in the store's default currency.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -812,8 +812,16 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/details',
 		description:
-			"Change the store's legal company name, contact email, language, business address, invoice logo or.",
+			'Change company details, language, invoice branding or units without rerouting order notifications.',
 		riskLevel: 'write',
+		empty: false,
+	},
+	'ecommerce.setOrderNotificationEmail': {
+		method: 'PATCH',
+		path: '/api/ecommerce/v1/stores/{store_id}/details',
+		description:
+			'Change the email address that receives order notifications and is displayed to customers.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'ecommerce.listStores': {
@@ -834,7 +842,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/metadata',
 		description:
-			"Get a store's readiness metadata: whether payment methods and shipping are configured,.",
+			"Get a store's readiness metadata: whether payment methods and shipping are configured, plus its default currency.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -858,7 +866,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/ecommerce/v1/stores/{store_id}/tax-model',
 		description:
-			'Set how the store collects tax: `included_in_product_price` (the shopper pays the product price and.',
+			'Set how the store collects tax: `included_in_product_price` (the shopper pays the product price and the tax is part of it) or `calculated_on_top` (tax is added as a separate line at checkout).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -895,7 +903,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/tax-regions',
 		description:
-			'Create a tax region for countries no other region of the store covers, with codes from the tax.',
+			'Create a tax region for countries no other region of the store covers, with codes from the tax region countries list.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -973,7 +981,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks',
 		description:
-			'Create an enabled subscription for your store to receive ecommerce events in external automation.',
+			'Create an enabled subscription for your store to receive ecommerce events in external automation systems.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -981,7 +989,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks/samples',
 		description:
-			"Build example events of one type from the store's newest matching orders, fulfillments or products,.",
+			"Build example events of one type from the store's newest matching orders, fulfillments or products, shaped exactly like real deliveries, for setting up an integration.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -989,7 +997,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/ecommerce/v1/stores/{store_id}/webhooks/{endpoint_id}/test',
 		description:
-			"Send one signed test event with static example content to the endpoint's saved URL and return the.",
+			"Send one signed test event with static example content to the endpoint's saved URL and return the receiver's answer with the exact payload sent.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1093,7 +1101,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/horizons/v1/websites',
 		description:
-			'Create new Hostinger AI Builder website from the given message.',
+			'Create new Hostinger AI Builder website from the given message.\\n Use this tool when user asks you to create a website, landing page, blog or any other type of application.\\n This tool initiates the website creation process and returns a website URL, ID and build `task`.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1101,7 +1109,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/horizons/v1/websites/{websiteId}/messages',
 		description:
-			'Edit an existing Hostinger AI Builder website with a follow-up message.',
+			'Edit an existing Hostinger AI Builder website with a follow-up message.\\n Use this tool when the user wants to change, extend or fix a website that already exists.\\n This tool queues the requested changes and returns the website URL, ID and build `task`.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1109,7 +1117,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/horizons/v1/websites/{websiteId}/backups',
 		description:
-			'List the daily backups of a published Hostinger AI Builder website, newest first.',
+			"List the daily backups of a published Hostinger AI Builder website, newest first.\\n Use this tool when the user asks to download an earlier version of their website's project, such as yesterday's.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1117,7 +1125,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/horizons/v1/websites/{websiteId}/publish',
 		description:
-			'Publish a Hostinger AI Builder website so its latest changes go live.',
+			'Publish a Hostinger AI Builder website so its latest changes go live.\\n Use this tool when the user asks to publish, deploy or make their website live.\\n If you created or edited the website in this conversation, first check its build with the `Get website build task` tool and publish only when its `state` is `TASK_STATE_COMPLETED`.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1133,7 +1141,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/horizons/v1/websites/{websiteId}/tasks/{taskId}',
 		description:
-			'Get the state and outcome of a website build started by the `Create website` or `Edit website` tool.',
+			'Get the state and outcome of a website build started by the `Create website` or `Edit website` tool.\\n Use this tool with the `task.id` those tools return to find out whether the build completed or failed.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1157,7 +1165,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/backups/restores',
 		description:
-			'Returns the 10 most recent backup restores of the hosting account, newest first, in any.',
+			'Returns the 10 most recent backup restores of the hosting account, newest first, in any status.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1173,7 +1181,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/backups/restores/databases',
 		description:
-			'Restores one database of the hosting account from a `databases` backup snapshot,.',
+			'Restores one database of the hosting account from a `databases` backup snapshot, replacing its current content.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1181,7 +1189,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/backups/restores/files',
 		description:
-			'Restores selected files and directories of the hosting account from a `files` backup.',
+			'Restores selected files and directories of the hosting account from a `files` backup snapshot, overwriting their current content.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1197,7 +1205,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cache/status',
 		description:
-			'Returns the caching state of the website: whether server-side caching is enabled and whether.',
+			'Returns the caching state of the website: whether server-side caching is enabled and whether development (cacheless) mode is on.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1228,7 +1236,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/cdn/enable',
 		description:
-			'Turns on the Hostinger CDN for the website domain, which speeds up page loads and reduces the.',
+			'Turns on the Hostinger CDN for the website domain, which speeds up page loads and reduces the load on the server.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1252,7 +1260,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/content/images/generate',
 		description:
-			'Start generating one or more images from a prompt and an image type with the Hostinger.',
+			'Start generating one or more images from a prompt and an image type with the Hostinger AI image generator, for any website of the hosting account, whatever its type.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1337,7 +1345,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/databases/remote-connections',
 		description:
-			'Returns the remote-access rules for the specified account: the remote hosts.',
+			'Returns the remote-access rules for the specified account: the remote hosts (IPv4/IPv6 addresses, or "%" for any host) allowed to connect to the account databases.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1352,7 +1360,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/databases/setup',
 		description:
-			'Creates a new MySQL database for the website and writes its connection details into the.',
+			"Creates a new MySQL database for the website and writes its connection details into the website's environment variables, then restarts the application.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1360,7 +1368,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/datacenters',
 		description:
-			'Retrieve a list of datacenters available for setting up hosting plans.',
+			'Retrieve a list of datacenters available for setting up hosting plans based on available datacenter capacity and hosting plan of your order.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1443,7 +1451,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/settings',
 		description:
-			'Returns the Git auto-deployment settings of the website: which repository and branch deploy.',
+			'Returns the Git auto-deployment settings of the website: which repository and branch deploy into which directory, and whether pushes trigger a deployment.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1451,7 +1459,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/auto-deployments/settings',
 		description:
-			'Creates or replaces the Git auto-deployment settings of the website: repository, branch, the.',
+			'Creates or replaces the Git auto-deployment settings of the website: repository, branch, the directory under the document root to deploy into, and `is_enabled`.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1497,7 +1505,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/git/repositories',
 		description:
-			'Lists the Git repositories linked to directories of the website, with.',
+			'Lists the Git repositories linked to directories of the website, with `Deploy website Git repository` or in the Git section of hPanel: clone URL, branch and directory of each one.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1520,7 +1528,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/headless/agent-reports',
 		description:
-			'Submits the build report the headless skill writes at the end of a run (including early.',
+			'Submits the build report the headless skill writes at the end of a run (including early stops), so Hostinger can learn where builds get stuck.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1551,7 +1559,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/settings',
 		description:
-			'Returns the build settings stored for the website: framework (`app_type`), Node.js version,.',
+			'Returns the build settings stored for the website: framework (`app_type`), Node.js version, root and output directory, build script, entry file and package manager.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1574,7 +1582,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/settings/from-repository',
 		description:
-			'Determine the build settings for a Node.js application from the package.json file of a branch.',
+			'Determine the build settings for a Node.js application from the package.json file of a branch in a Git repository.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1582,7 +1590,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/{uuid}/analysis',
 		description:
-			'Returns an AI analysis of why a build failed and how to fix it, based on the build logs,.',
+			'Returns an AI analysis of why a build failed and how to fix it, based on the build logs, the project file list and package.json.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1590,7 +1598,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/builds/{uuid}',
 		description:
-			'Returns one build by UUID: its state (`pending`, `running`, `completed`, `failed`), the.',
+			'Returns one build by UUID: its state (`pending`, `running`, `completed`, `failed`), the options it ran with and timestamps.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1605,7 +1613,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/runtime-logs',
 		description:
-			"Returns the Node.js application's runtime console log entries, oldest first, each with.",
+			"Returns the Node.js application's runtime console log entries, oldest first, each with timestamp, level and message.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1627,7 +1635,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/vulnerabilities',
 		description:
-			'Lists known npm package vulnerabilities detected on a Node.js website, enriched with.',
+			'Lists known npm package vulnerabilities detected on a Node.js website, enriched with advisory metadata (severity, CVSS score, CVE, advisory URL).',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1635,7 +1643,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/nodejs/vulnerabilities/patch',
 		description:
-			'Patches the selected Node.js vulnerabilities by updating the affected package versions.',
+			'Patches the selected Node.js vulnerabilities by updating the affected package versions in `package.json` and opening a GitHub pull request in the connected repository.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1643,7 +1651,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/onboardings',
 		description:
-			'Returns the website setups started in the last 24 hours for the hosting accounts.',
+			'Returns the website setups started in the last 24 hours for the hosting accounts accessible to the authenticated client, newest first.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1651,7 +1659,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/orders/{order_id}/onboardings',
 		description:
-			'Starts a website setup on a Web or Cloud hosting order and returns the created setup.',
+			'Starts a website setup on a Web or Cloud hosting order and returns the created setup right away; the website itself is provisioned asynchronously.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1675,7 +1683,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/php/details',
 		description:
-			'Returns the full PHP configuration for the website: current version, available versions.',
+			'Returns the full PHP configuration for the website: current version, available versions (supported and unsupported), enabled/disabled extensions, options with their current value, default, type and the plan limit (`max`), and conflicting extension groups.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1698,7 +1706,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase',
 		description:
-			'Returns the PocketBase backend of a website: its REST API and dashboard URLs, live state.',
+			'Returns the PocketBase backend of a website: its REST API and dashboard URLs, live state and version.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1706,7 +1714,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase',
 		description:
-			'Creates a PocketBase backend for a website: a database, authentication, file storage and a.',
+			"Creates a PocketBase backend for a website: a database, authentication, file storage and a realtime REST API, served from the website's own domain.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1714,7 +1722,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase',
 		description:
-			'Permanently deletes the PocketBase backend of a website with all its data (collections,.',
+			'Permanently deletes the PocketBase backend of a website with all its data (collections, records, users and uploaded files) and gives the `/api` and `/_` paths back to the website; a `headless_pocketbase` website becomes `headless_empty`.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1722,7 +1730,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/pocketbase',
 		description:
-			'Lists the PocketBase backends of all websites of a hosting account with their URLs, live.',
+			'Lists the PocketBase backends of all websites of a hosting account with their URLs, live state, version and disk usage.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1730,7 +1738,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/pocketbase/superuser',
 		description:
-			"Sets the password of a superuser of the website's PocketBase backend, and creates that.",
+			"Sets the password of a superuser of the website's PocketBase backend, and creates that superuser when there is none with the given email.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1762,7 +1770,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/service-notices',
 		description:
-			'Returns the restrictions and suspensions on the Web and Cloud hosting plans the authenticated.',
+			'Returns the restrictions and suspensions on the Web and Cloud hosting plans the authenticated client owns or has full access to.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1784,7 +1792,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/ssh/keys',
 		description:
-			'Lists the SSH public keys that can log in to the hosting account over SSH and SFTP, with the.',
+			'Lists the SSH public keys that can log in to the hosting account over SSH and SFTP, with the name each key is deleted by.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1792,7 +1800,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/ssh/keys',
 		description:
-			'Authorizes an SSH public key to log in to the hosting account over SSH and SFTP without a.',
+			'Authorizes an SSH public key to log in to the hosting account over SSH and SFTP without a password, and returns the stored key.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1800,7 +1808,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/ssh/keys',
 		description:
-			'Removes an SSH public key from the hosting account, so it can no longer log in over SSH and.',
+			'Removes an SSH public key from the hosting account, so it can no longer log in over SSH and SFTP.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1823,7 +1831,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/ssl/status',
 		description:
-			'Returns the SSL state of the website: the certificate `status` and `provider`, whether the.',
+			'Returns the SSL state of the website: the certificate `status` and `provider`, whether the certificate is a lifetime one managed by the platform, whether HTTP requests are redirected to HTTPS, when the certificate stops being valid and the last installation error.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1839,7 +1847,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/ssl',
 		description:
-			'Removes the SSL certificate assigned to the website, turns the HTTPS redirect off and cancels.',
+			'Removes the SSL certificate assigned to the website, turns the HTTPS redirect off and cancels a pending installation retry.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1847,7 +1855,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/websites',
 		description:
-			'Retrieve a paginated list of websites (CloudLinux, Builder, and Horizons) accessible to the.',
+			'Retrieve a paginated list of websites (CloudLinux, Builder, and Horizons) accessible to the authenticated client.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1862,7 +1870,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/websites/{domain}/error-logs',
 		description:
-			"Returns the most recent lines of the website's web server error log, such as PHP errors and.",
+			"Returns the most recent lines of the website's web server error log, such as PHP errors and failed requests, most recent last.",
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1899,7 +1907,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/actions',
 		description:
-			'Retrieve the actions run on a Managed apps virtual machine, such as setup, start, restart, app deploys and.',
+			'Retrieve the actions run on a Managed apps virtual machine, such as setup, start, restart, app deploys and changes, newest first, 50 per page, each with its state.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1915,7 +1923,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications/{projectName}',
 		description:
-			'Remove an installed app from its virtual machine with its containers, data volumes and project files,.',
+			'Remove an installed app from its virtual machine with its containers, data volumes and project files, the .env included.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1923,7 +1931,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog/{catalogApplicationId}/deploy',
 		description:
-			'Deploy a catalog app on a Managed apps virtual machine that has no app,.',
+			'Deploy a catalog app on a Managed apps virtual machine that has no app, or redeploy the installed app with a new .env.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -1931,7 +1939,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/applications',
 		description:
-			'Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose.',
+			'Retrieve the complete list of apps installed on a Managed apps virtual machine, with their Docker Compose project name, state and catalog app.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -1994,7 +2002,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/backups',
 		description:
-			'Retrieve the backups of a Managed apps virtual machine, newest first: queued, running and completed ones,.',
+			'Retrieve the backups of a Managed apps virtual machine, newest first: queued, running and completed ones, and failed or cancelled ones for two days.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2017,7 +2025,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/catalog',
 		description:
-			'Retrieve the complete list of Managed apps catalog apps, ordered by name; the list is the same for every.',
+			'Retrieve the complete list of Managed apps catalog apps, ordered by name; the list is the same for every virtual machine.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2025,7 +2033,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/managed-apps/v1/data-centers',
 		description:
-			'Retrieve the complete list of data centers a Managed apps virtual machine can be set up in or moved to,.',
+			'Retrieve the complete list of data centers a Managed apps virtual machine can be set up in or moved to, ordered by name.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2040,7 +2048,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/{firewallId}',
 		description:
-			'Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls.',
+			'Delete a firewall of a Managed apps virtual machine with all its rules, and apply the rules of the firewalls left.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2103,7 +2111,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/firewalls/sync',
 		description:
-			'Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a.',
+			'Apply the current rules of every enabled firewall of a Managed apps virtual machine, after rule changes left a firewall not synced.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2149,7 +2157,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/managed-apps/v1/virtual-machines',
 		description:
-			'Retrieve the complete list of your Managed apps virtual machines, newest first, with their domains,.',
+			'Retrieve the complete list of your Managed apps virtual machines, newest first, with their domains, IP addresses and installed apps.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2165,7 +2173,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/managed-apps/v1/virtual-machines/{virtualMachineId}/recreate',
 		description:
-			'Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the.',
+			'Change the app of a Managed apps virtual machine: the virtual machine is wiped, booted again for the catalog app and the app is deployed.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2266,7 +2274,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/api/vps/v1/firewall/{firewallId}/rules',
 		description:
-			'Replaces all firewall rules within a specified firewall group with the provided set of rules.',
+			'Replaces all firewall rules within a specified firewall group with the provided set of rules in a single atomic operation, instead of creating or deleting rules one by one.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2520,7 +2528,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/content/images/generate',
 		description:
-			'Start generating one or more images from a prompt and an image type for the specified.',
+			'Start generating one or more images from a prompt and an image type for the specified WordPress installation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2536,7 +2544,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/hostinger-plugins/ai-option/status',
 		description:
-			'Show the current AI option status for the Hostinger Tools plugin on the.',
+			'Show the current AI option status for the Hostinger Tools plugin on the specified WordPress installation.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2544,7 +2552,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/hostinger-plugins/ai-option/status',
 		description:
-			'Enable or disable an AI option for the Hostinger Tools plugin on the specified.',
+			'Enable or disable an AI option for the Hostinger Tools plugin on the specified WordPress installation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2581,7 +2589,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/wordpress/installations',
 		description:
-			'List WordPress installations on shared and cloud web hosting accounts (the.',
+			'List WordPress installations on shared and cloud web hosting accounts (the `/api/hosting/v1` family, identified by `username`) accessible to the authenticated client.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2597,7 +2605,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/site-url/reset',
 		description:
-			'Resets the site URL of the WordPress installation: `site_url` and `home` are set to the.',
+			'Resets the site URL of the WordPress installation: `site_url` and `home` are set to the domain and directory the installation is registered on.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2613,7 +2621,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/version',
 		description:
-			'Show the WordPress core version for the specified installation, along with.',
+			'Show the WordPress core version for the specified installation, along with known vulnerabilities affecting it.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2621,7 +2629,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/update',
 		description:
-			'Update the WordPress core for the specified installation (minor update or a.',
+			'Update the WordPress core for the specified installation (minor update or a specific version).',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2653,7 +2661,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/maintenance/toggle',
 		description:
-			'Enable or disable maintenance mode for the specified WordPress installation,.',
+			'Enable or disable maintenance mode for the specified WordPress installation, based on the `enabled` flag.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2661,7 +2669,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/memcached/status',
 		description:
-			'Show the Memcached object cache status for the specified WordPress.',
+			'Show the Memcached object cache status for the specified WordPress installation.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2676,7 +2684,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/available',
 		description:
-			'List plugins recommended for installation on a WordPress installation that are.',
+			'List plugins recommended for installation on a WordPress installation that are not yet installed.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2684,7 +2692,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins',
 		description:
-			'List plugins installed on a WordPress installation, including their status,.',
+			'List plugins installed on a WordPress installation, including their status, available updates and known vulnerabilities.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2707,7 +2715,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/wordpress/plugins/is-woocommerce-installed',
 		description:
-			'Check whether WooCommerce is installed on any of your WordPress installations,.',
+			'Check whether WooCommerce is installed on any of your WordPress installations, or only on the one at the given domain.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2715,7 +2723,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/plugins/update',
 		description:
-			'Update one or more installed plugins to their latest version on a WordPress.',
+			'Update one or more installed plugins to their latest version on a WordPress installation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2737,7 +2745,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/themes',
 		description:
-			'List themes installed on a WordPress installation, including their status,.',
+			'List themes installed on a WordPress installation, including their status, available updates and known vulnerabilities.',
 		riskLevel: 'read',
 		empty: false,
 	},
@@ -2752,7 +2760,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/hosting/v1/accounts/{username}/wordpress/{software}/themes/update',
 		description:
-			'Update one or more installed themes to their latest version on a WordPress.',
+			'Update one or more installed themes to their latest version on a WordPress installation.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2760,7 +2768,7 @@ export const routes = {
 		method: 'DELETE',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}',
 		description:
-			'Delete the specified WordPress installation, with optional file and database.',
+			'Delete the specified WordPress installation, with optional file and database removal.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2768,7 +2776,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/hosting/v2/accounts/{username}/wordpress/{software}/memcached/toggle',
 		description:
-			'Activate or deactivate the Memcached object cache for the specified WordPress.',
+			'Activate or deactivate the Memcached object cache for the specified WordPress installation, based on the `enabled` flag.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

@@ -124,6 +124,23 @@ it.each(cases)(
 				pathNames.has(name)
 			)
 				continue;
+			if (
+				Array.isArray(value) &&
+				[
+					'hosting.listRestores.types',
+					'hosting.listBackupSnapshots.types',
+					'hosting.listFiles.file_types',
+					'hosting.listGitDeployments.states',
+					'hosting.getNodeRuntimeLogs.levels',
+					'hosting.listNotices.order_ids',
+					'hosting.listNotices.types',
+					'hosting.listNotices.website_domains',
+					'hosting.listWebsites.website_types',
+				].includes(c.id + '.' + name)
+			) {
+				expected.set(name, value.join(','));
+				continue;
+			}
 			for (const item of Array.isArray(value) ? value : [value])
 				expected.append(
 					name,
@@ -281,30 +298,6 @@ it.each(examples)(
 	},
 );
 
-it('keeps ordinary messages and removes signed URLs and one-time codes', async () => {
-	const c = cases.find(
-		(x) =>
-			x.risk === 'read' &&
-			x.response &&
-			typeof x.response === 'object' &&
-			!Array.isArray(x.response),
-	)!;
-	const data = {
-		...(c.response as object),
-		extraNote: 'normal notice',
-		guide: 'See https://example.org/docs/auth/guide',
-		repeated: 'https://'.repeat(12000),
-		privateLink: 'https://example.org/file?X-Amz-Signature=' + key,
-		notice: 'Your transfer code is ' + key,
-	};
-	mock.mockResolvedValueOnce(reply(data, c.status));
-	const result = JSON.stringify(await call(c.id, c.args));
-	expect(result).toContain('normal notice');
-	expect(result).toContain('/docs/auth/guide');
-	expect(result).toContain('https://'.repeat(12000));
-	expect(result).not.toContain(key);
-});
-
 it('isolates ecommerce.setProductStatus inputs from ordinary edits', () => {
 	const args = cases.find(
 		(item) => item.id === 'ecommerce.setProductStatus',
@@ -381,12 +374,35 @@ it.each(providerSamples)(
 	'accepts a sanitized provider sample for $id',
 	async (example) => {
 		const c = cases.find((x) => x.id === example.id)!;
-		mock.mockResolvedValueOnce(reply(example.response, c.status));
-		const value = await call(c.id, c.args);
-		expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+		const download = jest
+			.spyOn(transfers, 'download')
+			.mockResolvedValue(
+				transfers.output(Buffer.from('Hi'), 'image/webp', 'example.webp'),
+			);
+		try {
+			mock.mockResolvedValueOnce(reply(example.response, c.status));
+			const value = await call(c.id, c.args);
+			expect(endpointSchemas[c.id].output.safeParse(value).success).toBe(true);
+			if (
+				c.id === 'hosting.generateWebsiteImages' ||
+				c.id === 'wordpress.generateImages'
+			) {
+				expect(download).toHaveBeenCalled();
+				expect(value).toMatchObject({
+					result: { images: [{ file: { byteLength: 2 } }] },
+				});
+			}
+		} finally {
+			download.mockRestore();
+		}
 	},
 );
-it.each(['hosting.getWebsiteImages', 'wordpress.getGenerationResult'] as const)(
+it.each([
+	'hosting.getWebsiteImages',
+	'wordpress.getGenerationResult',
+	'hosting.generateWebsiteImages',
+	'wordpress.generateImages',
+] as const)(
 	'converts the temporary image response for %s and keeps partial results',
 	async (id) => {
 		const c = cases.find((x) => x.id === id)!;
@@ -423,9 +439,157 @@ it.each(['hosting.getWebsiteImages', 'wordpress.getGenerationResult'] as const)(
 			});
 			expect(JSON.stringify(value)).not.toContain(key);
 			mock.mockResolvedValueOnce(Response.json(result));
-			await expect(call(id, c.args)).rejects.toThrow('32 MiB');
+			if (
+				id === 'hosting.generateWebsiteImages' ||
+				id === 'wordpress.generateImages'
+			) {
+				await expect(call(id, c.args)).resolves.toMatchObject({
+					status: 'completed',
+					generation_id: result.generation_id,
+					result: {
+						images: [],
+						failed: [
+							{ index: 0, code: 'IMAGE_DOWNLOAD_FAILED' },
+							{ index: 1, code: 'IMAGE_DOWNLOAD_FAILED' },
+						],
+					},
+				});
+			} else await expect(call(id, c.args)).rejects.toThrow('32 MiB');
 		} finally {
 			files.mockRestore();
 		}
 	},
 );
+
+it('passes through the machine code without echoing the error message', async () => {
+	const change = cases.find(
+		(x) =>
+			x.risk === 'destructive' && x.args.body && !/upload|deploy/i.test(x.id),
+	)!;
+	mock.mockResolvedValueOnce(
+		Response.json({ code: 'NOT_ALLOWED', message: key }, { status: 400 }),
+	);
+	const failure = await call(change.id, change.args).catch(
+		(error: unknown) => error,
+	);
+	expect(failure).toBeInstanceOf(ApiError);
+	expect(String(failure)).toContain('NOT_ALLOWED');
+	expect(String(failure)).not.toContain(key);
+	expect(String(failure)).not.toContain('before retrying');
+});
+
+it.each([
+	'ecommerce.listDiscounts',
+	'ecommerce.listOrderInvoices',
+	'ecommerce.listOrders',
+	'ecommerce.listPaymentProviders',
+	'ecommerce.listPrintfulSuggestions',
+	'ecommerce.listProducts',
+	'ecommerce.listSalesChannels',
+	'ecommerce.listShippingProviders',
+	'ecommerce.listShippingZones',
+	'ecommerce.listStores',
+	'ecommerce.listTaxRegionCountries',
+	'ecommerce.listTaxRegions',
+	'ecommerce.listVariants',
+	'ecommerce.listWebhooks',
+	'ecommerce.listWebhookSamples',
+	'hosting.listDatabases',
+	'hosting.listFiles',
+	'hosting.listGitDeployments',
+	'hosting.listNodeBuilds',
+	'hosting.listOrders',
+	'hosting.listRedirects',
+	'hosting.listNotices',
+	'hosting.listWebsites',
+	'managedApps.listActions',
+	'vps.listFirewalls',
+	'vps.listActions',
+	'vps.listBackups',
+] as const)('accepts an empty account envelope for %s', async (id) => {
+	const c = cases.find((x) => x.id === id)!;
+	mock.mockResolvedValueOnce(Response.json({}));
+	await expect(call(id, c.args)).resolves.toEqual({});
+});
+
+it('round-trips customer text that contains a reset link and a verification code', async () => {
+	const content =
+		'https://example.com/reset-password/{{token}}?token=abc your verification code is 123456';
+	const source = cases.find((x) => x.id === 'dns.listRecords')!;
+	const save = cases.find((x) => x.id === 'dns.addRecord')!;
+	mock
+		.mockResolvedValueOnce(
+			reply(
+				[
+					{
+						name: '@',
+						type: 'TXT',
+						ttl: 600,
+						records: [{ content, is_disabled: false }],
+					},
+				],
+				source.status,
+			),
+		)
+		.mockResolvedValueOnce(reply(save.response, save.status));
+	const result = (await call(source.id, source.args)) as Array<{
+		records: Array<{ content: string }>;
+	}>;
+	const value = result[0]!.records![0]!.content!;
+	expect(value).toBe(content);
+	await call(save.id, {
+		...save.args,
+		body: { name: '@', type: 'TXT', content: value },
+	});
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).content).toBe(
+		content,
+	);
+});
+
+it('sends one comma-separated backup filter and repeated Node build filters', async () => {
+	const snapshots = cases.find((x) => x.id === 'hosting.listBackupSnapshots')!;
+	const builds = cases.find((x) => x.id === 'hosting.listNodeBuilds')!;
+	mock
+		.mockResolvedValueOnce(Response.json(snapshots.response))
+		.mockResolvedValueOnce(Response.json(builds.response));
+	await call(snapshots.id, {
+		...snapshots.args,
+		types: ['files', 'databases'],
+	});
+	await call(builds.id, { ...builds.args, states: ['pending', 'running'] });
+	expect(
+		new URL(String(mock.mock.calls[0]![0])).searchParams.getAll('types'),
+	).toEqual(['files,databases']);
+	expect(
+		new URL(String(mock.mock.calls[1]![0])).searchParams.getAll('states'),
+	).toEqual(['pending', 'running']);
+});
+it('keeps a pending domain purchase even before an order id is assigned', async () => {
+	const buy = cases.find((x) => x.id === 'domains.purchase')!;
+	mock.mockResolvedValueOnce(
+		Response.json({ status: 'pending' }, { status: 202 }),
+	);
+	await expect(call(buy.id, buy.args)).resolves.toEqual({ status: 'pending' });
+});
+
+it('keeps the notification destination outside ordinary store updates', async () => {
+	const change = cases.find(
+		(x) => x.id === 'ecommerce.setOrderNotificationEmail',
+	)!;
+	expect(endpointMeta[change.id].riskLevel).toBe('destructive');
+	await expect(
+		call('ecommerce.updateStoreSettings', change.args),
+	).rejects.toThrow();
+	expect(mock).not.toHaveBeenCalled();
+});
+it('hides the password on a webhook address', async () => {
+	const c = cases.find((x) => x.id === 'ecommerce.getWebhook')!;
+	mock.mockResolvedValueOnce(
+		Response.json({
+			endpoint: { url: 'https://user:example@example.org/hook' },
+		}),
+	);
+	expect(await call(c.id, c.args)).toMatchObject({
+		endpoint: { url: 'https://user:***@example.org/hook' },
+	});
+});

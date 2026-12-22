@@ -19,7 +19,14 @@ it.each(Object.entries(events))(
 			ordering_key: 'order:123',
 			version: '3',
 			truncated: true,
-			data: { order: { id: 'order_123', password: 'hidden' } },
+			data: {
+				order: {
+					id: 'order_123',
+					customer_id: 47,
+					sales_channel_id: {},
+					password: 'hidden',
+				},
+			},
 		});
 		const ts = String(Math.floor(Date.now() / 1000));
 		const headers = {
@@ -75,6 +82,10 @@ it.each(Object.entries(events))(
 			ordering_key: 'order:123',
 			version: '3',
 			truncated: true,
+		});
+		expect(before.mock.calls[0]?.[1]?.payload.data.order).toEqual({
+			id: 'order_123',
+			customer_id: 47,
 		});
 		expect(after).toHaveBeenCalledTimes(1);
 		expect(after.mock.calls[0]?.[2]).toBe('correlation');

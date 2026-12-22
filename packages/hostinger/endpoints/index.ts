@@ -12,15 +12,57 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// Only visit callback fields on the operations that own them. Other URLs are customer content.
+function callbackAddress(data: unknown, path: string, writing = false): void {
+	if (Array.isArray(data)) {
+		for (const item of data) callbackAddress(item, path, writing);
+		return;
+	}
+	if (!data || typeof data !== 'object') return;
+	const [key, ...rest] = path.split('.');
+	if (!key || !Object.hasOwn(data, key)) return;
+	const field: unknown = Reflect.get(data, key);
+	if (rest.length) {
+		callbackAddress(field, rest.join('.'), writing);
+		return;
+	}
+	if (typeof field !== 'string') return;
+	const match = /^(https?:\/\/[^:/@?#]*:)([^/@?#]+)(@.*)$/i.exec(field);
+	if (!match) return;
+	if (writing) {
+		if (/^(?:\*|%2a){3}$/i.test(match[2]!))
+			throw new Error('Enter the real callback password in ' + key);
+		return;
+	}
+	Reflect.set(data, key, match[1] + '***' + match[3]);
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<HostingerContext, Input<K>, Output<K>> {
 	const { riskLevel } = routes[id];
 	return async (ctx, args) => {
 		const input = inputs[id].safeParse(args);
-		if (!input.success) throw new Error('Invalid Hostinger ' + id + ' input');
+		if (!input.success)
+			throw new Error(
+				'Invalid Hostinger ' +
+					id +
+					' input at ' +
+					(input.error.issues[0]?.path.join('.') || 'request'),
+			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
+		if (
+			(id.startsWith('ecommerce.') && id.endsWith('Webhook')) ||
+			id === 'ecommerce.listWebhooks'
+		)
+			for (const path of ['body.url']) callbackAddress(input.data, path, true);
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		if (
+			(id.startsWith('ecommerce.') && id.endsWith('Webhook')) ||
+			id === 'ecommerce.listWebhooks'
+		)
+			for (const path of ['endpoint.url', 'endpoints.url', 'data.url'])
+				callbackAddress(raw, path);
 		const output = outputs[id].safeParse(raw);
 		if (!output.success)
 			throw new Error(
@@ -164,6 +206,7 @@ export const endpoints = {
 		createShippingZone: operation('ecommerce.createShippingZone'),
 		deleteStore: operation('ecommerce.deleteStore'),
 		renameStore: operation('ecommerce.renameStore'),
+		setOrderNotificationEmail: operation('ecommerce.setOrderNotificationEmail'),
 		updateStoreSettings: operation('ecommerce.updateStoreSettings'),
 		listStores: operation('ecommerce.listStores'),
 		createStore: operation('ecommerce.createStore'),

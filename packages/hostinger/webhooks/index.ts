@@ -20,19 +20,53 @@ export const events = {
 	'product.deleted': 'product.deleted',
 } as const;
 type Event = keyof typeof events;
+// Delivery and resource identifiers may be numbers or opaque strings.
+// Ignore an unusable identifier without discarding the signed event.
+const identifier = z
+	.union([z.string().min(1), z.number()])
+	.optional()
+	.catch(undefined);
 const eventSchema = z.object({
 	type: z.enum(Object.keys(events) as Event[]),
 	id: z.string().min(1),
-	store_id: z.string().min(1),
+	store_id: identifier,
 	schema_version: z.string().min(1),
 	ordering_key: z.string().optional(),
 	version: z.string().optional(),
 	truncated: z.boolean().optional(),
 	data: z
 		.object({
-			order: z.object({ id: z.string() }).optional(),
-			fulfillment: z.object({ id: z.string() }).optional(),
-			product: z.object({ id: z.string() }).optional(),
+			order: z
+				.object({
+					id: identifier,
+					customer_id: identifier,
+					sales_channel_id: identifier,
+					items: z
+						.array(
+							z.object({
+								id: identifier,
+								product_id: identifier,
+								variant_id: identifier,
+							}),
+						)
+						.nullish()
+						.catch(undefined),
+				})
+				.nullish(),
+			order_id: identifier,
+			product_id: identifier,
+			fulfillment_id: identifier,
+			customer_id: identifier,
+			fulfillment: z.object({ id: identifier, order_id: identifier }).nullish(),
+			product: z
+				.object({
+					id: identifier,
+					variants: z
+						.array(z.object({ id: identifier }))
+						.nullish()
+						.catch(undefined),
+				})
+				.nullish(),
 		})
 		.optional(),
 });
